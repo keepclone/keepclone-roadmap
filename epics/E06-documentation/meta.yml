@@ -1,0 +1,6 @@
+id: E06
+title: "Documentation"
+status: ready
+components:
+  - backend
+  - frontend

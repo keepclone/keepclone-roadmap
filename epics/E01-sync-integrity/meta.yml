@@ -1,0 +1,6 @@
+id: E01
+title: "Sync integrity"
+status: ready
+components:
+  - backend
+  - frontend

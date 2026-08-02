@@ -1,0 +1,480 @@
+version: "1.0"
+
+description: >
+  Canonical schema for the AI-native roadmap system.
+  The source of truth is the repository itself.
+  Generated artifacts (CSV, JSON, HTML, dashboards, etc.)
+  are considered read-only views and go into the gen folder.
+
+###############################################################################
+# Repository Layout
+###############################################################################
+
+repository:
+
+  roadmap:
+
+    files:
+      - schema.yml
+      - instructions.yml
+      - mapping.yml
+
+    directories:
+
+      epics:
+
+        required_files:
+          - meta.yml
+          - description.md
+
+      milestones:
+
+        status_folders:
+          - 0-review
+          - 1-in-progress
+          - 2-ready
+          - 3-blocked
+          - 4-backlog
+          - 5-deprecated
+          - 6-cancelled
+          - 7-done
+
+        required_files:
+          - meta.yml
+          - description.md
+
+      tasks:
+
+        status_folders:
+          - 0-review
+          - 1-in-progress
+          - 2-ready
+          - 3-blocked
+          - 4-backlog
+          - 5-deprecated
+          - 6-cancelled
+          - 7-done
+
+        task_directory:
+
+          filename_pattern: "<id>-<slug>"
+
+          required_files:
+
+            - 00-meta.yml
+            - 10-description.md
+
+          optional_files:
+
+            - 20-prompt.md
+            - 30-plan.md
+            - 40-log.md
+            - 50-result.md
+
+###############################################################################
+# Status
+###############################################################################
+
+status:
+
+  allowed:
+
+    - review
+    - in-progress
+    - ready
+    - blocked
+    - backlog
+    - deprecated
+    - cancelled
+    - done
+
+  folder_mapping:
+
+    review: "0-review"
+    in-progress: "1-in-progress"
+    ready: "2-ready"
+    blocked: "3-blocked"
+    backlog: "4-backlog"
+    deprecated: "5-deprecated"
+    cancelled: "6-cancelled"
+    done: "7-done"
+
+###############################################################################
+# ID Schema
+###############################################################################
+
+ids:
+
+  feature:
+    prefix: F
+    description: New feature
+
+  todo:
+    prefix: T
+    description: Existing TODO or FIXME
+
+  bug:
+    prefix: B
+    description: Bug or defect
+
+  documentation:
+    prefix: D
+    description: Documentation work
+
+  unclear:
+    prefix: U
+    description: Investigation or unresolved work
+
+  legacy:
+
+    field: legacy_id
+
+    description: >
+      Legacy identifier from previous roadmap or inventory.
+      Preserved only for traceability.
+
+###############################################################################
+# Epic Schema
+###############################################################################
+
+epic:
+
+  required_files:
+
+    meta.yml:
+
+      required_fields:
+
+        id:
+          type: string
+
+        title:
+          type: string
+
+        status:
+          type: status
+
+        components:
+          type: list<string>
+
+      optional_fields:
+
+        owner:
+          type: string
+
+        tags:
+          type: list<string>
+
+    description.md: markdown
+
+###############################################################################
+# Milestone Schema
+###############################################################################
+
+milestone:
+
+  required_files:
+
+    meta.yml:
+
+      required_fields:
+
+        id:
+          type: string
+
+        title:
+          type: string
+
+        status:
+          type: status
+
+      optional_fields:
+
+        goal:
+          type: string
+
+        target_date:
+          type: date|null
+
+        epics:
+          type: list<string>
+
+        tasks:
+          type: list<string>
+
+    description.md: markdown
+
+###############################################################################
+# Task Schema
+###############################################################################
+
+task:
+
+  required_files:
+
+    00-meta.yml:
+
+      required_fields:
+
+        id:
+          type: task_id
+
+        title:
+          type: string
+
+        status:
+          type: status
+
+        epic:
+          type: string
+
+        milestone:
+          type: string|null
+
+        abstract:
+          type: string
+
+        components:
+          type: list<string>
+
+        depends_on:
+          type: list<task_id>
+
+        impact:
+          type: integer
+
+        confidence:
+          type: integer
+
+        ease:
+          type: integer
+
+        ICE:
+          type: number
+
+        consistency:
+          type: number
+
+      optional_fields:
+
+        legacy_id:
+          type: string
+
+        tags:
+          type: list<string>
+
+        created:
+          type: datetime
+
+        updated:
+          type: datetime
+
+        owner:
+          type: string
+
+    10-description.md: markdown
+
+    20-prompt.md: markdown
+
+    30-plan.md: markdown
+
+    40-log.md: markdown
+
+    50-result.md: markdown
+
+###############################################################################
+# Required Files per Status
+###############################################################################
+
+status_requirements:
+
+  review:
+
+    required:
+
+      - 00-meta.yml
+      - 10-description.md
+      - 20-prompt.md
+      - 30-plan.md
+      - 40-log.md
+      - 50-result.md
+
+  in-progress:
+
+    required:
+
+      - 00-meta.yml
+      - 10-description.md
+      - 20-prompt.md
+      - 30-plan.md
+      - 40-log.md
+
+  ready:
+
+    required:
+
+      - 00-meta.yml
+      - 10-description.md
+      - 20-prompt.md
+      - 30-plan.md
+
+  blocked:
+
+    required:
+
+      - 00-meta.yml
+      - 10-description.md
+      - 20-prompt.md
+      - 30-plan.md
+
+  backlog:
+
+    required:
+
+      - 00-meta.yml
+      - 10-description.md
+
+  deprecated:
+
+    required:
+
+      - 00-meta.yml
+      - 10-description.md
+
+  cancelled:
+
+    required:
+
+      - 00-meta.yml
+      - 10-description.md
+
+  done:
+
+    required:
+
+      - 00-meta.yml
+      - 10-description.md
+      - 50-result.md
+
+###############################################################################
+# File Semantics
+###############################################################################
+
+files:
+
+  00-meta.yml:
+
+    purpose: >
+      Structured machine-readable metadata.
+      Source of truth for all structured information.
+
+  10-description.md:
+
+    purpose: >
+      Human-readable problem description.
+      Describes why the work exists.
+      Contains acceptance criteria and evidence.
+
+    required_sections:
+
+      - Abstract
+      - Context
+      - Goal
+      - Acceptance Criteria
+      - Evidence
+
+  20-prompt.md:
+
+    purpose: >
+      Execution prompt prepared for an AI agent.
+      May evolve before execution.
+      Not considered long-term project documentation.
+
+  30-plan.md:
+
+    purpose: >
+      Execution plan produced before implementation.
+
+    recommended_sections:
+
+      - Analysis
+      - Implementation Strategy
+      - Files to Modify
+      - Task Checklist
+      - Risks
+
+  40-log.md:
+
+    purpose: >
+      Execution journal.
+      Used as persistent task memory.
+
+    constraints:
+
+      append_only: true
+
+  50-result.md:
+
+    purpose: >
+      Final execution summary.
+
+    format:
+
+      conventional_commit: true
+
+    recommended_sections:
+
+      - Commit
+      - Summary
+      - Changes
+      - Tests
+      - Documentation
+      - Follow-up
+
+###############################################################################
+# Validation Rules
+###############################################################################
+
+validation:
+
+  source_of_truth:
+
+    status: 00-meta.yml
+
+  consistency:
+
+    - Task directory MUST match task id.
+    - Task directory MUST contain slug.
+    - Folder status MUST match meta.yml status.
+    - Task id MUST be unique.
+    - Epic id MUST be unique.
+    - Milestone id MUST be unique.
+    - All depends_on references MUST exist.
+    - All referenced epics MUST exist.
+    - All referenced milestones MUST exist.
+    - All referenced tasks MUST exist.
+
+  immutability:
+
+    - id MUST NEVER change.
+    - legacy_id MUST NEVER change.
+    - task directory slug SHOULD remain stable after creation.
+
+###############################################################################
+# Generated Artifacts
+###############################################################################
+
+generated:
+
+  description: >
+
+    Generated artifacts are derived from the repository and are not
+    part of the canonical data model.
+
+  examples:
+
+    - roadmap.csv
+    - roadmap.json
+    - milestone-summary.md
+    - dependency-graph.html
+    - dashboard.html

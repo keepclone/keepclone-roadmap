@@ -1,0 +1,6 @@
+id: E03
+title: "Account & devices"
+status: ready
+components:
+  - backend
+  - frontend

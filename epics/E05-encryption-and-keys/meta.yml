@@ -1,0 +1,6 @@
+id: E05
+title: "Encryption & keys"
+status: ready
+components:
+  - backend
+  - frontend

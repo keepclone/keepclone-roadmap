@@ -1,0 +1,6 @@
+id: E12
+title: "Google Keep import"
+status: backlog
+components:
+  - backend
+  - frontend

@@ -1,0 +1,6 @@
+id: E07
+title: "Code health"
+status: ready
+components:
+  - backend
+  - frontend

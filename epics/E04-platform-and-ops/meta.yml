@@ -1,0 +1,6 @@
+id: E04
+title: "Platform & ops"
+status: ready
+components:
+  - backend
+  - frontend
