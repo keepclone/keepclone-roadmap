@@ -15,7 +15,7 @@ roadmap/
 ├── instructions.md
 ├── mapping.md
 ├── migration.md
-├── bin/            tools that derive artifacts from this directory
+├── bin/            read-only tools over this directory, see bin/README.md
 ├── epics/          E01 … E16, one directory each
 ├── gen/            generated artifacts, untracked
 ├── milestones/     v1 … v5, under their status folder
@@ -34,20 +34,31 @@ track an empty directory. Today that means `2-ready` and `4-backlog`.
 | `mapping.md`      | Defines how the legacy CSV roadmap was migrated here.         |
 | `migration.md`    | Records what that migration did: the legacy id map and the decisions taken. |
 
-## Generating a Task Overview
+## Tools
 
-`bin/task-overview.py` writes every task — all of `00-meta.yml` plus the
-full `10-description.md` — to `gen/tasks.csv`, sorted by lifecycle status
-and then by ICE score. It excludes the execution files (prompt, plan, log,
-result), which are task memory rather than roadmap data.
+`bin/roadmap.py` reads this directory and answers questions about it. It
+needs Python 3 and PyYAML, and never writes a roadmap file.
 
 ```sh
-doc/roadmap/bin/task-overview.py
+doc/roadmap/bin/roadmap.py next          # what should I work on?
+doc/roadmap/bin/roadmap.py next --json
+doc/roadmap/bin/roadmap.py overview      # what is on the board?
 ```
 
-It needs Python 3 and PyYAML, and reports inconsistencies it can see —
-status not matching its folder, duplicate ids, missing required files — on
-stderr while still writing the CSV.
+`next` proposes the highest ranked task that no unfinished dependency is
+blocking, with the reason it won and the skill to run on it. It ranks by
+milestone order, then task status, then the milestone's `tasks:` order,
+then ICE.
+
+`overview` writes every task — all of `00-meta.yml` plus the full
+`10-description.md` — to `gen/tasks.csv`, sorted by lifecycle status and
+then by ICE score. It excludes the execution files (prompt, plan, log,
+result), which are task memory rather than roadmap data.
+
+Both report the inconsistencies they can see — status not matching its
+folder, duplicate ids, missing required files — while still answering.
+`bin/README.md` documents the ranking, the skipped-task reasons and the
+CSV columns in full.
 
 ## Where to Start
 
