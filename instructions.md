@@ -361,6 +361,88 @@ If developer behavior changes:
 
 ---
 
+# Scoring a Task
+
+`00-meta.yml` carries five scores. They answer different questions and
+must not be collapsed into each other.
+
+| Field | Question | Scale |
+| --- | --- | --- |
+| `impact` | How much do we gain if this is done well? | 1-10 |
+| `confidence` | How sure are we that doing it delivers that impact? | 1-10 |
+| `ease` | How little work is it? | 1-10 |
+| `evidence_confidence` | How sure are we the problem is real? | 1-10 |
+| `consistency` | How far has this area drifted from the docs? | 1-10 |
+
+`ICE` is `impact × confidence × ease`. Recompute it whenever a factor
+changes.
+
+`confidence` and `evidence_confidence` are easy to confuse. A finding can
+be certain and still not be worth acting on; a speculative idea can be
+certain to pay off if the speculation holds. Score them separately.
+
+`consistency` describes the area, not the task: 1 means the
+implementation there has likely drifted from the documented
+architecture, 10 means it matches. It is a diagnosis, not a priority.
+
+---
+
+## ai_confidence
+
+`ai_confidence` is the authoring agent's confidence that the task **as
+written** will be accepted at review without its Goal or Acceptance
+Criteria changing. It scores the definition, not the work.
+
+It exists to answer one question at a glance: which tasks has somebody
+actually thought through, and which ones were drafted and never
+examined?
+
+The levels are a provenance ladder, not degrees of belief. Each one
+names evidence that either exists in the task directory or does not.
+
+| | Level | What produces it |
+| --- | --- | --- |
+| 5 | Settled | Every open question was put to the user and answered. Each answer was checked against `doc/adr/` and the architecture docs; where it contradicts one, the task names the ADR and says the change is intended. Acceptance criteria are testable. No design branch is left to the executor. |
+| 4 | Grounded | Grounded in the code and the docs, with no decision pending. What remains unknown is implementation detail that cannot change the outcome. |
+| 3 | Plausible | A real finding or request, but at least one open question could still move the scope or the shape of the result. Nothing contradicts the docs, and nothing confirms it either. |
+| 2 | Assumed | Drafted from a single source — a TODO, one sentence, an inventory row — without checking it against the code or the documentation. Intent is inferred. |
+| 1 | Speculative | Agent-proposed and never confirmed, or a design discussion abandoned with branches still open. |
+
+### Caps
+
+These are not guidance. A task that meets one cannot score above it:
+
+* no user interaction on this task — **3**
+* an unanswered question in `10-description.md` — **3**
+* contradicts an ADR without naming it — **2**
+* a `U` (unclear) task — **3**, by definition of the type
+
+### Rules
+
+* **Raise it only in the edit that adds the evidence.** Re-reading a
+  task is not grounds for raising its score.
+* **A scope change resets it.** Any edit to Goal or Acceptance Criteria
+  caps it at 3 until the task is grounded again.
+* **Below 5, `ai_confidence_reason` is mandatory** — one line naming
+  what is missing and what would raise the score.
+* **Agents set it; humans do not edit it.** `confidence` is the human's
+  number, this one is the agent's. A human who disagrees says so in the
+  task and lets the agent re-score. That disagreement is itself signal.
+* **It never enters `ICE` and never ranks.** Its use is the inverse
+  query: a `ready` task with a low `ai_confidence` is a preparation
+  defect, not a low priority.
+
+### Absence
+
+A task with no `ai_confidence` predates the field. Nearly the whole
+board is in that state, and it is the honest reading: those tasks came
+out of one bulk inventory-and-review pass and have not been examined
+individually. Do not backfill the field — a score invented in bulk is
+exactly the noise it exists to detect. Set it when a task is next
+created, prepared or updated.
+
+---
+
 # Updating Metadata
 
 Immediately update `00-meta.yml` whenever:
@@ -372,7 +454,12 @@ Immediately update `00-meta.yml` whenever:
 * impact changes
 * confidence changes
 * ease changes
+* evidence_confidence changes
 * components change
+
+Recompute `ICE` whenever `impact`, `confidence` or `ease` changes.
+
+Re-score `ai_confidence` whenever the task definition changes.
 
 The following fields MUST NEVER change:
 

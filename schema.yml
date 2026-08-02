@@ -138,23 +138,40 @@ epic:
 
         id:
           type: string
+          description: >
+            Permanent identity, `E` plus a number. Never changes.
 
         title:
           type: string
+          description: >
+            The subject this epic groups, named so a task can be placed
+            by reading it alone.
 
         status:
           type: status
+          description: >
+            Where the epic stands. An epic is done when nothing is left
+            to do in its subject, not when its current tasks are done.
 
         components:
           type: list<string>
+          description: >
+            The union of the components its tasks touch: backend,
+            frontend, or both.
 
       optional_fields:
 
         owner:
           type: string
+          description: >
+            Who answers questions about this subject. Absent means the
+            repository owner.
 
         tags:
           type: list<string>
+          description: >
+            Free-form labels for grouping across epics. No tool reads
+            them; they exist for search.
 
     description.md: markdown
 
@@ -172,26 +189,47 @@ milestone:
 
         id:
           type: string
+          description: >
+            Permanent identity, `v` plus a number. Its numeric order is
+            the release order, and the strongest ranking signal there is.
 
         title:
           type: string
+          description: >
+            What this release is for, in a few words.
 
         status:
           type: status
+          description: >
+            Where the release stands. A milestone is done when every
+            task it lists is done.
 
       optional_fields:
 
         goal:
           type: string
+          description: >
+            The one sentence a task is measured against when deciding
+            whether it belongs in this release.
 
         target_date:
           type: date|null
+          description: >
+            Intended completion date. Null means the release is ordered
+            but not dated, which is the normal state here.
 
         epics:
           type: list<string>
+          description: >
+            Epics this release draws work from. Descriptive, not a
+            constraint on which tasks may be listed.
 
         tasks:
           type: list<string>
+          description: >
+            The tasks in this release, in the order they should run.
+            That order outranks ICE: it is where the plan overrides the
+            score.
 
     description.md: markdown
 
@@ -209,59 +247,159 @@ task:
 
         id:
           type: task_id
+          description: >
+            Permanent identity: a type prefix from the ID schema plus a
+            number. Never changes, and names the task directory.
 
         title:
           type: string
+          description: >
+            What the task does, in the imperative, specific enough to be
+            recognised on the board without opening it.
 
         status:
           type: status
+          description: >
+            Where the task stands in the lifecycle. This field is the
+            only record of it; the directory does not encode status.
 
         epic:
           type: string
+          description: >
+            The epic this task belongs to. Grouping by subject, which is
+            independent of which release it lands in.
 
         milestone:
           type: string|null
+          description: >
+            The release this task is planned for, or null when it has
+            not been placed. Milestone order outranks every other
+            ranking signal.
 
         abstract:
           type: string
+          description: >
+            The problem in one line — what is wrong or missing, not how
+            it is fixed. It is read on the board, so it must stand alone.
 
         components:
           type: list<string>
+          description: >
+            Which sides of the wire the work touches: backend, frontend,
+            or both.
 
         depends_on:
           type: list<task_id>
+          description: >
+            Tasks that must be finished first. Not a ranking signal but
+            a filter: a task with an unfinished dependency is skipped,
+            however high it scores.
 
         impact:
           type: integer
+          description: >
+            1-10. How much the project gains from this being done well,
+            judged against its milestone's goal rather than against the
+            whole roadmap.
 
         confidence:
           type: integer
+          description: >
+            1-10. How sure we are that doing this task actually delivers
+            the impact above. It captures doubt about the value or the
+            approach — never about effort, which is `ease`, and never
+            about whether the problem is real, which is
+            `evidence_confidence`. A task can be certainly worth doing
+            (high impact) and still land uncertainly (low confidence);
+            that pairing is the point of having both.
 
         ease:
           type: integer
+          description: >
+            1-10. How little work it is. 10 is a one-line change, 1 is
+            days of work across both components.
 
         ICE:
-          type: number
+          type: integer
+          description: >
+            impact × confidence × ease, so 1-1000. Recompute it whenever
+            a factor changes. Ranking uses it only as a tie-breaker,
+            after milestone order, status, and the milestone's own task
+            order.
+
+        evidence_confidence:
+          type: integer
+          description: >
+            1-10. How sure we are that the problem described is real and
+            correctly characterised — the confidence of the Evidence
+            section, not of the fix. A finding can be certain (10) while
+            the value of acting on it is not, so this is independent of
+            `confidence`. For the tasks carried over from the original
+            architecture and drift review, this is that review's
+            per-finding confidence, preserved unchanged.
 
         consistency:
-          type: number
+          type: integer
+          description: >
+            1-10 for the state of the area this task touches, where 1
+            means it has likely drifted from the documented architecture
+            and 10 means it is highly consistent with it. A property of
+            the subject area, not of the task or its quality — which is
+            why the bugs mined out of the drift review score low and the
+            new features score high.
 
       optional_fields:
 
         legacy_id:
           type: string
+          description: >
+            Identifier from the CSV roadmap this task was migrated from.
+            Traceability only; never changes and is never assigned to a
+            task created here.
 
         tags:
           type: list<string>
+          description: >
+            Free-form labels for grouping across epics. No tool reads
+            them; they exist for search.
 
         created:
           type: datetime
+          description: >
+            When the task was created.
 
         updated:
           type: datetime
+          description: >
+            When the task definition last changed. Status changes during
+            execution do not count; `40-log.md` records those.
 
         owner:
           type: string
+          description: >
+            Who is responsible for the task. Absent means unassigned.
+
+        ai_confidence:
+          type: integer
+          description: >
+            1-5. The authoring agent's confidence that this task, as
+            written, is understood and aligned well enough that
+            executing it will be accepted at review without its Goal or
+            Acceptance Criteria changing. It scores the task definition,
+            not the difficulty, the value, or the implementation.
+            Set by an agent, never edited by a human, and never an input
+            to `ICE` or to ranking — it is a preparation-quality signal,
+            which is why it uses a different scale from the ICE fields.
+            Its absence is meaningful: a task without it predates the
+            field and has never been examined for this. The levels and
+            the rules for setting it are in `instructions.md`.
+
+        ai_confidence_reason:
+          type: string
+          description: >
+            One line naming what is missing and what would raise the
+            score. Required whenever `ai_confidence` is below 5, because
+            a self-reported number nobody can audit is worth nothing.
 
     10-description.md: markdown
 
@@ -444,6 +582,12 @@ validation:
     - All referenced epics MUST exist.
     - All referenced milestones MUST exist.
     - All referenced tasks MUST exist.
+    - ICE MUST equal impact × confidence × ease.
+    - impact, confidence, ease, evidence_confidence and consistency
+      MUST be between 1 and 10.
+    - ai_confidence, when present, MUST be between 1 and 5.
+    - ai_confidence_reason MUST be present when ai_confidence is
+      below 5.
 
   immutability:
 

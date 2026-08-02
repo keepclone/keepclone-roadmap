@@ -10,8 +10,9 @@ components:
 depends_on:
   - U001
 impact: 6
-confidence: 6
+confidence: 5
 ease: 4
-ICE: 144
+ICE: 120
+evidence_confidence: 6
 consistency: 6
 created: 2026-08-02

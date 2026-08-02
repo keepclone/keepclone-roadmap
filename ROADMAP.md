@@ -13,8 +13,6 @@ roadmap/
 ├── ROADMAP.md
 ├── schema.yml
 ├── instructions.md
-├── mapping.md
-├── migration.md
 ├── bin/            read-only tools over this directory, see bin/README.md
 ├── epics/          E01 … E16, one directory each
 ├── gen/            generated artifacts, untracked
@@ -32,8 +30,6 @@ creation to `done`, and `00-meta.yml` records where it stands.
 | ----------------- | ------------------------------------------------------------- |
 | `schema.yml`      | Defines the data model and validation rules.                  |
 | `instructions.md` | Defines the workflow for humans and AI agents.                |
-| `mapping.md`      | Defines how the legacy CSV roadmap was migrated here.         |
-| `migration.md`    | Records what that migration did: the legacy id map and the decisions taken. |
 
 ## Tools
 
