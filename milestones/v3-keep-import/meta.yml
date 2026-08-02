@@ -1,0 +1,19 @@
+id: v3
+title: "import from Keep without losing anything"
+status: backlog
+goal: >-
+  Take a Google Takeout export into an account with no user information
+  lost, and a harness that proves it.
+target_date: null
+epics:
+  - E12
+tasks:
+  - F014
+  - F015
+  - F016
+  - F017
+  - F018
+  - F019
+  - F020
+  - T012
+  - U004

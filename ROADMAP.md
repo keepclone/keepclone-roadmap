@@ -18,12 +18,13 @@ roadmap/
 ├── bin/            read-only tools over this directory, see bin/README.md
 ├── epics/          E01 … E16, one directory each
 ├── gen/            generated artifacts, untracked
-├── milestones/     v1 … v5, under their status folder
-└── tasks/          one directory per task, under its status folder
+├── milestones/     v1 … v5, one directory each
+└── tasks/          one directory per task
 ```
 
-Status folders exist only once something is in them, because Git cannot
-track an empty directory. Today that means `2-ready` and `4-backlog`.
+Status is metadata, not location: a task keeps its directory from
+creation to `done`, and `00-meta.yml` records where it stands.
+`bin/roadmap.py status` is how you see the board by status.
 
 ## Purpose of Each File
 
@@ -42,6 +43,7 @@ needs Python 3 and PyYAML, and never writes a roadmap file.
 ```sh
 doc/roadmap/bin/roadmap.py next          # what should I work on?
 doc/roadmap/bin/roadmap.py next --json
+doc/roadmap/bin/roadmap.py status        # where does every task stand?
 doc/roadmap/bin/roadmap.py overview      # what is on the board?
 ```
 
@@ -50,20 +52,24 @@ blocking, with the reason it won and the skill to run on it. It ranks by
 milestone order, then task status, then the milestone's `tasks:` order,
 then ICE.
 
+`status` prints one line per task — milestone id, task id, status, title
+— so `| grep ready` and `| grep '^v1 '` answer the questions the status
+folders used to answer by their names.
+
 `overview` writes every task — all of `00-meta.yml` plus the full
 `10-description.md` — to `gen/tasks.csv`, sorted by lifecycle status and
 then by ICE score. It excludes the execution files (prompt, plan, log,
 result), which are task memory rather than roadmap data.
 
-Both report the inconsistencies they can see — status not matching its
-folder, duplicate ids, missing required files — while still answering.
+All three report the inconsistencies they can see — an unknown status,
+duplicate ids, missing required files — while still answering.
 `bin/README.md` documents the ranking, the skipped-task reasons and the
 CSV columns in full.
 
 ## Where to Start
 
-`milestones/2-ready/v1-make-it-usable/description.md` is the current
-milestone: what it contains, why, and the order its 34 tasks run in.
+`milestones/v1-make-it-usable/description.md` is the current milestone:
+what it contains, why, and the order its 34 tasks run in.
 
 ## Workflow
 
@@ -87,7 +93,7 @@ Additional states:
 * deprecated
 * cancelled
 
-Task status is stored in `00-meta.yml` and mirrored by the directory structure.
+Task status is stored in `00-meta.yml`, and nowhere else.
 
 ## Design Principles
 

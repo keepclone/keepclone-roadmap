@@ -1,0 +1,27 @@
+id: v4
+title: "search and the UX around it"
+status: backlog
+goal: >-
+  Make notes findable, and finish the surfaces that make the app pleasant to
+  live in.
+target_date: null
+epics:
+  - E03
+  - E05
+  - E07
+  - E13
+  - E14
+  - E15
+tasks:
+  - F021
+  - F022
+  - F023
+  - F024
+  - F025
+  - F026
+  - F027
+  - F028
+  - F029
+  - F030
+  - F031
+  - T013

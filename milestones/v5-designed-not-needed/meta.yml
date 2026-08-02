@@ -1,0 +1,24 @@
+id: v5
+title: "designed, not needed to be usable"
+status: backlog
+goal: >-
+  Everything specified somewhere that does not block one person using this
+  app for their own notes on their own devices.
+target_date: null
+epics:
+  - E01
+  - E04
+  - E05
+  - E14
+  - E16
+tasks:
+  - D009
+  - F032
+  - F033
+  - F034
+  - F035
+  - F036
+  - F037
+  - F038
+  - U005
+  - U006

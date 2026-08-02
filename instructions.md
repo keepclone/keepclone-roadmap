@@ -28,9 +28,11 @@ The canonical source of truth is:
 2. repository contents
 3. project documentation
 
-The directory structure is a human-friendly projection of the metadata.
+A task lives in one directory, `tasks/<id>-<slug>/`, whatever its status.
 
-The task status stored in `00-meta.yml` MUST always match the containing status folder.
+The status stored in `00-meta.yml` is the only record of it. Changing a status is a one-line edit, never a directory move.
+
+To see the board by status, use `bin/roadmap.py status`.
 
 ---
 

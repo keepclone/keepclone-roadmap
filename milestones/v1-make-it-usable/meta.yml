@@ -1,0 +1,52 @@
+id: v1
+title: "make it usable"
+status: ready
+goal: >-
+  Repair the drift the review found, close every path that can lose a note,
+  and give the editor and labels the shape the product spec describes.
+target_date: null
+epics:
+  - E01
+  - E02
+  - E03
+  - E04
+  - E05
+  - E06
+  - E07
+  - E08
+  - E09
+tasks:
+  - D001
+  - D003
+  - D006
+  - T002
+  - B001
+  - T003
+  - T010
+  - T009
+  - B002
+  - B005
+  - B007
+  - T004
+  - B004
+  - T005
+  - U002
+  - T006
+  - T007
+  - T008
+  - U001
+  - T001
+  - B003
+  - B006
+  - F001
+  - F002
+  - T011
+  - F003
+  - F004
+  - F005
+  - F006
+  - F007
+  - D007
+  - D002
+  - D004
+  - D005
