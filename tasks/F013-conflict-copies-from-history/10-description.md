@@ -25,6 +25,6 @@ new note the user can compare. Do not start on OT or CRDTs.
 
 # Evidence
 
-- next-iteration.md:57-66
-- ADR-0016
-- inventory.md F1
+- ADR-0016 - the retained history a copy is reconstructed from
+- doc/architecture.md:289 - last-write-wins losing one side, accepted
+  deliberately
