@@ -65,7 +65,7 @@ status:
   description: >
     A status lives in the item's metadata file and nowhere else.
     Tasks and milestones sit directly in their directory, so a status
-    change is one edit rather than a directory move.
+    change is a single edit.
     Use the tools to see the board by status: `roadmap.py status`.
 
   allowed:
@@ -464,21 +464,21 @@ status_requirements:
       - 10-description.md
 
   deprecated:
-
+    final: true
     required:
 
       - 00-meta.yml
       - 10-description.md
 
   cancelled:
-
+    final: true
     required:
 
       - 00-meta.yml
       - 10-description.md
 
   done:
-
+    final: true
     required:
 
       - 00-meta.yml
