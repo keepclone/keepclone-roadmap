@@ -1,0 +1,151 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://keepclone.local/roadmap/task-meta.schema.json",
+  "title": "Roadmap task metadata",
+  "description": "Machine-checkable form of the task section of schema.yml, which stays the prose source of truth. Keep the two in step: a field added there without being added here is reported as an error by the editor.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "status",
+    "epic",
+    "milestone",
+    "abstract",
+    "components",
+    "depends_on",
+    "impact",
+    "confidence",
+    "ease",
+    "ICE",
+    "evidence_confidence",
+    "consistency"
+  ],
+  "properties": {
+    "id": {
+      "description": "Permanent identity: a type prefix (F feature, T todo, B bug, D documentation, U unclear) plus a number. Names the task directory.",
+      "type": "string",
+      "pattern": "^[FTBDU][0-9]{3}$"
+    },
+    "title": {
+      "description": "What the task does, in the imperative.",
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "description": "Where the task stands. This field is the only record of it; the directory does not encode status.",
+      "enum": [
+        "backlog",
+        "ready",
+        "in-progress",
+        "review",
+        "blocked",
+        "done",
+        "deprecated",
+        "cancelled"
+      ]
+    },
+    "epic": {
+      "description": "The epic this task belongs to.",
+      "type": "string",
+      "pattern": "^E[0-9]{2}$"
+    },
+    "milestone": {
+      "description": "The release this task is planned for, or null when it has not been placed.",
+      "type": ["string", "null"],
+      "pattern": "^v[0-9]+$"
+    },
+    "abstract": {
+      "description": "The problem in one line -- what is wrong or missing, not how it is fixed.",
+      "type": "string",
+      "minLength": 1
+    },
+    "components": {
+      "description": "Which sides of the wire the work touches.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["backend", "frontend"] }
+    },
+    "depends_on": {
+      "description": "Tasks that must be finished first. A filter, not a ranking signal.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[FTBDU][0-9]{3}$" }
+    },
+    "impact": {
+      "description": "1-10. How much the project gains from this being done well, judged against its milestone's goal.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "confidence": {
+      "description": "1-10. How sure we are that doing this delivers the impact. Never about effort, never about whether the problem is real.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "ease": {
+      "description": "1-10. How little work it is. 10 is a one-line change.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "ICE": {
+      "description": "impact x confidence x ease. Recompute whenever a factor changes.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "evidence_confidence": {
+      "description": "1-10. How sure we are the problem described is real and correctly characterised.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "consistency": {
+      "description": "1-10 for the area this task touches: 1 has drifted from the documented architecture, 10 is highly consistent with it. A property of the area, not of the task.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "legacy_id": {
+      "description": "Identifier from the CSV roadmap this task was migrated from. Traceability only; never assigned to a task created here.",
+      "type": "string"
+    },
+    "tags": {
+      "description": "Free-form labels for grouping across epics. No tool reads them.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string" }
+    },
+    "owner": {
+      "description": "Who is responsible. Absent means unassigned.",
+      "type": "string"
+    },
+    "created": {
+      "description": "When the task was created. Untyped on purpose: YAML parses a bare date into a timestamp node, and typing it as a string would flag every existing file."
+    },
+    "updated": {
+      "description": "When the task definition last changed. Status changes during execution do not count; 40-log.md records those. Untyped for the same reason as created."
+    },
+    "ai_confidence": {
+      "description": "1-5. The authoring agent's confidence that the task as written will be accepted at review without its Goal or Acceptance Criteria changing. Scores the definition, not the work. Set by agents, never edited by humans, never an input to ICE. See instructions.md.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "ai_confidence_reason": {
+      "description": "One line naming what is missing and what would raise the score. Mandatory below 5.",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "if": {
+    "properties": { "ai_confidence": { "type": "integer", "maximum": 4 } },
+    "required": ["ai_confidence"]
+  },
+  "then": {
+    "required": ["ai_confidence_reason"]
+  }
+}

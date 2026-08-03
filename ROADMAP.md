@@ -12,6 +12,7 @@ The repository is the single source of truth. Any generated artifacts (CSV, JSON
 roadmap/
 ├── ROADMAP.md
 ├── schema.yml
+├── task-meta.schema.json
 ├── instructions.md
 ├── bin/            read-only tools over this directory, see bin/README.md
 ├── epics/          E01 … E16, one directory each
@@ -26,10 +27,16 @@ creation to `done`, and `00-meta.yml` records where it stands.
 
 ## Purpose of Each File
 
-| File              | Purpose                                                       |
-| ----------------- | ------------------------------------------------------------- |
-| `schema.yml`      | Defines the data model and validation rules.                  |
-| `instructions.md` | Defines the workflow for humans and AI agents.                |
+| File                    | Purpose                                                 |
+| ----------------------- | ------------------------------------------------------- |
+| `schema.yml`            | Defines the data model and validation rules.            |
+| `task-meta.schema.json` | The task half of `schema.yml`, in a form editors check. |
+| `instructions.md`       | Defines the workflow for humans and AI agents.          |
+
+`task-meta.schema.json` follows `schema.yml` rather than competing with
+it: the prose stays the source of truth, and a field added there has to be
+added here too or editors will report it as disallowed. `.vscode/settings.json`
+maps it onto `tasks/*/00-meta.yml`.
 
 ## Tools
 
