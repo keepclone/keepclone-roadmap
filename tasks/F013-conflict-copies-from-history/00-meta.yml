@@ -1,18 +1,26 @@
 id: F013
 legacy_id: R41
-title: "Conflict copies from retained history"
-status: backlog
+title: "Review conflict copies, and recover forks from history"
+status: ready
 epic: E01
 milestone: v2
-abstract: "Last-write-wins loses one side silently"
+abstract: "A conflict copy exists but cannot be compared or resolved"
 components:
   - frontend
 depends_on:
   - U001
+  - B010
 impact: 6
-confidence: 5
+confidence: 7
 ease: 4
-ICE: 120
-evidence_confidence: 6
+ICE: 168
+evidence_confidence: 9
 consistency: 6
 created: 2026-08-02
+updated: 2026-08-09
+ai_confidence: 4
+ai_confidence_reason: >-
+  Re-scoped over ADR-0027, which was argued in full with the user; the
+  review actions and the branch-style comparison are the user's own
+  sketch. Not 5 because the plan anticipates B010 implementation shapes
+  (copy title, anomaly log form) that do not exist yet.
