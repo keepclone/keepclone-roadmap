@@ -10,6 +10,7 @@ components:
 depends_on:
   - U001
   - B010
+  - F012
 impact: 6
 confidence: 7
 ease: 4
@@ -17,10 +18,11 @@ ICE: 168
 evidence_confidence: 9
 consistency: 6
 created: 2026-08-02
-updated: 2026-08-09
-ai_confidence: 4
+updated: 2026-08-12
+ai_confidence: 3
 ai_confidence_reason: >-
-  Re-scoped over ADR-0027, which was argued in full with the user; the
-  review actions and the branch-style comparison are the user's own
-  sketch. Not 5 because the plan anticipates B010 implementation shapes
-  (copy title, anomaly log form) that do not exist yet.
+  Was 4, re-scoped over ADR-0027 with the user. Capped at 3 by an
+  acceptance criterion added on 2026-08-12: F012 restores deleted notes
+  through the same copy path, so they carry a Conflicted copy: title with
+  nothing to conflict with, and what they should be called instead has not
+  been put to the user. Answering that raises it back.
