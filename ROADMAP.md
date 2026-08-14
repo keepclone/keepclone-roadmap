@@ -23,7 +23,8 @@ roadmap/
 
 Status is metadata, not location: a task keeps its directory from
 creation to `done`, and `00-meta.yml` records where it stands.
-`bin/roadmap.py status` is how you see the board by status.
+`bin/roadmap.py status` is how you see the board by status
+(add `-d` for details incl. dependencies).
 
 ## Purpose of Each File
 
@@ -47,7 +48,9 @@ needs Python 3 and PyYAML, and never writes a roadmap file.
 doc/roadmap/bin/roadmap.py next          # what should I work on?
 doc/roadmap/bin/roadmap.py next --json
 doc/roadmap/bin/roadmap.py status        # where does every task stand?
-doc/roadmap/bin/roadmap.py overview      # what is on the board?
+doc/roadmap/bin/roadmap.py status -d     # ... with details incl. dependencies
+doc/roadmap/bin/roadmap.py status -d -sort milestone  # ... tasks in order as defined by the milestone
+doc/roadmap/bin/roadmap.py overview      # Generates a csv with all details
 ```
 
 `next` proposes the highest ranked task that no unfinished dependency is
@@ -60,19 +63,9 @@ then ICE.
 folders used to answer by their names.
 
 `overview` writes every task — all of `00-meta.yml` plus the full
-`10-description.md` — to `gen/tasks.csv`, sorted by lifecycle status and
-then by ICE score. It excludes the execution files (prompt, plan, log,
-result), which are task memory rather than roadmap data.
+`10-description.md` — to `gen/tasks.csv`.
 
-All three report the inconsistencies they can see — an unknown status,
-duplicate ids, missing required files — while still answering.
-`bin/README.md` documents the ranking, the skipped-task reasons and the
-CSV columns in full.
-
-## Where to Start
-
-`milestones/v1-make-it-usable/description.md` is the current milestone:
-what it contains, why, and the order its 34 tasks run in.
+[`bin/README.md`](bin/README.md) documents details.
 
 ## Workflow
 
