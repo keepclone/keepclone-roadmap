@@ -492,20 +492,16 @@ status_requirements:
 files:
 
   00-meta.yml:
-
     purpose: >
       Structured machine-readable metadata.
       Source of truth for all structured information.
 
   10-description.md:
-
     purpose: >
       Human-readable problem description.
       Describes why the work exists.
       Contains acceptance criteria and evidence.
-
     required_sections:
-
       - Abstract
       - Context
       - Goal
@@ -513,19 +509,15 @@ files:
       - Evidence
 
   20-prompt.md:
-
     purpose: >
       Execution prompt prepared for an AI agent.
       May evolve before execution.
       Not considered long-term project documentation.
 
   30-plan.md:
-
     purpose: >
       Execution plan produced before implementation.
-
     recommended_sections:
-
       - Analysis
       - Implementation Strategy
       - Files to Modify
@@ -533,33 +525,35 @@ files:
       - Risks
 
   40-log.md:
-
     purpose: >
       Execution journal.
       Used as persistent task memory.
-
     constraints:
-
       append_only: true
 
   50-result.md:
-
     purpose: >
       Final execution summary.
-
-    format:
-
-      conventional_commit: true
-      add_task_id_to_to_end_of_commit: true
-
     recommended_sections:
-
       - Commit
       - Summary
       - Changes
       - Tests
       - Documentation
       - Follow-up
+    commit:
+      format: conventional
+      task_hints:
+        in_msg:
+          render: optional
+          format: "<task-id>"
+        end_of_msg:
+          render: when_ids_available
+          format: "<keyword> <task-id>[, <keyword> <task-id>]*"
+          keywords_semantics_soure: task.status
+          examples:
+            - 'Closes F001'
+            - 'Closes F001, Creates T020, Deprecates R001'
 
 ###############################################################################
 # Validation Rules
@@ -612,5 +606,3 @@ generated:
     - roadmap.csv
     - roadmap.json
     - milestone-summary.md
-    - dependency-graph.html
-    - dashboard.html
