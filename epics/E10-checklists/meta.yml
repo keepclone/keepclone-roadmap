@@ -1,5 +1,10 @@
 id: E10
 title: "Checklists"
 status: backlog
+description: >
+  ADR-0007 settles that a checklist is a view over an ordinary note rather
+  than a second kind of note. This is that view, and the interaction
+  Keep's users expect from it.
+
 components:
   - frontend

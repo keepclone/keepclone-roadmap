@@ -25,7 +25,6 @@ repository:
 
         required_files:
           - meta.yml
-          - description.md
 
       milestones:
 
@@ -34,9 +33,7 @@ repository:
           filename_pattern: "<id>-<slug>"
 
           required_files:
-
             - meta.yml
-            - description.md
 
       tasks:
 
@@ -153,6 +150,11 @@ epic:
             Where the epic stands. An epic is done when nothing is left
             to do in its subject, not when its current tasks are done.
 
+        description:
+          type: string
+          description: >
+            A short (2-4 lines) description of what the epic is about.
+
         components:
           type: list<string>
           description: >
@@ -172,8 +174,6 @@ epic:
           description: >
             Free-form labels for grouping across epics. No tool reads
             them; they exist for search.
-
-    description.md: markdown
 
 ###############################################################################
 # Milestone Schema
@@ -230,8 +230,6 @@ milestone:
             The tasks in this release, in the order they should run.
             That order outranks ICE: it is where the plan overrides the
             score.
-
-    description.md: markdown
 
 ###############################################################################
 # Task Schema

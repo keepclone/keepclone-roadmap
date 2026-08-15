@@ -1,6 +1,11 @@
 id: E07
 title: "Code health"
 status: ready
+description: >
+  Structural work with no user-visible effect: one funnel per kind of
+  state, one assembler per record, one home per wire type, and tests for
+  the primitives other work is about to build on.
+
 components:
   - backend
   - frontend

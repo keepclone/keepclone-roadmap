@@ -1,6 +1,13 @@
 id: E12
 title: "Notes in, and notes out"
 status: backlog
+description: >
+  Take a Google Takeout export and land it in an account without losing
+  any user information - and be able to prove that claim rather than
+  assert it. Both directions belong here: our own export is the only copy
+  of an account a user can hold, and reading it back in is the same
+  writing path with a different source format.
+
 components:
   - backend
   - frontend

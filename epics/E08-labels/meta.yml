@@ -1,5 +1,10 @@
 id: E08
 title: "Labels"
 status: ready
+description: >
+  Labels are nearly finished. What is left is one rule that decides both
+  how names order and when two names are the same thing, and letting a
+  label be created from the two places that ask for one.
+
 components:
   - frontend

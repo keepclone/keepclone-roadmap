@@ -1,6 +1,12 @@
 id: E01
 title: "Sync integrity"
 status: ready
+description: >
+  Everything that decides whether a change written on one device arrives,
+  exactly once, on every other one. The cursor protocol, the outgoing queue,
+  the retention rules that decide when a record may stop existing, and the
+  failures that today pass unnoticed.
+
 components:
   - backend
   - frontend

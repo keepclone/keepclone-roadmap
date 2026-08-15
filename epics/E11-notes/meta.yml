@@ -1,5 +1,9 @@
 id: E11
 title: "Notes"
 status: backlog
+description: >
+  The notes list itself, as distinct from the editor: how notes are
+  ordered and presented before one is opened.
+
 components:
   - frontend

@@ -1,5 +1,9 @@
 id: E09
 title: "Trash"
 status: ready
+description: >
+  Deletion as a user sees it: a note leaves the list, can be brought back
+  for a while, and then genuinely goes.
+
 components:
   - frontend

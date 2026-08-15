@@ -1,5 +1,10 @@
 id: E13
 title: "Search"
 status: backlog
+description: >
+  Finding a note. The server never sees plaintext, so the index is the
+  client's job: this is where the blind-server decision costs something
+  real.
+
 components:
   - frontend

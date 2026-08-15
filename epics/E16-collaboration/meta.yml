@@ -1,6 +1,10 @@
 id: E16
 title: "Collaboration"
 status: backlog
+description: >
+  Sharing a note with another account, which the encryption format was
+  designed for and nothing has yet used.
+
 components:
   - backend
   - frontend

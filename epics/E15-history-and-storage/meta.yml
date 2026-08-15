@@ -1,6 +1,11 @@
 id: E15
 title: "History & storage"
 status: backlog
+description: >
+  Every version of every note is retained and nobody can see what that
+  costs. Making history visible, restorable, and governed by a policy
+  somebody chose.
+
 components:
   - backend
   - frontend

@@ -1,5 +1,9 @@
 id: E02
 title: "Notes editor"
 status: ready
+description: >
+  The screen a user spends their time in: what it can do to a note, and
+  what happens to it when the same note changes somewhere else.
+
 components:
   - frontend

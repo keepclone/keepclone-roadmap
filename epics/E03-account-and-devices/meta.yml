@@ -1,6 +1,10 @@
 id: E03
 title: "Account & devices"
 status: ready
+description: >
+  Enrolling a device into an account, and keeping a returning device
+  honest about what the account has since become.
+
 components:
   - backend
   - frontend

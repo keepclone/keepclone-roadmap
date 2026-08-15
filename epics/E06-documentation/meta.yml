@@ -1,6 +1,11 @@
 id: E06
 title: "Documentation"
 status: ready
+description: >
+  Keeping the written system and the built system the same system.
+  Corrections to ADRs, architecture docs, code comments and the tools
+  those documents cite.
+
 components:
   - backend
   - frontend

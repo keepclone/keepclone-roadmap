@@ -1,5 +1,10 @@
 id: E14
 title: "UX"
 status: backlog
+description: >
+  The surfaces that make the app pleasant rather than merely correct:
+  multi-select, settings, ordering, language, onboarding, and how the app
+  presents itself.
+
 components:
   - frontend

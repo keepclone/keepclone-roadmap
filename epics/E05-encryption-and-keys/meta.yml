@@ -1,6 +1,10 @@
 id: E05
 title: "Encryption & keys"
 status: ready
+description: >
+  The key material an account holds, who can change it, and what it
+  protects on the device as well as on the wire.
+
 components:
   - backend
   - frontend

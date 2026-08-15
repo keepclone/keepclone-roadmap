@@ -1,6 +1,11 @@
 id: E04
 title: "Platform & ops"
 status: ready
+description: >
+  The server as something operated rather than written: what it will
+  accept, what it will store for free, which platforms are supported, and
+  what it can be trusted about.
+
 components:
   - backend
   - frontend
