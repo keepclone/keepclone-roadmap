@@ -8,7 +8,6 @@ target_date: null
 epics:
   - E12
 tasks:
-  - F014
   - F015
   - F016
   - F017
