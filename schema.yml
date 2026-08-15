@@ -539,19 +539,6 @@ files:
       - Tests
       - Documentation
       - Follow-up
-    commit:
-      format: conventional
-      task_hints:
-        in_msg:
-          render: optional
-          format: "<task-id>"
-        end_of_msg:
-          render: when_ids_available
-          format: "<keyword> <task-id>[, <keyword> <task-id>]*"
-          keywords_semantics_soure: task.status
-          examples:
-            - 'Closes F001'
-            - 'Closes F001, Creates T020, Deprecates R001'
 
 ###############################################################################
 # Validation Rules
