@@ -1,4 +1,4 @@
-version: "1.0"
+version: "2.0"
 
 description: >
   Canonical schema for the AI-native roadmap system.
@@ -15,9 +15,10 @@ repository:
   roadmap:
 
     files:
+      - ROADMAP.md
       - schema.yml
-      - instructions.yml
-      - mapping.yml
+      - instructions.md
+      - task-meta.schema.json
 
     directories:
 
@@ -48,7 +49,6 @@ repository:
 
           optional_files:
 
-            - 20-prompt.md
             - 30-plan.md
             - 40-log.md
             - 50-result.md
@@ -401,8 +401,6 @@ task:
 
     10-description.md: markdown
 
-    20-prompt.md: markdown
-
     30-plan.md: markdown
 
     40-log.md: markdown
@@ -421,7 +419,6 @@ status_requirements:
 
       - 00-meta.yml
       - 10-description.md
-      - 20-prompt.md
       - 30-plan.md
       - 40-log.md
       - 50-result.md
@@ -432,7 +429,6 @@ status_requirements:
 
       - 00-meta.yml
       - 10-description.md
-      - 20-prompt.md
       - 30-plan.md
       - 40-log.md
 
@@ -442,7 +438,6 @@ status_requirements:
 
       - 00-meta.yml
       - 10-description.md
-      - 20-prompt.md
       - 30-plan.md
 
   blocked:
@@ -451,7 +446,6 @@ status_requirements:
 
       - 00-meta.yml
       - 10-description.md
-      - 20-prompt.md
       - 30-plan.md
 
   backlog:
@@ -506,32 +500,32 @@ files:
       - Acceptance Criteria
       - Evidence
 
-  20-prompt.md:
-    purpose: >
-      Execution prompt prepared for an AI agent.
-      May evolve before execution.
-      Not considered long-term project documentation.
-
   30-plan.md:
     purpose: >
-      Execution plan produced before implementation.
+      Everything the executing agent acts on. Produced before
+      implementation; may evolve during it.
     recommended_sections:
       - Analysis
       - Implementation Strategy
       - Files to Modify
       - Task Checklist
+      - Boundaries
+      - Definition of done
       - Risks
 
   40-log.md:
     purpose: >
-      Execution journal.
-      Used as persistent task memory.
+      What happened during this execution, for whoever picks the area up
+      next. Dead ends, corrections, changed plans, blockers — not
+      narration. Facts about the system go to its documentation;
+      decisions that outlive the task become ADRs.
     constraints:
       append_only: true
 
   50-result.md:
     purpose: >
-      Final execution summary.
+      The final state of the work, for the reviewer. Updated in place
+      when review sends the task back; never an amendment history.
     recommended_sections:
       - Commit
       - Summary
@@ -539,6 +533,7 @@ files:
       - Tests
       - Documentation
       - Follow-up
+      - Friction
 
 ###############################################################################
 # Validation Rules

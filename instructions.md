@@ -1,6 +1,6 @@
 # Roadmap Workflow Instructions
 
-Version: **1.0**
+Version: **2.0**
 
 This document defines how roadmap items are created, prepared, executed, reviewed and completed.
 
@@ -53,7 +53,6 @@ Examples:
 
 * execution logs
 * implementation plan
-* execution prompt
 * execution result
 
 ---
@@ -109,13 +108,12 @@ The task has been prepared and can immediately be executed.
 
 Required:
 
-* `20-prompt.md`
 * `30-plan.md`
 
 Typical work:
 
-* improve prompt
-* improve implementation plan
+* improve the implementation plan
+* sharpen its boundaries and its done gate
 
 ---
 
@@ -233,23 +231,11 @@ Should NOT contain:
 
 ---
 
-## 20-prompt.md
-
-Purpose:
-
-Execution instructions for an AI agent.
-
-This document may evolve before execution.
-
-It is NOT intended as permanent project documentation.
-
----
-
 ## 30-plan.md
 
 Purpose:
 
-Execution strategy.
+Everything the executing agent acts on.
 
 A good plan contains:
 
@@ -257,9 +243,16 @@ A good plan contains:
 * implementation strategy
 * affected files
 * ordered checklist
+* **boundaries** — what must not be touched, and why
+* **definition of done** — runnable checks, scoped to what this task affects
 * identified risks
 
-Plans MAY evolve during execution.
+Boundaries and the done gate are the plan's load-bearing halves. They come
+out of the preparation session with the user and are recorded nowhere else;
+without them the executor rediscovers the scope, and usually redraws it.
+
+Plans MAY evolve during execution. A plan that no longer describes the work
+is worse than no plan.
 
 ---
 
@@ -267,29 +260,33 @@ Plans MAY evolve during execution.
 
 Purpose:
 
-Persistent execution memory.
+What happened during this execution, for whoever picks this area up next.
 
-This document is append-only.
+Append-only: never rewrite or remove an earlier entry.
 
-Never rewrite previous entries.
+An entry earns its place by recording something a reader could not
+reconstruct from the diff:
 
-Never remove previous entries.
+* a dead end, and why it was abandoned
+* a correction from the user
+* why the plan changed
+* a blocker
 
-Every log entry SHOULD contain:
+Not the log:
 
-* timestamp
-* actor
-* performed action
-* reasoning
-* next planned step
+* narration of steps that worked
+* timestamps and step counts
+* anything restating the plan
 
-Suitable content:
+Two kinds of knowledge leave the log entirely, because a task directory is
+not where anyone looks for them:
 
-* discoveries
-* failed attempts
-* implementation progress
-* blockers
-* important decisions
+* **a fact about how the system or a framework behaves** goes into the
+  documentation of its subject — the theming doc for a theming trap. The
+  global "things that bit us" files are for cross-cutting traps only. The
+  test is whether someone who does not know it would write wrong code.
+* **a decision whose reach outlives the task** becomes an ADR. A decision
+  buried in a task description is a decision nobody will find.
 
 ---
 
@@ -297,20 +294,25 @@ Suitable content:
 
 Purpose:
 
-Summarize the completed work.
+The final state of the work, for the reviewer.
 
-This document is **not** an execution log.
-
-The first section SHOULD be a Conventional Commit proposal.
+This is not an execution log and not a history. If review sends the task
+back, update this file in place — never append an amendment. What the
+reviewer needs is what is true now, plus what was learned and decided.
 
 Recommended sections:
 
-* Commit
+* Commit — the proposed message; the agent proposes, never commits
 * Summary
 * Changes
 * Tests
-* Documentation Updates
+* Documentation
 * Follow-up
+* Friction — where the workflow, tooling or instructions got in the way
+
+Friction is an observation, not a proposal. Record what happened; whether
+it is worth changing is decided later, across several tasks, by
+`workflow-retro`.
 
 ---
 
@@ -514,7 +516,7 @@ Humans are responsible for:
 * reviewing completed work
 * splitting or merging tasks
 * improving descriptions
-* improving prompts
+* accepting a task and merging it
 
 ---
 
@@ -540,6 +542,7 @@ Allowed transitions:
 ```
 backlog
     → ready
+    → in-progress          (a small task executed without a separate prepare pass)
     → cancelled
     → deprecated
 
@@ -547,14 +550,18 @@ ready
     → in-progress
     → backlog
     → blocked
+    → cancelled
+    → deprecated
 
 in-progress
     → review
+    → backlog              (the approach changed and needs re-planning)
     → blocked
     → cancelled
 
 blocked
     → in-progress
+    → backlog
     → cancelled
     → deprecated
 
