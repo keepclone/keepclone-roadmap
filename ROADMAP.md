@@ -65,9 +65,11 @@ blocking, with the reason it won and the skill to run on it. It ranks by
 milestone order, then task status, then the milestone's `tasks:` order,
 then ICE.
 
-`status` prints one line per task — milestone id, task id, status, title
-— so `| grep ready` and `| grep '^v1 '` answer the questions the status
-folders used to answer by their names.
+`status` prints one line per task — milestone id, task id, status,
+holder, title — so `| grep ready` and `| grep '^v1 '` answer the
+questions the status folders used to answer by their names. The holder
+is the worktree and branch working on the task, derived from the local
+branches, so the board says who is on what before the work is merged.
 
 `overview` writes every task — all of `00-meta.yml` plus the full
 `10-description.md` — to `gen/tasks.csv`.

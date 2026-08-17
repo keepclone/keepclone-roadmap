@@ -123,6 +123,16 @@ allocates against every branch, not against the checkout.
 
 ---
 
+## A task's branch carries its id
+
+`<type>/<TaskID>-<slug>`, the branch name `task-execute` cuts. The id in
+the name is what lets `cairn roadmap status` say which worktree holds
+which task, derived from the local branches with nothing recorded
+anywhere. A branch that names no task is invisible to the board, and the
+work it carries looks unclaimed from every other worktree.
+
+---
+
 ## Milestone and order change together
 
 A task's milestone lives in `00-meta.yml`; its position lives in that
