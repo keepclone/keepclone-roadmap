@@ -502,7 +502,9 @@ If changes are required:
 
 * move task back to `in-progress`
 
-Only accepted work MAY transition to `done`.
+Only accepted work MAY transition to `done`, and `bin/cairn task accept
+<ID>` performs that transition — status, archive and the amend onto the
+branch's tip commit — then prints the merge for the maintainer to run.
 
 ---
 

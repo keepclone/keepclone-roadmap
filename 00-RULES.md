@@ -95,11 +95,22 @@ move to the archive, amend onto the task's tip commit — and refuses unless:
 ```yaml
 - status is review
 - the tip commit is not reachable from main
-- the working tree holds nothing else uncommitted
+- the working tree holds nothing else uncommitted, an untracked file
+  included
 ```
 
+An amend folds in whatever is staged, so the only tree in which what it
+folds in is known is an empty one. Every precondition is answered before
+the first write, so a refusal leaves the repository exactly as it found
+it, and exits 2 — an answer, not a failure.
+
+A branch where no commit carries `Closes <ID>` **warns and proceeds**. A
+cross-check that blocked would be a second source of truth, which is the
+thing being avoided.
+
 Amending is what keeps a status-only commit out of the history: the commit
-being changed has not reached `main` yet.
+being changed has not reached `main` yet. The merge that follows is
+printed, addressed at the worktree holding `main`, and never run.
 
 ---
 
@@ -130,7 +141,11 @@ never:
   - "encode status in a directory name"
   - "write a roadmap file from a generated artefact"
   - "modify a task other than the one it was given"
-  - "commit or push on the maintainer's behalf"
+  - >-
+    commit or push on the maintainer's behalf. `task accept` amends a
+    commit the maintainer already made, on a branch that has not
+    reached `main`, and prints the merge rather than running it: no
+    commit of its own, and nothing leaves the machine.
 ```
 
 `bin/cairn` is read-only over the roadmap except for the commands named
