@@ -109,6 +109,12 @@
       "minimum": 1,
       "maximum": 10
     },
+    "derives_from": {
+      "description": "Principles or decisions this task follows from, by record id. The forward direction of an edge that is never written on the record, whose reverse is computed; see doc/adr/schema.yml.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(ADR-[0-9]{4}|P[0-9]{3})$" }
+    },
     "legacy_id": {
       "description": "Identifier from the CSV roadmap this task was migrated from. Traceability only; never assigned to a task created here.",
       "type": "string"

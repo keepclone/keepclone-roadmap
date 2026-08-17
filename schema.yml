@@ -363,6 +363,16 @@ task:
 
       optional_fields:
 
+        derives_from:
+          type: list<record_id>
+          description: >
+            The principles or decisions this task follows from, by record
+            id — `P001`, `ADR-0018`. It is the forward direction of an
+            edge that used to be written on the principle as `derives:`;
+            a record never names the tasks it produced, because the
+            reverse is computed from these. The record schema is
+            `doc/adr/schema.yml`.
+
         legacy_id:
           type: string
           description: >
