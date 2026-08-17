@@ -117,9 +117,36 @@ printed, addressed at the worktree holding `main`, and never run.
 ## Ids are allocated across every branch and worktree
 
 Three worktrees share one `.git`. An id chosen by looking at the current
-working tree collides, and the loader keeps only the first of a duplicate
-pair while warning on stderr — where nobody sees it. `cairn task new`
-allocates against every branch, not against the checkout.
+working tree collides with one chosen next door, so a tool allocates it
+and never a person:
+
+```yaml
+create: "cairn task new --type F --slug <slug> --title \"<title>\""
+rehearse: "the same line with --dry-run: it prints the id and writes nothing"
+check: "cairn task check, and .githooks/pre-commit, which runs it"
+```
+
+`new` reads every working tree's task directory, every local branch no
+worktree holds, and every remote-tracking ref, and says how many of each
+it looked at. The filesystem scan is the source that matters: a task
+created in another worktree and not yet committed is in no ref at all, and
+that is the window a collision opens in. A branch that is checked out
+somewhere is read from that working tree rather than from its commit, so
+renaming a directory clears a finding instead of waiting on the commit the
+finding blocks.
+
+The id is one past the highest of its kind, never a number a gap left
+free: an id is permanent identity, and re-using one makes it mean two
+tasks in the history.
+
+The fields arrive **empty**, in schema order, and filling them in is the
+agent's work — see `skills/task-create.md`. `new` fills `id`, `title`,
+`status` and `created` and invents nothing else.
+
+A duplicate that gets in anyway is loud in both places it can be seen.
+Both tasks appear on `cairn roadmap status`, marked with `⚠`, rather than
+the second being dropped; and `cairn task check` reports it, so the hook
+blocks a commit while it stands. Fixing it is a rename.
 
 ---
 
@@ -151,6 +178,14 @@ never:
   - "encode status in a directory name"
   - "write a roadmap file from a generated artefact"
   - "modify a task other than the one it was given"
+  - >-
+    invent a value that needs judgement. `task new` writes the four
+    fields it knows and leaves the rest empty: a default score cannot
+    be told apart from a judged one.
+  - >-
+    stage what it wrote. `organize` stages a rename, because both
+    sides staged is what makes it a rename; nothing else here touches
+    the index, and two new files show up in `git status` anyway.
   - >-
     commit or push on the maintainer's behalf. `task accept` amends a
     commit the maintainer already made, on a branch that has not
