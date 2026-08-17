@@ -20,6 +20,7 @@ right: "F054, or `F054` — masonry notes list"
 wrong: "doc/roadmap/tasks/F054-masonry-notes-list/"
 why:   "a task moves between tiers twice in its life; an id never changes"
 resolve: "cairn task path F054"
+check:   "cairn task check, and .githooks/pre-commit, which runs it"
 ```
 
 Path references are already text rather than navigation — the ones that
@@ -28,6 +29,12 @@ rule costs nothing and makes the directory free to reorganise.
 
 ADRs and architecture documents already do this: 40 files name tasks by
 bare id.
+
+The `wrong:` line above is the one path reference this repository allows,
+and this file is exempt by name in `bin/cairn_lib/task/paths.py` — a rule
+has to be able to show what it forbids. Every other document writes
+`doc/roadmap/tasks/<id>-<slug>/` when it has to show the shape, which is
+what keeps that exemption at one entry.
 
 ---
 
