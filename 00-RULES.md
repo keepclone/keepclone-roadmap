@@ -1,0 +1,126 @@
+# Rules for maintaining this roadmap
+
+How the roadmap directory itself is kept. Read this before changing its
+structure, its schema or its tooling — not before working a task.
+
+```yaml
+working_a_task:      doc/roadmap/skills/task-execute.md
+preparing_a_task:    doc/roadmap/skills/task-prepare.md
+the_workflow:        doc/roadmap/instructions.md
+the_data_model:      doc/roadmap/schema.yml
+this_file:           how the above are allowed to change
+```
+
+---
+
+## Reference a task by its id, never by its path
+
+```yaml
+right: "F054, or `F054` — masonry notes list"
+wrong: "doc/roadmap/tasks/F054-masonry-notes-list/"
+why:   "a task moves between tiers twice in its life; an id never changes"
+resolve: "cairn task path F054"
+```
+
+Path references are already text rather than navigation — the ones that
+exist are repository-absolute and are not clickable in an editor — so the
+rule costs nothing and makes the directory free to reorganise.
+
+ADRs and architecture documents already do this: 40 files name tasks by
+bare id.
+
+---
+
+## The task directory has three tiers
+
+```text
+tasks/<id>-<slug>/     the working set — ready, in-progress, review, blocked
+tasks/backlog/         not started; milestone assignment still moves
+tasks/archive/         done, deprecated, cancelled; flat
+```
+
+```yaml
+top_level_is_the_working_set: "what an editor and an agent should see first"
+backlog_has_no_milestone_in_the_path: "the assignment changes; the path must not"
+archive_is_flat: >-
+  the milestone is frozen once a task is done, but the folder stays
+  collapsed. Which milestone contained what is a `roadmap status` query,
+  not a directory shape — and a flat archive has no edge case for a task
+  that was never placed.
+```
+
+A task moves twice in its life: into the working set when it is prepared,
+into the archive when it is accepted. Both rides on a commit that touches
+the task anyway.
+
+**A move and the status change that causes it are one commit.** Splitting
+them leaves a tree in which the status and the location disagree.
+
+---
+
+## Status lives in `00-meta.yml`, and a tool writes it
+
+One source of truth. Not derived from commit footers — `git log` is an
+event store and status is state, and rebases rewrite events. The
+`Closes <ID>` footer is a cross-check, never a source.
+
+`cairn accept <ID>` performs the whole transition — status to `done`, move
+to the archive, amend onto the task's tip commit — and refuses unless:
+
+```yaml
+- status is review
+- the tip commit is not reachable from main
+- the working tree holds nothing else uncommitted
+```
+
+Amending is what keeps a status-only commit out of the history: the commit
+being changed has not reached `main` yet.
+
+---
+
+## Ids are allocated across every branch and worktree
+
+Three worktrees share one `.git`. An id chosen by looking at the current
+working tree collides, and the loader keeps only the first of a duplicate
+pair while warning on stderr — where nobody sees it. `cairn task new`
+allocates against every branch, not against the checkout.
+
+---
+
+## Milestone and order change together
+
+A task's milestone lives in `00-meta.yml`; its position lives in that
+milestone's `tasks:` list, and that order outranks every score. Editing one
+by hand leaves the other behind, and the ordering question — *where in the
+sequence?* — is the one most easily skipped.
+
+`cairn task place <ID> --milestone v2 --after F026` writes both.
+
+---
+
+## What the roadmap tooling may not do
+
+```yaml
+never:
+  - "encode status in a directory name"
+  - "write a roadmap file from a generated artefact"
+  - "modify a task other than the one it was given"
+  - "commit or push on the maintainer's behalf"
+```
+
+`bin/` is read-only over the roadmap except for the commands named here,
+each of which states its preconditions and refuses rather than guesses.
+
+---
+
+## Changing this workflow
+
+Friction is recorded by whoever hit it, in `50-result.md`, as observation.
+It is judged later, across several tasks, by `workflow-retro` — which keeps
+its own memory of what has already been dismissed. Most friction is local;
+the point is to find what recurs.
+
+See [P003](../principles/P003-repeated-violation-becomes-a-guard.md) for
+when an instruction should stop being an instruction, and
+[P002](../principles/P002-four-kinds-of-content.md) for deciding where a
+piece of knowledge belongs.
