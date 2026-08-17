@@ -1,0 +1,19 @@
+id: F052
+title: "Split the notes list into a pinned section and the rest"
+status: done
+epic: E11
+milestone: v1
+abstract: "Pinned notes sort first and nothing says why they are there"
+components:
+  - frontend
+depends_on:
+  - F054
+impact: 6
+confidence: 9
+ease: 6
+ICE: 324
+evidence_confidence: 9
+consistency: 8
+ai_confidence: 5
+created: 2026-08-15
+updated: 2026-08-17
