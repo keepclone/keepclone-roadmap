@@ -3,7 +3,7 @@ legacy_id: R24
 title: "One assembler for the devices record"
 status: deprecated
 epic: E07
-milestone: v1
+milestone:
 abstract: "The devices snapshot is built twice"
 components:
   - frontend

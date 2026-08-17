@@ -3,7 +3,7 @@ legacy_id: R25
 title: "Remove the duplicate LabelRepository provider"
 status: deprecated
 epic: E07
-milestone: v1
+milestone:
 abstract: "The same instance is provided twice"
 components:
   - frontend

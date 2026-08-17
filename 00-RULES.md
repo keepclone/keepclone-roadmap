@@ -167,7 +167,31 @@ milestone's `tasks:` list, and that order outranks every score. Editing one
 by hand leaves the other behind, and the ordering question — *where in the
 sequence?* — is the one most easily skipped.
 
-`cairn task place <ID> --milestone v2 --after F026` writes both.
+```yaml
+place:  "cairn task place <ID> --milestone v2 --after F026"
+where:  "--after <ID>, --before <ID>, --first, --last"
+unplace: "cairn task place <ID> --milestone none"
+check:  "cairn task check, and .githooks/pre-commit, which runs it"
+```
+
+**A milestone without a position is refused**, exit 2, naming the four
+flags. A default of "append" would make the skipped half invisible, and
+`--last` is one word away. `--milestone` is optional: a position flag
+alone reorders the task inside the milestone it already names, because
+re-typing the milestone invites a typo that moves a task silently.
+`--milestone none` clears the field and takes the id out of the list; a
+position alongside it is refused, and a milestone the roadmap does not
+have is refused rather than created.
+
+Every write is a line edit, so field order, `>-` block scalars and the
+section comments recording why an order is what it is all survive
+untouched.
+
+The check reports **both directions** — a task naming a milestone that
+does not list it, and a milestone listing a task that names another, or
+none, or no task at all — one line each. There is no exception for a
+terminal status: `milestone: v1` on a deprecated task claims a plan that
+does not contain it, and git history keeps the record of where it sat.
 
 ---
 

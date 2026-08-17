@@ -97,7 +97,7 @@ Typical work:
 * refine description
 * split task
 * merge duplicate tasks
-* assign milestone
+* assign milestone, and its place in that milestone's order
 * assign epic
 
 ---
@@ -450,7 +450,9 @@ created, prepared or updated.
 Immediately update `00-meta.yml` whenever:
 
 * status changes
-* milestone changes
+* milestone changes — through `bin/cairn task place <ID> --milestone v2
+  --after F026`, which writes the field and the milestone's `tasks:`
+  order together; editing one by hand leaves the other behind
 * epic changes
 * dependencies change
 * impact changes
