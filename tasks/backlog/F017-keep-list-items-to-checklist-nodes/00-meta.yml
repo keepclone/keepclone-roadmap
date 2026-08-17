@@ -1,0 +1,20 @@
+id: F017
+legacy_id: R49
+title: "Map Keep list items to checklist nodes"
+status: backlog
+epic: E12
+milestone: v3
+abstract: "listContent carries text and checked state per item"
+components:
+  - frontend
+depends_on:
+  - F008
+  - F010
+  - U004
+impact: 8
+confidence: 7
+ease: 6
+ICE: 336
+evidence_confidence: 8
+consistency: 8
+created: 2026-08-02

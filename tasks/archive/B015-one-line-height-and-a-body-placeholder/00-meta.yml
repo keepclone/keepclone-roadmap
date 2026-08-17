@@ -1,0 +1,18 @@
+id: B015
+title: "One line height in the note body, and a placeholder when it is empty"
+status: done
+epic: E02
+milestone: v1
+abstract: "A newline in the body opens a gap wider than a line, and an empty body says nothing"
+components:
+  - frontend
+depends_on: []
+impact: 6
+confidence: 8
+ease: 5
+ICE: 240
+evidence_confidence: 10
+consistency: 8
+ai_confidence: 5
+created: 2026-08-15
+updated: 2026-08-15

@@ -1,0 +1,18 @@
+id: F030
+legacy_id: R63
+title: "QR-code enrolment"
+status: backlog
+epic: E03
+milestone: v4
+abstract: "Enrolment that beats typing a key"
+components:
+  - backend
+  - frontend
+depends_on: []
+impact: 7
+confidence: 8
+ease: 5
+ICE: 280
+evidence_confidence: 7
+consistency: 8
+created: 2026-08-02

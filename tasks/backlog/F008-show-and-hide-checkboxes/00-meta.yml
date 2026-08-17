@@ -1,0 +1,18 @@
+id: F008
+legacy_id: R35
+title: "Show and hide checkboxes as a view over the note"
+status: backlog
+epic: E10
+milestone: v2
+abstract: "The checkbox toggle Keep's users expect"
+components:
+  - frontend
+depends_on:
+  - F004
+impact: 9
+confidence: 6
+ease: 4
+ICE: 216
+evidence_confidence: 7
+consistency: 8
+created: 2026-08-02

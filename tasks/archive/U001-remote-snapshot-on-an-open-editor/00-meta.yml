@@ -1,0 +1,27 @@
+id: U001
+legacy_id: R04
+title: >-
+  Decide and implement what happens when a remote snapshot lands on an open
+  editor
+status: done
+epic: E02
+milestone: v1
+abstract: "Remote edit silently lost under a live editor"
+components:
+  - frontend
+depends_on:
+  - B010
+impact: 9
+confidence: 9
+ease: 4
+ICE: 324
+evidence_confidence: 9
+consistency: 2
+created: 2026-08-02
+updated: 2026-08-12
+ai_confidence: 3
+ai_confidence_reason: >-
+  The rule is settled with the user and recorded in ADR-0030, so nothing
+  about the outcome is open; what remains is mechanics on top of B010's
+  keep-both. Held at 3 only by the cap on the U type, whose id cannot
+  change.

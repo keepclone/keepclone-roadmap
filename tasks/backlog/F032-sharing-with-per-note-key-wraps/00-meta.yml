@@ -1,0 +1,19 @@
+id: F032
+legacy_id: R66
+title: "Sharing with per-note key wraps"
+status: backlog
+epic: E16
+milestone: v5
+abstract: "Designed in full, built not at all"
+components:
+  - backend
+  - frontend
+depends_on:
+  - F002
+impact: 8
+confidence: 4
+ease: 2
+ICE: 64
+evidence_confidence: 6
+consistency: 8
+created: 2026-08-02

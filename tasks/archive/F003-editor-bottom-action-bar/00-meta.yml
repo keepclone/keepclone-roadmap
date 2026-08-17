@@ -1,0 +1,17 @@
+id: F003
+legacy_id: R30
+title: "Editor bottom action bar"
+status: done
+epic: E02
+milestone: v1
+abstract: "The editor has five app-bar actions and nothing else"
+components:
+  - frontend
+depends_on: []
+impact: 6
+confidence: 9
+ease: 5
+ICE: 270
+evidence_confidence: 8
+consistency: 7
+created: 2026-08-02

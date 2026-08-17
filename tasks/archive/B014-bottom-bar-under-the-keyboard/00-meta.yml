@@ -1,0 +1,18 @@
+id: B014
+title: "Keep the editor's bottom bar above the keyboard"
+status: done
+epic: E02
+milestone: v1
+abstract: "The bar the editor is driven from is covered by the keyboard the moment typing starts"
+components:
+  - frontend
+depends_on: []
+impact: 7
+confidence: 9
+ease: 8
+ICE: 504
+evidence_confidence: 10
+consistency: 8
+ai_confidence: 5
+created: 2026-08-15
+updated: 2026-08-15

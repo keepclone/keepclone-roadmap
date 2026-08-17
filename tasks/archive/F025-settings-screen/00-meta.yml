@@ -1,0 +1,19 @@
+id: F025
+legacy_id: R58
+title: "Settings screen"
+status: done
+epic: E14
+milestone: v1
+abstract: "Three settings exist only as constructor defaults"
+components:
+  - frontend
+depends_on: []
+impact: 6
+confidence: 8
+ease: 5
+ICE: 240
+evidence_confidence: 8
+consistency: 7
+created: 2026-08-02
+updated: 2026-08-13
+ai_confidence: 5

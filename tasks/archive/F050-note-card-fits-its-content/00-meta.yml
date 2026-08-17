@@ -1,0 +1,19 @@
+id: F050
+title: "Cut the note card back to what it shows"
+status: done
+epic: E11
+milestone: v1
+abstract: "A card with wrapping labels overflows by 60px and carries two controls the editor already has"
+components:
+  - frontend
+depends_on:
+  - F053
+impact: 6
+confidence: 9
+ease: 8
+ICE: 432
+evidence_confidence: 10
+consistency: 7
+ai_confidence: 5
+created: 2026-08-15
+updated: 2026-08-15

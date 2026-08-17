@@ -1,0 +1,19 @@
+id: D009
+legacy_id: R75
+title: "Marketing screenshots"
+status: backlog
+epic: E14
+milestone: v5
+abstract: "Show the app as it actually looks"
+components:
+  - frontend
+depends_on:
+  - F023
+  - F024
+impact: 3
+confidence: 9
+ease: 8
+ICE: 216
+evidence_confidence: 8
+consistency: 9
+created: 2026-08-02

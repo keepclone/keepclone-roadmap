@@ -1,0 +1,19 @@
+id: F015
+legacy_id: R47
+title: "Attachments as content-addressed blobs"
+status: backlog
+epic: E12
+milestone: v3
+abstract: "Keep exports images, drawings and audio"
+components:
+  - backend
+  - frontend
+depends_on:
+  - U004
+impact: 9
+confidence: 5
+ease: 2
+ICE: 90
+evidence_confidence: 7
+consistency: 8
+created: 2026-08-02

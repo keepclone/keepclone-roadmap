@@ -1,0 +1,19 @@
+id: F038
+legacy_id: R74
+title: "Decrypting replica"
+status: backlog
+epic: E04
+milestone: v5
+abstract: "A sanctioned way to read your own data server-side"
+components:
+  - backend
+  - frontend
+depends_on:
+  - F021
+impact: 4
+confidence: 3
+ease: 4
+ICE: 48
+evidence_confidence: 6
+consistency: 7
+created: 2026-08-02

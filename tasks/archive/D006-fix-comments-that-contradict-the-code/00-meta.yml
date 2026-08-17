@@ -1,0 +1,19 @@
+id: D006
+legacy_id: R20
+title: "Fix code comments that describe behaviour the code does not have"
+status: done
+epic: E06
+milestone: v1
+abstract: "Comments contradict the code they sit on"
+components:
+  - backend
+  - frontend
+depends_on: []
+impact: 5
+confidence: 9
+ease: 9
+ICE: 405
+evidence_confidence: 9
+consistency: 3
+created: 2026-08-02
+updated: 2026-08-03

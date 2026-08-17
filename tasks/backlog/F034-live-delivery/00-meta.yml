@@ -1,0 +1,25 @@
+id: F034
+legacy_id: R68
+title: "Live delivery"
+status: backlog
+epic: E01
+milestone: v5
+abstract: "Clients poll every five seconds"
+components:
+  - backend
+  - frontend
+depends_on:
+  - B001
+impact: 7
+confidence: 4
+ease: 3
+ICE: 84
+evidence_confidence: 7
+consistency: 8
+ai_confidence: 3
+ai_confidence_reason: >-
+  The description now asks whether any must-have use case needs server-push
+  at all, and names reminders as one that might be solved separately; until
+  that is answered the scope could still change shape.
+created: 2026-08-02
+updated: 2026-08-03

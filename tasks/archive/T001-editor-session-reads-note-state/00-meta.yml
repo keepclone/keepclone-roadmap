@@ -1,0 +1,26 @@
+id: T001
+legacy_id: R05
+title: "Have EditorSession read note state rather than mirror it"
+status: done
+epic: E02
+milestone: v1
+abstract: "Session state forks from the database"
+components:
+  - frontend
+depends_on:
+  - U001
+  - T016
+impact: 6
+confidence: 9
+ease: 6
+ICE: 324
+evidence_confidence: 7
+consistency: 4
+created: 2026-08-02
+updated: 2026-08-10
+ai_confidence: 3
+ai_confidence_reason: >
+  Grounded in the code, and the two bugs are certain. Capped at 3 because
+  the Goal still offers a branch the executor would have to pick -
+  reload after each mutation, or watch the note - and the two differ in
+  what they cost and what else they close (U001's note half).

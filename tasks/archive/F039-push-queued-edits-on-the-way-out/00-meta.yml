@@ -1,0 +1,20 @@
+id: F039
+title: "Push queued edits on the way out"
+status: done
+epic: E01
+milestone: v1
+abstract: "A note written just before closing waits for the next launch"
+components:
+  - frontend
+depends_on:
+  - T002
+  - B002
+impact: 7
+confidence: 7
+ease: 6
+ICE: 294
+evidence_confidence: 9
+consistency: 6
+ai_confidence: 5
+created: 2026-08-03
+updated: 2026-08-10

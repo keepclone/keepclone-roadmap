@@ -1,0 +1,19 @@
+id: D001
+legacy_id: R15
+title: "Correct the Argon2id example in the encryption spec"
+status: done
+epic: E06
+milestone: v1
+abstract: "The spec's only concrete example is wrong"
+components:
+  - backend
+  - frontend
+depends_on: []
+impact: 8
+confidence: 10
+ease: 10
+ICE: 800
+evidence_confidence: 9
+consistency: 2
+created: 2026-08-02
+updated: 2026-08-02

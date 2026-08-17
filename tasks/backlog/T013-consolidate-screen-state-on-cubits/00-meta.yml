@@ -1,0 +1,25 @@
+id: T013
+legacy_id: R65
+title: "Consolidate screen state on cubits"
+status: backlog
+epic: E07
+milestone: v4
+abstract: "Three state patterns across five screens"
+components:
+  - frontend
+depends_on: []
+impact: 4
+confidence: 5
+ease: 5
+ICE: 100
+evidence_confidence: 6
+consistency: 5
+created: 2026-08-02
+updated: 2026-08-10
+ai_confidence: 3
+ai_confidence_reason: >
+  The observation is real and grounded in the code. Capped at 3 because
+  the task deliberately has no fixed scope - it asks that future screens
+  get a cubit and that labels_screen move 'next time something touches
+  it' - so what counts as done cannot be settled until it is scheduled
+  against a specific piece of work.

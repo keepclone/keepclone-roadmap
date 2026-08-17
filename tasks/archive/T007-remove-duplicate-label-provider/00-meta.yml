@@ -1,0 +1,18 @@
+id: T007
+legacy_id: R25
+title: "Remove the duplicate LabelRepository provider"
+status: deprecated
+epic: E07
+milestone: v1
+abstract: "The same instance is provided twice"
+components:
+  - frontend
+depends_on: []
+impact: 3
+confidence: 10
+ease: 10
+ICE: 300
+evidence_confidence: 9
+consistency: 5
+created: 2026-08-02
+updated: 2026-08-10

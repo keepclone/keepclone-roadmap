@@ -1,0 +1,17 @@
+id: T004
+legacy_id: R22
+title: "Give NoteRepository an applyRemote and route remote notes through it"
+status: done
+epic: E07
+milestone: v1
+abstract: "Two different remote-intake styles"
+components:
+  - frontend
+depends_on: []
+impact: 6
+confidence: 9
+ease: 6
+ICE: 324
+evidence_confidence: 8
+consistency: 3
+created: 2026-08-02

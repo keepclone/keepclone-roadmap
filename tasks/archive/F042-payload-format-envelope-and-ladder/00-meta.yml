@@ -1,0 +1,20 @@
+id: F042
+title: "Stamp the payload format envelope and implement the reader ladder"
+status: done
+epic: E01
+milestone: v1
+abstract: "A payload from another app generation is decoded by guesswork"
+components:
+  - frontend
+depends_on:
+  - T015
+  - B003
+impact: 7
+confidence: 8
+ease: 6
+ICE: 336
+evidence_confidence: 9
+consistency: 3
+ai_confidence: 5
+created: 2026-08-09
+updated: 2026-08-12

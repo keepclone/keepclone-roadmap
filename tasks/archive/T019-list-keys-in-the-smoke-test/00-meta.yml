@@ -1,0 +1,18 @@
+id: T019
+title: "List the account's keys in the smoke test"
+status: done
+epic: E07
+milestone: v1
+abstract: "GET /auth/keys is the only endpoint never called with a token"
+components:
+  - backend
+depends_on: []
+impact: 4
+confidence: 9
+ease: 9
+ICE: 324
+evidence_confidence: 10
+consistency: 6
+created: 2026-08-15
+updated: 2026-08-15
+ai_confidence: 5

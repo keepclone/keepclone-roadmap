@@ -1,0 +1,19 @@
+id: T014
+title: "Handle a rejected token once, at the API boundary"
+status: done
+epic: E03
+milestone: v1
+abstract: "Only the sync flush notices a revoked token"
+components:
+  - frontend
+depends_on:
+  - T002
+impact: 7
+confidence: 8
+ease: 7
+ICE: 392
+evidence_confidence: 9
+consistency: 4
+ai_confidence: 5
+created: 2026-08-03
+updated: 2026-08-10

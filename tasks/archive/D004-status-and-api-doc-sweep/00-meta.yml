@@ -1,0 +1,26 @@
+id: D004
+legacy_id: R18
+title: "Status and API doc sweep"
+status: done
+epic: E06
+milestone: v1
+abstract: "Status docs describe an older system"
+components:
+  - backend
+  - frontend
+depends_on: []
+impact: 6
+confidence: 8
+ease: 7
+ICE: 336
+evidence_confidence: 9
+consistency: 3
+created: 2026-08-02
+updated: 2026-08-14
+ai_confidence: 4
+ai_confidence_reason: >-
+  The user added the root README to the scope during execution, so the
+  criteria are settled and every claim is verified against the code; what
+  is not settled is how far into that file the sweep should reach, which
+  was an executor judgment call. Review confirming the depth would raise
+  it to 5.

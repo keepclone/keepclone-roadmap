@@ -1,0 +1,23 @@
+id: D010
+title: "Retire 'materialized' as the word for the client's domain tables"
+status: done
+epic: E06
+milestone: v1
+abstract: "The vocabulary claims a derivation that runs the other way"
+components:
+  - frontend
+depends_on: []
+impact: 5
+confidence: 8
+ease: 6
+ICE: 240
+evidence_confidence: 9
+consistency: 5
+ai_confidence: 4
+ai_confidence_reason: >-
+  The defect and the replacement rule were argued with the user on
+  2026-08-09 and the rule is stated here; what is left is per-site
+  judgement across ~52 occurrences, which cannot change the outcome. Not
+  5 because which occurrences keep the word was not enumerated with the
+  user, only the rule that decides them.
+created: 2026-08-09

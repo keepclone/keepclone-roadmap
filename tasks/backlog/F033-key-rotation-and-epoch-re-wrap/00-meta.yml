@@ -1,0 +1,19 @@
+id: F033
+legacy_id: R67
+title: "Key rotation and epoch re-wrap"
+status: backlog
+epic: E05
+milestone: v5
+abstract: "The format supports it; nothing performs it"
+components:
+  - backend
+  - frontend
+depends_on:
+  - F002
+impact: 6
+confidence: 5
+ease: 3
+ICE: 90
+evidence_confidence: 7
+consistency: 8
+created: 2026-08-02

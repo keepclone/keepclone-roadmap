@@ -1,0 +1,17 @@
+id: B007
+legacy_id: R11
+title: "Guard NoteEditorScreen.dispose against an early pop"
+status: done
+epic: E02
+milestone: v1
+abstract: "LateInitializationError when the editor is popped early"
+components:
+  - frontend
+depends_on: []
+impact: 5
+confidence: 10
+ease: 10
+ICE: 500
+evidence_confidence: 8
+consistency: 5
+created: 2026-08-02

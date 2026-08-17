@@ -1,0 +1,20 @@
+id: F021
+legacy_id: R54
+title: "Local full-text search"
+status: backlog
+epic: E13
+milestone: v4
+abstract: "The search screen searches nothing"
+components:
+  - frontend
+depends_on: []
+tags:
+  - partially-built
+impact: 9
+confidence: 8
+ease: 4
+ICE: 288
+evidence_confidence: 8
+consistency: 8
+created: 2026-08-02
+updated: 2026-08-09

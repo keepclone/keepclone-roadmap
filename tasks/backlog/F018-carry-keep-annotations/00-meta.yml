@@ -1,0 +1,18 @@
+id: F018
+legacy_id: R50
+title: "Carry Keep annotations into note content"
+status: backlog
+epic: E12
+milestone: v3
+abstract: "Link previews are note data, not chrome"
+components:
+  - frontend
+depends_on:
+  - U004
+impact: 5
+confidence: 5
+ease: 6
+ICE: 150
+evidence_confidence: 6
+consistency: 5
+created: 2026-08-02

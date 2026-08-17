@@ -1,0 +1,17 @@
+id: F027
+legacy_id: R60
+title: "Blind storage-metrics endpoint"
+status: backlog
+epic: E15
+milestone: v4
+abstract: "Nobody can see what history costs"
+components:
+  - backend
+depends_on: []
+impact: 5
+confidence: 9
+ease: 7
+ICE: 315
+evidence_confidence: 8
+consistency: 8
+created: 2026-08-02

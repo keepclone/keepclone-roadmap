@@ -1,0 +1,28 @@
+id: T005
+legacy_id: R23
+title: "Route the labels domain's note writes through NoteService"
+status: done
+epic: E07
+milestone: v1
+abstract: "A side door around the note funnel"
+components:
+  - frontend
+depends_on:
+  - B004
+  - T016
+impact: 5
+confidence: 9
+ease: 8
+ICE: 360
+evidence_confidence: 8
+consistency: 3
+created: 2026-08-02
+updated: 2026-08-11
+ai_confidence: 4
+ai_confidence_reason: >-
+  Re-grounded against the code T016 shipped: the funnel, the two halves of
+  the side door and the failing case are all named with line numbers, and
+  no design choice is left open. Held below 5 because the acceptance
+  criteria were rewritten in the same pass and the reachability of the
+  missing-note case is argued from the schema rather than from a test that
+  exists.

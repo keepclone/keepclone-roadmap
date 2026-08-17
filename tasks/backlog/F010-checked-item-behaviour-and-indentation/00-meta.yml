@@ -1,0 +1,18 @@
+id: F010
+legacy_id: R37
+title: "Checked-item behaviour and indentation"
+status: backlog
+epic: E10
+milestone: v2
+abstract: "Keep moves checked items and supports one nesting level"
+components:
+  - frontend
+depends_on:
+  - F008
+impact: 6
+confidence: 6
+ease: 5
+ICE: 180
+evidence_confidence: 6
+consistency: 7
+created: 2026-08-02

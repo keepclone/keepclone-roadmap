@@ -1,0 +1,18 @@
+id: F029
+legacy_id: R62
+title: "Onboarding"
+status: backlog
+epic: E14
+milestone: v4
+abstract: "First run drops the user at an enrolment gate"
+components:
+  - frontend
+depends_on:
+  - F002
+impact: 6
+confidence: 5
+ease: 5
+ICE: 150
+evidence_confidence: 7
+consistency: 7
+created: 2026-08-02

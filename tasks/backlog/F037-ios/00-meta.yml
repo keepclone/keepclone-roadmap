@@ -1,0 +1,17 @@
+id: F037
+legacy_id: R73
+title: "iOS"
+status: backlog
+epic: E04
+milestone: v5
+abstract: "Named once, as a nice-to-have"
+components:
+  - frontend
+depends_on: []
+impact: 4
+confidence: 7
+ease: 4
+ICE: 112
+evidence_confidence: 7
+consistency: 7
+created: 2026-08-02

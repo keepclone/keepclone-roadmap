@@ -1,0 +1,17 @@
+id: B004
+legacy_id: R06
+title: "Add trashedAt and key trash retention off it"
+status: done
+epic: E01
+milestone: v1
+abstract: "Retention is measured from the wrong clock"
+components:
+  - frontend
+depends_on: []
+impact: 7
+confidence: 9
+ease: 6
+ICE: 378
+evidence_confidence: 7
+consistency: 4
+created: 2026-08-02

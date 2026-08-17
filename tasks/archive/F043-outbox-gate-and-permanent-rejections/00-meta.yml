@@ -1,0 +1,21 @@
+id: F043
+title: "Gate the outbox: hold rows with a typed reason, drain the rest"
+status: done
+epic: E01
+milestone: v1
+abstract: "One permanently rejected snapshot wedges all outgoing sync"
+components:
+  - frontend
+  - backend
+depends_on:
+  - B010
+  - B003
+impact: 8
+confidence: 8
+ease: 4
+ICE: 256
+evidence_confidence: 9
+consistency: 3
+ai_confidence: 5
+created: 2026-08-09
+updated: 2026-08-09

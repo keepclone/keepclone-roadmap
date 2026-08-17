@@ -1,0 +1,20 @@
+id: T009
+legacy_id: R27
+title: "Re-cut the backend account, auth and sync domain boundaries"
+status: done
+epic: E07
+milestone: v1
+abstract: "auth and account form a package cycle, and sync writes device rows it does not own"
+components:
+  - backend
+  - frontend
+depends_on: []
+impact: 6
+confidence: 9
+ease: 3
+ICE: 162
+evidence_confidence: 10
+consistency: 3
+created: 2026-08-02
+updated: 2026-08-07
+ai_confidence: 5

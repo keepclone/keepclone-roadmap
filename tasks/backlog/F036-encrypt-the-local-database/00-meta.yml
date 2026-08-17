@@ -1,0 +1,24 @@
+id: F036
+legacy_id: R70
+title: "Encrypt the local database"
+status: backlog
+epic: E05
+milestone: v5
+abstract: "Notes are plaintext at rest on the device"
+components:
+  - frontend
+depends_on:
+  - F031
+impact: 6
+confidence: 7
+ease: 5
+ICE: 210
+evidence_confidence: 7
+consistency: 7
+ai_confidence: 3
+ai_confidence_reason: >-
+  The key-lifetime constraint against F031 is now stated, but SQLCipher over
+  drift has not been checked against the pinned drift version or the web
+  target, and none of it has been put to the user.
+created: 2026-08-02
+updated: 2026-08-03

@@ -1,0 +1,26 @@
+id: F051
+title: "Create a label from the note's label picker, and land in it from the drawer"
+status: done
+epic: E08
+milestone: v1
+abstract: "Labelling a note offers only labels that exist, and 'Create new label' opens a page that creates nothing"
+components:
+  - frontend
+depends_on: []
+impact: 7
+confidence: 9
+ease: 5
+ICE: 315
+evidence_confidence: 10
+consistency: 8
+ai_confidence: 5
+ai_confidence_reason: >-
+  The user ran the built screen and settled the three details that were
+  left: the icons must not shift as the create row wakes, the field is
+  ruled off while it is being typed in, and the picker's search field does
+  not take the focus on arrival. The one call the agent had taken alone —
+  hiding the app-bar filter when the account has no labels — survived that
+  pass unremarked. All of it is in the acceptance criteria and covered by
+  widget tests.
+created: 2026-08-15
+updated: 2026-08-15

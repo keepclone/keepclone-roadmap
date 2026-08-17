@@ -1,0 +1,26 @@
+id: F031
+legacy_id: R64
+title: "Biometric lock"
+status: backlog
+epic: E05
+milestone: v4
+abstract: "Lock the notes without signing the device out"
+components:
+  - frontend
+depends_on:
+  - B003
+  - D006
+  - T002
+impact: 6
+confidence: 6
+ease: 4
+ICE: 144
+evidence_confidence: 8
+consistency: 7
+ai_confidence: 3
+ai_confidence_reason: >-
+  Integration points are now named (scheduler precondition, codec keyring
+  hold, gate state), but how the lock state is modelled and where it is held
+  is undecided, and none of it has been put to the user.
+created: 2026-08-02
+updated: 2026-08-03

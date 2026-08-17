@@ -1,0 +1,19 @@
+id: F002
+legacy_id: R14
+title: "Set and change the passphrase from the account screen"
+status: done
+epic: E05
+milestone: v1
+abstract: "An account keeps the wrap it was born with"
+components:
+  - frontend
+depends_on: []
+tags:
+  - partially-built
+impact: 9
+confidence: 8
+ease: 6
+ICE: 432
+evidence_confidence: 9
+consistency: 5
+created: 2026-08-02

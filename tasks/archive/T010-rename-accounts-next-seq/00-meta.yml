@@ -1,0 +1,17 @@
+id: T010
+legacy_id: R28
+title: "Rename accounts.next_seq to last_seq"
+status: done
+epic: E07
+milestone: v1
+abstract: "One column, two meanings"
+components:
+  - backend
+depends_on: []
+impact: 4
+confidence: 9
+ease: 7
+ICE: 252
+evidence_confidence: 8
+consistency: 4
+created: 2026-08-02

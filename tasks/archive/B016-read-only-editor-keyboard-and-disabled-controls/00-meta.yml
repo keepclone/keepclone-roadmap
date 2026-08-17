@@ -1,0 +1,18 @@
+id: B016
+title: "Keep the keyboard down on a read-only note, and answer its disabled controls"
+status: done
+epic: E02
+milestone: v1
+abstract: "A read-only note raises the keyboard when its body is tapped, and its disabled controls say nothing at all"
+components:
+  - frontend
+depends_on: []
+impact: 5
+confidence: 8
+ease: 6
+ICE: 240
+evidence_confidence: 10
+consistency: 7
+ai_confidence: 5
+created: 2026-08-15
+updated: 2026-08-15

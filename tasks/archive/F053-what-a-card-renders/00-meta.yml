@@ -1,0 +1,26 @@
+id: F053
+title: "Give the notes list what a card renders"
+status: done
+epic: E11
+milestone: v1
+abstract: "Every card reads and parses its own note's document while it builds"
+components:
+  - frontend
+depends_on: []
+impact: 6
+confidence: 9
+ease: 6
+ICE: 324
+evidence_confidence: 10
+consistency: 8
+ai_confidence: 4
+ai_confidence_reason: >-
+  The need is settled: the user chose the geometry-first layout (`F054`),
+  and a card whose text arrives asynchronously cannot state its height, so
+  the projection is a consequence of that decision rather than a proposal.
+  What was not put to the user is the shape — the column on `documents`
+  rather than on `notes`, and `NoteListItem` wrapping `Note` rather than
+  widening it. Both are settled here and neither can change the outcome,
+  which is a 4 rather than a 5.
+created: 2026-08-15
+updated: 2026-08-15

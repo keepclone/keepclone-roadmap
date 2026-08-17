@@ -1,0 +1,27 @@
+id: F057
+title: "Render a note's own formatting on its card"
+status: backlog
+epic: E11
+milestone: v2
+abstract: "A card shows its note's text with the note's own formatting stripped out of it"
+components:
+  - frontend
+depends_on:
+  - F054
+  - T020
+impact: 6
+confidence: 8
+ease: 4
+ICE: 192
+evidence_confidence: 10
+consistency: 9
+created: 2026-08-16
+ai_confidence: 3
+ai_confidence_reason: >-
+  The design fork was put to the user and answered on 2026-08-16 — the card
+  matches the editor's *relative* styling at its own size, not its widgets —
+  and the foundation was audited against the code and found to support it
+  without a rewrite. Capped at 3 by the open questions in
+  `10-description.md`: whether the preview is one span tree or a block plan,
+  and what that decides for the block types the toolbar cannot make but
+  AppFlowy's markdown shortcuts can. Answering those raises it to 5.

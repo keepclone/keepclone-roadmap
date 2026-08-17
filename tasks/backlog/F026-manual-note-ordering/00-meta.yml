@@ -1,0 +1,32 @@
+id: F026
+legacy_id: R59
+title: "Manual note ordering"
+status: backlog
+epic: E14
+milestone: v1
+abstract: "The rank machinery has no writer"
+components:
+  - frontend
+depends_on:
+  - T008
+  - F023
+  - F054
+tags:
+  - partially-built
+impact: 6
+confidence: 7
+ease: 3
+ICE: 126
+evidence_confidence: 8
+consistency: 7
+ai_confidence: 3
+ai_confidence_reason: >-
+  The product rules were put to the user and answered on 2026-08-15: every
+  note carries a rank, manual is the default order, a drag is offered only
+  on the main list, only under manual order, and only inside the section
+  the note is already in — and the rank is required outright, with no
+  compatibility path, because the project is pre-v1. What is open is how a
+  drag position becomes an insertion index in a masonry, which is
+  preparation's to settle and can still move the shape of the result.
+created: 2026-08-02
+updated: 2026-08-15

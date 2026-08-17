@@ -1,0 +1,18 @@
+id: F022
+legacy_id: R55
+title: "Search within a note"
+status: backlog
+epic: E13
+milestone: v4
+abstract: "The more menu offers it"
+components:
+  - frontend
+depends_on:
+  - F003
+impact: 5
+confidence: 7
+ease: 7
+ICE: 245
+evidence_confidence: 8
+consistency: 8
+created: 2026-08-02

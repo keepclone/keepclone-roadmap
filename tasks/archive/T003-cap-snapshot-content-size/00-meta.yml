@@ -1,0 +1,17 @@
+id: T003
+legacy_id: R13
+title: "Cap snapshot content size"
+status: done
+epic: E04
+milestone: v1
+abstract: "One blob is capped, the unbounded one is not"
+components:
+  - backend
+depends_on: []
+impact: 6
+confidence: 9
+ease: 9
+ICE: 486
+evidence_confidence: 8
+consistency: 3
+created: 2026-08-02

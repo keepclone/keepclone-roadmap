@@ -1,0 +1,27 @@
+id: B002
+legacy_id: R02
+title: "Flush pending snapshots on app lifecycle and reconcile at startup"
+status: done
+epic: E01
+milestone: v1
+abstract: "A killed app drops the debounced edit's queue row"
+components:
+  - frontend
+depends_on:
+  - U002
+impact: 9
+confidence: 8
+ease: 6
+ICE: 432
+evidence_confidence: 8
+consistency: 3
+created: 2026-08-02
+updated: 2026-08-08
+ai_confidence: 3
+ai_confidence_reason: >
+  The Goal and Acceptance Criteria were rewritten during execution because
+  the original mechanism could not work against an outbox, and that scope
+  edit caps the score at 3. Review since then raised the score's ceiling
+  rather than the score: four corrections landed (startup path, platform
+  coverage, the per-kind dispatch, and the write/schedule transaction), the
+  last of which reversed a trade-off this task had documented as accepted.

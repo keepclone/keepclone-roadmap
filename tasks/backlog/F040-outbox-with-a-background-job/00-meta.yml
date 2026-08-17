@@ -1,0 +1,25 @@
+id: F040
+title: "Outbox with a scheduled background job"
+status: backlog
+epic: E01
+milestone: v5
+abstract: "Delivery of a queued edit still depends on the app being opened"
+components:
+  - frontend
+depends_on:
+  - F039
+impact: 6
+confidence: 5
+ease: 3
+ICE: 90
+evidence_confidence: 6
+consistency: 8
+ai_confidence: 2
+ai_confidence_reason: >-
+  Captured so it is not forgotten, not investigated. Platform background
+  APIs, the web answer, the key-availability conflict with a
+  platform-enforced biometric gate, and unattended backoff are
+  unexamined. The give-up rule left this task on 2026-08-09: ADR-0028
+  decides it and F043 builds it in v1.
+created: 2026-08-03
+updated: 2026-08-09

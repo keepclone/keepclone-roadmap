@@ -1,0 +1,17 @@
+id: B005
+legacy_id: R08
+title: "Enforce the record-id shape in release builds"
+status: done
+epic: E01
+milestone: v1
+abstract: "A documented client-side guarantee is debug-only"
+components:
+  - frontend
+depends_on: []
+impact: 7
+confidence: 9
+ease: 9
+ICE: 567
+evidence_confidence: 8
+consistency: 3
+created: 2026-08-02

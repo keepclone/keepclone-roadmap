@@ -1,0 +1,21 @@
+id: B010
+title: "Detect concurrent-edit forks at the outbox and keep both sides"
+status: done
+epic: E01
+milestone: v1
+abstract: "A concurrent edit silently overwrites, and the pusher diverges"
+components:
+  - frontend
+  - backend
+depends_on:
+  - T004
+  - T015
+impact: 9
+confidence: 9
+ease: 4
+ICE: 324
+evidence_confidence: 10
+consistency: 3
+ai_confidence: 5
+created: 2026-08-09
+updated: 2026-08-12

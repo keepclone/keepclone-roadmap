@@ -1,0 +1,19 @@
+id: F005
+legacy_id: R32
+title: "Labels under the note body and the # inline picker"
+status: done
+epic: E02
+milestone: v1
+abstract: "Labels are reachable only through an app-bar action"
+components:
+  - frontend
+depends_on:
+  - F003
+  - T011
+impact: 7
+confidence: 6
+ease: 5
+ICE: 210
+evidence_confidence: 8
+consistency: 7
+created: 2026-08-02

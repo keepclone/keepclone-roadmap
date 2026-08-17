@@ -1,0 +1,22 @@
+id: F041
+title: "Show storage figures in the label maintenance list"
+status: backlog
+epic: E15
+milestone: v4
+abstract: "The one surface ADR-0016 names for storage figures has none"
+components:
+  - frontend
+depends_on:
+  - F027
+impact: 3
+confidence: 5
+ease: 7
+ICE: 105
+evidence_confidence: 9
+consistency: 7
+created: 2026-08-03
+ai_confidence: 3
+ai_confidence_reason: >-
+  Which figure the list should show is open — the labels record's own
+  history, or per-label totals joined from the local label index — and the
+  two differ in scope; answering that with the user raises it.

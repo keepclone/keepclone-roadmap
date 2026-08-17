@@ -1,0 +1,18 @@
+id: B011
+title: "Make a stuck widget test fail instead of hang"
+status: done
+epic: E07
+milestone: v1
+abstract: "A widget test that deadlocks prints nothing for ten minutes"
+components:
+  - frontend
+depends_on: []
+impact: 6
+confidence: 9
+ease: 8
+ICE: 432
+evidence_confidence: 10
+consistency: 7
+ai_confidence: 5
+created: 2026-08-14
+updated: 2026-08-14

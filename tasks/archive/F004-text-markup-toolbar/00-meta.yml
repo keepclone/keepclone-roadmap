@@ -1,0 +1,18 @@
+id: F004
+legacy_id: R31
+title: "Text markup toolbar over AppFlowy's built-ins"
+status: done
+epic: E02
+milestone: v1
+abstract: "No way to format text from the UI"
+components:
+  - frontend
+depends_on:
+  - F003
+impact: 9
+confidence: 8
+ease: 5
+ICE: 360
+evidence_confidence: 8
+consistency: 8
+created: 2026-08-02

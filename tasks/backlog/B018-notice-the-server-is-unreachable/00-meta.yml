@@ -1,0 +1,23 @@
+id: B018
+title: "Notice the server is unreachable instead of looking synced"
+status: backlog
+epic: E01
+milestone: v1
+abstract: "A device that loses the connection goes on saying everything is synced for over two minutes"
+components:
+  - frontend
+depends_on: []
+impact: 7
+confidence: 8
+ease: 6
+ICE: 336
+evidence_confidence: 8
+consistency: 8
+ai_confidence: 3
+ai_confidence_reason: >-
+  The mechanism is read out of the code and measured, but the remedy is an
+  open fork (bound the request only, or also give offline its own visible
+  state) and one reported symptom is not yet explained; answering both
+  would raise it.
+created: 2026-08-16
+updated: 2026-08-16

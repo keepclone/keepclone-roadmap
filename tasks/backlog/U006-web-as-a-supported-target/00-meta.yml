@@ -1,0 +1,23 @@
+id: U006
+legacy_id: R72
+title: "Web as a supported target"
+status: backlog
+epic: E04
+milestone: v5
+abstract: "Scaffolded, unlayouted, and without secure storage"
+components:
+  - frontend
+depends_on: []
+impact: 5
+confidence: 4
+ease: 4
+ICE: 80
+evidence_confidence: 6
+consistency: 4
+ai_confidence: 3
+ai_confidence_reason: >-
+  A `U` task is capped at 3 by definition: the position on web is still
+  undecided, which is what this task is for. The exit-on-close question it
+  inherited from `F039` is settled in direction and grounded in the code.
+created: 2026-08-02
+updated: 2026-08-10

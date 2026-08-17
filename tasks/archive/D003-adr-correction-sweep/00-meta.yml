@@ -1,0 +1,19 @@
+id: D003
+legacy_id: R17
+title: "ADR correction sweep"
+status: done
+epic: E06
+milestone: v1
+abstract: "Four ADR statements no longer hold"
+components:
+  - backend
+  - frontend
+depends_on: []
+impact: 6
+confidence: 8
+ease: 8
+ICE: 384
+evidence_confidence: 9
+consistency: 3
+created: 2026-08-02
+updated: 2026-08-02

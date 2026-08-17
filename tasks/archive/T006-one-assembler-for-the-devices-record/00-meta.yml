@@ -1,0 +1,18 @@
+id: T006
+legacy_id: R24
+title: "One assembler for the devices record"
+status: deprecated
+epic: E07
+milestone: v1
+abstract: "The devices snapshot is built twice"
+components:
+  - frontend
+depends_on: []
+impact: 4
+confidence: 10
+ease: 9
+ICE: 360
+evidence_confidence: 9
+consistency: 4
+created: 2026-08-02
+updated: 2026-08-10

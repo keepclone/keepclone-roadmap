@@ -1,0 +1,18 @@
+id: T012
+legacy_id: R53
+title: "Import verification harness"
+status: backlog
+epic: E12
+milestone: v3
+abstract: "Prove the import lost nothing"
+components:
+  - frontend
+depends_on:
+  - F020
+impact: 8
+confidence: 8
+ease: 5
+ICE: 320
+evidence_confidence: 7
+consistency: 7
+created: 2026-08-02

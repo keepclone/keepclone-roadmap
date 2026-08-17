@@ -1,0 +1,19 @@
+id: F046
+title: "Show which records are held or quarantined, and act on them"
+status: done
+epic: E01
+milestone: v1
+abstract: "The icon says something is wrong; nothing says which record or offers the retry"
+components:
+  - frontend
+depends_on:
+  - F001
+impact: 8
+confidence: 8
+ease: 2
+ICE: 128
+evidence_confidence: 9
+consistency: 9
+ai_confidence: 5
+created: 2026-08-12
+updated: 2026-08-13

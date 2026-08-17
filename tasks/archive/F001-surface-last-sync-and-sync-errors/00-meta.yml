@@ -1,0 +1,22 @@
+id: F001
+legacy_id: R12
+title: "Surface last successful sync and sync errors"
+status: done
+epic: E01
+milestone: v1
+abstract: "Syncing fine and broken for a week look identical"
+components:
+  - frontend
+depends_on:
+  - T002
+  - F039
+  - F043
+impact: 7
+confidence: 8
+ease: 5
+ICE: 280
+evidence_confidence: 9
+consistency: 9
+ai_confidence: 5
+created: 2026-08-02
+updated: 2026-08-12

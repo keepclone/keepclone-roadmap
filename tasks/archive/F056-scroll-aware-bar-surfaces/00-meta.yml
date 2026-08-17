@@ -1,0 +1,19 @@
+id: F056
+title: "Say what the editor's scrolling hides, at every edge"
+status: done
+epic: E02
+milestone: v1
+abstract: "Both bars paint a surface whether or not the note runs under them, and nothing says the formatting row continues past the close button"
+components:
+  - frontend
+depends_on:
+  - F048
+impact: 4
+confidence: 7
+ease: 4
+ICE: 112
+evidence_confidence: 9
+consistency: 8
+ai_confidence: 5
+created: 2026-08-15
+updated: 2026-08-15

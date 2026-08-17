@@ -1,0 +1,25 @@
+id: F035
+legacy_id: R69
+title: "Quotas, rate limits and abuse protection"
+status: backlog
+epic: E04
+milestone: v5
+abstract: "A blind server cannot see what it is storing"
+components:
+  - backend
+depends_on:
+  - T003
+impact: 4
+confidence: 6
+ease: 4
+ICE: 96
+evidence_confidence: 6
+consistency: 5
+created: 2026-08-02
+updated: 2026-08-09
+ai_confidence: 2
+ai_confidence_reason: >-
+  A hosted-deployment placeholder with no design; only the client-side
+  pause-and-resume behaviour was settled (2026-08-09), and it mostly
+  lands elsewhere (F043's classifier). Tiers, limits and terms are
+  unexamined.

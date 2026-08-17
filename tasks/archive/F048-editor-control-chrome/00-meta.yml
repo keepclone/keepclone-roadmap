@@ -1,0 +1,19 @@
+id: F048
+title: "Give the editor's controls their own chrome, not a bar's"
+status: done
+epic: E02
+milestone: v1
+abstract: "The bottom bar is a filled surface across the screen; the controls themselves carry nothing"
+components:
+  - frontend
+depends_on:
+  - B014
+impact: 4
+confidence: 8
+ease: 5
+ICE: 160
+evidence_confidence: 9
+consistency: 8
+ai_confidence: 5
+created: 2026-08-15
+updated: 2026-08-15

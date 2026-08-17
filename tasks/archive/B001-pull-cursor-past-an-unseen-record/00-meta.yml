@@ -1,0 +1,17 @@
+id: B001
+legacy_id: R01
+title: "Stop pull from advancing a cursor past an unseen record"
+status: done
+epic: E01
+milestone: v1
+abstract: "Pull can skip a change forever"
+components:
+  - backend
+depends_on: []
+impact: 10
+confidence: 9
+ease: 7
+ICE: 630
+evidence_confidence: 8
+consistency: 2
+created: 2026-08-02

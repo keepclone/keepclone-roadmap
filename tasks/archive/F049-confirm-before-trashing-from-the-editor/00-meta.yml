@@ -1,0 +1,18 @@
+id: F049
+title: "Ask before the more menu trashes a note"
+status: done
+epic: E02
+milestone: v1
+abstract: "Delete in the editor's more menu trashes and closes the note with no question asked"
+components:
+  - frontend
+depends_on: []
+impact: 5
+confidence: 9
+ease: 8
+ICE: 360
+evidence_confidence: 9
+consistency: 8
+ai_confidence: 5
+created: 2026-08-15
+updated: 2026-08-15

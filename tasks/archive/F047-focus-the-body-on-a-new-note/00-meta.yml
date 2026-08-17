@@ -1,0 +1,23 @@
+id: F047
+title: "Open a new note with its body focused"
+status: done
+epic: E02
+milestone: v1
+abstract: "Creating a note lands in an editor with nothing focused and no keyboard"
+components:
+  - frontend
+depends_on: []
+impact: 5
+confidence: 9
+ease: 8
+ICE: 360
+evidence_confidence: 9
+consistency: 8
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded: the mechanism is settled — `AppFlowyEditor.autoFocus` places the
+  caret and the keyboard follows — and every acceptance criterion has a
+  named assertion. Only a confirmation that the title is deliberately not
+  the focus target is outstanding, and it cannot move the goal.
+created: 2026-08-15
+updated: 2026-08-15

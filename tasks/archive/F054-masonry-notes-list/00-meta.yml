@@ -1,0 +1,28 @@
+id: F054
+title: "Lay the notes list out as a masonry it computes itself"
+status: done
+epic: E11
+milestone: v1
+abstract: "Every card is 220 pixels tall whatever it holds"
+components:
+  - frontend
+depends_on:
+  - F053
+  - F050
+impact: 7
+confidence: 8
+ease: 3
+ICE: 168
+evidence_confidence: 10
+consistency: 8
+ai_confidence: 4
+ai_confidence_reason: >-
+  The approach was put to the user and chosen on 2026-08-15 against three
+  alternatives, with the package search that ruled out a dependency written
+  down here. Nothing about the goal or the criteria is open. What keeps it
+  off a 5 is that the adapter onto `RenderSliverGrid` was verified by
+  reading Flutter 3.32's source and its documented contract, not by running
+  it — if it misbehaves the executor falls back to the same model over a
+  `Stack`, which is a choice this task leaves open rather than settles.
+created: 2026-08-15
+updated: 2026-08-16

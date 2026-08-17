@@ -1,0 +1,20 @@
+id: D008
+legacy_id: R38
+title: "Record the checklist implementation in ADR-0007"
+status: backlog
+epic: E10
+milestone: v2
+abstract: "The ADR states the model, not the mechanics"
+components:
+  - frontend
+depends_on:
+  - F008
+  - F009
+  - F010
+impact: 5
+confidence: 9
+ease: 9
+ICE: 405
+evidence_confidence: 9
+consistency: 9
+created: 2026-08-02

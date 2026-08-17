@@ -1,0 +1,80 @@
+# Web as a supported target
+
+# Abstract
+
+Scaffolded, unlayouted, and without secure storage
+
+# Context
+
+No document states whether web is supported: prototype.md calls it
+scaffolded, security.md calls the hostile-host case fatal, ADR-0020 records
+that there is no keychain and a non-extractable WebCrypto key is the
+ceiling, and the layout is untouched from mobile.
+
+One question was handed here from `F039`. A closing tab gets none of the
+exit grace a backgrounding app gets, so an edit written just before it
+closes may never be delivered. `F039` covers what
+`AppLifecycleState.hidden` gives a hidden tab and nothing more.
+
+## The intended answer, if web is supported
+
+Not `sendBeacon`, and not a service worker: **block the close while there is
+undelivered work, and let the user see why.**
+
+`beforeunload` is synchronous, so it buys no time to push — it is a warning
+mechanism, not a delivery one. That is the whole asymmetry with desktop,
+where `didRequestAppExit` returns a future the embedder genuinely waits for.
+ADR-0021 already calls the confirmation a legitimate answer rather than a
+consolation prize, and it is the one option that needs no delivery window:
+the user waits a beat while the ordinary loop pushes, then closes the tab.
+
+- **The predicate is "work is pending", not "a sync is running".** Offline,
+  or between ticks, nothing is running and the edit is still undelivered —
+  which is the case the dialog is for. A pull-only flush is running with
+  nothing outstanding, and blocking there is friction. `pending OR syncing`.
+- **It depends on `F001` having shipped**, not merely on the state existing.
+  Its icon already distinguishes *work pending* from *syncing now*, and a
+  dialog the user cannot see a reason for reads as a bug. The spinner is
+  what makes the block fair.
+- **The wording is not ours.** Browsers have shown a fixed, non-customizable
+  string since ~2016 ("Changes you made may not be saved"), which is not
+  quite true here — the change is saved locally and merely undelivered. Do
+  not spec a message; there is nowhere to put one.
+- **It is suppressed without sticky activation**, and does not fire reliably
+  on mobile browsers at all — a discarded tab, an app switch or bfcache
+  skips it. It is a desktop-browser answer.
+
+This also assumes a durable local store on web, which does not exist:
+`app_database.dart` opens a `NativeDatabase` on a file path and there is no
+`WasmDatabase`, worker or `kIsWeb` anywhere in `lib/`. Until this task
+builds one, a closing tab loses the edit outright rather than delaying it,
+and no dialog changes that.
+
+`sendBeacon` was considered and is the wrong tool regardless: its response
+is unreadable, and `SyncEngine._pushQueued` needs the ack — `firstSeq` and
+`lastSeq` to advance the cursor without downloading its own writes back, and
+`seqByClientChangeId` for `trackServerVersion` — so a beacon would deliver
+bytes and leave every row queued anyway.
+
+# Goal
+
+Decide the position first, then either build the responsive layout and the
+WebCrypto storage path or state plainly that web is a development target
+only.
+
+# Acceptance Criteria
+
+- One document states plainly whether web is a supported target.
+- If it is: the responsive layout and the WebCrypto storage path exist.
+- If it is not: every document implying otherwise is corrected.
+
+# Evidence
+
+- prototype.md:35
+- security.md:36
+- ADR-0020:137-141
+- `frontend/lib/database/app_database.dart:80-84` — `NativeDatabase` on a
+  file path; no web storage path exists
+- `F039` — the exit push, which stops at what `hidden` gives a hidden tab
+- `F001` — the sync indicator whose "work pending" state a close-blocker
+  would read, and without which the block has no visible reason

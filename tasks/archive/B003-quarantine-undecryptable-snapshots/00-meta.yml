@@ -1,0 +1,30 @@
+id: B003
+legacy_id: R03
+title: "Quarantine records that cannot be applied, instead of advancing past them"
+status: done
+epic: E01
+milestone: v1
+abstract: "An unreadable record is lost permanently, or wedges sync"
+components:
+  - frontend
+depends_on:
+  - T004
+  - T015
+impact: 9
+confidence: 8
+ease: 3
+ICE: 216
+evidence_confidence: 9
+consistency: 3
+created: 2026-08-02
+updated: 2026-08-12
+ai_confidence: 5
+ai_confidence_reason: >
+  Re-planned against the seam T015 shipped, with the three open design
+  questions put to the user and answered on 2026-08-12: observability is
+  readable state only, a held row stores the wire envelope at both
+  boundaries, and a read failure is unreadable while a write failure aborts
+  the flush. Each answer is checked against ADR-0024, and the plan names the
+  two rules the ADR leaves to the builder -- nothing is dropped in v1, and
+  only the error type is ever stored. Goal and Acceptance Criteria are
+  unchanged.

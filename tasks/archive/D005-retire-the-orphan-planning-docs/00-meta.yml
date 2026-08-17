@@ -1,0 +1,26 @@
+id: D005
+legacy_id: R19
+title: >-
+  Retire the orphan planning docs and make this roadmap the single backlog
+status: done
+epic: E06
+milestone: v1
+abstract: "The single backlog is not linked from where anyone starts"
+components:
+  - backend
+  - frontend
+depends_on: []
+impact: 4
+confidence: 8
+ease: 9
+ICE: 288
+evidence_confidence: 9
+consistency: 6
+created: 2026-08-02
+updated: 2026-08-03
+ai_confidence: 3
+ai_confidence_reason: >-
+  Goal and Acceptance Criteria were rewritten after the retirement half was
+  done outside the task, which resets the score; the remaining link sweep is
+  grounded but the wording of the CLAUDE.md entries has not been reviewed
+  with the user.

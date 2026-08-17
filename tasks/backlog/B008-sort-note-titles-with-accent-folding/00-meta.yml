@@ -1,0 +1,18 @@
+id: B008
+legacy_id: R42
+title: "Sort note titles with accent folding"
+status: backlog
+epic: E11
+milestone: v2
+abstract: "Ärzte files after Zoo"
+components:
+  - frontend
+depends_on:
+  - T011
+impact: 5
+confidence: 9
+ease: 8
+ICE: 360
+evidence_confidence: 9
+consistency: 5
+created: 2026-08-02

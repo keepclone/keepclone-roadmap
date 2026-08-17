@@ -1,0 +1,19 @@
+id: F007
+legacy_id: R34
+title: "Wire delete to the trash"
+status: done
+epic: E09
+milestone: v1
+abstract: "Nothing in the UI can trash a note"
+components:
+  - frontend
+depends_on:
+  - B004
+  - F003
+impact: 7
+confidence: 9
+ease: 8
+ICE: 504
+evidence_confidence: 8
+consistency: 7
+created: 2026-08-02

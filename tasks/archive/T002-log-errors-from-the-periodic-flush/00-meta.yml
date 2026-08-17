@@ -1,0 +1,19 @@
+id: T002
+legacy_id: R10
+title: "Encapsulate the sync scheduler and give the flush preconditions"
+status: done
+epic: E01
+milestone: v1
+abstract: "The periodic flush has no owner, no guard and no log"
+components:
+  - frontend
+depends_on: []
+impact: 8
+confidence: 9
+ease: 4
+ICE: 288
+evidence_confidence: 9
+consistency: 4
+ai_confidence: 5
+created: 2026-08-02
+updated: 2026-08-03

@@ -1,0 +1,18 @@
+id: F019
+legacy_id: R51
+title: "Import report for everything not mapped"
+status: backlog
+epic: E12
+milestone: v3
+abstract: "Tell the user exactly what did not come across"
+components:
+  - frontend
+depends_on:
+  - U004
+impact: 6
+confidence: 8
+ease: 7
+ICE: 336
+evidence_confidence: 7
+consistency: 6
+created: 2026-08-02

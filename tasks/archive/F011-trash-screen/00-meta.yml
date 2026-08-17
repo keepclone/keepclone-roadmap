@@ -1,0 +1,23 @@
+id: F011
+legacy_id: R39
+title: "Trash screen with restore and delete forever"
+status: done
+epic: E09
+milestone: v1
+abstract: "Deleted notes are invisible until they purge"
+components:
+  - frontend
+depends_on:
+  - B004
+  - F007
+tags:
+  - partially-built
+impact: 7
+confidence: 9
+ease: 4
+ICE: 252
+evidence_confidence: 9
+consistency: 8
+created: 2026-08-02
+updated: 2026-08-13
+ai_confidence: 5

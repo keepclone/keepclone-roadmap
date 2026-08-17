@@ -1,0 +1,18 @@
+id: T016
+title: "Give each feature a service that owns its writes and their transaction"
+status: done
+epic: E07
+milestone: v1
+abstract: "Business rules and the transaction rule live in the repositories"
+components:
+  - frontend
+depends_on: []
+impact: 6
+confidence: 9
+ease: 4
+ICE: 216
+evidence_confidence: 9
+consistency: 3
+created: 2026-08-10
+updated: 2026-08-10
+ai_confidence: 5

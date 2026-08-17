@@ -1,0 +1,18 @@
+id: U004
+legacy_id: R45
+title: "ADR: Google Keep import and what lossless means"
+status: backlog
+epic: E12
+milestone: v3
+abstract: "Decide the mapping before writing the importer"
+components:
+  - backend
+  - frontend
+depends_on: []
+impact: 8
+confidence: 7
+ease: 7
+ICE: 392
+evidence_confidence: 8
+consistency: 6
+created: 2026-08-02

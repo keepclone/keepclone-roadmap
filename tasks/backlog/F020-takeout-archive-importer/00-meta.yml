@@ -1,0 +1,24 @@
+id: F020
+legacy_id: R52
+title: "The importer: Takeout archive to account"
+status: backlog
+epic: E12
+milestone: v3
+abstract: "Read the export, write notes, resume safely"
+components:
+  - frontend
+depends_on:
+  - U004
+  - F014
+  - F015
+  - F016
+  - F017
+  - F018
+  - F019
+impact: 9
+confidence: 6
+ease: 3
+ICE: 162
+evidence_confidence: 7
+consistency: 7
+created: 2026-08-02

@@ -1,0 +1,19 @@
+id: B006
+legacy_id: R09
+title: "Reset the pull cursor when re-enrolling into the same account"
+status: done
+epic: E03
+milestone: v1
+abstract: "A returning device keeps notes the account deleted"
+components:
+  - frontend
+depends_on: []
+impact: 7
+confidence: 8
+ease: 8
+ICE: 448
+evidence_confidence: 7
+consistency: 3
+ai_confidence: 5
+created: 2026-08-02
+updated: 2026-08-09

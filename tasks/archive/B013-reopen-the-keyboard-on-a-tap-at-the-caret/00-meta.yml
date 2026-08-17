@@ -1,0 +1,25 @@
+id: B013
+title: "Reopen the keyboard when the tap lands where the caret already is"
+status: done
+epic: E02
+milestone: v1
+abstract: "A tap that does not move the caret leaves the keyboard closed, and an empty note cannot get it back"
+components:
+  - frontend
+depends_on:
+  - F047
+impact: 7
+confidence: 8
+ease: 6
+ICE: 336
+evidence_confidence: 10
+consistency: 8
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded: the swallowed tap is diagnosed to the line, the fix is decided
+  and scoped to one small widget. What is left open is that no test on a
+  Linux host can fail for the bug — the mobile selection service is chosen
+  through `dart:io` — so acceptance rests on a manual device check; the
+  user agreeing to that would raise it to 5.
+created: 2026-08-15
+updated: 2026-08-15
