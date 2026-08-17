@@ -14,8 +14,7 @@ roadmap/
 ├── schema.yml
 ├── task-meta.schema.json
 ├── instructions.md
-├── bin/            read-only tools over this directory, see bin/README.md
-├── epics/          E01 … E16, one directory each
+├── epics/          E01 … E17, one directory each
 ├── gen/            generated artifacts, untracked
 ├── milestones/     v1 … v5, one directory each
 └── tasks/          one directory per task
@@ -23,7 +22,7 @@ roadmap/
 
 Status is metadata, not location: a task keeps its directory from
 creation to `done`, and `00-meta.yml` records where it stands.
-`bin/roadmap.py status` is how you see the board by status
+`bin/cairn roadmap status` is how you see the board by status
 (add `-d` for details incl. dependencies).
 
 ## Purpose of Each File
@@ -41,16 +40,16 @@ maps it onto `tasks/*/00-meta.yml`.
 
 ## Tools
 
-`bin/roadmap.py` reads this directory and answers questions about it. It
-needs Python 3 and PyYAML, and never writes a roadmap file.
+`bin/cairn roadmap` reads this directory and answers questions about it.
+It needs Python 3 and PyYAML, and never writes a roadmap file.
 
 ```sh
-doc/roadmap/bin/roadmap.py next          # what should I work on?
-doc/roadmap/bin/roadmap.py next --json
-doc/roadmap/bin/roadmap.py status        # where does every task stand?
-doc/roadmap/bin/roadmap.py status -d     # ... with details incl. dependencies
-doc/roadmap/bin/roadmap.py status -d -sort milestone  # ... tasks in order as defined by the milestone
-doc/roadmap/bin/roadmap.py overview      # Generates a csv with all details
+bin/cairn roadmap next          # what should I work on?
+bin/cairn roadmap next --json
+bin/cairn roadmap status        # where does every task stand?
+bin/cairn roadmap status -d     # ... with details incl. dependencies
+bin/cairn roadmap status -d --sort milestone   # ... in the milestone's order
+bin/cairn roadmap overview      # generates a csv with all details
 ```
 
 `next` proposes the highest ranked task that no unfinished dependency is
@@ -65,7 +64,8 @@ folders used to answer by their names.
 `overview` writes every task — all of `00-meta.yml` plus the full
 `10-description.md` — to `gen/tasks.csv`.
 
-[`bin/README.md`](bin/README.md) documents details.
+[`bin/doc/roadmap.md`](../../bin/doc/roadmap.md) documents details, and
+[`bin/README.md`](../../bin/README.md) the tool the group sits in.
 
 ## Workflow
 

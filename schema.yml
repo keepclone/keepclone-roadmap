@@ -63,7 +63,7 @@ status:
     A status lives in the item's metadata file and nowhere else.
     Tasks and milestones sit directly in their directory, so a status
     change is a single edit.
-    Use the tools to see the board by status: `roadmap.py status`.
+    Use the tools to see the board by status: `cairn roadmap status`.
 
   allowed:
 
@@ -159,7 +159,7 @@ epic:
           type: list<string>
           description: >
             The union of the components its tasks touch: backend,
-            frontend, or both.
+            frontend, or meta, or multiple.
 
       optional_fields:
 

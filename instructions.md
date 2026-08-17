@@ -32,7 +32,7 @@ A task lives in one directory, `tasks/<id>-<slug>/`, whatever its status.
 
 The status stored in `00-meta.yml` is the only record of it. Changing a status is a one-line edit, never a directory move.
 
-To see the board by status, use `bin/roadmap.py status`.
+To see the board by status, use `bin/cairn roadmap status`.
 
 ---
 

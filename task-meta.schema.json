@@ -65,7 +65,7 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "enum": ["backend", "frontend"] }
+      "items": { "enum": ["backend", "frontend", "meta"] }
     },
     "depends_on": {
       "description": "Tasks that must be finished first. A filter, not a ranking signal.",

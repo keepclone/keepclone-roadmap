@@ -64,8 +64,8 @@ One source of truth. Not derived from commit footers — `git log` is an
 event store and status is state, and rebases rewrite events. The
 `Closes <ID>` footer is a cross-check, never a source.
 
-`cairn accept <ID>` performs the whole transition — status to `done`, move
-to the archive, amend onto the task's tip commit — and refuses unless:
+`cairn task accept <ID>` performs the whole transition — status to `done`,
+move to the archive, amend onto the task's tip commit — and refuses unless:
 
 ```yaml
 - status is review
@@ -108,8 +108,9 @@ never:
   - "commit or push on the maintainer's behalf"
 ```
 
-`bin/` is read-only over the roadmap except for the commands named here,
-each of which states its preconditions and refuses rather than guesses.
+`bin/cairn` is read-only over the roadmap except for the commands named
+here, each of which states its preconditions and refuses rather than
+guesses.
 
 ---
 
