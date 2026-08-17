@@ -38,6 +38,19 @@ repository:
 
       tasks:
 
+        tiers:
+
+          description: >
+            Which of the three tiers a task sits in is derived from its
+            status: `cairn task organize` moves the directory, and
+            `cairn task check` reports the two disagreeing. A tier is
+            not a status — four statuses share the working set. The
+            tiers and the reasoning are in 00-RULES.md.
+
+          working_set: "tasks/<id>-<slug>/"
+          backlog: "tasks/backlog/<id>-<slug>/"
+          archive: "tasks/archive/<id>-<slug>/"
+
         task_directory:
 
           filename_pattern: "<id>-<slug>"
@@ -61,8 +74,9 @@ status:
 
   description: >
     A status lives in the item's metadata file and nowhere else.
-    Tasks and milestones sit directly in their directory, so a status
-    change is a single edit.
+    A milestone sits directly in its directory; a task sits in the tier
+    its status implies, and `cairn task organize` puts it there in the
+    commit that changed the status.
     Use the tools to see the board by status: `cairn roadmap status`.
 
   allowed:
@@ -259,7 +273,8 @@ task:
           type: status
           description: >
             Where the task stands in the lifecycle. This field is the
-            only record of it; the directory does not encode status.
+            only record of it; the tier the directory sits in is derived
+            from this field and is never a source for it.
 
         epic:
           type: string
@@ -550,6 +565,7 @@ validation:
     - Task directory MUST match task id.
     - Task directory MUST contain slug.
     - Task status MUST be one of the allowed statuses.
+    - Task directory MUST sit in the tier its status implies.
     - Task id MUST be unique.
     - Epic id MUST be unique.
     - Milestone id MUST be unique.

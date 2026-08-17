@@ -28,9 +28,9 @@ The canonical source of truth is:
 2. repository contents
 3. project documentation
 
-A task lives in one directory, `tasks/<id>-<slug>/`, whatever its status.
+A task lives in one directory, `<id>-<slug>/`, in one of the three tiers under `tasks/` that `00-RULES.md` defines.
 
-The status stored in `00-meta.yml` is the only record of it. Changing a status is a one-line edit, never a directory move.
+The status stored in `00-meta.yml` is the only record of it. The tier is derived from that status, never the other way round: `bin/cairn task organize` moves the directory, in the same commit as the status edit, and `bin/cairn task check` reports a task whose location and status disagree.
 
 To see the board by status, use `bin/cairn roadmap status`.
 

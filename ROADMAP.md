@@ -17,13 +17,21 @@ roadmap/
 ├── epics/          E01 … E17, one directory each
 ├── gen/            generated artifacts, untracked
 ├── milestones/     v1 … v5, one directory each
-└── tasks/          one directory per task
+└── tasks/          one directory per task, in three tiers
+    ├── <id>-<slug>/    the working set: ready, in-progress, review, blocked
+    ├── backlog/        not started
+    └── archive/        done, deprecated, cancelled
 ```
 
-Status is metadata, not location: a task keeps its directory from
-creation to `done`, and `00-meta.yml` records where it stands.
-`bin/cairn roadmap status` is how you see the board by status
-(add `-d` for details incl. dependencies).
+Status is metadata; the tier is derived from it. `00-meta.yml` records
+where a task stands, `bin/cairn task organize` moves the directory to
+match, and `bin/cairn task check` — which the pre-commit hook runs —
+refuses a commit where the two disagree. The tiers and why they are not
+one folder per status are in [`00-RULES.md`](00-RULES.md).
+
+`bin/cairn roadmap status` is how you see the board by status (add `-d`
+for details incl. dependencies), and `bin/cairn task path <ID>` is how
+you find one task without knowing its tier.
 
 ## Purpose of Each File
 
@@ -36,7 +44,7 @@ creation to `done`, and `00-meta.yml` records where it stands.
 `task-meta.schema.json` follows `schema.yml` rather than competing with
 it: the prose stays the source of truth, and a field added there has to be
 added here too or editors will report it as disallowed. `.vscode/settings.json`
-maps it onto `tasks/*/00-meta.yml`.
+maps it onto `tasks/**/00-meta.yml`, so the mapping reaches every tier.
 
 ## Tools
 

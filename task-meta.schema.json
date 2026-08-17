@@ -33,7 +33,7 @@
       "minLength": 1
     },
     "status": {
-      "description": "Where the task stands. This field is the only record of it; the directory does not encode status.",
+      "description": "Where the task stands. This field is the only record of it; the tier the directory sits in is derived from it by 'cairn task organize'.",
       "enum": [
         "backlog",
         "ready",

@@ -17,7 +17,7 @@ this_file:           how the above are allowed to change
 
 ```yaml
 right: "F054, or `F054` — masonry notes list"
-wrong: "doc/roadmap/tasks/F054-masonry-notes-list/"
+wrong: "doc/roadmap/tasks/archive/F054-masonry-notes-list/"
 why:   "a task moves between tiers twice in its life; an id never changes"
 resolve: "cairn task path F054"
 check:   "cairn task check, and .githooks/pre-commit, which runs it"
@@ -62,6 +62,24 @@ the task anyway.
 
 **A move and the status change that causes it are one commit.** Splitting
 them leaves a tree in which the status and the location disagree.
+
+The tier is a function of the status, so neither move is decided by hand:
+
+```yaml
+move:   "cairn task organize [<ID> ...]"
+check:  "cairn task check, and .githooks/pre-commit, which runs it"
+```
+
+`organize` moves each task named on its command line, or every task that
+is out of place when none is named, and moving a task already in its tier
+does nothing. It is the only roadmap command with no precondition on the
+working tree: it follows an uncommitted status edit, which is how the two
+land in one commit.
+
+The archive is where a finished task's text stops being edited, which is
+what makes it the guard's boundary. Living task files are scanned like
+any other file; a path reference inside the archive is the record of what
+was true when it was written.
 
 ---
 
