@@ -24,13 +24,13 @@ roadmap/
 ```
 
 Status is metadata; the tier is derived from it. `00-meta.yml` records
-where a task stands, `bin/cairn task organize` moves the directory to
-match, and `bin/cairn task check` — which the pre-commit hook runs —
+where a task stands, `bin/roady task organize` moves the directory to
+match, and `bin/roady task check` — which the pre-commit hook runs —
 refuses a commit where the two disagree. The tiers and why they are not
 one folder per status are in [`00-RULES.md`](00-RULES.md).
 
-`bin/cairn roadmap status` is how you see the board by status (add `-d`
-for details incl. dependencies), and `bin/cairn task path <ID>` is how
+`bin/roady roadmap status` is how you see the board by status (add `-d`
+for details incl. dependencies), and `bin/roady task path <ID>` is how
 you find one task without knowing its tier.
 
 ## Purpose of Each File
@@ -48,16 +48,16 @@ maps it onto `tasks/**/00-meta.yml`, so the mapping reaches every tier.
 
 ## Tools
 
-`bin/cairn roadmap` reads this directory and answers questions about it.
+`bin/roady roadmap` reads this directory and answers questions about it.
 It needs Python 3 and PyYAML, and never writes a roadmap file.
 
 ```sh
-bin/cairn roadmap next          # what should I work on?
-bin/cairn roadmap next --json
-bin/cairn roadmap status        # where does every task stand?
-bin/cairn roadmap status -d     # ... with details incl. dependencies
-bin/cairn roadmap status -d --sort milestone   # ... in the milestone's order
-bin/cairn roadmap overview      # generates a csv with all details
+bin/roady roadmap next          # what should I work on?
+bin/roady roadmap next --json
+bin/roady roadmap status        # where does every task stand?
+bin/roady roadmap status -d     # ... with details incl. dependencies
+bin/roady roadmap status -d --sort milestone   # ... in the milestone's order
+bin/roady roadmap overview      # generates a csv with all details
 ```
 
 `next` proposes the highest ranked task that no unfinished dependency is

@@ -30,9 +30,9 @@ The canonical source of truth is:
 
 A task lives in one directory, `<id>-<slug>/`, in one of the three tiers under `tasks/` that `00-RULES.md` defines.
 
-The status stored in `00-meta.yml` is the only record of it. The tier is derived from that status, never the other way round: `bin/cairn task organize` moves the directory, in the same commit as the status edit, and `bin/cairn task check` reports a task whose location and status disagree.
+The status stored in `00-meta.yml` is the only record of it. The tier is derived from that status, never the other way round: `bin/roady task organize` moves the directory, in the same commit as the status edit, and `bin/roady task check` reports a task whose location and status disagree.
 
-To see the board by status, use `bin/cairn roadmap status`.
+To see the board by status, use `bin/roady roadmap status`.
 
 ---
 
@@ -453,7 +453,7 @@ created, prepared or updated.
 Immediately update `00-meta.yml` whenever:
 
 * status changes
-* milestone changes — through `bin/cairn task place <ID> --milestone v2
+* milestone changes — through `bin/roady task place <ID> --milestone v2
   --after F026`, which writes the field and the milestone's `tasks:`
   order together; editing one by hand leaves the other behind
 * epic changes
@@ -507,7 +507,7 @@ If changes are required:
 
 * move task back to `in-progress`
 
-Only accepted work MAY transition to `done`, and `bin/cairn task accept
+Only accepted work MAY transition to `done`, and `bin/roady task accept
 <ID>` performs that transition — status, archive and the amend onto the
 branch's tip commit — then prints the merge for the maintainer to run.
 

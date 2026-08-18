@@ -32,7 +32,7 @@ ADRs and architecture documents already do this: 40 files name tasks by
 bare id.
 
 The `wrong:` line above is the one path reference this repository allows,
-and this file is exempt by name in `bin/cairn_lib/task/paths.py` — a rule
+and this file is exempt by name in `bin/roady_lib/task/paths.py` — a rule
 has to be able to show what it forbids. Every other document writes
 `doc/roadmap/tasks/<id>-<slug>/` when it has to show the shape, which is
 what keeps that exemption at one entry.
