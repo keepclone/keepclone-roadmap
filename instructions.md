@@ -282,9 +282,12 @@ Two kinds of knowledge leave the log entirely, because a task directory is
 not where anyone looks for them:
 
 * **a fact about how the system or a framework behaves** goes into the
-  documentation of its subject — the theming doc for a theming trap. The
-  global "things that bit us" files are for cross-cutting traps only. The
-  test is whether someone who does not know it would write wrong code.
+  documentation of its subject — the theming doc for a theming trap — as a
+  heading stating the claim, a `trap:` block carrying the code paths it is
+  about, then the prose (`doc/architecture/traps/schema.yml`). The test is
+  whether someone who does not know it would write wrong code. Every trap
+  has a subject page: there is no global file to fall back on, and a trap
+  binds the code it is about rather than the page holding it.
 * **a decision whose reach outlives the task** becomes an ADR. A decision
   buried in a task description is a decision nobody will find.
 
