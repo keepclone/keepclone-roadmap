@@ -231,7 +231,7 @@ It is judged later, across several tasks, by `workflow-retro` — which keeps
 its own memory of what has already been dismissed. Most friction is local;
 the point is to find what recurs.
 
-See [P003](../principles/P003-repeated-violation-becomes-a-guard.md) for
+See [P003](../cairn/doc/principles/P003-repeated-violation-becomes-a-guard.md) for
 when an instruction should stop being an instruction, and
-[P002](../principles/P002-four-kinds-of-content.md) for deciding where a
+[P002](../cairn/roady/doc/principles/P002-four-kinds-of-content.md) for deciding where a
 piece of knowledge belongs.

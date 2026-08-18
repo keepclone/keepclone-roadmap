@@ -42,7 +42,7 @@ Not yet written. The task is a placeholder.
   push are not symmetric here, and this task is the one that has to say so.
 - **Backoff for unattended retries.** The give-up rule this section used
   to carry was decided on 2026-08-09:
-  [ADR-0028](../../../adr/0028-outbox-gate.md) gates the outbox, holds a
+  [ADR-0028](../../../../keepclone/doc/adr/0028-outbox-gate.md) gates the outbox, holds a
   permanently-rejected row with a typed reason and drains the rest, and
   `F043` builds it in v1 — an unattended loop can no longer burn battery
   against a request that cannot succeed. What remains genuinely this
