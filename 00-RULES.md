@@ -6,6 +6,7 @@ structure, its schema or its tooling — not before working a task.
 ```yaml
 working_a_task:      doc/roadmap/skills/task-execute.md
 preparing_a_task:    doc/roadmap/skills/task-prepare.md
+arguing_a_design:    doc/roadmap/skills/design-sparring.md
 the_workflow:        doc/roadmap/instructions.md
 the_data_model:      doc/roadmap/schema.yml
 this_file:           how the above are allowed to change
