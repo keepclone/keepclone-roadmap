@@ -1,17 +1,23 @@
 id: F059
 title: "Choose the direction the notes order runs in"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E11
+milestone: v2
+abstract: "Title runs A→Z and nothing offers Z→A"
+components:
+  - frontend
+depends_on:
+  - B008
+impact: 3
+confidence: 6
+ease: 8
+ICE: 144
+evidence_confidence: 5
+consistency: 8
 created: 2026-08-19
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >
+  Four open questions in the description, any of which moves the scope:
+  which orders get a direction, where the control goes, whether and where
+  it persists, and whether a descending order that keeps untitled notes
+  last reads right on screen. Closing them with the user raises it to 5.
