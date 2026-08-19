@@ -1,7 +1,7 @@
 id: B009
 legacy_id: R44
 title: "Defend the keyless-account adoption race"
-status: review
+status: done
 epic: E05
 milestone: v2
 abstract: "Two devices adopting one account, later upload wins"
