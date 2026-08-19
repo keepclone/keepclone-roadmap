@@ -1,6 +1,6 @@
 id: B019
 title: "Seed past a page of devices sharing one enrolment instant"
-status: ready
+status: review
 epic: E01
 milestone: v5
 abstract: "A tied enrolment instant leaves the tail of a page with no cursor, forever"

@@ -160,9 +160,10 @@ query with a null-guarded branch inside JPQL, which JPQL expresses badly.
 cd backend && ./gradlew test          # all green; needs a Docker daemon
 cairn adr check                       # the decision graph is still well-formed
 cairn arch check                      # the registries still describe the code
-grep -rn "seeding stalled" backend/src/                       # returns nothing
-grep -n "seeding step can stall" backend/doc/architecture/tombstone-collection.md
-                                      # returns nothing
+grep -rn "seeding stall" backend/ doc/    # returns nothing -- matches the
+                                         # stem, so it catches the log
+                                         # message, the trap heading and any
+                                         # prose naming the mechanism
 git status --porcelain frontend/      # empty
 git status --porcelain backend/src/main/resources/db/migration/   # empty
 ```
