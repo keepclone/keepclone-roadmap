@@ -71,3 +71,14 @@ built yet." — is gone.
 listed "background colors/images" as planned-and-unbuilt. Half of that is now
 false. Narrowed both to background *images*, which stay out of scope, and
 added the built line to the prototype's list.
+
+## The ADR id collided at rebase, and the rule reads as forbidding the repair
+
+`F058` landed on `main` during this task and minted ADR-0032; this branch had
+minted the same id. Nothing could have caught it earlier: `cairn adr check`
+passed on both branches, because on each one the number was free. The rebase
+conflicted in `doc/adr/README.md` and this record became ADR-0033 — the file,
+its `id`, its heading, its reverse-edge comment and nine references across
+code and docs. `00-RULES.md` says "a record is never renumbered", which reads
+as forbidding exactly that; taken to govern the corpus rather than an
+unlanded record, it does not, and the id on `main` is the one that stands.

@@ -24,6 +24,20 @@ eleven plus Default, applying on tap and staying open.
 Closes F014
 ```
 
+## Rebased onto main, and renumbered
+
+`F058` landed on `main` while this was in flight and minted **ADR-0032** for
+itself. This branch had minted the same number, so the rebase collided in
+`doc/adr/README.md` and this record became **ADR-0033**: the id on `main` is
+the published one, and `00-RULES.md`'s "a record is never renumbered" governs
+records in the corpus rather than one that has not landed. The file, its
+`id`, its heading, its reverse-edge comment and all nine references to it
+across the code and the docs moved with it.
+
+Nothing else conflicted — `F058` touched sync's own files and the two screens
+that read its status, none of which this task changes. The gate below was
+re-run after the rebase, on the merged tree.
+
 ## Summary
 
 Colour is a new field on the note row and in the note payload, stored as a
@@ -34,7 +48,7 @@ without anything having to preserve it deliberately.
 
 The reviewer's two interesting files are `core/theme/note_palette.dart` — the
 pair table, the derivation and its constant, and the bar step — and
-`doc/adr/0032-note-colour-is-a-hex-rendered-per-brightness.md`, which records
+`doc/adr/0033-note-colour-is-a-hex-rendered-per-brightness.md`, which records
 what a later reader would otherwise re-derive wrongly. Two constants in the
 palette were **measured rather than chosen**, and both differ from what
 `30-plan.md` predicted; `40-log.md` has the numbers.
@@ -88,7 +102,7 @@ frontend/lib/notes/presentation/trash/widgets/trashed_note_card.dart: the
 Documentation:
 
 ```yaml
-doc/adr/0032-...md:            NEW. Eight claims, five alternatives; the two
+doc/adr/0033-...md:            NEW. Eight claims, five alternatives; the two
                                maintainer calls are typed `preference`.
 doc/adr/README.md:             its row.
 doc/architecture/records.md:   the note payload gains a Colour section.
@@ -110,7 +124,7 @@ run:
   - cd frontend && fvm dart run build_runner build --delete-conflicting-outputs
   - cd frontend && fvm dart format .
   - cd frontend && fvm flutter analyze     # no issues
-  - cd frontend && fvm flutter test        # all green, 1147 tests
+  - cd frontend && fvm flutter test        # all green, 1197 tests
   - cairn arch check                       # no findings
   - cairn adr check                        # no findings
   - git diff --name-only -- frontend/lib/notes/presentation/notes_list/layout/
