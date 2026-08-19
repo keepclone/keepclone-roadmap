@@ -1,6 +1,6 @@
 id: F058
 title: "Say what sync is doing, and whether it can"
-status: review
+status: done
 epic: E01
 milestone: v1
 abstract: "A checkmark shown while a sync is running is false information, and offline looks the same as sending"
