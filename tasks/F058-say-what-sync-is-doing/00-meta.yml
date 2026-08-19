@@ -1,0 +1,19 @@
+id: F058
+title: "Say what sync is doing, and whether it can"
+status: ready
+epic: E01
+milestone: v1
+abstract: "A checkmark shown while a sync is running is false information, and offline looks the same as sending"
+components:
+  - frontend
+depends_on:
+  - B018
+impact: 8
+confidence: 8
+ease: 4
+ICE: 256
+evidence_confidence: 9
+consistency: 5
+ai_confidence: 5
+created: 2026-08-19
+updated: 2026-08-19
