@@ -1,0 +1,19 @@
+id: F014
+legacy_id: R46
+title: "Note colour on the record and a palette UI"
+status: ready
+epic: E12
+milestone: v1
+abstract: "Keep's twelve colours have nowhere to land"
+components:
+  - frontend
+depends_on: []
+impact: 7
+confidence: 8
+ease: 6
+ICE: 336
+evidence_confidence: 8
+consistency: 7
+ai_confidence: 5
+created: 2026-08-02
+updated: 2026-08-19
