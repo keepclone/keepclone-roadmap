@@ -1,7 +1,7 @@
 id: U003
 legacy_id: R43
 title: "Collect tombstones for an account with no devices"
-status: review
+status: done
 epic: E01
 milestone: v2
 abstract: "An abandoned account pins its tombstones forever"
