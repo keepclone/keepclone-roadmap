@@ -1,0 +1,24 @@
+id: U003
+legacy_id: R43
+title: "Collect tombstones for an account with no devices"
+status: ready
+epic: E01
+milestone: v2
+abstract: "An abandoned account pins its tombstones forever"
+components:
+  - backend
+depends_on: []
+impact: 4
+confidence: 6
+ease: 9
+ICE: 216
+evidence_confidence: 9
+consistency: 8
+created: 2026-08-02
+ai_confidence: 3
+ai_confidence_reason: >-
+  Every open question was put to the maintainer and answered -- collect on
+  an empty cursor set, and confirm it with auth rather than infer it -- and
+  the plan is grounded in the code and in ADR-0003, ADR-0013 and ADR-0025.
+  The `U` type caps the score at 3 by definition; nothing about the task
+  itself is open.
