@@ -226,10 +226,16 @@ guesses.
 
 ## Changing this workflow
 
-Friction is recorded by whoever hit it, in `50-result.md`, as observation.
-It is judged later, across several tasks, by `workflow-retro` — which keeps
-its own memory of what has already been dismissed. Most friction is local;
-the point is to find what recurs.
+Friction is recorded by whoever hit it, in the project's friction inbox,
+as observation. It is judged later, across several tasks, by
+`workflow-retro` — which keeps its own memory of what has already been
+dismissed. Most friction is local; the point is to find what recurs.
+
+The inbox is outside every checkout, one per project; `cairn friction
+store` says where it is and
+[its rules](../cairn/doc/friction/00-RULES.md) say what goes in it. No
+task file holds friction: a result is handover, read once, and a
+dismissal has to outlive it.
 
 See [P003](../cairn/doc/principles/P003-repeated-violation-becomes-a-guard.md) for
 when an instruction should stop being an instruction, and

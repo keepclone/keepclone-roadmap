@@ -102,13 +102,3 @@ Nothing was checked by hand or on a device.
 - **Sticky headers.** The headers scroll away with the content, which is what
   the criteria asked for. If they should stick, that is a
   `SliverPersistentHeader` and a separate decision.
-
-## Friction
-
-- The plan states no `build_runner` run is needed, which is true of the
-  change and false of the checkout: this worktree's gitignored `lib/_gen`
-  predated `F054` and nothing compiled until it was regenerated. A first
-  failure that looks like the work is not always the work.
-- The plan's boundary names four files to touch and no documentation, while
-  the architecture doc listed this task's own shape as future work. Nothing
-  says which rule wins; the doc was fixed, and the log says so.

@@ -278,8 +278,8 @@ Not the log:
 * timestamps and step counts
 * anything restating the plan
 
-Two kinds of knowledge leave the log entirely, because a task directory is
-not where anyone looks for them:
+Three kinds of knowledge leave the log entirely, because a task directory
+is not where anyone looks for them:
 
 * **a fact about how the system or a framework behaves** goes into the
   documentation of its subject — the theming doc for a theming trap — as a
@@ -290,6 +290,12 @@ not where anyone looks for them:
   binds the code it is about rather than the page holding it.
 * **a decision whose reach outlives the task** becomes an ADR. A decision
   buried in a task description is a decision nobody will find.
+* **friction — where the workflow, the tooling or the instructions got in
+  the way** goes to the project's friction inbox, outside the checkout,
+  one file per activity that hit it. Record it; never propose a fix from
+  inside the task. It is judged later, across several tasks, by
+  `workflow-retro`. The worked repository's `CLAUDE.md` says when to
+  write one and `../cairn/doc/friction/00-RULES.md` is the shape.
 
 ---
 
@@ -311,11 +317,6 @@ Recommended sections:
 * Tests
 * Documentation
 * Follow-up
-* Friction — where the workflow, tooling or instructions got in the way
-
-Friction is an observation, not a proposal. Record what happened; whether
-it is worth changing is decided later, across several tasks, by
-`workflow-retro`.
 
 ---
 
