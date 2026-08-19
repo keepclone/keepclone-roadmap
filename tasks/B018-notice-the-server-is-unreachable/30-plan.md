@@ -54,19 +54,21 @@ other transport failure does — otherwise `classifySyncFailure` returns
 `defect` and the status goes amber instead of quiet, which would undo
 `F001`.
 
-The defaults live beside the client as named constants, and the headers one
-is platform-aware:
+The defaults live beside the client as named constants:
 
 ```dart
-const bodyTimeout = Duration(seconds: 20);
-const headersTimeout = kIsWeb ? Duration(seconds: 30) : Duration(seconds: 10);
+const defaultHeadersTimeout = Duration(seconds: 10);
+const defaultBodyTimeout = Duration(seconds: 20);
 ```
 
-`kIsWeb` because `BrowserClient` buffers the whole response before
-completing `send`, so on web the two phases collapse into the first and a
-10 s headers bound would cut off a large page. **Verify that claim against
-the installed `package:http` before relying on it**; if `BrowserClient` has
-since become streaming, drop the conditional and use 10 s everywhere.
+**Corrected during execution.** This plan carried a `kIsWeb` conditional
+widening the headers bound to 30 s on the web, on the belief that
+`BrowserClient` buffers the whole response before completing `send`, and told
+the executor to verify that against the installed `package:http` first. In
+1.6.0 it does not: `BrowserClient.send` awaits `fetch`, which resolves at the
+response headers, and hands back a body read lazily from the stream reader —
+so both phases exist on the web exactly as they do off it. The conditional is
+gone and the two numbers apply everywhere. See `40-log.md`.
 
 Shapes rejected:
 
@@ -100,8 +102,8 @@ ones sync itself makes while draining.
 | --- | --- |
 | `frontend/lib/core/network/api_client.dart` | the two budgets: fields, constructor parameters on all three constructors, and the two `.timeout(...)` calls in `_sendRaw` |
 | `frontend/lib/core/network/api_timeouts.dart` *(new)* | the two default constants and the `kIsWeb` reasoning, so the numbers are not repeated at three construction sites |
-| `frontend/lib/auth/auth_module.dart` | pass the defaults through `authenticatedClient` |
-| `frontend/lib/auth/domain/auth_service.dart` | same, for the two default client factories |
+| ~~`frontend/lib/auth/auth_module.dart`~~ | *not changed*: the defaults live on `ApiClient`'s constructors, so the three construction sites inherit them by saying nothing — which is what the constants file is for |
+| ~~`frontend/lib/auth/domain/auth_service.dart`~~ | *not changed*, same reason |
 | `frontend/lib/sync/data/snapshot_queue.dart` | `onQueuedWith(...)` installer, fired after a row is committed |
 | `frontend/lib/sync/sync_module.dart` | install `refreshStatus` as the queue's `onQueued` |
 | `frontend/test/core/api_client_test.dart` | a client that never answers, and one that answers headers then stalls the body |
@@ -177,7 +179,7 @@ is touched.
 
 | Risk | What would show it |
 | --- | --- |
-| `BrowserClient` is not what the plan assumes, and 30 s on web is either wrong or unnecessary | read `package:http`'s `BrowserClient.send` before writing the constant; the plan says to |
+| ~~`BrowserClient` is not what the plan assumes, and 30 s on web is either wrong or unnecessary~~ | **it was not.** Read during execution; `fetch` resolves at the headers, so the phases do not collapse on the web and the conditional was dropped |
 | A timed-out request leaves its socket open — `.timeout` abandons the future, it does not abort the transport | acceptable and worth a comment: the app's state is honest, and the socket is collected when the platform gives up. Closing the shared `http.Client` would break every other call |
 | 20 s is not enough for a first pull page over a slow connection, cutting off a working server | nobody has measured one. A cut-off pull reports as unreachable and retries on the next tick, so it degrades to a slow loop rather than data loss — but if it shows up in use, the number is one constant |
 | The nudge fires inside a sync-driven outbox write and causes a refresh storm | `flush` is called from the debounce timer and from an editor closing, not from the drain path; assert the call count in the queue test |

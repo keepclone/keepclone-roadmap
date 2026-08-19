@@ -1,6 +1,6 @@
 id: B018
 title: "Notice the server is unreachable instead of looking synced"
-status: ready
+status: review
 epic: E01
 milestone: v1
 abstract: "A device that loses the connection goes on saying everything is synced for over two minutes"
