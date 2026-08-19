@@ -42,8 +42,8 @@ repository:
 
           description: >
             Which of the three tiers a task sits in is derived from its
-            status: `cairn task organize` moves the directory, and
-            `cairn task check` reports the two disagreeing. A tier is
+            status: `roady task organize` moves the directory, and
+            `roady task check` reports the two disagreeing. A tier is
             not a status — four statuses share the working set. The
             tiers and the reasoning are in 00-RULES.md.
 
@@ -75,9 +75,9 @@ status:
   description: >
     A status lives in the item's metadata file and nowhere else.
     A milestone sits directly in its directory; a task sits in the tier
-    its status implies, and `cairn task organize` puts it there in the
+    its status implies, and `roady task organize` puts it there in the
     commit that changed the status.
-    Use the tools to see the board by status: `cairn roadmap status`.
+    Use the tools to see the board by status: `roady roadmap status`.
 
   allowed:
 

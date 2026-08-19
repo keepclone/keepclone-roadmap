@@ -24,13 +24,13 @@ roadmap/
 ```
 
 Status is metadata; the tier is derived from it. `00-meta.yml` records
-where a task stands, `../cairn/roady/bin/roady task organize` moves the directory to
-match, and `../cairn/roady/bin/roady task check` — which the pre-commit hook runs —
+where a task stands, `roady task organize` moves the directory to
+match, and `roady task check` — which the pre-commit hook runs —
 refuses a commit where the two disagree. The tiers and why they are not
 one folder per status are in [`00-RULES.md`](00-RULES.md).
 
-`../cairn/roady/bin/roady roadmap status` is how you see the board by status (add `-d`
-for details incl. dependencies), and `../cairn/roady/bin/roady task path <ID>` is how
+`roady roadmap status` is how you see the board by status (add `-d`
+for details incl. dependencies), and `roady task path <ID>` is how
 you find one task without knowing its tier.
 
 ## Purpose of Each File
@@ -48,16 +48,16 @@ maps it onto `tasks/**/00-meta.yml`, so the mapping reaches every tier.
 
 ## Tools
 
-`../cairn/roady/bin/roady roadmap` reads this directory and answers questions about it.
+`roady roadmap` reads this directory and answers questions about it.
 It needs Python 3 and PyYAML, and never writes a roadmap file.
 
 ```sh
-../cairn/roady/bin/roady roadmap next          # what should I work on?
-../cairn/roady/bin/roady roadmap next --json
-../cairn/roady/bin/roady roadmap status        # where does every task stand?
-../cairn/roady/bin/roady roadmap status -d     # ... with details incl. dependencies
-../cairn/roady/bin/roady roadmap status -d --sort milestone   # ... in the milestone's order
-../cairn/roady/bin/roady roadmap overview      # generates a csv with all details
+roady roadmap next          # what should I work on?
+roady roadmap next --json
+roady roadmap status        # where does every task stand?
+roady roadmap status -d     # ... with details incl. dependencies
+roady roadmap status -d --sort milestone   # ... in the milestone's order
+roady roadmap overview      # generates a csv with all details
 ```
 
 `next` proposes the highest ranked task that no unfinished dependency is
@@ -74,8 +74,8 @@ branches, so the board says who is on what before the work is merged.
 `overview` writes every task — all of `00-meta.yml` plus the full
 `10-description.md` — to `gen/tasks.csv`.
 
-[`bin/doc/roadmap.md`](../cairn/roady/doc/reference/roadmap.md) documents details, and
-[`bin/README.md`](../cairn/roady/README.md) the tool the group sits in.
+roady's own `doc/reference/roadmap.md` documents details, and its
+`README.md` the tool the group sits in.
 
 ## Workflow
 

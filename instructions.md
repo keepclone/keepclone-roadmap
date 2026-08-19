@@ -30,9 +30,9 @@ The canonical source of truth is:
 
 A task lives in one directory, `<id>-<slug>/`, in one of the three tiers under `tasks/` that `00-RULES.md` defines.
 
-The status stored in `00-meta.yml` is the only record of it. The tier is derived from that status, never the other way round: `../cairn/roady/bin/roady task organize` moves the directory, in the same commit as the status edit, and `../cairn/roady/bin/roady task check` reports a task whose location and status disagree.
+The status stored in `00-meta.yml` is the only record of it. The tier is derived from that status, never the other way round: `roady task organize` moves the directory, in the same commit as the status edit, and `roady task check` reports a task whose location and status disagree.
 
-To see the board by status, use `../cairn/roady/bin/roady roadmap status`.
+To see the board by status, use `roady roadmap status`.
 
 ---
 
@@ -295,7 +295,7 @@ is not where anyone looks for them:
   one file per activity that hit it. Record it; never propose a fix from
   inside the task. It is judged later, across several tasks, by
   `workflow-retro`. The worked repository's `CLAUDE.md` says when to
-  write one and `../cairn/doc/friction/00-RULES.md` is the shape.
+  write one and cairn's own `doc/friction/00-RULES.md` is the shape.
 
 ---
 
@@ -454,7 +454,7 @@ created, prepared or updated.
 Immediately update `00-meta.yml` whenever:
 
 * status changes
-* milestone changes — through `../cairn/roady/bin/roady task place <ID> --milestone v2
+* milestone changes — through `roady task place <ID> --milestone v2
   --after F026`, which writes the field and the milestone's `tasks:`
   order together; editing one by hand leaves the other behind
 * epic changes
@@ -508,7 +508,7 @@ If changes are required:
 
 * move task back to `in-progress`
 
-Only accepted work MAY transition to `done`, and `../cairn/roady/bin/roady task accept
+Only accepted work MAY transition to `done`, and `roady task accept
 <ID>` performs that transition — status, archive and the amend onto the
 branch's tip commit — then prints the merge for the maintainer to run.
 

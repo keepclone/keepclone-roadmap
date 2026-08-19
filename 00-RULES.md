@@ -4,11 +4,11 @@ How the roadmap directory itself is kept. Read this before changing its
 structure, its schema or its tooling — not before working a task.
 
 ```yaml
-working_a_task:      doc/roadmap/skills/task-execute.md
-preparing_a_task:    doc/roadmap/skills/task-prepare.md
-arguing_a_design:    doc/roadmap/skills/design-sparring.md
-the_workflow:        doc/roadmap/instructions.md
-the_data_model:      doc/roadmap/schema.yml
+working_a_task:      the task-execute skill     # roady skills path <name>
+preparing_a_task:    the task-prepare skill
+arguing_a_design:    the design-sparring skill  # cairn skills path <name>
+the_workflow:        instructions.md            # beside this file
+the_data_model:      schema.yml                 # beside this file
 this_file:           how the above are allowed to change
 ```
 
@@ -18,10 +18,10 @@ this_file:           how the above are allowed to change
 
 ```yaml
 right: "F054, or `F054` — masonry notes list"
-wrong: "doc/roadmap/tasks/archive/F054-masonry-notes-list/"
+wrong: "tasks/archive/F054-masonry-notes-list/"
 why:   "a task moves between tiers twice in its life; an id never changes"
-resolve: "cairn task path F054"
-check:   "cairn task check, and .githooks/pre-commit, which runs it"
+resolve: "roady task path F054"
+check:   "roady task check, and .githooks/pre-commit, which runs it"
 ```
 
 Path references are already text rather than navigation — the ones that
@@ -32,9 +32,9 @@ ADRs and architecture documents already do this: 40 files name tasks by
 bare id.
 
 The `wrong:` line above is the one path reference this repository allows,
-and this file is exempt by name in `bin/roady_lib/task/paths.py` — a rule
+and this file is exempt by name in roady's own `task/paths.py` — a rule
 has to be able to show what it forbids. Every other document writes
-`doc/roadmap/tasks/<id>-<slug>/` when it has to show the shape, which is
+`<store>/tasks/<id>-<slug>/` when it has to show the shape, which is
 what keeps that exemption at one entry.
 
 ---
@@ -67,8 +67,8 @@ them leaves a tree in which the status and the location disagree.
 The tier is a function of the status, so neither move is decided by hand:
 
 ```yaml
-move:   "cairn task organize [<ID> ...]"
-check:  "cairn task check, and .githooks/pre-commit, which runs it"
+move:   "roady task organize [<ID> ...]"
+check:  "roady task check, and .githooks/pre-commit, which runs it"
 ```
 
 `organize` moves each task named on its command line, or every task that
@@ -90,7 +90,7 @@ One source of truth. Not derived from commit footers — `git log` is an
 event store and status is state, and rebases rewrite events. The
 `Closes <ID>` footer is a cross-check, never a source.
 
-`cairn task accept <ID>` performs the whole transition — status to `done`,
+`roady task accept <ID>` performs the whole transition — status to `done`,
 move to the archive, amend onto the task's tip commit — and refuses unless:
 
 ```yaml
@@ -122,9 +122,9 @@ working tree collides with one chosen next door, so a tool allocates it
 and never a person:
 
 ```yaml
-create: "cairn task new --type F --slug <slug> --title \"<title>\""
+create: "roady task new --type F --slug <slug> --title \"<title>\""
 rehearse: "the same line with --dry-run: it prints the id and writes nothing"
-check: "cairn task check, and .githooks/pre-commit, which runs it"
+check: "roady task check, and .githooks/pre-commit, which runs it"
 ```
 
 `new` reads every working tree's task directory, every local branch no
@@ -141,12 +141,12 @@ free: an id is permanent identity, and re-using one makes it mean two
 tasks in the history.
 
 The fields arrive **empty**, in schema order, and filling them in is the
-agent's work — see `skills/task-create.md`. `new` fills `id`, `title`,
+agent's work — see the `task-create` skill. `new` fills `id`, `title`,
 `status` and `created` and invents nothing else.
 
 A duplicate that gets in anyway is loud in both places it can be seen.
-Both tasks appear on `cairn roadmap status`, marked with `⚠`, rather than
-the second being dropped; and `cairn task check` reports it, so the hook
+Both tasks appear on `roady roadmap status`, marked with `⚠`, rather than
+the second being dropped; and `roady task check` reports it, so the hook
 blocks a commit while it stands. Fixing it is a rename.
 
 ---
@@ -154,7 +154,7 @@ blocks a commit while it stands. Fixing it is a rename.
 ## A task's branch carries its id
 
 `<type>/<TaskID>-<slug>`, the branch name `task-execute` cuts. The id in
-the name is what lets `cairn roadmap status` say which worktree holds
+the name is what lets `roady roadmap status` say which worktree holds
 which task, derived from the local branches with nothing recorded
 anywhere. A branch that names no task is invisible to the board, and the
 work it carries looks unclaimed from every other worktree.
@@ -169,10 +169,10 @@ by hand leaves the other behind, and the ordering question — *where in the
 sequence?* — is the one most easily skipped.
 
 ```yaml
-place:  "cairn task place <ID> --milestone v2 --after F026"
+place:  "roady task place <ID> --milestone v2 --after F026"
 where:  "--after <ID>, --before <ID>, --first, --last"
-unplace: "cairn task place <ID> --milestone none"
-check:  "cairn task check, and .githooks/pre-commit, which runs it"
+unplace: "roady task place <ID> --milestone none"
+check:  "roady task check, and .githooks/pre-commit, which runs it"
 ```
 
 **A milestone without a position is refused**, exit 2, naming the four
@@ -218,8 +218,8 @@ never:
     commit of its own, and nothing leaves the machine.
 ```
 
-`bin/cairn` is read-only over the roadmap except for the commands named
-here, each of which states its preconditions and refuses rather than
+`cairn` is read-only over the roadmap entirely, and `roady` except for
+the commands named here, each of which states its preconditions and refuses rather than
 guesses.
 
 ---
@@ -233,11 +233,11 @@ dismissed. Most friction is local; the point is to find what recurs.
 
 The inbox is outside every checkout, one per project; `cairn friction
 store` says where it is and
-[its rules](../cairn/doc/friction/00-RULES.md) say what goes in it. No
+cairn's own `doc/friction/00-RULES.md` says what goes in it. No
 task file holds friction: a result is handover, read once, and a
 dismissal has to outlive it.
 
-See [P003](../cairn/doc/principles/P003-repeated-violation-becomes-a-guard.md) for
-when an instruction should stop being an instruction, and
-[P002](../cairn/roady/doc/principles/P002-four-kinds-of-content.md) for deciding where a
-piece of knowledge belongs.
+See cairn's `P003-repeated-violation-becomes-a-guard` for when an
+instruction should stop being an instruction, and roady's
+`P002-four-kinds-of-content` for deciding where a piece of knowledge
+belongs.
