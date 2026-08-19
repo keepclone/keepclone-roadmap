@@ -57,7 +57,7 @@ and the two new cases in `TombstoneCollectionTest`.
 | `backend/.../auth/DeviceDirectory.kt` | publishes `hasDevices(accountId)`; the class doc now says why all three shapes refuse to enumerate |
 | `backend/.../sync/SyncService.kt` | takes `DeviceDirectory`; the null branch splits into `collectFromDevicelessAccount`, purging to `NO_DEVICE_LEFT_TO_WAIT_FOR` (`Long.MAX_VALUE`, named for the +infinity reading). The `collectTombstones` doc states both cases and attaches the fail-safe to the disagreement |
 | `backend/.../sync/TombstoneCollectionTest.kt` | two new cases; `apiKey` and a third device id are fields, and `ageOutOfTheSeedWindow` is a new helper |
-| `doc/adr/0013-...md` | Revisions entry for 2026-08-19: what an empty device set means, why the client contract makes it safe, that it is confirmed with `auth/`, and what is given up. `revised:` extended. `rationale` and `alternatives` untouched |
+| `doc/adr/0013-...md` | the numbered list's purge item gains the empty-set clause; Revisions entry for 2026-08-19: what an empty device set means, why the client contract makes it safe, that it is confirmed with `auth/`, and what is given up. `revised:` extended. `rationale` and `alternatives` untouched |
 | `doc/adr/0025-...md` | port table gains `sync -> auth  DeviceDirectory.hasDevices(accountId)`; Revisions entry and `revised: [2026-08-19]` |
 | `backend/doc/architecture/tombstone-collection.md` | the "no cursors at all means collect nothing" bullet is now the two-source rule; a new `trap:` section on the seeding stall and why collection has to survive it |
 | `backend/doc/slices/sync/meta.yml` | the `why:` under `may_depend_on: auth` names three questions |
@@ -106,11 +106,20 @@ Deliberately left alone:
   Neither held for an account that ran out of devices; both do now. Checked,
   read as true, not edited — the ADR-0013 revision entry says so, so nobody
   has to re-derive it.
-- **ADR-0013's `rationale` and `alternatives`.** `r4` is a preference claim
-  owned by the maintainer, which `doc/adr/00-RULES.md` puts behind an
-  escalation; the preparation session was that escalation, and it settled the
-  revision, not `r4`. "A tombstone that is never collected" stays a rejected
-  alternative — this closes the last case where it was still in force.
+- **ADR-0013's `rationale` and `alternatives`.** Every claim in both was
+  audited against the new behaviour and none of them moved: `r1`–`r3` are
+  about convergence, the retention clock and the blanked row, and `r4` is a
+  preference claim about the client's rejoin, owned by the maintainer and
+  behind an escalation `doc/adr/00-RULES.md` requires. "A tombstone that is
+  never collected" stays a rejected alternative, and its `rejected_because`
+  needs no edit — this closes the last case where it was still in force,
+  which is the rejection being enforced rather than revisited.
+- **ADR-0013's dated revision entries.** The 2026-08-03 entry says collection
+  "runs at the pace people open the app on their least-used device", which is
+  still true of an account that has devices and was never a claim about one
+  that has none — it names the inactivity sign-out as the bound itself. A
+  dated entry records what was thought then; the 2026-08-19 entry supersedes
+  it rather than rewriting it.
 - **`DeviceCursorReconciler`.** The seeding stall is now written down and
   reproduced in a test, but not fixed; fixing it means changing the batching.
 - **`SnapshotsRepository.purgeDeliveredTombstones`.** Its doc says

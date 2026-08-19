@@ -58,3 +58,28 @@ past the repo's 80. Written as `.../sync/DeviceCursor*.kt`, which the trap
 schema permits and which also picks up `DeviceCursorsRepository.kt` — where
 `lowestCursor`'s deliberate `limit 1` shape lives, and that shape is half of
 what the trap is about.
+
+## Correction from the maintainer: ADR-0013's body needed the clause too
+
+Review asked whether ADR-0013 was wrong. It was not — "the tombstone itself
+is dropped once every active device's cursor is past its `seq`" holds
+vacuously over an empty device set, and that vacuous truth is the entire
+argument this task rests on.
+
+The defect was elsewhere: `doc/architecture/deletion.md` got a clause for the
+empty set (plan step 12) and the record it mirrors did not, so the
+authoritative page was left vaguer than its index. Worse, that sentence is
+the one whoever wrote `collectTombstones` had read, and they answered the
+empty set the other way. A general rule whose degenerate case is stated
+nowhere gets decided by whoever implements it.
+
+So the numbered list's purge item now carries the clause, and the 2026-08-19
+revision entry says why a sentence that was already true needed one. The
+repo's convention supports it: the 2026-08-12 entry reads "The reasoning
+above said 'offered'", and the body no longer says it — bodies are corrected
+and the correction is recorded.
+
+Audited the rest of the record in the same pass rather than only the sentence
+asked about. `r1`-`r4` and all three `alternatives` are untouched by this
+change; the dated revision entries are historical and superseded, not
+rewritten. `50-result.md` names both.
