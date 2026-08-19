@@ -1,7 +1,7 @@
 id: F023
 legacy_id: R56
 title: "Batch editing on the notes list"
-status: ready
+status: review
 epic: E14
 milestone: v1
 abstract: "Notes can only be acted on one at a time"
