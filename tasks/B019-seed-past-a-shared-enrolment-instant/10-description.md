@@ -60,14 +60,18 @@ why the open question below is whether to write code at all.
 
 # Goal
 
-Make the seeding pass able to resume through a tie, so that no device is
-permanently unreachable by it — or, if the state is judged unreachable
-enough not to be worth code, record that decision where the warning is and
-close this task as such.
+Resume the seeding pass by `(created_at, device_row_id)` instead of
+`created_at` alone, so a tied instant can be walked through and the stall
+branch is deleted rather than documented.
+
+Settled with the maintainer on 2026-08-19: the state is unreachable in
+practice and the fix is cheap, and leaving it means keeping a comment that
+promises a retry which provably cannot happen. Accepting and documenting it
+was the alternative and was rejected on that ground.
 
 Not in scope: the collect-side behaviour. `U003` settled that, and the
 fail-safe it installed is what makes this a liveness question rather than a
-correctness one.
+correctness one — it is why this task is not urgent, not why it is skipped.
 
 # Acceptance Criteria
 
@@ -79,23 +83,26 @@ correctness one.
 - The account in that state collects its delivered tombstones again on a
   later pass, which is the observable consequence and the reason to care.
 - `backend/doc/architecture/tombstone-collection.md`'s trap section, "The
-  seeding step can stall, and collection has to survive it", is corrected
-  or removed — it currently states the stall as permanent.
+  seeding step can stall, and collection has to survive it", is **deleted**
+  — a trap that stopped being true is deleted, per
+  `doc/architecture/traps/schema.yml`. The reason collection still confirms
+  an empty cursor set against `auth/` survives it and stays in the bullet
+  above it: a device that enrols between the seed step and the collect step
+  of the same pass has no cursor either.
 - `TombstoneCollectionTest`'s "a device the seeding step cannot reach still
   holds a tombstone" keeps passing. It guards the collect-side fail-safe,
   not the stall, and it must not be deleted along with the stall.
 - No schema change and no client change.
 
-# Open Questions
+# Settled during preparation
 
-- **Is this worth fixing at all?** Documenting it as accepted, beside the
-  warning it already logs, is a legitimate outcome. Deciding that is the
-  first step of preparing this task, not a detail of executing it.
-- **If it is fixed, what is the resume key?** A `(created_at, id)` keyset
-  is the obvious shape and needs an ordering and a comparison the port does
-  not currently expose. Whether `DeviceDirectory.enrolledSince` grows a
-  second parameter or is replaced touches ADR-0025's port table, which the
-  ADR asks to keep short.
+- **Fix it rather than document it** (maintainer, 2026-08-19). See Goal.
+- **The resume key is `(created_at, device_row_id)`**, and
+  `DeviceDirectory.enrolledSince` grows a nullable `afterDeviceRowId`
+  rather than gaining a sibling method. ADR-0025's port table keeps the
+  same number of rows; one row changes shape. The nullable-keyset
+  parameter is the shape `DeviceCursorsRepository.deviceIdsAfter` already
+  uses in this codebase.
 
 # Evidence
 
