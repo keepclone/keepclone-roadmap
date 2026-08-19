@@ -1,0 +1,19 @@
+id: F059
+title: "Choose the direction the notes order runs in"
+status: ready
+epic: E11
+milestone: v2
+abstract: "Title runs A→Z and nothing offers Z→A"
+components:
+  - frontend
+depends_on:
+  - B008
+impact: 3
+confidence: 6
+ease: 8
+ICE: 144
+evidence_confidence: 5
+consistency: 8
+created: 2026-08-19
+updated: 2026-08-19
+ai_confidence: 5
