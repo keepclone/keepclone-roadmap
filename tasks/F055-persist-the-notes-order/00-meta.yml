@@ -1,0 +1,20 @@
+id: F055
+title: "Remember the notes list's view controls on this device"
+status: ready
+epic: E14
+milestone: v1
+abstract: "The list forgets its order, its direction and its column count"
+components:
+  - frontend
+depends_on:
+  - F026
+  - F059
+impact: 4
+confidence: 8
+ease: 4
+ICE: 128
+evidence_confidence: 9
+consistency: 8
+ai_confidence: 5
+created: 2026-08-15
+updated: 2026-08-20
