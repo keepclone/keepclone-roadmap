@@ -48,23 +48,39 @@ stop.
 
 # Implementation Strategy
 
-**One new refusal on the server, one new service on the client, two places
-that show it.**
+**One new refusal and one new route on the server, one new service on the
+client, two places that show it.**
 
 ```
-POST /account/key-material
+POST /account/key-material                 adoption
   account.lastSeq > 0        -> 409 account_has_records   (new)
   insert … on conflict → 0   -> 409 key_material_exists   (B009)
+  else                       -> 204
+
+POST /account/key-material:restore         the repair               (new)
+  insert … on conflict → 0   -> 409 key_material_exists
   else                       -> 204
 
 AccountKeysService (frontend/lib/auth/domain)
   keysMissing()            GET → null means yes
   restoreFromThisDevice()  material = vault.materialFor(keyring); POST
-                           409 key_material_exists -> "already put back"
+                           :restore. 409 key_material_exists ->
+                           "already put back", which is still keys back
 ```
 
 The order matters: the records check runs before the insert, so an account
 that has written is refused whether or not the slot is free.
+
+**Why two routes and not one refusal.** A damaged account has records by
+definition, so the guard above would refuse the repair as well — the two
+calls are indistinguishable on the wire, and the server cannot tell a device
+holding the keyring from one holding nothing without reading a record, which
+the Boundaries forbid. The intent therefore rides the route, the shape
+`/sync/records:fetch` and `/sync/snapshots:purge` already use and the same
+"never a flag a client could forget" `KeyMaterialController` already argues
+for. Both routes insert-if-absent, so neither can overwrite material that
+exists; only adoption carries the `lastSeq` guard, because only adoption is
+the destructive act.
 
 `AuthModule` owns the service and a `ValueNotifier<bool>` beside it — the
 shape `SyncModule.updateRequired` already has, which is what
@@ -93,17 +109,18 @@ Rejected on the way:
 
 | File | Why |
 |---|---|
-| `account/KeyMaterialService.kt` | `create` reads the account and refuses when `lastSeq > 0`; new `AccountHasRecordsException` |
-| `account/KeyMaterialController.kt` | kdoc: what the two refusals mean |
+| `account/KeyMaterialService.kt` | `create` reads the account and refuses when `lastSeq > 0`; new `restore`, create-only and unguarded; new `AccountHasRecordsException` |
+| `account/KeyMaterialController.kt` | the `:restore` route, and kdoc: what each refusal means |
 | `config/ApiExceptionHandler.kt` | `AccountHasRecordsException` -> 409 `account_has_records` |
 | `test/.../account/KeyMaterialApiTest.kt` | adoption after a push is refused; a fresh account still adopts; the refusal leaves the account keyless |
-| `tool/smoke_test.py` | push first, then show the refusal |
+| `tool/smoke_test.py` | push first, then show the refusal, then the repair |
 
 ## frontend
 
 | File | Why |
 |---|---|
 | `auth/domain/keyring_vault.dart` | `materialFor(Keyring)` — the recovery wrap of a keyring that already exists, extracted from `create()` |
+| `auth/data/auth_api_client.dart` | `restoreKeyMaterial`, the `:restore` call |
 | `auth/domain/account_keys_service.dart` | new: `keysMissing()`, `restoreFromThisDevice()` |
 | `auth/auth_module.dart` | builds it with the session, exposes `keysMissing` as a `ValueListenable`, clears it after a repair |
 | `auth/domain/auth_service.dart` | `_adopt` treats `account_has_records` as a stop, not a re-read |
@@ -122,28 +139,31 @@ Rejected on the way:
 | `doc/security.md` | the operator bullet gains the repair |
 | `doc/recovery.md` | a section for "the server lost the account's keys" |
 | `doc/adr/0020-key-management.md` | dated Revisions entry: adoption is refused once an account has written, and a device holding the keyring can re-seed |
-| `backend/doc/architecture/api.md` | the second refusal |
+| `backend/doc/architecture/api.md` | the second refusal, and the `:restore` route |
 | `backend/doc/slices/account/account.md` | the rule, and that it reads `last_seq` rather than the log |
 | `frontend/doc/architecture/keys.md` | the repair path and where it is offered |
 
 # Task Checklist
 
-1. `KeyMaterialService.create`: the `lastSeq` check and its exception.
-2. `ApiExceptionHandler`: the 409.
-3. Backend tests: a pushed-to account cannot be adopted; a fresh one still
-   can; after a refusal the account still has no material.
-4. `smoke_test.py`: the refusal, after section 3's push.
-5. `KeyringVault.materialFor`.
-6. `AccountKeysService` and its unit tests.
-7. `AuthModule`: build it, expose `keysMissing`, clear it after a repair.
-8. `AuthService._adopt`: `account_has_records` stops rather than re-reads.
-9. `KeysMissingBanner`, mounted in the notes list.
-10. `AccountScreen`: the offer and its confirm dialog.
-11. `passphrase_screen` and `login_screen` messages.
-12. Widget tests: the banner appears only when keys are missing; the account
+1. `KeyMaterialService.create`: the `lastSeq` check and its exception, and
+   `restore` beside it.
+2. `KeyMaterialController`: the `:restore` route.
+3. `ApiExceptionHandler`: the 409.
+4. Backend tests: a pushed-to account cannot be adopted; a fresh one still
+   can; after a refusal the account still has no material; the repair puts
+   keys back on an account with records and still cannot overwrite.
+5. `smoke_test.py`: the refusal and the repair, after section 3's push.
+6. `KeyringVault.materialFor`.
+7. `AccountKeysService` and its unit tests.
+8. `AuthModule`: build it, expose `keysMissing`, clear it after a repair.
+9. `AuthService._adopt`: `account_has_records` stops rather than re-reads.
+10. `KeysMissingBanner`, mounted in the notes list.
+11. `AccountScreen`: the offer and its confirm dialog.
+12. `passphrase_screen` and `login_screen` messages.
+13. Widget tests: the banner appears only when keys are missing; the account
     screen's repair uploads and the banner goes.
-13. Docs, in the same pass.
-14. The done gate.
+14. Docs, in the same pass.
+15. The done gate.
 
 # Boundaries
 
@@ -152,7 +172,8 @@ Rejected on the way:
   from the `account` slice to `sync` (ADR-0001, ADR-0025).
 - **The repair creates, it never replaces.** No path anywhere may overwrite
   key material that exists — that is the defect `B009` closes. A repair that
-  finds material reports it and stops.
+  finds material reports it and stops. That holds for `:restore` too: it is
+  create-only, and drops the `lastSeq` guard alone.
 - **No key material deletion endpoint**, for any purpose, including tests.
 - **Sync is untouched.** No outbox hold, no new gate reason, no change to
   push, pull or the loop. The decision is that records ride.
