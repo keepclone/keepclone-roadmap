@@ -1,0 +1,22 @@
+id: B021
+title: "Give the two date orders a tie-break"
+status: backlog
+epic: E11
+milestone: v2
+abstract: "Colour five notes at once and they may swap places afterwards"
+components:
+  - frontend
+depends_on: []
+impact: 3
+confidence: 9
+ease: 9
+ICE: 243
+evidence_confidence: 7
+consistency: 9
+created: 2026-08-20
+ai_confidence: 3
+ai_confidence_reason: >-
+  The defect and its cause are read off the code, but what the tie-break
+  should be has not been put to the user: `id` alone, or `updated_at DESC,
+  id ASC` as the title order's tail already does. That choice changes what
+  the list looks like after a batch edit.
