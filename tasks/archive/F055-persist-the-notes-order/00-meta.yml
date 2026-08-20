@@ -1,6 +1,6 @@
 id: F055
 title: "Remember the notes list's view controls on this device"
-status: review
+status: done
 epic: E14
 milestone: v1
 abstract: "The list forgets its order, its direction and its column count"
