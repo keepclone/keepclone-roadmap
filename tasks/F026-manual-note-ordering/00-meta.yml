@@ -1,0 +1,38 @@
+id: F026
+legacy_id: R59
+title: "Manual note ordering"
+status: ready
+epic: E14
+milestone: v1
+abstract: "The rank machinery has no writer"
+components:
+  - frontend
+depends_on:
+  - T008
+  - F023
+  - F054
+tags:
+  - partially-built
+impact: 6
+confidence: 7
+ease: 3
+ICE: 126
+evidence_confidence: 8
+consistency: 7
+ai_confidence: 4
+ai_confidence_reason: >-
+  Both open questions were put to the user and answered on 2026-08-20, on
+  top of the product rules settled on 2026-08-15: a drop target is
+  `MasonryLayout.insertionIndexAt` and the preview is an animated re-pack;
+  ties are accepted and broken by id, with the drop they cannot express
+  written down as a trap; every locally created note mints at the top,
+  conflict copies included; ADR-0015's rebalance wording is corrected and
+  nothing is built. Nothing contradicts an ADR, and requiring the rank
+  without bumping the payload generation is argued from ADR-0026's own
+  pre-v1 clause. What keeps it off a 5 is one unverified mechanism: the
+  settle animation translates a card inside its `SliverGrid` tile, read out
+  of Flutter 3.32's source rather than run. The plan names the fallback --
+  ship the re-pack without the tween -- which is a branch the executor may
+  still have to take.
+created: 2026-08-02
+updated: 2026-08-20

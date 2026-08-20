@@ -47,9 +47,14 @@ default.
   place with no version bump and no migration
   (`app_database.dart:57-65`). A developer holding an old database clears
   it. No `??`, no derived fallback, no compatibility rung — a required
-  field that a reader quietly substitutes for is not a required field.
+  field that a reader quietly substitutes for is not a required field. A
+  payload that arrives without one is quarantined like any other record
+  this build cannot read (ADR-0024).
 - Under manual order, `watchNotes` orders by `pinned` first — as it already
-  does — and then by rank.
+  does — then by rank, then by id. **Two notes can share a rank**: two
+  offline devices minting their first note compute the same string, and the
+  id is what makes the order identical on every device rather than left to
+  SQLite.
 - Dragging is offered **only on the main notes list, only under manual
   order, and only within the section the dragged note is already in**. The
   archive, a label view and the trash do not reorder; neither does any
@@ -58,18 +63,21 @@ default.
 - A drop writes exactly one rank, through `NoteService`, for the note that
   moved — never a renumbering pass over its neighbours.
 - While a card is dragged, the others move aside to show where it would
-  land, and the list auto-scrolls at its top and bottom edges.
-- Releasing a drag that never reached a valid position puts the card back
-  where it started, with nothing written.
-- ADR-0015's rebalance procedure is revisited in the same pass: it claims
-  the client holds the account's advisory lock while purging superseded
-  sequences, and `POST /sync/snapshots:purge` takes no such lock.
-- Covered by tests: rank ordering in the query; a drop writing one rank
-  between its new neighbours; no drag offered in the archive, a label view,
-  or under a non-manual order; `rankBetween` at the first and last
-  positions.
+  land — animated, so a re-flow reads as intentional rather than as a jump
+  — and the list auto-scrolls at its top and bottom edges.
+- Releasing a drag that never reached a valid position, or that ends where
+  it started, puts the card back with nothing written.
+- ADR-0015's rebalance section says what actually holds: the procedure is a
+  sequence of ordinary requests, each serialized on the account's advisory
+  lock *server-side*, and no lock spans the push-then-purge.
+- Covered by tests: rank ordering in the query, ties included; a drop
+  writing one rank between its new neighbours, and at either end of a
+  section; no drag offered in the archive, a label view, or under a
+  non-manual order; a payload without a rank refused.
 
-# Settled on 2026-08-15
+# Settled
+
+Answered by the user on 2026-08-15:
 
 - **Every note carries a rank**, rather than the column staying nullable
   and the query interleaving ranked and unranked notes — which SQL cannot
@@ -87,29 +95,48 @@ default.
   view, the archive or the trash, and those views have no order control
   either — so the cheapest option and the familiar one agree.
 
-# Open, for preparation to settle
+Answered by the user on 2026-08-20, in preparation:
 
-- **How a drag position becomes an insertion index.** In a masonry the
-  visual order is column packing, not rows, so "between these two cards" is
-  a judgement made against `F054`'s geometry — nearest card centre and a
-  side, most likely, but it has to be chosen and tested rather than
-  assumed.
-- **Whether the rebalance ADR-0015 describes is worth building yet.** The
-  task revisits its correctness; whether anything implements it is a
-  separate answer.
+- **A drop target is geometry, and the preview is a re-pack.** The pointer
+  resolves to an insertion index on `MasonryLayout`; the section then packs
+  its heights with the dragged card at that index, and each card is
+  translated from where it was to where it now is and tweened home. Both
+  halves are `F054`'s model doing what it was built for.
+- **Ties are accepted, and broken by id.** Minting is deterministic, so two
+  offline devices produce the same string for their first note; a suffix
+  that made that unlikely would not make it impossible, since two
+  concurrent drags into one slot tie whatever minting does. What follows is
+  one honest limitation: a drop *between* two identically ranked notes
+  cannot be expressed and lands beside the pair. It is written down where
+  the next reader will look for it rather than worked around.
+- **Everything this device creates is minted at the top** — a new note, a
+  conflict copy, and a copy restored after a deletion elsewhere. One rule
+  covers all three; `resolveDeleted` has no original left to sit beside, so
+  no other rule could.
+- **The rebalance is corrected, not built.** `POST /sync/snapshots:purge`
+  does take the account's advisory lock — `SyncService.purgeSnapshots`
+  calls `lockAccount` — but it is `pg_advisory_xact_lock`, scoped to that
+  one request's transaction. No client holds it across a rebalance and none
+  can. The ADR's wording changes; nothing is implemented and nothing is
+  filed.
 
 # Evidence
 
-- ADR-0015:25-38 — the rank decision, and the rebalance procedure that
-  names a lock the purge endpoint does not take
+- ADR-0015:25-38 — the rank decision, and the rebalance procedure whose
+  account of the lock is what this task corrects
 - `frontend/lib/core/util/rank_between.dart` — built, tested, and called by
   nothing
 - `frontend/lib/notes/data/notes_table.dart` — the nullable `rank` column
 - `frontend/lib/notes/domain/note_snapshot.dart:85` — `if (rank != null)`,
   the field that never travels because it is never set
+- `frontend/lib/notes/domain/note_service.dart:628-630` — the conflict copy
+  left "deliberately unranked", which this task reverses
 - `frontend/lib/notes/data/note_repository.dart:30-33` — the ordering this
   extends
+- `backend/.../sync/SyncService.kt:244-252` — the purge endpoint, and the
+  lock it does take
 - `api.flutter.dev`, `EdgeDraggingAutoScroller` — the edge auto-scroll
-  `ReorderableListView` uses, available without a dependency
+  `ReorderableListView` uses, exported from `package:flutter/widgets.dart`
+  and available without a dependency
 - `F054` — the geometry a drop target is computed against
 - `F023` — the long press this escalates
