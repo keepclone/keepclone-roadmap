@@ -1,34 +1,39 @@
-# Review conflict copies, and recover forks from history
+# Review conflict copies
 
 # Abstract
 
-A conflict copy exists but cannot be compared, merged or resolved
+A conflict copy exists but cannot be compared or resolved
 
 # Context
 
-Re-scoped 2026-08-09. As written, this task reconstructed the LWW loser
-from retained history after the fact, because nothing captured it at the
-moment of loss. ADR-0027 changed the premise: the outbox gate (B010) now
-detects the fork at that moment and keeps both sides automatically — the
-pulled version stays the note, the local edit becomes a conflict copy
-carrying `forkedFrom: {recordId, changeId}`, with its `parentChangeId`
-naming the shared base. The copy is durable and synced before any UI
-exists.
+Re-scoped 2026-08-09, and again 2026-08-20. As first written, this task
+reconstructed the last-write-wins loser from retained history after the fact,
+because nothing captured it at the moment of loss. ADR-0027 changed the
+premise: the outbox gate (`B010`) detects the fork at that moment and keeps
+both sides automatically — the pulled version stays the note, the local edit
+becomes a conflict copy carrying `forkedFrom: {recordId, changeId}`. The copy
+is durable and synced before any UI exists.
 
-What B010 deliberately does not build is the resolution surface: the
-copy appears as a labelled note, the notice says it exists, and that is
-all. Comparing the two heads, merging by hand, or collapsing back to one
-note is this task.
+What `B010` deliberately does not build is the resolution surface: the copy
+appears as a note with a rewritten title, the notice says it exists, and that
+is all. Comparing the two and collapsing back to one note is this task, and
+now it is the whole of this task.
 
-One sliver of the original scope survives unchanged: an *inbound* fork —
-a version pushed by a client without the gate, detected as a non-head
-parent on pull — is applied under seq order, and its overwritten side
-exists only in retained history. Recovering that side as a copy is the
-from-history reconstruction this task was first written for, now as the
-defence-in-depth path rather than the mechanism.
+**The inbound recovery step is gone.** It survived the 2026-08-09 re-scope as
+"defence in depth": an inbound fork — a version arriving whose parent is not
+the version it supersedes — is applied under seq order, and its overwritten
+side exists only in retained history. Preparing this task found that the case
+is not a conflict this device has at all, that the client-side gate has a race
+window which makes a stale parent no proof of a misbehaving client, and that
+the right answer is to close the window rather than to build a fourth
+resolution path. `B022` does that, and retires ADR-0027 §2's promise that this
+task recovers the overwritten side. The reasoning is in
+`doc/design-notes/2026-08-20-one-conflict-algorithm.md`.
 
-Still no OT and no CRDTs: resolution is reading, choosing and trashing,
-never merging operations.
+Still no OT and no CRDTs, and now no merge affordance either: resolution is
+reading, choosing and trashing. A diff would have to run over the editor's
+document structure, and a merge UX nobody can use confidently is worse than
+three clear buttons.
 
 **A second kind of copy arrived with `F012`, and it is misnamed.** A device
 the server signed out comes back with edits for notes the account deleted
@@ -36,55 +41,61 @@ while it was gone, and those edits are kept as notes of their own through the
 same path — fresh id, root version, `forkedFrom` naming the dead record — so
 they are titled `Conflicted copy:` too. Nothing conflicts with them: the note
 they came from is purged, and the copy is the only side there is. The title
-was reused deliberately (F012's criteria asked for the copy to be marked the
-way `B010` marks one) and it is left for this task, which owns what a copy
-looks like to the user. `NoteCopyNotice.cause` already tells the two apart at
-the moment they are made; what does not is the note row, so a truer title has
-to be chosen where the copy is written — `NoteService.restoreAfterDeletion`
-versus `keepBoth`, both of which reach `_writeConflictCopy`. A restored note
-also reaches this task's comparison surface with a `forkedFrom` that dangles
-by construction, which is the degraded case below rather than a new one.
+was reused deliberately (`F012`'s criteria asked for the copy to be marked the
+way `B010` marks one) and left for this task, which owns what a copy looks
+like to the user. Decided 2026-08-20: the mark leaves the title entirely and
+becomes a field on the record, so the two kinds can be named truthfully and
+the user's own words are never rewritten.
 
 # Goal
 
-Give a conflict copy a review surface: show the two heads side by side
-("yours" / "theirs", from `forkedFrom` and `parentChangeId`), offer keep
-one (trash the other — undoable for the trash window), keep both, or
-merge by hand; and reconstruct a copy from retained history when an
-inbound fork is detected. Works on any device, since both sides are
-ordinary synced notes.
+Give a conflict copy a review surface: the copy and the note it forked off,
+side by side and labelled which is whose, with three outcomes — keep both,
+keep mine, keep theirs. Works on any device, since both sides are ordinary
+synced notes.
 
 # Acceptance Criteria
 
-- From a conflict copy or its notice, the user reaches a comparison of
-  the copy and the note it forked from, labelled with which is whose.
-- Keep-one trashes the not-kept note through the ordinary trash
-  (ADR-0013), so the choice is undoable for the retention window.
-- Keep-both simply dismisses the conflict marking; merge-by-hand is
-  editing with both visible — no automatic content merge exists.
-- A dangling `forkedFrom` (original purged) degrades to showing the copy
-  alone with an explanation, never an error.
-- A note restored after the account deleted it (`F012`) is not called a
-  conflicted copy: it says what actually happened to it, and its review
-  surface is the degraded one above rather than a comparison against a note
-  that no longer exists.
-- An inbound non-head-parent version (B010's logged anomaly) offers
-  recovery: the superseded side is fetched from retained history and
-  materialised as a conflict copy with `forkedFrom` set.
-- The comparison works on a device other than the one that detected the
-  fork.
+- A note carries what kind of copy it is on the record: a nullable cause,
+  `edited_in_two_places` or `deleted_elsewhere`, set where the copy is
+  written and syncing with it. `NoteService._conflictedTitle` is retired and
+  no copy's title is rewritten.
+- A copy is marked on its card, and so is the note it forked off, while a
+  live counterpart exists and the cause has not been cleared. The mark is
+  derived from that state — no second stored flag, no bookkeeping push.
+- From a copy, its counterpart, or the notice, the user reaches a comparison
+  of the two, labelled which is whose.
+- **Keep both** clears the cause. Both notes stay, unmarked, ordinary.
+- **Keep theirs** trashes the copy. **Keep mine** writes the copy's content
+  as a new version of the *original* record and then trashes the copy — both
+  outcomes leave the original standing, so the survivor keeps its history and
+  `forkedFrom` never dangles because of a user's choice.
+- Keep-one goes through the ordinary trash (ADR-0013), so it is undoable for
+  the retention window, and the undo restores the marking with the note.
+- A dangling `forkedFrom` — the original purged, which is every
+  `deleted_elsewhere` copy by construction — degrades to the copy alone with
+  an explanation of what happened to it, never an error and never a
+  comparison against a note that is not there.
+- A restored-after-deletion note is never called a conflicted copy: it says
+  the note it came from was deleted on another device and that this edit was
+  kept.
+- No merge affordance: no diff, no three-way merge, no apply-this-change.
+- The comparison works on a device other than the one that made the copy.
 - No OT, no CRDT, no server change.
+- ADR-0027 §4 and §5 revised for keep-one resolving onto the original and for
+  where a copy's mark lives.
 - `fvm flutter analyze` clean, `fvm flutter test` green.
 
 # Evidence
 
 - `doc/adr/0027-fork-detection-and-resolution.md` — keep-both, the copy's
-  fields, reference-not-copy history, the inbound anomaly.
-- `B010` — creates the copies and logs the anomaly this task surfaces.
-- `doc/adr/0016-snapshot-cadence-and-retention.md` — the retained history
-  the recovery path reads.
+  fields, reference-not-copy history.
+- `doc/design-notes/2026-08-20-one-conflict-algorithm.md` — the session that
+  re-scoped this task, and the two it produced.
+- `B010` — creates the copies, and writes the title this task retires.
 - `doc/adr/0013-deletion-via-tombstone-and-purge.md` — trash as the undo
-  layer under keep-one, and its 2026-08-12 revision for the restored-note
-  copy this task has to name properly.
+  layer under keep-one.
 - `F012` `50-result.md` — where the second kind of copy comes from, and why
   it borrowed this one's title.
+- `B022` — closes the race that made the inbound case look like this task's
+  problem. `F061` — the deletion warning that the shared-history model needs.

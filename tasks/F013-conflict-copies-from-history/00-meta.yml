@@ -1,6 +1,6 @@
 id: F013
 legacy_id: R41
-title: "Review conflict copies, and recover forks from history"
+title: "Review conflict copies"
 status: ready
 epic: E01
 milestone: v2
@@ -13,16 +13,10 @@ depends_on:
   - F012
 impact: 6
 confidence: 7
-ease: 4
-ICE: 168
+ease: 5
+ICE: 210
 evidence_confidence: 9
-consistency: 6
+consistency: 7
 created: 2026-08-02
-updated: 2026-08-12
-ai_confidence: 3
-ai_confidence_reason: >-
-  Was 4, re-scoped over ADR-0027 with the user. Capped at 3 by an
-  acceptance criterion added on 2026-08-12: F012 restores deleted notes
-  through the same copy path, so they carry a Conflicted copy: title with
-  nothing to conflict with, and what they should be called instead has not
-  been put to the user. Answering that raises it back.
+updated: 2026-08-20
+ai_confidence: 5
