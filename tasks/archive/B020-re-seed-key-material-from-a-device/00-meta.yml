@@ -1,6 +1,6 @@
 id: B020
 title: "Put an account's keys back from a device that still holds them"
-status: review
+status: done
 epic: E05
 milestone: v2
 abstract: "Key material lost server-side, with the one device that could restore it having no way to"
