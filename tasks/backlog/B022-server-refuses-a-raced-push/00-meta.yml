@@ -1,17 +1,18 @@
 id: B022
 title: "Let the server refuse a push that raced another device"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E01
+milestone: v2
+abstract: "A correct client can still overwrite a version it never saw"
+components:
+  - backend
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 7
+confidence: 8
+ease: 5
+ICE: 280
+evidence_confidence: 9
+consistency: 8
 created: 2026-08-20
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 5
