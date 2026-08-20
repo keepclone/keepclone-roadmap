@@ -1,6 +1,6 @@
 id: F059
 title: "Choose the direction the notes order runs in"
-status: review
+status: done
 epic: E11
 milestone: v2
 abstract: "Title runs A→Z and nothing offers Z→A"
