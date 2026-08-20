@@ -1,17 +1,31 @@
 id: F060
 title: "Shorten the rank strings that reordering grows"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v5
+abstract: "Ranks grow a character every fourth drag, and nothing shortens them"
+components:
+  - frontend
+depends_on:
+  - F026
+tags:
+  - designed-not-built
+impact: 3
+confidence: 6
+ease: 3
+ICE: 54
+evidence_confidence: 5
+consistency: 9
 created: 2026-08-20
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from ADR-0015's own Rebalancing section and from what F026 left
+  behind on 2026-08-20; nothing here was settled with the user. The
+  mechanism is specified -- push the rewritten snapshots, purge the
+  superseded seqs -- and six questions around it are not, of which two
+  would change this task's shape rather than its plan: whether the
+  rebalance has a user-facing trigger at all, which decides whether this
+  is a feature or an internal pass, and what says it is worth running,
+  which may make F027 a dependency. Nobody has measured a rank string in a
+  real account, so the acceptance criteria describe a procedure whose
+  threshold is unknown.
