@@ -1,7 +1,7 @@
 id: F026
 legacy_id: R59
 title: "Manual note ordering"
-status: ready
+status: review
 epic: E14
 milestone: v1
 abstract: "The rank machinery has no writer"
