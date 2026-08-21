@@ -6,6 +6,7 @@ goal: >-
   live in.
 target_date: null
 epics:
+  - E02
   - E03
   - E05
   - E07
@@ -15,6 +16,7 @@ epics:
 tasks:
   - F021
   - F022
+  - F063
   - F024
   - F027
   - F028
