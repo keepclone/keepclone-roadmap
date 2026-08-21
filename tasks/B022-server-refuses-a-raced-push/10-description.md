@@ -45,32 +45,47 @@ than built.
 
 # Goal
 
-Make a push name the version it expects to supersede, and let the server
-refuse a record's group when that is not the record's newest version. A
-refusal routes into the resolution that already exists: pull, re-gate, keep
-both.
+Make a push name, per record, the version it expects to supersede, and let
+the server refuse that record's group when another writer has moved the
+record on since. A refusal routes into the resolution that already exists:
+pull, re-gate, keep both.
 
 # Acceptance Criteria
 
-- A push names, per record, the `seq` it expects that record's newest
-  version to be, and names its absence for a record's first version.
-- The server refuses a record's group when the expectation does not match,
-  through the existing per-snapshot rejection channel and a reason code of
-  its own; every other record in the batch is stored.
+- A push names its expectations in a request-level
+  `expected_seq_by_record_id` map beside `snapshots`. `0` names a record
+  this device believes has no version yet -- the value `seq` already has
+  before the first one is allocated -- so a root and an existing record go
+  through one formula.
+- The server refuses a record's group when a **content** version of that
+  record above the named `seq` was written by something other than this
+  batch, under a reason code of its own, through the existing per-snapshot
+  rejection channel. Every other record in the batch is stored and the
+  answer stays a 200.
+- A push replayed verbatim after its answer was lost is still stored and
+  still consumes no sequence. The record's own versions from this batch are
+  what the check excludes, which is what keeps that guarantee.
+- Tombstones stay out of the comparison, so what a purge and a resurrecting
+  push do to each other is exactly what it is today
+  (`doc/adr/0013-deletion-via-tombstone-and-purge.md`).
 - The check runs under the advisory lock the push already takes, so two
   pushes racing each other cannot both succeed.
-- A refused record is not lost: the client pulls, re-gates, and the row goes
-  out or becomes a conflict copy through the existing path.
+- A refused record is not lost: the branch is held as `conflict` -- the
+  server reporting the same fact the gate detects locally -- and the next
+  flush pulls, re-gates and keeps both through the path that already
+  exists. It must not land in `rejectedPermanently`, which is for rows the
+  server will never accept.
 - A device that pushes a chain of its own queued rows for one record still
   succeeds in one batch.
-- The refusal is not a permanent rejection: it must not land the row in
-  `rejectedPermanently`, which is for rows the server will never accept.
-- Version negotiation covers the new field, so a client that predates it is
-  answered predictably rather than refused everything (`F044`).
+- A client that names nothing is checked against nothing, so the field is
+  additive and `apiVersion` does not bump
+  (`doc/adr/0029-api-version-negotiation.md` §1, `F044`).
 - `SyncEngine._reportInboundFork` keeps firing, and its message says what an
-  occurrence now means: a client that pushed without the check.
+  occurrence now means: a client that pushed without the check. It is
+  reported and never repaired.
 - ADR-0027 revised: §2's "the overwritten side is recoverable from retained
-  history, which is F013's job" is retired, and the enforced gate recorded.
+  history, which is F013's job" is retired, the enforced gate recorded, and
+  the backend push path added to what the record binds.
 - `cd backend && ./gradlew test` green; `fvm flutter analyze` clean and
   `fvm flutter test` green.
 
@@ -85,5 +100,7 @@ both.
 - `backend/src/main/kotlin/com/keepclone/backend/sync/dto/SyncDtos.kt` —
   `PushRequest` carries snapshots and nothing else; the rejection channel
   and its reason codes already exist.
+- `backend/src/main/kotlin/com/keepclone/backend/sync/SnapshotsRepository.kt`
+  — where the comparison is a query, beside `lockAccount` and `nextSeq`.
 - `doc/design-notes/2026-08-20-one-conflict-algorithm.md` — why this is the
   fix rather than a fourth resolution path.

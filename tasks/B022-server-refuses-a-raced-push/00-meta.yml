@@ -1,6 +1,6 @@
 id: B022
 title: "Let the server refuse a push that raced another device"
-status: backlog
+status: ready
 epic: E01
 milestone: v2
 abstract: "A correct client can still overwrite a version it never saw"
