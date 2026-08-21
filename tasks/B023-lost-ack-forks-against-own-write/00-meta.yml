@@ -1,0 +1,17 @@
+id: B023
+title: "Stop a lost ack forking a device against its own write"
+status: ready
+epic: E01
+milestone: v2
+abstract: "One lost push ack, and the device makes a conflict copy of its own text"
+components:
+  - frontend
+depends_on: []
+impact: 6
+confidence: 9
+ease: 8
+ICE: 432
+evidence_confidence: 10
+consistency: 6
+created: 2026-08-21
+ai_confidence: 5
