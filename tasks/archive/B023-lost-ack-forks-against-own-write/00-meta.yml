@@ -1,6 +1,6 @@
 id: B023
 title: "Stop a lost ack forking a device against its own write"
-status: review
+status: done
 epic: E01
 milestone: v2
 abstract: "One lost push ack, and the device makes a conflict copy of its own text"
