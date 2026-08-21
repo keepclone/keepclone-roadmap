@@ -4,15 +4,26 @@ title: "Checked-item behaviour and indentation"
 status: backlog
 epic: E10
 milestone: v2
-abstract: "Keep moves checked items and supports one nesting level"
+abstract: "Keep moves checked items and nests one level under a parent"
 components:
   - frontend
 depends_on:
   - F008
-impact: 6
-confidence: 6
-ease: 5
-ICE: 180
-evidence_confidence: 6
-consistency: 7
+  - F009
+impact: 7
+confidence: 8
+ease: 3
+ICE: 168
+evidence_confidence: 9
+consistency: 8
 created: 2026-08-02
+ai_confidence: 3
+ai_confidence_reason: >-
+  The behaviour was tested against Keep by the user on 2026-08-21 and is
+  written down from that rather than from inference, and the two
+  consequences that reach outside the task - the `F009` dependency and the
+  amendment to `F008`'s contract - are named. Capped at 3 by the three open
+  questions in `10-description.md`: whether there is a collapsible "N
+  checked items" header and where the duplicated parent sits in it, whether
+  Keep's export carries the nesting, and what order ticked items take.
+  Answering them raises it to 5.

@@ -18,3 +18,10 @@ ICE: 405
 evidence_confidence: 9
 consistency: 9
 created: 2026-08-02
+ai_confidence: 3
+ai_confidence_reason: >-
+  Rewritten on 2026-08-21 against the model `F008` shipped, which is the
+  opposite of what this task was drafted expecting - no node type, so no
+  conversion and no mixed note. That is an edit to the Goal, which caps it
+  at 3. It is grounded in `F008`'s plan and nothing here is pending, so a
+  preparation session that reads what F008 to F010 left behind raises it.

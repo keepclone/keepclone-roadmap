@@ -18,3 +18,10 @@ ICE: 336
 evidence_confidence: 8
 consistency: 8
 created: 2026-08-02
+ai_confidence: 3
+ai_confidence_reason: >-
+  Corrected on 2026-08-21 to describe the model `F008` actually shipped
+  rather than the todo nodes it was drafted against, which caps it at 3 as
+  an edit to the Goal. Nobody has opened a Takeout archive to see whether
+  `listContent` carries nesting, which is the open question in
+  `10-description.md` and the one that could remove a criterion.
