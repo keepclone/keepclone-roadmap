@@ -7,6 +7,7 @@ goal: >-
 target_date: null
 epics:
   - E01
+  - E02
   - E05
   - E10
   - E11
@@ -27,4 +28,5 @@ tasks:
   - F009
   - F010
   - D008
+  - F062
   - F057

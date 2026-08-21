@@ -1,17 +1,18 @@
 id: F062
-title: "Let a list marker be part of the line's text, not a block"
+title: "Cut a note's markup back to Keep's, with list markers as text"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E02
+milestone: v2
+abstract: "A note is styled lines, not a document of block types"
+components:
+  - frontend
+depends_on:
+  - F008
+impact: 7
+confidence: 9
+ease: 3
+ICE: 189
+evidence_confidence: 9
+consistency: 8
 created: 2026-08-21
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 5
