@@ -1,0 +1,17 @@
+id: B023
+title: "Stop a lost ack forking a device against its own write"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-08-21
+ai_confidence:
+ai_confidence_reason:
