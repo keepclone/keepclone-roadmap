@@ -1,7 +1,7 @@
 id: F013
 legacy_id: R41
 title: "Review conflict copies"
-status: ready
+status: review
 epic: E01
 milestone: v2
 abstract: "A conflict copy exists but cannot be compared or resolved"
