@@ -1,0 +1,17 @@
+# This store's own configuration.
+#
+# It declares no store, and that is what marks it as one: the project
+# keeps a .cairn/roady.yml naming this directory, and this file carries
+# what is about the board itself. Nothing is said twice.
+#
+# The tools are run from a checkout, never from in here — only the
+# working directory says which of several worktrees a question is
+# about. F074 is what lets the board answer its own questions here.
+
+identity:
+  name:  roady
+  email: roady@localhost
+
+# Left to roady: <store>/gen/tasks.csv.
+overview:
+
