@@ -4,9 +4,11 @@
 # keeps a .cairn/roady.yml naming this directory, and this file carries
 # what is about the board itself. Nothing is said twice.
 #
-# The tools are run from a checkout, never from in here — only the
-# working directory says which of several worktrees a question is
-# about. F074 is what lets the board answer its own questions here.
+# The board's own questions answer from in here — the status, the next
+# task, the overview, and the transitions a task skill ends in. `roady
+# task check` and `roady task accept` read a working tree, which a
+# store is not, and refuse: a project is worked by several worktrees at
+# once and neither will name one on your behalf.
 
 identity:
   name:  roady
