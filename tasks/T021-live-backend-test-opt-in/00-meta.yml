@@ -1,0 +1,20 @@
+id: T021
+title: "Take the live-backend test out of the default suite"
+status: ready
+epic: E07
+milestone: v1
+abstract: "A stale stack on :8080 turns the suite red for reasons unrelated to the change, and nothing says how to run one that is not shared"
+components:
+  - frontend
+  - backend
+depends_on: []
+impact: 7
+confidence: 9
+ease: 6
+ICE: 378
+evidence_confidence: 10
+consistency: 8
+created: 2026-08-22
+ai_confidence: 5
+derives_from:
+  - P003

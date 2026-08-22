@@ -3,7 +3,7 @@
 # Abstract
 
 A stale stack on `:8080` turns the suite red for reasons unrelated to
-the change.
+the change, and nothing says how to run one that is not shared.
 
 # Context
 
@@ -44,26 +44,67 @@ version handshake: the test asks the server its revision and skips on
 stack per worktree: removes the sharing, costs four times the containers
 ```
 
+## What preparation settled
+
+```yaml
+mechanism:      the file moves out of `test/`, to `frontend/test_live/`.
+                `flutter test` with no path scans `test/` and only
+                `test/`, so the check is uncollectable by construction
+                rather than by a name or a flag somebody has to keep
+                right — structure over prose (P003). An explicit path
+                still runs it, and a second live check added there is
+                out of the suite whatever it is called
+tags rejected:  `@Tags` plus `exclude_tags` in `dart_test.yaml` cannot
+                work here, and the plan records why so nobody tries it
+                twice: `flutter test` forwards no `--configuration`, and
+                test_core merges `exclude_tags` by *union*, so a tag
+                excluded in the file can never be re-included from the
+                command line. The check would be unrunnable, not opt-in
+stale stack:    fails as well as an absent one. The single case that
+                skips against a backend older than the branch does so
+                "rather than a red suite for whoever has a stack up from
+                last week" — an audience that stops existing once nobody
+                runs this check by accident
+isolated stack: in scope, which widens this task past what it was
+                filed as. It is the other half of B022 and it is cheap
+                where it was expected to be expensive: `docker-compose.yml`
+                already reads `${BACKEND_PORT:-8080}`, and `-p`
+                overrides its `name: keepclone`, so an isolated stack is
+                two parameters on the command that already exists —
+                no second compose file, no override file. All three
+                checks that need a stack already take an address
+backend suite:  no equivalent gap. `./gradlew test` reaches `:8080`
+                nowhere; its integration half brings up its own Postgres
+                through Testcontainers
+```
+
 # Goal
 
 `fvm flutter test` gives the same answer regardless of what is running
-on the machine, and the wire check becomes a named check somebody runs
-on purpose.
+on the machine; the wire check becomes a named check somebody runs on
+purpose; and a session that needs a stack it can trust can bring one up
+without replacing the one every other worktree is using.
 
 # Acceptance Criteria
 
-- `fvm flutter test` does not run `live_backend_sync_test.dart`, with or
-  without a backend up, and its result does not depend on any running
-  container.
+- `fvm flutter test` does not collect `live_backend_sync_test.dart`,
+  with or without a backend up, and its result does not depend on any
+  running container.
 - The live check is runnable by one documented command and fails — not
-  skips — when the stack it needs is absent, so "it did not run" and "it
+  skips — both when no stack is reachable and when the stack is
+  reachable but older than the branch, so "it did not run" and "it
   passed" cannot be confused.
 - `doc/toolbox.md` carries a row for it, beside
   `backend/tool/smoke_test.py`, saying when it has to be run: any change
   that touches the wire contract.
-- The test file's own header describes the new arrangement; the sentence
-  promising it "skips itself when no backend is reachable" does not
-  survive if that is no longer what it does.
+- `doc/toolbox.md` also says how to bring up a stack isolated from the
+  machine-wide one and how each check that needs a stack is pointed at
+  it. Bringing one up leaves a stack already on `:8080` running and
+  serving.
+- The test file's own header describes the new arrangement, and the
+  sentence promising it "skips itself when no backend is reachable" does
+  not survive anywhere: not in the file, and not on the six other pages
+  that repeat it.
 
 # Evidence
 
@@ -84,17 +125,3 @@ B022 (task-execute):  "which containers a developer has running is not
                       done gate names `docker compose up --build -d`,
                       which replaces the stack every worktree shares
 ```
-
-# Open Questions
-
-- Which opt-in mechanism: a `@Tags` annotation with the tag excluded by
-  `dart_test.yaml`, a directory outside the default test glob, or the
-  existing `--dart-define=KEEPCLONE_SERVER_URL` guard inverted so an
-  absent define skips at collection time?
-- Does the backend suite have the same gap? `./gradlew test` needs a
-  Docker daemon but brings up its own containers, so probably not — but
-  it has not been checked.
-- B022 also found no rule for whether a task may rebuild the shared
-  stack. `doc/toolbox.md` now says the stack is machine-wide; is a
-  documented way to stand up an isolated one (`-p` plus a port
-  override) part of this task or its own?
