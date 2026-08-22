@@ -1,6 +1,6 @@
 id: T021
 title: "Take the live-backend test out of the default suite"
-status: review
+status: done
 epic: E07
 milestone: v1
 abstract: "A stale stack on :8080 turns the suite red for reasons unrelated to the change, and nothing says how to run one that is not shared"
