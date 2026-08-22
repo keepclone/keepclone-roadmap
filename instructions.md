@@ -421,14 +421,16 @@ These are not guidance. A task that meets one cannot score above it:
 * no user interaction on this task — **3**
 * an unanswered question in `10-description.md` — **3**
 * contradicts an ADR without naming it — **2**
-* a `U` (unclear) task — **3**, by definition of the type
 
 ### Rules
 
 * **Raise it only in the edit that adds the evidence.** Re-reading a
   task is not grounds for raising its score.
 * **A scope change resets it.** Any edit to Goal or Acceptance Criteria
-  caps it at 3 until the task is grounded again.
+  caps it at 3 until the task is grounded again — which the same session
+  satisfies if it put the open questions to the user and got them
+  answered. The cap is on unexamined drift, not on the session that did
+  the examining.
 * **Below 5, `ai_confidence_reason` is mandatory** — one line naming
   what is missing and what would raise the score.
 * **Agents set it; humans do not edit it.** `confidence` is the human's
