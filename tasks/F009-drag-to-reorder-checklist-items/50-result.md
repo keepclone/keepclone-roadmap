@@ -53,7 +53,8 @@ falls out of them:
 - **The lifted line is the same element, moved.** `Node.key` is a `GlobalKey`,
   so the floating *copy* the notes list uses is not available here.
   `OverlayPortal` keeps the block where it is in the element tree and
-  re-parents its render object into the overlay.
+  re-parents its render object into the overlay — **the note's own overlay**,
+  not the route's, so the app bar and the bottom strip stay over it.
 - **A drag runs vertically only.** The lifted line keeps the column it
   started in however far sideways the finger goes: nothing horizontal has an
   answer yet, and `F010` is what gives the other axis one. Only
@@ -74,21 +75,21 @@ falls out of them:
 | `.../note_editor/line_reorder_controller.dart` | **new.** The session: measures the siblings at the grab, re-aims on a move and on a scroll, runs `EdgeDraggingAutoScroller`, applies the drop, and ends the drag on a replaced `EditorState`, on the lifted line leaving the tree, and on dispose |
 | `.../note_editor/widgets/note_drag_handle.dart` | **new.** `Icons.drag_indicator` in a 24-wide column one body line tall; an immediate multi-drag recognizer through a `RawGestureDetector`; a label and `Move up` / `Move down`, each absent at the end it cannot move towards |
 | `.../note_editor/widgets/note_line_gutter.dart` | **new.** Handle then box. On a note that refuses edits the handle is gone and its width stands in its place |
-| `.../note_editor/widgets/reordering_line.dart` | **new.** What every line is wrapped in: translated aside over 180ms, or hoisted into an `OverlayPortal` with its own dim and its own background |
+| `.../note_editor/widgets/reordering_line.dart` | **new.** What every line is wrapped in: translated aside over 180ms, or hoisted into an `OverlayPortal` on its own background, under its own shadow, with the ticked dim inside that background rather than around it |
 | `.../note_editor/note_editor_style.dart` | `_boxed` builds the gutter; the five text builders are one-line subclasses of the packaged ones that wrap their output in `ReorderingLine`; `noteBlockComponentBuilders` requires the controller and the note's surface colour |
-| `.../note_editor/note_editor_screen.dart` | owns the controller for the screen's lifetime, passes it and the note's colour to the builders, and ends a drag when a version replaces the `EditorState` |
+| `.../note_editor/note_editor_screen.dart` | owns the controller for the screen's lifetime, passes it and the note's colour to the builders, ends a drag when a version replaces the `EditorState`, and wraps the editor in `_UnderTheBars` — the note's own overlay, so a lifted line goes under the app bar and the strip instead of over them |
 | `.../note_editor/widgets/note_checkbox.dart` | doc only: it rides in the gutter now, and the gutter rides in the slot |
-| `core/theme/app_theme.dart` | `noteDragHandle`, the same step below the text `noteCheckbox` takes |
+| `core/theme/app_theme.dart` | `noteDragHandle`, the same step below the text `noteCheckbox` takes; and `liftedLine`, what a carried line casts — two shadows, nearly all of it below, and a faint lift instead in dark where black casts nothing |
 
 ## Tests
 
 ```sh
 cd frontend && fvm dart format .       # clean
 cd frontend && fvm flutter analyze     # No issues found!
-cd frontend && fvm flutter test        # All tests passed! (1528, from 1486)
+cd frontend && fvm flutter test        # All tests passed! (1532, from 1486)
 ```
 
-Forty-two new tests, and the three files they are in answer three different
+Forty-six new tests, and the four files they are in answer four different
 questions:
 
 - `line_reorder_drag_test.dart` — the arithmetic, with no note under it:
@@ -109,7 +110,15 @@ questions:
   finger lifts; a drag that ends where it began writes nothing; one undo puts
   the order back; the two screen-reader moves are offered exactly where they
   can be taken and one of them moves the line; a replaced `EditorState` ends
-  the drag; and so does the lifted line leaving the tree.
+  the drag; and so does the lifted line leaving the tree. It also pins what
+  the carried line is painted on: a shadow that is the theme's decision in
+  both brightnesses, mostly below it and a hairline above, and an opaque
+  surface under a ticked line whose *content* is what fades.
+- `note_editor_screen_test.dart` — the one property only the real screen has:
+  a lifted line renders inside the note's own box, so the app bar and the
+  bottom strip stay over it. Checked by walking the **render** tree, which is
+  the only tree an `OverlayPortal` moves anything in, and confirmed to fail
+  with the wrap removed.
 - `checklist_view_test.dart` — `moveLine`: both one-slot directions actually
   move, children ride along, a nested line stays nested, one transaction and
   one undo, no write for an index that would not move or one off the end, and

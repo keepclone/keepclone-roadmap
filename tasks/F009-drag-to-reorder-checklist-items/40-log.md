@@ -66,3 +66,21 @@ meaning: the same handle will indent, and the first movement is what decides
 which of the two a drag is and locks it there. Only `topLeftAt` changes when
 it does — nothing that resolves a target reads the horizontal at all, so the
 lock has one place to live.
+
+**The lifted line was drawn over the chrome, and the dim went round its own
+background.** Two more corrections from the same review, and the first has one
+cause: `OverlayPortal` targets the nearest overlay above it, and with none in
+the note that is the `Navigator`'s, which covers the whole `Scaffold` — so a
+carried line slid across the app bar and the bottom strip. An `Overlay.wrap`
+around the editor scopes it to the body, which a `Scaffold` paints before
+either bar. It is safe to nest one there because every overlay
+`appflowy_editor` puts up asks for the root by name (`rootOverlay: true`), and
+`HashtagLabelPicker` is deliberately left outside the wrap: its card is placed
+in screen coordinates and belongs over the chrome.
+
+The second was mine and was already wrong before the review asked for the
+shadow: the lifted line was `Opacity(child: ColoredBox(...))`, so a *ticked*
+line being carried was 65% transparent surface and all, and the lines it
+passed showed through it. The dim belongs inside the background, which is also
+where it is in the note — over the words and the box, never over the surface
+they sit on.
