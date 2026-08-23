@@ -54,7 +54,11 @@ falls out of them:
   so the floating *copy* the notes list uses is not available here.
   `OverlayPortal` keeps the block where it is in the element tree and
   re-parents its render object into the overlay — **the note's own overlay**,
-  not the route's, so the app bar and the bottom strip stay over it.
+  not the route's, so the app bar and the bottom strip stay over it. That
+  overlay sits outside the note's inset, because what is carried is a
+  full-width row of the note rather than the column its words are set in, and
+  the offsets it is placed at are converted into its coordinates: an overlay
+  that starts where the screen does hides that conversion entirely.
 - **A drag runs vertically only.** The lifted line keeps the column it
   started in however far sideways the finger goes: nothing horizontal has an
   answer yet, and `F010` is what gives the other axis one. Only
@@ -77,7 +81,7 @@ falls out of them:
 | `.../note_editor/widgets/note_line_gutter.dart` | **new.** Handle then box. On a note that refuses edits the handle is gone and its width stands in its place |
 | `.../note_editor/widgets/reordering_line.dart` | **new.** What every line is wrapped in: translated aside over 180ms, or hoisted into an `OverlayPortal` on its own background, under its own shadow, with the ticked dim inside that background rather than around it |
 | `.../note_editor/note_editor_style.dart` | `_boxed` builds the gutter; the five text builders are one-line subclasses of the packaged ones that wrap their output in `ReorderingLine`; `noteBlockComponentBuilders` requires the controller and the note's surface colour |
-| `.../note_editor/note_editor_screen.dart` | owns the controller for the screen's lifetime, passes it and the note's colour to the builders, ends a drag when a version replaces the `EditorState`, and wraps the editor in `_UnderTheBars` — the note's own overlay, so a lifted line goes under the app bar and the strip instead of over them |
+| `.../note_editor/note_editor_screen.dart` | owns the controller for the screen's lifetime, passes it and the note's colour to the builders, ends a drag when a version replaces the `EditorState`, and wraps the editor in `_UnderTheBars` — the note's own overlay, so a lifted line goes under the app bar and the strip instead of over them. The wrap sits outside the note's 16px inset so a carried row can reach both edges, and `HashtagLabelPicker` is hoisted above it so its card keeps the route's overlay and stays over the chrome |
 | `.../note_editor/widgets/note_checkbox.dart` | doc only: it rides in the gutter now, and the gutter rides in the slot |
 | `core/theme/app_theme.dart` | `noteDragHandle`, the same step below the text `noteCheckbox` takes; and `liftedLine`, what a carried line casts — two shadows, nearly all of it below, and a faint lift instead in dark where black casts nothing |
 
@@ -86,10 +90,10 @@ falls out of them:
 ```sh
 cd frontend && fvm dart format .       # clean
 cd frontend && fvm flutter analyze     # No issues found!
-cd frontend && fvm flutter test        # All tests passed! (1532, from 1486)
+cd frontend && fvm flutter test        # All tests passed! (1533, from 1486)
 ```
 
-Forty-six new tests, and the four files they are in answer four different
+Forty-seven new tests, and the four files they are in answer four different
 questions:
 
 - `line_reorder_drag_test.dart` — the arithmetic, with no note under it:
@@ -111,9 +115,10 @@ questions:
   the order back; the two screen-reader moves are offered exactly where they
   can be taken and one of them moves the line; a replaced `EditorState` ends
   the drag; and so does the lifted line leaving the tree. It also pins what
-  the carried line is painted on: a shadow that is the theme's decision in
-  both brightnesses, mostly below it and a hairline above, and an opaque
-  surface under a ticked line whose *content* is what fades.
+  the carried line is painted on: a surface that runs the note's full width
+  while the line keeps its own column on it, a shadow that is the theme's
+  decision in both brightnesses — mostly below it, a hairline above — and an
+  opaque surface under a ticked line whose *content* is what fades.
 - `note_editor_screen_test.dart` — the one property only the real screen has:
   a lifted line renders inside the note's own box, so the app bar and the
   bottom strip stay over it. Checked by walking the **render** tree, which is

@@ -103,3 +103,18 @@ the conversion, at the point the line is placed, clears it.
 repository already had for the same statement: `scrolledUnderEdge` spends a
 few device pixels and about a tenth of the surface's value, and says in its
 own comment why more reads as a border rather than a lift.
+
+**The carried row was drawn in the note's text column, not across it.** Keep
+lifts a full-width row; this lifted the block, which is the width the words
+are set in. Two things had to move for it: the overlay out of the note's 16px
+inset — and `HashtagLabelPicker` above both, since it has to stay *outside*
+that overlay and was underneath the inset — and the placement, which now draws
+a surface across the whole overlay and puts the line on it at the inset it
+already had. The line keeps the width it was measured at rather than being
+stretched to the surface; stretched, a long row re-wraps to a different number
+of visual lines the instant it is grabbed, which is the risk the plan named.
+
+Hoisting the picker costs nothing: it is a pass-through `OverlayPortal` whose
+card is placed in screen coordinates, so where it sits in the tree does not
+bear on where the card lands — only on which overlay it targets, and above the
+wrap it goes on targeting the route's, which is what puts it over the chrome.
