@@ -1,7 +1,7 @@
 id: F009
 legacy_id: R36
 title: "Drag to reorder checklist items"
-status: backlog
+status: ready
 epic: E10
 milestone: v2
 abstract: "Keep shows a drag handle per checkbox line"
@@ -11,8 +11,9 @@ depends_on:
   - F008
 impact: 7
 confidence: 6
-ease: 4
-ICE: 168
+ease: 3
+ICE: 126
 evidence_confidence: 7
 consistency: 7
 created: 2026-08-02
+ai_confidence: 5
