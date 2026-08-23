@@ -148,22 +148,26 @@ survive on a heading, and the heading keeps its size.
 
 ## What Enter carries onto the next line
 
-Two different paths, and only one of them is a problem.
+Nothing does, on any of the paths - **corrected during execution**, see
+`40-log.md`.
 
 - **A paragraph or a heading is safe.** `insertNewLine`
   (`command/text_commands.dart:63`) builds a fresh `paragraphNode` carrying
   a `delta` and, if the line had one, `blockComponentTextDirection` - and
   nothing else. `insertNewLineAfterHeading` inserts a bare `paragraphNode()`.
   Neither can carry `checked`.
-- **A bulleted or numbered line is not.** `insertNewLineAfterBulletedList`
-  and its numbered twin both go through `insertNewLineInType`
-  (`base_component/insert_newline_in_type_command.dart:39-44`), which
-  rebuilds the node with `attributes: {...node.attributes, ...attributes}`.
-  So Enter at the end of a **ticked** bulleted line hands `checked: true`
-  to the new line.
+- **A bulleted or numbered line is safe too.** Preparation read
+  `insertNewLineInType`
+  (`base_component/insert_newline_in_type_command.dart:39-44`) as spreading
+  the *source* line's attributes. It does not: the `node` in that closure is
+  the parameter `insertNewLine` passes its `nodeBuilder`, which is the freshly
+  built `paragraphNode` carrying only the sliced delta and the text
+  direction. So `{...node.attributes}` spreads the new node's own attributes,
+  the block type is what `insertNewLineInType` adds, and `checked` never
+  reaches the new line.
 
-That is the one place a tick leaks forward, and checklist step 10 is where
-it is stopped.
+There is therefore no place a tick leaks forward, and step 10 has nothing to
+stop. The tests it named stay: they are what pins the behaviour.
 
 # Implementation Strategy
 
@@ -303,14 +307,13 @@ controls, the shortcut removal.
    should still continue as one. They are wrapped for one reason only, in
    step 10. Keep's Enter, backspace and copy behaviour over markers is
    `F062`'s, not this task's.
-10. **A new line starts unticked.** Settled in preparation, under *What
-   Enter carries onto the next line*: a paragraph and a heading are already
-   safe, and the two list continuations are not, because
-   `insertNewLineInType` spreads the source node's attributes. Wrap
-   `insertNewLineAfterBulletedList` and `insertNewLineAfterNumberedList`
-   the way step 9 wraps the conversions, and drop `checked` from the
-   inserted node. Keep's own answer is the same one: Enter on a ticked item
-   gives an unticked item, not a second tick.
+10. **A new line starts unticked** - and needs no code. **Corrected during
+   execution**: see *What Enter carries onto the next line* above. Every
+   insertion path builds the new node from a fresh paragraph rather than
+   from the line above, so nothing wraps `insertNewLineAfterBulletedList` or
+   its numbered twin. Keep's own answer is the same one this already gives:
+   Enter on a ticked item gives an unticked item. The two tests named below
+   are what holds it.
 11. **Tests**, per the checklist below.
 12. **Docs**: the two traps and the three pages named in Files to Modify.
     Use `doc/architecture/traps/schema.yml` for the `trap:` blocks:
