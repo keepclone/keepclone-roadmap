@@ -54,6 +54,11 @@ falls out of them:
   so the floating *copy* the notes list uses is not available here.
   `OverlayPortal` keeps the block where it is in the element tree and
   re-parents its render object into the overlay.
+- **A drag runs vertically only.** The lifted line keeps the column it
+  started in however far sideways the finger goes: nothing horizontal has an
+  answer yet, and `F010` is what gives the other axis one. Only
+  `LineReorderDrag.topLeftAt` will change when it does — nothing that
+  resolves a target reads the horizontal at all.
 - **`moveLine` counts in the space the line has already left.** `moveNode` is
   a delete then an insert and the transaction transforms the second against
   the first, so an index in the list the line is still in is one too high on
@@ -65,7 +70,7 @@ falls out of them:
 | File | What it now does |
 |---|---|
 | `notes/domain/checklist_view.dart` | gains `moveLine(line, toIndex)`: one `moveNode`, an index counted among the siblings the line is not in, a no-op when it would not move, and the caret carried by the *nodes* it was in rather than the paths |
-| `.../note_editor/line_reorder_drag.dart` | **new.** The drag as a value: the captured centres, the target a pointer resolves to, how far each sibling is drawn aside, and where the lifted line is painted. No widget |
+| `.../note_editor/line_reorder_drag.dart` | **new.** The drag as a value: the captured centres, the target a pointer resolves to, how far each sibling is drawn aside, and where the lifted line is painted — vertically only, in the column it started in. No widget |
 | `.../note_editor/line_reorder_controller.dart` | **new.** The session: measures the siblings at the grab, re-aims on a move and on a scroll, runs `EdgeDraggingAutoScroller`, applies the drop, and ends the drag on a replaced `EditorState`, on the lifted line leaving the tree, and on dispose |
 | `.../note_editor/widgets/note_drag_handle.dart` | **new.** `Icons.drag_indicator` in a 24-wide column one body line tall; an immediate multi-drag recognizer through a `RawGestureDetector`; a label and `Move up` / `Move down`, each absent at the end it cannot move towards |
 | `.../note_editor/widgets/note_line_gutter.dart` | **new.** Handle then box. On a note that refuses edits the handle is gone and its width stands in its place |
@@ -80,23 +85,26 @@ falls out of them:
 ```sh
 cd frontend && fvm dart format .       # clean
 cd frontend && fvm flutter analyze     # No issues found!
-cd frontend && fvm flutter test        # All tests passed! (1526, from 1486)
+cd frontend && fvm flutter test        # All tests passed! (1528, from 1486)
 ```
 
-Forty new tests, and the three files they are in answer three different
+Forty-two new tests, and the three files they are in answer three different
 questions:
 
 - `line_reorder_drag_test.dart` — the arithmetic, with no note under it:
   which slot a pointer is in, that a scroll under a stationary finger moves
   that answer exactly as the finger does, that a sibling the note never built
   is still counted by which side of the line it is on, that the up and down
-  thresholds are the same distance, and that the shifts always sum to a note
-  of unchanged extent.
+  thresholds are the same distance, that the shifts always sum to a note of
+  unchanged extent, and that the lifted line stays in its column however far
+  sideways the pointer goes.
 - `note_line_reorder_test.dart` — the gesture, over a real editor: the handle
   is there with the boxes and gone without them; gone on a read-only note with
   the boxes still in column; a drag reorders the document and leaves every
   line otherwise identical; the lifted line is under an `OverlayPortal` and
-  follows the finger while its own slot keeps its place and its height; the
+  follows the finger vertically — keeping its column and its width against a
+  finger dragged well off to the side — while its own slot keeps its place
+  and its height; the
   lines it passed have moved by exactly one line; nothing is written until the
   finger lifts; a drag that ends where it began writes nothing; one undo puts
   the order back; the two screen-reader moves are offered exactly where they
@@ -139,7 +147,11 @@ the two move actions.
 - **`F010` owns the nesting**, including the cross-scope rules the user
   described on 2026-08-23 — a child dragged past the end of its scope landing
   at root indentation, a parent folding its children into the lifted row and
-  unfolding them on drop. Those are still not written into `F010`.
+  unfolding them on drop. It also owns **the axis lock**: the same handle
+  gains a horizontal meaning, and the first movement is what decides which of
+  the two axes a drag is and locks it there for the rest of the gesture.
+  Vertical-only is what ships here, so the lock has exactly one place to go.
+  None of it is written into `F010` yet.
 - **`D008` should record the drag alongside the checklist** when it writes
   ADR-0007 up; the mechanism is in `editor-screen.md` and the decision is
   already ADR-0007's.

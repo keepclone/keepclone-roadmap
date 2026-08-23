@@ -54,3 +54,15 @@ do with one that is *still* unbuilt: it has no centre to compare against, but
 it is unambiguously above or below the dragged line, and `targetAt` counts it
 by which side its index falls on. Without that, every slot past the first
 unmeasured sibling would have been off by one.
+
+## Corrected in review
+
+**A drag ran in both axes and had to run in one.** The lifted line followed
+the finger sideways as well as up and down, which reads as a gesture that is
+about to do something — and nothing horizontal has an answer here, because a
+line moves among its siblings and its depth never changes. It is now drawn at
+the horizontal position it started in. `F010` is what gives the other axis a
+meaning: the same handle will indent, and the first movement is what decides
+which of the two a drag is and locks it there. Only `topLeftAt` changes when
+it does — nothing that resolves a target reads the horizontal at all, so the
+lock has one place to live.
