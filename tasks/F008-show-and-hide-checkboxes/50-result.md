@@ -71,7 +71,7 @@ The plan's done gate, all of it:
 ```
 cd frontend && fvm dart format .                     clean
 cd frontend && fvm flutter analyze                   No issues found!
-cd frontend && fvm flutter test                      All tests passed!  (1456)
+cd frontend && fvm flutter test                      All tests passed!  (1486)
 grep -rn "TodoListBlockKeys" frontend/lib/           nothing
 grep -rn "ChecklistView" .../note_editor_screen.dart 2 hits
 grep -n "showNotYetImplementedDialog" .../editor_bottom_bar.dart
@@ -81,7 +81,11 @@ grep -n "showNotYetImplementedDialog" .../editor_bottom_bar.dart
 ```
 
 The baseline before the first edit was 1392 passing and analyze clean
-(`40-log.md`), so the 64 new tests are the difference and nothing regressed.
+(`40-log.md`); this branch adds 64 tests and `F061` landed on `main` with 30
+more while it was open. **The figures above are from after the rebase onto
+`0a21fa1`**, so they are the tree this lands on rather than the one the work
+was written against. The rebase took no conflicts; regenerating `lib/_gen`
+was needed, because `F061` added a field to a `@freezed` class.
 
 What they cover, beyond the plan's list: a nested line is a line; unticking
 removes the attribute rather than storing false; deleting every ticked line
