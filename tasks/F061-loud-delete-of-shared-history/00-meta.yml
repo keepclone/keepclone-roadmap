@@ -1,6 +1,6 @@
 id: F061
 title: "Say what deleting a note takes from the copies that forked off it"
-status: backlog
+status: ready
 epic: E09
 milestone: v2
 abstract: "Deleting a note silently deletes the past of every copy of it"
@@ -10,8 +10,8 @@ depends_on:
   - F013
 impact: 5
 confidence: 8
-ease: 6
-ICE: 240
+ease: 5
+ICE: 200
 evidence_confidence: 8
 consistency: 7
 created: 2026-08-20
