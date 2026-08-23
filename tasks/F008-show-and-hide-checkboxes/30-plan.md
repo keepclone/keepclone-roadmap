@@ -2,7 +2,7 @@
 
 ## What the editor does today
 
-- `note_editor_screen.dart:249` builds one `AppFlowyEditor` over
+- `note_editor_screen.dart:252` builds one `AppFlowyEditor` over
   `EditorSession.editorState`. It passes `blockComponentBuilders` and
   `editorStyle` and **no** `characterShortcutEvents`, so
   `standardCharacterShortcutEvents` applies
@@ -146,6 +146,25 @@ null. A heading applies `configuration.textStyle` first and its own
 strike-through and a dimmed colour set through `configuration.textStyle`
 survive on a heading, and the heading keeps its size.
 
+## What Enter carries onto the next line
+
+Two different paths, and only one of them is a problem.
+
+- **A paragraph or a heading is safe.** `insertNewLine`
+  (`command/text_commands.dart:63`) builds a fresh `paragraphNode` carrying
+  a `delta` and, if the line had one, `blockComponentTextDirection` - and
+  nothing else. `insertNewLineAfterHeading` inserts a bare `paragraphNode()`.
+  Neither can carry `checked`.
+- **A bulleted or numbered line is not.** `insertNewLineAfterBulletedList`
+  and its numbered twin both go through `insertNewLineInType`
+  (`base_component/insert_newline_in_type_command.dart:39-44`), which
+  rebuilds the node with `attributes: {...node.attributes, ...attributes}`.
+  So Enter at the end of a **ticked** bulleted line hands `checked: true`
+  to the new line.
+
+That is the one place a tick leaks forward, and checklist step 10 is where
+it is stopped.
+
 # Implementation Strategy
 
 Four pieces, in dependency order: the domain rules, the rendering, the
@@ -184,7 +203,7 @@ controls, the shortcut removal.
 | `frontend/test/notes/checklist_view_test.dart` | **new.** The domain rules |
 | `frontend/test/notes/note_editor_style_test.dart` | which nodes get a slot, and what a checked line's style is |
 | `frontend/test/notes/note_editor_screen_test.dart` | the menu, the dialog, read-only and trash |
-| `frontend/test/notes/editor_bottom_bar_test.dart` | the add sheet's entry: present, absent, disabled |
+| `frontend/test/notes/editor_bottom_bar_test.dart` | the add sheet's entry: present, absent, disabled — and the existing loop that expects every entry to say it is not built yet |
 | `frontend/test/notes/note_editor_line_pitch_test.dart` | a boxed line is one line high |
 | `frontend/doc/architecture/editor-screen.md` | what the app bar carries is no longer only pin and archive; two traps |
 | `frontend/doc/architecture/editor.md` | the paragraph predicting the checklist may force an editor swap |
@@ -255,9 +274,13 @@ controls, the shortcut removal.
    nothing - both are one undoable transaction and the bottom bar offers
    undo.
 7. **`NoteAddition` gains `writes`**, exactly as `NoteAction.writes`, and
-   `showAddToNoteSheet` takes what to leave out so `checkboxes` is absent
-   while the mode is on. `_AddToNoteButton` reports the choice; the screen
-   calls `ChecklistView.show()` for `checkboxes` and keeps
+   `showAddToNoteSheet` gains the two parameters that follow from it -
+   `readOnly`, which greys the entries that write the way
+   `showNoteActionsSheet` does (`note_actions_sheet.dart:111`), and what to
+   leave out, so `checkboxes` is absent while the mode is on. Absent and
+   greyed answer two different questions: the mode is already on, versus
+   this note cannot be written. `_AddToNoteButton` reports the choice; the
+   screen calls `ChecklistView.show()` for `checkboxes` and keeps
    `showNotYetImplementedDialog` for the other four. Keep the switch
    exhaustive, for the reason `_MoreButton` gives.
 8. **Drop the four bracket shortcuts**: pass
@@ -275,13 +298,19 @@ controls, the shortcut removal.
    returns false while `ChecklistView(state).isShowing` and delegates
    otherwise. Wrapping rather than filtering, so the answer follows the mode
    without the editor being rebuilt when it flips.
-   Leave `insertNewLineAfterBulletedList` and its numbered twin alone: a
-   line that already *is* a bulleted list should still continue as one.
-   Keep's Enter, backspace and copy behaviour over markers belongs to the
-   list task named in Boundaries.
-10. **Verify a new line starts unticked.** Pressing return at the end of a
-   ticked line must give an unticked one; if AppFlowy's `insertNewLine`
-   carries attributes across, strip `checked` there.
+   Leave what `insertNewLineAfterBulletedList` and its numbered twin do
+   to the block type alone: a line that already *is* a bulleted list
+   should still continue as one. They are wrapped for one reason only, in
+   step 10. Keep's Enter, backspace and copy behaviour over markers is
+   `F062`'s, not this task's.
+10. **A new line starts unticked.** Settled in preparation, under *What
+   Enter carries onto the next line*: a paragraph and a heading are already
+   safe, and the two list continuations are not, because
+   `insertNewLineInType` spreads the source node's attributes. Wrap
+   `insertNewLineAfterBulletedList` and `insertNewLineAfterNumberedList`
+   the way step 9 wraps the conversions, and drop `checked` from the
+   inserted node. Keep's own answer is the same one: Enter on a ticked item
+   gives an unticked item, not a second tick.
 11. **Tests**, per the checklist below.
 12. **Docs**: the two traps and the three pages named in Files to Modify.
     Use `doc/architecture/traps/schema.yml` for the `trap:` blocks:
@@ -326,6 +355,11 @@ widget:
   - typing "[]" then space leaves the text alone
   - typing "- " with the mode on leaves the text alone
   - typing "- " with the mode off still makes a bulleted line
+  - return at the end of a ticked line gives an unticked one, on a plain
+    line and on a bulleted one
+  - `and every one of them says it is not built yet` loops over
+    `NoteAddition.values` today and will fail on `checkboxes`: that entry
+    now does something, and the loop has to say which one is the exception
 ```
 
 # Boundaries
@@ -358,9 +392,10 @@ widget:
   made before the boxes went on keeps its `bulleted_list` block and the ~7dp
   break in its stroke. Keep's model - the marker as a character in the
   line's text, Enter continuing it, backspace eating both characters, a
-  selection copying it as plain text - is a task of its own, still to be
-  filed, and it removes the break as a side effect. It bears on `F017` and
-  `F045` too, which is why it is not folded in here.
+  selection copying it as plain text - is `F062`, filed since this plan
+  was first written and depending on this task, and it removes the break as
+  a side effect. It bears on `F017` and `F045` too, which is why it is not
+  folded in here.
 - **Do not add a dependency.** Everything used here is in
   `appflowy_editor` 6.2.0 and Material.
 
@@ -371,8 +406,11 @@ cd frontend && fvm dart format .
 cd frontend && fvm flutter analyze                    # no issues
 cd frontend && fvm flutter test                       # all green
 grep -rn "TodoListBlockKeys" frontend/lib/            # returns nothing
-grep -rn "NoteAddition.checkboxes" frontend/lib/notes/presentation/note_editor/widgets/editor_bottom_bar.dart
-                                                      # no longer reaches showNotYetImplementedDialog
+grep -rn "ChecklistView" frontend/lib/notes/presentation/note_editor/note_editor_screen.dart
+                                                      # the screen answers NoteAddition.checkboxes
+grep -n "showNotYetImplementedDialog" frontend/lib/notes/presentation/note_editor/widgets/editor_bottom_bar.dart
+                                                      # three hits today - the class doc, _AddToNoteButton, _MoreButton.
+                                                      # _AddToNoteButton's has to be gone; the other two stay
 ```
 
 By hand on a device, because most of this is visual:
