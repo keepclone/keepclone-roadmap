@@ -84,3 +84,22 @@ line being carried was 65% transparent surface and all, and the lines it
 passed showed through it. The dim belongs inside the background, which is also
 where it is in the note — over the words and the box, never over the surface
 they sit on.
+
+**Scoping the overlay displaced the line it was carrying, and the test
+harness could not see it.** A `Positioned` inside an `overlayChildBuilder` is
+measured from the overlay's own top-left; the route's overlay starts at the
+screen's, so handing it a global offset had been exactly right by accident.
+Putting the line into the note's own overlay put an app bar above it and the
+note's inset beside it, and the row jumped out from under the finger by the
+distance between the two origins.
+
+The harness was the real defect: it pumped the editor at the screen's origin,
+where the two frames coincide, so every "follows the finger" assertion stayed
+green through a bug the user could see immediately. It now gives the note a
+bar above it and an inset beside it, which reproduces the displacement — and
+the conversion, at the point the line is placed, clears it.
+
+**The shadow was too heavy at first.** Corrected against the figure this
+repository already had for the same statement: `scrolledUnderEdge` spends a
+few device pixels and about a tenth of the surface's value, and says in its
+own comment why more reads as a border rather than a lift.

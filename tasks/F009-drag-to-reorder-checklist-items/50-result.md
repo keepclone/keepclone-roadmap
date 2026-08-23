@@ -119,6 +119,11 @@ questions:
   bottom strip stay over it. Checked by walking the **render** tree, which is
   the only tree an `OverlayPortal` moves anything in, and confirmed to fail
   with the wrap removed.
+
+The reorder harness pumps the editor **under an app bar and beside an inset**,
+not at the screen's origin. That is not decoration: an overlay child is
+positioned in its overlay's coordinates, and a note whose overlay starts where
+the screen does hides every mistake about which frame an offset is in.
 - `checklist_view_test.dart` — `moveLine`: both one-slot directions actually
   move, children ride along, a nested line stays nested, one transaction and
   one undo, no write for an index that would not move or one off the end, and
