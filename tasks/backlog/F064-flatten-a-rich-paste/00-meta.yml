@@ -2,24 +2,27 @@ id: F064
 title: "Flatten a rich paste to the markup a note has"
 status: backlog
 epic: E02
-milestone: v2
+milestone: v5
 abstract: "A paste may carry formatting, never a block type"
 components:
   - frontend
 depends_on:
   - F062
-impact: 6
+impact: 4
 confidence: 8
 ease: 5
-ICE: 240
-evidence_confidence: 9
-consistency: 8
+ICE: 160
+evidence_confidence: 4
+consistency: 6
 created: 2026-08-25
 ai_confidence: 3
 ai_confidence_reason: >-
-  The shape is the user's own - flatten to plain text, keep bold, italic,
-  underline and H1/H2/body, flatten lists but keep their text formatting -
-  but four questions could still move the result: whether a flattened
-  list line carries a marker, what a table and an image become, whether a
-  pasted link keeps its href, and what a paste that is only a fragment of
-  a line does. Answering those against Keep raises it.
+  Regrounded in the package source on 2026-08-25 and the premise moved: the
+  HTML paste branch is unreachable at appflowy_editor 6.2.0, because
+  AppFlowyClipboard.getData hardcodes html to null, and the context-menu
+  route is not wired in this app at all. The task is now about enforcing a
+  guarantee that currently holds by accident, and it is deferred to v5. Five
+  questions are still open - the marker on a flattened list item, what a
+  table and an image become, whether an anchor keeps its href, what a paste
+  into the middle of a line does, and whether a struck or code run keeps its
+  words. Answering those against Keep raises it.
