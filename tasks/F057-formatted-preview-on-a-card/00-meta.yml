@@ -1,0 +1,21 @@
+id: F057
+title: "Render a note's own formatting on its card"
+status: ready
+epic: E11
+milestone: v2
+abstract: "A card shows its note's text with the note's own formatting stripped out of it"
+components:
+  - frontend
+depends_on:
+  - F054
+  - T020
+  - F008
+  - F062
+impact: 7
+confidence: 8
+ease: 3
+ICE: 168
+evidence_confidence: 10
+consistency: 9
+created: 2026-08-16
+ai_confidence: 5
