@@ -1,6 +1,6 @@
 id: F065
 title: "Indent a dragged line from where it lands"
-status: review
+status: done
 epic: E10
 milestone: v2
 abstract: "A drop cannot aim inside a family, and never changes a level"
