@@ -1,17 +1,25 @@
 id: F065
 title: "Indent a dragged line from where it lands"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E10
+milestone: v2
+abstract: "A drop cannot aim inside a family, and never changes a level"
+components:
+  - frontend
+depends_on:
+  - F009
+  - F010
+impact: 6
+confidence: 8
+ease: 4
+ICE: 192
+evidence_confidence: 9
+consistency: 8
 created: 2026-08-25
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 4
+ai_confidence_reason: >-
+  Seven worked examples from the user pin the rule, and one rule fits all
+  seven: the level comes from the line below the drop. What is not pinned is
+  the gap between a family's last child and the next unindented line - no
+  example lands there - and whether the lifted row shows the level it would
+  take while the drag runs. Both are open questions rather than guesses.
