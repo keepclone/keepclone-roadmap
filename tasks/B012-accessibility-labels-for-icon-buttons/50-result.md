@@ -35,7 +35,7 @@ themselves:
   `IconButton` splits the tree in two and leaves the button anonymous —
   the failure mode is invisible to a careless widget test and fatal to a
   screen reader.
-- **A guard.** `test/button_names_test.dart` walks what six screens
+- **A guard.** `test/notes/button_names_test.dart` walks what six screens
   publish and fails on any button whose name is empty. It reads merged
   semantics data, because a floating action button hides its name behind
   a `MergeSemantics` node.
@@ -63,7 +63,7 @@ themselves:
 | `devices_screen.dart` | sign-out/remove names the device as the tile draws it; revoke names the key by when it was created |
 | `passphrase_screen.dart` | show/hide names its field — three of them can be on screen at once |
 | `sync_status_icon.dart` | the sentence rides as the semantics **value** beside the stable label `Sync status`, both inside the `icon` slot |
-| `test/button_names_test.dart` | **new** — no button on the notes list, its selection bar, the editor, the editor bottom bar, the markup strip, the labels screen or the trash reaches the semantics tree with an empty name |
+| `test/notes/button_names_test.dart` | **new** — no button on the notes list, its selection bar, the editor, the editor bottom bar, the markup strip, the labels screen or the trash reaches the semantics tree with an empty name |
 | `test/sync/sync_status_icon_test.dart` | three tests assert on the tree rather than on `Icon.semanticLabel`; one new test proves the name, the sentence and the badge's count land on **one** node |
 | `tool/golden_path_check.py` | the FAB, pin, formatting, close-formatting and more are found by `find_labelled`, the sync icon by `find_containing` on `Sync status`; `tap_control_until` replaces `tap_bar_until` without the geometry; the workaround paragraph is gone |
 | `doc/adr/0032-…md`, `sync-status.md` | say the sentence is the semantics value beside a stable name, and which slot it is annotated in |

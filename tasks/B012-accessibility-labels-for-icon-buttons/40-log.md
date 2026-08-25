@@ -98,3 +98,16 @@ answering on `:8080`, so the run was made rather than the task being
 blocked at step 12. It passed end to end, and a `uiautomator dump` of four
 screens shows no button with an empty `content-desc` and no `NAF` flag —
 the numbers are in `50-result.md`.
+
+## The guard belongs to a slice, and the pre-commit hook said so
+
+`cairn arch check` refused the commit: `frontend/test/button_names_test.dart`
+sat at the top of `test/`, which no frontend slice owns — only
+`app_test.dart` and `account_bootstrap_test.dart` are named there, and both
+are the composition root's. Every screen the guard walks is a `notes`
+screen, and it imports nothing outside what that slice may reach, so it
+moved to `frontend/test/notes/button_names_test.dart` rather than the
+registry being widened for it. `frontend/CLAUDE.md` names the new path.
+
+The plan wrote the guard's home as `frontend/test/…` and left the path
+open, so this is filling that in rather than a correction.
