@@ -1,0 +1,23 @@
+id: B024
+title: "Drag a line in a note long enough to scroll"
+status: ready
+epic: E10
+milestone: v2
+abstract: "The scroll view wins the handle's drag once the note overflows"
+components:
+  - frontend
+depends_on: []
+impact: 7
+confidence: 9
+ease: 7
+ICE: 441
+evidence_confidence: 10
+consistency: 6
+created: 2026-08-25
+ai_confidence: 5
+ai_confidence_reason: >-
+  Both open questions - how the handle should win the pointer, and whether
+  a device check belongs in the done gate - were put to the user on
+  2026-08-25 and answered; the mechanism is read off Flutter 3.32.0's own
+  source rather than inferred, and nothing here touches ADR-0001, ADR-0006
+  or ADR-0007.

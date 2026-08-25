@@ -74,17 +74,34 @@ built through a `RawGestureDetector`.
 # Goal
 
 **A checklist line is dragged by its handle whether or not the note
-scrolls.** The handle's recognizer is given the same gesture settings the
-scroll view's is given, so the two decide the gesture at the same threshold
-and the inner one wins.
+scrolls**, and the handle wins the pointer outright rather than by the
+narrowest of margins: its recognizer is given a touch slop of zero, so it
+claims the gesture on the first movement of any size while the scroll view
+still waits for the device's own threshold.
+
+The maintainer chose that over the line Flutter's own
+`ReorderableDragStartListener` carries — reading
+`MediaQuery.maybeGestureSettingsOf(context)`, which would leave the two
+racing on the same number and let hit-test order decide. A grip that exists
+for one gesture should not be racing at all.
+
+One consequence, accepted: **a tap on the handle that drifts by a pixel now
+lifts the line.** The row is claimed at once, but nothing else about the
+gesture starts sooner — `LineReorderDrag.decidedAt` still needs
+`kTouchSlop` before an axis exists, so the row is drawn exactly where it
+sits and a drop that never moved writes nothing. What is briefly visible is
+the lifted row's own shadow.
 
 Nothing else about the drag changes: the axis lock, the units it moves
 among, the level a drop writes, the auto-scroll at the edges and the
-preview are all as `F009`, `F010` and `F065` left them.
+preview are all as `F009`, `F010` and `F065` left them. Mouse pointers are
+untouched — `computeHitSlop` answers `kPrecisePointerHitSlop` for a mouse
+whatever the gesture settings say — so desktop and web keep the behaviour
+they have.
 
-The two claims the code and the architecture page make about *how* the
-handle takes the pointer are corrected in the same pass, and what was
-learned is written where the next reader will look for it — a
+The claims the code and the architecture page make about *how* the handle
+takes the pointer are corrected in the same pass, and the framework fact
+under them is written where the next reader will look: a
 `RawGestureDetector` does not hand its recognizers the device's gesture
 settings, and a recognizer that competes with a scroll view without them
 loses on Android.
@@ -110,17 +127,25 @@ loses on Android.
   when:  a handle is pulled sideways
   then:  the line still indents or outdents, and still does not scroll
 
-- given: a note that fits the screen
+- given: a handle
+  when:  it is tapped, with or without a pixel of drift
+  then:  the note is not reordered, no level is written, and the caret and
+         the keyboard are where they were
+
+- given: a note that fits the screen, or a mouse on desktop
   when:  any of the above
   then:  nothing changed
 ```
 
-- A widget test reproduces the defect and would fail without the fix: a note
-  long enough to give the editor's list a non-zero `maxScrollExtent`, under a
-  `MediaQuery` carrying `DeviceGestureSettings(touchSlop: 8)`, and a vertical
-  drag on a handle that must reorder rather than scroll.
+- A widget test reproduces the defect and fails without the fix: a note long
+  enough that the editor's list reports a non-zero `maxScrollExtent`, under
+  gesture settings whose touch slop is below Flutter's default, where a
+  vertical drag on a handle must reorder and must leave the scroll offset
+  where it was.
 - `frontend/doc/architecture/editor-screen.md` says what actually decides
   the pointer, and carries the trap under the code paths it binds.
+- Verified by hand on Android, which is the only place the real thresholds
+  exist.
 - `fvm flutter analyze` clean and `fvm flutter test` green.
 
 # Evidence
@@ -128,22 +153,27 @@ loses on Android.
 - User report against the shipped app, 2026-08-25: reordering works until
   the note has enough rows to scroll, and then a vertical drag on the handle
   only scrolls the content
+- User decisions, 2026-08-25: the handle claims the gesture at zero slop
+  rather than matching the platform's, and the device check is part of done
 - `flutter/lib/src/widgets/gesture_detector.dart`,
-  `RawGestureDetectorState._syncAll` — constructs and initializes, never
-  assigns `gestureSettings` (Flutter 3.32.0)
-- `flutter/lib/src/widgets/scrollable.dart`, `setCanDrag` — the drag
+  `RawGestureDetectorState._syncAll` - constructs the recognizer and runs
+  the factory's initializer, and never assigns `gestureSettings`
+  (Flutter 3.32.0)
+- `flutter/lib/src/widgets/scrollable.dart`, `setCanDrag` - the drag
   recognizers it installs each take `..gestureSettings =
   _mediaQueryGestureSettings`
 - `flutter/lib/src/widgets/reorderable_list.dart`,
-  `ReorderableDragStartListener._startDragging` — reads
+  `ReorderableDragStartListener._startDragging` - reads
   `MediaQuery.maybeGestureSettingsOf(context)` and passes it to the
   recognizer it creates
 - `flutter/lib/src/widgets/scroll_physics.dart`,
-  `shouldAcceptUserOffset` — false while the extent is zero, which is why a
+  `shouldAcceptUserOffset` - false while the extent is zero, which is why a
   short note has no competitor
+- `flutter/lib/src/gestures/events.dart`, `computeHitSlop` - a mouse reads
+  `kPrecisePointerHitSlop` and ignores the settings
 - `frontend/lib/notes/presentation/note_editor/widgets/note_drag_handle.dart`
-  — the `RawGestureDetector` and the doc comment that describes it wrongly
+  - the `RawGestureDetector` and the doc comment that describes it wrongly
 - `frontend/doc/architecture/editor-screen.md`, "A checklist line is dragged
   by its handle"
-- `frontend/test/notes/note_line_reorder_test.dart` — three-line notes in a
+- `frontend/test/notes/note_line_reorder_test.dart` - three-line notes in a
   `SizedBox`, which is why the suite is green
