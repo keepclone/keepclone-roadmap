@@ -1,0 +1,25 @@
+id: F065
+title: "Indent a dragged line from where it lands"
+status: ready
+epic: E10
+milestone: v2
+abstract: "A drop cannot aim inside a family, and never changes a level"
+components:
+  - frontend
+depends_on:
+  - F009
+  - F010
+impact: 6
+confidence: 9
+ease: 4
+ICE: 216
+evidence_confidence: 9
+consistency: 8
+created: 2026-08-25
+ai_confidence: 5
+ai_confidence_reason: >-
+  Six worked examples from the user pin the rule, and one rule fits all six:
+  the level comes from the line below the dropped run. The two cases no
+  example reached - the gap below a family's last child, and whether the
+  lifted row previews the level - were settled with the user on 2026-08-25
+  and are written into the Goal.

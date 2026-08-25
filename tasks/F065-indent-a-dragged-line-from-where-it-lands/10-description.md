@@ -41,25 +41,39 @@ stays the way a line's level is set deliberately; this is about the level a
 follows:
 
 ```yaml
-after a drop, the dragged line's indent is:
-  1: when the line immediately below it is indented
-  0: otherwise - including the end of the unticked run
+after a drop, the dropped run's head takes indent:
+  1: when the line immediately below the run is indented
+  0: otherwise - the end of the unticked run included
 ```
+
+"Below the run" and not "below the line": a family's own children sit under
+its head, and a head reading its first child would nest itself.
 
 And the slots a drag can aim at widen to match:
 
 ```yaml
-dragged line carries nothing under it:  every gap in the unticked run,
-                                        the gaps inside a family included
-dragged line heads a family:            only the gaps between families -
-                                        landing inside one would nest two
-                                        levels, which the model has no room
-                                        for
+dragged line heads no family:  every gap in the unticked run, the gaps
+                               inside a family included
+dragged line heads a family:   only the gaps between families - landing
+                               inside one would nest two levels, which the
+                               model has no room for
 ```
 
+Two things this deliberately does not do, both settled with the user on
+2026-08-25:
+
+- **The bottom of a family is level zero.** A line dropped between a
+  family's last child and the next unindented line lands flat: the run
+  below it is not nested, and that is the whole rule. The way into a family
+  from below is the gap above its last child.
+- **The lifted row shows nothing of the level it will take.** A vertical
+  drag keeps the column it was grabbed in, as it does today; the level
+  appears on release. The axis lock stays literal.
+
 Unchanged: the ticked run is still off limits to a drop, a family still
-travels as one run and keeps its children's levels, the caret still keeps
-its line, and the move is still one transaction and so one undo.
+travels as one run and keeps its children's levels, the sideways drag is
+still how a level is set without moving, the caret still keeps its line,
+and the move is still one transaction and so one undo.
 
 # Acceptance Criteria
 
@@ -138,8 +152,9 @@ above and nothing else.
 
 Behaviour that has to survive:
 
-- A drop that lands where the line already was, at the level it already
-  had, writes nothing.
+- A drop back into the slot the line came from writes nothing at all - no
+  order, and no level. A level the sideways drag put on a line is not the
+  drop rule's to correct.
 - A dragged family lands at level zero, takes its children with it, and
   cannot be aimed inside another family.
 - A drop still cannot cross into the ticked lines, and a ticked line still
@@ -154,7 +169,7 @@ Behaviour that has to survive:
 
 # Evidence
 
-- User report against the shipped app, 2026-08-25, with seven worked
+- User report against the shipped app, 2026-08-25, with six worked
   before/after examples - the Acceptance Criteria are those examples
 - `F009`'s `10-description.md` - Keep's cross-scope rule, recorded there as
   the indentation task's to own
@@ -164,24 +179,5 @@ Behaviour that has to survive:
   `orphansIn`) and `checklist_view.dart` (`moveLine`) - where the two
   behaviours live
 - ADR-0007 - the four attributes, the sink, and why the indent is flat
-
-# Open Questions
-
-1. **The gap between a family's last child and the next unindented line.**
-   No example lands there. The rule above reads it as level zero - the run
-   below it is not nested - which matches "unless placed at the bottom",
-   read as the bottom of *that* run. Confirm against Keep.
-2. **Does the lifted row show the level it would take?** A vertical drag
-   currently holds its column by design (the axis lock), so a row that
-   slides one indent step in when it crosses into a family would be the
-   drag's answer moving it, not the finger. Showing it makes the auto-indent
-   visible before the drop; hiding it keeps the axis lock literal.
-   Recommendation: show it.
-3. **Does the gap open inside the family, or below it?** With per-line
-   slots the preview can open a gap between a parent and its child, which
-   is the honest picture of where the line would land, and something the
-   note has never drawn before.
-4. **Is the widened slot set worth offering when nothing can be nested?**
-   A note with no indentation at all has one line per family already, so
-   nothing changes for it; the question is only whether the finer aim
-   should be gated on the note having any nesting.
+- User decisions, 2026-08-25: the bottom of a family is level zero, and a
+  vertical drag keeps its column rather than previewing the level
