@@ -68,7 +68,8 @@ themselves:
 | `tool/golden_path_check.py` | the FAB, pin, formatting, close-formatting and more are found by `find_labelled`, the sync icon by `find_containing` on `Sync status`; `tap_control_until` replaces `tap_bar_until` without the geometry; the workaround paragraph is gone |
 | `doc/adr/0032-…md`, `sync-status.md` | say the sentence is the semantics value beside a stable name, and which slot it is annotated in |
 | `doc/architecture/testing.md` | loses the icon-only workaround paragraph, keeps the keyboard one, and names the new guard |
-| `frontend/CLAUDE.md` | the accessibility rule states the trap, where the label goes, the per-row rule and the guard |
+| `frontend/CLAUDE.md` | the accessibility rule gains one bullet and points at the trap |
+| `frontend/doc/architecture/layers.md` | **new trap** — "A tooltip is not an accessible name", bound to the four `presentation/` roots |
 
 ## Tests
 
@@ -128,9 +129,16 @@ unnamed; the widget test covers it.
 
 ## Documentation
 
-- `frontend/CLAUDE.md` — the accessibility rule now says why a tooltip is
-  not a name, where the label goes and which shape splits the node, the
-  per-row rule, and which test fails.
+- `frontend/doc/architecture/layers.md` — the trap "A tooltip is not an
+  accessible name" carries the mechanism: which slot to annotate, why the
+  shape above the button splits the node, `MergeSemantics` on the FAB, the
+  per-row rule and the guard. Bound to the four `presentation/` roots, so
+  `cairn context` prints it to whoever is about to write a control and to
+  nobody else.
+- `frontend/CLAUDE.md` — one bullet: a control's icon needs a name and not
+  just a tooltip, and read the trap before writing one. The mechanism is
+  deliberately not here; `CLAUDE.md` is loaded every session and a trap is
+  retrieved by path.
 - `doc/adr/0032-what-the-app-says-about-sync.md` — one sentence in
   §"Colour is never the only carrier". A wording refinement to an
   `accepted` record, not a new decision: the sentence is still announced

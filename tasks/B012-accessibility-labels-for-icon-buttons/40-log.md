@@ -111,3 +111,27 @@ registry being widened for it. `frontend/CLAUDE.md` names the new path.
 
 The plan wrote the guard's home as `frontend/test/…` and left the path
 open, so this is filling that in rather than a correction.
+
+## The mechanism was in the wrong file, and review said so
+
+The first version put the whole finding — the `setTooltipText` mechanism,
+the shape that splits the node, the per-row rule — into
+`frontend/CLAUDE.md`'s accessibility section: fifteen lines, about 1 KB, on
+an 11 KB file that is loaded into every frontend session whether or not the
+work touches a control.
+
+That is the case `doc/architecture/traps/schema.yml` was written against —
+"prose collected per component, in a file every agent loaded and almost none
+needed" — and the root `CLAUDE.md` says a surprise goes in a `trap:` block
+that `cairn context <path>` hands to the next reader. So the rule stayed in
+`CLAUDE.md` as one bullet and the mechanism became a trap on
+`frontend/doc/architecture/layers.md`, beside the two other client-wide
+traps that belong to no feature page.
+
+**`**` in a trap's `binds` matches more than it looks like it does.**
+`frontend/lib/**/presentation/**` came back on
+`frontend/lib/notes/data/label_repository.dart`, which is neither a
+presentation file nor a path that glob should reach. The binding is the four
+`presentation/` roots written out, which is what every ADR in this
+repository does and what `cairn context` then answers precisely: 1 on a
+presentation file, 0 on a `data/` or `domain/` one.
