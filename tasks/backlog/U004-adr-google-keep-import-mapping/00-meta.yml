@@ -11,8 +11,17 @@ components:
 depends_on: []
 impact: 8
 confidence: 7
-ease: 7
-ICE: 392
+ease: 5
+ICE: 280
 evidence_confidence: 8
 consistency: 6
 created: 2026-08-02
+updated: 2026-08-25
+ai_confidence: 4
+ai_confidence_reason: >-
+  Scope settled with the user on 2026-08-25: this task opens a real
+  Takeout archive and produces the fixture, moved here from `T012`, and
+  it records where an annotation lives. What the archive turns out to
+  carry is this task's work rather than a gap in its definition. Reaches
+  5 once the ADR is written and its mapping checked against `ADR-0007`
+  and `ADR-0014`.

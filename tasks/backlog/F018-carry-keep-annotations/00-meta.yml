@@ -9,10 +9,20 @@ components:
   - frontend
 depends_on:
   - U004
-impact: 5
-confidence: 5
-ease: 6
-ICE: 150
-evidence_confidence: 6
+  - F057
+impact: 6
+confidence: 7
+ease: 3
+ICE: 126
+evidence_confidence: 9
 consistency: 5
 created: 2026-08-02
+updated: 2026-08-25
+ai_confidence: 3
+ai_confidence_reason: >-
+  Rewritten on 2026-08-25 on the user's own observation of Keep and their
+  decision that this task builds the card while `F063` builds the fetch,
+  which is what grew it from a data-mapping row into a feature. Capped at
+  3 by the open question in `10-description.md`: whether the archive
+  carries a preview image, which decides what the card's layout has to
+  hold. `U004` answers it.

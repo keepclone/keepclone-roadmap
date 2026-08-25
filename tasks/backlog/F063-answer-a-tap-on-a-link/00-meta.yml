@@ -6,20 +6,20 @@ milestone: v4
 abstract: "A link opens on double-tap and shows nothing about itself"
 components:
   - frontend
-depends_on: []
+depends_on:
+  - F018
 impact: 6
 confidence: 6
-ease: 3
-ICE: 108
+ease: 4
+ICE: 144
 evidence_confidence: 8
 consistency: 7
 created: 2026-08-21
+updated: 2026-08-25
 ai_confidence: 3
 ai_confidence_reason: >-
-  Asked for by the user on 2026-08-21, who named both halves - the tap
-  dialog and a preview card at the foot of the note and on its card - and
-  the current behaviour was read out of the package rather than assumed.
-  Capped at 3 by four open questions in `10-description.md`, one of which
-  is a privacy fork with no obvious answer: who fetches a link's metadata,
-  given that routing it through this project's own server would hand it
-  the one thing ADR-0001 says it never sees.
+  Narrowed on 2026-08-25 with the user: `F018` now builds the annotation
+  and its card in v3 and this task keeps the tap and the fetch. Question
+  2 is answered by that split and question 3 is `U004`'s to settle.
+  Still capped at 3 by the privacy fork in question 1 - who fetches a
+  link's metadata, given ADR-0001 - which nothing has moved.

@@ -1,9 +1,10 @@
 id: v2
-title: "checklists and the deferred bugs"
+title: "the note model catches up with Keep's"
 status: backlog
 goal: >-
-  Ship checkboxes as a view over one document, and clear the defects v1
-  deliberately postponed.
+  Finish what a note is - checkboxes as a view over one document, Keep's
+  own markup, and attachments - and clear the defects v1 deliberately
+  postponed. v3 imports into the model this leaves behind.
 target_date: null
 epics:
   - E01
@@ -30,3 +31,4 @@ tasks:
   - D008
   - F062
   - F057
+  - F015

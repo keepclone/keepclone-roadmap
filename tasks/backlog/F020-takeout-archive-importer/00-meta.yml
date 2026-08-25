@@ -14,7 +14,6 @@ depends_on:
   - F016
   - F017
   - F018
-  - F019
 impact: 9
 confidence: 6
 ease: 3
@@ -22,3 +21,12 @@ ICE: 162
 evidence_confidence: 7
 consistency: 7
 created: 2026-08-02
+updated: 2026-08-25
+ai_confidence: 3
+ai_confidence_reason: >-
+  Its dependency on `F019` was removed on 2026-08-25 - the report is
+  produced by this import, not required before it - and `F015` now lands
+  in `v2`, so attachments exist by the time this runs. The Goal and the
+  criteria are untouched and have never been examined with the user; the
+  idempotency key, the resume point and what the UI shows are all still
+  the executor's to invent. Preparation with the user raises it.

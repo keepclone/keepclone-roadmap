@@ -48,11 +48,41 @@ options are not equivalent and one of them is closed:
 Keep takes the second route through Google's infrastructure. This project
 cannot, without amending its founding decision.
 
+## What was observed on 2026-08-25, and the split it caused
+
+The card is more specific than this task recorded, and the detail decides
+who owns it:
+
+```
+below the LABELS, not under the body:  title / body / labels / cards
+one card per annotation
+the card carries a preview image, preview text, and a ⋮ menu
+the ⋮ menu offers Remove and Copy URL
+the same card appears on the note card in the list
+```
+
+**Remove is the load-bearing one.** Taking the card away leaves the link in
+the text, so the card is not a rendering of the `href` - it is a
+first-class annotation on the note. `U004` writes that model down and
+`F018` builds it, because Keep's own export already carries annotations and
+the importer has to put them somewhere.
+
+So this task shrank, deliberately, on the same day:
+
+| | owns |
+|---|---|
+| `F018`, v3 | the annotation model, the card below the labels, the card on the note card, the ⋮ menu - drawn from data already in hand, fetching nothing |
+| **this task**, v4 | a tap on a link, and **the fetch** that gives a link the user typed or pasted a card at all |
+
+That leaves this task with the hard half and only the hard half: the
+privacy fork below is the whole of it. `F018` will have built the card;
+this fills one for a link nobody imported.
+
 # Goal
 
 A single tap on a link answers with what it points at and what can be done
-about it, and a note that holds a link shows a preview of it - under the
-body in the editor, and on the note's card in the list.
+about it, and a link the user pasted gets the same annotation card `F018`
+built for an imported one.
 
 # Acceptance Criteria
 
@@ -61,12 +91,15 @@ body in the editor, and on the note's card in the list.
   address and the text.
 - The double-tap and modifier-click routes stop being the only way in. What
   happens to them otherwise is preparation's to decide.
-- A note holding a link renders a preview card under its body in the editor.
-- The same note's card in the list renders the same preview, within the
-  bounds `F057` set for a card.
+- **A pasted or typed link gains an annotation** - the same first-class
+  thing `F018` built and the same card, below the labels and on the note
+  card. This task builds no second card and no second model.
 - **The preview costs nothing the server can read.** Whatever route
   preparation picks, ADR-0001 holds or the ADR is amended by name and on
   purpose.
+- **Removing the annotation does not remove the link**, and does not bring
+  the card back on the next open: an annotation the user removed stays
+  removed, or the Remove `F018` built is a lie.
 - A note with no link is unchanged, and a note opened offline still renders
   whatever preview it already had.
 
@@ -90,16 +123,17 @@ body in the editor, and on the note's card in the list.
 **1. Who fetches the metadata?** The table above. This is the question the
 task turns on, and the answer decides whether the card is rich or bare.
 
-**2. Where does a fetched preview live?** In the document, so it syncs, is
-searchable and survives offline - the shape `F018` proposes for Keep's
-imported annotations. Or in a local cache keyed by URL, so the note stays
-what the user typed. `F018` and `U004` may have decided this from the
-import side first; whichever task gets there first decides, and the other
-consumes it.
+**2. Where does a fetched preview live? — answered.** `U004` decides and
+`F018` builds it, both in v3, both before this. It is a first-class
+annotation on the note, because Keep's own card can be removed while the
+link stays. A local cache keyed by URL is out: a cache cannot be removed
+per note, and Remove is a note edit.
 
-**3. Does the card carry an image?** If it does, the image is a blob, and
-`F015` is where blobs live. That would make this depend on `F015` rather
-than merely relate to it.
+**3. Does the card carry an image?** Keep's does. Whether *Takeout* carries
+one is `U004`'s to find out, and if it does not, `F018`'s card is text-only
+and this task is what ever gives it a picture. Either way the image is a
+blob and `F015` is where blobs live - `F015` is now in `v2`, so it is
+satisfied before this runs rather than being a milestone risk.
 
 **4. A note with five links - five cards?** Keep shows one card per
 annotation. Preparation should say what the editor does with several, and
@@ -108,9 +142,9 @@ in total.
 
 # Affected elsewhere
 
-- **`F018`** carries Keep's imported annotations, which are the same card
-  drawn from data the importer already has rather than data this app
-  fetched. The two should agree on where a preview lives; see question 2.
+- **`F018`** is now the task that builds the annotation and its card, from
+  imported data. It lands in v3, before this. This task fetches; it does
+  not draw.
 - **`F057`** decides what a note card draws and how its height is predicted
   before it is built. A preview card on a note card is new content inside
   that prediction, and this task must fit the bounds it set rather than

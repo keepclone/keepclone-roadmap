@@ -3,13 +3,12 @@ legacy_id: R47
 title: "Attachments as content-addressed blobs"
 status: backlog
 epic: E12
-milestone: v3
+milestone: v2
 abstract: "Keep exports images, drawings and audio"
 components:
   - backend
   - frontend
-depends_on:
-  - U004
+depends_on: []
 impact: 9
 confidence: 5
 ease: 2
@@ -17,3 +16,12 @@ ICE: 90
 evidence_confidence: 7
 consistency: 8
 created: 2026-08-02
+updated: 2026-08-25
+ai_confidence: 2
+ai_confidence_reason: >-
+  Only its milestone moved on 2026-08-25, with the user. The definition
+  itself is the 2026-08-02 inventory row read off `ADR-0014` and has
+  never been examined against the code: five acceptance criteria cover a
+  whole subsystem across both sides of the wire, with no seam named and
+  no answer to what the editor does while a blob is still uploading.
+  Preparation with the user is what raises it.

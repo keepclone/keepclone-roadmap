@@ -8,11 +8,20 @@ abstract: "Prove the import lost nothing"
 components:
   - frontend
 depends_on:
+  - U004
+  - F019
   - F020
 impact: 8
 confidence: 8
-ease: 5
-ICE: 320
+ease: 6
+ICE: 384
 evidence_confidence: 7
 consistency: 7
 created: 2026-08-02
+updated: 2026-08-25
+ai_confidence: 4
+ai_confidence_reason: >-
+  The fixture moved to `U004` with the user on 2026-08-25, which is what
+  this task's ease reflects, and the checklist round-trip gained a
+  criterion because `ADR-0007`'s sink makes a raw node diff wrong.
+  Reaches 5 once `U004` has fixed the mapping the diff is read against.

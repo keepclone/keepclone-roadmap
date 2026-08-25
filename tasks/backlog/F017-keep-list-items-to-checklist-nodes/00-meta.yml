@@ -1,6 +1,6 @@
 id: F017
 legacy_id: R49
-title: "Map Keep list items to checklist nodes"
+title: "Map Keep list items onto the checklist model"
 status: backlog
 epic: E12
 milestone: v3
@@ -10,18 +10,21 @@ components:
 depends_on:
   - F008
   - F010
+  - F062
   - U004
 impact: 8
 confidence: 7
-ease: 6
-ICE: 336
+ease: 5
+ICE: 280
 evidence_confidence: 8
 consistency: 8
 created: 2026-08-02
-ai_confidence: 3
+updated: 2026-08-25
+ai_confidence: 4
 ai_confidence_reason: >-
-  Corrected on 2026-08-21 to describe the model `F008` actually shipped
-  rather than the todo nodes it was drafted against, which caps it at 3 as
-  an edit to the Goal. Nobody has opened a Takeout archive to see whether
-  `listContent` carries nesting, which is the open question in
-  `10-description.md` and the one that could remove a criterion.
+  Re-read on 2026-08-25 against `F010` and `F062`, both of which shipped
+  after it was last touched, and rewritten to the model that is now in
+  the code: a flat `indent`, markers as text, and the sink with its
+  `order` rank. The criteria are written to hold whichever way the
+  archive falls, and what it carries is `U004`'s to establish. Reaches 5
+  once `U004` has opened one.
