@@ -1,17 +1,26 @@
 id: B027
 title: "Match the note's spacing, its handle and its caret to Keep's"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E02
+milestone: v2
+abstract: "Six of the editor's numbers were never chosen - they are the
+  defaults of whatever drew them"
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 7
+confidence: 7
+ease: 5
+ICE: 245
+evidence_confidence: 9
+consistency: 5
 created: 2026-08-25
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Which numbers are wrong and where each one lives is settled - every one is
+  named below with the line that sets it, and three of the six are framework
+  defaults nobody chose. What is entirely open is the target: the
+  screenshots are crops at an unknown scale, so Keep's own figures have to
+  be measured before any of them can be written down, and the checkbox
+  column is shared with the card through `noteScaledToBody`, so a change
+  there lands on the notes list too.
