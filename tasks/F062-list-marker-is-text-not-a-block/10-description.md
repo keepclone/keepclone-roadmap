@@ -31,7 +31,8 @@ behaviours follow from it, all observed against Keep on 2026-08-21:
 
 | | Keep | here |
 |---|---|---|
-| `* ` or `- ` at the start of a line | becomes `• ` and stays a glyph | becomes a `bulleted_list` block |
+| `* ` at the start of a line | becomes `• ` and stays a glyph | becomes a `bulleted_list` block |
+| `- ` at the start of a line | stays `- `, and Enter continues it | becomes a `bulleted_list` block |
 | `1. ` at the start of a line | stays as typed, and Enter continues it | becomes a `numbered_list` block |
 | Enter on a marked line | writes the next marker on the next line, as text | AppFlowy continues the block |
 | selecting across two marked lines and copying | plain text, markers included | the text without them |
@@ -42,8 +43,10 @@ the backspace that immediately follows it.** Everything else falls out.
 ```
 the automatic edits
 
-  "* " or "- " at line start, on the space
-        →  "• "                        a transformation
+  "* " at line start, on the space
+        →  "• "                        a transformation, and the only
+                                       one there is. "- " and "1. "
+                                       stay as they were typed
 
   Enter on a marked line, wherever the caret sits
         →  the tail of the line becomes the next item, and for a
@@ -60,7 +63,8 @@ the renumbering. Backspace at any other time is ordinary deletion, so the
 three cases the user described are one rule seen from three places:
 
 ```
-a line reading "• |", one backspace
+a line reading "• |", one backspace. A "- " line has no
+transformation case: nothing was transformed to undo
 
   the marker was just written by Enter   →  ""     the insertion is undone
   "* " was just transformed              →  "* "   the transformation is undone
@@ -94,16 +98,25 @@ line, continued by Enter, and undone by the backspace that follows.
 # Acceptance Criteria
 
 - **Nothing but the toolbar makes markup.** `> `, `---`, `` ` ``, `**`,
-  `*italic*`, `~~`, `# `, the slash menu and the `--`/`=>` substitutions
-  all leave their characters as typed. The only block types a note holds
-  are paragraph and heading.
+  `*italic*`, `~~`, `# `, `[text](url)`, the slash menu and the `--`/`=>`
+  substitutions all leave their characters as typed. **Nothing a user can
+  type produces a block type other than paragraph and heading.** What a
+  rich paste produces is not this task's - see *Affected elsewhere*.
+- **A block type the editor no longer builds still shows its text.** An
+  unknown node renders as an ordinary line rather than AppFlowy's blank
+  30px placeholder, which is what a document holding one gets today once
+  its builder is gone. It is a net and not a feature: nothing this task
+  leaves behind can create such a node.
 - **The keyboard commands are swept on the same rule**: a shortcut may
   exist only for something the toolbar also offers, for now.
   `standardCommandShortcutEvents` carries `toggleHighlightCommand`,
-  `showLinkMenuCommand`, `toggleTodoListCommand` and the markdown toggles,
-  which make markup no button offers. What duplicates a toolbar button -
-  bold, italic, underline, the headings - stays. `indentCommand` and
-  `outdentCommand` are decided by what `F010` built, as above.
+  `showLinkMenuCommand`, `toggleTodoListCommand`, `tableCommands` and the
+  markdown toggles, which make markup no button offers. What duplicates a
+  toolbar button stays - bold, italic, underline, H1, H2 and body - and
+  `toggleH3` goes with the rest, because the toolbar has no H3.
+  **`indentCommand` and `outdentCommand` go**: `F010` built nesting as the
+  drag handle moved sideways and left no keyboard route to it, and both
+  commands make node depth, which is the shape `ADR-0007` rejected.
 - **Links are the exception, and must survive.** Keep renders a pasted URL
   as a link and opens `<link> [Open] [Edit]` when it is tapped, so link
   *rendering* is a Keep feature, not AppFlowy noise. `pasteCommand` already
@@ -115,11 +128,13 @@ line, continued by Enter, and undone by the backspace that follows.
   link before this task still shows and opens it after.
 - A marker is text: selecting across two marked lines and copying yields
   plain text with the markers in it.
-- `* ` or `- ` at the start of a line becomes `• ` and stays a glyph. `1. `
-  stays as typed.
-- Enter on a marked line writes the next marker on the next line - `• `, or
-  the following number - wherever the caret sits in it, so splitting an item
-  makes the tail the next item. Enter on a line holding only a marker ends
+- **`* ` is the only thing that transforms.** It becomes `• ` and stays a
+  glyph. `- ` and `1. ` stay exactly as they were typed - and all three are
+  markers, with the same mechanics: Enter continues them and the backspace
+  that follows undoes what Enter wrote.
+- Enter on a marked line writes the next marker on the next line - `• `,
+  `- `, or the following number - wherever the caret sits in it, so
+  splitting an item makes the tail the next item. Enter on a line holding only a marker ends
   the list instead of adding another.
 - Enter inside a numbered list increments every following consecutive
   numbered line, and the backspace that undoes the insertion decrements
@@ -130,8 +145,17 @@ line, continued by Enter, and undone by the backspace that follows.
   covered by its own test.
 - A checked bulleted line's stroke is continuous - the ~7dp break `F008`
   accepted is gone, with nothing painted to hide it.
-- `F008`'s rule survives in whatever form this leaves it: with checkboxes
-  on, `* ` stays literal and no bullet appears.
+- **`F008`'s rule covers the whole marker, not only its making.** With
+  the checkboxes on, `* ` stays literal, Enter writes no marker - not `• `,
+  not `- `, not the next number - and the backspace undo is inert, so a
+  checklist never grows a marker. A note that already reads `• milk` or
+  `- milk` keeps those characters as text with a box in front of them.
+- **Each automatic edit is one transaction**, so an ordinary undo takes
+  the marker and its renumbering back together, the way every checklist
+  command already does.
+- **The backspace rule holds on a soft keyboard**, not only on a hardware
+  one. A phone's delete does not reach `commandShortcutEvents` at all, so
+  the three cases are answered on both routes into the editor.
 - `frontend/doc/architecture/editor.md` records what a note may carry and
   why it is narrower than AppFlowy's default; `note_editor_style.dart`'s
   claim that slash commands still work is corrected.
@@ -170,7 +194,9 @@ does not reopen them:
   or divider nodes a document might otherwise hold.
 - **`> ` and `---` go.** Neither has any meaning in Keep.
 - **The document stores the glyph**, not the typed character: Keep
-  transforms `*` on the space and it stays `•` from then on.
+  transforms `*` on the space and it stays `•` from then on. **`-` is not
+  transformed** - a line typed with a dash keeps its dash, and is a marked
+  line all the same.
 - **Nesting belongs to checkboxes, and to `F010`.** Tested against Keep on
   2026-08-21: it nests checkbox items one level and nothing else - a
   bulleted or ordinary line does not indent. The gesture is the drag
@@ -178,16 +204,29 @@ does not reopen them:
   gutter, handle and box, rather than the text after them. This task
   neither introduces indentation nor removes any: a marker is text at the
   start of a line.
-  **So whether `indentCommand` and `outdentCommand` survive the sweep is
-  `F010`'s answer, not this task's.** If nesting is the handle, Keep needs
-  no Tab and they go with the rest; if `F010` keeps a keyboard route they
-  stay. `F010` lands first, so preparation reads what it did rather than
-  guessing.
+  **`F010` has landed, and it left no keyboard route**: nesting is the
+  handle moved sideways, so `indentCommand` and `outdentCommand` go with
+  the rest. They would also make node depth, which `ADR-0007` rejected
+  for two independent reasons.
 - **Numbered lists behave like the others**, and auto-number: Enter after
   `2. two` writes `3. `, backspace removes it whole, and the lines below
   shift with the insertion and back with its undo.
 - **Enter splits an item into two items.** The tail carries the next
   marker, wherever in the line the caret was.
+
+Answered by the user on 2026-08-25, during preparation:
+
+- **The marker machinery is held whole while the checkboxes show**, not
+  just its making: no transform, no continuation on Enter, no backspace
+  undo. One rule, and it is `F008`'s.
+- **A block type the editor no longer builds still shows its text.** The
+  editor registers an error builder, so an unforeseen node renders as an
+  ordinary line rather than a blank 30px box. Losing a line is the one
+  outcome `ADR-0007` names as worse than not offering a gesture.
+- **Typing `[text](url)` stops making a link.** It is markup made by
+  typing, which is what this task removes; the link exception is about a
+  *pasted* URL rendering and opening, and that is untouched.
+- **Rich paste is left alone and filed**, rather than narrowed here.
 
 # Affected elsewhere
 
@@ -210,3 +249,15 @@ does not reopen them:
   survives; the tap needs a task of its own.
 - **`F057`**'s open question 2 - what a card draws for a bulleted,
   numbered, quote or divider node - is answered by this task removing them.
+  What a card *does* now draw is the marker itself: a preview is the plain
+  text of every line (`document_text_preview.dart`), so `• ` and `1. ` land
+  in it because they are text.
+- **A rich paste still makes blocks nothing else can.** `pasteCommand`
+  tries the clipboard's HTML first and `htmlToDocument` produces
+  `bulleted_list`, `numbered_list`, `quote`, `todo_list`, `divider` and
+  `table` nodes. Narrowing it - Keep pastes plain text - was weighed here
+  on 2026-08-25 and deliberately left out of this task; the error builder
+  above is what keeps such a paste readable in the meantime. **It needs a
+  task of its own**, and the same task owns the question the link AC only
+  half answers: whether a *typed* URL should linkify the way a pasted one
+  does.
