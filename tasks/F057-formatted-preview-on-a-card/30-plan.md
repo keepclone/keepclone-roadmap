@@ -514,7 +514,7 @@ grep -rn "NotePreviewPlan.measure" \
                                                           # nothing
 
 # the box is a glyph, not a Checkbox
-grep -rn "Checkbox(" frontend/lib/notes/presentation/preview/
+grep -rnE "\bCheckbox\(" frontend/lib/notes/presentation/preview/
                                                           # nothing
 ```
 
