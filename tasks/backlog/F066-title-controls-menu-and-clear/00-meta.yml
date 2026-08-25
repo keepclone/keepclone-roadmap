@@ -7,7 +7,8 @@ abstract: "The checkbox menu moves off the app bar to the title's top-right,
   and a clear button appears at the end of the title"
 components:
   - frontend
-depends_on: []
+depends_on:
+  - B027
 impact: 6
 confidence: 7
 ease: 5
@@ -23,4 +24,5 @@ ai_confidence_reason: >-
   what they do is not in question. What is open is how a control is put
   beside a `TextField` that wraps to any number of lines without the two
   fighting for the same pixels, and when the clear button is on screen at
-  all. Neither has been tried here.
+  all. Neither has been tried here, and the field they are put beside is
+  the one `B027` rewrites, so this waits on it.

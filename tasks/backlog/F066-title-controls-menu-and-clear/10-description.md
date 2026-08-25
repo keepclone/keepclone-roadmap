@@ -44,8 +44,19 @@ over the field, not laid out beside it.
 
 The title is a plain `TextField` in `_Header`, riding in the editor's
 `header` slot and scrolling with the body. It wraps to any number of lines
-(`B017`) and has no line cap, so neither control can be positioned from a
-fixed height.
+(`B017`) and has no line cap, so neither control can be positioned from the
+field's own height.
+
+**`B027` rewrites that field first, and both controls are placed against
+what it leaves.** It replaces the two-property `InputDecoration` with
+`InputDecoration.collapsed`, so there is no decoration left to hang a
+`suffixIcon` on and no `contentPadding` to inset — which is what the
+drawn-over-the-field placement above already assumed rather than a new
+constraint on it. It also states the title's own line box, at 30dp, and the
+space above and below the field: the last line's top is then derivable even
+though the field's height still is not, and the space above the field
+belongs to the header rather than to the title, so the menu's corner is the
+field's corner and not the header's.
 
 `ChecklistMenu` already listens to the document root so it appears in the
 same frame the boxes do, already answers `readOnly`, and already carries
@@ -74,7 +85,9 @@ overlap:
     edge
   why_open: the button is drawn over the field, so a full line runs under
     it; whether the field should keep a permanent right inset instead is a
-    trade of one always-lost column against occasional overlap
+    trade of one always-lost column against occasional overlap. After
+    `B027` such an inset is a `Padding` around the field, since the
+    decoration it would have been a `contentPadding` on is gone
 one_task_or_two:
   question: whether the two controls are separable
   why_open: they are here together because they share the title's right
@@ -148,3 +161,5 @@ the corner and the clear button stays at the end of the text.
   `_Header`'s `TextField`, and the `actions:` list the menu is removed from
 - `frontend/doc/architecture/editor-screen.md` — the account of what the
   app bar carries
+- `B027` — the task that states the title's spacing and its line box and
+  takes the `InputDecoration` off the field this one puts controls on
