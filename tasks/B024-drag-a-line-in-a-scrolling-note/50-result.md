@@ -127,14 +127,12 @@ check's plumbing, on a 25-line checklist the note builds only 22 of:
 - No other `RawGestureDetector` in `frontend/lib` competes with a scroll
   view, so nothing else needs the same line today. The trap is what a new
   one would be caught by.
-- **Four facts about driving this app on a device are written only in this
-  task's log**, and the plan drew no file for them, so they were not filed:
-  a release build has no `INTERNET` permission and fails with
-  `errno = 1`; Android 16 refuses an app a LAN address, so a real phone
-  needs `adb reverse`; `input keyevent ENTER` commits Gboard's composition
-  as a newline *inside* the paragraph instead of splitting the line, so a
-  typed note comes out as one block with one handle; and a sideways swipe
-  from the handle column is the system's back gesture. Each would cost the
-  next person the same hour. They belong beside
-  `frontend/tool/golden_path_check.py` — a trap on
-  `frontend/doc/architecture/testing.md` — and that is a task, not this one.
+- **Two facts about driving this app on a device left this task through
+  `frontend/doc/architecture/testing.md`**, at the maintainer's request and
+  on the same branch, as a change of their own: `input keyevent ENTER`
+  commits the keyboard's composition as a newline *inside* the paragraph
+  rather than splitting the line, so a typed note is one block with one
+  handle that looks like twenty lines; and a sideways swipe near the note's
+  gutter is the system's back gesture, so it never reaches the app. Both
+  bind `frontend/tool/golden_path_check.py`, which is the only thing in the
+  repository that drives a device and knew neither.
