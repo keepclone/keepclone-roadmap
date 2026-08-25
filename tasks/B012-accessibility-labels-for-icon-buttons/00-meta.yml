@@ -1,0 +1,18 @@
+id: B012
+title: "Give every icon-only control an accessibility label"
+status: ready
+epic: E14
+milestone: v2
+abstract: "Icon-only buttons announce themselves as 'button' and nothing else"
+components:
+  - frontend
+depends_on: []
+impact: 5
+confidence: 9
+ease: 6
+ICE: 270
+evidence_confidence: 10
+consistency: 2
+created: 2026-08-14
+updated: 2026-08-25
+ai_confidence: 5
