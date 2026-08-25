@@ -1,17 +1,25 @@
 id: F064
 title: "Flatten a rich paste to the markup a note has"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E02
+milestone: v2
+abstract: "A paste may carry formatting, never a block type"
+components:
+  - frontend
+depends_on:
+  - F062
+impact: 6
+confidence: 8
+ease: 5
+ICE: 240
+evidence_confidence: 9
+consistency: 8
 created: 2026-08-25
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The shape is the user's own - flatten to plain text, keep bold, italic,
+  underline and H1/H2/body, flatten lists but keep their text formatting -
+  but four questions could still move the result: whether a flattened
+  list line carries a marker, what a table and an image become, whether a
+  pasted link keeps its href, and what a paste that is only a fragment of
+  a line does. Answering those against Keep raises it.
