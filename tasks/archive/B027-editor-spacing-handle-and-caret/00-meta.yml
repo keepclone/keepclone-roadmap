@@ -1,6 +1,6 @@
 id: B027
 title: "Match the note's spacing, its handle and its caret to Keep's"
-status: review
+status: done
 epic: E02
 milestone: v2
 abstract: "Every number the editor lays a note out with was inherited rather
