@@ -106,3 +106,61 @@ The by-hand comparison against the four reference screenshots, in both
 brightnesses, with a coloured note: this session has neither the screenshots
 nor a device. `tool/golden_path_check.py` was not run for the same reason.
 Both are named in the result as outstanding.
+
+## The by-hand pass, on an emulator (2026-08-26)
+
+Both checks the first pass could not run were run: a Pixel-class emulator at
+1080x2400, density 480 — **3px = 1dp, the same scale the reference frames
+were measured at** — against the machine-wide stack on `:8080`.
+
+`tool/golden_path_check.py`: **ALL CHECKS PASSED**. The plan's risk about
+`body_tap_point` picking a point in a line that had moved did not
+materialise.
+
+Measured off the device's own semantics bounds rather than off ink, so the
+figures are the widgets' and not a guess at where a glyph starts:
+
+```
+title field       [48,304][1032,781]   = 45dp + 3 x 30dp + 24dp  = 159dp
+a boxed line      [48,781][1032,925]   = 48dp exactly, and the next at 925
+handle            [48,817][168,889]    = 40dp wide (24 + 16), 24dp tall
+checkbox          [168,817][276,1033]  = 36dp wide (24 + 12), 24dp tall
+                                          both centred in the 48dp row
+text origin       276px                = 92dp
+caret             3px = 1.00dp, one line box tall, #1F1B13 light /
+                  #EBE1D4 dark, the same in the title and in the body
+```
+
+Against Keep's own frames, measured the same way: body pitch 60px in both;
+title pitch 91px there against 90 here; the checkbox's ink square **18.00dp
+in both**; row 144px in both; text origin 94.67dp there against 93.33 here
+— the 1.3dp is this app's 16dp inset against Keep's ~18, which is where the
+task said it would be.
+
+## What the by-hand pass overturned: the card does not take the row
+
+The one figure the plan inferred rather than measured. On the notes list, a
+checklist item stood 42dp tall against 20dp for the same words as plain
+text — the same note, twice, side by side on the list. There was no Keep
+reference for a card in the task's evidence, so the maintainer produced one:
+Keep's own list stands a card's checklist items **64px = 21.33dp** apart,
+flat across nine consecutive items, where it gives them 48dp in the note.
+
+So the card floors a preview row at its own box, `math.max(boxGlyph, text)`
+— 21dp at `bodyMedium`, a third of a dp off Keep's measured pitch — and
+`noteBoxedLineMinHeight` stops being scaled to it. Plan step 6 is reversed,
+and `note_preview_view.dart` loses the minimum it had grown with it. The
+argument is now written down where the next reader will look: the row exists
+to make a control pressable, and `F050` took the controls off a card.
+
+The Definition of done's `grep -rn "noteBoxedLineMinHeight"` over the two
+directories therefore returns `note_editor/` only, plus the sentence in
+`note_preview_plan.dart` that says why the card does *not* take it.
+
+## Also found, and not fixed
+
+The caret is neutral in both text stacks; the **selection handle** that
+drops under it on a tap is still `colorScheme.primary`. Before this task
+both were amber, so the pair was at least consistent. Nothing about
+selection was measured and the boundaries keep it out; the maintainer chose
+a follow-up over spending an unmeasured figure here.
