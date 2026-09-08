@@ -1,6 +1,6 @@
 id: B026
 title: "Keep formatting out of the title"
-status: ready
+status: review
 epic: E02
 milestone: v2
 abstract: "With the caret in the title, the markup strip is still open and
