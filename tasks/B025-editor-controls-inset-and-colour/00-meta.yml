@@ -1,0 +1,19 @@
+id: B025
+title: "Line the editor's controls up with the note, and colour them with it"
+status: ready
+epic: E02
+milestone: v2
+abstract: "The app bar's actions touch the screen edge, every control on a
+  coloured note stays grey, and the bars over it paint a band the note is
+  not wearing"
+components:
+  - frontend
+depends_on: []
+impact: 6
+confidence: 9
+ease: 5
+ICE: 270
+evidence_confidence: 10
+consistency: 7
+created: 2026-08-25
+ai_confidence: 5
