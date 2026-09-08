@@ -1,0 +1,19 @@
+id: B028
+title: "Dim the parent drawn above a checked child"
+status: ready
+epic: E10
+milestone: v2
+abstract: "The copy of a parent is drawn at full strength, so it reads as
+  the liveliest line in the checked section"
+components:
+  - frontend
+depends_on: []
+impact: 4
+confidence: 8
+ease: 8
+ICE: 256
+evidence_confidence: 9
+consistency: 7
+created: 2026-08-25
+updated: 2026-09-08
+ai_confidence: 5
