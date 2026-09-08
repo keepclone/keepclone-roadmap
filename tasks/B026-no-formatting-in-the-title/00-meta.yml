@@ -1,0 +1,32 @@
+id: B026
+title: "Keep formatting out of the title"
+status: ready
+epic: E02
+milestone: v2
+abstract: "With the caret in the title, the markup strip is still open and
+  still formats the body behind it"
+components:
+  - frontend
+depends_on: []
+impact: 6
+confidence: 9
+ease: 7
+ICE: 378
+evidence_confidence: 9
+consistency: 7
+created: 2026-08-25
+ai_confidence: 5
+ai_confidence_reason: >-
+  Both open questions were put to the maintainer and answered on
+  2026-09-08. Where focus is read is settled by elimination rather than by
+  preference: the header is built inside the editor's `KeyboardServiceWidget`,
+  so the editor's own focus node reports focus for the title too and cannot
+  distinguish the two fields - the screen owns a `FocusNode`. The third
+  state was chosen as "enabled only while the caret is in the body", and the
+  maintainer's "one caret only" reading makes the title's focus clear the
+  body's caret, which turns that into a derived condition rather than a
+  second flag. Nothing here contradicts an ADR; ADR-0006 stands and the
+  focus bar in `editor-screen.md` is not approached, because the new node is
+  read and never driven. The neighbouring reversal the session raised - that
+  a read-only note should refuse the caret - was taken out into `B030`
+  rather than folded in.
