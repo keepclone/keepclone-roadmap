@@ -1,6 +1,6 @@
 id: F066
 title: "Give the title its own controls: the checkbox menu and a clear button"
-status: ready
+status: review
 epic: E10
 milestone: v2
 abstract: "The checkbox menu moves off the app bar to the title's top-right,
