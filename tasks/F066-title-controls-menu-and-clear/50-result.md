@@ -66,16 +66,19 @@ frontend/lib/notes/presentation/note_editor/note_editor_screen.dart:
   - new _Title: B027's three figures, the field verbatim, and the stack
     that draws both controls over it — the menu on the first line box,
     the clear button on the last, and the step-in while the mode is on
-  - new _ClearTitle: gated on the title's focus and its text, wearing
-    the rounded pill, reporting the edit itself because a controller
-    write does not, and riding in a TextFieldTapRegion so pressing it is
-    not a tap outside the field it is drawn on
+  - new _ClearTitle: gated on the title's text and on the note's caret
+    being in it -- `hasFocus && editorState.selection == null`, because
+    the node goes on reporting focus after the body takes the caret --
+    wearing the rounded pill, reporting the edit itself because a
+    controller write does not, and riding in a TextFieldTapRegion so
+    pressing it is not a tap outside the field it is drawn on
 
 frontend/doc/architecture/editor-screen.md:
   - new section: what is drawn over the title, both anchors, the
     step-in, the focus gate, and why the two wear different chrome
-  - two traps bound to the editor screen: the controller write that
-    skips onChanged, and the Stack child no tap reaches
+  - three traps bound to the editor screen: the controller write that
+    skips onChanged, the Stack child no tap reaches, and the title's
+    focus node outliving the caret it took
   - the app bar's section and the checkbox section no longer say the
     menu is on the bar; the title's spacing section names _Title
 ```
@@ -95,6 +98,9 @@ new, in note_editor_screen_test.dart:
     onSurface
   - the app bar keeps two actions on a note showing its checkboxes
   - the clear button's focus gate, and its text gate
+  - and that it goes when the body takes the caret, driven by setting
+    the editor's selection -- which is what a tap in the body does on a
+    device, and what a tap in a widget test does not
   - clearing empties the field, puts the empty title on the record and
     leaves the caret in the title
   - and the same with a mouse, which is what holds the tap region: the
@@ -145,6 +151,12 @@ apply to a control that carries none.
   padding that falls outside the stack, and is therefore dead to taps
   (the fill itself is live to its last pixel). Buying it back means
   giving the stack room the note's own inset currently owns.
+- **Two carets are visible at once on a checklist note.** The title's
+  field keeps Flutter focus after the body takes the caret, so it goes on
+  painting its own cursor while a body line carries the note's — which is
+  what `B026` says must never happen. It predates this task and shows up
+  here because the two controls made it visible; fixing it means the
+  screen's one-caret machinery, not this control.
 - `B030` still holds the question of whether a note that refuses edits
   should take a caret at all. While it does, the clear button is drawn
   on a trashed note and refuses; if B030 lands, this control disappears

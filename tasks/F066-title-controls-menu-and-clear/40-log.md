@@ -68,3 +68,50 @@ target — transparent padding, never the fill — falls outside the stack
 and is dead to taps, by the rule above. Taken deliberately: the fill is
 what a finger aims at and it is live to its last pixel, and a pill 4dp
 inside the ruler under an app-bar pill that ends on it would be visible.
+
+## After the rebase onto F067: the focus gate was wrong on a device
+
+Found by looking, which is what the by-hand check is for. `F067` landed
+first and the branch was rebased onto it; the suite stayed green and the
+picture did not. With the caret in a body line the title's clear button
+was still drawn.
+
+The cause is not F067's. **The screen's one-caret rule runs one way**:
+`_onTitleFocusChanged` clears the body's selection when the title takes
+focus, and nothing does the reverse, because AppFlowy places a selection
+from a tap without moving Flutter's focus. So `titleFocus.hasFocus` is
+still true while the caret blinks in the body — and the description's
+"`B026` already gave the screen the title's `FocusNode`, so the
+condition is read, not built" reads that node as the whole answer, which
+it is not.
+
+The rest of the screen never believed it either: `canFormat` is
+`editorState.selection != null`. The gate is now the pair —
+`hasFocus && selection == null` — and the two controls flip together,
+which is what "the note has one caret" means on screen. Read off the
+device, before and after:
+
+```text
+caret in the title      focused=true  clear=shown   formatting=disabled
+after tapping a line    focused=true  clear=shown   formatting=enabled   <- wrong
+after the fix           focused=true  clear=absent  formatting=enabled
+via F067's '+ List item' row, after the fix
+                        focused=true  clear=absent  formatting=enabled
+```
+
+**No widget test that taps the editor would have caught it**: in a widget
+test the tap moves focus and on a device it does not. The regression test
+therefore sets `editorState.selection` directly, the way the rest of that
+file drives the caret, and it fails without the fix.
+
+Written down as a trap. It is the other half of one already on that page
+— the editor's node reports focus for a descendant, the title's reports
+focus it no longer deserves, and neither answers where the caret is.
+
+## What is left, and is not this task's
+
+The title's `TextField` keeps Flutter focus after the body takes the
+caret, so it goes on painting its own cursor: on a checklist note the
+title's caret and the body line's are both visible at once, which is what
+`B026` says must never happen. Nothing here can fix it without taking the
+one-caret machinery apart, which is the screen's and not this control's.
