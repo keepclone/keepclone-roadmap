@@ -1,0 +1,30 @@
+id: F066
+title: "Give the title its own controls: the checkbox menu and a clear button"
+status: ready
+epic: E10
+milestone: v2
+abstract: "The checkbox menu moves off the app bar to the title's top-right,
+  and a clear button appears at the end of the title"
+components:
+  - frontend
+depends_on:
+  - B027
+impact: 6
+confidence: 7
+ease: 6
+ICE: 252
+evidence_confidence: 9
+consistency: 6
+created: 2026-08-25
+ai_confidence: 5
+ai_confidence_reason: >-
+  All five open questions were put to the maintainer and answered on
+  2026-09-08, together with one the layout raised: the clear button is
+  anchored to the field's right edge rather than measured against the
+  text, it shows only on a focused non-empty title, it wears the pill
+  while the bare menu wears none, clearing is not undoable, the two
+  controls ship together, and the clear button steps one control in
+  while the menu is showing so they can never collide. Nothing here
+  contradicts an ADR: ADR-0007 and ADR-0033 both stand, and the chrome
+  the menu gives up is B025's, whose reason for it - a fill derived from
+  the note - does not apply to a control that carries no fill.
