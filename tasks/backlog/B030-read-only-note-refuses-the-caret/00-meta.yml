@@ -1,17 +1,26 @@
 id: B030
 title: "Refuse the caret on a note that refuses edits"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E02
+milestone: v2
+abstract: "A trashed or frozen note still takes a caret and a selection, so
+  it looks like a note that could be typed into"
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 7
+ease: 6
+ICE: 210
+evidence_confidence: 8
+consistency: 9
 created: 2026-09-08
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The maintainer reported it and the behaviour is not in doubt - `B016`
+  chose it deliberately and both the code and `editor-screen.md` say so,
+  which is why this is written as a reversal that names it. What is open is
+  how far the reversal goes: a caret and a selection are two different
+  things, and removing the second takes copying with it, which is the one
+  thing a note in the trash is still good for. Keep's own behaviour on a
+  trashed note has not been checked against a device.
