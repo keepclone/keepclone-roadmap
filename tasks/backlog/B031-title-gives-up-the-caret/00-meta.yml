@@ -1,17 +1,30 @@
 id: B031
 title: "Take the caret out of the title when the body takes it back"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E02
+milestone: v2
+abstract: "The title's field keeps focus after the body takes the note's
+  caret, so it goes on painting a cursor it no longer owns and two carets
+  are on screen at once"
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 7
+ease: 5
+ICE: 175
+evidence_confidence: 9
+consistency: 4
 created: 2026-09-09
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The defect is not in doubt - it was read off a device twice during
+  `F066`, from the accessibility tree and from a screenshot, and the trap
+  behind it is now written on `editor-screen.md`. What is open is the
+  shape of the fix, and the two candidates differ in what they risk: a
+  listener that unfocuses the title when the editor takes a selection is
+  the mirror of `_onTitleFocusChanged` and touches the IME, which this
+  screen has three traps about; merely stopping the title from painting a
+  cursor touches nothing and leaves the node lying about focus, which is
+  what the next control gated on it would trip over. Keep's own behaviour
+  has not been checked, and neither candidate has been tried.
