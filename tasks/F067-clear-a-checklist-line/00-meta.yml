@@ -1,6 +1,6 @@
 id: F067
 title: "Clear a checklist line, and add one from the list's own row"
-status: ready
+status: review
 epic: E10
 milestone: v2
 abstract: "The focused line gets an X at the note's right edge that removes
