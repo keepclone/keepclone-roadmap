@@ -97,6 +97,11 @@ baseline:  fvm flutter analyze -> clean
            fvm flutter test    -> +1845, all passed
 after:     fvm flutter analyze -> clean
            fvm flutter test    -> +1851, all passed
+rebased onto B026 (b205cf3), which touched five of the same files:
+           fvm flutter analyze -> clean
+           fvm flutter test    -> +1857, all passed
+           the rebase was textually clean, and the mechanical gate lines
+           still return what they should
 ```
 
 New and changed claims:
@@ -158,6 +163,9 @@ the accent: the lit H1 toggle wears that same fill. A hue scan of the whole
 `cd frontend && python3 tool/golden_path_check.py` also passed end to end
 on the same build, which is what says this chrome change did not disturb
 the path a person actually walks.
+
+That look was taken before the rebase onto `B026`. What re-ran on the
+merged tree is the suite, not the device.
 
 Not seen by hand: the `_StripSurface` flicker the plan flagged as worth a
 look — applying and clearing a colour while watching the foot of the note.
