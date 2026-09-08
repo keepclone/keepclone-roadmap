@@ -1,0 +1,19 @@
+id: F067
+title: "Clear a checklist line, and add one from the list's own row"
+status: ready
+epic: E10
+milestone: v2
+abstract: "The focused line gets an X at the note's right edge that removes
+  it and its children; a + row at the end of the unticked run puts one back,
+  and is all a note cleared to nothing keeps"
+components:
+  - frontend
+depends_on: []
+impact: 7
+confidence: 8
+ease: 3
+ICE: 168
+evidence_confidence: 10
+consistency: 8
+created: 2026-08-25
+ai_confidence: 5
