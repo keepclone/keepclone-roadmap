@@ -1,0 +1,49 @@
+id: B029
+title: "Answer a selection in the note the way the platform does"
+status: ready
+epic: E02
+milestone: v2
+abstract: "A selection in the note body offers nothing and is drawn with
+  nothing - no toolbar, and handles painted transparent at zero size"
+components:
+  - frontend
+depends_on: []
+impact: 8
+confidence: 9
+ease: 5
+ICE: 360
+evidence_confidence: 10
+consistency: 6
+created: 2026-09-08
+ai_confidence: 5
+ai_confidence_reason: >-
+  Every open question was put to the maintainer and answered on
+  2026-09-09, and the first answer - render the OS default rather than a
+  row this app designs - collapsed most of the others. The body draws
+  Flutter's `AdaptiveTextSelectionToolbar.editable`, so the entries,
+  their order, their labels and their per-platform conditions are the
+  framework's and the title stops being a second design by construction;
+  the caret's paste bubble follows from the same call; share is wired,
+  through `SystemChannels.platform` and with no dependency, because the
+  title offers it today; paste runs `pasteCommand` rather than
+  `handlePaste`, so `F062`'s block types stay out and `F064` keeps one
+  door; and a read-only note carries the framework's read-only set, which
+  is a decision this task spends on `B030`'s behalf and says so.
+  Preparation then found that `EditorStyle.desktop()` hardcodes every
+  mobile field, so the drag handles are painted transparent at zero size
+  and there is no magnifier - which the maintainer folded in on the same
+  day, with the handle colour settled as
+  `selectionHandleColor ?? primary` so the body's handles match the
+  title's rather than the caret `B027` chose. The style's constructor was
+  then settled against preparation's own first reading of it:
+  `EditorStyle.mobile()` is taken on a touch platform for the link
+  decorator it brings, because the decorator already shipping there
+  raises the package's desktop link menu on a tap and is the worse of the
+  two on a phone; a read-only note names the other decorator explicitly,
+  since the mobile one's edit dialog writes through `apply`, which drops
+  the edit rather than refusing it. Nothing here contradicts an
+  ADR: `ADR-0006` keeps AppFlowy, whose selection service is untouched
+  and whose handle and magnifier widgets are re-figured rather than
+  replaced, and share is client-side and user-initiated, so `ADR-0001`
+  and `ADR-0011` are not in its path. The scope grew in the session that
+  closed the questions behind it, which is the case the cap exempts.
