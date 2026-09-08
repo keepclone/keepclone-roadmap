@@ -66,8 +66,9 @@ pixels today, because `Scaffold` wraps its whole layout — `appBar` and
 (`material/scaffold.dart:3156`), which is already the note's colour. It is
 what a background image will need later, at no cost now.
 
-**One fill for every filled control**, resolved in one private helper on
-`AppTheme` and shared by `_actionStyle` and `_toggleStyle`: the scheme's
+**One fill for every filled control**, resolved in one helper on `AppTheme`
+-- `controlSurface`, public beside `barSurface` -- and shared by
+`_actionStyle` and `_toggleStyle`: the scheme's
 `surfaceContainerHighest` when the note has no colour, `controlSurfaceOf`
 when it has. The two styles keep their existing difference — an action is
 filled the whole time, a toggle only while selected — and stop differing in
@@ -122,8 +123,10 @@ frontend/lib/core/theme/app_theme.dart:
   both states when there is a note colour. circularActions, roundedActions,
   formattingToggles and litFormattingToggle each take {Color? noteColour}
   and pass it down. _actionStyle and _toggleStyle resolve their fill from
-  one new private helper. _toggleStyle's selected foreground becomes
-  onSurface, so both of its states share one foreground.
+  one new helper, controlSurface -- public rather than private, beside
+  barSurface and for the same reason: it is the decision
+  control_chrome_contrast_test.dart holds. _toggleStyle's selected
+  foreground becomes onSurface, so both of its states share one foreground.
 
 frontend/lib/notes/presentation/note_editor/note_editor_screen.dart:
   actionsPadding on the AppBar. noteColour handed to _PinAndArchive,
@@ -272,7 +275,8 @@ grep -rn "barSurfaceOf" frontend/lib frontend/test frontend/doc doc
 
 # the editor's chrome no longer reaches for the app's accent
 grep -rn "secondaryContainer" \
-  frontend/lib/core/theme frontend/lib/notes/presentation/note_editor
+  frontend/lib/core/theme frontend/lib/notes/presentation/note_editor \
+  | grep -v '///'
                                                           # returns nothing
 
 # the ruler exists
