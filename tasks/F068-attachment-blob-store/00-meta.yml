@@ -1,0 +1,26 @@
+id: F068
+title: "Store an account's attachments as content-addressed blobs"
+status: ready
+epic: E15
+milestone: v2
+abstract: "ADR-0014's table and endpoints, and nothing stores a byte"
+components:
+  - backend
+depends_on: []
+impact: 8
+confidence: 8
+ease: 5
+ICE: 320
+evidence_confidence: 9
+consistency: 8
+created: 2026-09-10
+updated: 2026-09-10
+ai_confidence: 5
+ai_confidence_reason: >-
+  Prepared on 2026-09-10. Both open questions were put to the maintainer and
+  answered - the blob store is its own `attachment/` slice, and the per-blob
+  cap is 10 MiB with no account ceiling - along with four the preparation
+  itself surfaced: how a blob gets its address, the shape of the collect
+  call, the grace window, and whether a dedup hit refreshes a blob's age.
+  Each answer was checked against ADR-0014, ADR-0025 and ADR-0029; none
+  contradicts one. No design branch is left to the executor.
