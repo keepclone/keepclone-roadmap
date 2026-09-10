@@ -1,0 +1,31 @@
+id: F078
+title: "Name a note's attachments on its record, and hold it until they are stored"
+status: ready
+epic: E01
+milestone: v2
+abstract: "A blob the account cannot fetch must not be a reference it can pull"
+components:
+  - frontend
+depends_on:
+  - F069
+impact: 8
+confidence: 8
+ease: 4
+ICE: 256
+evidence_confidence: 9
+consistency: 8
+created: 2026-09-10
+updated: 2026-09-11
+ai_confidence: 5
+ai_confidence_reason: >-
+  Prepared on 2026-09-11. The inherited open question was put to the
+  maintainer and answered - no payload generation, on the ground `rank`
+  took - along with four the preparation surfaced: where the list lives
+  locally, the shape of the gate's hook, what a malformed entry does to
+  the record, and whether the dimensions belong to every entry. Each was
+  checked against ADR-0026, ADR-0031, ADR-0034, ADR-0024 and ADR-0014.
+  Two answers correct ADR-0034 rather than following it - its worry that
+  an older reader would drop the field predates the built round-trip rule,
+  and its example shape shows dimensions on every entry - and the task
+  says so and requires both edits. No design branch is left to the
+  executor.

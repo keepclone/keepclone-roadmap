@@ -60,6 +60,34 @@ empty: >-
   discards a new note with neither.
 ```
 
+## What preparation settled, on 2026-09-11
+
+```yaml
+no payload generation: >-
+  Generation 1 grows the field, on the ground `rank` took: nothing has
+  shipped, so there is no absent-field generation to grandfather and a
+  payload without `attachments` is an ordinary note rather than an older one
+  (`doc/architecture/records.md`, ADR-0026). ADR-0034's worry - that an
+  older reader round-tripping a note would drop the field - was written
+  before the round-trip rule was built; `RecordHandler.payloadFields` and
+  `RecordGateway.unknownFieldsIn` carry an unknown top-level field byte for
+  byte through read-edit-write, so it would survive even against production
+  data.
+an entry is refused, not dropped: >-
+  A malformed entry holds the record (ADR-0024) rather than being skipped.
+  A dropped entry is a reference that vanishes, and `F071` subtracts the
+  reference set from the stored set - so a silently dropped entry gets a
+  live blob deleted from the account. That is `rank`'s reading rather than
+  `colour`'s, and for a sharper reason than `rank` had.
+the dimensions are optional, and required for an image: >-
+  `width` and `height` are nullable on the wire and in the row, and an
+  `image/*` entry without both of them integers is refused: ADR-0031
+  predicts a card's height exactly, before any byte is fetched, so an image
+  of unknown size cannot be laid out. An entry of another kind is
+  well-formed without them, which is what lets `F075`'s voice memo land
+  without a generation bump - and under ADR-0026 a bump is forever.
+```
+
 ## What this is not
 
 Drawing an attachment is `F070`, which keeps that half and depends on this
@@ -77,7 +105,7 @@ something a note can point at, and `F071` has a reference set to subtract.
 
 - A note record carries its attachment references, and they survive a round
   trip through the wire into another device's copy - hash, mime and
-  dimensions alike.
+  dimensions alike, in the order the note holds them.
 - A note referencing a blob the server has not got is held in the outbox
   under a typed reason of its own, and is released once the blob is stored,
   without anything else having to notice.
@@ -91,36 +119,42 @@ something a note can point at, and `F071` has a reference set to subtract.
   announced to the account, and closing its editor does not discard it.
 - Removing an attachment from a note removes the reference and leaves the
   blob alone.
-- A record written by a build that does not know this field is still read,
-  per whatever ADR-0026 rung the open question below settles on.
-- ADR-0028's 2026-09-10 revision stops naming `F069` as where the sixth hold
-  reason lands, and ADR-0034's closing paragraph stops naming `F070` as
-  where the field lands. Both name this task, and ADR-0034's sentence about
-  the ADR-0026 question moves with it.
-- `doc/architecture/records.md` describes the field, and
-  `frontend/doc/architecture/outbox-gate.md` describes the sixth reason.
-
-# Open Questions
-
-- **Whether this is a payload format generation.** ADR-0026 has readers
-  degrade deliberately across four rungs. A note gaining an optional field
-  may be additive - an older reader ignores it and loses only the images -
-  or it may be a generation, because an older reader that round-trips a note
-  would silently drop attachments a newer device attached. The second
-  reading looks right and it is not settled. Inherited whole from `F070`.
+- A conflict copy keeps the attachments of the version it was made from, and
+  a copy resolved back over its original takes its attachments with it.
+- The field is part of payload generation 1: nothing is bumped, a payload
+  with no `attachments` key reads as a note with none, and a note payload
+  carrying the field is written and read by the same generation.
+- An entry with no hash, an address that is not 64 lowercase hex, no mime,
+  or an `image/*` entry without both dimensions as integers, holds the
+  record rather than being dropped from it.
+- ADR-0028 records the sixth reason as built and says which task built it -
+  its `built_note` naming the missing one is gone. ADR-0034's closing
+  paragraph stops naming `F070` as where the field lands, names this task,
+  and answers its ADR-0026 question rather than deferring it; the sentence
+  claiming an older reader would drop the field is corrected, because the
+  round-trip rule carries it. ADR-0034 also says the dimensions are the
+  image case rather than every entry's, and its `built` names what is built
+  and what still is not.
+- `doc/architecture/records.md` describes the field, answers the same
+  question the same way, and stops calling it designed-not-built;
+  `frontend/doc/architecture/outbox-gate.md` describes the sixth reason and
+  says why it is filtered out of what the shell reports.
 
 # Evidence
 
 - `doc/adr/0034-attachments-are-a-list-on-the-note-record.md` - the field,
   and why the dimensions are on the note
 - `doc/adr/0028-outbox-gate.md` - the gate, and the 2026-09-10 revision
-  adding the sixth reason and naming the wrong task for it
+  adding the sixth reason; where it lands was corrected in `65291d9`, and
+  what is left is recording that it exists
 - `doc/adr/0023-records-route-to-their-domain.md` - why the gate asks the
   domain
-- `doc/adr/0026-payload-format-versioning.md` - the reader ladder the open
-  question is about
+- `doc/adr/0026-payload-format-versioning.md` - the reader ladder, and the
+  round-trip rule that makes the field additive
+- `doc/architecture/records.md` - `rank`'s no-production-data precedent,
+  which this field takes
 - `frontend/lib/sync/domain/record_handler.dart` - `isFrozen`, the hook this
-  one sits beside
+  one sits beside, and `payloadFields`
 - `frontend/lib/sync/domain/sync_engine.dart` - `_gate`, `_passGate`,
   `_holdFor`
 - `frontend/lib/sync/domain/sync_status.dart` - `_needingAttention`, which
