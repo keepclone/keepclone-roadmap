@@ -1,0 +1,19 @@
+id: B030
+title: "Refuse the caret on a note that refuses edits"
+status: ready
+epic: E02
+milestone: v2
+abstract: "A trashed or frozen note still takes a caret where it is tapped,
+  and holds a selection in its title and another in its body at once, so it
+  looks like a note that could be typed into"
+components:
+  - frontend
+depends_on: []
+impact: 5
+confidence: 7
+ease: 5
+ICE: 175
+evidence_confidence: 9
+consistency: 9
+created: 2026-09-08
+ai_confidence: 5
