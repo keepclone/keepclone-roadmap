@@ -1,6 +1,6 @@
 id: B031
 title: "Take the caret out of the title when the body takes it back"
-status: ready
+status: review
 epic: E02
 milestone: v2
 abstract: "The title's field keeps focus after the body takes the note's
