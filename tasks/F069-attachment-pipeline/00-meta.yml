@@ -1,0 +1,29 @@
+id: F069
+title: "Seal, cache and upload what a note attaches"
+status: ready
+epic: E15
+milestone: v2
+abstract: "A blob has to be sealed, kept and delivered before a note can hold one"
+components:
+  - frontend
+depends_on:
+  - F068
+impact: 8
+confidence: 7
+ease: 5
+ICE: 280
+evidence_confidence: 9
+consistency: 8
+created: 2026-09-10
+updated: 2026-09-10
+ai_confidence: 5
+ai_confidence_reason: >-
+  Prepared on 2026-09-10. All three open questions were put to the maintainer
+  and answered - sync/ owns the store, bytes go in files behind a port, and
+  nothing evicts - along with four the preparation surfaced: the blob
+  envelope's framing, how dedup survives a fresh key per blob, how the gate
+  learns a record's blobs, and when the upload runs. Each was checked against
+  ADR-0014, ADR-0028 and ADR-0034. One answer moves the outbox hold out of
+  this task, which contradicts ADR-0028's 2026-09-10 revision naming F069 as
+  where it lands; the task says so and the revision is owed one corrected
+  line. No design branch is left to the executor.
