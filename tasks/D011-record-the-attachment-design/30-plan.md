@@ -182,7 +182,8 @@ cairn adr for frontend/lib/notes/domain/note_record_handler.dart
 grep -c "ADR-0034" doc/adr/README.md             # 1 or more: indexed
 grep -n "^built: none" doc/adr/0014-attachments-as-content-addressed-blobs.md
                                                  # still there: nothing claimed built
-grep -n "429, quota" doc/adr/0028-outbox-gate.md # unchanged: F077's to fix
+grep -n "Temporary . unreachable" doc/adr/0028-outbox-gate.md
+                                                 # untouched: F077's to fix
 ```
 
 `cairn adr list --table` must match the table in `doc/adr/README.md`; the

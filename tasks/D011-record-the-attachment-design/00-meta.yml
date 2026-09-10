@@ -1,6 +1,6 @@
 id: D011
 title: "Record what the attachment design settled, before it is built"
-status: ready
+status: review
 epic: E15
 milestone: v2
 abstract: "Six tasks rest on decisions that live only in an archived task's description"
