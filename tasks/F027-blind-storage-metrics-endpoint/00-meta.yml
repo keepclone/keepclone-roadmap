@@ -1,7 +1,7 @@
 id: F027
 legacy_id: R60
 title: "Blind storage-metrics endpoint"
-status: ready
+status: review
 epic: E15
 milestone: v2
 abstract: "Nobody can see what history costs"
