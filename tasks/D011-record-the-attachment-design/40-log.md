@@ -42,3 +42,43 @@ symptom of this change: it is on `main`, and the baseline above would have
 caught it if the table comparison had been a command rather than a prose
 instruction in the gate. That is the second thing this session found by
 running the gate before editing, and both were the gate's own fault.
+
+## 2026-09-10 — review finding: ADR-0034 read as a wire format
+
+The maintainer, reviewing, asked why `mime`, `width` and `height` are put
+unencrypted on the wire, and whether the metadata could not be hashed into
+the attachment instead.
+
+They are not on the wire. The record showed a JSON block of the note
+payload without saying which side of the envelope it sits on, so it reads
+as one — the payload is sealed whole into `data` before anything is sent
+(`sync_codec.dart:122-150`), and those fields are exactly as private as
+`title`. The misreading is the record's fault, not the reader's.
+
+Fixed by naming the envelope where the JSON appears, and by adding the
+section the question showed was missing: what the wire carries, and that
+the field is authenticated by the note's own seal rather than by the blob's
+hash.
+
+The alternative the question proposed — metadata inside the blob, so one
+address covers it — was not in the `alternatives` list and should have
+been. It loses to ADR-0031: a card's height is predicted before any blob is
+fetched, and that test allows no tolerance, so dimensions have to be
+readable without the bytes. Added as a claim (r5) and a rejected
+alternative with that reason, so the next reader gets the answer without
+asking.
+
+Recorded because it is a correction from the user, and because the lesson
+generalises: a record showing a payload has to say which side of the seal
+it is on. Every other decision that prints a JSON block is worth the same
+look.
+
+## 2026-09-10 — correcting the entry above
+
+"Every other decision that prints a JSON block is worth the same look" was
+a guess, and checking it cost one command: ADR-0034 is the only record in
+the corpus that prints a payload as JSON. ADR-0033 decides a payload field
+without showing one, and ADR-0018 names the encryption fifteen times.
+
+So there is no sweep to schedule. The lesson stands for the next record
+that prints a payload; it is not a finding about the ones that exist.

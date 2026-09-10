@@ -47,12 +47,15 @@ before this branch.
 ```yaml
 doc/adr/0034-attachments-are-a-list-on-the-note-record.md:
   new: >-
-    The reference shape. Four rationale claims - Keep's rendering
+    The reference shape. Five rationale claims - Keep's rendering
     (empirical, evidenced by the design note), AppFlowy left alone, the
-    cost of the reference set, and that an attachment is content. Two
-    alternatives rejected: inline nodes, and a separate attachments
-    record. refines ADR-0011 and ADR-0014, each shown by a sentence in
-    the body. built: none.
+    cost of the reference set, that an attachment is content, and that a
+    card's height is predicted before any blob is fetched. Three
+    alternatives rejected: inline nodes, a separate attachments record,
+    and metadata carried inside the blob. Two prose sections answer the
+    review question directly - what the wire actually carries, and why
+    the metadata is not inside the blob. refines ADR-0011 and ADR-0014,
+    each shown by a sentence in the body. built: none.
 
 doc/adr/0014-attachments-as-content-addressed-blobs.md:
   revised: >-
@@ -72,7 +75,9 @@ doc/adr/README.md:
   updated: "the ADR-0034 row, plus a pre-existing drift in ADR-0015's row"
 
 doc/architecture/records.md:
-  updated: "an Attachments section, next to Colour, saying designed-not-built"
+  updated: >-
+    an Attachments section, next to Colour, saying designed-not-built, and
+    that the dimensions are sealed like every other field
 
 doc/architecture/wire-contract.md:
   updated: "its Attachments paragraph names ADR-0034, bytea and the rails"
@@ -114,6 +119,24 @@ Deliberately left alone:
   were reached; the records are what binds the code, and both are wanted.
 - **The six tasks' descriptions.** Checked against the records; none
   contradicts one.
+
+## Review
+
+One finding, from the maintainer, and it was the record's fault:
+
+**ADR-0034 read as a wire format.** It printed the note payload as JSON
+without saying which side of the envelope that JSON is on, so `mime`,
+`width` and `height` looked like plaintext on the wire. They are sealed
+whole into `data` like every other field (`sync_codec.dart:122-150`) and
+authenticated by the note's own tag with the record id bound as AAD.
+
+The question also proposed an alternative the record had not listed —
+carrying the metadata inside the blob so one hash covers it. It loses to
+ADR-0031: a card's height is predicted before any blob is fetched and the
+test allows no tolerance, so the dimensions have to be readable without the
+bytes. Now a claim and a rejected alternative, with that reason.
+
+Both are fixed in place. Details in `40-log.md`.
 
 ## Follow-up
 
