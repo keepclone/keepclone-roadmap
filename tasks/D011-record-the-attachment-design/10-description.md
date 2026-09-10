@@ -102,14 +102,6 @@ settled decision instead of re-arguing one.
 - Nothing in the six tasks' descriptions contradicts what the records say;
   where one does, the record wins and the task is corrected.
 
-# Open Questions
-
-- **One new record or three.** The claim above is one decision; `bytea` and
-  the collection rails could each be their own record rather than an
-  ADR-0014 revision. The single-record-plus-revisions shape is what this
-  task assumes and preparation should confirm it against `00-RULES.md`'s
-  guidance on when a revision becomes a new record.
-
 # Evidence
 
 - `doc/adr/00-RULES.md:178-190` - "what goes here, and what does not", and

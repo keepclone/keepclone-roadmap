@@ -1,0 +1,27 @@
+id: D011
+title: "Record what the attachment design settled, before it is built"
+status: ready
+epic: E15
+milestone: v2
+abstract: "Six tasks rest on decisions that live only in an archived task's description"
+components:
+  - backend
+  - frontend
+depends_on: []
+impact: 7
+confidence: 9
+ease: 7
+ICE: 441
+evidence_confidence: 9
+consistency: 5
+created: 2026-09-10
+updated: 2026-09-10
+ai_confidence: 5
+ai_confidence_reason: >-
+  Prepared on 2026-09-10. The content was settled with the maintainer in
+  the session that split F015 and is recorded twice - in F015's archived
+  description and in the committed design note. The one open question,
+  whether this is one new record or three, was closed in 30-plan.md
+  against 00-RULES.md's own definition of what a decision settles, with
+  the two rejected shapes named. Boundaries and a mechanical done gate
+  are written; no design branch is left for the executor.
