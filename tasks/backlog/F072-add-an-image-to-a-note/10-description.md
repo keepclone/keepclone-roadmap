@@ -8,8 +8,8 @@ Two of the add-to-note sheet's four placeholders
 
 `showAddToNoteSheet` already offers **Take photo** and **Add image**, and
 both open `showNotYetImplementedDialog` - the sheet was built to show the
-editor's shape before the features behind it existed. `F070` makes a note
-able to hold an image and draw it; this is what puts one there.
+editor's shape before the features behind it existed. `F078` makes a note
+able to hold an image and `F070` draws it; this is what puts one there.
 
 **This is the attachment feature v2 needs, and the reason drawing and
 recording do not follow it there.** v3 imports a Takeout archive with "no

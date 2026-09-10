@@ -8,7 +8,7 @@ components:
   - frontend
 depends_on:
   - F069
-  - F070
+  - F078
 impact: 6
 confidence: 8
 ease: 6

@@ -1,17 +1,26 @@
 id: F078
 title: "Name a note's attachments on its record, and hold it until they are stored"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2
+abstract: "A blob the account cannot fetch must not be a reference it can pull"
+components:
+  - frontend
+depends_on:
+  - F069
+impact: 8
+confidence: 8
+ease: 4
+ICE: 256
+evidence_confidence: 9
+consistency: 8
 created: 2026-09-10
-ai_confidence:
-ai_confidence_reason:
+updated: 2026-09-10
+ai_confidence: 3
+ai_confidence_reason: >-
+  Split out of F070 on 2026-09-10, during F069's preparation, which is where
+  the seam was found and where the maintainer chose it. The shape is settled
+  by ADR-0034 and ADR-0028 and the route by ADR-0023, so nothing here is
+  guessed. The open question below is F070's, inherited whole and unanswered:
+  whether a note gaining this field is an ADR-0026 format generation or an
+  additive change. Answering it raises this to 5.

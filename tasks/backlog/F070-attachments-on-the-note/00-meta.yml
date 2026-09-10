@@ -1,25 +1,28 @@
 id: F070
-title: "Carry a note's attachments on its record, and draw them"
+title: "Draw a note's attachments, in the editor and on the card"
 status: backlog
 epic: E02
 milestone: v2
-abstract: "A note has nowhere to say what it holds, and nothing to draw it with"
+abstract: "A note can hold an image and nothing shows it"
 components:
   - frontend
 depends_on:
-  - F069
+  - F078
 impact: 8
 confidence: 7
-ease: 4
-ICE: 224
+ease: 5
+ICE: 280
 evidence_confidence: 9
 consistency: 8
 created: 2026-09-10
 updated: 2026-09-10
 ai_confidence: 3
 ai_confidence_reason: >-
-  Split out of F015 on 2026-09-10; the maintainer chose the reference shape
-  over inline editor nodes and the reasons are recorded here. The open
-  question below is real - whether a new field on the note payload is a
-  format generation under ADR-0026 or an additive change - and it decides
-  what older readers do. Answering it raises this to 5.
+  Narrowed on 2026-09-10, during F069's preparation: the field, the record
+  handler's hook and the outbox hold went to F078, and the ADR-0026 question
+  went with them. What is left is drawing, and it was not examined against
+  the code in that session. The thing that could still move it is ADR-0031's
+  height contract - a card's predicted height must match the laid-out one
+  exactly, and no tolerance was allowed - against a grid whose images have
+  not been downloaded. ADR-0034 r5 puts the dimensions on the note for that
+  reason; confirming the prediction survives it takes this to 5.

@@ -18,7 +18,7 @@ carries them across. What this task adds is the ability to make a *new*
 one - Keep parity, not data preservation - which is why it sits after v2
 rather than in it.
 
-Split out of `F015` on 2026-09-10. The foundation it needs (`F068`-`F070`)
+Split out of `F015` on 2026-09-10. The foundation it needs (`F068`-`F070`, and `F078`)
 is settled; the canvas is not.
 
 # Goal

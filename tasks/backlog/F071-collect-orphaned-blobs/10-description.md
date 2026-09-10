@@ -23,7 +23,7 @@ screen is needed:
 
 ```text
 reference set   every note record the device pulled carries its own
-                `attachments` list (F070). Notes are capped at 1 MiB and
+                `attachments` list (F078). Notes are capped at 1 MiB and
                 every device pulls every record, so a caught-up device
                 knows the COMPLETE reference set having downloaded zero
                 blob bytes.
