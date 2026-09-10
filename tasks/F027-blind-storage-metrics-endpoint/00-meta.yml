@@ -1,0 +1,32 @@
+id: F027
+legacy_id: R60
+title: "Blind storage-metrics endpoint"
+status: ready
+epic: E15
+milestone: v2
+abstract: "Nobody can see what history costs"
+components:
+  - backend
+depends_on:
+  - F068
+impact: 6
+confidence: 9
+ease: 5
+ICE: 270
+evidence_confidence: 8
+consistency: 8
+created: 2026-08-02
+updated: 2026-09-10
+ai_confidence: 5
+ai_confidence_reason: >-
+  Prepared on 2026-09-10. Three open questions went to the maintainer and
+  were answered: the total lives on `account/` behind ports `account/`
+  declares and the two storing slices implement, because the ordinary
+  direction would close a cycle against the existing `attachment -> account`
+  edge; snapshot bytes become a stored generated column rather than a
+  detoasting sum; and per-record figures ride on `records:fetch` rather than
+  on their own call or on `pull`. Each was checked against ADR-0016,
+  ADR-0025, ADR-0014 and ADR-0029. The inverted port widens ADR-0025's
+  idiom - every existing port is published by the provider - and the task
+  names that record and requires the revision. No design branch is left to
+  the executor.
