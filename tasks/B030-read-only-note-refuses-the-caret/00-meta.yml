@@ -1,6 +1,6 @@
 id: B030
 title: "Refuse the caret on a note that refuses edits"
-status: ready
+status: review
 epic: E02
 milestone: v2
 abstract: "A trashed or frozen note still takes a caret where it is tapped,
