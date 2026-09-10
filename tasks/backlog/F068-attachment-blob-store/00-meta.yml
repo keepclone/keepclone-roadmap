@@ -1,17 +1,24 @@
 id: F068
 title: "Store an account's attachments as content-addressed blobs"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E15
+milestone: v2
+abstract: "ADR-0014's table and endpoints, and nothing stores a byte"
+components:
+  - backend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 8
+confidence: 8
+ease: 5
+ICE: 320
+evidence_confidence: 9
+consistency: 8
 created: 2026-09-10
-ai_confidence:
-ai_confidence_reason:
+updated: 2026-09-10
+ai_confidence: 3
+ai_confidence_reason: >-
+  Split out of F015 on 2026-09-10, carrying decisions the maintainer
+  settled in that session: `bytea`, the key, and what the metrics answer.
+  One question is open and it is named below - whether the blob store is
+  its own backend slice or lives in `sync/`. Preparing it answers that and
+  fixes the two cap values, which raises this to 5.

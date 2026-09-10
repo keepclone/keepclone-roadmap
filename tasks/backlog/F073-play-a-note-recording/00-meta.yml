@@ -1,17 +1,23 @@
 id: F073
 title: "Play a note's audio attachment"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E02
+milestone: v3
+abstract: "Keep exports voice memos, and an import that cannot play them lost them"
+components:
+  - frontend
+depends_on:
+  - F070
+impact: 6
+confidence: 7
+ease: 5
+ICE: 210
+evidence_confidence: 8
+consistency: 9
 created: 2026-09-10
-ai_confidence:
-ai_confidence_reason:
+updated: 2026-09-10
+ai_confidence: 3
+ai_confidence_reason: >-
+  Split out of F015 on 2026-09-10, where the maintainer separated playback
+  from recording so that v3's import claim does not wait on a recorder.
+  The formats Keep actually exports and the player dependency are open.

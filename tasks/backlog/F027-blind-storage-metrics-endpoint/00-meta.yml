@@ -3,15 +3,25 @@ legacy_id: R60
 title: "Blind storage-metrics endpoint"
 status: backlog
 epic: E15
-milestone: v4
+milestone: v2
 abstract: "Nobody can see what history costs"
 components:
   - backend
-depends_on: []
-impact: 5
+depends_on:
+  - F068
+impact: 6
 confidence: 9
 ease: 7
-ICE: 315
+ICE: 378
 evidence_confidence: 8
 consistency: 8
 created: 2026-08-02
+updated: 2026-09-10
+ai_confidence: 3
+ai_confidence_reason: >-
+  Widened by F015's split on 2026-09-10: the maintainer required a
+  server-side account size for quotas, so this endpoint now answers the
+  account total and counts blob bytes as well as snapshot bytes. Impact
+  rose with it. The scope change caps the score until a preparation
+  session grounds it - what shape the response takes, and whether F041's
+  own open question about which figure it renders is affected.

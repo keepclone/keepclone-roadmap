@@ -9,6 +9,14 @@ A blind server cannot see what it is storing
 The server never validates content, so a hosted deployment can be used as a
 general JSON store.
 
+**The 2026-08-09 decision below is about a rate limit, not about storage.**
+`F015`'s split on 2026-09-10 found that a full account does not behave like
+a 429: it does not free itself by waiting, so "pause and resume, no row
+blamed" would retry forever and tell the user nothing they could act on.
+`F077` owns that correction and the ADR-0028 revision behind it. What stays
+here is the enforcement - the ceiling, and refusing against it - and the
+rate-limit reading, which is right for what it was written about.
+
 # Goal
 
 The size cap from T003 bounds one record; this bounds an account - total
@@ -32,3 +40,6 @@ WireGuard.
 # Evidence
 
 - security.md
+- `F077` - what the client does with a refusal, and why storage differs
+  from a rate limit
+- `F027` - the account figure a ceiling would be enforced against

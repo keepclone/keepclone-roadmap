@@ -1,17 +1,25 @@
 id: F074
 title: "Draw in a note"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E02
+milestone: v4
+abstract: "The third of the add-to-note sheet's four placeholders"
+components:
+  - frontend
+depends_on:
+  - F070
+impact: 5
+confidence: 5
+ease: 2
+ICE: 50
+evidence_confidence: 7
+consistency: 9
 created: 2026-09-10
-ai_confidence:
-ai_confidence_reason:
+updated: 2026-09-10
+ai_confidence: 2
+ai_confidence_reason: >-
+  Split out of F015 on 2026-09-10 as a named part, but nothing about the
+  canvas itself was examined - not the tools, not whether strokes are kept
+  as strokes or flattened, not the dependency. It is a Keep feature this
+  app is measured against and its shape is inferred from Keep, not decided.
+  A design-sparring session is what this needs before preparation.

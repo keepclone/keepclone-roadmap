@@ -1,17 +1,25 @@
 id: F075
 title: "Record audio into a note"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E02
+milestone: v4
+abstract: "The last of the add-to-note sheet's four placeholders"
+components:
+  - frontend
+depends_on:
+  - F070
+  - F073
+impact: 5
+confidence: 6
+ease: 3
+ICE: 90
+evidence_confidence: 7
+consistency: 9
 created: 2026-09-10
-ai_confidence:
-ai_confidence_reason:
+updated: 2026-09-10
+ai_confidence: 2
+ai_confidence_reason: >-
+  Split out of F015 on 2026-09-10 as a named part, but the recorder itself
+  was not examined - not the dependency, not the format it writes, not what
+  the two desktop targets do. Keep also transcribes what it records, and
+  whether this app makes that claim is undecided.

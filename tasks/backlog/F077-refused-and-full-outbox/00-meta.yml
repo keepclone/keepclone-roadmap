@@ -1,17 +1,26 @@
 id: F077
 title: "Answer an attachment the server refuses, and an account that is full"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2
+abstract: "ADR-0028 files quota under 'temporary', and a full account never frees itself"
+components:
+  - frontend
+depends_on:
+  - F069
+  - F070
+impact: 6
+confidence: 8
+ease: 6
+ICE: 288
+evidence_confidence: 8
+consistency: 6
 created: 2026-09-10
-ai_confidence:
-ai_confidence_reason:
+updated: 2026-09-10
+ai_confidence: 4
+ai_confidence_reason: >-
+  Created out of F015's split on 2026-09-10 as the gap that split found:
+  nothing owned what happens when an upload is refused. The two classes and
+  why they differ are argued below against ADR-0028's own text, and no
+  design branch is left. What is open is the wording on the surface, which
+  cannot change the outcome. Preparation with the user takes it to 5.

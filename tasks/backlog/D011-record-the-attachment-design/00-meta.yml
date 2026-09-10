@@ -1,17 +1,25 @@
 id: D011
 title: "Record what the attachment design settled, before it is built"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E15
+milestone: v2
+abstract: "Six tasks rest on decisions that live only in an archived task's description"
+components:
+  - backend
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 7
+confidence: 9
+ease: 7
+ICE: 441
+evidence_confidence: 9
+consistency: 5
 created: 2026-09-10
-ai_confidence:
-ai_confidence_reason:
+updated: 2026-09-10
+ai_confidence: 4
+ai_confidence_reason: >-
+  Created on 2026-09-10 out of F015's split. What the records must say was
+  argued with the maintainer in that session and is listed below; nothing
+  about the content is open. What preparation settles is the shape - one
+  new record plus two revisions, against ADR-0014 absorbing all of it -
+  and that choice cannot change what the decisions are.

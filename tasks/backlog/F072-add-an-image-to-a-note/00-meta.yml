@@ -1,17 +1,24 @@
 id: F072
 title: "Add an image to a note, from the camera or the gallery"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E02
+milestone: v2
+abstract: "Two of the add-to-note sheet's four placeholders"
+components:
+  - frontend
+depends_on:
+  - F070
+impact: 8
+confidence: 8
+ease: 5
+ICE: 320
+evidence_confidence: 9
+consistency: 9
 created: 2026-09-10
-ai_confidence:
-ai_confidence_reason:
+updated: 2026-09-10
+ai_confidence: 3
+ai_confidence_reason: >-
+  Split out of F015 on 2026-09-10 with its place in the milestone argued -
+  it is what makes v3's import lossless for images and drawings. What is
+  open is the picker dependency and what the two entries do on a platform
+  with no camera, which preparation settles.

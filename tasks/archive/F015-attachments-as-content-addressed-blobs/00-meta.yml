@@ -1,0 +1,27 @@
+id: F015
+legacy_id: R47
+title: "Attachments as content-addressed blobs"
+status: deprecated
+epic: E12
+milestone:
+abstract: "Keep exports images, drawings and audio"
+components:
+  - backend
+  - frontend
+depends_on: []
+impact: 9
+confidence: 5
+ease: 2
+ICE: 90
+evidence_confidence: 7
+consistency: 8
+created: 2026-08-02
+updated: 2026-09-10
+ai_confidence: 5
+ai_confidence_reason: >-
+  Deprecated on 2026-09-10 by its own split, and the score is about that
+  outcome rather than about executing this task. Every open question was
+  put to the maintainer and answered in one session, each answer was
+  checked against the ADRs it touches, and the ten tasks that replace it
+  each carry the part of the result they own. Nothing was left for an
+  executor to decide.
