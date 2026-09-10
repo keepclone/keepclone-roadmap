@@ -1,6 +1,6 @@
 id: F069
 title: "Seal, cache and upload what a note attaches"
-status: ready
+status: review
 epic: E15
 milestone: v2
 abstract: "A blob has to be sealed, kept and delivered before a note can hold one"
