@@ -1,0 +1,20 @@
+id: F071
+title: "Collect the blobs no note references any more"
+status: ready
+epic: E15
+milestone: v2
+abstract: "Without reclaim, an account that fills up can never get back under"
+components:
+  - frontend
+depends_on:
+  - F068
+  - F078
+impact: 7
+confidence: 7
+ease: 4
+ICE: 196
+evidence_confidence: 8
+consistency: 8
+created: 2026-09-10
+updated: 2026-09-11
+ai_confidence: 5
