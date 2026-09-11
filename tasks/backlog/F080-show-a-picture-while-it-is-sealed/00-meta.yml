@@ -1,17 +1,26 @@
 id: F080
 title: "Show a picture on the note while it is still being sealed"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E02
+milestone: v4
+abstract: "Keep draws a picked picture at once; this draws it when the seal lands"
+components:
+  - frontend
+depends_on:
+  - F072
+impact: 6
+confidence: 7
+ease: 4
+ICE: 168
+evidence_confidence: 8
+consistency: 9
 created: 2026-09-11
-ai_confidence:
-ai_confidence_reason:
+updated: 2026-09-11
+ai_confidence: 3
+ai_confidence_reason: >-
+  Split out of F072's preparation on 2026-09-11, with the maintainer naming
+  both halves - the immediate tile and the progress it implies - and
+  choosing to keep them out of F072 rather than put them in. What is open is
+  how AttachmentGridPlan plans an entry that has no blob address without
+  loosening the type the card shares with it, which could move the shape of
+  the result.
