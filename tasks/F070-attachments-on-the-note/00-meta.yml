@@ -1,0 +1,37 @@
+id: F070
+title: "Draw a note's attachments, in the editor and on the card"
+status: ready
+epic: E02
+milestone: v2
+abstract: "A note can hold an image and nothing shows it"
+components:
+  - frontend
+depends_on:
+  - F078
+impact: 8
+confidence: 7
+ease: 4
+ICE: 224
+evidence_confidence: 9
+consistency: 8
+created: 2026-09-10
+updated: 2026-09-11
+ai_confidence: 5
+ai_confidence_reason: >-
+  Prepared on 2026-09-11. The inherited question - whether the height
+  prediction survives a grid whose images have not been downloaded - is
+  answered: the record's dimensions are what lays out, a tile is a
+  `SizedBox` at the exact size the plan worked out, and the placeholder
+  occupies that same box, so nothing about a card's height depends on a
+  byte having arrived. The collage rule is Keep's own, observed on a real
+  note rather than inferred: three to a row, newest first, no bound at
+  either end, and a card drawing the first two rows. Eight further
+  questions were put to the maintainer and answered - what bounds a card,
+  which of `BlobService`'s three failures is a placeholder and which is
+  broken, what a non-image entry draws, how removal is reached, how much
+  viewer that costs, which slice owns the image provider, the order the
+  viewer swipes in, and the trash. Each was checked against ADR-0031,
+  ADR-0034, ADR-0014 and ADR-0024 and none contradicts one. No design
+  branch is left to the executor.
+  `ease` went 5 -> 4: a true collage and a swipeable viewer are both
+  larger than the shapes that score was set against.
