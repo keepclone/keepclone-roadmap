@@ -1,6 +1,6 @@
 id: F078
 title: "Name a note's attachments on its record, and hold it until they are stored"
-status: review
+status: done
 epic: E01
 milestone: v2
 abstract: "A blob the account cannot fetch must not be a reference it can pull"
