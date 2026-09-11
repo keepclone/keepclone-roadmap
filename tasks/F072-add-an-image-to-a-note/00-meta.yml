@@ -1,0 +1,33 @@
+id: F072
+title: "Add an image to a note, from the camera or the gallery"
+status: ready
+epic: E02
+milestone: v2
+abstract: "Two of the add-to-note sheet's four placeholders"
+components:
+  - frontend
+depends_on:
+  - F070
+impact: 8
+confidence: 8
+ease: 4
+ICE: 256
+evidence_confidence: 9
+consistency: 9
+created: 2026-09-10
+updated: 2026-09-11
+ai_confidence: 5
+ai_confidence_reason: >-
+  Prepared on 2026-09-11. All three inherited questions were put to the
+  maintainer and answered - image_picker as the dependency, Take photo
+  absent where `defaultTargetPlatform` says there is no camera, and the
+  bytes bounded at the picker rather than re-encoded in-app - along with
+  five the preparation surfaced: who performs the seal-then-reference
+  two-step, whether a pick takes several pictures, what a partial failure
+  does, who owns the client-side refusals, and what the editor shows while
+  a seal runs. Each was checked against ADR-0014, ADR-0031, ADR-0034 and
+  ADR-0022; none contradicts one, and none needs one changed. Two answers
+  became their own tasks rather than scope here - F079 and F080.
+  `ease` went 5 -> 4: the dismount case turns out to need `_track` widened
+  to hold every outstanding write, which reaches the settle path every
+  editor test runs through.
