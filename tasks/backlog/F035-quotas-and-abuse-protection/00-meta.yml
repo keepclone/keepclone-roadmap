@@ -1,27 +1,28 @@
 id: F035
 legacy_id: R69
-title: "Quotas, rate limits and abuse protection"
+title: "Bound an account's storage, and refuse against it"
 status: backlog
 epic: E04
 milestone: v2
-abstract: "A blind server cannot see what it is storing"
+abstract: "The figure exists; nothing refuses on the strength of it"
 components:
   - backend
 depends_on:
   - T003
-impact: 4
-confidence: 6
-ease: 4
-ICE: 96
-evidence_confidence: 6
-consistency: 5
+  - F027
+impact: 6
+confidence: 8
+ease: 5
+ICE: 240
+evidence_confidence: 8
+consistency: 8
 created: 2026-08-02
 updated: 2026-09-12
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Prepared with the maintainer on 2026-09-12 as far as the task can go:
-  the rate limit, the refusal shape and where the limit comes from were
-  decided (see the description). What moves the scope is the
-  blind-signed entitlement design, which outgrows this task and is
-  unrecorded; a design-sparring session comes first and the Goal and
-  Acceptance Criteria are rewritten against its record.
+  Re-scoped on 2026-09-12 against ADR-0035, which came out of a design
+  session with the maintainer that closed every fork here - the rate
+  limit, the refusal shape, what is never refused, where the limit comes
+  from. What remains is implementation detail that cannot change the
+  outcome: the name of the constant both slices share, and the exact
+  README snippet. Preparation takes it to 5.

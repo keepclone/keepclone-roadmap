@@ -1,84 +1,123 @@
-# Quotas, rate limits and abuse protection
+# Bound an account's storage, and refuse against it
 
 # Abstract
 
-A blind server cannot see what it is storing
+The figure exists; nothing refuses on the strength of it
 
 # Context
 
-The server never validates content, so a hosted deployment can be used as a
-general JSON store.
+`GET /account/storage` answers what an account holds - snapshot bytes plus
+blob bytes, both blind sums over columns the storing slices keep beside
+what they describe (`F027`, ADR-0016). `backend/doc/architecture/api.md`
+says of it: "nothing yet refuses anything on the strength of it." This
+task is that refusal, and nothing else.
 
-**The 2026-08-09 decision below is about a rate limit, not about storage.**
-`F015`'s split on 2026-09-10 found that a full account does not behave like
-a 429: it does not free itself by waiting, so "pause and resume, no row
-blamed" would retry forever and tell the user nothing they could act on.
-`F077` owns that correction and the ADR-0028 revision behind it. What stays
-here is the enforcement - the ceiling, and refusing against it - and the
-rate-limit reading, which is right for what it was written about.
-
-## What preparation settled on 2026-09-12
+ADR-0035 records the decision and this description does not re-argue it.
+What it settles, in the order an executor meets it:
 
 ```yaml
-rate_limit: >-
-  Not code. A publicly reachable deployment already needs a
-  TLS-terminating reverse proxy in front (`backend/README.md`); the
-  request-rate bound is that proxy's `limit_req` equivalent, documented
-  there. The 429 contract the client honours (ADR-0028 §3) is unchanged.
-push_refusal: >-
-  Per record, in `rejected`, reason `account_full`, status 200 -
-  ADR-0028 §4's shape, so a batch with room for part of it stores that
-  part. An upload answers 507 `account_full`. The check runs under the
-  account lock beside the version check, and never counts a replayed
-  `client_change_id` against the ceiling.
+the_limit: >-
+  Two nullable columns on `accounts`: `storage_limit_bytes` and
+  `storage_limit_until`. An account with neither, or one whose `until`
+  has passed, is bounded by `keepclone.account.storage.default-bytes`;
+  that property absent means unlimited, which is the default. Nothing in
+  this task sets the columns - ADR-0036 and `F081` do; an operator may by
+  hand.
+the_check: >-
+  A `StorageCeiling` in `account/`, beside `AccountStorageService`: it
+  reads the account's limit and the two figure ports the slice already
+  declares, and answers whether N more bytes fit. `sync/` and
+  `attachment/` call it over edges that already exist; no new edge, no
+  new port, and `cairn arch check` stays clean.
+on_push: >-
+  Under the account's advisory lock, after the shape check and beside the
+  version check in `refusedRecords`. Groups are checked in request order,
+  each against the figure plus what this push has already accepted, so a
+  later, smaller group may still fit after a larger one was refused. A
+  group's bytes exclude any snapshot whose `client_change_id` is already
+  stored: a replay is never counted again. A refused group is named in
+  `rejected` with reason `account_full` and field null; status 200.
+on_upload: >-
+  After the body is read and before the row is written, in one short
+  transaction that takes the account lock - the read stays outside it,
+  as the service's KDoc explains. A hash the account already holds is not
+  counted: a dedup hit adds nothing. Refused with 507 `account_full`.
 never_refused: >-
-  `records:purge`, `snapshots:purge`, `blobs:collect` and key material.
-  The ways out of a full account stay open whatever the figure says.
-where_the_limit_comes_from: >-
-  Not an admin API the control plane calls. The plane must never be able
-  to join an email or a payment to an account id, so the limit reaches
-  the server as a blind-signed entitlement (Chaum; RFC 9474's shape): the
-  plane signs a blinded token per paid (plan, period) under a key for
-  that pair; one enrolled device unblinds and redeems it against the
-  account; the server verifies with the plane's public key, refuses a
-  replayed nonce, and sets the limit and its expiry on the account. Every
-  other device reads it from `GET /account/storage`. A config default
-  stays for self-hosting, and that default is unlimited.
-traffic_tiers_terms: >-
-  Out. Bytes-per-month is metering this server does not do; the tier is
-  the entitlement's plan; the terms are the plane's.
-recorded: >-
-  The design session ran the same day. ADR-0035 is this task's record -
-  the ceiling, the two columns, what it never refuses, the wire - and
-  ADR-0036 with `F081` and `F082` carry the entitlement half, which is
-  not this task's. Moved to v2 ahead of `F077`, which needs a server that
-  can actually answer account_full. The Goal and Acceptance Criteria
-  below are rewritten against ADR-0035 at the next preparation.
+  `records:purge`, `snapshots:purge`, `blobs:collect` and
+  `PUT /account/key-material`. They are the way out, or the thing an
+  account cannot open without.
+the_answer: >-
+  `GET /account/storage` gains `limit_bytes` and `limit_until`, both
+  absent when the account is unbounded - `non_null` inclusion drops them.
+the_rate_limit: >-
+  Not code. `backend/README.md` already requires a reverse proxy for
+  anything public; it gains a paragraph with a `limit_req` example per IP
+  and per token, and says the 429 it answers is one the client already
+  treats as "pause, resume, blame no row".
 ```
+
+What the client does with `account_full` is `F077`'s, which now depends
+on this task because it needs a server that can actually say it.
+
+## History
+
+Written on 2026-08-02 as "quotas, rate limits and abuse protection" with
+tiers and legal terms in scope. The 2026-09-10 split of `F015` found that
+a full account is not a rate limit and gave the client side to `F077`.
+The 2026-09-12 design session (`doc/design-notes/2026-09-12-blind-signed-entitlements.md`)
+took tiers, terms and traffic out - they are the control plane's, and how
+a plan reaches this server without linking a person to an account is
+ADR-0036, `F081` and `F082` - and left this task the ceiling alone.
 
 # Goal
 
-The size cap from T003 bounds one record; this bounds an account - total
-storage, request rate, traffic - with a free tier and a paid tier above it,
-plus the terms that make the legal side answerable. Only matters if the
-server is ever hosted for other people; irrelevant for self-hosting inside
-WireGuard.
+Refuse a push or an upload that would carry an account past its storage
+limit, without reading anything, without ever refusing the calls that free
+space, and without bounding a self-hosted box that set no limit.
 
 # Acceptance Criteria
 
-- An account is bounded on total storage, request rate and traffic.
-- A free tier and a paid tier above it are defined, with the terms that make
-  the legal side answerable.
-- Self-hosting inside WireGuard is unaffected.
-- The client treats a limit response (429 / quota exceeded) as temporary:
-  sync pauses and resumes when the window frees; queued rows stay queued
-  and no row is blamed. (Decided 2026-08-09; the classification axis
-  lands with `F043` in v1, so this task only supplies the server side
-  and the resume timing.)
+- `V4` adds `storage_limit_bytes` and `storage_limit_until` to
+  `accounts`, both nullable; `keepclone.account.storage.default-bytes`
+  exists, documented in `application.yml`, and is absent by default.
+- A push whose record group would carry the account past its limit
+  answers 200 with that group in `rejected` as `account_full`, stores
+  every group that fits, and stores a later smaller group after a refused
+  larger one. Just-under and just-over are both tested.
+- A replayed push of snapshots already stored is never refused for the
+  ceiling, however full the account is.
+- An upload that would pass the limit answers 507 `{"error":
+  "account_full"}` and stores nothing; an upload of a hash the account
+  already holds answers as today whatever the figure says. Just-under and
+  just-over are both tested.
+- Two uploads racing for the last of the room do not both succeed.
+- With the account at its limit, `records:purge`, `snapshots:purge`,
+  `blobs:collect` and `PUT /account/key-material` all succeed.
+- An account whose `until` has passed is bounded by the deployment
+  default; with no default it is unbounded.
+- `GET /account/storage` carries `limit_bytes` and `limit_until` for a
+  bounded account and neither for an unbounded one.
+- No statement added here names `content_json` or `bytes`.
+- `cairn arch check` reports no findings; `account/` still imports
+  neither `sync/` nor `attachment/`.
+- `backend/doc/architecture/api.md` describes the limit, both refusals
+  and the new fields, and drops "nothing yet refuses"; `persistence.md`
+  the columns; `backend/README.md` the proxy rate-limit paragraph.
+  ADR-0035 moves to `built: full`; ADR-0016 and ADR-0014 gain the
+  revision line each owes for enforcement now existing.
+- `tool/smoke_test.py` covers a bounded account, which needs the limit
+  set by SQL or a test-only default; the plan says which.
 
 # Evidence
 
-- security.md
-- `F077` - what the client does with a refusal, and why storage differs
-  from a rate limit
-- `F027` - the account figure a ceiling would be enforced against
+- `doc/adr/0035-an-accounts-storage-is-bounded.md` - the decision
+- `backend/doc/architecture/api.md` - "nothing yet refuses anything on
+  the strength of it"
+- `backend/src/main/kotlin/com/keepclone/backend/account/AccountStorage.kt`
+  - the two figure ports the check reads
+- `backend/src/main/kotlin/com/keepclone/backend/sync/SyncService.kt` -
+  `refusedRecords`, where the push check sits
+- `backend/src/main/kotlin/com/keepclone/backend/attachment/AttachmentService.kt`
+  - `upload`, and why its body read is outside any transaction
+- `F077` - the client side, now behind this
+- `F081` - what sets the columns on a hosted box
