@@ -1,17 +1,25 @@
 id: F081
 title: "Redeem a blind-signed entitlement, and create an account with one"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E04
+milestone: v5
+abstract: "The plane signs what it cannot read; this side verifies what it never saw"
+components:
+  - backend
+depends_on:
+  - F035
+impact: 5
+confidence: 6
+ease: 4
+ICE: 120
+evidence_confidence: 6
+consistency: 8
 created: 2026-09-12
-ai_confidence:
-ai_confidence_reason:
+updated: 2026-09-12
+ai_confidence: 4
+ai_confidence_reason: >-
+  Created out of the 2026-09-12 design session that produced ADR-0036,
+  with every fork put to the maintainer and answered. What is open is
+  implementation detail - the key rotation cadence and whether a key-set
+  URL later replaces static configuration - which cannot change the
+  outcome. Preparation takes it to 5.

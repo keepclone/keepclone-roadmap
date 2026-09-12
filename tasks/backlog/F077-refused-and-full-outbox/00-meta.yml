@@ -9,6 +9,7 @@ components:
 depends_on:
   - F069
   - F078
+  - F035
 impact: 6
 confidence: 8
 ease: 6
@@ -16,7 +17,7 @@ ICE: 288
 evidence_confidence: 8
 consistency: 6
 created: 2026-09-10
-updated: 2026-09-10
+updated: 2026-09-12
 ai_confidence: 4
 ai_confidence_reason: >-
   Created out of F015's split on 2026-09-10 as the gap that split found:

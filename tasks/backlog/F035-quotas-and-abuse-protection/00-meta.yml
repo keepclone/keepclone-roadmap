@@ -3,7 +3,7 @@ legacy_id: R69
 title: "Quotas, rate limits and abuse protection"
 status: backlog
 epic: E04
-milestone: v5
+milestone: v2
 abstract: "A blind server cannot see what it is storing"
 components:
   - backend
@@ -16,10 +16,12 @@ ICE: 96
 evidence_confidence: 6
 consistency: 5
 created: 2026-08-02
-updated: 2026-08-09
-ai_confidence: 2
+updated: 2026-09-12
+ai_confidence: 3
 ai_confidence_reason: >-
-  A hosted-deployment placeholder with no design; only the client-side
-  pause-and-resume behaviour was settled (2026-08-09), and it mostly
-  lands elsewhere (F043's classifier). Tiers, limits and terms are
-  unexamined.
+  Prepared with the maintainer on 2026-09-12 as far as the task can go:
+  the rate limit, the refusal shape and where the limit comes from were
+  decided (see the description). What moves the scope is the
+  blind-signed entitlement design, which outgrows this task and is
+  unrecorded; a design-sparring session comes first and the Goal and
+  Acceptance Criteria are rewritten against its record.

@@ -1,17 +1,26 @@
 id: F082
 title: "Connect the app to the control plane, and renew the plan from any device"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E03
+milestone: v5
+abstract: "Sign in to the plane once; every device can renew, and none can be linked"
+components:
+  - frontend
+depends_on:
+  - F081
+impact: 5
+confidence: 5
+ease: 3
+ICE: 75
+evidence_confidence: 6
+consistency: 8
 created: 2026-09-12
-ai_confidence:
-ai_confidence_reason:
+updated: 2026-09-12
+ai_confidence: 3
+ai_confidence_reason: >-
+  Created out of the 2026-09-12 design session that produced ADR-0036;
+  the shape is settled. Two things could still move it: whether the PSS
+  encoder is hand-rolled against the RFC 9474 vectors or a dependency,
+  and whether an in-app store purchase is a way to obtain a code at all,
+  which is a product call the maintainer has not made. Preparation
+  settles both.
