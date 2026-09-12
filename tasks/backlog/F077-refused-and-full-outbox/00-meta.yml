@@ -12,16 +12,18 @@ depends_on:
   - F035
 impact: 6
 confidence: 8
-ease: 6
-ICE: 288
-evidence_confidence: 8
+ease: 5
+ICE: 240
+evidence_confidence: 9
 consistency: 6
 created: 2026-09-10
 updated: 2026-09-12
-ai_confidence: 4
+ai_confidence: 3
 ai_confidence_reason: >-
-  Created out of F015's split on 2026-09-10 as the gap that split found:
-  nothing owned what happens when an upload is refused. The two classes and
-  why they differ are argued below against ADR-0028's own text, and no
-  design branch is left. What is open is the wording on the surface, which
-  cannot change the outcome. Preparation with the user takes it to 5.
+  Created out of F015's split on 2026-09-10; updated on 2026-09-12 against
+  the ceiling F035 built, with both refusal paths read in the client code.
+  That update sharpened the acceptance criteria and added the push half,
+  which caps this at 3 until preparation grounds it again. Two design
+  questions stay open for the maintainer - where "full" lives, and how the
+  client learns there is room again; answering them in preparation takes
+  it to 5.

@@ -20,6 +20,12 @@ setter but an operator's hand. This task is the setter, plus the
 registration route a hosted box needs so that nobody mints an empty
 account for free.
 
+It waits for `F077` as well. Setting a limit is what makes an account
+full, and today's client cannot answer one: it reports a push refused as
+`account_full` as a permanent refusal to file a bug about, and leaves a
+note whose attachment was refused waiting without a word. A hosted
+deployment built on this task would hit that on its first full account.
+
 ```yaml
 slice: >-
   a new `entitlement/` slice owning `account_entitlements`
@@ -86,4 +92,6 @@ this server learns one integer per account and never a person.
 - `doc/design-notes/2026-09-12-blind-signed-entitlements.md` - the session,
   the rejected integrations and what stayed open
 - `F035` - the ceiling and the columns this depends on
+- `F077` - the client's answer to a full account, which has to exist
+  before anything sets a limit
 - `F082` - the client half

@@ -8,6 +8,7 @@ components:
   - backend
 depends_on:
   - F035
+  - F077
 impact: 5
 confidence: 6
 ease: 4
