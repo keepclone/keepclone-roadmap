@@ -1,0 +1,27 @@
+id: F035
+legacy_id: R69
+title: "Bound an account's storage, and refuse against it"
+status: ready
+epic: E04
+milestone: v2
+abstract: "The figure exists; nothing refuses on the strength of it"
+components:
+  - backend
+depends_on:
+  - T003
+  - F027
+impact: 6
+confidence: 8
+ease: 5
+ICE: 240
+evidence_confidence: 8
+consistency: 8
+created: 2026-08-02
+updated: 2026-09-12
+ai_confidence: 5
+ai_confidence_reason: >-
+  Prepared on 2026-09-12 against ADR-0035, whose forks the maintainer
+  closed in the design session the same day. The plan leaves no branch:
+  where the check lives, what it locks, how bytes are counted, what is
+  never refused, and how the smoke test gets a bounded stack are all
+  written down, each checked against ADR-0001, ADR-0025 and ADR-0028.

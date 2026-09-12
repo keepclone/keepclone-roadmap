@@ -105,8 +105,9 @@ space, and without bounding a self-hosted box that set no limit.
   the columns; `backend/README.md` the proxy rate-limit paragraph.
   ADR-0035 moves to `built: full`; ADR-0016 and ADR-0014 gain the
   revision line each owes for enforcement now existing.
-- `tool/smoke_test.py` covers a bounded account, which needs the limit
-  set by SQL or a test-only default; the plan says which.
+- `tool/smoke_test.py` asserts the two fields are absent on a fresh
+  account of an unbounded stack, and with `--storage-default-bytes N`
+  drives a refusal against a stack started with that default.
 
 # Evidence
 
