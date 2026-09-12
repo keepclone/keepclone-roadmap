@@ -1,6 +1,6 @@
 id: F071
 title: "Collect the blobs no note references any more"
-status: review
+status: done
 epic: E15
 milestone: v2
 abstract: "Without reclaim, an account that fills up can never get back under"
