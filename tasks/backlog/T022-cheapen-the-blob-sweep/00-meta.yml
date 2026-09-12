@@ -1,17 +1,24 @@
 id: T022
 title: "Stop the blob sweep paying for the whole account on a quiet day"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E15
+milestone: v3
+abstract: "The sweep transfers O(account) every run to answer 'nothing to do'"
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 7
+ease: 5
+ICE: 210
+evidence_confidence: 9
+consistency: 9
 created: 2026-09-12
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The waste is measured and the cheap-check design is grounded in an
+  endpoint that already exists, but three open questions could each move
+  the shape of the result -- whether the client should hold every blob
+  (which would make the sweep local and delete this task's premise),
+  whether the backstop is needed at all, and what the freed-bytes figure
+  becomes without a listing. Raising this needs those answered.
