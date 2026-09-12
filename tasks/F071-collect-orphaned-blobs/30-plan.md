@@ -344,7 +344,7 @@ grep -rn "note_attachments\|noteAttachments" frontend/lib/sync/   # nothing
 # the four sentences that are no longer true are gone. Each anchor is
 # short enough to sit on one line of its own file - a phrase that spans
 # the 80-column wrap matches nothing and would pass while being wrong.
-grep -n "built: none" doc/adr/0014-attachments-as-content-addressed-blobs.md
+grep -n "^built: none" doc/adr/0014-attachments-as-content-addressed-blobs.md
 grep -n "What is not built is the reference" doc/architecture/wire-contract.md
 grep -n "Nothing sweeps either" frontend/doc/architecture/attachments.md
 grep -n "^- \*\*Attachments\*\*, per ADR-0014" doc/architecture/scope-and-limits.md
