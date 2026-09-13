@@ -113,3 +113,39 @@ holding a version holds the next one whether it is open or not, so the
 version that arrives while the editor seals is held either way. Sealing
 before the remove is what the plan asks for and what the code does; no test
 can tell the two orders apart.
+
+## Review, 2026-09-13: three changes from the maintainer
+
+- **The signed-out skip is logged.** `_ownAttachments` left a picture off
+  without a word when there was no blob service, while `copyHeld` logs its
+  own three failures. `_sealedAgain` now logs an info line for that case.
+  `NoteService` takes an optional `Logger` the way `BlobService` and
+  `EditorSession` do, and `TestServices` passes one through
+  (`noteLogger`). The gate's signed-out test checks for exactly one info
+  record. With the line removed, that test and nothing else fails.
+- **Implementation alternatives left ADR-0014.** Sealing inside the
+  transaction, sealing after it, and sealing later on the attachment loop
+  describe how the change is built, not what was decided. They are now a
+  yaml block under the trap in `attachments.md`. The ADR keeps the four
+  product-level ones and has 16 alternatives. §4's two-sentence paragraph
+  "Decided before the transaction that writes the copy" still gives the
+  same reasons in the ADR. It was left, and it was raised with the
+  maintainer.
+- **F084 gains the keep-mine gap.** This went through `task-update` rather
+  than a hand edit. Context now says `keepMineOf` drops a picture only the
+  original had, and gives the maintainer's rule: a local write that drops
+  an entry deletes that blob, unless the same write moved it. It also says
+  ADR-0014 §5 will need the third act. Checking the rule against the fork
+  path found a case it does not describe. `RecordGateway.receive` flushes
+  and then applies the account's version over a note whose edit is still
+  queued. A picture only that edit named leaves the note's list at the
+  apply, and it reaches the copy one transaction later, at the gate. That
+  was added to F084 as an open question, not decided. Scores and status
+  are unchanged. The goal and criteria did not change, and
+  `ai_confidence` was already 3, so only its reason was updated.
+- **Both follow-ups resolved by the maintainer.** The detach wording is
+  already covered by F084's acceptance criteria. The launch release needs
+  no device check: moving a picture needs no service, so without one only
+  pictures both notes name are left off, and those stay on the held
+  version. The restore path always runs inside a flush and so always has
+  a service.

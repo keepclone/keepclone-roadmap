@@ -37,7 +37,7 @@ copies:
   keep_mine:    the kept note takes the copy's addresses, the copy is trashed naming none, nothing sealed
 sealing:
   what:  BlobService.copyHeld opens bytes this device holds and attaches them again
-  never: the transport. No bytes, bytes that will not open, or nobody signed in -> left off, copy still made
+  never: the transport. No bytes, bytes that will not open, or nobody signed in -> left off (logged), copy still made
   when:  before the transaction that writes the copy; NoteService._ownAttachments throws inside one
 hooks:
   RecordHandler.prepareFork / prepareDeleted: >-
@@ -73,7 +73,9 @@ frontend/lib/sync/domain/rejoin_reconciler.dart: run prepares every kind's recor
 frontend/lib/notes/domain/note_record_handler.dart: prepareFork, prepareDeleted (the trashing rule), _naming
 frontend/lib/notes/domain/note_service.dart: >-
   blobService; attachmentsForForkCopy, attachmentsForRestoredCopy and the
-  step _ownAttachments with its transaction guard; endSession and
+  step _ownAttachments with its transaction guard; _sealedAgain, which
+  logs a picture left off for nobody being signed in (copyHeld logs the
+  other three); an injected Logger; endSession and
   releaseHeldVersions seal before releasing; _release and
   _writeConflictCopy write the list they are handed; resolveDeleted copies
   every branch it is handed; keepMineOf empties and trashes the copy in one
@@ -84,13 +86,13 @@ frontend/lib/notes/domain/editor_session.dart: detachBlob's reason
 frontend/lib/notes/presentation/attachments/attachment_viewer.dart: the same reason
 frontend/lib/notes/data/note_repository.dart: addAttachment's comment on the same bytes attached again
 frontend/lib/sync/data/attachment_api_client.dart: what a 200 on upload means
-frontend/test/support/test_services.dart: optional blobService; a signed-in pipeline over blobStore by default
+frontend/test/support/test_services.dart: optional blobService (a signed-in pipeline over blobStore by default) and noteLogger
 frontend/test/support/test_blobs.dart: addressesNamedByTwoNotes; UnreachableBlobServer
 frontend/test/sync/blob_service_test.dart: two-address attach tests; copyHeld group
 frontend/test/sync/blob_store_test.dart: plaintext arguments and the three lookup tests gone
 frontend/test/sync/http_blob_transport_test.dart: a 200 named without "dedup"
 frontend/test/sync/blob_collector_test.dart: plaintext argument gone
-frontend/test/sync/outbox_gate_test.dart: group "a forked edit holding pictures" (4)
+frontend/test/sync/outbox_gate_test.dart: group "a forked edit holding pictures" (4); the signed-out one checks the log line
 frontend/test/sync/rejoin_reconciliation_test.dart: restore with pictures; trashing edit seals nothing
 frontend/test/notes/editor_session_test.dart: group "with pictures on the note" (4)
 frontend/test/notes/note_attachments_test.dart: the conflict group through ConflictReviewCubit; sharing test deleted
@@ -112,8 +114,9 @@ new:
   outbox_gate_test (through SyncEngine.flush): >-
     the copy seals again what the note names and takes over the rest;
     leaves off an unheld and an unopenable picture, still copies, reaches
-    no blob server; with nobody signed in still takes over; no seal while
-    a transaction is open
+    no blob server; with nobody signed in still takes over and logs one
+    info line for the picture it left off; no seal while a transaction is
+    open
   rejoin_reconciliation_test (through the reconciler): >-
     a restored copy has new addresses for every picture and each opens; a
     trashing edit makes no copy and adds nothing pending
@@ -128,7 +131,7 @@ new:
     no bytes; a copy restored from the trash has no pictures
   two_notes_check: one test per path (fork, restore, closing and launch release, keep mine) also checks addressesNamedByTwoNotes is empty
 risk checks: >-
-  seven single-guarantee breaks in scratch copies, results in 40-log.md.
+  eight single-guarantee breaks in scratch copies, results in 40-log.md.
   Each failed the tests it should, except sealing after _openNotes.remove,
   which no test can see: since B032 the note holds the version either way
 done gate greps: all as the plan expects (plaintextHash etc. nothing; dedup
@@ -145,10 +148,12 @@ not run: the by-hand stack checks, which the plan does not name
 
 - **ADR-0014.** §4 is now the four rules as a block, each with its reason,
   plus two paragraphs: seal only from bytes this device holds (r15), and
-  decide before the transaction. Seven rejected shapes were added to
-  `alternatives`, citing r11, r14 and r15. The cost bullet now says a copy
-  costs a seal and an upload. `built_note` no longer lists F083's half. No
-  `revised` date was added, because 2026-09-13 is already there.
+  decide before the transaction. Four product-level rejected shapes were
+  added to `alternatives`, citing r11, r14 and r15: sealing every picture
+  of a copy again, sealing the kept version again, downloading a missing
+  picture, and a copy that waits for its bytes. The cost bullet now says a
+  copy costs a seal and an upload. `built_note` no longer lists F083's
+  half. No `revised` date was added, because 2026-09-13 is already there.
 - **`doc/encryption.md`.** The plaintext-hash paragraph is gone. The
   address paragraph now says every blob has its own content key, so the
   same image on two notes is two blobs.
@@ -156,8 +161,11 @@ not run: the by-hand stack checks, which the plan does not name
   of its own" takes the dedup section's place. A new section, "A copy gets
   pictures of its own", carries the trap *A copy's pictures are decided
   before the transaction that writes it, and the resolution writes what it
-  is handed*. It binds the five files the plan names. `copyHeld` was added
-  to the seams block, and detach has its new reason.
+  is handed*. It binds the five files the plan names. The three
+  implementation shapes that lost (sealing inside the transaction, sealing
+  after it, sealing later on the attachment loop) are listed under the
+  trap rather than in the ADR. `copyHeld` was added to the seams block,
+  and detach has its new reason.
 - `persistence.md`, `attachment-grid.md`, `architecture.md` (index row),
   `outbox-gate.md` and `rejoining-an-account.md` were updated as planned.
 - **Left alone on purpose:**
@@ -172,15 +180,15 @@ not run: the by-hand stack checks, which the plan does not name
 
 ## Follow-up
 
-- **The launch release depends on the sync module's session.**
-  `releaseHeldVersions` runs after the first frame and asks
-  `SyncModule.blobService`. On a device whose session is not assembled by
-  then, a copy made at launch leaves off the pictures the held version
-  names. This is the "nobody signed in" case the plan accepts. Read, not
-  run: the `SyncModule` constructor calls `_onSessionChanged`, which
-  builds the pipeline synchronously when the session and keyring are
-  already restored. It has not been checked on a device.
-- **The detach reason is interim.** It now says "reclaiming a blob is the
-  collection sweep's". F084 replaces the sweep with explicit deletes and
-  rewrites that sentence in all four places: `NoteService.detach`,
-  `EditorSession.detachBlob`, `AttachmentViewer` and `attachment-grid.md`.
+- **F084 gains the keep-mine gap** (description context, an open question
+  and its `ai_confidence_reason`; the store edit is not committed, because
+  roady commits only a task's own status changes). `keepMineOf` drops a
+  picture only the original had from the original's list, and once F084
+  removes the sweep nothing deletes it. The rule, from the maintainer: a
+  local write that drops an entry deletes that blob, unless the same write
+  moved it to another note. The open question added with it: applying the
+  account's version on the fork path drops a picture that only the queued
+  edit names, one transaction before the gate moves it to the copy, so the
+  rule must not delete there.
+- **The detach reason is interim.** F084's acceptance criteria already
+  cover rewriting it.
