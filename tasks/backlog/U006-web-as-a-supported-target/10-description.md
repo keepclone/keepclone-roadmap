@@ -56,6 +56,17 @@ is unreadable, and `SyncEngine._pushQueued` needs the ack — `firstSeq` and
 `seqByClientChangeId` for `trackServerVersion` — so a beacon would deliver
 bytes and leave every row queued anyway.
 
+## Attachments on web: fetched on demand
+
+Every other client keeps a full copy of the account's attachments
+(`F086`, ADR-0014). Web will not, because browser storage is bounded and
+the browser may evict it. The intention, recorded by the maintainer on
+2026-09-13 (`doc/design-notes/2026-09-13-attachments-simplified.md`): a
+web client downloads an attachment only when something is about to draw
+it, and keeps a note's history on the server (`F089`). That the web build
+does not run today is not a reason to decide otherwise, because web is
+meant to be made to work.
+
 # Goal
 
 Decide the position first, then either build the responsive layout and the

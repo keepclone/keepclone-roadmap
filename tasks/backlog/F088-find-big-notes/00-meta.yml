@@ -1,17 +1,24 @@
 id: F088
 title: "Find the notes that take the most space, and delete their history"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E15
+milestone: v4
+abstract: "What each note costs, and a way to give back its history"
+components:
+  - frontend
+depends_on:
+  - F083
+  - F084
+impact: 5
+confidence: 6
+ease: 4
+ICE: 120
+evidence_confidence: 6
+consistency: 7
 created: 2026-09-13
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Captured from the maintainer's sketch in the 2026-09-13 design session.
+  The server capabilities are checked; the screen, its place beside F028
+  and the effect on a sibling device are not. Preparation against the code
+  and F028 takes it to 3 or higher.

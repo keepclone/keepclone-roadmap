@@ -1,17 +1,22 @@
 id: F089
 title: "Keep a note's history on the device"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E15
+milestone: v4
+abstract: "The versions the server holds, kept locally, fetched after everything else"
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 5
+ease: 4
+ICE: 80
+evidence_confidence: 5
+consistency: 7
 created: 2026-09-13
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Captured from the maintainer's direction in the 2026-09-13 design session
+  (history last, in the background). The claim that a first sync walks every
+  version was read off the docs, not tested, and the questions shared with
+  F028 and F045 are unexamined. Preparation with those tasks takes it higher.

@@ -1,29 +1,29 @@
 id: F077
-title: "Answer an attachment the server refuses, and an account that is full"
+title: "Say that the account is full, and which attachment is too large"
 status: backlog
 epic: E01
 milestone: v2
-abstract: "ADR-0028 files quota under 'temporary', and a full account never frees itself"
+abstract: "A full account pauses what adds and says how to free space; a refused attachment says so on its tile"
 components:
   - frontend
 depends_on:
-  - F069
-  - F078
   - F035
+  - F084
+  - F085
 impact: 6
 confidence: 8
-ease: 5
-ICE: 240
+ease: 6
+ICE: 288
 evidence_confidence: 9
 consistency: 6
 created: 2026-09-10
-updated: 2026-09-12
+updated: 2026-09-13
 ai_confidence: 3
 ai_confidence_reason: >-
-  Created out of F015's split on 2026-09-10; updated on 2026-09-12 against
-  the ceiling F035 built, with both refusal paths read in the client code.
-  That update sharpened the acceptance criteria and added the push half,
-  which caps this at 3 until preparation grounds it again. Two design
-  questions stay open for the maintainer - where "full" lives, and how the
-  client learns there is room again; answering them in preparation takes
-  it to 5.
+  Re-scoped on 2026-09-13 by the design session that came out of this task's
+  first preparation. The full state, the storage bar, the remedies and the
+  too-large tile were all settled with the maintainer, which also resolves
+  the two questions the old description left open. A scope change caps this
+  at 3 until preparation grounds it against the code as it stands after
+  F084 and F085. The read interval, the wording and the rendered marks are
+  still open.

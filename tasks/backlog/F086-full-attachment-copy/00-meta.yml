@@ -1,17 +1,23 @@
 id: F086
 title: "Keep every attachment of the account on the device"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E15
+milestone: v2
+abstract: "Offline-first means the pictures too, not only what was scrolled to"
+components:
+  - frontend
+depends_on:
+  - F085
+impact: 6
+confidence: 7
+ease: 5
+ICE: 210
+evidence_confidence: 7
+consistency: 7
 created: 2026-09-13
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The full copy and its priorities were settled with the maintainer in the
+  2026-09-13 design session and are recorded in ADR-0014. Two things are
+  open: how progress is reported, and how one failing download is kept out
+  of the way of the rest. Preparation closes both.

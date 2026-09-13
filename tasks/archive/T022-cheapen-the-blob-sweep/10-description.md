@@ -4,6 +4,13 @@
 
 The sweep transfers O(account) every run to answer "nothing to do"
 
+**Deprecated on 2026-09-13.** There will be no sweep left to make cheap.
+The 2026-09-13 design session
+(`doc/design-notes/2026-09-13-attachments-simplified.md`, ADR-0014) made
+deleting an attachment explicit, and `F084` removes the sweep, its listing
+and `:collect` altogether. This task's first open question — whether the
+client should hold every blob — was answered yes (`F086`).
+
 # Context
 
 `F071` shipped blob collection. It works and its rails are sound; what it

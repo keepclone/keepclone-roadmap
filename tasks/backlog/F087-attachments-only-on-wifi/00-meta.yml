@@ -1,17 +1,24 @@
 id: F087
 title: "Download attachments only on Wi-Fi, when asked to"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E15
+milestone: v4
+abstract: "A per-device setting that keeps the full copy off mobile data"
+components:
+  - frontend
+depends_on:
+  - F086
+impact: 3
+confidence: 6
+ease: 6
+ICE: 108
+evidence_confidence: 4
+consistency: 8
 created: 2026-09-13
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Captured as a basic idea at the maintainer's request during the
+  2026-09-13 design session, with no detail examined. The platform support
+  for "metered" and the dependency that reports it are unexplored.
+  Preparation against the code takes it to 3; answering the open questions
+  takes it higher.
