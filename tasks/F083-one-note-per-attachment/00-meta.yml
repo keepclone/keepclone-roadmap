@@ -1,0 +1,18 @@
+id: F083
+title: "Give every attachment one note, and a copy its own attachments"
+status: ready
+epic: E15
+milestone: v2
+abstract: "No dedupe, and a copied note seals its pictures again"
+components:
+  - frontend
+depends_on:
+  - B032
+impact: 6
+confidence: 8
+ease: 5
+ICE: 240
+evidence_confidence: 8
+consistency: 7
+created: 2026-09-13
+ai_confidence: 5
