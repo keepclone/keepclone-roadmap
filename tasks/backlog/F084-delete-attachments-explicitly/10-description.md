@@ -44,6 +44,42 @@ Decided with the maintainer: the server may see a delete arrive next to a
 note's purge, just as it already sees an upload arrive next to the push
 that names it. What it stores still ties no blob to a note.
 
+The review of `F083` (2026-09-13) found another way a blob loses its last
+reference, and the maintainer settled the rule for it. Keep mine
+(`NoteService.keepMineOf`) writes the copy's content over the original, so
+a picture only the original had drops out of the original's list. Today
+the sweep collects that blob; once this task removes the sweep, nothing
+does. The copy's own pictures are not affected: they move to the kept note
+in the same write.
+
+**This is not a third act.** Removing a picture is itself a local write
+that drops an entry, so ADR-0014 §5 keeps its two acts and widens the
+first:
+
+```yaml
+acts_that_delete:
+  - a local write drops an entry from a note's attachment list that the
+    same write did not move to another note
+  - a note leaves the device
+```
+
+**Applying a version from the account never deletes on the server.** Also
+decided in that review, and it follows from ADR-0014: the device that
+removes a picture is the one that deletes it.
+
+```yaml
+applying_a_version:
+  server: >-
+    never deletes anything. If the version dropped a picture, the device
+    that dropped it has already deleted it. On the fork path the picture was
+    never in the account's version: the pull applies that version over a
+    note whose edit is still queued, and the conflict copy takes the picture
+    over at the gate
+  local_bytes: >-
+    may be freed, but never those of a blob still waiting to upload,
+    because those bytes are the only copy
+```
+
 `git revert --no-commit bcfdaa6` (F071's commit) is a fair start on the
 client half. It conflicts with `51c22df` (F035) in ADR-0014 and the
 attachment slice docs, and it does not reach the server's listing and
@@ -89,6 +125,9 @@ back the moment the user deletes, with no inference and nothing to guard.
 - In the deleted-elsewhere restore, the copy has to be sealed before the
   original's blobs are deleted. Preparation checks that ordering against
   `RejoinReconciler`.
+- Where the drop rule lives: in each write that drops an entry, or once,
+  where a note's attachment list is replaced, and how that place knows the
+  same write moved an entry to another note.
 
 # Evidence
 

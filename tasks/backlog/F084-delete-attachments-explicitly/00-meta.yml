@@ -19,7 +19,9 @@ created: 2026-09-13
 ai_confidence: 3
 ai_confidence_reason: >-
   The behaviour was settled with the maintainer in the 2026-09-13 design
-  session and is recorded in ADR-0014. Three implementation shapes are
-  still open: the response codes and where the marker lives, how an
-  offline delete is queued, and the ordering against the rejoin restore.
-  Preparation closes those.
+  session and is recorded in ADR-0014. F083's review settled the drop rule
+  and that applying a version never deletes on the server. Four
+  implementation shapes are still open: the response codes and where the
+  marker lives, how an offline delete is queued, the ordering against the
+  rejoin restore, and where the drop rule lives. Preparation closes
+  those.
