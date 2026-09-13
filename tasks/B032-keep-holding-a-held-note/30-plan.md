@@ -114,6 +114,12 @@ frontend/doc/architecture/editor.md:
   paragraphs (the read is inside the transaction), and the trap
 doc/architecture/sync-loop.md:
   the "A note with a live editor is the exception" paragraph
+frontend/doc/architecture/outbox-gate.md:
+  added in execution — the clause saying what `frozen-by-owning-domain`
+  is today, which criterion 6's "wherever" reaches
+frontend/doc/architecture/settings-and-bootstrap.md:
+  added in execution — the clause naming the one case a note is not
+  overwritten, for the same reason
 ```
 
 ## Task Checklist
