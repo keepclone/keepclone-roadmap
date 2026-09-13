@@ -147,8 +147,8 @@ not run: the by-hand stack checks, which the plan does not name
 ## Documentation
 
 - **ADR-0014.** §4 is now the four rules as a block, each with its reason,
-  plus two paragraphs: seal only from bytes this device holds (r15), and
-  decide before the transaction. Four product-level rejected shapes were
+  a paragraph on sealing only from bytes this device holds (r15), and one
+  sentence saying a copy's pictures are decided before it is written. Four product-level rejected shapes were
   added to `alternatives`, citing r11, r14 and r15: sealing every picture
   of a copy again, sealing the kept version again, downloading a missing
   picture, and a copy that waits for its bytes. The cost bullet now says a
@@ -180,15 +180,14 @@ not run: the by-hand stack checks, which the plan does not name
 
 ## Follow-up
 
-- **F084 gains the keep-mine gap** (description context, an open question
-  and its `ai_confidence_reason`; the store edit is not committed, because
-  roady commits only a task's own status changes). `keepMineOf` drops a
-  picture only the original had from the original's list, and once F084
-  removes the sweep nothing deletes it. The rule, from the maintainer: a
-  local write that drops an entry deletes that blob, unless the same write
-  moved it to another note. The open question added with it: applying the
-  account's version on the fork path drops a picture that only the queued
-  edit names, one transaction before the gate moves it to the copy, so the
-  rule must not delete there.
+- **F084 gains the keep-mine gap, decided** (description context, one
+  open question on where the rule lives, and its `ai_confidence_reason`;
+  the store edit is not committed, because roady commits only a task's own
+  status changes). `keepMineOf` drops a picture only the original had, and
+  once F084 removes the sweep nothing deletes it. ADR-0014 §5 keeps two
+  acts with the first widened: a local write drops an entry the same write
+  did not move to another note, and a note leaves the device. Applying a
+  version from the account never deletes on the server, and may free local
+  bytes but never those of a blob still waiting to upload.
 - **The detach reason is interim.** F084's acceptance criteria already
   cover rewriting it.

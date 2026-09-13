@@ -149,3 +149,23 @@ can tell the two orders apart.
   pictures both notes name are left off, and those stay on the held
   version. The restore path always runs inside a flush and so always has
   a service.
+
+## Second review round, 2026-09-13
+
+- **§4's transaction paragraph is one sentence**, at the maintainer's
+  call: "A copy's pictures are decided before the copy is written." The
+  reasons live under the trap in `attachments.md`.
+- **F084's open question is answered, by the maintainer.** It follows
+  from ADR-0014, where the device that removes a picture is the one that
+  deletes it:
+  - Applying a version from the account never deletes on the server. On
+    the fork path the picture was never in the account's version, and the
+    conflict copy takes it over at the gate.
+  - An apply may free local bytes, but never those of a blob still
+    waiting to upload.
+  - It is not a third act. §5 keeps two, with the first widened to "a
+    local write drops an entry the same write did not move".
+
+  F084 records all three as decided. What is left open there is where
+  the rule lives, an implementation shape for preparation.
+  `ai_confidence_reason` changed to match; scores and status did not.
