@@ -251,6 +251,11 @@ frontend/doc/architecture/persistence.md: the blobs paragraph (~110)
 frontend/doc/architecture.md: the attachments index row ("why dedup is local")
 frontend/doc/architecture/outbox-gate.md: prepareFork
 frontend/doc/architecture/rejoining-an-account.md: prepareDeleted
+# added during execution (see 40-log.md)
+frontend/lib/notes/data/note_repository.dart: addAttachment's "what content addressing already says" sentence
+frontend/lib/sync/data/attachment_api_client.dart: upload's "the same image on a second note" reason for a 200
+frontend/test/support/test_blobs.dart: addressesNamedByTwoNotes, and UnreachableBlobServer moved out of test_services
+frontend/test/notes/editor_session_test.dart: the held-release tests, beside B032's
 ```
 
 ## Task Checklist
