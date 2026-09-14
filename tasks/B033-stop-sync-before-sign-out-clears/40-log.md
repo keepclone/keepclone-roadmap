@@ -125,3 +125,37 @@ greps: every line as the plan expects (auth_service imports no sync/; two
   sync_module.dart; "bound to nobody" twice in ADR-0013; the sign-out order
   in auth.md)
 ```
+
+## Review, round 1 (maintainer, 2026-09-14)
+
+Sent back with two changes, both the maintainer's:
+
+```yaml
+blob_image_after_the_stop: >-
+  "the same bug B033 closes" — closed inside sync. SyncActive carries a
+  closeBlobs hook, SyncModule wires BlobService.close to it, and cutOff
+  calls it right after cancelling the pass. BlobService.open checks the
+  closed mark before it stores and hands the picture back unkept.
+  Beyond the literal ask: close() also waits for a store open had already
+  begun, because a check alone leaves the store it passed racing the
+  clear — the same shape as the queue's stop. The "Seen and left alone"
+  entry above is superseded by this.
+resume_each_on_its_own: >-
+  _resume runs each writer's resume in its own try and logs a failure
+  (AuthService takes a Logger now). The rebind in the failed sign-out's
+  recovery got the same treatment: a failure there is logged and no
+  longer replaces the clear's error, which is the same "hide the original
+  error" the maintainer named. AccountDataWriter.resume no longer promises
+  not to throw.
+never_finishing_seal: stays a follow-up (maintainer)
+```
+
+Checked that the new tests can fail: without the closed check in
+`BlobService._keepFetched`, the e2e "a picture being drawn whose download is
+answered after signing out keeps nothing" and the unit "keeps nothing of a
+download answered after it was closed" go red; with `_resume` back to a plain
+loop, "is resumed each on its own when a resume fails" goes red.
+
+Gate after round 1: format 0 changed; analyze clean; `fvm flutter test`
++2431, all passed; `cairn arch check` and `cairn adr check` no findings;
+every grep line as the plan expects.

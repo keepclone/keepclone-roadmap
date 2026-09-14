@@ -30,8 +30,9 @@ still in the debounce buffer and a closed editor still sealing a picture
 are in the warning. Where to look first:
 
 ```yaml
-order_and_failure: frontend/lib/auth/domain/auth_service.dart (signOut, _stopWriters, _stayBehindFailedSignOut)
-the_cut_off:       frontend/lib/sync/domain/sync_scheduler.dart (cutOff) — closes the client before waiting, unlike _release
+order_and_failure: frontend/lib/auth/domain/auth_service.dart (signOut, _stopWriters, _stayBehindFailedSignOut, _resume)
+the_cut_off:       frontend/lib/sync/domain/sync_scheduler.dart (cutOff) — closes the client and the blob service before waiting, unlike _release
+drawings:          frontend/lib/sync/domain/blob_service.dart (close, _keepFetched) — a download answered after the cut-off is not kept
 queue_stop:        frontend/lib/sync/data/snapshot_queue.dart (stop, _heldByStop) — waits for a snapshot already past its check
 notes_writer:      frontend/lib/notes/domain/note_service.dart (trackSettle, settleSessions, stopWriting)
 binding:           AuthService._reconcileLocalData (unbound is wiped) and restore (unbound is bound)
@@ -43,9 +44,11 @@ binding:           AuthService._reconcileLocalData (unbound is wiped) and restor
 frontend/lib/auth/domain/account_data_writer.dart: new — the hook and its contract
 frontend/lib/auth/domain/auth_service.dart: >-
   addAccountDataWriter (returns its removal), settleAccountDataWriters,
-  signOut's order; a failed stop or clear resumes what was stopped (in
-  reverse), rebinds the database to the session's account, rethrows.
-  Enrolment wipes an unbound database; restore binds an unbound one.
+  signOut's order; a failed stop or clear rebinds the database to the
+  session's account and resumes what was stopped, in reverse, each on its
+  own — a failed rebind or resume is logged and does not replace the
+  error that is rethrown. Takes a Logger. Enrolment wipes an unbound
+  database; restore binds an unbound one.
 frontend/lib/auth/domain/local_account_data.dart: class doc — when the binding is written, and why unbound means nobody's
 frontend/lib/auth/presentation/account_screen.dart: >-
   settles before counting; a failed settle is logged and adds "Some recent
@@ -56,8 +59,11 @@ frontend/lib/sync/sync_module.dart: >-
   implements AccountDataWriter: settle = makeBufferedEditsDurable (also
   the first half of deliverOnTheWayOut); stop = queue stop + scheduler
   cut-off, remembering the session it stopped under; resume = reopen and
-  assemble a fresh stack; any other session value ends the stop.
-frontend/lib/sync/domain/sync_scheduler.dart: cutOff — stop the timer, forget the stack, cancel the pass and keep it, close the client, wait for flush and pass
+  assemble a fresh stack; any other session value ends the stop. Wires
+  closeBlobs to the session's BlobService.close.
+frontend/lib/sync/domain/sync_scheduler.dart: cutOff — stop the timer, forget the stack, cancel the pass and keep it, close the blobs and the client, wait for flush, pass and a blob being kept
+frontend/lib/sync/domain/sync_activation.dart: SyncActive.closeBlobs, the hook a cut-off closes the stack's BlobService through
+frontend/lib/sync/domain/blob_service.dart: close — open keeps nothing it downloads afterwards and hands the picture back; close waits for a store open had already begun
 frontend/lib/sync/data/snapshot_queue.dart: stop/reopen; while stopped flush, flushAll and resumeScheduled write nothing and markDirty buffers nothing
 frontend/lib/notes/domain/note_service.dart: trackSettle, settleSessions, stopWriting, resumeWriting; releaseHeldVersions honours the stop before each note
 frontend/lib/notes/domain/editor_session.dart: dispose hands its settle to NoteService.trackSettle
@@ -69,7 +75,7 @@ frontend/lib/app.dart: registers _NotesWriter (over NotesModule) then SyncModule
 ```yaml
 fvm dart format .: no changes left
 fvm flutter analyze: No issues found
-fvm flutter test: +2425, All tests passed (baseline +2373)
+fvm flutter test: +2431, All tests passed (baseline +2373)
 cairn arch check: no findings
 cairn adr check: no findings
 greps:
@@ -91,12 +97,14 @@ new_tests:
     a closed editor's picture counted once settled; leaving the foreground
     between stop and clear; resumeScheduled during a sign-out; a closed
     editor sealing, then sign-out; the launch release sealing, then
-    sign-out; enrolling into another account afterwards (no old notes,
+    sign-out; a drawing's download answered after the sign-out keeps
+    nothing and is not waited for; enrolling into another account afterwards (no old notes,
     first pull from null); the next sign-in pushing an edit
-  test/auth/auth_service_test.dart: order; settle order; removal; clear failure (resume in reverse, binding back); stop failure; restore binds/leaves/no session; revocation after a binding restore keeps work; unbound enrolment wipes
+  test/auth/auth_service_test.dart: order; settle order; removal; clear failure (resume in reverse, binding back); a resume that throws (logged, the rest resumed, the clear's error rethrown); a rebind that throws (logged, resumed, same error); stop failure; restore binds/leaves/no session; revocation after a binding restore keeps work; unbound enrolment wipes
   test/auth/account_screen_test.dart: nothing settling; buffered edit counted; closed editor still settling counted (dialog waits); settle failure line + still signs out; sign-out failure snackbar, page and session stay; sign-out with the real writers under a fake clock
   test/sync/sync_module_test.dart: settle; stop drops buffer, closes client, writes nothing on the way out; stop does not wait on a silent server; resume on a new client; next session after a stop; stop before the launch drop
-  test/sync/sync_scheduler_test.dart: cut-off releases before flush and pass end and completes after both; completes at once when idle; no loop afterwards; next activation runs
+  test/sync/sync_scheduler_test.dart: cut-off releases and closes blobs before flush and pass end and completes after both; closes blobs where a release does not; completes at once when idle; no loop afterwards; next activation runs
+  test/sync/blob_service_test.dart: a download answered after close is handed back and not kept; close waits for a download already being kept
   test/sync/snapshot_queue_test.dart: stopped drops buffer and debounce; markDirty while stopped; resumeScheduled while stopped; stop waits for a snapshot being taken; a failing one does not fail the stop; reopen
   test/notes/editor_session_test.dart: settleSessions and stopWriting wait for a closed session's writes; idle completes at once; failing settle logged; release refused while stopped and again after resume; release after a settle; release under way stops after its note
 existing_tests_changed: >-
@@ -112,10 +120,12 @@ by_hand: none — no device or live-stack check is part of this plan
 ```yaml
 frontend/doc/architecture/auth.md: >-
   "Signing out" section with its SD, the hook, why notes is a writer and
-  goes first, why sync cuts off, the dialog and the failure paths; the trap
+  goes first, why sync cuts off and closes the blobs, the dialog and the
+  failure paths (each writer resumed on its own); the trap
   "A closed editor still writes, so signing out has to wait for it" binding
   auth_service.dart, sync_module.dart, note_service.dart, editor_session.dart
-frontend/doc/architecture/sync-scheduler.md: the cut-off beside the release; the queue's reason to be in the module
+frontend/doc/architecture/sync-scheduler.md: the cut-off beside the release, closing the blobs too; the queue's reason to be in the module
+frontend/doc/architecture/attachments.md: a closed BlobService keeps nothing it downloads
 frontend/doc/architecture/editor.md: closing never waits on the settle; signing out does
 frontend/doc/architecture/rejoining-an-account.md: the binding is written on every path that leaves a device signed in; unbound is wiped
 doc/adr/0013-deletion-via-tombstone-and-purge.md: >-
@@ -140,11 +150,6 @@ left_alone: >-
   gate. Visible, not silent; accepted in the plan.
 - **A seal that never ends holds the dialog and the stop.** Local work
   only, not guarded, not seen in the tests.
-- **`BlobImage` drawing on the list under the account screen** fetches
-  through `BlobService.open`, which is no registered writer. Closing the
-  client aborts the download; what remains is bytes that had already
-  arrived and were being opened at the stop, which would be stored after
-  the clear. Narrow, and outside this plan.
 - **The cut-off waits behind an activation already being applied.** Only
   reachable when a session change's release is still waiting on a flush —
   a revocation with the account screen left on the navigator — and then
