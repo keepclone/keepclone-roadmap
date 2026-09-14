@@ -1,6 +1,6 @@
 id: B033
 title: "Stop syncing before signing out empties the device"
-status: ready
+status: review
 epic: E03
 milestone: v2
 abstract: "A flush still running at sign-out writes the old account back into an empty database"
