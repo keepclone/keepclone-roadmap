@@ -81,3 +81,28 @@ expectation.
 - The shared `:8080` stack had been up three days, older than `main`'s last
   backend commit. `test_live/` ran against a stack of this branch on
   `:8093` (project `keepclone-agent1-f085`), taken down afterwards.
+
+## Review round (maintainer, 2026-09-14)
+
+- **The launch drop's guarantee held by timing, not by the code.** `run()`
+  was only *started* before `SyncModule` was built; its pending read comes
+  after the first await inside the transaction, by which time the module had
+  already assembled a `BlobService`. The first seal came later only because
+  the first tick is five seconds away and the picker needs a person. A flush
+  at launch could have let a fork's `prepareFork` seal a copy's picture that
+  the drop deleted before the copy named it. `SyncModule` now takes the
+  drop's future (`unnamedBlobsDropped`, required at every construction site)
+  and follows the session only once it completes, so no stack and no
+  `BlobService` exist until the drop is done. A disposal before then
+  assembles nothing afterwards. Module tests prove both, and both fail when
+  the module ignores the future.
+- **An epoch this keyring does not hold yet is a missing key.**
+  `BlobEnvelope.open` threw `BlobEnvelopeException` for it, against its own
+  KDoc, which reserves that type for bytes no key would open. It now throws
+  `DecryptionFailure`: the tile keeps the grey box, and a pass fetching such
+  a picture stops asking and announces nothing. Tests on the envelope, the
+  tile and the wanted set fail without it. The result's follow-up about it
+  is gone.
+- **`frontend/doc/slices/notes/notes.md` still said detaching leaves the
+  bytes alone**, untrue since F084. It now says taking a picture off deletes
+  it, and that which blobs go is this slice's decision.
