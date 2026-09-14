@@ -137,3 +137,45 @@ cairn_arch_check: no findings
 cairn_adr_check: no findings
 greps: as the plan expects
 ```
+
+## Review, first round (maintainer, 2026-09-14)
+
+The three calls stand as the maintainer's: a refused upload keeps its row,
+a failed upload stops only the uploads, any status backs a download off.
+Four fixes came back:
+
+```yaml
+sqlite_variable_limit_is_a_bug: >-
+  The maintainer: flutter test loads the system SQLite, which Ubuntu builds
+  with a much higher limit; the app ships sqlite3_flutter_libs' SQLite, where
+  a standard build allows 32766, so the free over about 33,000 pictures fails
+  on a phone. The earlier entry calling it unverified was the wrong call.
+  NoteRepository.namedAmong now asks 10,000 addresses to a statement. The
+  plan's Strategy had left that method untouched; its answer does not
+  change, only how many statements ask it. The free test runs on a database
+  wrapped in a drift QueryInterceptor that refuses any statement binding more
+  than 32766 variables, over 33,766 addresses; with chunks of 40,000 it
+  fails. package:sqlite3 exposes no way to lower the limit itself, so the
+  interceptor is how the test sees the phone's limit. The surprise is a trap
+  in persistence.md, bound to frontend/lib/*/data/**.
+grid_test_fixed_windows: >-
+  attachment_grid_view_test's arrival test waits in a bounded loop of runAsync
+  and pump (up to 500 turns of 10 ms) until the address is wanted, and again
+  until a tile holds a decoded image, instead of three fixed 50 ms windows.
+  The first one also raced: fetch finds nothing to fetch if the tile's open
+  has not made the address wanted yet.
+adr_index_row: doc/adr/README.md's ADR-0014 row said "partly built"; it now matches `cairn adr list --table`
+architecture_index_row: >-
+  frontend/doc/architecture.md's attachments.md row listed "what nothing
+  evicts"; it now names the full copy, the pass order, kept once hashed, the
+  free and the lock.
+```
+
+`cairn adr check` passed with the ADR-0014 index row stale. Rendering
+`cairn adr list --table` against the README also shows the 0016 and 0028
+rows disagreeing with their records; those predate this task and are left
+as they are.
+
+The gate after the review fixes: build_runner exit 0, format 0 files
+changed, analyze clean, 2488 tests passed, `cairn arch check` and
+`cairn adr check` no findings, gate greps as the plan expects.

@@ -43,7 +43,9 @@ the_lock: >-
 named: >-
   NoteService.namedAmong adds held versions, so every asker hears the wider
   answer: uploads, the free, the launch drop and the sign-out count. The
-  delete rule still reads NoteRepository.namedAmong. addressesNamed is the
+  delete rule still reads NoteRepository.namedAmong, which now asks 10,000
+  addresses to a statement, because the free asks about every confirmed
+  blob and a phone's SQLite binds at most 32766. addressesNamed is the
   newest-first list the backlog reads.
 answers: >-
   BlobService.fetch keeps bytes once they hash, opened or not, and refuses
@@ -60,7 +62,8 @@ rows, so a forgotten row left bytes nothing would ever free, and the plan's
 own §6 wording ("the free takes the bytes") could not be true. The log
 records this and the other judgement calls: a failed upload ends the pass's
 uploads and not its downloads; any status backs a download off, not only a
-5xx; the slice uses a clock on the pass.
+5xx; the slice uses a clock on the pass. The maintainer confirmed the first
+three in review.
 
 ## Changes
 
@@ -96,7 +99,7 @@ frontend/lib/sync/presentation/sync_status_text.dart: picturesNotOnDevice
 frontend/lib/notes/domain/note_service.dart: namedAmong includes held versions; addressesNamed, newest note first
 frontend/lib/notes/domain/note_record_handler.dart: addressesNamed; blobsIn delegates to NoteAttachment.addressesIn
 frontend/lib/notes/domain/note_attachment.dart: addressesIn, a total reader of an attachments list
-frontend/lib/notes/data/note_repository.dart: attachmentsNewestFirst
+frontend/lib/notes/data/note_repository.dart: attachmentsNewestFirst; namedAmong asks in statements of 10,000 addresses
 frontend/lib/notes/presentation/attachments/attachment_tile.dart: KDoc
 frontend/lib/app.dart: keepsEveryAttachment: !kIsWeb
 ```
@@ -108,16 +111,7 @@ ran:
   build_runner: exit 0
   dart_format: clean
   flutter_analyze: No issues found
-  flutter_test: >-
-    2488 passed (baseline 2431) in two of three full runs. The run in between
-    failed one test, "the provider a picture the account did not have yet is
-    drawn in the tile already on screen once a later pass fetches it"
-    (attachment_grid_view_test.dart:588): `Bad state: No element` from
-    `tester.renderObject<RenderImage>(find.byType(RawImage))`. The picture
-    had not been drawn yet. It did not fail again in 22 targeted runs (16 of
-    the test alone, 10 of those beside two other suites for load, 6 of the
-    whole file). The test gives the redraw two 50 ms real-time windows, and
-    the tile's path after the arrival is announced did not change.
+  flutter_test: 2488 passed (baseline 2431)
   cairn_arch_check: no findings
   cairn_adr_check: no findings
   gate_greps: every line as the plan expects (log has the baseline)
@@ -133,8 +127,10 @@ new_or_changed:
     Frees an unnamed confirmed picture and keeps named, trashed, held-only
     and pending ones. A name written just before the transaction keeps its
     picture. A store between commit and removal keeps row and bytes, and
-    the picture opens offline. Covers cancellation, and a free over 33,000
-    addresses.
+    the picture opens offline. Covers cancellation. All of it runs on a
+    database whose drift interceptor refuses a statement above 32766
+    variables, as the SQLite a phone ships does, and one free goes over
+    33,766 addresses.
   test/sync/blob_store_test.dart: >-
     The lock (removeBytes and removeHeld against a half-finished store, a
     throwing store does not block the next), the 410 settle, forgetConfirmed
@@ -153,10 +149,15 @@ new_or_changed:
   test/sync/unnamed_blob_drop_test.dart, test/auth/account_screen_test.dart: a pending picture only a held version names is kept, and counted when signing out
   test/sync/sync_screen_test.dart: the count line counts down and says nothing without a count
   test/sync/sync_module_test.dart: a real pass publishes the count and release clears it; with keepsEveryAttachment off, no count and no blob request
+  test/notes/attachment_grid_view_test.dart: >-
+    The arrival test moved from fetchWanted to fetch. It waits in a bounded
+    loop of runAsync and pump (500 turns of 10 ms) until the address is
+    wanted, and again until a tile holds a decoded image, instead of fixed
+    50 ms windows.
 mutation_checked: >-
   Removing the lock, the notes-first gate, the wanted-before-backlog order,
-  the slice, or either side of the failure policy each fails the named test
-  (log).
+  the slice, or either side of the failure policy each fails the named test.
+  So do chunks of 40,000 in namedAmong (log).
 not_run: >-
   test_live/ and golden_path_check.py, as the plan says: the wire does not
   change and the golden path attaches no picture. Nothing was checked on a
@@ -182,25 +183,27 @@ updated:
   frontend/doc/architecture/attachment-grid.md: when bytes arrive; kept-unopenable; no longer "nothing evicts"
   frontend/doc/architecture/sync-scheduler.md: a pass is short even when the work is not; the timeout trap names timedOutIn
   frontend/doc/slices/notes/notes.md: named means a note row or a held version; addressesNamed
-  frontend/doc/architecture/persistence.md, scope-and-limits.md: >-
-    Not in the plan's list. Both said nothing evicts a row, or that nothing
-    downloads before drawing, and became false.
+  frontend/doc/architecture/persistence.md: >-
+    "Nothing evicts a row" corrected. New trap: "A statement `flutter test`
+    binds can be too big for the SQLite a phone ships", bound to
+    frontend/lib/*/data/**.
+  frontend/doc/architecture/scope-and-limits.md: >-
+    It said nothing downloads before drawing, and that a removed picture
+    keeps its bytes; both became false.
+  doc/adr/README.md: ADR-0014's row says "Accepted, built", as `cairn adr list --table` renders it
+  frontend/doc/architecture.md: the attachments.md row names the full copy, the pass order, kept once hashed, the free and the lock
   doc/architecture/wire-contract.md: the client paragraph
 left_alone:
   frontend/doc/architecture/sync-status.md: it says downloads report no activity, which still holds; the count is not activity
   ADR-0032: the count is not on SyncStatus (the plan's the_status_shape)
   design notes and ADR-0014's alternatives: dated, per the boundaries
   the tile states table in attachment-grid.md: drawing does not change
+  doc/adr/README.md rows 0016 and 0028: they differ from `cairn adr list --table` too, from before this task
 ```
 
 ## Follow-up
 
 ```yaml
-android_sqlite_variable_limit: >-
-  The free asks with one bound variable per confirmed address. It passed at
-  33,000 against this machine's SQLite. The limit of the SQLite the Android
-  build bundles was not checked. Past it, the free would log severe and
-  free nothing on that device.
 names_read_every_pass: >-
   Each tick's pass reads every named address and every held row (plan
   Risks). Not measured on a large account.
@@ -210,10 +213,12 @@ the_lock_is_one_isolate: >-
 refused_is_the_pass_only: >-
   A tile's open still downloads an address whose bytes did not hash, each
   time it is asked, as before; only the pass skips it.
-a_redraw_test_on_real_time: >-
-  attachment_grid_view_test's "a picture the account did not have yet is
-  drawn ... once a later pass fetches it" failed once in a full run and not
-  in 22 targeted runs. It waits two 50 ms real-time windows for a decode.
+fixed_waits_left_in_the_grid_test: >-
+  Three other tests in attachment_grid_view_test.dart still wait one fixed
+  50 ms window of real time for a decode or a download: "two tiles drawing
+  one blob ask the pipeline once", "and the bytes it kept are the bytes it
+  draws", and "a picture the account says is deleted draws no glyph". None
+  failed here.
 no_device_check: >-
   golden_path_check.py attaches no picture, so nothing on a device shows the
   full copy or the free.
