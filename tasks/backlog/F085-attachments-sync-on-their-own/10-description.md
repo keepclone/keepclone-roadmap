@@ -64,6 +64,20 @@ that no attachment can stop a note from reaching the user's other devices.
   in `test_live/` pass. `frontend/doc/architecture/outbox-gate.md`,
   `attachments.md` and `sync-engine.md` describe the separated loops.
 
+# Carried over from F084
+
+- **A 410 on upload stops being unreachable.** Today `BlobService`
+  treats `blob_deleted` on an upload as severe and keeps the blob pending:
+  a removal takes its pending row in the same commit, so nothing reaches
+  it. Once a note is pushed before its bytes, another device can delete
+  the picture while this device's upload is still out. Then this device
+  stops owing the upload, remembers the delete, and keeps the bytes; F086
+  frees them (maintainer, 2026-09-14).
+- **The broken-tile text for a 404.** The glyph's label and the viewer's
+  sentence still say "This image is no longer on the account.", written
+  for a blob the sweep collected. Since F084 a 404 means the account never
+  stored the address, and a deleted one draws no tile at all.
+
 # Open Questions
 
 - What drives the transfer loop: a step started after each flush, or a
