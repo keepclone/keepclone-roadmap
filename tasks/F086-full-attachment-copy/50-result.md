@@ -101,6 +101,7 @@ frontend/lib/notes/domain/note_record_handler.dart: addressesNamed; blobsIn dele
 frontend/lib/notes/domain/note_attachment.dart: addressesIn, a total reader of an attachments list
 frontend/lib/notes/data/note_repository.dart: attachmentsNewestFirst; namedAmong asks in statements of 10,000 addresses
 frontend/lib/notes/presentation/attachments/attachment_tile.dart: KDoc
+frontend/lib/notes/presentation/attachments/blob_image.dart: KDoc no longer says nothing evicts
 frontend/lib/app.dart: keepsEveryAttachment: !kIsWeb
 ```
 
@@ -150,14 +151,19 @@ new_or_changed:
   test/sync/sync_screen_test.dart: the count line counts down and says nothing without a count
   test/sync/sync_module_test.dart: a real pass publishes the count and release clears it; with keepsEveryAttachment off, no count and no blob request
   test/notes/attachment_grid_view_test.dart: >-
-    The arrival test moved from fetchWanted to fetch. It waits in a bounded
-    loop of runAsync and pump (500 turns of 10 ms) until the address is
-    wanted, and again until a tile holds a decoded image, instead of fixed
-    50 ms windows.
+    The arrival test moved from fetchWanted to fetch. No test in the file
+    waits a fixed window of real time any more. Each runs a bounded loop of
+    runAsync and pump (500 turns of 10 ms) until the work it checks has
+    happened: an address wanted, a picture drawn, both tiles drawn before
+    the ask count is read. The two "no glyph" checks wait until the pipeline
+    has answered the opens they expect (_CountedPipeline), then pump once
+    more.
 mutation_checked: >-
   Removing the lock, the notes-first gate, the wanted-before-backlog order,
   the slice, or either side of the failure policy each fails the named test.
-  So do chunks of 40,000 in namedAmong (log).
+  So do chunks of 40,000 in namedAmong. So do, after the grid test's loops,
+  BlobDeleted or DecryptionFailure drawing the glyph, a deleted address
+  asked for again, and a cache key per provider (log).
 not_run: >-
   test_live/ and golden_path_check.py, as the plan says: the wire does not
   change and the golden path attaches no picture. Nothing was checked on a
@@ -198,7 +204,6 @@ left_alone:
   ADR-0032: the count is not on SyncStatus (the plan's the_status_shape)
   design notes and ADR-0014's alternatives: dated, per the boundaries
   the tile states table in attachment-grid.md: drawing does not change
-  doc/adr/README.md rows 0016 and 0028: they differ from `cairn adr list --table` too, from before this task
 ```
 
 ## Follow-up
@@ -213,12 +218,6 @@ the_lock_is_one_isolate: >-
 refused_is_the_pass_only: >-
   A tile's open still downloads an address whose bytes did not hash, each
   time it is asked, as before; only the pass skips it.
-fixed_waits_left_in_the_grid_test: >-
-  Three other tests in attachment_grid_view_test.dart still wait one fixed
-  50 ms window of real time for a decode or a download: "two tiles drawing
-  one blob ask the pipeline once", "and the bytes it kept are the bytes it
-  draws", and "a picture the account says is deleted draws no glyph". None
-  failed here.
 no_device_check: >-
   golden_path_check.py attaches no picture, so nothing on a device shows the
   full copy or the free.

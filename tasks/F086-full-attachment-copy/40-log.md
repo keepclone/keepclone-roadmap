@@ -179,3 +179,42 @@ as they are.
 The gate after the review fixes: build_runner exit 0, format 0 files
 changed, analyze clean, 2488 tests passed, `cairn arch check` and
 `cairn adr check` no findings, gate greps as the plan expects.
+
+## Review, second round (maintainer, 2026-09-14)
+
+The four fixes stand. The 0016 and 0028 README rows are not drift (the
+maintainer): `cairn adr list --table` appends the built_note text and the
+hand-kept index leaves it out, so they stay as they are, and the earlier
+entry saying they disagree was wrong.
+
+```yaml
+the_other_fixed_waits: >-
+  The four remaining fixed 50 ms windows in attachment_grid_view_test.dart
+  now wait in the bounded loop. "The bytes it kept are the bytes it draws"
+  waits until a picture is drawn. "Two tiles drawing one blob ask the
+  pipeline once" waits until both have drawn before it reads the ask count,
+  since a second ask could only come from a load still running. The two
+  absence checks, "a picture the account says is deleted draws no glyph" and
+  "a picture sealed under an epoch this keyring does not hold yet keeps the
+  placeholder", wait on a count of opens the pipeline has answered (thrown or
+  not, _CountedPipeline) and then pump once more. The pipeline is asked when
+  a load starts, so a "no glyph" check right after that ask would pass before
+  the answer reached the tile.
+mutations: >-
+  BlobDeleted or DecryptionFailure drawing the glyph, a deleted address
+  being downloaded again, and a cache key per provider instance each fail
+  their test after the loop. Mutating BlobImage's == did not fail the
+  ask-once test, because the image cache keys on obtainKey's string, not on
+  the provider.
+blob_image_kdoc: >-
+  BlobImage's KDoc still said the blob store's "rule is that nothing
+  evicts". The plan's deferral grep matches "Nothing evicts" with a capital
+  N, so this lowercase one passed it; corrected, and a case-insensitive
+  search finds no other.
+```
+
+The gate after the second round: build_runner exit 0, format 0 files
+changed, analyze clean, 2488 tests passed, `cairn arch check` and
+`cairn adr check` no findings. No fixed 50 ms wait remains in
+attachment_grid_view_test.dart, and a case-insensitive search for "nothing
+evicts" finds nothing.
