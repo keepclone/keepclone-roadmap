@@ -34,9 +34,9 @@ record flush (every 5 s)        attachment transfers (the same tick)
   bytes draws the space the record's dimensions reserve (ADR-0034), and
   the picture appears once the bytes arrive.
 - **`blobs-not-yet-stored` goes**: the hold reason, the gate's check, the
-  `RecordHandler.blobsIn` hook, the engine's `pendingBlobUploads` callback,
-  and the sentences and tests about them. ADR-0028 already lists five
-  reasons.
+  engine's `pendingBlobUploads` callback, and the sentences and tests about
+  them. ADR-0028 already lists five reasons. The `RecordHandler.blobsIn`
+  hook stays, for the launch drop (see `unnamed_blobs`).
 - **Only a blob some note still names is uploaded.** A picture sealed and
   never put on a note is dropped locally, and one taken off before it went
   up is already dropped by F084. Nothing on the server would ever find it
@@ -95,9 +95,22 @@ unnamed_blobs: >-
   before the transaction that names it, so dropping on sight would race
   both. At launch, before anything can seal (before the first flush and
   before the post-frame releaseHeldVersions, which seals copies), pending
-  blobs no note names leave the device: only a process that died between
+  blobs nothing names leave the device: only a process that died between
   the seal and the entry leaves one. Asking which addresses a note names
-  goes through the record gateway, not through a payload
+  goes through the record gateway
+unnamed_blobs_corrected_in_execution: >-
+  (maintainer, 2026-09-14) "named" for the launch drop is named by a note
+  row or by a queued outbox row's payload. On the fork path the pull
+  applies the account's version over the note before the gate finds the
+  fork, so a picture only the queued edit named is pending and named by no
+  note row; if resolving the fork fails, the branch stays held as
+  `conflict` across restarts, and a drop in that gap would delete the only
+  copy the conflict copy later names. The payload half keeps the handler
+  hook `blobsIn`. The drop checks names and deletes the rows in one
+  transaction and removes the bytes after it. It runs in `App.initState`,
+  its pending set read before `SyncModule` is built (no `BlobService`, so
+  nothing can seal); `main.dart` cannot reach the gateway before `runApp`.
+  The upload pass may keep skipping such a picture: the copy names it later
 the_sync_icon: >-
   the existing "uploading" pulse while an upload runs, from either pass.
   No count on the badge, and a transfer failure never changes health:
@@ -128,11 +141,12 @@ that no attachment can stop a note from reaching the user's other devices.
   running is pushed on the next tick. Queued blob deletes are still sent
   first in the record flush, before the pull and the push.
 - The outbox gate has no hold reason about attachments. `OutboxHold` has
-  five values, `RecordHandler` and `RecordGateway` have no hook asking
-  which blobs a payload names, and `SyncEngine` has no upload callback.
+  five values, the gate asks no payload which blobs it names, and
+  `SyncEngine` has no upload callback.
 - A blob no note names is never uploaded. One left pending by a process
   that died before naming it is gone from the device after the next launch,
-  and nothing sealed in that launch is touched.
+  and nothing sealed in that launch is touched. A picture only a queued
+  outbox row names (a fork branch held as `conflict`) survives a launch.
 - An address the account did not have is asked for again no sooner than
   its back-off allows (5 s, doubling, capped at about 5 min), and at once
   after "Sync now". Bytes that do not match their address draw the broken

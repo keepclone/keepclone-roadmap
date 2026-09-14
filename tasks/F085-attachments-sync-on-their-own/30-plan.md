@@ -131,21 +131,30 @@ cancellation, and the aborted request is not logged as a failure.
 
 **The hold goes whole.** `OutboxHold.blobsNotYetStored`, `_awaitsBlobs`,
 `_blobsNamedBy`, the `pendingBlobs` parameters, `PendingBlobUploads`,
-`DeliverPendingBlobs`, `RecordHandler.blobsIn`, `RecordGateway.blobsIn`,
-`NoteRecordHandler.blobsIn`, the attention and status branches, the reason
+`DeliverPendingBlobs`, the attention and status branches, the reason
 sentence and `outbox_blob_hold_test.dart`. `DeliverBlobDeletes` and its
-place first in `_flush` stay.
+place first in `_flush` stay. `RecordHandler.blobsIn`,
+`RecordGateway.blobsIn` and `NoteRecordHandler.blobsIn` stay for the
+launch drop's payload half (corrected in execution, below).
 
 **"Named by a note" is a gateway question over addresses.** A new hook,
 `RecordHandler.addressesNamedAmong`, answering which of a set of addresses
 this kind names (default: none), fanned out by `RecordGateway` under the
 same name, with `NoteRecordHandler` answering from
 `NoteRepository.namedAmong`. It reads the domain tables, not
-a payload. The upload stage and the launch drop both ask it.
+a payload. The upload stage and the sign-out count ask it.
 
-**The launch drop runs in `main.dart`, before `runApp`**, which is before
-anything can seal: no editor, no flush, no post-frame `releaseHeldVersions`.
-It removes the row and the bytes of every pending blob that no note names.
+**The launch drop runs in `App.initState`, before `SyncModule` is built**
+(corrected in execution, maintainer 2026-09-14: `main.dart` cannot reach
+the gateway before `runApp`, whose notes handler registers in
+`NotesModule`). It reads the pending set before any `BlobService` exists,
+so nothing sealed in this launch is in it; the post-frame
+`releaseHeldVersions` chains after it. **"Named" for the drop is wider**:
+named by a note row (`addressesNamedAmong`) or by a queued outbox row's
+payload (`RecordGateway.blobsIn`), because a fork branch held as
+`conflict` can be the only thing naming a picture the pull took off the
+note row. A queued row that cannot be read keeps every pending blob. The
+check and the row deletes are one transaction; the bytes go after it.
 Confirmed blobs are not its business (F086).
 
 **A 404 is "not yet".** The transport's `BlobNeverStored` and the service's
@@ -209,22 +218,21 @@ a_tile_timer: ties a drawing to the network; the wanted set is one place for ret
 counting_pending_uploads_on_the_badge: ADR-0032 fixes what the status carries; the tile says which picture
 progress_on_the_badge: uploads go in one piece; there is no byte count
 options_B_C_D: B illegible on pale pictures; C reads as the not-downloaded grey box; D busy, and 16 px upload/done glyphs look alike
-the_old_blobsIn_hook_for_naming: it reads payloads for the gate; the upload asks what the tables name
+the_old_blobsIn_hook_for_naming: it reads payloads; the upload asks what the tables name. It stays for the launch drop's payload half (maintainer, 2026-09-14)
 ```
 
 ## Files to Modify
 
 ```yaml
 frontend/lib:
-  main.dart: the launch drop before runApp
-  app.dart: whatever the launch drop and the pending-upload count need wired
+  app.dart: the launch drop before SyncModule is built (not main.dart; corrected in execution), releaseHeldVersions chained after it
   sync/domain/attachment_transfers.dart: new - the pass (uploads, wanted set), cancellation
   sync/domain/sync_activation.dart: SyncActive carries the transfers
   sync/domain/sync_scheduler.dart: second guard; tick/syncNow start the pass; syncNow resets back-off; release cancels it
   sync/domain/sync_engine.dart: the two callbacks, the hold and its helpers gone; class KDoc
   sync/domain/outbox_hold.dart: five values; KDoc
-  sync/domain/record_handler.dart: blobsIn gone; the "which of these addresses do you name" hook
-  sync/domain/record_gateway.dart: blobsIn gone; the fan-out for the new hook
+  sync/domain/record_handler.dart: blobsIn kept for the launch drop; the "which of these addresses do you name" hook
+  sync/domain/record_gateway.dart: blobsIn kept for the launch drop; the fan-out for the new hook
   sync/domain/record_attention.dart, sync_status.dart: the blobsNotYetStored mentions and filter gone
   sync/domain/blob_service.dart: 404 renamed and wanted; upload stage named-only; 410 on upload; the wanted fetch; class KDoc
   sync/domain/blob_store.dart: wanted set with back-off, arrival stream, pending-set watch, pending-and-named reads for the drop and the count
@@ -233,7 +241,7 @@ frontend/lib:
   sync/domain/sync_status_tracker.dart (and the latch if needed): two activity sources
   sync/sync_module.dart: builds the pass; callbacks gone; pendingUploadCount
   sync/presentation/record_attention_text.dart: branch gone
-  notes/domain/note_record_handler.dart: blobsIn gone; the new hook over namedAmong
+  notes/domain/note_record_handler.dart: blobsIn kept; the new hook over namedAmong
   notes/presentation/attachments/blob_image.dart: classification; KDoc table
   notes/presentation/attachments/attachment_tile.dart: badge, redraw on arrival, glyph label
   notes/presentation/attachments/attachment_viewer.dart: badge, redraw on arrival, glyph label and sentence
@@ -269,7 +277,7 @@ repo root:
 
 1. Baseline: run the done gate before the first edit and record each
    answer. `build_runner` first in this worktree.
-2. Remove the hold: enum value, gate, callbacks, `blobsIn` on both sides,
+2. Remove the hold: enum value, gate, callbacks,
    attention/status/text branches, the hold test, construction sites. Run
    the suite: the note is pushed while its blob is pending, and uploads are
    temporarily not wired.
@@ -280,7 +288,7 @@ repo root:
 5. The tracker's two activity sources.
 6. The 404 rename, the wanted set with back-off and its reset, the arrival
    stream; the wanted stage in the pass.
-7. The launch drop in `main.dart`.
+7. The launch drop in `App.initState`, before `SyncModule` is built.
 8. Presentation: grey box for 404, redraw on arrival, glyph label and
    sentence, the badge on tile and viewer.
 9. The sign-out warning.
@@ -300,6 +308,9 @@ repo root:
   note names it, a later pass uploads it.
 - The launch drop removes a pending unnamed blob's row and bytes, and
   leaves a pending named blob and a confirmed unnamed one alone.
+- A fork branch held as `conflict`, whose picture no note row names but
+  its queued payload does, keeps that picture across a launch
+  (maintainer, 2026-09-14).
 - An upload answered 410: not pending, remembered deleted, bytes still held.
 - `open` of an address the account has not got draws the grey box, not the
   glyph. When a later pass fetches it, the mounted tile shows the picture
@@ -379,7 +390,7 @@ cairn arch check                                               # no findings
 cairn adr check                                                # no findings
 
 # the hold is gone
-grep -rn "blobsNotYetStored\|blobs-not-yet-stored\|blobsIn\|PendingBlobUploads\|pendingBlobUploads\|DeliverPendingBlobs\|deliverPendingBlobs\|_awaitsBlobs\|_blobsNamedBy" frontend/lib frontend/test frontend/test_live frontend/doc doc --exclude-dir=_gen --exclude-dir=design-notes
+grep -rn "blobsNotYetStored\|blobs-not-yet-stored\|PendingBlobUploads\|pendingBlobUploads\|DeliverPendingBlobs\|deliverPendingBlobs\|_awaitsBlobs\|_blobsNamedBy" frontend/lib frontend/test frontend/test_live frontend/doc doc --exclude-dir=_gen --exclude-dir=design-notes
                                                                # nothing
 test ! -e frontend/test/sync/outbox_blob_hold_test.dart && echo gone
                                                                # gone
@@ -422,9 +433,10 @@ grep -rn "addressesNamedAmong" frontend/lib --exclude-dir=_gen
 - **A wanted address that never arrives** (the uploading device is lost) is
   asked every ~5 min while the app is open, and draws a grey box for good.
   Accepted (ADR-0014, "What a device draws").
-- **The launch drop reads the wrong moment.** Run after `runApp`, it can
-  race `releaseHeldVersions` or an editor. What shows it: its placement in
-  `main.dart`, and the test that a blob sealed after the drop is kept.
+- **The launch drop reads the wrong moment.** Run after `SyncModule` is
+  built, it can race `releaseHeldVersions`, a flush or an editor. What
+  shows it: its placement in `App.initState`, and the test that a blob
+  sealed after the drop is kept.
 - **Widget tests awaiting the pending-set watch deadlock** against the fake
   clock (`frontend/CLAUDE.md`). Pump and assert through the tree.
 - **A test fake transport that never completes** can hang teardown if the
