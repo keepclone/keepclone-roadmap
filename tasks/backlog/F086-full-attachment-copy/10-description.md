@@ -18,9 +18,10 @@ every device keeps a full copy of the account's attachments (ADR-0014):
   applied before any attachment is downloaded. The prioritised fetch
   before the first pull already does that for records.
 - **Recent work outranks the backlog.** Pulls and pushes keep their
-  five-second rhythm. Downloads run in F085's attachment loop, after its
-  deletes and uploads, starting with the most recently updated notes,
-  and can be interrupted at any time.
+  five-second rhythm. Downloads run in F085's transfer pass, after its
+  uploads, starting with the most recently updated notes, and can be
+  interrupted at any time. Deletes stay first in the record flush
+  (F085's preparation).
 - **The device holds what its notes name, and nothing else.** Downloading
   what is missing is one half. Freeing what no note names is the other.
 - **The web client does not do this.** Browser storage is bounded and
@@ -31,6 +32,40 @@ Arguments the session weighed and accepted:
   I open" setting can come later.
 - A first sync downloads everything over whatever network is up. "Only on
   Wi-Fi" is F087.
+
+## Widening F085's wanted set
+
+Added 2026-09-14, from the preparation of F085, where the maintainer
+settled it. F085 gives the transfer pass a **wanted set**: addresses a
+tile asked for and the account did not have yet. F085 builds it like this:
+
+- it lives in memory in `BlobStore`
+- each address backs off (5 s, doubling, capped at about 5 min), and
+  launch and "Sync now" reset it
+- when bytes arrive, the tile redraws
+- a 410 takes an address out of the set and remembers it as deleted
+
+This task **widens that set instead of replacing it**. On every build but
+web, the set grows from "what a tile asked for" to every address a note
+names that this device holds no bytes for, newest notes first. Web keeps
+F085's set as it is: only what a tile asked for.
+
+What the widening inherits, and has to hold up at full-copy scale:
+
+```yaml
+a_404: >-
+  "not uploaded yet". It backs off per address, so a whole album whose
+  uploading device is offline is asked about at most once every ~5 min
+  per picture, not every pass
+a_410: >-
+  remembered as deleted and never asked again, via the same set F084
+  added
+no_key_opens_it: >-
+  F085 keeps it out of the wanted set and draws the grey box, and today
+  `open` keeps fetched bytes only once they have opened. For a full copy
+  that means a picture no key opens is downloaded again on every pass
+  unless this task changes one of the two (see Open Questions)
+```
 
 ## Freeing bytes no note names
 
@@ -56,6 +91,12 @@ why_safe: >-
   pull applies the account's version a moment before the conflict copy
   takes over a picture only the queued edit named. That picture is waiting
   to upload, or it is moved to the copy without needing its bytes
+pending_blobs: >-
+  never freed by this task. F085 found that the picker seals before it
+  writes the entry, and a conflict copy seals before the transaction that
+  names it, so "pending and named by no note" is briefly true of a
+  picture that is about to be named. F085 drops those at launch, before
+  anything can seal. What this task frees is only confirmed blobs
 deleted_answers: >-
   an address the account answered 410 blob_deleted for is not downloaded
   again. F084 keeps that set in memory in BlobStore, and this loop uses the
@@ -92,7 +133,9 @@ the user having opened it, without slowing down the sync of notes.
   note names them.
 - An address answered with `blob_deleted` is not downloaded again, and
   does not stop the other downloads.
-- The web build keeps downloading on demand.
+- A picture whose bytes the account does not have yet is asked for again
+  with F085's back-off, and does not hold up the other downloads.
+- The web build keeps F085's wanted set: only what a tile asked for.
 - `fvm flutter analyze` is clean and `fvm flutter test` passes.
   `frontend/doc/architecture/attachments.md` describes the full copy and
   the order it is fetched in.
@@ -100,10 +143,19 @@ the user having opened it, without slowing down the sync of notes.
 # Open Questions
 
 - How the sync screen says a first download is still running (a count,
-  or bytes left), if at all.
+  or bytes left), if at all, and whether downloads pulse the sync icon the
+  way F085's uploads do.
 - How a download that keeps failing for one blob keeps from blocking the
-  rest. A deleted blob is settled above. What is still open is a
-  `blob_not_found`, repeated 5xx responses, or bytes that will not open.
+  rest. F085 settles a 404 (back-off) and a 410 (remembered), so this is
+  about the rest: bytes that do not match their address, framing that
+  cannot be read, and repeated 5xx responses.
+- A picture no key on this device opens. Either store bytes that match
+  their address whether or not they open, since opening is a matter for
+  drawing, or keep such an address out of the widened set until a keyring
+  arrives. Otherwise it is downloaded on every pass.
+- Whether the widened set is kept as a set at all, or read each pass as
+  "named, not held, not deleted", with only the back-off in memory. An
+  account's addresses can number in the thousands.
 - When the free runs relative to the download pass, and whether the names
   it reads include held versions and trashed notes. It never costs more
   than a download again, but freeing a held version's picture while its
@@ -119,4 +171,6 @@ the user having opened it, without slowing down the sync of notes.
   "Nothing evicts a blob"
 - F084's "Decided in preparation" block - `applying_a_version` and
   `drawing_a_deleted_picture`
+- F085's decisions - `the_wanted_set`, `unnamed_blobs`,
+  `a_picture_no_key_opens`, and `AttachmentTransfers` in its plan
 - `doc/adr/0014-attachments-as-content-addressed-blobs.md`
