@@ -127,16 +127,19 @@ mayAddBytes(): >-
   full.
 freed(): when full, read now.
 tryOnce(): >-
-  "Sync now". full = false, baseline = null, and read so the screen's
-  figure is fresh. If what goes out is refused again, refused() starts
-  over with a new baseline.
+  "Sync now". full = false, baseline = null, and nothing read here: the
+  scheduler reads once the flush it lets through is over, so the screen's
+  figure is fresh and a refused session is met by the flush first. If what
+  goes out is refused again, refused() starts over with a new baseline.
 read(): >-
   GET /account/storage; publish the figure. When full and a baseline
   exists, room is total_bytes < baseline.total_bytes, or limit_bytes >
   baseline.limit_bytes, or no limit_bytes. Room clears full.
-  A read that fails because the server is unreachable, times out or
-  answers 5xx changes nothing and never throws; a refused session is
-  rethrown, as everywhere else.
+  A read that fails because the server is unreachable, times out, answers
+  5xx or answers in a shape this build cannot read (UnreadableStorageFigure)
+  changes nothing and never throws; a refused session is rethrown inside a
+  flush or a pass, as everywhere else, and swallowed by the reads nobody
+  waits on.
 ```
 
 Full is **in memory, per session**. A new session (sign-in, re-enrolment)
@@ -185,8 +188,9 @@ AttachmentTransfers:
     marked too large. Downloads are untouched.
   on account_full: storage.refused()
 SyncScheduler.syncNow: calls active.storage.tryOnce() before the flush
-  and the pass start, beside askForEveryWantedNow, and has the transfers
-  retry too-large pictures once (below).
+  and the pass start, beside askForEveryWantedNow, has the transfers
+  retry too-large pictures once (below), and reads storage once the flush is
+  over unless it met a refused session.
 ```
 
 ### Too large is a column on the blob row
@@ -219,7 +223,7 @@ SyncModule:
     this session read; null with no session and before the first read
   readAccountStorage(): for the sync screen opening; nothing with no session
   tooLargeUploads: ValueListenable<Set<String>>
-  notesHoldingTooLargeUploads(): which records name those addresses, via
+  recordsHoldingTooLargeUploads(): which records name those addresses, via
     a new RecordGateway/RecordHandler hook `recordsNamingAmong` (default
     none; the note handler answers from note_attachments)
   openRecord: required constructor callback
@@ -345,7 +349,7 @@ frontend/lib/sync/data:
   blobs_table.dart: refused_too_large_at
   blob_repository.dart: the column's writes, reads and watch
   sync_repository.dart: record ids with undelivered, unheld rows
-frontend/lib/sync/sync_module.dart: assemble AccountStorage; accountFull, accountStorage, readAccountStorage, tooLargeUploads, notesHoldingTooLargeUploads, openRecord
+frontend/lib/sync/sync_module.dart: assemble AccountStorage; accountFull, accountStorage, readAccountStorage, tooLargeUploads, recordsHoldingTooLargeUploads, openRecord
 frontend/lib/sync/presentation:
   sync_status_text.dart: freeSpace sentence, explanation, inboundImpact rule, storage formatting
   record_attention_text.dart: waitingMessagesFor, too-large sentences
