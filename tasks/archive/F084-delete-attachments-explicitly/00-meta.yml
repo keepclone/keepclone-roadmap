@@ -1,6 +1,6 @@
 id: F084
 title: "Delete an attachment when it is removed, and stop guessing what to delete"
-status: review
+status: done
 epic: E15
 milestone: v2
 abstract: "Removing a picture deletes it; the sweep and its guards go"
