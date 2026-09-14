@@ -1,0 +1,19 @@
+id: F085
+title: "Sync a note at once, and its attachments on their own"
+status: ready
+epic: E01
+milestone: v2
+abstract: "A note stops waiting for its bytes; transfers leave the record flush"
+components:
+  - frontend
+depends_on:
+  - F084
+impact: 7
+confidence: 7
+ease: 3
+ICE: 147
+evidence_confidence: 8
+consistency: 6
+created: 2026-09-13
+updated: 2026-09-14
+ai_confidence: 5
