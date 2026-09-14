@@ -97,7 +97,7 @@ frontend:
   test/sync/sync_module_test.dart, test/app_test.dart: the dead listing fakes gone
   docs: attachments.md (Deleting is an act, new trap), attachment-grid.md, sync-engine.md, record-gateway.md, sync-status.md, scope-and-limits.md, architecture.md index
 root:
-  doc/adr/0014: §5 widened (a write that drops an entry), applying deletes nothing, wire answers, deletes first; built_note; revised 2026-09-14; card-height cost bullet
+  doc/adr/0014: §5 widened (a write that drops an entry), applying a version deletes nothing on the server and freeing unnamed bytes is the full copy's (§8), wire answers, deletes first; built_note; revised 2026-09-14; card-height cost bullet
   doc/adr/0035: built full, built_note gone; its row in doc/adr/README.md says built
   doc/architecture/records.md, wire-contract.md: the field's reason, "refused, not dropped", the attachment paragraphs, what never asks
 ```
@@ -149,10 +149,11 @@ though it now stands for "never stored" (404) rather than "collected".
 
 ## Follow-up
 
+- Carried into F085's description ("Carried over from F084"): a 410 on
+  upload, which becomes reachable once a note is pushed before its bytes,
+  and the broken-tile text for a 404.
 - `doc/architecture/records.md`'s "Built as of F078" paragraph still says
   nothing puts an entry on a note and nothing draws one; both have been
   built since. Not this task's claim, so not rewritten.
-- The broken glyph's sentence ("no longer on the account") describes a 404
-  that now means "never stored". Worth a wording pass with the maintainer.
-- F085 moves `deletePending` out of the record flush with the uploads; F086
-  frees the bytes of pictures another device deleted.
+- F086 frees the bytes of pictures another device deleted (ADR-0014 §5,
+  §8).

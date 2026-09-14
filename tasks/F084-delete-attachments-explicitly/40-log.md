@@ -102,3 +102,17 @@ own expectation.
   can read" in `AccountStorage.kt` / `AttachmentBlobStorage.kt` (which note
   names a blob), and ADR-0013's "orphan sweep", which is the cursor
   reconciliation.
+
+## Review round 2 (maintainer, 2026-09-14)
+
+- ADR-0014 §5 had written this task's temporary state as a decision: that
+  a device which only hears of a delete does not free the bytes, because a
+  copy may need them. F086 undoes that. §5 now keeps only that applying a
+  version deletes nothing on the server, and that freeing bytes no note
+  names belongs to the full copy (§8, F086); `built_note` carries the gap.
+- Two follow-ups went into F085's `10-description.md` at the maintainer's
+  request ("Carried over from F084"): a 410 on upload becomes reachable
+  once a note pushes before its bytes, and is then answered by no longer
+  owing the upload, remembering the delete and keeping the bytes; and the
+  broken-tile text for a 404. That edit is to another task's directory, so
+  `roady task review F084` does not commit it.
