@@ -80,3 +80,25 @@ own expectation.
   by side); panoramas keep both on screen.
 - `frontend/tool/golden_path_check.py` reads no blob table, so the new
   table needs no change there.
+
+## Review round (maintainer, 2026-09-14)
+
+- The first pass grepped for "sweep" and "collect" in the gate's names and
+  missed the sweep argued in other words. The maintainer named
+  `note_attachment.dart` (the reason an entry is refused, and the class
+  KDoc), `note_attachments_table.dart` (why the relation exists),
+  `note_attachment_test.dart`, the dead listing fakes in
+  `sync_module_test.dart` and `app_test.dart`, and ADR-0035's row in
+  `doc/adr/README.md` still saying "partly built".
+- The refusal's reason, as the maintainer put it: dropping an entry means
+  the next save pushes the note without the picture, and nothing ever
+  deletes its blob. The table's: the drop rule's "is it still named" check
+  (`namedAmong`) is a query.
+- A wider grep ("orphan", "reference set", "dedup hit", "listing",
+  "proposal") found two more of the same kind, fixed in the same pass: the
+  `blobs` getter's KDoc in `test_live/live_backend_sync_test.dart` named
+  the listing and the proposal, and `StorageCeiling.roomFor` still said
+  "dedup hit". Left alone as still true: "the reference set only a client
+  can read" in `AccountStorage.kt` / `AttachmentBlobStorage.kt` (which note
+  names a blob), and ADR-0013's "orphan sweep", which is the cursor
+  reconciliation.

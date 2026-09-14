@@ -64,6 +64,7 @@ backend:
   attachment/dto/AttachmentDtos.kt: BLOB_DELETED; sweep DTOs and codes gone
   attachment/AttachmentBlobStorage.kt, account/AccountStorage.kt, account/StorageCeiling.kt, account/AccountRepository.kt: lock reasoning stated without AccountSequence; lockAndReadLastSeq gone
   account/AccountSequence.kt: deleted
+  account/StorageCeiling.kt: roomFor says a replayed push or upload, not a dedup hit
   account/dto/AccountDtos.kt, sync/dto/SyncDtos.kt: KDoc on the per-note join no longer names the listing or dedup
   config/ApiExceptionHandler.kt: 410 blob_deleted; 409 account_seq_moved gone
   tests: AttachmentApiTest (delete, marker, race, isolation, routes), StorageCeilingApiTest (delete on a full account), ApiTestClient.deleteBlob; BlobCollectionTest deleted
@@ -92,10 +93,12 @@ frontend:
   lib/auth/presentation/account_screen.dart: sign-out warning adds queued deletes
   test: new blob_deletion_test (through SyncEngine.flush), latest_again_on_test; updated blob service/store/transport, note attachments, viewer, grid, list, account screen, rejoin, engine construction sites; blob_collector_test deleted
   test_live: delete, 410 and never-stored over the real wire; listing and collect gone
+  lib/notes/domain/note_attachment.dart, lib/notes/data/note_attachments_table.dart: the reasons for refusing an entry and for the relation, without the sweep
+  test/sync/sync_module_test.dart, test/app_test.dart: the dead listing fakes gone
   docs: attachments.md (Deleting is an act, new trap), attachment-grid.md, sync-engine.md, record-gateway.md, sync-status.md, scope-and-limits.md, architecture.md index
 root:
   doc/adr/0014: §5 widened (a write that drops an entry), applying deletes nothing, wire answers, deletes first; built_note; revised 2026-09-14; card-height cost bullet
-  doc/adr/0035: built full, built_note gone
+  doc/adr/0035: built full, built_note gone; its row in doc/adr/README.md says built
   doc/architecture/records.md, wire-contract.md: the field's reason, "refused, not dropped", the attachment paragraphs, what never asks
 ```
 
