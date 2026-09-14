@@ -1,0 +1,19 @@
+id: F086
+title: "Keep every attachment of the account on the device"
+status: ready
+epic: E15
+milestone: v2
+abstract: "Offline-first means the pictures too, not only what was scrolled to"
+components:
+  - frontend
+depends_on:
+  - F085
+impact: 6
+confidence: 7
+ease: 4
+ICE: 168
+evidence_confidence: 7
+consistency: 7
+created: 2026-09-13
+updated: 2026-09-14
+ai_confidence: 5
