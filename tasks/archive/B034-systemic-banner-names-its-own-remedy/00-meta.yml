@@ -1,6 +1,6 @@
 id: B034
 title: "Give the systemic hold banner its own remedy, not the account's"
-status: review
+status: done
 epic: E01
 milestone: v4
 abstract: "The systemic banner names the whole status's remedy, so a full account, a held note or staleness speaks for a held settings record"
