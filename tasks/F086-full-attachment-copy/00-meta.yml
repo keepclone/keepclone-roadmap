@@ -1,6 +1,6 @@
 id: F086
 title: "Keep every attachment of the account on the device"
-status: ready
+status: review
 epic: E15
 milestone: v2
 abstract: "Offline-first means the pictures too, not only what was scrolled to"
