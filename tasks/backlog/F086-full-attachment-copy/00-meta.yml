@@ -18,6 +18,7 @@ created: 2026-09-13
 ai_confidence: 3
 ai_confidence_reason: >-
   The full copy and its priorities were settled with the maintainer in the
-  2026-09-13 design session and are recorded in ADR-0014. Two things are
-  open: how progress is reported, and how one failing download is kept out
-  of the way of the rest. Preparation closes both.
+  2026-09-13 design session and are recorded in ADR-0014. Freeing bytes no
+  note names was added from F084's preparation (2026-09-14). Three things
+  are open: how progress is reported, how one failing download is kept out
+  of the way of the rest, and when the free runs. Preparation closes them.
