@@ -1,0 +1,21 @@
+id: F077
+title: "Say that the account is full, and which attachment is too large"
+status: ready
+epic: E01
+milestone: v2
+abstract: "A full account pauses what adds and says how to free space; a refused attachment says so on its tile"
+components:
+  - frontend
+depends_on:
+  - F035
+  - F084
+  - F085
+impact: 6
+confidence: 8
+ease: 4
+ICE: 192
+evidence_confidence: 9
+consistency: 6
+created: 2026-09-10
+updated: 2026-09-14
+ai_confidence: 5
