@@ -153,3 +153,12 @@ and is unchanged — but the end-to-end path has not been seen since.
   deliberately: its reader is the sign-out dialog, where a picture that will
   never upload is still one about to be lost. If that ever reads oddly, it
   is a question about signing out, not about this predicate.
+
+## Verified by the maintainer, 2026-09-16
+
+On a stack of the driving session's own built from this branch (web on
+9091, API on 8091), with the browser throttled to 3G so the upload took
+seconds: the maintainer added a picture to a synced note and closed the
+tab while the bytes were still in flight. The browser asked, "Leave site?
+Changes you made may not be saved." That is the A3 confirmation the gate
+above recorded as not run.

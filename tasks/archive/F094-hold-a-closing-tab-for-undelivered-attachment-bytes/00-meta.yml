@@ -1,6 +1,6 @@
 id: F094
 title: "Hold a closing tab for a picture whose bytes have not reached the server"
-status: review
+status: done
 epic: E01
 milestone: v2
 abstract: "A picture attached online and cut off mid-upload closes with no question"
