@@ -1,17 +1,21 @@
 id: F095
 title: "Ship the web client as its own image beside the backend"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E04
+milestone: v2
+abstract: "The backend builds and serves the client, so it knows a browser's files and a backend developer builds a Flutter SDK"
+components: [backend, frontend]
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 7
+confidence: 8
+ease: 5
+ICE: 280
+evidence_confidence: 9
+consistency: 8
 created: 2026-09-15
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 4
+ai_confidence_reason: >-
+  Every fork was put to the maintainer on 2026-09-15 and answered: two
+  images, ports and both URLs from variables, the clone stays, compose
+  at the root, one allowed origin, both proxy layouts supported. What
+  remains is how nginx renders config.json, which cannot change the outcome.
