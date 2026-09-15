@@ -85,3 +85,86 @@ server back:                          delivered within one tick, icon
 
 The origin survived every reload: the account was never re-enrolled and no
 passphrase was asked for.
+
+## Review
+
+Seven findings came back, all decided by the maintainer before this pass
+started, and two commits of theirs on the branch (`ab1b727`, `7e9510e`)
+moved ADR-0037 r5 and ADR-0021's revision to what the code should ask.
+What follows is only what a reader could not get from the diff.
+
+### The predicate was asked of the wrong moment, and the docs hid it
+
+`pendingChanges > 0` is true only once an edit is a `record_snapshots`
+row, and the debounce holds it for five seconds before it becomes one. So
+the commonest close of all — type, close — was the one that got no
+question, and every check in the first pass happened to arrive after the
+window had closed, which is why nothing caught it. The fix is two facts
+ORed in `SyncModule.hasUndeliveredWork()`, because the queue is the only
+thing that can answer for the window and it can answer synchronously.
+
+`SnapshotQueue.hasUnqueuedEdits` reads `_snapshotsUnderWay` as well as the
+buffer, and that second half is not defensive: `flush` removes the record
+from `_dirty` **before** it assembles, so a buffer-only answer goes quiet
+for the whole of the write that follows — which is exactly the moment an
+editor closing on a note is in.
+
+### The two widget tests could not fail, and the review proved it
+
+`flutter test` runs on the VM, where the conditional import resolves to
+the native half — so "the predicate is never called" and "a torn-down one
+asks nothing either" asserted the native half's own definition back at
+itself. The review broke the web file on purpose and watched them pass.
+They are gone. What replaced them drives the widget through an installer
+the test supplies, so what is asserted is the widget's own wiring: it
+installs once with the predicate it was given, and removes on dispose.
+The web installer stays untested on the VM and there is no way to change
+that here; `fvm flutter build web` and the browser run are what cover it.
+
+### One class, one definition
+
+Both halves used to declare a `HoldTheClosingTab` of their own, which is
+how the native one ended up with a constructor parameter it never read.
+The halves are now one function each — `installBeforeUnload`, which
+returns its own remover — and the widget is written once above them. The
+web half converts `.toJS` once into a local and the remover closes over
+it, which is the same guarantee the field gave and is what made the
+injected installer possible at all.
+
+### ADR-0037's F091 revision entry described a predicate that no longer exists
+
+The maintainer's two commits reworded r5, the exit paragraph and
+`built_note`, and edited the tail of the revision entry — but the entry's
+own first sentence still said "pending or uploading, never a download",
+which is not what the code asks any more. It now names
+`SyncModule.hasUndeliveredWork()` and its three cases, and points at F094
+for the bytes. No claim, alternative or argument was touched.
+
+`doc/design-notes/2026-09-15-web-as-a-supported-target.md` still says
+*pending or syncing* and was left alone on purpose: a design note is a
+dated account of the session that produced ADR-0037, and its `decisions:`
+list names the record as what carries them.
+
+### How the two new cases were verified
+
+Same method as the first run — the Chrome DevTools Protocol against the
+browser the toolbox row launches, so nothing ever sits behind the modal —
+on a stack of this task's own on `8091`, taken down with `-v` afterwards.
+
+**Type and close inside the window.** Pinning from the list is an edit
+that leaves the sync indicator on screen, which the note editor does not.
+Pinned, cancelled the selection, and closed **1322 ms** later: the browser
+put its confirmation up, `/sync/push` had not been called once since the
+edit, and the screenshot taken a moment before shows the settled
+cloud-with-a-check and **no badge** — so the status half was saying
+nothing was owed while the tab was asking. Stayed; fourteen seconds later
+the debounce had fired and the one push had gone, and closing again asked
+nothing.
+
+**A permanently refused row.** Produced by answering `/sync/push` with a
+413 through `Fetch.fulfillRequest` — 413 is in the client's own permanent
+set, so `_deliver` holds every queued row as `rejectedPermanently`. One
+unpin, one refused push, and the sync screen then read "The server refused
+the whole batch this change was in" over a single held note, with the
+icon's badge still showing 1. Closing that tab asked **nothing**, which is
+`pendingChanges == heldRows` answering false.

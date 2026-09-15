@@ -1,10 +1,12 @@
 # Result: F091
 
-## Commit
+## Commits
 
-One commit, `c5f05ed`, on
-`feat/F091-hold-a-closing-tab-with-undelivered-work`, cut from `main` at
-`ba1709d`:
+Four on `feat/F091-hold-a-closing-tab-with-undelivered-work`, cut from
+`main` at `ba1709d`. Two of them are the maintainer's, on ADR-0037 and
+ADR-0021, and are not reproduced here.
+
+`c5f05ed`, the first pass:
 
 ```
 feat(sync): ask before a browser tab closes on an undelivered edit
@@ -32,21 +34,56 @@ holds no row for.
 Closes F091
 ```
 
+`b99ee98`, answering the review:
+
+```
+fix(sync): ask the closing tab about the edit that is not a row yet
+
+The question was `pendingChanges > 0`, which is false for the five
+seconds a debounced edit spends in the snapshot buffer -- so
+type-and-close, the commonest close there is, got no question, and
+every check in the first pass happened to land after the window had
+shut. It counted the opposite case too: a row the server has refused
+for good, which staying would never deliver, so that tab would have
+gone on asking forever.
+
+SyncModule.hasUndeliveredWork() now puts two facts together. The queue
+answers synchronously for an edit still buffered or being written down
+-- both halves, since a flush drops the record before it assembles --
+and the status for a queued row no fault is holding, or bytes already
+on their way up.
+
+HoldTheClosingTab is one widget again, over a conditionally imported
+installer. That drops the duplicated class and the parameter the native
+half never read, and it lets a VM test drive the install-and-remove
+wiring rather than assert the native half back at itself, which is what
+the two tests it replaces were doing.
+
+outbox.md states the attachment window honestly -- sub-second, a minute
+behind a download backlog, indefinite once an upload was cut -- and
+hands it to F094; it names the activity latch's one-second overshoot,
+and leaves the dialog measurement where ADR-0037 keeps it.
+prototype.md and the core slice page catch up.
+
+Found by the review of F091.
+```
+
 ## Summary
 
-A browser tab closing on an undelivered edit now raises the browser's own
-confirmation, and one with nothing outstanding closes as it always did.
-The question is asked of the same status the sync indicator draws, so the
-reason is already on screen when it is asked.
-
-Three pieces, each in the slice that owns it:
+A browser tab closing while this device still holds an edit the server has
+not got raises the browser's own confirmation; one with nothing deliverable
+outstanding closes as it always did. The question is asked of the same
+facts the sync indicator draws, so the reason for it is already on screen.
 
 ```yaml
-the predicate:  SyncStatus.hasUndeliveredWork, a derived getter in the
-                sync domain
-the hook:       HoldTheClosingTab in core/lifecycle/, one export and two
-                halves behind a conditional import
-the wiring:     app.dart, outermost, handing the hook a bool Function()
+the question:  SyncModule.hasUndeliveredWork(), synchronous, two sources
+  buffered:    SnapshotQueue.hasUnqueuedEdits -- inside the debounce
+               window, or the snapshot it became still being written
+  queued:      SyncStatus.hasUndeliveredWork -- a row no fault is
+               holding, or bytes already on their way up
+the hook:      HoldTheClosingTab in core/lifecycle/, one widget over a
+               conditionally imported installer
+the wiring:    app.dart, outermost, handing the hook a bool Function()
 ```
 
 `core` reaches no feature slice, so the hook knows nothing of sync: it
@@ -57,13 +94,17 @@ same shape `OnLeavingForeground` beside it already uses for the flush.
 
 | file | what it now does |
 | --- | --- |
-| `frontend/lib/sync/domain/sync_status.dart` | carries `hasUndeliveredWork`: pending changes or an upload in flight, and never a download. A getter, so value equality is untouched and the tracker's five-second republish still rebuilds nothing |
-| `frontend/lib/core/lifecycle/hold_the_closing_tab.dart` | the export library and the contract both halves honour, including when the browser does not fire the event |
-| `frontend/lib/core/lifecycle/hold_the_closing_tab_native.dart` | renders its child and never calls the predicate; the default half, so no device build sees `package:web` |
-| `frontend/lib/core/lifecycle/hold_the_closing_tab_web.dart` | one `beforeunload` listener, added in `initState` and removed in `dispose` through **one** converted `JSFunction`; on a true answer it calls `preventDefault()` and sets the legacy `returnValue` |
-| `frontend/lib/app.dart` | wraps what it already returned, reading `_syncModule.status.value.hasUndeliveredWork` at the instant of the event |
-| `frontend/test/sync/sync_status_test.dart` | the predicate's truth table, six tests through the file's own `statusOf` |
-| `frontend/test/core/hold_the_closing_tab_test.dart` | new: the native half renders its child and asks nothing, torn down or not |
+| `frontend/lib/sync/data/snapshot_queue.dart` | answers `hasUnqueuedEdits` synchronously: the debounce buffer **and** the snapshots being written, because `flush` drops a record before it assembles |
+| `frontend/lib/sync/domain/sync_status.dart` | carries `hasUndeliveredWork`: `pendingChanges > heldRows` — every row but the ones held for a fault — or an upload in flight |
+| `frontend/lib/sync/sync_module.dart` | `hasUndeliveredWork()`, beside `deliverOnTheWayOut`, is the exit's other question and puts the two facts together |
+| `frontend/lib/core/lifecycle/hold_the_closing_tab.dart` | the one `HoldTheClosingTab`: installs on `initState`, removes on `dispose`, and takes the installer so a VM test can drive both |
+| `frontend/lib/core/lifecycle/hold_the_closing_tab_native.dart` | `installBeforeUnload` returning a remover that does nothing; the default half, so no device build sees `package:web` |
+| `frontend/lib/core/lifecycle/hold_the_closing_tab_web.dart` | `installBeforeUnload` adding one `beforeunload` listener and returning a remover closed over the **one** converted `JSFunction` |
+| `frontend/lib/app.dart` | wraps what it already returned, handing the hook `_syncModule.hasUndeliveredWork` |
+| `frontend/test/sync/snapshot_queue_test.dart` | the buffered edit and the snapshot in flight, the second driven through a stalled assembler |
+| `frontend/test/sync/sync_module_test.dart` | the two facts together: an edit is undelivered from the keystroke, not from the row |
+| `frontend/test/sync/sync_status_test.dart` | the predicate's truth table, nine tests through the file's own `statusOf` |
+| `frontend/test/core/hold_the_closing_tab_test.dart` | the widget's wiring, through an installer the test supplies |
 
 No dependency was added: `web` was already direct, at the version in the
 lock. `OnLeavingForeground`, `SyncActivityLatch`, `deliverOnTheWayOut` and
@@ -74,12 +115,15 @@ the two-second desktop exit bound are untouched.
 ```yaml
 fvm dart format .:      381 files, 0 changed
 fvm flutter analyze:    No issues found!
-fvm flutter test:       All tests passed (2630; baseline 2621)
+fvm flutter test:       All tests passed (2636; 2621 before the task)
 fvm flutter build web:  built build/web
 cairn arch check:       no findings
 cairn adr check:        no findings
 roady task check:       no findings
 ```
+
+`build_runner` was not run: nothing annotated `@freezed` or
+`@JsonSerializable` changed, and no drift table moved.
 
 The plan's three greps, each silent on the branch before the first edit:
 
@@ -93,10 +137,11 @@ addEventListener / removeEventListener in lib:     exactly two lines,
 
 `fvm flutter build web` is the only line that compiles the web half at
 all; `analyze` and `test` both run on the VM, where the native half is
-what answers.
+what answers. **The web installer is therefore untested**, and cannot be
+tested here: the build row and the by-hand run are what cover it.
 
 **By hand, in a browser**, against a stack of this task's own on `8091`,
-taken down with `-v` afterwards. What it settled:
+taken down with `-v` afterwards. What the two runs settled:
 
 | | outcome |
 | --- | --- |
@@ -106,47 +151,72 @@ taken down with `-v` afterwards. What it settled:
 | stayed, waited for the loop, closed again | no dialog |
 | confirmed reload with the server still gone | came back signed in, the edit still queued, the icon offline with a badge of 1 |
 | server back | delivered on the next tick, the icon settled |
+| **an edit, then a close 1322 ms later** | the confirmation, with no `/sync/push` since the edit and a settled icon showing no badge |
+| **only a row the server refused for good** | **no dialog**, with the sync screen naming the refusal and the badge still at 1 |
 
-The origin survived every reload: no re-enrolment and no passphrase.
-`40-log.md` says how the run was driven without leaving anything standing
-behind a modal, and what it measured about the loop.
+`40-log.md` says how both runs were driven without ever leaving anything
+standing behind a modal.
 
 ## Documentation
 
-- **`frontend/doc/architecture/outbox.md`** gains the third exit beside
-  the two it described, the three places it does not fire — sticky
-  activation, mobile browsers, attachment bytes with no outbox row — and
-  a `trap:` for the one genuine surprise: `.toJS` hands back a new
-  JavaScript function on every call, so a listener removed through a
-  second conversion is never removed.
+- **`frontend/doc/architecture/outbox.md`** carries the third exit beside
+  the two it described: what the two facts are, the three places it does
+  not fire, the attachment window stated honestly and handed to `F094`,
+  the activity latch's one-second overshoot, and a `trap:` for `.toJS`
+  handing back a new JavaScript function on every call.
 - **`frontend/doc/architecture/sync-status.md`** lists the closing tab
-  under "What each surface says", as the one reader that draws nothing.
-- **`frontend/README.md`**: "a closing tab gets no grace" was no longer
-  true and now says what it does instead.
-- **`doc/adr/0037-web-is-a-supported-target.md`**: `built_note` drops "a
-  closing tab is not held (F091)", and a dated revision records what F091
-  built and what the run measured. `built` stays `partial` — F092 and
-  F093 are still out. No claim, alternative or argument was edited, and
-  `doc/adr/README.md`'s row was re-rendered from the frontmatter.
-- **Deliberately untouched**: ADR-0021, which already carries its
-  2026-09-15 revision pointing here; `doc/toolbox.md`, because this task
-  added no command and ran none the page does not already ship.
+  under "What each surface says" as the one reader that draws nothing, and
+  says it is half the answer.
+- **`frontend/doc/slices/core/core.md`** names the new hook beside
+  `OnLeavingForeground` on the `lifecycle/` line.
+- **`frontend/README.md`** and **`doc/prototype.md`**: "a closing tab gets
+  no grace" and "a closing tab is not held" were both stale, and now say
+  what `built_note` says.
+- **`doc/adr/0037-web-is-a-supported-target.md`**: `built_note` drops its
+  clause, and the F091 revision entry names the predicate as built and
+  hands the bytes to `F094`. r5, the exit paragraph and ADR-0021's
+  revision are the maintainer's own two commits. No claim, alternative or
+  argument was edited here, and `doc/adr/README.md`'s row was re-rendered
+  from the frontmatter.
+- **Deliberately untouched**:
+  `doc/design-notes/2026-09-15-web-as-a-supported-target.md`, which still
+  says *pending or syncing* — it is a dated account of the session that
+  produced ADR-0037, and its `decisions:` list names the record as what
+  carries them; and `doc/toolbox.md`, because this task added no command
+  and ran none the page does not already ship.
+
+## Review
+
+Seven findings, all decided by the maintainer before this pass, and all
+acted on:
+
+1. An edit inside the debounce window holds the tab, through
+   `SnapshotQueue.hasUnqueuedEdits` ORed in by
+   `SyncModule.hasUndeliveredWork()`. `beforeunload` still does no I/O.
+2. A row held for a fault comes out of the predicate; one frozen by its
+   owning domain stays in, because closing the tab closes the editor that
+   froze it. The truth table covers every `OutboxHold` value.
+3. `HoldTheClosingTab` is defined once, over a conditionally imported
+   `installBeforeUnload`; the duplicated class and the unread parameter
+   are gone.
+4. The two tests that could not fail are gone, replaced by three that
+   drive the widget through an injected installer.
+5. `outbox.md` states the attachment window honestly and points at `F094`,
+   and names the latch's one-second overshoot.
+6. `doc/prototype.md` no longer says a closing tab is not held.
+7. `core.md` names the hook, and the umbrella says why it is not a third
+   case inside `OnLeavingForeground` — Flutter's web engine maps only
+   `focus`, `blur` and `visibilitychange` onto lifecycle states and never
+   reports `didRequestAppExit` there.
+
+And one owner per fact: the 9 s / 50 ms measurement lives only in
+ADR-0037's revision, the predicate's reasons only on the getter, and the
+`didRequestAppExit` reasoning only in `on_leaving_foreground.dart`.
 
 ## Follow-up
 
-- **ADR-0037 r5 says the loop delivers while the user waits, and it does
-  not.** Measured: a dialog held for 9 s produced a single 9148 ms gap in
-  a 50 ms ticker and no request to the server. The claim is the
-  maintainer's to reword — `00-RULES.md` sends a record carrying
-  preference claims to them, and the plan's Boundaries said no claim is
-  edited here — so the correction is a revision entry beside it and the
-  behaviour is written out in `outbox.md`. Nothing rests on the
-  difference: the edit is durable before the tab is asked anything.
-- **A pending attachment upload with an empty outbox still closes the tab
-  without a question.** Accepted and named in `outbox.md` rather than
-  worked around; the outbox holds no row for a picture, so seeing it would
-  mean a second read beside the status.
-- **The web half has no automated test**, by construction: this project
-  ships no browser test runner and the plan refused to add one. What
-  covers it is `fvm flutter build web` for the compile and the by-hand
-  run for the behaviour.
+- **`F094` carries the attachment bytes.** A picture whose note has already
+  been delivered is outside this predicate, and once an upload has been cut
+  the gap is indefinite. `outbox.md` states it and hands it over.
+- **The web installer has no automated test**, by construction: this
+  project ships no browser test runner and the plan refused to add one.
