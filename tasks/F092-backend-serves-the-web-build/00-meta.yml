@@ -1,6 +1,6 @@
 id: F092
 title: "Serve the web build from the backend"
-status: backlog
+status: ready
 epic: E04
 milestone: v2
 abstract: "A self-hosted install should be one URL, and a client on another origin needs CORS"
@@ -11,13 +11,15 @@ depends_on:
   - F090
 impact: 6
 confidence: 7
-ease: 5
-ICE: 210
+ease: 4
+ICE: 168
 evidence_confidence: 8
 consistency: 7
 created: 2026-09-15
 ai_confidence: 4
 ai_confidence_reason: >-
-  Same-origin serving is ADR-0037 r4 and the build stage was settled
-  with the maintainer on 2026-09-15. What remains, a smoke-test row, is
-  detail that cannot change the outcome.
+  Same-origin serving and the build stage are the maintainer's; the three
+  assumptions the preparation raised (isolation headers, the page's own
+  origin as the default server, one list in server/) were settled by the
+  session driving the task on their instruction, not by them. A 5 waits
+  on their own reading.
