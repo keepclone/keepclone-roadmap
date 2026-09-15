@@ -1,0 +1,17 @@
+id: F095
+title: "Ship the web client as its own image beside the backend"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-15
+ai_confidence:
+ai_confidence_reason:
