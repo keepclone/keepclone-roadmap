@@ -344,8 +344,10 @@ cairn arch check                                 # no findings
 cd frontend && fvm flutter build web --no-web-resources-cdn
 grep -c '"useLocalCanvasKit":true' frontend/build/web/flutter_bootstrap.js   # 1
 
-# no CORS policy was introduced
-grep -rn "CorsConfigurationSource\|addCorsMappings\|CrossOrigin" \
+# no CORS policy was introduced. `CrossOrigin` alone cannot be the term:
+# A1's own headers are CrossOriginOpenerPolicy and
+# CrossOriginEmbedderPolicy, so the annotation is what to look for.
+grep -rn "CorsConfigurationSource\|addCorsMappings\|@CrossOrigin" \
     backend/src/main/kotlin                      # returns nothing
 
 # A stack of your own, never the shared one. BACKEND_PORT only moves the
