@@ -1,17 +1,23 @@
 id: F092
 title: "Serve the web build from the backend"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E04
+milestone: v2
+abstract: "A self-hosted install should be one URL, and a client on another origin needs CORS"
+components:
+  - backend
+  - frontend
+depends_on:
+  - F090
+impact: 6
+confidence: 7
+ease: 5
+ICE: 210
+evidence_confidence: 8
+consistency: 7
 created: 2026-09-15
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Same-origin serving is settled in ADR-0037 r4. Where the build happens
+  is open: a Flutter toolchain inside the backend image, or a build
+  copied in, changes the shape of the compose file and the toolbox.

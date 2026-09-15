@@ -1,17 +1,21 @@
 id: F093
 title: "Lay the notes out for a wide screen, the way Keep does"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E14
+milestone: v4
+abstract: "Two columns of huge cards on a wide window is a phone layout stretched"
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 7
+confidence: 6
+ease: 3
+ICE: 126
+evidence_confidence: 9
+consistency: 6
 created: 2026-09-15
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Only "on par with Keep" was said. Which of Keep's wide-screen surfaces
+  are in scope (the rail, the list toggle, the inline composer, the note
+  opened over the grid) is a product call not yet put to the maintainer.

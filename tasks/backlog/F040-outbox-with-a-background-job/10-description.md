@@ -59,6 +59,8 @@ Not yet written. The task is a placeholder.
 - `doc/adr/0020-key-management.md`, "Unlocking is an enrolment-time step",
   and its 2026-08-03 revision on the two forms of the biometric gate
 - `F031` — the biometric gate whose stronger form this would rule out
-- `U006` — what the web target is expected to support
+- ADR-0037 — what the web target is expected to support; `U006`, which
+  carried the question, is deprecated in its favour and `F091` holds a
+  closing tab
 - `doc/adr/0028-outbox-gate.md` and `F043` — the gate that answers the
   permanent-rejection question this task used to carry

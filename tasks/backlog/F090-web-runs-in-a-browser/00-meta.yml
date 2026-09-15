@@ -1,17 +1,21 @@
 id: F090
 title: "Run the app in a browser, with its storage in the origin"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E04
+milestone: v2
+abstract: "Web compiles against dart:io today, so nothing runs in a browser at all"
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 8
+confidence: 7
+ease: 4
+ICE: 224
+evidence_confidence: 9
+consistency: 6
 created: 2026-09-15
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Every fork was put to the maintainer and settled in ADR-0037. Two
+  questions still move the shape: the threshold at which the unlock's
+  stutter is refused, and which drift storage each browser lands on.

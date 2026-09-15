@@ -4,6 +4,25 @@
 
 Scaffolded, unlayouted, and without secure storage
 
+# Deprecated
+
+Answered on 2026-09-15 in a design session
+(`doc/design-notes/2026-09-15-web-as-a-supported-target.md`). The position
+is ADR-0037: web is a supported target, best-effort by construction. The
+work this task carried went to four tasks, and its analysis below stays
+as the record of what they rest on:
+
+- `F090` — run the app in a browser, with its storage in the origin; the
+  unlock measured, and the worker fallback if the number is refused
+- `F091` — hold a closing tab while work is undelivered, as "The intended
+  answer" below specifies
+- `F092` — serve the web build from the backend, same origin
+- `F093` — lay the notes out for a wide screen, the way Keep does
+
+Two claims below were already stale when it closed: the list has a
+masonry, whose column count is a toggle rather than a function of width,
+and the web build already fetches attachments on demand under `kIsWeb`.
+
 # Context
 
 No document states whether web is supported: prototype.md calls it

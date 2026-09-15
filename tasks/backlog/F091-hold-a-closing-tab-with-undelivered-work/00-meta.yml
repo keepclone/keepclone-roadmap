@@ -1,17 +1,22 @@
 id: F091
 title: "Hold a closing tab while work is undelivered"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2
+abstract: "A tab closes with no exit grace, and the last edit waits for the next visit"
+components:
+  - frontend
+depends_on:
+  - F090
+impact: 5
+confidence: 6
+ease: 7
+ICE: 210
+evidence_confidence: 8
+consistency: 7
 created: 2026-09-15
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 4
+ai_confidence_reason: >-
+  The predicate, the wording and the platforms it fires on are settled in
+  ADR-0037 r5 and grounded in F039 and F001; what remains is where the
+  web-only hook sits behind a conditional import.
