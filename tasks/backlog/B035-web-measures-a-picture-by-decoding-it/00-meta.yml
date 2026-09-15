@@ -1,17 +1,20 @@
 id: B035
 title: "Read a picture's size from its header in a browser, not from a decoded frame"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E11
+milestone: v2
+abstract: "A browser decodes a whole picture to learn its size, and a huge one kills the tab"
+components: [frontend]
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 7
+ease: 5
+ICE: 140
+evidence_confidence: 7
+consistency: 7
 created: 2026-09-15
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Found by the review of F090 and grounded in the code; whether header
+  parsing per format or an HTMLImageElement is the way, and whether a
+  pixel cap belongs beside the byte cap, was not put to the maintainer.
