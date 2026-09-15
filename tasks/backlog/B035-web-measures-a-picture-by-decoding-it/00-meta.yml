@@ -1,0 +1,17 @@
+id: B035
+title: "Read a picture's size from its header in a browser, not from a decoded frame"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-15
+ai_confidence:
+ai_confidence_reason:
