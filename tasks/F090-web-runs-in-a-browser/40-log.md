@@ -93,3 +93,104 @@ entry, each labelled with how it was taken.
 That the app's logs vanish in a browser is itself a fact nobody had written
 down. It is now a paragraph in `frontend/README.md`'s web section, which is
 where somebody about to debug a browser-only problem will be.
+
+## Review
+
+Eight findings came back, all decided, and the maintainer had already
+settled the unlock in two commits of their own on the branch
+(`e486dde`, `c8301e4`). What follows is only what a reader could not get
+from the diff.
+
+### The rule about storage takes a name, because a test cannot take the enum
+
+`browserStorageKeepsNotes` is asked about `WasmStorageImplementation.name`
+rather than about the value. It would rather take the enum, and cannot:
+`WasmStorageImplementation` reaches this tree through
+`package:drift/wasm.dart`, which imports `dart:js_interop`, and the SDK's
+`libraries.json` has that library on `dartdevc` and `dart2js` and on
+neither VM target — so a test importing it would not compile at all, and
+the rule would be pure and untested, which is the one thing the finding
+asked against.
+
+What that costs is a drift release renaming a value slipping past the
+check. What catches it instead is the other finding: a rename arrives with
+a version bump, and `web_artefacts_test.dart` fails on a version bump until
+somebody looks. `storage_unavailable_test.dart` writes all five names out
+for that reader.
+
+### The zero-size branch has no test, and could not honestly have one
+
+`measureByDecoding` now refuses a width or height of zero, the way
+`_measureFromHeader` does. Nothing tests it, because the VM decoder will
+not produce the state: a PNG declaring a zero dimension is refused by
+`instantiateImageCodec` itself, so the call throws before a frame exists
+and the refusal that arrives is the ordinary "did not decode" one. Probed
+four ways — zero width, zero height, an empty pixel chunk, a header-only
+GIF — and every one of them failed at the first call.
+
+The branch stays because the two halves of the class owe its doc one
+contract, which is what the finding said; it is a guard against an engine
+that answers differently, not against bytes anybody can write here.
+
+The refusal-*after*-instantiate path does have a test, which took finding
+the right corruption: truncating a PNG or zeroing it from a fixed offset
+breaks the chunk structure and fails at the first call as well. Zeroing
+only the payload of the `IDAT` chunk, leaving every length, tag and
+checksum in place, is what gets a codec created and then fails — which is
+the path where a codec would leak, and the only one a `finally` can be
+stood on.
+
+### `meta` moved from a dev dependency to a runtime one
+
+Dropping `package:flutter/foundation.dart` from a domain class took
+`@visibleForTesting` with it, and `depend_on_referenced_packages` refuses
+`package:meta` in `lib/` while it is only a dev dependency. It is now a
+direct one. It is annotations and nothing else, first-party, already in the
+lock, and erased from the build — so what it buys is a domain class that no
+longer imports the Flutter framework to say one thing about a test.
+
+### Opening the web database is not using it, and the finding's own example proved it
+
+The finding names two causes — `WasmDatabase.open` throwing, and drift
+choosing `inMemory` — and a mis-served `sqlite3.wasm` as one of the things
+that causes them. It does not. Taking the file away and running it in a
+browser, `WasmDatabase.open` **succeeded**, logged `sharedIndexedDb`, and
+the app went on to fail on the first query with
+
+```
+RethrownDartError: TypeError: Failed to execute 'compile' on
+'WebAssembly': Incorrect response MIME type. Expected 'application/wasm'.
+```
+
+out of `main.dart:42`, before `runApp` — which is the blank tab the whole
+finding exists to remove. drift's remote client compiles the module inside
+the worker on `ensureOpen`, so open answers before anything has been read,
+and a server that has no such file answers the request with the page
+instead of a 404: 200, `text/html`, and a database that will never run a
+statement.
+
+So the seam grew a fourth function. `ensureStorageAnswers(database)` runs
+one `select 1` on the web and nothing at all on a device, and `main` asks
+it inside the same `try`. Two calls rather than one because on the web
+opening and working are genuinely two events; folding the check into
+`openDatabaseExecutor` would need a `QueryExecutorUser` of its own and a
+second copy of `schemaVersion` to hand `ensureOpen`, which is exactly the
+kind of duplicate that goes stale.
+
+This is the reason to run the thing rather than reason about it: the
+implementation matched the finding as written and did not cover the case
+the finding named.
+
+### The web startup path was re-checked in a browser, the stack was not
+
+`flutter build web` proves it compiles and the suite proves the rule, but
+neither can see a browser refuse to start. Both paths were run by hand in
+Brave 151.1.93.136: the ordinary one, which reaches the sign-in gate, logs
+the storage it got, and says nothing about persistence because there is no
+account on a fresh origin — which is finding 4 seen from outside; and the
+failure, forced by taking `sqlite3.wasm` out of `web/`, which renders the
+page with its reason instead of the app. The file was restored and
+`web_artefacts_test.dart` re-run against its digest afterwards.
+
+Enrolment and sync were not re-run: nothing in this pass touches the wire,
+and the stack for it is the one this task already took down.
