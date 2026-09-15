@@ -1,6 +1,6 @@
 id: B036
 title: "Bundle Roboto so a web load asks Google for nothing"
-status: ready
+status: review
 epic: E04
 milestone: v2
 abstract: "A cold load of the web client fetches Roboto from Google, on a self-hosted install"
