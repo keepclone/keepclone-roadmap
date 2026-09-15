@@ -1,6 +1,6 @@
 id: B036
 title: "Bundle Roboto so a web load asks Google for nothing"
-status: backlog
+status: ready
 epic: E04
 milestone: v2
 abstract: "A cold load of the web client fetches Roboto from Google, on a self-hosted install"
@@ -15,6 +15,8 @@ consistency: 8
 created: 2026-09-15
 ai_confidence: 4
 ai_confidence_reason: >-
-  Found by F095, explained to the maintainer on 2026-09-15, who asked for
-  the task; the fix is a pubspec fonts entry and three TTFs. What remains
-  open is stated, not pending: the glyph fallback stays a fetch.
+  Mechanism, source and hashes are grounded in the SDK and the tree; the
+  five forks (Roboto 3 under the OFL, unhinted faces, uprights only, a
+  lock with a test, the licence registered in the build) were settled by
+  the session driving the task on the maintainer's instruction, not by
+  them.

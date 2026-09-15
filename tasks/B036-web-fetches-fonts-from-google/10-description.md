@@ -20,10 +20,13 @@ every cold load, which puts a third party into a threat model that
 otherwise ends at the host, and on a network with no internet the font
 never arrives.
 
-The fix: bundle Roboto as an asset. Three weights of the Apache-licensed
-TTF (regular, medium, bold) under `frontend/fonts/`, a `fonts:` entry in
-`pubspec.yaml` naming the family `Roboto`, and nothing else, because the
-theme already names that family. Every platform then uses the bundled
+The fix: bundle Roboto as an asset. Three weights of the TTF (regular,
+medium, bold) under `frontend/fonts/`, taken from a pinned release of a
+libre-licensed Roboto — the current face is under the SIL Open Font
+License, and the plan names the source — plus a `fonts:` entry in
+`pubspec.yaml` naming the family `Roboto`, and nothing else, because
+Material's default typography already asks for that family; nothing in
+`lib/core/theme/` names a font at all. Every platform then uses the bundled
 face; Android and Linux stop using the system's, which is the same
 design.
 
@@ -56,3 +59,7 @@ in Roboto renders identically on every platform.
 - `doc/security.md`, the Web bullet under what protects the local
   database, which names the fetch
 - `frontend/pubspec.yaml`, no `fonts:` section today
+- the pinned SDK's own web engine, `bin/cache/flutter_web_sdk/lib/_engine/
+  engine/canvaskit/fonts.dart`: `loadAssetFonts` downloads Roboto from
+  `fonts.gstatic.com` only when no family in `FontManifest.json` is
+  called `Roboto`
