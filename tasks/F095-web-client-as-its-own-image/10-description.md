@@ -55,10 +55,18 @@ backend-only developer pays for the client.
 - **The smoke test's served-surface checks** move to the web port or go,
   as `task-prepare` judges; the API checks stay on the backend port.
 
-## Open questions
+## Settled in preparation
 
-- None that changes the outcome. How the entrypoint renders
-  `config.json` (envsubst or a shell heredoc) is the executor's.
+Nothing is open. The judgment the last bullet above delegates, and the
+four forks the maintainer was not asked about, are taken in `30-plan.md`
+with an `if_no` each: where the allowed origin is configured (A1), where
+the serving story is documented once `web-client.md` goes (A2), what
+becomes of the smoke test's served-surface checks (A3 — they move to the
+web port behind a `--web-url`, and a CORS section joins them on the
+backend port), and where the startup read of `config.json` lives (A4).
+
+How the web image's entrypoint renders `config.json` — envsubst or a
+shell heredoc — is the executor's.
 
 # Goal
 
