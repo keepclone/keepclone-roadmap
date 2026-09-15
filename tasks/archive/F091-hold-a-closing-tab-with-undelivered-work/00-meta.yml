@@ -1,6 +1,6 @@
 id: F091
 title: "Hold a closing tab while work is undelivered"
-status: review
+status: done
 epic: E01
 milestone: v2
 abstract: "A tab closes with no exit grace, and the last edit waits for the next visit"
