@@ -41,14 +41,21 @@ device and enrols again. Nothing to build for that beyond the ask.
 No toolbox row builds web today, so a web-only compile break is
 invisible. `doc/toolbox.md` says a command without a row is not shipped.
 
+## Settled with the maintainer on 2026-09-15
+
+- **Measure and stop.** The executor records the unlock's total time and
+  its longest frame in the task result and does not build the worker.
+  The maintainer decides with the number in hand; a refused number makes
+  the worker a follow-up task, not part of this one.
+- **JavaScript is the compile target.** The default `flutter build web`;
+  no cross-origin isolation headers, and every dependency compiles. Wasm
+  is a lever to measure later if the number is poor.
+
 ## Open questions
 
-- The threshold for the unlock's stutter is the maintainer's and is not
-  stated. The measurement comes first; the worker only if it fails.
-- Which drift storage implementation Chrome, Firefox and Safari land on,
-  and whether any of them needs cross-origin isolation.
-- JavaScript or wasm as the compile target. Wasm needs isolation headers
-  that `F092` would set; the measurement may decide it.
+- Which drift storage implementation Chrome, Firefox and Safari land on.
+  Implementation detail: drift picks the best available and the outcome
+  is recorded, not decided.
 
 # Goal
 
@@ -72,9 +79,8 @@ number written down.
   not surfaced.
 - The unlock at the settled cost is measured in Chrome: total time and
   the longest frame, recorded in the task result and in the design
-  note's `still_open`. If the maintainer refuses the number, the worker
-  fallback is built in this task, through the existing port, and
-  ADR-0037 r7 gets a revision.
+  note's `still_open`. The worker fallback is not built here: the
+  maintainer decides on the number.
 - `frontend/doc/architecture/persistence.md` and `attachments.md` say
   what the web build stores and where.
 

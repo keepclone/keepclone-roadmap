@@ -22,12 +22,18 @@ build, the cross-origin isolation headers are set here.
 (`CLAUDE.md`), so whatever builds the client must not make the stack
 slower to bring up for someone working on the backend alone.
 
+## Settled with the maintainer on 2026-09-15
+
+- **A Flutter stage in the backend image.** A multi-stage Dockerfile
+  builds the client with the SDK `fvm` pins (ADR-0010), so
+  `docker compose up --build` serves the app from a clean checkout. The
+  first build is slow and the layers cache afterwards; the stage must
+  not slow the stack for someone working on the backend alone more than
+  a cached layer does.
+- **JavaScript build, no isolation headers** (settled on `F090`).
+
 ## Open questions
 
-- Where the build happens: a Flutter stage in the backend image, pinned
-  to the same SDK `fvm` pins (ADR-0010), or a `build/web` copied in by a
-  documented step. The first is reproducible and slow; the second is
-  fast and a by-hand step.
 - Whether the smoke test grows a check that `/` serves the app.
 
 # Goal

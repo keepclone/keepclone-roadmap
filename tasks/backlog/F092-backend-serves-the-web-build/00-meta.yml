@@ -16,8 +16,8 @@ ICE: 210
 evidence_confidence: 8
 consistency: 7
 created: 2026-09-15
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Same-origin serving is settled in ADR-0037 r4. Where the build happens
-  is open: a Flutter toolchain inside the backend image, or a build
-  copied in, changes the shape of the compose file and the toolbox.
+  Same-origin serving is ADR-0037 r4 and the build stage was settled
+  with the maintainer on 2026-09-15. What remains, a smoke-test row, is
+  detail that cannot change the outcome.
