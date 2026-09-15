@@ -111,3 +111,11 @@ refusable on the record, which this task did not touch.
 - Whether the web half deserves a test platform of its own
   (`fvm flutter test --platform chrome`, a `doc/toolbox.md` row) is the
   maintainer's call; the plan ruled it out of this task.
+
+## Verified by the maintainer, 2026-09-16
+
+On a stack of the driving session's own built from this branch (web on
+9091, API on 8091), the maintainer created an account in Brave, opened a
+note and added a picture of about 14 MB. It appeared in the note. That is
+the browser's own element measuring a picture, the one claim the gate
+above left unproven.
