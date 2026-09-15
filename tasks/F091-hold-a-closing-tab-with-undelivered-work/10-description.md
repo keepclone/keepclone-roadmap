@@ -24,6 +24,12 @@ close while work is undelivered, and let the user see why.
 - It fires only after sticky activation and unreliably on mobile
   browsers: a discarded tab, an app switch or the back-forward cache
   skip it. It is a desktop-browser answer and the docs say so.
+- What that state cannot see is a picture. The outbox holds no row for an
+  attachment — a note goes out as soon as it is written and its bytes
+  follow on a pass of their own (`OutboxHold`, ADR-0014 §7) — so bytes
+  still queued behind a delivered note are undelivered work the status
+  does not count. That is the limit of reading one state rather than two,
+  and it is written down rather than worked around.
 
 `sendBeacon` was rejected: its response is unreadable and the outbox
 retires a row only on the ack. A service worker was rejected as a second
@@ -53,6 +59,14 @@ pending does not.
 
 - ADR-0037 r5; ADR-0021 "The web has no exit grace at all" and its
   2026-08-10 revision
+- ADR-0037 `built_note` — "a closing tab is not held (F091)" is the line
+  this task retires
 - `frontend/doc/architecture/outbox.md:140-154` — what the lifecycle
   gives a hidden tab
+- `frontend/lib/platform_storage.dart` — the conditional-import shape
+  `F090` established for a browser-only half, and its native twin
+- `dart:js_interop`, `FunctionToJSExportedDartFunction.toJS`: "Calling
+  this on the same Function again will always result in a new JavaScript
+  function" — so a listener added and removed through two `.toJS` calls
+  is never removed
 - `U006` (deprecated), which carried the analysis from `F039`

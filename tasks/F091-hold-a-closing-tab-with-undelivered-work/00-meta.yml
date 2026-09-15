@@ -1,6 +1,6 @@
 id: F091
 title: "Hold a closing tab while work is undelivered"
-status: backlog
+status: ready
 epic: E01
 milestone: v2
 abstract: "A tab closes with no exit grace, and the last edit waits for the next visit"
@@ -17,6 +17,7 @@ consistency: 7
 created: 2026-09-15
 ai_confidence: 4
 ai_confidence_reason: >-
-  The predicate, the wording and the platforms it fires on are settled in
-  ADR-0037 r5 and grounded in F039 and F001; what remains is where the
-  web-only hook sits behind a conditional import.
+  Goal and acceptance criteria rest on ADR-0037 r5, which the maintainer
+  settled; the predicate excluding downloads and the ADR built_note edit
+  were settled by the session driving the task on their instruction, not
+  by them. A 5 waits on their own reading.
