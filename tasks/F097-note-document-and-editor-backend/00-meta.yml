@@ -1,0 +1,27 @@
+id: F097
+title: "Give the core the note document and its editor"
+status: ready
+epic: E02
+milestone: v2
+abstract: >-
+  A note is a CRDT document of our own; the core owns the model, every editing operation, undo and the format
+components:
+  - frontend
+depends_on:
+  - F096
+impact: 10
+confidence: 7
+ease: 2
+ICE: 140
+evidence_confidence: 9
+consistency: 8
+created: 2026-09-16
+updated: 2026-09-16
+ai_confidence: 3
+ai_confidence_reason: >-
+  Shape confirmed with the maintainer on 2026-09-16 (ADR-0039, ADR-0040);
+  the open questions were closed in preparation without the maintainer,
+  and one of them (D3: generation 2 reserved) can still move an ADR's
+  wording, while D5 and D6 are product calls the maintainer has not seen.
+  Their veto or confirmation at `roady task ready` is what raises this
+  to 5.
