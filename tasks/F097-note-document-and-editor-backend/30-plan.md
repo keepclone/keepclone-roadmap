@@ -241,17 +241,17 @@ here without a log entry saying who did.
     dimensions are both members and the reader takes the newest by
     lamport, which is the same disagreement ADR-0034 already accepts.
 
-- id: D3   # veto
+- id: D3   # settled by the maintainer, 2026-09-16
   what: >-
-    payload generation 2 is the CRDT note; min_read = min_write = 2 for
-    note payloads; other kinds unchanged; nothing decides a downgrade
-    path because no older reader shipped. This task writes it into
-    versioning.md and ADR-0026's Revisions as reserved; the constant
-    lands with F098, where the envelope is written.
+    the payload generation stays 1. No production data exists, so the
+    CRDT note becomes what generation 1 means for a note payload; no
+    constant changes here or in F098, and there is no downgrade path
+    to decide. This task adds one sentence to versioning.md saying so;
+    ADR-0026 is not edited.
   alternative: >-
-    stay at generation 1 as `rank` and `attachments` did, on the ground
-    that nothing shipped. Rejected here because the note payload's
-    plaintext changes shape entirely rather than gaining a field.
+    reserve generation 2 for the CRDT note, min_read = min_write = 2.
+    Rejected by the maintainer: a bump with no older reader relabels
+    every record kind for nothing and leaves a dead generation 1.
 
 - id: D4   # veto
   what: >-
@@ -349,8 +349,7 @@ Paths under `core/` are F096's layout; verify before editing.
 | `doc/adr/0039-a-note-is-a-crdt-document-of-our-own/state-size.md` (new) | the measurement: method, numbers, the D9 verdict |
 | `doc/adr/0039-a-note-is-a-crdt-document-of-our-own.md` | `built: partial` + `built_note` ("the crate is built; no shell renders it, F099/F100"); a new empirical claim `r10` with `evidence: 0039-a-note-is-a-crdt-document-of-our-own/state-size.md`; `revised: [<date>]` and a `## Revisions` entry; `binds` gains `core/crates/keepclone-document/**` and `core/doc/architecture/document.md`; the model yaml itself is not edited |
 | `doc/adr/README.md` | the 0039 row reads "Accepted, partly built; …" in the shape of the 0015 row |
-| `doc/adr/0026-payload-format-versioning.md` | a Revisions entry: generation 2 reserved for the CRDT note (D3); `revised` gains the date |
-| `doc/architecture/versioning.md` | the "currently 1" paragraph says generation 2 is reserved for the CRDT note payload and is its floor, written from F098 |
+| `doc/architecture/versioning.md` | the "currently 1" paragraph says the CRDT note is what generation 1 means for a note payload, no production data having preceded it (D3) |
 | `core/doc/architecture/document.md` (new) | the specification: the model as built, the Loro mapping, every operation and its rule, the sync surface, undo, the D-items as they were decided, and a `trap:` block binding `core/crates/keepclone-document/**` saying why a set is never one key per id (Loro's Map is LWW per key; D2) |
 | `core/doc/architecture.md` | an index row for document.md |
 | `core/doc/slices/document/meta.yml`, `core/doc/slices/document/document.md` (new) | the slice: owns `core/crates/keepclone-document/**`; `may_depend_on: []`; `doc:` names both pages |
@@ -459,8 +458,8 @@ Paths under `core/` are F096's layout; verify before editing.
 13. **ADR-0039**: `built: partial`, `built_note`, `r10` with its
     evidence, `revised`, the Revisions entry stating the measurement;
     `binds` gains the crate and the page. `doc/adr/README.md` row.
-14. **ADR-0026 and versioning.md** per D3: reserved generation 2, floor
-    for notes, written from F098.
+14. **versioning.md** per D3: one sentence that generation 1's note
+    payload is the CRDT note. ADR-0026 is not edited.
 15. **`core/doc/architecture/document.md`**: the specification, with the
     D2 trap block. Index row in `core/doc/architecture.md`. The slice
     directory. The two blockquotes on the Flutter pages.
@@ -537,8 +536,9 @@ grep -n "core/crates/keepclone-document" $D.md
 grep -n "core/doc/architecture/document.md" \
     frontend/doc/architecture/editor.md \
     frontend/doc/architecture/editor-screen.md core/doc/architecture.md
-grep -n "generation 2" doc/architecture/versioning.md \
-    doc/adr/0026-payload-format-versioning.md
+grep -c "generation 2" doc/architecture/versioning.md \
+    doc/adr/0026-payload-format-versioning.md              # 0 each
+grep -n "CRDT" doc/architecture/versioning.md              # one line
 ls core/doc/slices/document/meta.yml core/doc/slices/document/document.md
 ```
 

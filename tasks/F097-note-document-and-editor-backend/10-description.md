@@ -59,10 +59,10 @@ sync_surface:   version() -> bytes, export_delta(since) -> bytes,
                 export_checkpoint() -> bytes, import(bytes),
                 from_checkpoint(bytes); the crate knows nothing of the
                 wire or the envelope (F098)
-format:         payload generation 2 is reserved for the CRDT note; it is the
-                floor for note payloads (min_read = min_write = 2); no older
-                reader exists, so no downgrade path is decided; the constant
-                lands with F098, this task writes it down                 # veto
+format:         the payload generation stays 1: no production data exists,
+                so the CRDT note is what generation 1 means for a note; no
+                constant changes, versioning.md says so (settled by the
+                maintainer on 2026-09-16)
 sets:           labels and attachments are add-wins, as ADR-0039 says: an
                 observed-remove set encoded over one Loro Map each, one key
                 "<id>/<tag>" per add with a fresh tag, membership = any key

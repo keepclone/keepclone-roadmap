@@ -21,7 +21,7 @@ ai_confidence: 3
 ai_confidence_reason: >-
   Shape confirmed with the maintainer on 2026-09-16 (ADR-0039, ADR-0040);
   the open questions were closed in preparation without the maintainer,
-  and one of them (D3: generation 2 reserved) can still move an ADR's
-  wording, while D5 and D6 are product calls the maintainer has not seen.
+  D3 was then settled by the maintainer (the generation stays 1),
+  while D5 and D6 are product calls the maintainer has not seen.
   Their veto or confirmation at `roady task ready` is what raises this
   to 5.
