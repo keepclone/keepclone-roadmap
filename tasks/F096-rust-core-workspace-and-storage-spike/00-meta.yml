@@ -1,6 +1,6 @@
 id: F096
 title: "Stand up the Rust core: crypto first, SQLite natively and in a browser worker"
-status: ready
+status: review
 epic: E04
 milestone: v2
 abstract: >-

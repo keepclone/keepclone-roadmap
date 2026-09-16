@@ -56,8 +56,10 @@ toolchains on this machine:
 crate versions on crates.io at preparation (pin what resolves then):
   rusqlite 0.40.x (bundled), sqlite-wasm-rs 0.5.x,
   chacha20poly1305 0.11, argon2 0.6, hkdf 0.13, sha2 0.11, x25519-dalek 3,
-  wasm-bindgen 0.2.x, flutter_rust_bridge 2.13.0 (pub.dev latest stable;
-  crates.io shows a 2.14 beta — pin 2.13.0 on both sides)
+  wasm-bindgen 0.2.x, flutter_rust_bridge 2.12.0 (corrected in Phase C:
+  2.13.0 is pub.dev's latest stable but its Dart package needs SDK
+  >=3.9.2, and Flutter 3.32.0 ships Dart 3.8.0; 2.12.0 is the newest
+  release that resolves — pin 2.12.0 on both sides)
 ```
 
 ## What governs the new paths
@@ -180,24 +182,33 @@ are wire formats and F098's; they get no vector here (Boundaries).
 
 ## Storage
 
-One crate, target-gated at the module level:
+One crate, `rusqlite` on both targets, target-gated only where the
+file lives (corrected in Phase B — `rusqlite` 0.40's own default feature
+`ffi-sqlite-wasm-rs` swaps `libsqlite3-sys` for `sqlite-wasm-rs` on
+wasm32, so no raw FFI and no `unsafe` is ours):
 
 ```rust
-#[cfg(not(target_arch = "wasm32"))] mod native;  // rusqlite, "bundled"
-#[cfg(target_arch = "wasm32")]      mod web;     // sqlite-wasm-rs + VFS
+#[cfg(not(wasm32))] mod native;  // rusqlite "bundled"; VFS "unix"
+#[cfg(wasm32)]      mod web;     // rusqlite over sqlite-wasm-rs;
+                                 // sqlite-wasm-vfs 0.2 sahpool, installed
+                                 // once per worker, async
 ```
 
 Both expose the same `Storage` type: `open(location)`, `migrate()`,
-`get(key)`, `set(key, value)`, `close()`. Migration 0001 creates
+`get(key)`, `set(key, value)`, `close()`, `vfs_name()`. Migration 0001 creates
 `meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)` and the crate keeps
 the applied version in `PRAGMA user_version`. That table is not a probe
 to be deleted later: a schema needs a place for its own bookkeeping and
 F097 adds tables beside it.
 
-On wasm the OPFS synchronous-access-handle pool VFS `sqlite-wasm-rs`
-ships (its `sahpool` VFS in 0.5.x) is installed once per worker before
-the database opens; it exists only in a dedicated worker, which is why
-the check page never opens a database on the main thread (ADR-0038 r5).
+On wasm the OPFS synchronous-access-handle pool VFS is installed once
+per worker before the database opens. It is not in `sqlite-wasm-rs` 0.5.5
+itself (corrected in Phase B): the VFSes moved to the sibling crate
+`sqlite-wasm-vfs` 0.2 (`sahpool` module), which is the second wasm-only
+dependency. It exists only in a dedicated worker, which is why the check
+page never opens a database on the main thread (ADR-0038 r5). The C
+build needs a system clang that targets wasm32 and accepts C23
+attributes (`-std=gnu2x`, set for the target in `core/.cargo/config.toml`).
 
 **Random bytes on wasm.** RustCrypto draws through `getrandom`; on
 `wasm32-unknown-unknown` that crate needs its JavaScript backend chosen
@@ -219,10 +230,15 @@ wording ("sqlite-wasm-rs with OPFS") is then the maintainer's to revise.
 
 ## The facade
 
-`keepclone-core` exposes what F096 needs and nothing more: `open`
-(location), `migrate`, `meta_get`/`meta_set`, `unlock(material_json,
-secret) -> keyring_json`, `stretch_passphrase` for the timed check, and
-a version string. No document, no sync, no ports, no `reqwest`; the
+`keepclone-core` exposes what F096 needs and nothing more: `Storage`
+(`open(location)`, `migrate`, `schema_version`, `meta_get`/`meta_set`,
+`close`, `vfs_name`; on wasm `install_web_storage().await` first),
+`unlock(material_json, secret) -> keyring_json`, `stretch_passphrase`
+for the timed check, a version string — and (corrected in Phase B) the
+`aead-1` primitives one by one, `derive_from_high_entropy`,
+`hkdf_sha256`, `seal`, `seal_with_nonce`, `open`, `new_identity_key_pair`,
+`public_key_of`, `settings_id`, with bytes as slices: the vectors have to
+pass through both bindings and a binding sees only the facade. No document, no sync, no ports, no `reqwest`; the
 five port traits are F097+'s to introduce where a caller exists.
 
 ## The bindings
@@ -244,11 +260,11 @@ five port traits are F097+'s to introduce where a caller exists.
   one thing, fetching a Chromium binary, and the script takes
   `--browser firefox|chromium [--executable <path>]`.
 - **Flutter**: `core/bindings/flutter`, `crate-type = ["cdylib",
-  "staticlib"]`, `flutter_rust_bridge` 2.13.0 exactly; `src/api.rs` is
+  "staticlib"]`, `flutter_rust_bridge` 2.12.0 exactly; `src/api.rs` is
   the frb input over the facade; `frb_generated.rs` committed. The Dart
   package `frontend/packages/keepclone_core/` is created with
   `fvm flutter create --template=package`, gets `flutter_rust_bridge:
-  2.13.0` (exact), `flutter_rust_bridge.yaml` with `rust_root:
+  2.12.0` (exact), `flutter_rust_bridge.yaml` with `rust_root:
   ../../../core/bindings/flutter`, `rust_input: crate::api`,
   `dart_output: lib/src/rust`, and the generated Dart committed. Its one
   test opens the host library through `ExternalLibrary.open`, path
@@ -274,8 +290,8 @@ wasm-pack:                 0.15.0, installed outside the repo; the toolbox
                            row states the version and the install line;
                            wasm-pack fetches the wasm-bindgen CLI matching
                            Cargo.lock
-flutter_rust_bridge:       2.13.0 on pub (exact) and =2.13.0 in Cargo.toml;
-                           flutter_rust_bridge_codegen installed at 2.13.0
+flutter_rust_bridge:       2.12.0 on pub (exact) and =2.12.0 in Cargo.toml;
+                           flutter_rust_bridge_codegen installed at 2.12.0
                            (--locked); frb refuses a mismatch at runtime
 playwright:                only to fetch Chromium; the exact version typed
                            in the toolbox row (npx playwright@<ver> install
@@ -423,7 +439,7 @@ cannot say; add the toolbox row **before** a command is first run.
 ## Phase C — Flutter bridge package and Dart test
 
 13. Toolbox rows for `cargo install flutter_rust_bridge_codegen
-    --version 2.13.0 --locked`, `cd frontend/packages/keepclone_core &&
+    --version 2.12.0 --locked`, `cd frontend/packages/keepclone_core &&
     flutter_rust_bridge_codegen generate`, `cd core && cargo build -p
     keepclone-flutter`, and `cd frontend/packages/keepclone_core && fvm
     flutter test` (its block also carries `fvm flutter analyze` and
@@ -511,9 +527,16 @@ node core/bindings/wasm/check/check.mjs --browser chromium   # or the log
 cd core && cargo build -p keepclone-flutter
 cd frontend/packages/keepclone_core && fvm flutter analyze   # no issues
 cd frontend/packages/keepclone_core && fvm flutter test      # green
-cd frontend/packages/keepclone_core && flutter_rust_bridge_codegen generate \
-  && git status --porcelain core/bindings/flutter frontend/packages \
-  | grep -v '^??' | wc -l                                    # 0: no diff
+cd frontend/packages/keepclone_core \
+  && md5sum ../../../core/bindings/flutter/src/frb_generated.rs \
+       lib/src/rust/*.dart > /tmp/frb.md5 \
+  && flutter_rust_bridge_codegen generate && md5sum -c /tmp/frb.md5
+                                            # every line OK: regenerating
+                                            # changed nothing (corrected in
+                                            # Phase C: git status cannot see
+                                            # a change inside an untracked
+                                            # path, and every path here is
+                                            # new until the task lands)
 
 # the Dart reference still produces the committed vectors
 cd frontend && fvm flutter test test/core/crypto_vectors_test.dart
@@ -530,7 +553,7 @@ grep -rn "keepclone_core" frontend/lib                       # nothing
 grep -rln "reqwest\|trait SecureStore\|trait Http" core/     # nothing
 grep -rn "getrandom_backend" core/.cargo/config.toml         # one line
 grep -n '^channel = "1.98.1"' core/rust-toolchain.toml       # one line
-grep -c 'flutter_rust_bridge.*2\.13\.0' \
+grep -c 'flutter_rust_bridge.*2\.12\.0' \
   core/bindings/flutter/Cargo.toml \
   frontend/packages/keepclone_core/pubspec.yaml              # 1 each
 grep -n 'add_header' core/bindings/wasm/check/check.mjs      # parses, no
