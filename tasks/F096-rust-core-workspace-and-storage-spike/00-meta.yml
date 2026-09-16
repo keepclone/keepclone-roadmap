@@ -1,12 +1,13 @@
 id: F096
 title: "Stand up the Rust core: crypto first, SQLite natively and in a browser worker"
-status: backlog
+status: ready
 epic: E04
 milestone: v2
 abstract: >-
   One Rust workspace both shells will consume, proven on what F090 did not: SQLite compiled into the Rust wasm module, and the crypto through both bindings
 components:
   - frontend
+  - meta
 depends_on: []
 impact: 10
 confidence: 7
@@ -17,4 +18,4 @@ consistency: 8
 created: 2026-09-16
 ai_confidence: 3
 ai_confidence_reason: >-
-  Argued and confirmed with the maintainer in the 2026-09-16 design session and recorded in ADR-0038 to ADR-0041; the open questions in the description are implementation-shaping, and one of them (the storage spike) can change the outcome.
+  The shape is the maintainer's (ADR-0038, the 2026-09-16 session); the layout, the bridge package's home, the vector set, the browser check and the committed generated code were settled in preparation without them and are listed under "Decisions taken in preparation" for veto at `roady task ready`. Their answers to that list, recorded in the task, are what would raise this to 5; the storage spike can still change the outcome either way.
