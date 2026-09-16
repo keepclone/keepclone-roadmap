@@ -17,7 +17,7 @@ The storage spike found one backend where the plan expected two:
 rusqlite 0.40 runs over sqlite-wasm-rs on wasm32 itself, so no unsafe
 FFI is ours and the fallback ADR-0038 r5 wanted to avoid was not taken.
 flutter_rust_bridge is 2.13.0 on three sides, which needs the Flutter
-3.41.2 that frontend/.fvmrc now pins.
+3.47.2 that frontend/.fvmrc now pins.
 
 Closes F096
 ```
@@ -40,7 +40,7 @@ what it does not build: the document, sync, search, the five ports,
                         either shell (F097+)
 where the shape is:     core/doc/architecture.md and its three pages;
                         core/doc/slices/ is the registry
-toolchain it ran on:    Rust 1.98.1, Flutter 3.41.2 (Dart 3.11.0),
+toolchain it ran on:    Rust 1.98.1, Flutter 3.47.2 (Dart 3.13.2),
                         flutter_rust_bridge 2.13.0, wasm-pack 0.15.0
 ```
 
@@ -84,13 +84,14 @@ Edited:
 | `doc/adr/0037-…/unlock-measurement.md` | the worker numbers under their own heading, and why they are not the same code as the 3.1 s |
 
 Not this task's, in the same tree: `frontend/.fvmrc` (the maintainer's
-bump to 3.41.2) and `frontend/pubspec.lock` (nine SDK-pinned packages
-moved by `fvm flutter pub get` under it).
+bump, to 3.41.2 and then to 3.47.2) and `frontend/pubspec.lock` (the
+SDK-pinned packages moved by `fvm flutter pub get` under it).
 
 ## Tests
 
 Every Definition-of-done line, run on the finished tree with Flutter
-3.41.2 and codegen 2.13.0:
+3.41.2 and codegen 2.13.0; the three Flutter lines re-run on 3.47.2 (Dart
+3.13.2) with the same outcome — see the log entry of 2026-09-16:
 
 ```text
 cd core && cargo fmt --check                                 no diff
