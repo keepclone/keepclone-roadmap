@@ -56,10 +56,10 @@ toolchains on this machine:
 crate versions on crates.io at preparation (pin what resolves then):
   rusqlite 0.40.x (bundled), sqlite-wasm-rs 0.5.x,
   chacha20poly1305 0.11, argon2 0.6, hkdf 0.13, sha2 0.11, x25519-dalek 3,
-  wasm-bindgen 0.2.x, flutter_rust_bridge 2.12.0 (corrected in Phase C:
-  2.13.0 is pub.dev's latest stable but its Dart package needs SDK
-  >=3.9.2, and Flutter 3.32.0 ships Dart 3.8.0; 2.12.0 is the newest
-  release that resolves — pin 2.12.0 on both sides)
+  wasm-bindgen 0.2.x, flutter_rust_bridge 2.13.0 (Phase C pinned 2.12.0
+  because 2.13.0's Dart package needs SDK >=3.9.2 and Flutter 3.32.0
+  shipped Dart 3.8.0; at review the maintainer bumped Flutter to 3.41.2
+  in frontend/.fvmrc and the pin moved back to 2.13.0 on all three sides)
 ```
 
 ## What governs the new paths
@@ -260,11 +260,11 @@ five port traits are F097+'s to introduce where a caller exists.
   one thing, fetching a Chromium binary, and the script takes
   `--browser firefox|chromium [--executable <path>]`.
 - **Flutter**: `core/bindings/flutter`, `crate-type = ["cdylib",
-  "staticlib"]`, `flutter_rust_bridge` 2.12.0 exactly; `src/api.rs` is
+  "staticlib"]`, `flutter_rust_bridge` 2.13.0 exactly; `src/api.rs` is
   the frb input over the facade; `frb_generated.rs` committed. The Dart
   package `frontend/packages/keepclone_core/` is created with
   `fvm flutter create --template=package`, gets `flutter_rust_bridge:
-  2.12.0` (exact), `flutter_rust_bridge.yaml` with `rust_root:
+  2.13.0` (exact), `flutter_rust_bridge.yaml` with `rust_root:
   ../../../core/bindings/flutter`, `rust_input: crate::api`,
   `dart_output: lib/src/rust`, and the generated Dart committed. Its one
   test opens the host library through `ExternalLibrary.open`, path
@@ -290,8 +290,8 @@ wasm-pack:                 0.15.0, installed outside the repo; the toolbox
                            row states the version and the install line;
                            wasm-pack fetches the wasm-bindgen CLI matching
                            Cargo.lock
-flutter_rust_bridge:       2.12.0 on pub (exact) and =2.12.0 in Cargo.toml;
-                           flutter_rust_bridge_codegen installed at 2.12.0
+flutter_rust_bridge:       2.13.0 on pub (exact) and =2.13.0 in Cargo.toml;
+                           flutter_rust_bridge_codegen installed at 2.13.0
                            (--locked); frb refuses a mismatch at runtime
 playwright:                only to fetch Chromium; the exact version typed
                            in the toolbox row (npx playwright@<ver> install
@@ -439,7 +439,7 @@ cannot say; add the toolbox row **before** a command is first run.
 ## Phase C — Flutter bridge package and Dart test
 
 13. Toolbox rows for `cargo install flutter_rust_bridge_codegen
-    --version 2.12.0 --locked`, `cd frontend/packages/keepclone_core &&
+    --version 2.13.0 --locked`, `cd frontend/packages/keepclone_core &&
     flutter_rust_bridge_codegen generate`, `cd core && cargo build -p
     keepclone-flutter`, and `cd frontend/packages/keepclone_core && fvm
     flutter test` (its block also carries `fvm flutter analyze` and

@@ -683,3 +683,42 @@ the Flutter pin (Phase C), the clang prerequisite ADR-0010's pins cannot
 carry (Phase B), and Safari not run (Phase B). ADR-0038's `binds` and
 ADR-0010's `binds` were edited as the plan's step 19 says; the
 description's veto list named them and the veto was not exercised.
+
+## Review round: the maintainer decided the two open pins
+
+Both follow-ups the result had left open were decided, and the
+escalations of Phase B and Phase C that raised them are closed by this
+entry:
+
+- **The frb pin is 2.13.0, on the Flutter the maintainer bumped.**
+  `frontend/.fvmrc` moved to Flutter 3.41.2 (Dart 3.11.0), which is what
+  the Phase C escalation had said the alternative was. The three sides
+  moved together — `cargo install flutter_rust_bridge_codegen --version
+  2.13.0 --locked` (replacing the 2.12.0 binary), `=2.13.0` in
+  `core/bindings/flutter/Cargo.toml` with `cargo update -p
+  flutter_rust_bridge` for the lock, `fvm flutter pub add
+  flutter_rust_bridge:2.13.0` in the package — and both generated halves
+  were regenerated from the package directory. `api.rs` needed no edit;
+  the 2.13.0 output differs from 2.12.0 in headers and one constant, and
+  the regeneration gate (`md5sum -c`) holds on it. The plan's Analysis,
+  §The bindings, §Pins, step 13 and the gate's `grep -c` line name
+  2.13.0 again, and the toolbox row and `bindings.md` say the pin
+  follows the Flutter pin rather than that it is held down by it.
+- **The clang prerequisite is a machine requirement, not an ADR
+  matter.** A prerequisite no pin can carry does not belong in ADR-0010;
+  it is stated for a fresh checkout in one paragraph on
+  `core/doc/architecture.md`, under the pins block, pointing at the trap
+  on `storage.md` for the detail, and the root README's core bullet
+  names it. `storage.md`'s sentence that the pins cannot travel with it
+  stays, as a fact; no sentence asks for an ADR revision any more.
+
+What the Flutter bump changed outside this task's files, left as found
+(Boundaries: `frontend/lib` is not edited): `cd frontend && fvm flutter
+analyze` now reports 11 `deprecated_member_use` infos (`RadioListTile`
+`groupValue`/`onChanged` in `sort_order_sheet.dart` and
+`choice_sheet.dart`, `hasFlag` in five test files), exit 1 where the
+gate says "no issues"; `frontend/pubspec.lock` moved nine SDK-pinned
+packages (`fvm flutter pub get` under the new SDK); and
+`frontend/README.md` line 23 and `frontend/doc/architecture/layers.md`
+line 133 still say Flutter 3.32.0. Everything else in the gate is green
+on the new toolchain; the result's Tests section is the re-run.
