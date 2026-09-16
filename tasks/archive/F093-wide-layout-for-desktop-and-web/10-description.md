@@ -2,6 +2,11 @@
 
 # Abstract
 
+**Deprecated 2026-09-16.** ADR-0038 makes the browser and the desktop a
+DOM client, so the wide-screen layout this task gathered from Keep is the
+web client's, and `F099` carries it. The Flutter shell ships phones only.
+
+
 Two columns of huge cards on a wide window is a phone layout stretched
 
 # Context

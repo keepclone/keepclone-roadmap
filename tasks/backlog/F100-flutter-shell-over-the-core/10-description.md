@@ -2,10 +2,70 @@
 
 # Abstract
 
+The Flutter app keeps its screens and loses its underside: the core
+through `flutter_rust_bridge`, iOS for the first time, the Dart domain
+deleted.
+
 # Context
+
+ADR-0038 r7 puts this last: the core is proven by the web client (F099)
+before the phones bet on it, and until then the Dart client is the core's
+specification. When this task runs, that specification is spent and the
+tree is cut down to a shell.
+
+What stays: the screens' knowledge of Keep's phone UX, the theme, the
+lifecycle observers, the keychain and the pickers, all as ports the shell
+fills. What goes: `notes/domain`, `notes/data`, `sync/`, `auth/domain`,
+`auth/data`, `core/crypto`, `database/`, drift, AppFlowy, the cubits'
+state logic that ADR-0038 r4 moves into the core. Presentation talks to a
+hand-written Dart interface in front of the generated bindings, so widget
+tests fake that interface and stay fakes. The editor becomes a column of
+block widgets over the core's document (ADR-0039 r7), a text field per
+block, the way Keep's own Android editor is built.
+
+Flutter web and Flutter Linux are dropped (ADR-0038). iOS is added: the
+core as an `.xcframework`, the keychain through the secure-storage port,
+the same foreground-sync limits ADR-0021 describes for Android.
+
+`frontend/CLAUDE.md`, `frontend/doc/`, the slice registry and
+`tool/golden_path_check.py` describe the tree being replaced and are
+rewritten here; the golden-path check keeps its role and reads the core's
+SQLite file instead of drift's.
+
+## Open questions
+
+- Whether `frontend/` is renamed `mobile/` (F096's layout question,
+  settled by then).
+- How much of the notes list's masonry (ADR-0031, superseded) is kept: the
+  packing over windows of a projection, fed in order, or a simpler grid.
+- iOS specifics nobody has met yet: the App Store's expectations of an
+  open-source client, background fetch, the share sheet as a way in.
+- What the sync indicator (ADR-0032) and the conflict review (ADR-0027 as
+  a fallback) look like once forks are rare.
 
 # Goal
 
+The Android app and a new iOS app run over the core with no Dart domain
+left, pass the golden path against a stack of this branch, and show the
+web client's edits land live in an open editor.
+
 # Acceptance Criteria
 
+- No Dart file outside `presentation/`, the theme, the lifecycle
+  observers and the ports remains; `fvm flutter analyze` is clean.
+- The golden path passes on an Android device and an iOS simulator against
+  a backend of this branch, checked twice over as today: what the screen
+  publishes, and the on-device SQLite file.
+- A note edited in the web client appears in the phone's open editor
+  without closing it.
+- Widget tests fake the Dart interface in front of the bindings; no test
+  reaches the core.
+- `frontend/doc/architecture.md` describes a shell; the slice registry
+  matches; ADR-0038 moves to `full`.
+
 # Evidence
+
+- ADR-0038 r3, r4, r7; ADR-0039 r7; ADR-0022 and ADR-0031 as superseded
+- `doc/design-notes/2026-09-16-one-core-thin-shells.md`, forks 1 and 2
+- `frontend/doc/architecture.md` and `frontend/CLAUDE.md`, the tree this
+  replaces

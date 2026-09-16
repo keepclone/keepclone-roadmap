@@ -6,6 +6,15 @@ The versions the server holds, kept locally, fetched after everything else
 
 # Context
 
+> **Shape changed by ADR-0040 (2026-09-16), not yet re-scoped.** Once a
+> note is a CRDT document (ADR-0039) its history lives inside the document
+> to a compaction horizon, on every device including the browser, and the
+> server keeps checkpoints to a depth rather than every version. What
+> this task would fetch in the background is the retained checkpoints
+> past the horizon, and "matches the versions the server holds" needs
+> restating against that. Re-score when F098 is prepared.
+
+
 A first sync already walks every version the server holds, and the device
 keeps only the newest. So a note's history exists only on the server. That
 matters for two things the maintainer named in the 2026-09-13 design

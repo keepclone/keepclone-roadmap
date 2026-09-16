@@ -1,17 +1,22 @@
 id: F099
 title: "Build the web client over the core"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E14
+milestone: v2
+abstract: >-
+  A web page over the core in a worker: React, URLs, ProseMirror as the input layer, the grid laid out as Keep lays it out, installable
+components:
+  - frontend
+depends_on:
+  - F097
+  - F098
+impact: 10
+confidence: 7
+ease: 1
+ICE: 70
+evidence_confidence: 9
+consistency: 8
 created: 2026-09-16
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Confirmed in the 2026-09-16 session and recorded in ADR-0038 r6; which of Keep's wide-screen surfaces come first, and in what order, is the product call F093 left open and this task inherits.
