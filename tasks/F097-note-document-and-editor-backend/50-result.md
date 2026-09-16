@@ -171,9 +171,9 @@ For the maintainer, plainly:
    attributes on every undo of a join, deletion or drag, because Loro's
    undo re-inserts text under new ids. Built instead: the mark stays,
    and its value names its own `\n`. Taken without you; veto it, or
-   ask for the map plus an undo-side re-keying (not started). If it
-   stands, ADR-0039's "The body is one text" paragraph and r5 want
-   rewording at its next revision.
+   ask for the map plus an undo-side re-keying (not started).
+   ADR-0039's "A line's attributes sit on its newline" paragraph and r5
+   now state this carrier.
 2. **Accepted anomalies, all converging:** the same line dragged on two
    offline devices comes out twice; an edit concurrent to a drag stays
    at the old place (the start of the next line), and so does one
@@ -202,3 +202,9 @@ For the maintainer, plainly:
 7. **The Flutter pages' blockquotes** point at the core page, and
    `editor-screen.md`'s still says it "is to be" the specification;
    left as the plan said.
+8. **No forward delete that follows the checklist view.** Found in the
+   playground: with checkboxes shown, Delete at the end of an unchecked
+   row joins the next line in text order, even when that line renders
+   in the checked section. The crate has the view-aware backspace (D15)
+   and not its forward counterpart; it belongs with F099's input
+   mapping or a small task of its own.
