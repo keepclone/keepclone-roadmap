@@ -1,0 +1,17 @@
+id: F096
+title: "Stand up the Rust core: crypto first, SQLite natively and in a browser worker"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-16
+ai_confidence:
+ai_confidence_reason:
