@@ -177,7 +177,9 @@ the new records yet (still true of that tree).
   is clean" line fails until they move to `RadioGroup` and
   `flagsCollection`; `frontend/README.md` line 23 and
   `frontend/doc/architecture/layers.md` line 133 still say Flutter
-  3.32.0; the full `fvm flutter test` suite was not run here.
+  3.32.0; the full `fvm flutter test` suite was not run here. The
+  client's migration to the bumped SDK is a change of its own, ahead of
+  this task's commit.
 - **Safari not run**, as with F090 and F092. The check takes
   `--browser firefox|chromium` only; a Safari run needs a Mac and a
   driver the script does not have.

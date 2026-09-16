@@ -722,3 +722,20 @@ packages (`fvm flutter pub get` under the new SDK); and
 `frontend/README.md` line 23 and `frontend/doc/architecture/layers.md`
 line 133 still say Flutter 3.32.0. Everything else in the gate is green
 on the new toolchain; the result's Tests section is the re-run.
+
+## 2026-09-16 — the Flutter gate re-run on 3.47.2
+
+The maintainer moved `frontend/.fvmrc` on to Flutter 3.47.2 (Dart
+3.13.2) for the client's migration, which is a change of its own. The
+three lines of this task's gate that run on Flutter were re-run on it,
+with the same outcome as on 3.41.2:
+
+```text
+cd frontend/packages/keepclone_core && fvm flutter analyze   No issues found
+cd frontend/packages/keepclone_core && fvm flutter test      16 tests, all passed
+cd frontend && fvm flutter test test/core/crypto_vectors_test.dart   6 tests passed
+```
+
+`libkeepclone_flutter.so` was the one already built; neither the bridge
+code nor the vectors were regenerated. The result's toolchain line, its
+Tests heading and its proposed commit message now say 3.47.2.
