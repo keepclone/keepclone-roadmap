@@ -723,15 +723,15 @@ packages (`fvm flutter pub get` under the new SDK); and
 line 133 still say Flutter 3.32.0. Everything else in the gate is green
 on the new toolchain; the result's Tests section is the re-run.
 
-## 2026-09-16 — the Flutter gate re-run on 3.44.9
+## 2026-09-16 — the Flutter gate re-run on 3.41.9
 
 The maintainer moved `frontend/.fvmrc` for the client's migration, which
-is a change of its own: first to 3.47.2, on which `appflowy_editor` 6.2.0
-does not compile (`TextInputClient.onFocusReceived`; the trap is on
-`frontend/doc/architecture/layers.md`), then to 3.44.9 (Dart 3.12.2),
-the newest release the editor builds on. The three lines of this task's
-gate that run on Flutter were re-run there, with the same outcome as on
-3.41.2:
+is a change of its own. 3.47.2 and 3.44.9 were both tried and both fail
+to compile `appflowy_editor` 6.2.0 (`TextInputClient.onFocusReceived`,
+new in 3.44.0; the trap is on `frontend/doc/architecture/layers.md`), so
+the pin settled on 3.41.9 (Dart 3.11.5), the newest release the editor
+builds on. The three lines of this task's gate that run on Flutter were
+re-run there, with the same outcome as on 3.41.2:
 
 ```text
 cd frontend/packages/keepclone_core && fvm flutter analyze   No issues found
@@ -741,4 +741,4 @@ cd frontend && fvm flutter test test/core/crypto_vectors_test.dart   6 tests pas
 
 `libkeepclone_flutter.so` was the one already built; neither the bridge
 code nor the vectors were regenerated. The result's toolchain line, its
-Tests heading and its proposed commit message now say 3.44.9.
+Tests heading and its proposed commit message now say 3.41.9.
