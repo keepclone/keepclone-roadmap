@@ -1,428 +1,405 @@
 # Plan — F097: give the core the note document and its editor
 
-The second pass. Executed by fresh agents in three phases, each picking
-up from `40-log.md`, running the done gate's baseline and stopping at its
-handoff. A handoff is a log entry saying what the next agent finds built
-and a proposed commit message; nothing is committed or merged between
-phases.
+The third round, after the maintainer's review of the second pass on
+2026-09-17. **One fresh agent executes it in one pass**, over the
+uncommitted crate on `feat/F097-note-document`, and ends with the whole
+done gate and `50-result.md`. The second pass's plan (three phases, the
+operations table, the Loro notes, D1-D15) is in the store's history at
+`chore(roadmap): review F097`; what still holds of it is restated here.
 
 # Analysis
 
-## What the first pass left, and what survives
+## What exists
 
-The branch `feat/F097-note-document` holds the first pass uncommitted:
-a block model, 113 tests green, the state-size gate passed. The model is
-replaced (ADR-0039, revised 2026-09-16; `40-log.md`, "Sent back"). Read
-the first pass's log entries before the first edit: its "Loro facts
-learned" are true for this pass too.
+The branch holds the one-text crate, uncommitted: 149 tests green
+(operations 67, session 16, document 14, convergence 22, sync_surface
+10, undo 20), the state-size gate passed (checkpoint 1.23x, keystroke
+103 bytes), `core/doc/architecture/document.md` its specification.
+Read `40-log.md` from "Second pass, Phase A" to the end before the first
+edit: its Loro facts, the carrier's probes and the review are this
+round's starting point.
 
 ```yaml
-survives, adapt only what the body touches:
-  core/crates/keepclone-document/Cargo.toml:  loro "=1.16.0", thiserror; the
-                                              workspace glob picks it up
-  core/Cargo.lock:                            the loro tree, unchanged
-  src/loro/sets.rs, src/loro/tags.rs:         the observed-remove label and
-                                              attachment sets (D2, D2a),
-                                              converged in four scenarios each
-  the meta registers:                         set_meta / meta over a root Map,
-                                              gaining show_checkboxes (D5)
-  src/session.rs:                             the pending mark toggle, the armed
-                                              automatic edit, caret_moved; its
-                                              block addressing goes
-  src/document.rs, sync half:                 version, export_delta,
-                                              export_checkpoint, from_checkpoint,
-                                              import -> ImportOutcome {applied,
-                                              pending}; DocumentError::
-                                              BehindCheckpoint, MalformedBytes,
-                                              MalformedVersion
-  src/loro/document.rs, configure():          marks After, record timestamps,
-                                              change merge interval 0 (D8)
-  examples/state_size.rs:                     the D9 history's shape, rewritten
-                                              for lines, rerun
-  tests/support/mod.rs:                       Devices, sync() in both arrival
-                                              orders, reopened(), wrote_nothing
-  tests/sync_surface.rs, the set and register
-  tests in convergence.rs:                    kept, re-run against the new body
-replaced:
-  src/model.rs:        Block, BlockId, BlockKind, NewBlock, Indent-per-block
-  src/loro/blocks.rs:  the id list and block_fields map
-  src/editor/*.rs:     split/merge/kind/sink/move over blocks
-  src/marker.rs:       rewritten for leading spaces and the bullet
-  tests/operations.rs, undo.rs, session.rs, document.rs, and the block rows
-  of convergence.rs:   rewritten against lines
-docs (first pass, uncommitted):
-  core/doc/architecture/document.md:   the block model, a "Superseded"
-                                       blockquote on top; rewritten in C
-  core/doc/slices/document/:           the slice; its file list changes in C
-  doc/adr/0039-…/state-size.md:        block-model numbers, a blockquote on
-                                       top; replaced in B
-  doc/adr/0039-…/one-text.md:          the revision's evidence; not edited
-  doc/toolbox.md:                      the state_size row; kept
-  doc/architecture/versioning.md:      D3's sentence; kept
-  frontend/doc/architecture/editor.md, editor-screen.md:
-                                       successor blockquotes; kept
+stays as built, confirmed by the maintainer:
+  src/loro/body.rs:     the carrier: a line attribute is a mark over its \n,
+                        ExpandType::None, value {value, line: <id of that \n>},
+                        read per run; defaults written as values
+  src/loro/{sets,tags}.rs, the registers, the sync surface: unchanged
+  src/session.rs:       the pending toggle, the armed automatic edit, the
+                        typing step over an injected Clock (D13), anchors (D14)
+  src/marker.rs:        markers after leading spaces, the bullet, the
+                        renumbering; the continuation carries the spaces
+  the join rule (D7), the tick that moves nothing (D6), the D15 cut,
+  the maintainer's experiment and its "x" (a known difference from Keep)
 ```
 
-## The operations
-
-`editor-screen.md` is the behavioural specification, read against the
-revised model. Positions are Unicode scalar offsets into the body; a
-line is named by its index in text order. Every operation is one commit,
-and one that would change nothing writes nothing.
-
-| Behaviour | Operation | Rule |
-|---|---|---|
-| typing, deleting, IME text | `insert_text(at, text)`, `delete_text(range)` | a `\n` in the text splits lines as a return does, without marker continuation; a deleted `\n` joins as below |
-| return | `split_line(at)` | the line before the caret keeps its attributes; the new line after it starts with none (`editor-screen.md`: "no attribute of the line above does"); at offset 0 of a non-empty line the empty line goes above and the line keeps its own |
-| return on a marked line | the same, then an automatic commit | the new line gets the line's leading spaces and the next marker (`• `/`- ` again, `N. ` as N+1, the following consecutive numbered lines with the same leading spaces renumbered); the marker is its own commit |
-| return on a line of only spaces and a marker | `split_line` | the marker goes, the leading spaces stay, nothing is inserted: the list ends (D4) |
-| `* ` typed on the space, after any leading spaces | automatic commit after the typing | `* ` becomes `• `; `- ` and `1. ` stay as typed |
-| backspace right after an automatic edit | `backspace` on the session | takes back that edit alone: the marker goes, the line and its leading spaces stay; `• ` goes back to `* `; disarmed by any other operation or `caret_moved()` |
-| backspace at a line start | `join_with_previous(line)` | the survivor keeps the first line's attributes (D7); with checkboxes shown, an indented item outdents first and nothing else, and the line joined onto is the one above in the unchecked view (D15) |
-| bold / italic / underline | `toggle_mark(range, mark)`, pending toggle under a caret, `clear_marks(range)` | as the first pass; no character mark is read on a `\n` |
-| H1 / H2 / Aa | `set_heading(line, level)` | pressing the level a line has returns it to none; a heading survives showing and hiding checkboxes (`editor-screen.md`, "The box is additive") |
-| show checkboxes | `show_checkboxes()` | sets the register; no line attribute changes; markers are not recognised while it is on |
-| hide checkboxes | `hide_checkboxes(delete_checked)` | clears the register, every `checked` and every `indent` in one commit; with `delete_checked` the checked lines go in the same commit; the question is the shell's |
-| tick / untick | `set_checked(line, bool)` | nothing moves; ticking a flat line ticks its nested run, unticking it unticks them |
-| the checked section | `checklist()` read | unchecked lines and checked lines, each in text order, each line with its text index; a checked nested line names its parent |
-| indent / outdent | `indent(line)`, `outdent(line)` | checkboxes shown only; indent needs a flat unchecked line above it in the unchecked view; a nested line left under nothing is outdented in the same commit |
-| drag by the handle | `drag(line, gap)` | cut and reinsert (D11): unchecked lines only; a family carries its nested run in text order, checked members included; the head takes the level of the line below its landing place, a family stays flat; a drop into its own gap writes nothing |
-| the cross on an item | `delete_line(line)` | takes the family, checked members included |
-| uncheck all, delete checked items | `uncheck_all()`, `delete_checked_items()` | as `editor-screen.md` |
-| `+ List item` | `append_item()` | an empty unchecked line after the last unchecked line in text order |
-| an empty checklist | read | a body of one empty unchecked line reads as no items while checkboxes are shown (D12) |
-| a caret across a remote import | `anchor(at)`, `resolve(anchor)` | a caret follows its character through an import (D14) |
-| title | `title_insert`, `title_delete` | as the first pass |
-| pin, archive, colour, rank, trash | `set_meta` | as the first pass |
-| labels, attachments | add/remove | as the first pass |
-| undo / redo | `undo`, `redo`, `can_undo`, `can_redo` | grouped typing (D13) |
-| the card preview, the empty-note rule | `plaintext()`, `is_empty()` | as the first pass; markers are part of the plaintext |
-
-## What Loro 1.16.0 offers here (pinned source, read 2026-09-16)
+## What the review changes, and where it sits in the code
 
 ```yaml
-line attributes:
-  LoroText::mark(range, key, value): >-
-    any non-empty range, a single \n included; the value is any
-    non-container LoroValue (a bool, an i64). A key's expand rule is
-    configured once per document, runtime-only (the first pass's trap),
-    and `ExpandType::None` expands at neither boundary.
-  unmark: stores null; read "absent or null" as the default
-  deleting the marked \n: the mark covers nothing and reads as absent
-fallback, if a newline mark fails a claim of step A3:
-  LoroText::get_cursor(pos, side) gives a character's stable id; a root
-  Map from that id to {heading, checked, indent} carries the same model,
-  the join rule and the checkpoint round trip; an entry whose \n is gone
-  is ignored. Take it only with a log entry naming the failing claim.
-  CORRECTED in Phase A (40-log.md, "Step 3"): claim 1 failed under
-  concurrency, and this map loses a line's attributes on undo, because
-  Loro's undo re-inserts a deleted \n under a new id. Built instead: the
-  mark stays, its value {value, line} names the id of its own \n, and a
-  run of one value holding several \n gives it only to that one.
-undo:
-  UndoManager::set_merge_interval(ms): >-
-    default 0. A local commit within the interval of the current step's
-    FIRST commit merges into it, whatever it is, so an interval alone
-    would fold an automatic marker edit into the typing before it.
-  group_start / group_end: >-
-    commits inside a group merge; an import that touches a container the
-    group touched ends the group, so with one body text any remote body
-    edit ends a typing step.
-  record_new_checkpoint: does not split a step inside the interval
+order (ranks):
+  there is no rank anywhere in core/: `grep -rniw rank core --include=*.rs`
+    finds only MetaKey::Rank, the notes-list register
+  the reference: frontend/lib/core/util/rank_between.dart and
+    frontend/test/core/rank_between_test.dart (examples null/null "n",
+    null/"n" "g", "n"/null "u", "m"/"n" "mn", "n"/"nb" "nan", "n"/"naz"
+    "nam"; refusals of a bound ending in "a" or outside a-z, naming the
+    parameter; "" means null; properties over 200 seeded insertions)
+  text order is read everywhere a checklist rule needs an order:
+    src/editor.rs            family(), repair_orphans(), Body
+    src/model.rs             Checklist::of (text order)
+    src/editor/checklist.rs  units_of(), reinsert(), drag(), append_item()
+    src/editor/lines.rs      join_with_previous (rposition over text)
+  the drag is a cut and reinsert: checklist.rs reinsert() over
+    insert_lines/delete_lines
+D12, the empty checklist:
+  src/model.rs Checklist::of: `[only]` empty unchecked line reads as none
+  checklist.rs append_item(): writes nothing on that body
+  src/editor.rs Body::editable_len(): `lines.len() - 1`, assumes a line
+  src/editor.rs delete_line_at(): the only line is emptied and reset
+  src/loro/body.rs read_lines(): "" reads as one empty line
+    (tests/document.rs a_blank_document_never_written_..._one_empty_line)
+  src/loro/document.rs writable_body(): already adds a final \n to a body
+    that does not end in one, before any body write
+markers:
+  src/editor/lines.rs continue_the_list(): commit 1 is the return AND the
+    leading spaces, commit 2 the marker, so the armed backspace leaves the
+    spaces; split_line() on a marker-only line deletes from
+    `start + marker.spaces`, keeping them
+4.1:  src/editor/text.rs split_attributes(): every line after the head gets
+      Line::default(), so a nested item's return is flat
+4.2:  checklist.rs drag(): a family moves among family units only and its
+      head is forced Flat
+4.3:  checklist.rs indent(): refuses a line whose family is longer than one
+4.4:  model.rs Checklist::of: a checked nested item names its parent, and
+      the checked section has no entry for an unticked parent
+remove:
+  src/editor.rs delete_line_at(): the last line goes by deleting the \n
+    ABOVE it and re-giving that line its attributes, so the X writes a
+    neighbour; insert_lines() after the last line re-assigns the last
+    line's attributes the same way
+  lines.rs join_with_previous(): a checked flat line joins the checked
+    line above, a checked nested line outdents
+```
+
+## Loro facts this round leans on
+
+```yaml
+one key, one \n, two concurrent writes: resolve to one value, Lamport then
+  peer (40-log.md, "Step 3"; tests/convergence.rs)
+a commit's operations take consecutive Lamport numbers from one base:
+  Loro's change model; not probed in this task. The family-drag claim
+  (R1) is what shows whether it holds for marks
+undo re-inserts deleted text under new ids and restores its marks: the
+  carrier's one-\n rule reads them (document.md trap)
 ```
 
 # Implementation Strategy
 
 ```text
-CD  the crate after the rewrite
+CD  the crate after this round
 
-  model      Note, Line {text: RichText, heading, checked, indent},
-             Mark, MetaKey/MetaValue, AttachmentRef, Checklist (view)
-  document   trait Document: body reads, primitive writes on text,
-             character marks and line attributes; registers, sets,
-             commit, undo, the sync surface
-  editor     the table above over &mut D; lines, markers, checklist
-  marker     leading spaces, "* " -> "• ", "- ", "N. ", renumbering
-  session    pending toggle, armed automatic edit, typing groups
-  loro/      LoroDocument: body Text, title Text, meta Map, sets
+  rank       rank_between(prev, next) -> Result<String, RankError>  NEW
+  model      Line gains rank; Checklist in rank order, with context
+             entries; Note.lines may be empty
+  document   trait unchanged in shape; a line attribute can be a rank
+  editor     one order (Body::order) read by every checklist rule
+  marker     unchanged
+  session    unchanged, except what the editor's edits change
+  loro/      body.rs: the rank key; "" reads as no lines
 ```
 
-**One trait, the rules above it** (ADR-0039 r6), as in the first pass;
-`loro` stays inside `src/loro/`.
+**Ranks are ADR-0015's.** `src/rank.rs` ports `rankBetween` line for
+line: alphabet `a`-`z`, `None` and `""` as no bound, a bound ending in
+`a` or outside the alphabet refused with a `RankError` naming the
+parameter and the rank, no returned rank ending in `a`. It is public, so
+the facade can order the notes list with it later. Its tests are the
+Dart file's, examples and refusals verbatim, properties over a seeded
+generator.
 
-**The body is one root `LoroText`, lines on their `\n`s.** The trait's
-primitive writes are text insert and delete, character mark on and off,
-and a line attribute set on a line index; the editor composes them. A new
-document's body is `"\n"`, and no operation leaves it without a final
-`\n`.
+**A rank is a line attribute on the same carrier** (key `rank`,
+`ExpandType::None`, value `{value: "<rank>", line: "<id>"}`). A line
+without a rank is written as the value `""`, never as an unmark, per the
+carrier's rule. A
+stored value that `rank.rs` would refuse as a bound reads as no rank, so
+nothing malformed ever reaches `rank_between`. `Line.rank` is
+`Option<String>`.
 
-**Line attributes are marks on the `\n`, configured `None`**, with the
-character marks staying `After`. The join writes the first line's
-attributes onto the survivor's `\n` in the same commit as the delete. A
-return writes the head's attributes onto the new `\n` and resets the
-tail's, per the table.
+**The checklist's order is one function, and every checklist rule reads
+it.** `Body` gains the order: text indices sorted by (effective rank,
+text index), a line's effective rank being its own, else that of the
+nearest ranked line above it in text order, else `""`. So a line without
+a rank sorts right after the line before it, and the order is total and
+the same on every device. Family, orphan repair, the view, the drag's
+units, D15's "item above", indent's "line above" and a return's "next
+item" all read this order while checkboxes show. **Indices on the API
+stay text indices**; only their order changes. While checkboxes are
+hidden nothing reads a rank.
 
-**A drag is delete then insert in one commit**, the moved lines' text,
-character marks and line attributes re-created at the target. No move
-primitive exists on the trait.
+**Minting.** A rank between two neighbours in the order is
+`rank_between` of their ranks. Where the two tie (concurrent mints on
+two devices give equal ranks), the operation also re-ranks the tied
+lines, in order, between the last rank below them and the first rank
+above, in the same commit.
 
-**Typing groups are the session's** (D13). The maintainer named Loro's
-merge interval; the pinned source shows it measures from a step's first
-commit and folds whatever lands inside it, the automatic edit included.
-So Loro's own interval stays 0 and the session opens a group on the first
-character edit and closes it when a clock it is given says the interval
-since that edit has passed, on any operation that is not a character
-edit, and on `caret_moved()`. The clock is injected, so the grouping is
-testable without sleeping. If the executor finds a way to reach the
-maintainer's rule with `set_merge_interval` alone, it may take it and
-logs why; the claims of step B2 are the gate either way.
+**The operations that change** (the rest of the second pass's table
+stands):
+
+| Behaviour | Operation | Rule this round |
+|---|---|---|
+| show checkboxes | `show_checkboxes()` | sets the register and, in the same commit, gives every line without a rank one between its neighbours in the order; the visible order does not change. A body of one empty line becomes one empty item; an empty body stays empty |
+| hide checkboxes | `hide_checkboxes(delete_checked)` | one commit: checked lines deleted if asked; the lines moved so text order is the order; every tick, indent and rank cleared; the register cleared. A note already in order moves no line |
+| the checked section | `checklist()` | both sections in the order. Before a checked nested line whose parent is unticked, the checked section holds that parent once as an entry with `context: true`, per run of such lines under that parent; the parent also stands in the unchecked section. Where a context entry is tapped is the shell's |
+| return, checkboxes shown | `split_line(at)` | the head keeps its attributes; the new line is unchecked, no heading, **the head's indent** (4.1), a rank between the head and its successor in the order. At offset 0 of a non-empty item the empty line goes above with the item's indent and a rank between the item's predecessor and the item. A pasted `\n` does the same for each line it makes |
+| return, checkboxes hidden | `split_line(at)` | unchanged: the tail starts with none |
+| return on a marked line | `split_line` + automatic commit | commit 1: the return alone. Commit 2, automatic: the leading spaces, the next marker, the renumbering. The armed backspace takes commit 2 back and leaves an empty line |
+| return on a line of only spaces and a marker | `split_line` | deletes the spaces and the marker, inserts no line; the caret at the line's start |
+| drag by the handle | `drag(line, gap)` | an unticked line carries its family in the order, ticked members included (D11), and aims at every gap of the unchecked view outside its own family. **Level** (4.2): the head takes the level of the unticked line below the gap, flat at the end; nested members stay nested. **Place**: new ranks between a lower and an upper bound in the order: for a nested landing the unticked line above the gap; for a flat landing the last member, ticked ones included, of that line's family; the upper bound is the next line in the order that is not moved. **Writes**: the rank of every member, head first in order, as consecutive writes with nothing between them and none skipped, then the head's indent if it changes, then any re-ranking of tied neighbours. **No text is written.** A drop into its own gap writes nothing |
+| indent | `indent(line)` | a flat, unticked line whose nearest flat line above it in the order exists and is unticked, **its nested lines or not** (4.3); one write, the head's indent. The first item writes nothing |
+| backspace at a line start, checkboxes shown | `join_with_previous(line)` | a **ticked** line, flat or nested, empty or not: nothing. An unticked nested line: outdents. An unticked flat line: the item above it in the unchecked view (the order); when that item is the line above in text order, a join (the survivor takes the first line's attributes, rank included), otherwise the D15 cut |
+| the X on an item | `delete_line(line)` | deletes each family member's characters and **its own** `\n`, in either mode, and writes no other line's text or attribute. The last item leaves an empty body |
+| `+ List item` / "add item" | `append_item()` | an empty unticked flat line with a rank after the last unticked line in the order, inserted in text right after that line (at the body's end on an empty body); caret at it. Only while checkboxes show |
+| uncheck all, delete checked items | as built | `delete_checked_items` may leave an empty body |
+
+**The body may be empty.** Every line ends in its own `\n`, the last
+included, so the body is either `""` or ends in `\n`. `read_lines` of
+`""` is no lines, `Note.lines` may be empty, `plaintext()` is `""` and
+`is_empty()` holds. **Whole-line writes touch only their own lines**:
+deleting the last line deletes its characters and its own `\n`;
+inserting after the last line inserts after the final `\n`, at the
+body's end; neither re-writes the line above. A caret still stands at
+most before the final `\n` (at 0 in an empty body). With checkboxes
+hidden an empty body is an empty note: a character typed, a return or a
+paste writes the final `\n` first (`writable_body`), in the same commit.
+`LoroDocument::new()` keeps writing `"\n"`: a new note is one empty
+line. Characters after the last `\n` (the only item's `\n` deleted on
+one device while typed into on the other) read as a last line with no
+attributes, and the next body write adds its `\n`.
+
+**Hiding moves text, and nothing else does except the D15 cut.** The
+hide's move is cut and reinsert of the lines out of place, with their
+marks and attributes (the second pass's `reinsert`, which the drag no
+longer uses). Its concurrent anomaly, an edit to a moved line landing
+at the old place, is accepted (ADR-0039).
 
 ## Shapes rejected on the way
 
-- **Keeping the blocks and adding a character-level join merge** — a
-  merge of our own over block containers, the thing ADR-0039's
-  alternatives reject.
-- **Line attributes as a separate list indexed by line number** —
-  concurrent inserts of `\n` shift every index; the attribute has to
-  ride on something the CRDT identifies.
-- **A move primitive for the drag** — needs a movable list, the
-  structure whose undo broke (r13), for one gesture whose anomaly the
-  maintainer accepted.
-- **A sink** — replaced by the view (D6).
+- **Cut and reinsert for the drag** (the second pass): duplicates under
+  concurrent drags and leaves an edit behind; Keep does neither
+  (ADR-0039 r18, alternatives).
+- **A movable list, or a line id beside the text**: the structure whose
+  undo broke (r13), for what a rank gives without it.
+- **Ranks minted lazily on the first drag**, as the Flutter tree did:
+  the maintainer chose show-time minting; a lazy first drag would write
+  every line's rank, so two first drags would write unequal sets.
+- **Keeping ranks through a hide**: stale ranks would meet text-mode
+  edits whose new lines carry none, and a concurrent drag's ranks would
+  reorder, on the next show, lines the user had arranged as text.
+  Clearing them lets show start from the text.
+- **The context row computed in the shell**: parentage is positional in
+  the core's order; a shell recomputing it is the rule written twice.
+- **"No items" as one rankless empty line**: "no items" and "one empty
+  item" would differ by an absent attribute; the maintainer asked for a
+  body with no lines.
 
 ## Decisions
 
-The maintainer settled D4-D7, D9, D12's register order and D13's
-behaviour on 2026-09-16. *prep* marks a decision taken in this
-preparation without the maintainer; it may be vetoed at
-`roady task ready`. The executor changes nothing here without a log
-entry saying who decided.
+*maintainer* marks a call made on 2026-09-16 or 2026-09-17; *prep* one
+taken in preparation, open to veto at `roady task ready`. The executor
+changes none without a log entry saying who decided.
 
 ```yaml
-- id: D1
-  what: loro "=1.16.0"; yrs only after a failed gate, escalated, never started
-- id: D2
-  what: labels and attachments are observed-remove sets, as built; no key per id
-- id: D2a
-  what: an attachment's reference is its add key's value, as built
-- id: D3
-  what: payload generation stays 1; versioning.md's sentence stands
-- id: D4   # maintainer
-  what: >-
-    markers are text, recognised after any leading spaces. "* " on the
-    space becomes "• "; "- " and "N. " stay. Return on a marked line
-    continues with the same leading spaces and the next marker; the
-    backspace right after removes the marker only; return on a line of
-    only spaces and a marker ends the list: the marker goes, the spaces
-    stay (prep), no line is inserted. Not recognised while checkboxes are
-    shown (editor-screen.md).
-  unverified: that Keep continues the leading spaces, and keeps them when
-    a list ends; record the answers in document.md when checked
-- id: D5   # maintainer
-  what: >-
-    show_checkboxes is a register. Showing changes no line; hiding clears
-    `checked` and `indent` on every line (editor-screen.md: "nothing about
-    the mode survives hiding"), optionally deleting checked lines first,
-    one commit. Every hard line is one item.
-- id: D6   # maintainer
-  what: >-
-    a tick sets `checked` and moves nothing; the checked section is a
-    view in text order; checked lines are not draggable; no ranks.
-    Ticking a flat line ticks its nested run; unticking unticks it.
-- id: D7   # maintainer
-  what: >-
-    when two lines join, the survivor keeps the first line's attributes;
-    a concurrent edit to the joined line keeps its characters (ADR-0039
-    r11). A whole line deleted on one device while typed into on another
-    leaves the typed characters, joined to the line that followed: the
-    same character-level rule, accepted.
-- id: D8
-  what: updated_at is the newest change's timestamp, as built
-- id: D9   # maintainer, stands
-  what: >-
-    checkpoint of a ~20,000-character body after the history at most 4x
-    its UTF-8; a keystroke's delta at most 512 bytes; the snapshot
-    reported, not gated. A note grown large is copied (no code here).
-  history: >-
-    the first pass's shape: typed character by character, a fifth
-    backspaced in runs, forty lines, every tenth an item ticked, unticked
-    and dragged, marks and headings, five sessions alternating delta
-    stream and checkpoint, a push every twenty operations, random-letter
-    words
-- id: D10
-  what: plaintext() only; no index
-- id: D11   # maintainer; family carriage prep
-  what: >-
-    a drag cuts and reinserts. A family is a flat line and the nested
-    lines after it in text order until the next flat line; it moves
-    whole, its checked members included, so an untick still finds its
-    parent. A gap between two units of the unchecked view is the text
-    position right after the upper unit's family. Concurrent drags of one
-    line may duplicate it; a concurrent edit lands at the old place.
-- id: D12  # maintainer: register order; prep: the empty checklist
-  what: >-
-    registers are LWW by Loro's Lamport then peer id (ADR-0039 r15). A
-    body of one empty unchecked line reads as a checklist with no items,
-    which is what the Dart tree's zero-line checklist was, without
-    breaking the final-\n rule.
-- id: D13  # maintainer: behaviour; prep: the mechanism
-  what: >-
-    ordinary typing is grouped into undo steps; a step ends when the
-    interval since its first edit passes (one second, a named constant),
-    at any operation that is not a character edit, at caret_moved(), and
-    at an import that touches the body; an automatic edit is a step of
-    its own.
-- id: D14  # prep
-  what: >-
-    a shell holds a caret as an anchor the session hands out and turns
-    back into an offset after an import, over Loro's cursor; no shell
-    keeps a raw offset across an import. F099 and F100 read it.
-- id: D15  # prep
-  what: >-
-    with checkboxes shown, backspace at the start of a flat unchecked
-    item joins it onto the item above it in the unchecked view. Where a
-    checked line sits between the two in text order, the join is a cut
-    of the item's text onto the end of that line, in one commit, and is
-    not character-level under concurrency; document it.
+- D1:  loro "=1.16.0"; yrs only after a failed gate, escalated
+- D2:  labels and attachments add-wins, tagged keys, as built
+- D2a: an attachment's reference is its add's value, as built
+- D3:  payload generation stays 1
+- D4:  # maintainer
+       markers are text after leading spaces; "* " becomes "• ", "- " and
+       "N. " stay; return continues with the spaces and the next marker,
+       spaces and marker being the automatic commit; the backspace right
+       after, or a return on a line of only spaces and a marker, removes
+       spaces and marker and leaves an empty line. Not while checkboxes show
+- D5:  # maintainer; clearing ranks prep
+       show_checkboxes is a register; showing mints missing ranks; hiding
+       orders the text, clears ticks, indents and ranks, optionally
+       deleting checked lines first, one commit
+- D6:  # maintainer
+       a tick sets `checked` and moves nothing; the checked section is a
+       view in the order; a checked line is not draggable; ticking a flat
+       line ticks its family
+- D7:  # maintainer
+       a join keeps the first line's attributes; characters merge across
+       lines; Keep's dropped "x" is a known difference, accepted for now
+- D8:  updated_at is the newest change's timestamp
+- D9:  # maintainer
+       checkpoint <= 4x the body's UTF-8, keystroke delta <= 512 bytes
+- D10: plaintext() only
+- D11: # maintainer
+       a drag carries the family, ticked members included; it rewrites
+       ranks and the head's level, never text; the head takes the level of
+       the unticked line below its landing gap (4.2)
+- D12: # maintainer; one empty line becoming one item on show prep
+       registers LWW by Lamport then peer. An empty checklist is an empty
+       body; "add item" creates the first item
+- D13: # maintainer
+       typing grouped; the session's group, injected clock, 1000 ms from
+       the step's first edit; an automatic edit a step of its own
+- D14: # maintainer
+       carets cross an import as anchors
+- D15: # maintainer; the ticked-line rule prep beyond Keep's empty item
+       backspace at an unticked flat item's start joins the item above in
+       the unchecked view, as a cut across other lines; a ticked line's
+       writes nothing; an unticked nested line outdents
+- D16: # maintainer; tie re-ranking and the rankless sort prep
+       every line carries a rank while checkboxes show; ADR-0015's
+       function, ported to src/rank.rs (prep: this crate); the order is
+       (effective rank, text index)
+- D17: # maintainer
+       the X removes the family's own characters and newlines and writes
+       no other line
+- D18: # maintainer; the entry's shape prep
+       a ticked nested line under an unticked parent follows a context
+       entry for that parent in the checked section
+- carrier: # maintainer
+       a mark on the \n whose value names that \n, as built
 ```
 
 # Files to Modify
 
+`C` is `core/crates/keepclone-document`.
+
 | File | Why it changes |
 |---|---|
-| `…/src/model.rs` | `Line`, heading/checked/indent types, the checklist view; block types go |
-| `…/src/document.rs` | the trait's body primitives; block primitives go; the sync half unchanged |
-| `…/src/editor.rs`, `…/src/editor/{text,lines,checklist}.rs` | the operations of the table; `blocks.rs` goes |
-| `…/src/marker.rs` | leading spaces, the bullet, renumbering by leading spaces |
-| `…/src/session.rs` | line addressing, typing groups with an injected clock, anchors |
-| `…/src/loro/document.rs`, `…/src/loro/body.rs` (new) | the body Text and its line marks, the configuration; `loro/blocks.rs` goes |
-| `…/src/lib.rs` | re-exports |
-| `…/tests/{operations,session,undo,document,convergence}.rs`, `tests/support/mod.rs` | rewritten for lines; the kept set, register and sync tests re-run |
-| `…/examples/state_size.rs` | the history over lines |
-| `doc/adr/0039-…/state-size.md` | the new numbers and verdict; the blockquote goes |
-| `doc/adr/0039-a-note-is-a-crdt-document-of-our-own.md` | `built`, `built_note`, r10 restated with the new numbers, a Revisions entry |
+| `C/src/rank.rs` (new) | the port of `rankBetween`, `RankError` |
+| `C/src/lib.rs` | `pub mod rank`; re-exports |
+| `C/src/model.rs` | `Line.rank`, `LineAttribute::Rank`, `ChecklistItem.context`, `Checklist::of` over the order, no D12 special case; `Note.lines` may be empty |
+| `C/src/editor.rs` | `Body::order`, rank minting and tie re-ranking, `family`/`repair_orphans` in the order, an empty body, `delete_line_at`/`insert_lines` touching only their own lines |
+| `C/src/editor/checklist.rs` | show, hide, drag over ranks, indent (4.3), append_item, delete_line |
+| `C/src/editor/lines.rs` | return in checklist mode (4.1), markers ending with their spaces, `join_with_previous` over the order and the ticked line |
+| `C/src/editor/text.rs` | `split_attributes` in checklist mode; a paste's new lines |
+| `C/src/loro/body.rs` | the `rank` key and its value, the refused-rank read, `""` as no lines, characters after the last `\n` |
+| `C/src/loro/document.rs` | only if the empty body needs it beyond `writable_body` |
+| `C/src/session.rs` | only where an editor change reaches it (the armed backspace, `backspace` on an empty body) |
+| `C/tests/*.rs`, `C/tests/support/mod.rs` | the changed rows rewritten, the new claims; a `rank.rs` test file |
+| `C/examples/state_size.rs` | ranks in the history (show, drags); rerun |
+| `core/doc/architecture/document.md` | the rank model, the order, every changed operation, the empty body, the markers, the context entry, the anomalies list, the D-items, a trap per Loro fact learned |
+| `core/doc/slices/document/document.md` | `src/rank.rs` in the file list |
+| `doc/adr/0039-…/state-size.md` | the new numbers and verdict |
+| `doc/adr/0039-a-note-is-a-crdt-document-of-our-own.md` | `built_note` (the revision built), r10 if the numbers move, one Revisions entry |
+| `doc/adr/0015-ordering-via-rank-strings.md` | `binds` gains `core/crates/keepclone-document/src/rank.rs` once it exists |
 | `doc/adr/README.md` | the 0039 row |
-| `core/doc/architecture/document.md` | rewritten: the one-text model, the encoding, every operation, undo, convergence, the D-items, the traps (Loro's first-pass traps that still bind, plus the newline mark and the undo interval) |
-| `core/doc/slices/document/document.md` | the file list |
-| `core/doc/architecture.md`, `core/doc/slices/README.md`, `core/CLAUDE.md` | only where a sentence names blocks |
 
 # Task Checklist
 
-## Phase A — the body, its lines, the operations
-
-1. **Baseline.** Read `core/CLAUDE.md`, this plan, and `40-log.md` whole.
-   Run the done gate and record what is red (the block-model tests will
-   pass; the grep lines on blocks will match).
-2. **Model and trait** for the one-text body. Claim: the trait's reads
-   render every field of ADR-0039's revised yaml, and no read or write
-   names a block.
-3. **The body in Loro.** Claims, before any editor code: a line
-   attribute set on a `\n` does not reach text typed at either side of
-   it, on this device or on one receiving the delta; it survives a
-   checkpoint round trip; deleting the `\n` removes it; two concurrent
-   writes of one attribute on one line converge. **If any fails, take
-   the named fallback** and log which claim failed.
-4. **The operations**, one commit each, no commit on a no-op, one test
-   per table row in `tests/operations.rs` named after the behaviour.
-   The claims easiest to get wrong:
-   - return in the middle of an H1 line leaves the head H1 and the tail
-     plain; return at offset 0 keeps the line H1 with an empty line above
-   - `  - milk|` return yields `  - ` on the new line; a backspace then
-     reads `  ` on that line and nothing else changed; a return on
-     `  - ` alone leaves `  ` and inserts no line (D4)
-   - `  2. two|three` above `  3. four` yields `  2. two`, `  3. three`,
-     `  4. four`; a `3.` at another indentation is not renumbered
-   - `* ` after two spaces becomes `  • `; backspace restores `  * `
-   - a join keeps the first line's heading, tick and indent, not the
-     second's
-   - a tick changes no line's index; untick restores nothing because
-     nothing moved; ticking a flat line ticks its run
-   - hiding checkboxes clears every tick and indent and keeps every
-     heading and every line's position
-   - a drag of a family whose nested member is checked moves the member
-     too; a drop into the own gap writes nothing; a lone line dropped
-     into a family takes indent 1
-   - no character mark reads on a `\n`; typing at the end of a bold run
-     is bold, and the next line's first character is not
-5. **The session.** Claims: the pending toggle and the armed automatic
-   edit as the first pass proved them, re-addressed to offsets; an anchor
-   taken before an import resolves to the same character after it.
-6. **Handoff A.** fmt, clippy, the crate's tests and the wasm build
-   green; log what exists, which claims have tests, anything deferred,
-   and whether the fallback was taken; propose a commit
-   (`feat(editor): …`, body naming F097 without a keyword).
-
-## Phase B — convergence, undo, sync, the size
-
-7. **Convergence** (`tests/convergence.rs`), both arrival orders:
-   - `a_line_joined_away_keeps_the_characters_typed_into_it_elsewhere`:
-     the maintainer's experiment, from `"line1\nline2\nline3\n"`, ending
-     `"Aliane1aBxb\nClicne3c\n"` on both
-   - a tick on one device and a text edit to that line on the other:
-     both survive, the line ticked, nothing moved
-   - a drag of a line on one and an edit to it on the other: the drag
-     lands, the edit's characters appear at the old place (D11)
-   - the same line dragged to two places offline: converges; whether it
-     duplicates is recorded, not asserted either way
-   - a join on one and a tick of the second line on the other: converges,
-     the survivor's attributes the same on both
-   - the kept rows: registers, sets, pin while typing, the same line
-     typed on both
-8. **Undo** (`tests/undo.rs`). Claims: a word typed within the interval
-   is one step; a pause past it starts a new step; a mark, a tick or a
-   return between two runs of typing makes three steps; an automatic
-   marker edit is a step of its own and the backspace after it takes
-   exactly that; a remote body edit between two keystrokes ends the step;
-   undo leaves a remote edit that arrived in between; redo only directly
-   after undo; a new session starts with nothing to undo.
-9. **The sync surface** re-verified: `tests/sync_surface.rs` green on
-   the new body, `BehindCheckpoint` included.
-10. **The size** (D9). Rewrite `examples/state_size.rs` for lines, run
-    it, replace `state-size.md`'s table, history and verdict, remove its
-    blockquote, keep the method's shape. **A failed gate stops Phase B**
-    with an escalation; yrs is not started.
-11. **Handoff B.** Gate lines green; the numbers and the verdict logged.
-
-## Phase C — the pages, the record, the result
-
-12. **`core/doc/architecture/document.md`** rewritten for the one-text
-    model: the encoding and why, every operation, undo grouping, what
-    two devices converge to including D7 and D11's anomalies, the sync
-    surface, the D-items. Its "Superseded" blockquote goes. Traps: the
-    newline mark's expand rule and runtime-only configuration; Loro's
-    Map is LWW per key (sets); the change merge interval and
-    `updated_at`; a checkpoint refusing older deltas; the undo interval
-    folding everything within it. The slice page's file list; the index
-    rows that name blocks. The Flutter pages' blockquotes stay as they
-    are.
-13. **ADR-0039**: `built: partial`, a `built_note` naming what is not
-    built (no sync, no shell); r10 restated with the new numbers; a
-    Revisions entry. `doc/adr/README.md` row. `cairn adr check` clean.
-14. **Run the whole done gate**, write `50-result.md` with every *prep*
-    D-item listed for the maintainer, and propose the commit with
-    `Closes F097`.
+1. **Baseline.** Read `core/CLAUDE.md`, this plan, `10-description.md`,
+   and `40-log.md` from "Second pass, Phase A". Run the done gate before
+   the first edit and log what is red (the new test names and greps).
+2. **`rank.rs`.** Claim: every example, refusal and property of
+   `rank_between_test.dart` holds for the port.
+3. **The rank on the carrier.** Claims: a rank survives a checkpoint
+   round trip; two concurrent rank writes on one line converge to one; a
+   `\n` typed concurrently beside a ranked `\n` reads no rank, both peer
+   orders; a refused value reads as no rank.
+4. **The order and the view.** Claims: with checkboxes shown, the view,
+   family, orphan repair and every checklist rule follow the order, on a
+   body whose text order differs from it; a line without a rank sorts
+   right after the line before it in text; showing checkboxes mints the
+   missing ranks and leaves the view as it was; 4.4's context entry
+   appears once per run under an unticked parent and never for a ticked
+   parent.
+5. **The drag over ranks, and 4.2.** Claims: a drag changes no character
+   of the body; a family lands whole; the level rule of D11 on each kind
+   of gap the description names; a ticked member of the family above a
+   flat landing stays under its parent; a drop into its own gap writes
+   nothing; one undo restores every rank and level, on both devices.
+6. **4.1, append.** Claims: return at the end and at offset 0 of a nested
+   item gives a nested unticked item next to it in the order; "add item"
+   lands after the last unticked item in the order; a mint between tied
+   ranks re-ranks the tie and orders the new line where it was asked.
+7. **4.3.** Claims: indenting a flat item with children nests the family
+   under the item above; the first item, or one under a ticked flat line,
+   writes nothing.
+8. **Backspace and the X.** Claims: a backspace at the start of a ticked
+   line, empty or not, flat or nested, writes nothing; an empty unticked
+   item still joins the item above; the join/cut choice follows the
+   order; the X writes no line outside the family, the last line
+   included.
+9. **The empty body.** Claims: every public operation on an empty body
+   either writes nothing or writes the final `\n` first, and none
+   panics; the last item removed gives no lines and no items; "add item"
+   then gives one; with checkboxes hidden, typing into an empty body
+   gives that text as one line; show and hide on an empty body write
+   only the register.
+10. **Hide.** Claims: after a drag, hide leaves the text in the order,
+    every tick, indent and rank cleared, one commit, one undo step that
+    restores the order and the ranks; hide on an ordered note moves no
+    line.
+11. **Markers.** Claims: the description's `"  * hello\n  * "` example,
+    for both the armed backspace and the return; the numbered
+    continuation and its renumbering still undo as one automatic step;
+    `* milk` is still three undo steps.
+12. **Convergence** (`tests/convergence.rs`, both peer orders, both
+    arrival orders). Claims:
+    - `the_same_item_dragged_to_two_places_offline_comes_out_once`: one
+      copy, its family whole, at the same place on both
+    - `an_edit_follows_an_item_dragged_on_the_other_device`, and the
+      same with the drag and the edit on swapped devices: the edit's
+      characters in the item at its new place
+    - `hiding_checkboxes_after_a_drag_elsewhere_orders_the_text_by_rank`:
+      a drag on one, sync, hide on the other, sync: both hold the same
+      text in the dragged order
+    - two returns on the same item on two devices: converge, the order
+      total, and a later return between the tied lines works
+    - the only item removed on one while typed into on the other: both
+      read the typed characters as one line
+    - the X on one while the line above is ticked on the other: the tick
+      stands
+    - the withdrawn anomaly tests
+      (`the_same_line_dragged_to_two_places_offline_converges`,
+      `a_drag_lands_and_a_concurrent_edit_of_the_line_stays_at_the_old_place`)
+      replaced, not kept beside the new ones
+13. **The size** (D9). Rerun `examples/state_size.rs` with ranks in its
+    history; replace `state-size.md`'s table and verdict. **A failed gate
+    stops the task** with an escalation.
+14. **Docs and records.** `document.md` rewritten where this round
+    changed it: the model and the order, each changed operation and its
+    figure, the empty body, the markers, the context entry, undo of a
+    hide, "What two devices converge to" and the accepted anomalies (the
+    drag's two gone; the hide's move, the concurrent `\n` written into an
+    empty body, and Keep's dropped "x" added), the D-items as above, a
+    `trap:` block for each Loro fact this round learns. The slice page's
+    file list. ADR-0015's `binds`. ADR-0039's `built_note` and, if the
+    numbers moved, r10, with one Revisions entry; the README row.
+    `cairn adr check` clean.
+15. **Close.** Run the whole done gate; rewrite `50-result.md` in place
+    (what is true now, every *prep* item listed for the maintainer, the
+    open follow-ups: forward delete, a whole line selected from its
+    start); propose the commit with `Closes F097`.
 
 # Boundaries
 
-- **No wire code.** No envelope, padding, `kind`, record id or format
-  constant; the crate takes and returns bytes. ADR-0040 and ADR-0041 are
-  F098's, and so is a checkpoint that keeps history to the horizon.
-- **No ranks, no movable list, no block identity** anywhere in the crate;
-  a tick moves nothing, a drag is a cut and reinsert.
+- **No wire code**: no envelope, padding, `kind`, record id or format
+  constant; a checkpoint to the horizon is F098's.
+- **No movable list, no block identity, no id per line, no move
+  primitive.** A drag writes ranks and levels, never text; text moves
+  only in the hide, the D15 cut and the text operations.
+- **Nothing reads a rank while checkboxes are hidden**, and no
+  operation mints one then.
+- **The carrier's reading rule in `src/loro/body.rs` is not changed**;
+  the rank is one more key on it.
 - **`loro` is named only in the crate's `Cargo.toml` and `src/loro/`.**
-  Tests construct `LoroDocument` and assert through the trait.
-- **`frontend/lib/**` is untouched**, and so are `editor.md` and
-  `editor-screen.md` beyond the blockquotes already there.
+- **`frontend/lib/**` is untouched**, and so are
+  `frontend/doc/architecture/editor.md` and `editor-screen.md`.
 - **`keepclone-core`, `keepclone-storage`, `keepclone-crypto` and both
-  bindings are not edited.**
-- **ADR-0039's model yaml and rationale claims are not edited** beyond
-  r10's numbers, `built`, `built_note` and a Revisions entry; a model
-  question goes to the maintainer.
-- **The sets stay add-wins as built**; no key per id (D2).
-- **The design notes and `one-text.md` are not edited.**
-- **A yrs implementation is never started here.**
-- **Every operation is one commit and a no-op is none**, except where
-  D4 and D13 make an automatic edit its own step.
+  bindings are not edited**; the rank function lives in this crate.
+- **ADR-0039's model yaml, rationale and prose are not edited** beyond
+  `built_note`, r10's numbers and a Revisions entry; ADR-0015 gains a
+  `binds` line and nothing else; `one-text.md` and the design notes are
+  not edited. A model question goes to the maintainer.
+- **The sets and registers stay as built.**
+- **No forward delete and no change to a whole-line deletion's
+  attributes** (open follow-ups, not this round).
+- **Every operation is one commit and a no-op is none**, the automatic
+  marker edit excepted.
 
 # Definition of done
 
@@ -441,52 +418,57 @@ cairn adr check                                               # no findings
 roady task check                                              # no findings
 
 C=core/crates/keepclone-document
-# the one-text model: no blocks, no moves
+grep -c 'pub fn rank_between' $C/src/rank.rs                  # 1
+cd core && cargo test -p keepclone-document -- --list 2>/dev/null \
+    | grep -cE 'the_same_item_dragged_to_two_places_offline_comes_out_once|an_edit_follows_an_item_dragged_on_the_other_device|hiding_checkboxes_after_a_drag_elsewhere_orders_the_text_by_rank|a_line_joined_away_keeps_the_characters_typed_into_it_elsewhere'
+    # 4 or more (the edit claim may be two tests)
+grep -rnE 'fn (the_same_line_dragged_to_two_places_offline_converges|a_drag_lands_and_a_concurrent_edit_of_the_line_stays_at_the_old_place|a_body_of_one_empty_line_reads_as_a_checklist_with_no_items|the_backspace_after_a_continued_dash_leaves_the_leading_spaces_alone)' $C/tests
+    # returns nothing
 grep -rnE 'BlockId|BlockKind|block_fields|MovableList|\.mov\(' $C
     # returns nothing
-cd core && cargo test -p keepclone-document -- --list 2>/dev/null \
-    | grep -c 'a_line_joined_away_keeps_the_characters_typed_into_it_elsewhere'
-    # 1
-
-# the trait boundary holds
 grep -rl "loro" core/crates --include=Cargo.toml
     # exactly core/crates/keepclone-document/Cargo.toml
 grep -rlE '(^|[^:[:alnum:]_])loro::' $C/src | grep -v "$C/src/loro/"
     # returns nothing
 
-# the pages and the record moved
 D=doc/adr/0039-a-note-is-a-crdt-document-of-our-own
-grep -n "Measured on the block model" $D/state-size.md        # nothing
-grep -n "Superseded, and being rewritten" \
-    core/doc/architecture/document.md                          # nothing
-grep -n "^built: partial" $D.md                                # one line
-grep -n "core/doc/architecture/document.md" \
-    frontend/doc/architecture/editor.md \
-    frontend/doc/architecture/editor-screen.md                 # one each
-git diff --stat -- frontend/lib                                # empty
+grep -c 'line ranks and the drag over them' $D.md             # 0
+grep -n '^built: partial' $D.md                               # one line
+cairn adr for $C/src/rank.rs | grep -c ADR-0015               # 1
+grep -nE 'one empty unchecked line|the spaces kept|a drag cuts and reinserts' \
+    core/doc/architecture/document.md                         # nothing
+grep -c 'src/rank.rs' core/doc/slices/document/document.md    # 1
+git diff --stat -- frontend/lib                               # empty
 ```
 
 # Risks
 
-- **R1 — a newline mark does not hold** (step 3). What shows it: a claim
-  of step 3 fails. What to do: the named fallback, logged; the model and
-  every other step are unchanged. *Happened in Phase A:* claim 1 failed,
-  the map fallback was probed and loses attributes on undo, and the
-  identity-carrying mark was taken instead (escalated in the log).
-- **R2 — the gate fails on the one-text body.** What shows it: step 10.
-  What to do: stop, write the numbers, escalate. The first pass's 1.40x
-  was on the block model; one text carries fewer containers, so a
-  failure would be a surprise worth recording.
-- **R3 — typing groups interact with the armed backspace.** The backspace
-  undoes one step; if the automatic edit were folded into typing it
-  would take the typing too. What shows it: step 8's automatic-edit
-  claim. What to do: the edit closes the group before and after it.
-- **R4 — a family's checked member lies between two unchecked families**
-  after concurrent edits, so "the nested run in text order" reads a
-  different family than the view shows. What shows it: a drag test over
-  interleaved ticks. What to do: the family is read in text order, as
-  D11 says; document what the view shows.
-- **R5 — `cairn arch check` reads no `.rs` imports**, as the first pass
-  found; the grep lines hold the boundary.
-- **R6 — a fresh agent re-decides a D-item.** Each handoff lists the
-  D-items as settled and names this file.
+- **R1 — a family dragged on two devices comes out split.** Per-line
+  last-writer-wins resolves each member's rank separately; the members
+  stay together only if both drags write the same shape, so every
+  member's rank wins on the same device. What shows it: step 12's first
+  row, in both peer orders, with a family of three. What to do: hold the
+  write shape (every member, head first, consecutive, none skipped, the
+  indent after); if it still splits, stop and escalate. Do not add a
+  family id.
+- **R2 — an empty body reaches code that assumes a line.** `Body`,
+  `line_at`, `editable_len` and the session's backspace index into
+  `lines`. What shows it: step 9's every-operation claim. What to do:
+  guard at `Body`, not per operation.
+- **R3 — text indices and the order get mixed.** Most existing tests
+  build notes whose text order is the order, so a rule reading text
+  order passes them. What shows it: each checklist claim of steps 4-8 is
+  also checked on a body after a drag. What to do: read the order
+  through one `Body` function and nowhere else.
+- **R4 — undo of a hide.** It moves text and clears ranks in one step;
+  Loro's undo re-inserts the moved lines under new ids. What shows it:
+  step 10's undo claim, on both devices. What to do: the carrier's
+  one-`\n` rule is what restores them; if a rank reads wrong after the
+  undo, log the probe and escalate rather than change the reading rule.
+- **R5 — the gate moves.** A rank mark per line and the show's writes
+  add bytes; 1.23x has room under 4x. What shows it: step 13. What to
+  do: stop, write the numbers, escalate.
+- **R6 — `cairn arch check` reads no `.rs` imports** (F096); the grep
+  lines hold the boundary.
+- **R7 — a fresh agent re-decides a D-item.** The Decisions block is
+  settled; a change needs a log entry naming who decided.

@@ -1,6 +1,6 @@
 id: F097
 title: "Give the core the note document and its editor"
-status: review
+status: ready
 epic: E02
 milestone: v2
 abstract: >-
@@ -16,13 +16,15 @@ ICE: 140
 evidence_confidence: 9
 consistency: 8
 created: 2026-09-16
-updated: 2026-09-16
+updated: 2026-09-17
 ai_confidence: 4
 ai_confidence_reason: >-
-  Re-prepared on the maintainer's 2026-09-16 decision (one body text,
-  ADR-0039 revised); D4-D7, D9, the register order and undo grouping are
-  the maintainer's. Preparation took D11's family carriage, D12's empty
-  checklist, D13's session-owned grouping, D14's anchors and D15's view
-  join without the maintainer, and Keep's continued leading spaces are
-  unverified. Confirmation of the prep items at `roady task ready`
-  raises this to 5.
+  Re-prepared on the maintainer's 2026-09-17 review, relayed by the
+  orchestrating session: ranks per line, the empty body, list endings,
+  bugs 4.1-4.4, the X and the ticked backspace are the maintainer's, and
+  D11, D13-D15 and the carrier are confirmed. Taken in preparation
+  without the maintainer: ranks cleared on hide, the rankless sort, tie
+  re-ranking, a ticked line's backspace beyond Keep's empty item, one
+  empty line becoming one item on show, the context entry's shape, the
+  rank module's home. Confirmation at `roady task ready` raises this
+  to 5.

@@ -1139,3 +1139,60 @@ git diff --stat -- frontend/lib    empty
 - **The Flutter pages' blockquotes** stay as Phase A of the first pass
   wrote them (plan: "stay as they are"); editor-screen.md's says the
   core page "is to be" the specification.
+
+## Review of the second pass (maintainer, 2026-09-17)
+
+**Status review → in-progress → backlog.** The maintainer reviewed the
+one-text crate in a playground and against Google Keep. The foundation
+stands; one model decision changes and six behaviours are wrong, so the
+task goes back to be re-prepared for a third round over the same crate.
+`50-result.md` stays as it is, true of what is built, and is rewritten
+in place when this round finishes. ADR-0039 is revised the same day
+(r17, r18; the cut-and-reinsert drag moved to `alternatives`), and
+ADR-0038's diagram corrected.
+
+**Confirmed, no longer prep:** D11's family carriage, D13's grouping,
+D14's anchors, D15's view-aware join and cut, the line-attribute carrier
+of Phase A's step 3, and the anomalies not put to the maintainer before
+(a tick lost to a concurrent join, the undo seam case, an edit
+concurrent to a D15 cut).
+
+**Changed:**
+
+- **A checklist's order is a rank per line, not the text.** The
+  maintainer checked on Keep: an item dragged on two offline devices
+  comes out once, and an edit made on either device travels with the
+  dragged item, in both directions. The cut and reinsert did neither
+  (Phase B's convergence rows recorded the duplicate and the edit left
+  behind). So the "no ranks" boundary and D11's accepted anomalies of
+  both passes are withdrawn; ranks are ADR-0015's strings on the line
+  carrier. The core had no rank function; the Dart one and its tests are
+  the reference.
+- **D12: an empty checklist is an empty body**, not one empty unchecked
+  line read as none. The prep rule made "no items" and "one empty item"
+  the same state, and `append_item` on it wrote nothing.
+- **D4: ending a list removes the marker and its leading spaces.** The
+  prep default kept the spaces, in both the armed backspace and the
+  return on a marker-only line. The maintainer's example also settles
+  the continuation: it does carry the leading spaces.
+
+**Bugs found** (each present in the first pass too): return on a nested
+item gave a flat one (a Phase A choice read from "starts with none"); a
+family could not be dropped into a nested position; a flat item with
+children could not be indented; the checked section did not show a
+ticked nested item's unticked parent as context. And on Keep, a ticked
+item emptied by backspacing stays, where D15 as built joined a checked
+line onto the checked line above; the X on Keep changes no neighbour,
+where `delete_line_at` for the last line deletes the `\n` above it and
+re-writes that line's attributes.
+
+**Stays as built:** the phone's "x" in the maintainer's experiment.
+Keep drops an insert strictly inside a concurrently deleted range; doing
+that needs each character's insertion origin, which Loro does not
+expose. Recorded in `one-text.md` as a known difference, accepted for
+now.
+
+**Still open, not raised in the review:** a forward delete that follows
+the checklist view (the second pass's result, follow-up 8), and a whole
+line selected from its start and deleted handing its attributes to the
+next line (follow-up 4); neither is in this round.
