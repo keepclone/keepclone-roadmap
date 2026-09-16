@@ -1196,3 +1196,143 @@ now.
 the checklist view (the second pass's result, follow-up 8), and a whole
 line selected from its start and deleted handing its attributes to the
 next line (follow-up 4); neither is in this round.
+
+## Third round: baseline (the second pass's uncommitted tree)
+
+Run before the first edit of this round, on `feat/F097-note-document`.
+
+```text
+cd core && cargo fmt --check                          exit 0
+cd core && cargo clippy --all-targets -- -D warnings  exit 0, clean
+cd core && cargo test -p keepclone-document           149 passed (convergence 22,
+                                                      document 14, operations 67,
+                                                      session 16, sync_surface 10,
+                                                      undo 20)
+cargo build --target wasm32-unknown-unknown -p keepclone-document   ok
+cargo run … --example state_size    gate: pass (checkpoint 25,086 = 1.23x,
+                                    keystroke 103, tick 146, snapshot
+                                    59,222 = 2.90x, stream 184,339)
+cairn arch check      exit 0, F096's 4 notices, no finding
+cairn adr check       no findings
+roady task check      no findings
+grep 'pub fn rank_between' src/rank.rs     no such file (red, expected)
+test-name count (four names)               1 (the experiment only; red)
+withdrawn test names                       4 hits: session.rs:65,
+                                           operations.rs:580,
+                                           convergence.rs:164, :192 (red)
+block grep            nothing
+loro in Cargo.toml    only the crate's manifest
+loro:: outside loro/  nothing
+'line ranks and the drag over them' in ADR-0039   1 (red; built_note)
+'^built: partial'                                 line 7
+cairn adr for src/rank.rs | grep -c ADR-0015      0 (red)
+document.md stale phrases                         lines 564, 864, 880, 883 (red)
+'src/rank.rs' in the slice page                   0 (red)
+git diff --stat -- frontend/lib                   empty
+```
+
+Every red line is one this round exists to turn; none contradicts its
+own expectation.
+
+## R1: the family drag keeps the plan's shape, and the level is always written
+
+**The orchestrator's preferred shape was not workable inside the plan.**
+A drag that wrote only the head's rank, with nested lines ordered
+relative to their head, needs the head found without the order it
+defines: either by an identity (a line id, which the Boundaries forbid,
+or the `\n`'s character id, which an undo re-creates, see the carrier
+trap) or by text position (then a nested line cannot change parent
+without moving text, which the Boundaries also forbid, and 4.2's nested
+landing cannot be written). So the plan's shape is built: every member's
+rank, head first, consecutive, then the level.
+
+**Plan corrected: the head's level is written always, not "if it
+changes".** Per-member last-writer-wins stays consistent because both
+drags write the same keys in the same sequence and one commit's writes
+take consecutive Lamport numbers; a write present on one device only
+breaks that for the keys after it. Negative control on Loro 1.16.0: with
+the level written only when it changed, the phone dropping a family
+(`food`, `bread`) into a nested gap and the laptop into a flat one gave,
+for phone peer 1, verbatim:
+
+```text
+phone peer 1: [("tent", false), ("pegs", true), ("rope", true), ("map", false), ("food", true), ("bread", true)]
+```
+
+the laptop's place at the phone's level. With the level always written,
+`a_family_dropped_nested_on_one_device_and_flat_on_the_other_keeps_one_drag`
+passes on both peer orders. The plan's table row now says "always".
+
+**The required two-device test, observed verbatim** (family of three,
+`food` with nested `bread` and `cheese`, phone to gap 0, laptop to the
+end, `the_same_item_dragged_to_two_places_offline_comes_out_once`):
+
+```text
+phone peer 1: [("milk", false), ("tea", false), ("jam", false), ("food", false), ("bread", true), ("cheese", true)]
+phone peer 2: [("food", false), ("bread", true), ("cheese", true), ("milk", false), ("tea", false), ("jam", false)]
+```
+
+One copy of every line, the family whole, the same place on both
+devices; the higher peer's drag wins. A third test gives the laptop a
+longer history before its drag (typing, a heading) so the two devices'
+Lamport numbers differ: the family lands whole at the laptop's place on
+both peer orders. **Escalated** as the orchestrator asked: the per-line
+registers hold only while every device writes a drag in this sequence;
+a future writer of ranks (a shell, the facade) that interleaves other
+writes between a family's ranks would split it. That is filed as a
+`trap:` on `document.md`.
+
+## Choices inside the plan's latitude (third round)
+
+- **A drag's gap counts rows of the unchecked view**, every unticked line
+  one row, in the order. The second pass counted family units, which
+  cannot express 4.2's landing between two nested items. The own gaps
+  are the ones above, between and below the moved rows.
+- **Landing places the plan does not name:** a nested landing at gap 0
+  (the first row nested under a ticked parent) lands right before that
+  row; a flat landing below a nested row lands after the family of that
+  row's head, ticked members included, so no ticked sibling changes
+  parent.
+- **`append_item` ranks after the family of the last unticked line**,
+  not right after the line: after the line would give its ticked nested
+  lines to the new item. In the text it goes right after the line, as
+  the plan says. Open to veto.
+- **An empty body is written only by the editor.** `writable_body` adds
+  a `\n` only after trailing characters (the concurrent case), never to
+  an empty body, or "add item" would give two lines. `insert_text` and
+  `split_line` on an empty body write the first line's `\n` (and, with
+  checkboxes shown, its rank) after validating; an operation naming a
+  line on an empty body is `NoSuchLine`; the session's backspace at 0
+  writes nothing.
+- **The hide moves the fewest lines**: the longest run already in order
+  stays, the others are cut and reinserted after their predecessor, with
+  the text-mode attributes written directly.
+- **`show_checkboxes` also re-ranks lines tied on one rank**, with the
+  rankless ones, between the ranks around them.
+- **`Checklist::of` reads ranks whatever the register**: it is the
+  checkbox view. `Body::order`, which every editor rule reads, is the
+  text order while checkboxes are hidden.
+- **A context row's run** is consecutive rows of the checked section
+  under one unticked parent.
+- **`delete_line` runs no orphan repair**: removing a whole family can
+  leave no nested line under nothing, and the repair would be a write
+  outside the family.
+- **Tests:** the checklist rows moved from `operations.rs` to a new
+  `tests/checklist.rs`; `tests/rank.rs` ports the Dart tests with a
+  seeded xorshift where Dart used `Random(seed)`. In `undo.rs` the
+  camping list gained `stove`, since a ticked line's backspace no longer
+  joins, and the seam test runs with checkboxes hidden for the same
+  reason.
+
+## Loro facts learned (third round)
+
+- **Two devices writing the same keys in the same sequence resolve
+  alike, key by key** (above). Not read in Loro's source; shown by the
+  negative control.
+- **R4 held**: undoing a hide, which cut and reinserted lines, restores
+  their ticks, indents and ranks on both devices. With the one-`\n` case
+  removed from the reader, the undone hide, join and deletion tests and
+  both hide tests of `checklist.rs` fail; the undone drag no longer
+  reaches that case, since a drag deletes no text.
+- **Typing into an empty body on two devices gives two lines**, one per
+  device's own `\n`, both peer orders.
