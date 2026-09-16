@@ -16,8 +16,9 @@ path below before the first edit**; where F096 landed something under a
 different name, correct this plan in the same edit and log why.
 
 ```yaml
-core/Cargo.toml:               the workspace; its members list is where
-                               the new crate joins
+core/Cargo.toml:               the workspace; members is the glob
+                               "crates/*", so the new crate joins by
+                               existing (corrected in execution)
 core/rust-toolchain.toml:      1.98.1, wasm32-unknown-unknown target
 core/crates/keepclone-crypto:  the primitives; not touched here
 core/crates/keepclone-storage: SQLite, rusqlite / sqlite-wasm-rs; not touched
@@ -44,7 +45,7 @@ operations are:
 | typing, deleting, IME text | `insert_text(block, at, text)`, `delete_text(block, range)` |
 | return anywhere in a line ("A list marker is text on the line") | `split_block(block, at)`; the tail becomes the next block; kind carries forward for `list_item` and `check_item` (unticked), a heading's tail is a paragraph |
 | return on a line holding only its marker | the block becomes a paragraph, nothing is inserted: the list ends |
-| return on a marked numbered line | the tail is the next item and every following consecutive numbered line is renumbered, one operation |
+| return on a marked numbered line | the tail is the next item and every following consecutive numbered line is renumbered; two commits, the return and then the marker with its renumbering, the second automatic *(corrected in Phase B, orchestrator decision: `editor-screen.md` says the backspace after this return empties the line and keeps it)* |
 | backspace at the start of a block | `merge_with_previous(block)`; on a `list_item`/`check_item` it first outdents, then becomes a paragraph, then merges — Keep's three-step |
 | `* ` or `- ` on the space at line start | the block becomes a `list_item`, the marker characters go: an automatic edit |
 | the backspace immediately after an automatic edit | undoes exactly that edit; disarmed by any other operation or by a caret move the shell reports |
@@ -66,7 +67,9 @@ operations are:
 | the card preview, the empty-note rule | `plaintext()` and `is_empty()` reads: no title, no text, no attachment |
 
 Every operation is one commit, so one undo takes back all of it —
-including the move a tick caused and the renumbering a return caused. Every
+including the move a tick caused and the renumbering a return caused. The
+one exception is the numbered return, whose marker is a second commit so
+that the backspace after it removes the marker alone (Phase B). Every
 operation that would change nothing writes nothing (no commit, no undo
 step), which is the rule `TextMarkup` and `ChecklistView` already follow.
 
@@ -146,12 +149,20 @@ are written once in `editor` over the trait. That is what makes the yrs
 fallback a second `loro/`-sized module and not a second editor, and it is
 why the done gate insists the word `loro` appears in no other module.
 
-**A block is a Map container inside a MovableList; its id is the
-container's id.** Two devices creating a block concurrently create two
-blocks, which is correct. The `text` child container is created by the
-same device that creates the block, so no `ensure_mergeable_*` is needed.
-Root containers (`title`, `meta`, `labels`, `attachments`, `blocks`) are
-reached by name and are shared by construction.
+**A block's order is a MovableList of id strings; its fields are a Map
+under that id in a root Map `block_fields`.** *(Corrected in execution,
+Phase A. The plan had the block Map inside the MovableList, id = container
+id. Loro 1.16.0's UndoManager breaks one undo step that holds two or more
+moves of container items: in a fuzz it restored the wrong list in 22% of
+cases and panicked in 7%. Over values it never failed. A tick or a family
+drag is several moves in one undo step. See 40-log.md.)* The id is a fresh
+`<lamport>.<peer>.<n>` token, so two devices creating a block concurrently
+create two blocks, and the id survives an undo that re-creates a deleted
+block. The `text` child container is created by the same device that
+creates the block, under a key no one else writes, so no
+`ensure_mergeable_*` is needed. Root containers (`title`, `meta`,
+`labels`, `attachments`, `blocks`, `block_fields`) are reached by name and
+are shared by construction.
 
 **Marks expand `After`** for bold, italic and underline, configured once
 on the document: typing at the end of a bold run continues bold, which is
@@ -341,6 +352,8 @@ Paths under `core/` are F096's layout; verify before editing.
 | `…/src/marker.rs` (new) | marker recognition and numbered continuation, ported from `list_marker.dart`'s stated rules |
 | `…/src/loro/mod.rs`, `…/src/loro/document.rs` (new) | `LoroDocument`; the only module that imports `loro` |
 | `…/tests/operations.rs` (new) | every row of the Analysis table as a behaviour test, against the pages |
+| `…/tests/document.rs`, `…/tests/session.rs`, `…/tests/support/mod.rs` (new, added in execution) | step 4's claims on `LoroDocument`; step 6's session claims; the builders the tests share |
+| `…/src/loro/blocks.rs`, `sets.rs`, `tags.rs`, `…/src/editor/{blocks,checklist,text}.rs` (new, added in execution) | the Loro encoding split by subject; the editor's operations split by subject |
 | `…/tests/convergence.rs` (new) | every row of the design note's table but the sharing row; two `LoroDocument`s exchanging deltas both ways |
 | `…/tests/undo.rs` (new) | local undo with a remote edit in between; redo; the automatic-edit backspace |
 | `…/tests/sync_surface.rs` (new) | version / delta / checkpoint / import / from_checkpoint round trips; `pending` on a delta with a missing dependency |
@@ -382,7 +395,9 @@ Paths under `core/` are F096's layout; verify before editing.
    - a return on a `list_item` holding only nothing makes it a paragraph
      and inserts no block; on an empty `check_item` it writes nothing
    - a return in `2. two|three` above `3. four` yields `2. two`,
-     `3. three`, `4. four` in one undo step
+     `3. three`, `4. four`; one undo takes the marker and the renumbering
+     back and leaves the split line (`three`), a second undo rejoins it
+     *(corrected in Phase B; was "in one undo step")*
    - backspace at the start of an indented `check_item` outdents and
      nothing else; at the start of a flat one makes it a paragraph;
      at the start of a paragraph merges into the block above, whose kind
@@ -430,8 +445,10 @@ Paths under `core/` are F096's layout; verify before editing.
      on one side and removed on the other, concurrently, converges to
      present on both; a remove after an observed add converges to absent
      on both; two concurrent removes of one observed add converge to
-     absent; an add, a sync, a remove on one side and a re-add on the
-     other converge to present
+     absent; an add, a sync, then a remove and a re-add on one side and a
+     remove on the other converge to present *(corrected in Phase B: a
+     re-add on the side that never removed writes nothing, the id being
+     a member there already)*
 9. **Undo** (`tests/undo.rs`). Claims: undo reverts this device's last
    operation and leaves a remote edit that arrived in between; redo is
    available only directly after an undo; a new session over the same
@@ -519,9 +536,12 @@ roady task check                                              # no findings
 # the trait boundary holds
 grep -rl "loro" core/crates --include=Cargo.toml
     # exactly core/crates/keepclone-document/Cargo.toml
-grep -rl "loro" core/crates --include='*.rs' \
+grep -rlE '(^|[^:[:alnum:]_])loro::' core/crates --include='*.rs' \
     | grep -v 'keepclone-document/src/loro/' \
     | grep -v '/tests/' | grep -v '/examples/'                 # returns nothing
+    # corrected in execution: lib.rs has to declare `mod loro;`, so the
+    # bare word always matched; the line now asks for a path into the
+    # crate, which `self::loro::` is not
 cd core/crates/keepclone-document/src && \
     grep -n "loro" editor.rs session.rs model.rs              # returns nothing
 
@@ -568,7 +588,9 @@ Wasm compiles: the wasm build row F096 added, run as written there, with
   in the result; the check's Rust reader is F096's or a task's.
 - **R5 — the automatic-edit backspace via `undo()` interacts with the
   undo stack**: the reversed edit lands on the redo stack, so a redo
-  after it re-applies the marker. What shows it: the undo tests. What to
+  after it re-applies the marker; after a numbered return that is the
+  marker and its renumbering, never the return, which is a step of its
+  own and stays. What shows it: the undo tests. What to
   do: accept it and document it, or drop the redo entry through the
   manager's callbacks; state which in document.md.
 - **R6 — `export_checkpoint()` at the current frontier carries no
@@ -587,7 +609,9 @@ Wasm compiles: the wasm build row F096 added, run as written there, with
   the maintainer wants it kept. What shows it: the veto at `ready`. What
   to do: a `check_item` cannot carry a level without a second field; the
   answer is a model change on ADR-0039, not a code branch here.
-- **R9 — `ContainerID`'s string form changes across Loro versions.** The
+- **R9 — `ContainerID`'s string form changes across Loro versions.**
+  *(Moot since Phase A: a block id is the crate's own token, not a
+  container id.)* The
   block id crosses into the shells and into their UI state. What shows
   it: the id round-trip claim of step 4. What to do: render the id
   through one function in `loro/`, so a change is one place.
