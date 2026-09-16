@@ -114,6 +114,11 @@ fallback, if a newline mark fails a claim of step A3:
   Map from that id to {heading, checked, indent} carries the same model,
   the join rule and the checkpoint round trip; an entry whose \n is gone
   is ignored. Take it only with a log entry naming the failing claim.
+  CORRECTED in Phase A (40-log.md, "Step 3"): claim 1 failed under
+  concurrency, and this map loses a line's attributes on undo, because
+  Loro's undo re-inserts a deleted \n under a new id. Built instead: the
+  mark stays, its value {value, line} names the id of its own \n, and a
+  run of one value holding several \n gives it only to that one.
 undo:
   UndoManager::set_merge_interval(ms): >-
     default 0. A local commit within the interval of the current step's
@@ -465,7 +470,9 @@ git diff --stat -- frontend/lib                                # empty
 
 - **R1 — a newline mark does not hold** (step 3). What shows it: a claim
   of step 3 fails. What to do: the named fallback, logged; the model and
-  every other step are unchanged.
+  every other step are unchanged. *Happened in Phase A:* claim 1 failed,
+  the map fallback was probed and loses attributes on undo, and the
+  identity-carrying mark was taken instead (escalated in the log).
 - **R2 — the gate fails on the one-text body.** What shows it: step 10.
   What to do: stop, write the numbers, escalate. The first pass's 1.40x
   was on the block model; one text carries fewer containers, so a

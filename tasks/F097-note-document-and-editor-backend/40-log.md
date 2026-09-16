@@ -565,3 +565,577 @@ and `BehindCheckpoint`, the state-size example and the test harness.
 The "Loro facts learned" entries above stay true and are the next
 executor's starting point; the block-encoding correction and the
 family-split notes are history.
+
+## Second pass, Phase A: baseline (the first pass's uncommitted tree)
+
+```text
+cd core && cargo fmt --check                          exit 0
+cd core && cargo clippy --all-targets -- -D warnings  exit 0, clean
+cd core && cargo test -p keepclone-document           113 passed (convergence 22,
+                                                      document 6, operations 55,
+                                                      session 10, sync_surface 10,
+                                                      undo 10)
+cargo build --target wasm32-unknown-unknown -p keepclone-document   ok
+cairn arch check      exit 0, 4 notices (F096's), no finding
+cairn adr check       no findings
+roady task check      no findings
+grep BlockId|BlockKind|block_fields|MovableList|.mov(   154 lines (expected)
+grep loro Cargo.toml  only the crate's manifest
+grep loro:: outside src/loro/   nothing
+```
+
+The Phase C lines (state_size's gate, the ADR fields, the pages) are
+not Phase A's and were not judged.
+
+## Step 3: a newline mark does not hold under concurrency
+
+Probed on Loro 1.16.0 with the keys `heading`, `checked`, `indent`
+configured `ExpandType::None`, from `"ab\ncd\n"` with `heading` marked
+on the first `\n`, peers fixed at 1 and 2 in both orders:
+
+```text
+claim                                              result
+typed beside the \n, on the marking device         holds (never inherits)
+typed beside the \n, received after the mark       holds
+typed beside the \n CONCURRENTLY with the mark     FAILS, by peer order:
+  b inserts "new\n" at the start of line 2          a=2,b=1: "\nnew\n" all
+                                                   carry heading 1, so the
+                                                   new line is a heading
+  b inserts "Q" at the start of line 2              a=2,b=1: "\nQ" marked
+  b inserts "P" at the end of line 1                a=1,b=2: "P\n" marked
+checkpoint round trip (shallow, unconfigured peer) holds
+deleting the \n                                    holds (the mark covers
+                                                   only stray characters)
+two concurrent writes of one key on one line       converge (Lamport, peer)
+```
+
+**Claim 1 fails**: a mark's anchors sit beside the `\n` as elements of
+the sequence, and a concurrent insert at either boundary interleaves
+with them by peer id. A return typed at the start of the next line while
+the other device ticks the line above makes the new line ticked on both.
+
+**The named fallback was probed too, and it breaks undo.** A root map
+from the `\n`'s character id to the attributes needs that id to be
+stable, and it is not across an undo: deleting a `\n` and undoing it
+re-inserts a `\n` with a new id (`2@peer` became `9@peer`), so every
+join, line deletion and drag would lose the line's attributes on undo.
+A mark, by contrast, comes back with the text: Loro's undo restored
+`heading` on the re-inserted `\n`, on this device and on a peer that
+imported the undo. The fallback's description ("the same model, the
+join rule and the checkpoint round trip") did not claim undo, which the
+acceptance criteria require.
+
+**Taken: the mark stays the carrier, and its value names its `\n`.** A
+line attribute is a mark over exactly the `\n`, `ExpandType::None`, whose
+value is `{value, line: "<counter>@<peer>"}`, the id of the `\n` it was
+written on. Reading takes, per key, each maximal run of characters that
+carry one identical value:
+
+```yaml
+a run holding one \n:     that \n takes the value (an undo-restored \n,
+                          whose id changed, is this case)
+a run holding several:    only the \n whose id the value names takes it;
+                          the rest read the default
+characters other than \n: never read for a line attribute
+```
+
+A default is written as a value too (`0`, `false`), never as an unmark,
+so a stray range reads as its own `\n`'s. The one case this misreads is
+two anomalies at once (a concurrently-inserted `\n` inside a mark whose
+own `\n` was later deleted, or restored by undo while disturbed); it is
+accepted and goes into document.md in Phase C. Plan corrected: the
+fallback paragraph in "What Loro 1.16.0 offers here" and R1.
+
+**Escalation (maintainer unavailable):** this departs from the plan's
+named fallback, which the brief also named. The fallback was not built
+because the probe shows it loses attributes on undo; the maintainer may
+veto the identity-carrying mark in favour of the map plus an undo-side
+re-keying, which was not started.
+
+## Choices inside the plan's latitude (second pass, Phase A)
+
+- **A new note writes its `\n`; a received one starts blank.**
+  `LoroDocument::new()` commits the body's final `\n` before the undo
+  stack exists. `LoroDocument::blank()` writes nothing, and is what
+  `from_checkpoint` and a device receiving deltas open: importing into
+  `new()` would give the body two final `\n`s from two peers. A body
+  write on a blank document adds the `\n` first (`writable_body`).
+- **`LoroDocument::set_peer(u64)`**, inherent: the step-3 claims and the
+  convergence harness run both orders of a peer-id tie deterministically.
+  It restarts the undo stack, which is bound to the peer.
+- **The trait gained `begin_undo_group`/`end_undo_group`** over Loro's
+  `group_start`/`group_end`, and `anchor`/`resolve` over its cursor
+  (D14). `insert_text`, `delete_text`, `set_mark` and
+  `set_line_attribute(line, LineAttribute)` are the body primitives.
+- **The typing step (D13) is the session's, with a `Clock` injected**
+  (`Session::new(document, Box<dyn Clock>)`; no default clock, since
+  `std::time` panics on wasm32-unknown-unknown). Character edits
+  (`insert_text`, `delete_text`, a backspace that deletes a character)
+  open or extend a group; every other operation, `caret_moved`, undo and
+  redo end it; the editor ends it before an automatic commit. An import
+  ends it when the lines read differently afterwards, which is how the
+  session tracks Loro ending the group on a conflicting import.
+- **A default line attribute is written as a value, never an unmark**
+  (`body.rs`), and `give_attributes` writes only attributes that differ.
+- **Return and a pasted `\n`** reset the tail's heading, tick and indent
+  (the table: "starts with none"), in checklist mode too, so a return on
+  a nested item gives a flat one.
+- **`delete_text` across lines keeps the first line's attributes**,
+  including a whole-line selection deleted from its start, so selecting
+  and deleting a checked line gives the next line its tick. Literal
+  reading of the table's "a deleted `\n` joins as below"; for Phase C to
+  state, or to change if the maintainer reads it otherwise.
+- **Markers:** `• `, `* `, `- ` and `N. ` are recognised after spaces
+  (not tabs). Return continues only when the caret is at or past the
+  marker's end; the line-of-only-a-marker rule applies wherever the
+  caret is. The return commit carries the leading spaces, the automatic
+  commit only the marker and the renumbering, which stops at the first
+  line not numbered at the same indentation.
+- **D15 for checked lines too:** backspace at the start of a flat line
+  joins the line above it in its own section, checked or unchecked; a
+  nested line, checked or not, outdents.
+- **The drag's gap position** is right after the upper unit: its family
+  for a family drag, the line itself for a lone line. A lone flat line
+  dropped between a flat line and that line's checked nested member
+  becomes the member's parent (R4); left for document.md.
+- **`indent`** needs the nearest flat line above in text order to be
+  unchecked, and the line to head no nested run. `set_checked`,
+  `indent`, `outdent` and `drag` write nothing while checkboxes are
+  hidden; `delete_line` works either way.
+- **`append_item` on an empty checklist (D12) writes nothing** and hands
+  back caret 0: that one empty line is the item the shell types into.
+  Otherwise any second empty line would read as two items.
+
+## Handoff after Phase A
+
+**Builds and passes** (`cd core && cargo fmt --check && cargo clippy
+--all-targets -- -D warnings && cargo test -p keepclone-document`): fmt
+clean, clippy clean, **127 tests** in `keepclone-document`:
+operations 67, session 16, document 14, convergence 13, sync_surface 10,
+undo 7. `cargo build --target wasm32-unknown-unknown -p
+keepclone-document` succeeds. The block grep returns nothing; loro is
+named only in the crate's manifest and `src/loro/`. `git diff --stat --
+frontend/lib` is empty. Nothing staged.
+
+**Step 3: newline marks failed claim 1; the named map fallback was not
+taken** (see "Step 3" above, escalated). Built: a mark over the `\n`,
+`ExpandType::None`, value `{value, line: <counter>@<peer>}`, read by the
+one-`\n`-per-run rule. `tests/document.rs` holds every claim, the
+concurrent one in both peer orders, and the undo that rules the map out;
+removing the id check fails
+`text_typed_beside_a_newline_while_it_is_marked_elsewhere_stays_plain`.
+
+**The public surface** (`src/lib.rs` re-exports it):
+
+```yaml
+Document (trait):
+  reads:   title, lines() -> Vec<Line>, meta, labels, attachments,
+           updated_at, note()
+  writes:  insert_title, delete_title, set_meta, add/remove_label,
+           add/remove_attachment, insert_text(at, text),
+           delete_text(range), set_mark(range, mark, on),
+           set_line_attribute(line, LineAttribute)
+  anchors: anchor(at) -> Anchor, resolve(&Anchor) -> usize
+  undo:    commit, begin_undo_group, end_undo_group, undo, redo,
+           can_undo, can_redo
+  sync:    version, export_delta, export_checkpoint, from_checkpoint,
+           import -> ImportOutcome {applied, pending}   # unchanged
+LoroDocument: new() (body "\n"), blank(), set_peer(u64), export_snapshot()
+model: Note {title, meta, labels, attachments, lines, updated_at},
+       Line {text: RichText, heading, checked, indent}, Heading
+       {None, One, Two}, Indent, LineAttribute, Mark, Marks, RichText,
+       Span, Checklist {unchecked, checked: Vec<ChecklistItem {line,
+       parent}>}, Anchor, MetaKey (+ ShowCheckboxes), MetaValue,
+       AttachmentRef
+editor::* over &mut D -> Edit {changed, automatic, caret}:
+  insert_text(at, text, pending), delete_text, split_line(at),
+  join_with_previous(line), toggle_mark, clear_marks, set_heading,
+  show_checkboxes, hide_checkboxes(delete_checked), set_checked,
+  uncheck_all, delete_checked_items, append_item, indent, outdent,
+  drag(line, gap), delete_line, title_insert, title_delete, set_meta,
+  labels and attachments
+Session<D>: the same by name, plus backspace(caret), caret_moved,
+  mark_is_on, checklist, shows_checkboxes, anchor, resolve, import,
+  undo/redo; Clock, TYPING_STEP_MILLISECONDS = 1000
+errors: DocumentError {RangeOutOfBounds, NoSuchLine, NoSuchGap,
+  MalformedAnchor, MalformedVersion, MalformedBytes, BehindCheckpoint,
+  Refused}
+tests/support: Line builders (plain, heading, checked, nested,
+  nested_checked), session_with, checklist_with, session_over ->
+  (session, ManualClock), shapes/shape, texts, wrote_nothing, Devices
+  (phone peer 1, laptop 2; devices_over(doc, phone_peer) for the other
+  order) with sync() checking both arrival orders
+```
+
+**Kept tests that still pass, re-addressed to lines:** all ten of
+`sync_surface.rs` (BehindCheckpoint included); the nine set tests and
+the four text rows of `convergence.rs` (pin while typing, lines added
+against an edit, the same line typed on both, the watching device);
+from `undo.rs`: remote insertion kept, remote edits never undone, redo
+only after undo, redo around a remote edit, a session over the same
+bytes, the automatic-edit backspace and its redo; the registers, labels,
+attachments and model-rendering tests of `document.rs`.
+
+**Removed, block-model only:** from `convergence.rs` the eight
+deleted-block and move rows and the checklist reordered on both (9);
+from `undo.rs` the tick-order undo, the two deleted-block undo tests and
+the numbered-return backspace (4; `session.rs` now holds that claim).
+`undo.rs` gained `an_undone_line_deletion_brings_back_its_attributes`.
+Nothing is left red, and no Phase-B test is deferred as red.
+
+**For Phase B:**
+
+- Step 7's rows are not written: the maintainer's experiment
+  (`a_line_joined_away_keeps_the_characters_typed_into_it_elsewhere`),
+  tick, drag and join against a concurrent edit, the double drag. The
+  `Devices` harness takes `devices_over(document, 2)` for the other peer
+  order.
+- Step 8: only two grouping tests exist (`session.rs`: a word inside the
+  interval, a pause past it). Not yet asserted: a mark, tick or return
+  between runs making three steps; a remote body edit ending the step
+  (the session's lines comparison on import); undo around it. Typing in
+  tests groups unless the clock moves or `caret_moved()` is called,
+  which is why some tests call it.
+- Step 10: `examples/state_size.rs` is ported to lines (checkboxes shown,
+  every eighth line a heading, clock 150 ms a keystroke) so the crate
+  compiles. A smoke run printed checkpoint 24,989 bytes (1.22x of
+  20,413), keystroke 103, tick 146, snapshot 2.94x, gate pass; not
+  written to `state-size.md`, whose history and verdict are Phase B's.
+- `cairn arch check` now reports one more finding than the baseline:
+  `core/doc/architecture/document.md:108` binds the removed
+  `src/loro/blocks.rs` (the multi-move trap). The page is Phase C's.
+- Loro facts learned here: a mark's anchors interleave with concurrent
+  inserts by peer id (both sides of the range); undo restores marks on
+  re-inserted text under new character ids; `get_cursor` and
+  `get_cursor_pos` speak event indices, Unicode here only while loro's
+  `wasm` feature is off, so both go through `convert_pos`; Loro rejects
+  `group_start` while a group is open (`UndoGroupAlreadyStarted`), so
+  `begin_undo_group` ends first.
+
+**Settled, not to be re-decided (R6):** D1-D15 as in `30-plan.md`; the
+step-3 carrier and the choices above until the maintainer answers.
+
+**Proposed commit (Phase A, not made):**
+
+```text
+feat(editor): make a note's body one text with attributes per line
+
+The body is one Loro text; a line's heading, tick and indent are a mark
+on its newline naming that newline, since a bare mark takes text typed
+beside it concurrently and a map by character id loses a line on undo.
+Every edit Keep's editor makes is an operation over it: markers after
+leading spaces, a tick that moves nothing, a drag that cuts and
+reinserts, a join that keeps the first line's attributes, typing grouped
+into undo steps, and anchors that survive an import. The block model,
+its movable list and its ids are gone.
+
+Part of F097, phase A of the second pass.
+```
+
+## Second pass, Phase B: baseline (Phase A's uncommitted tree)
+
+```text
+cd core && cargo fmt --check                          exit 0
+cd core && cargo clippy --all-targets -- -D warnings  clean
+cd core && cargo test -p keepclone-document           127 passed (convergence 13,
+                                                      document 14, operations 67,
+                                                      session 16, sync_surface 10,
+                                                      undo 7)
+cargo build --target wasm32-unknown-unknown -p keepclone-document   ok
+cargo run … --example state_size    gate: pass (checkpoint 24,964 = 1.22x,
+                                    keystroke 103, tick 145, snapshot 2.87x)
+cairn arch check      exit 2: 5 findings, F096's 4 notices and
+                      document.md:108 binding the removed loro/blocks.rs
+                      (Phase C's page)
+cairn adr check       no findings
+roady task check      no findings
+```
+
+## Orchestrator decision (Phase B; not the maintainer's)
+
+Phase A's carrier, a mark on the `\n` whose value names that `\n`'s id,
+is accepted for now as a technical choice inside ADR-0039's model and
+stays listed for the maintainer. The orchestrator made its acceptance
+conditional on the case it worries about: Loro's undo restores a
+deleted `\n` under a new id, so a restored mark naming the old id might
+no longer apply. Phase B proves heading, checked and indent surviving
+the undo of a join, of a multi-line deletion and of a drag; each undo
+again after the other device imported the original change and then
+the undo; and a redo after each. A failure changes the carrier, and
+the concurrent-typing test from Phase A stays green.
+
+## The carrier through undo: proven, unchanged
+
+The orchestrator's cases are `tests/undo.rs`, each run on both peer
+orders over a checklist whose five lines differ in heading, tick and
+indent, through `undo_and_redo_restore_the_lines_on_both`: the phone
+operates, the laptop imports, the phone undoes, the laptop imports the
+undo, the phone redoes, the laptop imports the redo, and after every
+step both devices read the whole note equal to before or after.
+
+```text
+an_undone_join_restores_both_lines_attributes_on_both_devices      pass
+an_undone_deletion_across_lines_restores_every_lines_attributes    pass
+an_undone_drag_restores_the_family_and_the_lines_around_it         pass
+an_undone_drag_of_a_nested_line_restores_its_indent                pass
+```
+
+**No carrier change.** The tests do reach the new-id path: with the
+one-`\n` case removed from `body.rs`'s reader (every run made to match
+the named id), those four, `an_undone_line_deletion_brings_back_its_
+attributes` and `document.rs`'s undone-join test fail; restored, all
+pass. Phase A's concurrent-typing test stays green.
+
+**Found beyond the asked cases: an undo's unmark spills onto a `\n`
+typed concurrently at its boundary.** Loro undoes a mark written where
+the key was absent by writing `null` over the range, and that range
+interleaves with a concurrent insert at its edge like any mark. Probed
+(`an_undone_join_restores_its_lines_against_a_return_typed_at_the_seam`):
+the phone joins "rope" onto "pegs", the laptop imports it and types a
+return and "s" at the seam, the phone undoes. Both orders converge and
+restore "pegs" and "rope"; the laptop's new line reads, verbatim:
+
+```text
+phone peer 1: ("s", None, checked, flat)      # its heading 2 and indent
+                                              # gone from the delta; read
+                                              # as the undo's null (inferred)
+phone peer 2: ("",  Two, checked, nested)     # what the laptop gave it
+```
+
+Writing defaults as values on every new `\n` would not help: a spilled
+*value* hides the new `\n`'s own value the same way, since Loro's delta
+shows one winner per key. It is the "two anomalies" case Phase A
+accepted (a mark concurrent with an insert at its edge, the new `\n`
+reading its default), now reached by an undo. The test asserts the two
+lines the undo is about and not the new one. For document.md.
+
+## Phase B: what the convergence rows showed (Loro 1.16.0)
+
+Every row runs both peer orders, and `Devices::sync` both arrival
+orders.
+
+- **The maintainer's experiment passes as written:** "Aliane1aBxb" and
+  "Clicne3c" on both devices, both orders. The phone's keystrokes are
+  the nine inserts at 0/3/7, 9/12/16, 18/21/25; the web's are
+  `delete_text(6..11)` and `backspace(6)`.
+- **A drag against an edit:** the typed characters stay where the line
+  was, which after the cut is the start of the next line: `eggs` dragged
+  to the end while the laptop appends " x6" gives `milk`, ` x6tea`,
+  `eggs` (H2 kept).
+- **The same line dragged to two gaps offline** comes out twice (five
+  lines, `milk` twice), both orders. Asserted: convergence and the other
+  lines once each; the duplicate is not asserted (plan step 7).
+- **A join against a tick of the joined line:** the survivor ends on the
+  joined line's `\n`, the join writes the first line's attributes there
+  only where they differ, so the concurrent tick stands: `milkeggs`, H1
+  and checked. **Against a tick of the first line:** that `\n` is the one
+  the join deletes, so the tick is lost on both.
+- **A join against typing into both lines** keeps every character, the
+  first line's heading.
+- **Two attributes of one line from two devices** both stand; one
+  attribute written twice resolves to one value.
+- **A tick against typing at both ends of its line:** both kept, checked,
+  nothing moved.
+
+## Phase B: the undo grouping (D13), as tested
+
+`tests/undo.rs`, the session's clock injected: typing, a backspace and
+typing inside the interval are one step; a step ends a full interval
+after its first edit (250 ms keystrokes: `abcd` then `ef`); a mark, a
+tick or a return between two runs makes three steps; `* milk` is three
+steps (`* `, the bullet, `milk`); the backspace after a bullet takes the
+bullet and leaves the typing and the return as two further steps; a
+remote body edit between keystrokes ends the step; a remote pin does
+not; undoing a typing step leaves the characters the other device typed
+inside it. All passed on the first run; no session change.
+
+## Plan corrections (Phase B)
+
+None to the plan's shape. `examples/state_size.rs` printed the constant
+`LINES` in the table's body row; it now prints the note's line count
+(40, the same).
+
+## Escalations (Phase B)
+
+- **The carrier (Phase A's step 3)** stays the maintainer's to veto; the
+  undo cases the orchestrator named hold without change.
+- **The undo-unmark spill above** is accepted as the known anomaly, not
+  fixed: no fix inside Loro's one-winner-per-key delta was found.
+
+## Handoff after Phase B
+
+**Passes** (`cd core && cargo fmt --check && cargo clippy --all-targets
+-- -D warnings && cargo test -p keepclone-document`): fmt clean, clippy
+clean, **149 tests**: convergence 22, document 14, operations 67,
+session 16, sync_surface 10, undo 20. The wasm build succeeds. The block
+grep returns nothing, the experiment's name counts 1, loro is named
+only in the crate's manifest and `src/loro/`, `frontend/lib` has no
+diff. Nothing staged.
+
+**The size (D9): pass.**
+
+```text
+body 20,413 (40 lines)   checkpoint 25,033  1.23x  (<= 4x: pass)
+keystroke 103 (<= 512: pass)   tick 145   snapshot 59,001 2.89x
+delta stream 184,313 (1,535 deltas) 9.03x
+nine runs: checkpoint 24,935-25,368, snapshot 58,588-59,548, tick 144-146
+```
+
+Written to `doc/adr/0039-…/state-size.md`: table, history, verdict, a
+paragraph against the block model's numbers; the "Measured on the block
+model" blockquote is gone. ADR-0039's r10 still carries the block
+model's numbers and is Phase C's (1.23x, 103 bytes).
+
+**Changed in Phase B:** `tests/convergence.rs` (+9 rows),
+`tests/undo.rs` (+13: grouping, the carrier through undo),
+`examples/state_size.rs` (the line count), `state-size.md`. No `src/`
+change.
+
+**The carrier as finally built, and why** (for document.md): a line
+attribute is a mark over exactly its `\n`, key `heading`/`checked`/
+`indent`, `ExpandType::None`, value `{value, line: "<counter>@<peer>"}`
+naming that `\n`. Read per key over maximal runs of one value: a run
+holding one `\n` gives it the value, a run holding several gives it only
+to the `\n` the value names. Defaults are written as values. Why: a bare
+mark takes a `\n` typed concurrently at its edge (step 3, claim 1); a
+map keyed by the `\n`'s id loses attributes on undo, since Loro's undo
+re-inserts a `\n` under a new id and restores its marks with the old
+value, which the one-`\n` rule still reads. Known anomaly: a mark (an
+undo's `null` included) written concurrently with a `\n` inserted at its
+edge makes that new `\n` read its default for that key.
+
+**Every D-item as built:**
+
+- D1 `loro = "=1.16.0"` in the crate manifest only.
+- D2/D2a the sets as the first pass built them: key `<id>/<tag>` per
+  add; converged in four scenarios each.
+- D3 nothing in the crate; versioning.md's sentence stands.
+- D4 markers are text after spaces (not tabs): `• `, `* `, `- `, `N. `.
+  `* ` + space becomes `• ` as a second, automatic commit; a return
+  continuing a marker commits the return with the leading spaces, then
+  the marker and renumbering (same spaces, consecutive) as an automatic
+  commit; the armed backspace undoes that commit; return on a line of
+  only spaces and a marker deletes the marker, keeps the spaces, inserts
+  no line. None of it while checkboxes show.
+- D5 `show_checkboxes` register; hide clears every tick and indent (and
+  optionally deletes checked lines) and the register in one commit.
+- D6 a tick sets `checked` on the line and its nested run; nothing moves;
+  `Checklist::of` is the view (unchecked, checked, each in text order, a
+  nested checked item naming its parent).
+- D7 a join (backspace, or a deletion across `\n`) keeps the first
+  line's attributes; concurrency as above.
+- D8 `updated_at` the newest frontier change's timestamp; merge
+  interval 0.
+- D9 passes, above.
+- D10 `Note::plaintext()`.
+- D11 drag: cut and reinsert of the family (checked members included) in
+  one commit; a lone line takes the level of the unit below its gap; own
+  gap writes nothing; duplicates under concurrent drags, an edit lands at
+  the old place.
+- D12 one empty line with checkboxes shown reads as no items;
+  `append_item` there writes nothing and returns caret 0.
+- D13 the session's typing group over `group_start/group_end`, injected
+  `Clock`, `TYPING_STEP_MILLISECONDS = 1000` from the step's first edit;
+  ended by any other operation, `caret_moved`, undo/redo, the editor
+  before an automatic commit, and an import that changes the lines.
+- D14 `anchor(at)`/`resolve` over Loro's cursor; tested across an import
+  and on a deleted character.
+- D15 with checkboxes, backspace at a flat line's start joins the line
+  above in its own section (checked or unchecked); across lines of the
+  other section it cuts the text onto that line; a nested line outdents.
+
+**Loro traps that bind the document page** (Phase C's `trap:` blocks):
+
+- Style expansion and `set_record_timestamp` are runtime-only; every
+  opened document is configured (`configure()`).
+- A mark's anchors interleave with inserts concurrent at its edge: the
+  reason the value names its `\n`, and the anomaly above.
+- Undo re-inserts deleted text under new ids and restores its marks; an
+  undone mark over an absent key reads absent again and spills onto a
+  concurrent insert at its edge (inferred from the probe, not the source).
+- `unmark` stores `null`; read absent-or-null as default.
+- `get_cursor`/`get_cursor_pos` speak event indices (Unicode only while
+  loro's `wasm` feature is off): convert through `convert_pos`.
+- `group_start` inside an open group errors; an import touching a
+  grouped container ends the group.
+- `set_merge_interval` measures from a step's first commit and folds
+  whatever lands inside it, an automatic edit included: why the session
+  groups.
+- Loro's Map is LWW per key (the sets); the change merge interval and
+  `updated_at`; a checkpoint refusing older deltas (`BehindCheckpoint`).
+- Stale page: `core/doc/architecture/document.md:108` binds the removed
+  `src/loro/blocks.rs`; the multi-move trap no longer applies to the
+  crate and belongs to history (`one-text.md` keeps its evidence).
+
+**Settled, not to be re-decided:** D1–D15 as in `30-plan.md`; the
+carrier until the maintainer answers.
+
+**Proposed commit (Phases A and B together, not made):**
+
+```text
+feat(editor): make a note's body one text with attributes per line
+
+The body is one Loro text; a line's heading, tick and indent are a mark
+on its newline naming that newline, since a bare mark takes text typed
+beside it concurrently and a map by character id loses a line on undo.
+Every edit Keep's editor makes is an operation over it, typing is
+grouped into undo steps, and two devices converge on the maintainer's
+Keep experiment, keeping the characters typed into a line joined away.
+The checkpoint is 1.23 times the body, a keystroke 103 bytes.
+
+Part of F097, phases A and B of the second pass.
+```
+
+## Second pass, Phase C: baseline (Phases A and B uncommitted)
+
+```text
+cd core && cargo fmt --check                          exit 0
+cd core && cargo clippy --all-targets -- -D warnings  exit 0, clean
+cd core && cargo test -p keepclone-document           149 passed (convergence 22,
+                                                      document 14, operations 67,
+                                                      session 16, sync_surface 10,
+                                                      undo 20)
+cargo build --target wasm32-unknown-unknown -p keepclone-document   ok
+cargo run … --example state_size    gate: pass (checkpoint 25,004 = 1.22x,
+                                    keystroke 103, tick 146, snapshot
+                                    59,673 = 2.92x, stream 184,343)
+cairn arch check      exit 2: 5 findings, F096's 4 notices and
+                      document.md:108 binding the removed loro/blocks.rs
+cairn adr check       no findings
+roady task check      no findings
+block grep            nothing
+experiment name       1
+loro in Cargo.toml    only the crate's manifest
+loro:: outside loro/  nothing
+"Measured on the block model"      nothing
+"Superseded, and being rewritten"  document.md:3 (expected; Phase C's)
+"^built: partial"                  nothing (expected; Phase C's)
+document.md in editor pages        one each
+git diff --stat -- frontend/lib    empty
+```
+
+## Phase C: what the pages record, and what they leave
+
+- **document.md binds no removed file.** The multi-move trap went with
+  the movable list; its evidence stays in ADR-0039's `one-text.md`. The
+  page's traps now bind `loro/body.rs`, `loro/document.rs`,
+  `loro/sets.rs`, `loro/tags.rs`, `editor.rs` and `session.rs`;
+  `cairn arch check` is back to F096's four notices, exit 0.
+- **Two traps not in Phase B's list were added**, both from this log:
+  a received note opens `blank()`, never `new()` (two final `\n`s
+  otherwise), and the undo-restoring mark spilling at a seam, filed as
+  a trap because writing defaults onto new `\n`s looks like a fix and
+  is not.
+- **ADR-0039's prose still describes the bare mark and the map
+  fallback** ("The body is one text", r5). The Boundaries allow only
+  r10, `built`, `built_note` and a Revisions entry, so the departure is
+  stated in the new Revisions entry and left for the maintainer.
+- **state-size.md's range sentence widened**: this phase's two runs gave
+  snapshots of 59,673 and 59,334 bytes, the first above Phase B's
+  59,548; checkpoint 25,004 and 25,001, keystroke 103, tick 146, all
+  inside. Verdict unchanged.
+- **The ADR-0038 diagram** still names ProseMirror and a Flutter "block
+  editor" (line 146). Not in this task's files; follow-up.
+- **The Flutter pages' blockquotes** stay as Phase A of the first pass
+  wrote them (plan: "stay as they are"); editor-screen.md's says the
+  core page "is to be" the specification.
