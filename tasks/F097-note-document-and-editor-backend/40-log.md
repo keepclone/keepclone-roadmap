@@ -512,3 +512,56 @@ roady task check      no findings
 - The register order above: accept Loro's order and reword the yaml at
   the next revision of ADR-0039, or add an HLC to the registers.
 - R6, D4–D7 and D9 as before; nothing in Phase C settled them.
+
+## Sent back: the body becomes one text (maintainer, 2026-09-16)
+
+**Status review → in-progress → backlog.** Review did not accept the
+first pass, and not for its code: after trying the block model in an
+editor playground, the maintainer changed the foundation. **A note's
+body is one text with per-line attributes, not a list of blocks.** The
+approach changed, so the task goes back to backlog to be re-prepared
+rather than continued; `30-plan.md` and `10-description.md` are
+rewritten for the new model, and `50-result.md` is removed because it
+described a result that no longer stands (its text is in the store's
+history at `chore(roadmap): review F097`). ADR-0039 is revised in place
+the same day: r11-r16 added, r4 and r8 withdrawn, the block model moved
+to its alternatives, `built` back to `none`.
+
+What decided it, in the maintainer's words turned into claims:
+
+- **Keep merges characters across lines.** On Keep, "line1\nline2\nline3";
+  the phone offline makes it "Aliane1a\nBlixne2b\nClicne3c"; the web
+  deletes line2's text and backspaces the empty line away; after sync
+  Keep showed "Aliane1aBb\nClicne3c". One text CRDT keeps every
+  character the phone typed and gives "Aliane1aBxb\nClicne3c"; the
+  missing "x" is Keep or a transcription slip, flagged and not chased.
+  **The block model lost all of line2's edits**, reproduced in the
+  playground: this pass's D7 ("a block deleted while edited is gone,
+  edit included") is exactly that loss, and it was accepted here on the
+  argument that Keep merges nothing there. Keep does merge there; the
+  argument was wrong.
+- **One text is one native editable.** Selection, IME and spellcheck are
+  the platform's on the web and in one Flutter text field; checklist
+  mode is one field per line, as Keep's is.
+- **The moves were the fragile part.** This pass's Phase A fuzz (432
+  wrong orders, 149 panics in 2,000 trials) is the evidence. With a tick
+  that moves nothing, only a manual drag moves, and a cut and reinsert
+  serves it.
+
+**The veto items were answered.** D4 confirmed, with markers recognised
+after typed leading spaces (the playground ignored manual indentation;
+Keep respects it). D5 vetoed: "show checkboxes" is a register, not
+derived. D6 replaced: a tick keeps position, the checked section is a
+view, no ranks. D7 becomes the join rule (the survivor keeps the first
+line's attributes). D9 stands, with copying a note as the escape hatch
+for one grown large. The register-order escalation is settled: Loro's
+Lamport clock then peer id. R6 goes to F098 as settled context.
+Undo is to group typing; the playground made every keystroke a step.
+
+**What survives the rewrite** is listed in the new plan's Analysis: the
+crate and its manifest, the sets, the registers, `Session`'s pending
+toggle and armed automatic edit, the sync surface with `ImportOutcome`
+and `BehindCheckpoint`, the state-size example and the test harness.
+The "Loro facts learned" entries above stay true and are the next
+executor's starting point; the block-encoding correction and the
+family-split notes are history.

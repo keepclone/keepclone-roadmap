@@ -1,10 +1,10 @@
 id: F097
 title: "Give the core the note document and its editor"
-status: review
+status: ready
 epic: E02
 milestone: v2
 abstract: >-
-  A note is a CRDT document of our own; the core owns the model, every editing operation, undo and the format
+  A note is a CRDT document of our own whose body is one text with per-line attributes; the core owns the model, every editing operation, undo and the format
 components:
   - frontend
 depends_on:
@@ -17,11 +17,12 @@ evidence_confidence: 9
 consistency: 8
 created: 2026-09-16
 updated: 2026-09-16
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Shape confirmed with the maintainer on 2026-09-16 (ADR-0039, ADR-0040);
-  the open questions were closed in preparation without the maintainer,
-  D3 was then settled by the maintainer (the generation stays 1),
-  while D5 and D6 are product calls the maintainer has not seen.
-  Their veto or confirmation at `roady task ready` is what raises this
-  to 5.
+  Re-prepared on the maintainer's 2026-09-16 decision (one body text,
+  ADR-0039 revised); D4-D7, D9, the register order and undo grouping are
+  the maintainer's. Preparation took D11's family carriage, D12's empty
+  checklist, D13's session-owned grouping, D14's anchors and D15's view
+  join without the maintainer, and Keep's continued leading spaces are
+  unverified. Confirmation of the prep items at `roady task ready`
+  raises this to 5.
