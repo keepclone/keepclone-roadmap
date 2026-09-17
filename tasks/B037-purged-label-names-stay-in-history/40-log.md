@@ -204,3 +204,20 @@ was clean in the commit hook).
 
 `cairn arch check` in the hook: the same **10 "unused" findings** Phase A
 recorded, unchanged by this phase.
+
+## Decision from the driving session — 2026-09-17
+
+The maintainer asked whether the purge marker means a name stays stored
+and only the clients look away, and whether account records need any
+history at all from a product perspective. Answered: the marker settles
+the resurrection race, the cut is what removes the name, and the server
+holds only ciphertext plus `seq`/`record_id`/`kind`/`client_change_id`.
+**The prepared plan stands** — account records keep their history back to
+the last cut; the "never keep any history" variant was declined.
+
+One residual the plan does not name and **Phase E's `doc/security.md`
+paragraph must**: a rename written on a device that had not seen the
+purge puts a *new* name on the server in its own delta. It leaves at the
+next sync in which some device sees both and writes the purge back — a
+removing write, so a cut — but between those two syncs the account stores
+a name for a label the user deleted. One sync round, not forever.
