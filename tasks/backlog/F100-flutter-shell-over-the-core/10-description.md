@@ -19,9 +19,11 @@ fills. What goes: `notes/domain`, `notes/data`, `sync/`, `auth/domain`,
 `auth/data`, `core/crypto`, `database/`, drift, AppFlowy, the cubits'
 state logic that ADR-0038 r4 moves into the core. Presentation talks to a
 hand-written Dart interface in front of the generated bindings, so widget
-tests fake that interface and stay fakes. The editor becomes a column of
-block widgets over the core's document (ADR-0039 r7), a text field per
-block, the way Keep's own Android editor is built.
+tests fake that interface and stay fakes. The editor becomes one text field over
+the note's body while checkboxes are hidden, and one field per line
+while they are shown, as Keep's is (ADR-0039 r7, r12, revised
+2026-09-16: the body is one text with per-line attributes, not a list of
+blocks).
 
 Flutter web and Flutter Linux are dropped (ADR-0038). iOS is added: the
 core as an `.xcframework`, the keychain through the secure-storage port,

@@ -2,8 +2,8 @@
 
 # Abstract
 
-A web page over the core in a worker: React, URLs, ProseMirror as the
-input layer, the grid laid out as Keep lays it out, installable.
+A web page over the core in a worker: React, URLs, one editable body as
+the input layer, the grid laid out as Keep lays it out, installable.
 
 # Context
 
@@ -17,9 +17,12 @@ storage and crypto never touch the main thread.
 
 What the shell does: render the projections the core hands it (the notes
 grid in windows as the user scrolls, one editor session, the trash, the
-sync status, the review of a copy) and send back commands. ProseMirror is
-the editor's input layer; every transaction maps to a core operation and
-the core's state renders back (ADR-0039 r7). The grid is laid out the way
+sync status, the review of a copy) and send back commands. The editor's input
+layer is one editable element over the note's body, whose edits map to
+core operations while the core's state renders back (ADR-0039 r7, r12).
+Since ADR-0039's 2026-09-16 revision the body is one text with per-line
+attributes rather than a list of blocks; this description named
+ProseMirror when the model was blocks. The grid is laid out the way
 Keep lays it out on a wide screen, which is what F093 gathered:
 
 - fixed-width columns, as many as fit; a list-view toggle to one column
@@ -45,8 +48,9 @@ Flutter shell (F100) bets on it.
 - Whether the list/grid toggle on a narrow browser mirrors the phone's.
 - Keyboard behaviour: Escape closes the note, what focus does, shortcuts
   for marks.
-- The ProseMirror-to-core mapping's granularity: per transaction, or per
-  step.
+- Whether ProseMirror still earns its place over one text with per-line
+  attributes, or a plain contenteditable with the core's operations is
+  enough; and the mapping's granularity either way.
 - Whether the web image's nginx serves the PWA's manifest and service
   worker with the isolation headers unchanged.
 

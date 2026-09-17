@@ -30,6 +30,31 @@ after it, retention that keeps checkpoints to a depth and compacts deltas
 behind the newest retained one, and nothing else. The backend still reads
 no content.
 
+**A checkpoint keeps history back to the horizon** (settled 2026-09-16,
+from what F097 found and tested). A device opened from a checkpoint
+without history refuses a delta written against a version before it:
+the core's document reports `BehindCheckpoint` and applies nothing. So a
+checkpoint carrying no history would turn every device that is merely a
+few edits behind into a fork, where ADR-0040 means only a device behind
+the ninety-day horizon to fork. The checkpoint this task writes is cut at
+the horizon, not at the current version, and the core's document gains
+the export that places it (F097 kept `export_checkpoint()` at the current
+frontier and left that argument here). F097's first-pass measurement
+bounds the cost: a checkpoint without history was 1.4 times the body's
+UTF-8 and one with a whole five-session history 3.1 times, measured on
+the block model; F097 re-measures on the one-text body and
+`doc/adr/0039-a-note-is-a-crdt-document-of-our-own/state-size.md` carries
+the current numbers.
+
+**The convergence table's reorder row changed meaning.** ADR-0039, as
+revised on 2026-09-17, orders a checklist by a rank on each line, and a
+drag rewrites ranks, never text: two devices dragging different lines
+keep both moves, the same item dragged on both comes out once, and an
+edit made to it on the other device stays with it, as in Keep. A live
+test of that row asserts one copy. (The 2026-09-16 revision made the
+drag a cut and reinsert whose duplicate was accepted; F097's review
+withdrew it.)
+
 The wire contract test in `frontend/test_live/` and
 `backend/tool/smoke_test.py` are the checks that both sides agree, and
 both change with this task. `doc/architecture/records.md`,
