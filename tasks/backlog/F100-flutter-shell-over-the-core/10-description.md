@@ -8,10 +8,16 @@ deleted.
 
 # Context
 
-ADR-0038 r7 puts this last: the core is proven by the web client (F099)
-before the phones bet on it, and until then the Dart client is the core's
-specification. When this task runs, that specification is spent and the
-tree is cut down to a shell.
+ADR-0038 r7 puts this first of the two shells, ahead of the web client
+(F099): the Dart client does not speak the core's wire, so the phone
+shell is the shortest way back to an app that runs, and it exercises the
+core through use rather than through tests. The core is proven without a
+shell — F101 and F098 ran live against a backend, including every row of
+the convergence table — and what the Dart client specified is written
+down in `core/doc/architecture/document.md` and `sync.md` and in F097's
+and F098's tests, so the tree is cut down to a shell here. The phone
+build chain is the least proven part of the plan, and this task is where
+its problems are found.
 
 The Dart client stops syncing when F101 changes the wire, and
 `frontend/test_live/` is deleted there; the Dart sync goes here.
@@ -56,7 +62,8 @@ SQLite file instead of drift's.
 - **`bootstrap` is the call a freshly enrolled device makes**: it finds
   the labels and devices records through the settings before it pulls.
 - **The facade may be reshaped** for this shell; F101 and F098 built it
-  for tests, not for a UI.
+  for tests, not for a UI. This shell shapes it first, and F099 may
+  move it.
 - **Android's TLS pulls in C.** `reqwest` brings `aws-lc-rs` into the
   native builds; the Android cross build either switches TLS to `ring`
   or proves `aws-lc-rs` builds with `cargo-ndk`.
@@ -64,8 +71,8 @@ SQLite file instead of drift's.
 # Goal
 
 The Android app and a new iOS app run over the core with no Dart domain
-left, pass the golden path against a stack of this branch, and show the
-web client's edits land live in an open editor.
+left, pass the golden path against a stack of this branch, and show a
+second device's edits land live in an open editor.
 
 # Acceptance Criteria
 
@@ -74,12 +81,13 @@ web client's edits land live in an open editor.
 - The golden path passes on an Android device and an iOS simulator against
   a backend of this branch, checked twice over as today: what the screen
   publishes, and the on-device SQLite file.
-- A note edited in the web client appears in the phone's open editor
+- A note edited on a second device appears in the phone's open editor
   without closing it.
 - Widget tests fake the Dart interface in front of the bindings; no test
   reaches the core.
 - `frontend/doc/architecture.md` describes a shell; the slice registry
-  matches; ADR-0038 moves to `full`.
+  matches; ADR-0038's `built_note` names the DOM shell (F099) as what
+  remains.
 
 # Evidence
 

@@ -7,8 +7,7 @@ abstract: >-
   The Flutter app keeps its screens and loses its underside: the core through flutter_rust_bridge, iOS for the first time, the Dart domain deleted
 components:
   - frontend
-depends_on:
-  - F099
+depends_on: []
 impact: 10
 confidence: 7
 ease: 1

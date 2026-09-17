@@ -38,8 +38,11 @@ and keyring in origin storage under a WebCrypto key; a wiped origin is a
 new device; a closing tab held while work is undelivered; the web image
 beside the backend's, joined by two variables and one allowed origin.
 
-This is the core's first customer and the step that proves it before the
-Flutter shell (F100) bets on it.
+The Flutter shell (F100) runs first and shapes the facade, which this
+task may move; the layout here comes from Keep's own web client — what
+F093 gathered — and the core's behaviour is read from the core's own
+pages, so a phone shell already running must not anchor the web client
+to phone shapes.
 
 ## Open questions
 
