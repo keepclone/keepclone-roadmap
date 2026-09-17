@@ -1,17 +1,23 @@
 id: B037
 title: "Let deleting a label for good remove its name from the account's history"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E08
+milestone: v2
+abstract: >-
+  An account record keeps its whole CRDT history, so a purged or renamed
+  label's old name stays readable to the account forever
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 6
+ease: 5
+ICE: 150
+evidence_confidence: 9
+consistency: 6
 created: 2026-09-17
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Found at the end of F098 and confirmed by its docs; the fix is sketched
+  only, and its effect on a device that comes back behind the cut is not
+  examined.
