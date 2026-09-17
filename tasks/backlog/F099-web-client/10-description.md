@@ -54,6 +54,19 @@ Flutter shell (F100) bets on it.
 - Whether the web image's nginx serves the PWA's manifest and service
   worker with the isolation headers unchanged.
 
+## Left by F101 and F098
+
+- **The copy notice needs a screen.** A device back after the ninety-day
+  horizon keeps its unsynced note edits as a copy and raises a notice;
+  no shell renders it yet.
+- **`bootstrap` is the call a freshly enrolled device makes**: it finds
+  the labels and devices records through the settings before it pulls.
+- **The facade may be reshaped** for this shell; F101 and F098 built it
+  for tests, not for a UI.
+- **The browser needs its own HTTP adapter.** The core's `Account` builds
+  natively only, because `reqwest` cannot run in a Web Worker; a
+  `fetch`-based adapter behind the same `Http` port is this task's.
+
 # Goal
 
 A person can open the web client in a browser, enrol, unlock, write and

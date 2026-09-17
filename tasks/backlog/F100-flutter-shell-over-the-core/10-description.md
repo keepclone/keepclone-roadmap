@@ -48,6 +48,19 @@ SQLite file instead of drift's.
 - What the sync indicator (ADR-0032) and the conflict review (ADR-0027 as
   a fallback) look like once forks are rare.
 
+## Left by F101 and F098
+
+- **The copy notice needs a screen.** A device back after the ninety-day
+  horizon keeps its unsynced note edits as a copy and raises a notice;
+  no shell renders it yet.
+- **`bootstrap` is the call a freshly enrolled device makes**: it finds
+  the labels and devices records through the settings before it pulls.
+- **The facade may be reshaped** for this shell; F101 and F098 built it
+  for tests, not for a UI.
+- **Android's TLS pulls in C.** `reqwest` brings `aws-lc-rs` into the
+  native builds; the Android cross build either switches TLS to `ring`
+  or proves `aws-lc-rs` builds with `cargo-ndk`.
+
 # Goal
 
 The Android app and a new iOS app run over the core with no Dart domain
