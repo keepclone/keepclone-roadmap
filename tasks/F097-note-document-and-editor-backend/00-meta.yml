@@ -1,6 +1,6 @@
 id: F097
 title: "Give the core the note document and its editor"
-status: review
+status: ready
 epic: E02
 milestone: v2
 abstract: >-
@@ -19,12 +19,13 @@ created: 2026-09-16
 updated: 2026-09-17
 ai_confidence: 4
 ai_confidence_reason: >-
-  Re-prepared on the maintainer's 2026-09-17 review, relayed by the
-  orchestrating session: ranks per line, the empty body, list endings,
-  bugs 4.1-4.4, the X and the ticked backspace are the maintainer's, and
-  D11, D13-D15 and the carrier are confirmed. Taken in preparation
-  without the maintainer: ranks cleared on hide, the rankless sort, tie
-  re-ranking, a ticked line's backspace beyond Keep's empty item, one
-  empty line becoming one item on show, the context entry's shape, the
-  rank module's home. Confirmation at `roady task ready` raises this
-  to 5.
+  Re-prepared on the maintainer's review of the third round, relayed by
+  the orchestrating session: A-I are the maintainer's, the key and
+  parent design the orchestrator's on the maintainer's instruction.
+  Taken in preparation without the maintainer: keys minted from a
+  newline's id, the unreadable and shared-key reads, outdent
+  re-parenting the siblings below, a split inside a head with nested
+  lines making its first nested line, both halves of a split heading
+  with checkboxes shown, the empty-line join for any lower line, the
+  playground as a workspace member. Confirmation at `roady task ready`
+  raises this to 5.

@@ -1336,3 +1336,51 @@ writes between a family's ranks would split it. That is filed as a
   reaches that case, since a drag deletes no text.
 - **Typing into an empty body on two devices gives two lines**, one per
   device's own `\n`, both peer orders.
+
+## Review of the third round (maintainer, 2026-09-17)
+
+**Status review → backlog**, re-prepared for a fourth round run by two
+executors in sequence. The maintainer reviewed the third round in the
+playground (a wasm build of the crate driven by Playwright, then in the
+scratchpad) and against Google Keep; the orchestrating session relayed
+the decisions. `50-result.md` stays true of the third round until
+executor 2 rewrites it.
+
+**Confirmed, no longer prep:** drop positions count unchecked rows;
+"add item" after the last unticked family; hide reorders only the lines
+out of order and clears ranks; a rankless line sorts after the line
+above, ties re-ranked; showing checkboxes on one empty line makes one
+item; a backspace at the very start of a ticked item writes nothing
+(characters to its left delete normally); a multi-line paste into an
+item makes one item per line (as Keep); undo after synced remote edits
+looked right in happy-path tests.
+
+**Bug 6, must be fixed.** line1 / line2 (nested 2.1 2.2 2.3) / line3;
+offline device drags line2 below line3; online device adds "a" between
+2.2 and 2.3. Keep: line1, line3, line2, 2.1, 2.2, a, 2.3. Ours: "a"
+stays at the old place nested under line1. The cause is the R1 shape:
+the drag writes the members it knows, "a" is not one, and nesting read
+from position hands it to whichever flat line precedes it. **The fix is
+the orchestrator's design, on the maintainer's "whatever it takes"**: a
+line key and a nested line's `parent` on the carrier (ADR-0039 r19, r20,
+the third 2026-09-17 revision; the rank per line with positional
+nesting moved to `alternatives`). The plan's "no line id" boundary is
+lifted for checklist order only; the escalation in the third round's R1
+entry (the head found without an identity) is what this answers.
+
+**Changed rules:** a return at the end of an item with nested lines
+makes the first nested line (C; the third round's default, a flat line
+taking the children, was wrong); forward delete at a row's end is a
+no-op whatever the next item (D); renumbering stops at a number already
+past the new one (E, bug 4.2 of this review); a return inside an H1
+keeps both halves H1 (F, 5.1; the plan's "the tail plain" was wrong); a
+backspace at a heading's start below an empty line removes the empty
+line (F, 5.2), and so does a forward delete at that empty line's end.
+
+**Intended differences from Keep:** "1. a / 2. b| / 3. c", Enter Enter
+Backspace gives ours "2. b|" then "4. c", where Keep leaves "3. " and an
+empty line before "4. c" (B4.1); two devices typing the first item of a
+new checklist, one offline, keep both texts in one item ("mobileweb")
+where Keep keeps one (G); Keep's dropped "x". A page indexing them is
+asked for (H), and the playground moves into the repository as a
+maintained tool (I).
