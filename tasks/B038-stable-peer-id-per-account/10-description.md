@@ -53,9 +53,12 @@ that state unrepresentable. The test affordance then stops being special —
 a test passes the id it wants, like every other caller.
 
 **Derive the value per account, never from a global device identifier**,
-so the same device is not correlatable across accounts. Confirm Loro's
-accepted peer-id range before choosing a derivation: some versions reserve
-values or cap below 2^64.
+so the same device is not correlatable across accounts. The derivation is
+`HKDF-SHA256(id_key, info = "peer-id:" || device_id)`, eight bytes read
+big-endian with the top bit cleared. It was settled in preparation and is
+written out in the plan: both inputs already exist, nothing new is stored,
+and clearing the top bit puts the result inside the one range loro 1.16.0
+accepts.
 
 ## The cost accepted, and what it obliges
 
