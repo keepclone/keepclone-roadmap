@@ -57,21 +57,42 @@ playground/src/lib.rs:126,127,144         seed() and Pane::new
 `unwrap_or_default()` is a construction site: `Default for MapRecord` is
 `MapRecord::new()`.
 
-## What material already exists
+## Nothing that already exists may be derived from
 
-| Input | Where it lives | Scope | Stability |
-| --- | --- | --- | --- |
-| `id_key` | the keyring (`doc/encryption.md`, "The keyring") | per account | generated once, **never rotates** |
-| `device_id` | `frontend/lib/main.dart:138` `_loadOrCreateDeviceId`, a v4 UUID in the key-value table | per installation | in `deviceScopedKeys`, so `clearAccountData` keeps it across sign-out and account switch |
+The peer id sits inside the ciphertext, so the reader it has to be
+measured against is the one who holds **both the account's keys and the
+data**. Against that reader, every candidate input fails:
 
-Nothing else per-device exists that is durable: a device token is
-revocable, and the device name is user-editable and deliberately removable
-(B037).
+| Candidate | Why it fails |
+| --- | --- |
+| `id_key` | That reader has the keyring, so anything keyed on `id_key` alone is computable by them. |
+| `device_id` | It is an entry key in the **devices record**, which maps it to the device's name. Deriving from it lets that reader compute each device's peer and attribute every operation in every note to a *named* device. |
+| the device token | Known to the server. Nothing inside content may derive from it. |
+| the keyring, any other field | Identical on every device, so it separates nothing. |
 
-`keepclone-crypto` already has the machinery — `hkdf_sha256(ikm, salt,
-info, length)` at `crates/keepclone-crypto/src/kdf.rs:68`, and
-`record_ids.rs` is the precedent for a value derived from `id_key` and
-never stored.
+So the rule: **the peer id must not be derivable from anything that
+travels.** No existing material qualifies, and the value has to be new,
+random and device-local.
+
+The exposure the maintainer accepted is a durable pseudonym — how many
+devices an account has ever written from, and which records each touched.
+A derivable id would have handed that same reader the *names* too, which
+is strictly more, and more than the `doc/security.md` paragraph below
+claims.
+
+## Where device-local state already lives
+
+`keepclone-storage` creates a `meta` key/value table in migration 0001
+(`crates/keepclone-storage/src/migrations.rs:13`) and exposes
+`Storage::get(key)` / `Storage::set(key, value)`
+(`crates/keepclone-storage/src/lib.rs:70,83`), which the facade re-exports
+as `meta_get`/`meta_set`. **No migration is needed**: a `meta` row that has
+never been written reads as `None`, and that is the mint signal. Nothing
+has shipped, so there is no database in the world holding records without
+the row except a developer's, and on the next open it gets one.
+
+`keepclone-sync/src/change_id.rs` is the precedent for a random value the
+engine draws through `keepclone_crypto::random`.
 
 ## Loro's accepted peer-id range, confirmed
 
@@ -98,99 +119,106 @@ field.
 
 # Implementation Strategy
 
-## The derivation
+## The value
+
+**One random `u64` per device per account, minted on the first open and
+kept only on that device.**
 
 ```
-device_peer_id(id_key, device_id) =
-    u64::from_be_bytes(HKDF-SHA256(
-        ikm  = id_key,
-        salt = None,
-        info = b"peer-id:" || device_id.as_bytes(),
-        len  = 8)[0..8])
-    & (u64::MAX >> 1)
+peer = u64::from_be_bytes(random::bytes(8)) & (u64::MAX >> 1)
 ```
 
-Why each part:
-
-- **`id_key` as the IKM** makes it per account. Two accounts on one
-  installation share `device_id` but not `id_key`, and HKDF's outputs
-  under independent keys are uncorrelated, so nothing links the two peers.
-  It is the same input record ids derive from, and it never rotates, so
-  the peer is stable for the life of the account on this device.
-- **`device_id` in `info`** makes it per device. It is the textbook HKDF
-  position for a non-secret context label, and it matches `record_ids.rs`,
-  which passes `None` for the salt because there is nowhere a later device
-  could read one back from.
-- **`"peer-id:"` prefix** domain-separates it from `settings_id`'s
-  `"settings"`, so the two derivations can never collide as the info
-  vocabulary grows.
+- **Random, not derived.** Nothing computes it from `id_key`, the device
+  id, the token or the keyring, so the reader holding the keys and the
+  data cannot compute it, cannot link it to a device name, and learns only
+  what the accepted cost already says they learn.
+- **Per account per device.** It lives in that account's local database,
+  so a device enrolled in two accounts holds two unrelated values and the
+  two accounts stay uncorrelated.
 - **`& (u64::MAX >> 1)`** makes `u64::MAX` — the one value loro refuses —
-  unrepresentable rather than handled by a branch no test can reach. It
-  spends one bit of sixty-four, which costs nothing: only a holder of both
-  the keys and the data ever sees a peer id, and that reader already knows
-  which app wrote it.
+  unrepresentable rather than handled by a branch no test can reach. The
+  masking is a pure function over eight bytes, so a test can see it
+  without depending on a draw.
 
-**Nothing is stored.** The value is recomputed at every `Account::open`
-from two inputs the device already holds. No new table, no migration, and
-a second client in another language can reproduce it from this paragraph.
+## Where the value lives, and what mints it
 
-Rejected: a random 8-byte peer stored per account in the core's SQLite. It
-needs a schema migration, invents material beside material that already
-exists, and cannot be recomputed by anything that reads the keyring.
-
-Rejected: deriving from the device token or the device name. A token is
-revoked and reissued; a name is user-editable and B037 made it removable.
-Neither is stable for the life of the enrolment.
-
-## Where the derivation lives
-
-`core/crates/keepclone-crypto/src/peer_ids.rs`, beside `record_ids.rs`:
+`core/crates/keepclone-sync/src/peer.rs`, beside `change_id.rs`:
 
 ```rust
-pub fn device_peer_id(id_key: &[u8], device_id: &str)
-    -> Result<u64, KdfFailure>
+/// This device's peer id for this account: the `meta` row, or a fresh
+/// random one written there on the first open.
+pub(crate) fn read_or_mint(storage: &mut Storage) -> Result<u64, SyncError>
 ```
 
-It gets **no conformance vector**, and that is the one place this crate
-departs from "function for function the Dart `CryptoSuite`". The vectors
-hold the two implementations equal for what both implement; a peer id
-exists only where Loro does, which is the Rust core alone, so a vector
-would oblige a Dart implementation with no caller. `crypto.md` says so in
-the exact words given below, and the slice title says it too.
+- **The `meta` row** `"peer_id"`, in the account's own local database, as
+  decimal text. Never synced: the sync tables are a different set and no
+  code path puts a `meta` row on the wire. Never written into a record,
+  and never sent anywhere.
+- **Minted once**, on the first `Account::open` after the account exists
+  on this device — which is the enrolment, since that is when the database
+  is created. There is no pre-existing database to handle.
+- **Its lifetime is the local database's**, which is the account's
+  presence on this device: removing the account from the device takes the
+  database and the row with it, so a removed-and-re-added device is a new
+  peer. That is the same lifecycle the keyring has on the device, in the
+  one store `Account::open` can reach on its own.
+
+It is **not** in the platform keychain, and that is forced: the keychain
+is the shell's, the shell hands the keyring across as `keyring_json`, and
+a peer id coming across the same way would be a shell-supplied peer — the
+one thing the boundaries below forbid. The local database is the store
+with the same lifecycle that `Account::open` can read and write itself.
+
+Rejected: deriving from anything (above). Rejected: a peer per document or
+per record — it multiplies the pseudonyms without bounding anything.
+Rejected: minting in the shell and passing it in — a shell could then
+invent one, and the mint would have to be reimplemented per shell.
+
+## What this narrows, deliberately
+
+With a device-local secret **a device can identify only itself**. It knows
+its own peer id and no other, so a UI can say "this device" or "another
+device" and cannot name the other one.
+
+Naming another device would mean publishing the peer-to-device link in the
+devices record — which hands back the trivial, computable attribution this
+shape exists to remove, to anyone holding the account's keys. That is a
+product decision for a later task, weighed on its own; this task must not
+enable it by accident.
+
+What the device-local secret buys is that cost and no more. It does not
+make a peer unattributable: evidence from outside the account still does
+that, which `doc/security.md` says plainly in the wording below.
+
+The other reasons for a stable peer id are untouched: it bounds the growth
+for notes as well as account records, it is the smallest fix, and it
+restores the semantics the word "peer" claims.
 
 ## How the peer reaches every construction site
 
-One value, derived once, threaded down. Nothing derives it twice and no
-type derives it for itself.
+One value, read once at open, threaded down. Nothing mints it twice and no
+type invents one for itself.
 
 ```
-Account::open(storage, keyring_json, device_id, server)
-  └─ decode keyring
-  └─ peer = device_peer_id(&keyring.id_key, device_id)
-  └─ SyncEngine::new(storage, keyring, peer, config, http, clock)
-       └─ pub(crate) peer: u64
+Account::open(storage, keyring_json, server)        ← signature unchanged
+  └─ SyncEngine::new(storage, keyring, config, http, clock)
+       └─ storage.migrate()
+       └─ peer = peer::read_or_mint(&mut storage)
+       └─ pub(crate) peer: u64   +  pub fn peer(&self) -> u64
             └─ RecordDocument::blank(peer, record_type)
             └─ RecordDocument::from_local(peer, record_type, bytes)
             └─ merge_edit(.., peer, ..)      (free fn: peer as a parameter)
             └─ fork.rs, compact.rs, account_records.rs
-  └─ Account { peer, .. }
+  └─ Account reads self.engine.peer() for
        └─ LoroDocument::new(peer, at)          notes.rs
        └─ MapRecord::new(peer)                 labels.rs, the three
                                                unwrap_or_default sites
 ```
 
-`Account` keeps `peer: u64` of its own because `SyncEngine::keyring` is
-`pub(crate)` to `keepclone-sync` and the facade cannot read `id_key` back
-out of the engine. Deriving once in `open_with` and storing the `u64` in
-both places is simpler than adding an accessor, and it keeps one
-derivation call in the tree.
-
-`Account::open` takes `device_id: &str` rather than a ready-made `peer:
-u64`, so a shell cannot invent one and the derivation stays inside the
-core with the trap on it.
-
-`set_keyring` does **not** touch the peer: it repairs an account with that
-same account's keyring, so `id_key` is unchanged by construction.
+`SyncEngine::new` is where the mint belongs because it already owns the
+migration, and the row cannot be read before the table exists. The facade
+signature does not change at all: `Account::open` takes no peer and no
+device id, so **no shell can supply one**.
 
 ## The constructor parameter, and what it removes
 
@@ -227,36 +255,33 @@ The growth is invisible to the suite today because every test builds its
 documents directly and `keepclone-sync/tests/support/mod.rs:232`'s
 `Device` harness never fixes a peer, so each document it makes gets a
 random one and no assertion could ever fail. That is a bug in the harness,
-not a follow-up: the harness takes a peer, and the proof runs through the
-engine.
+not a follow-up: the harness drives a real engine, so it takes that
+engine's peer, and the proof runs through it.
 
 What has to be proven, in `core/crates/keepclone-sync/tests/`:
 
 - **A device that opens, writes and closes a record five times leaves its
   version vector holding exactly one peer entry** — for a map record and
   for a note, each driven through the engine rather than through the
-  document primitive, with the engine rebuilt between rounds so each round
-  is a real edit session.
-- **Two devices on different peers doing the same leave exactly two
-  entries** — so the first claim can fail rather than being true for the
-  wrong reason.
+  document primitive, with the engine rebuilt over the same database
+  between rounds so each round is a real edit session.
+- **Two devices, each on its own database, leave exactly two entries** —
+  so the first claim can fail rather than being true for the wrong reason.
 - **A `B037` cut and a note's horizon compaction each carry that one entry
   through unchanged.** This is the honest limit stated as a test: the
   device's trace survives both, which is why `security.md` says deleting a
   device cannot take it back.
+- **The peer is minted once and read back after that** — a second engine
+  over the same database gets the same value, a fresh database gets a
+  different one, and the `meta` row is what makes the difference.
+- **The masking never yields `u64::MAX`** — driven from the all-`0xff`
+  input, so the assertion does not depend on a draw.
 
 And in `core/crates/keepclone-document/tests/`:
 
 - **loro 1.16.0 refuses `u64::MAX` as a peer and accepts every value the
-  derivation can produce** — the range pin, so a crate bump that narrows
-  the range fails here.
-
-And in `core/crates/keepclone-crypto/tests/`:
-
-- **Two accounts on one device derive different peer ids**, and the same
-  account and device derive the same one every time.
-- **The derivation never produces `u64::MAX`** — the mask is load-bearing,
-  and this is the assertion that says so.
+  mint can produce** — the range pin, so a crate bump that narrows the
+  range fails here.
 
 ## The playground
 
@@ -271,7 +296,9 @@ history both panes start from is attributable, and `Pane::new` passes its
 Exact wording is in **Files to Modify**. The shape: `doc/security.md`
 gains the residual, `core/doc/architecture/document.md` gains the section
 that says what a peer id now is and carries the `trap:`, and
-`core/doc/architecture/crypto.md` records the one function with no vector.
+`core/doc/architecture/sync.md` records the row the engine keeps. The
+crypto crate and its slice are untouched: no key derivation is added, so
+nothing there moves.
 
 The UI claim was checked in preparation and needs no change:
 `frontend/lib/auth/presentation/devices_screen.dart:117-119` says "It
@@ -288,37 +315,37 @@ copy, and it does not add CRDT vocabulary to a removal dialog.
 
 | File | Why |
 | --- | --- |
-| `core/crates/keepclone-crypto/src/peer_ids.rs` | `device_peer_id(id_key, device_id) -> Result<u64, KdfFailure>`; the doc comment carries why there is no vector |
-| `core/crates/keepclone-crypto/tests/peer_ids.rs` | per-account separation, determinism, the mask |
+| `core/crates/keepclone-sync/src/peer.rs` | `read_or_mint(storage) -> Result<u64, SyncError>`, the `meta` key, and the masking as a pure function |
+| `core/crates/keepclone-sync/tests/peer.rs` | mint-once/read-back, two databases differ, the mask |
 | `core/crates/keepclone-document/tests/peer_id_range.rs` | the loro 1.16.0 range pin |
 
-## Core — the derivation and the parameter
+## Core — the parameter
 
 | File | Change |
 | --- | --- |
-| `core/crates/keepclone-crypto/src/lib.rs` | `pub mod peer_ids;` beside `record_ids` |
 | `core/crates/keepclone-document/src/loro/map_record.rs` | `new(peer)`; `Default` gone; `set_peer` gone; `cut`/`rebuild` construct on `self.doc.peer_id()` |
 | `core/crates/keepclone-document/src/loro/document.rs` | `new(peer, at)`, `blank(peer)`; `set_peer` gone; `around` unchanged; `reopened_as_self` uses `blank(self.doc.peer_id())` |
 | `core/crates/keepclone-document/src/document.rs` | `peer: u64` as the first parameter of `from_checkpoint`/`from_local` on both `Document` and `SyncSurface`, and in the blanket impl |
 | `core/crates/keepclone-document/tests/**`, `examples/state_size.rs` | pass a peer; `support/mod.rs`'s builders take one where a test needs to fix a tie order |
 
-## Core — threading it
+## Core — the mint and the threading
 
 | File | Change |
 | --- | --- |
-| `core/crates/keepclone-sync/src/engine.rs` | `pub(crate) peer: u64` field; `new(storage, keyring, peer, config, http, clock)`; `set_keyring` leaves it alone |
+| `core/crates/keepclone-sync/src/lib.rs` | `mod peer;` |
+| `core/crates/keepclone-sync/src/engine.rs` | `pub(crate) peer: u64`, read in `new` right after `storage.migrate()`; `pub fn peer(&self) -> u64` for the facade; `set_keyring` leaves it alone |
 | `core/crates/keepclone-sync/src/records.rs` | `blank(peer, ..)`, `from_local(peer, ..)`, `empty_version(peer, ..)`; `rebuild_on_cut` unchanged (it reopens on the record's own peer) |
 | `core/crates/keepclone-sync/src/{apply,compact,fork,account_records,pass,push,rebuild}.rs` | pass `self.peer` where a record is built; `merge_edit` takes `peer: u64` |
-| `core/crates/keepclone-sync/tests/support/mod.rs` | `Device` fixes a peer; a second device gets a different one |
-| `core/crates/keepclone-core/src/account.rs` | `open`/`open_with` take `device_id: &str`; derive; `peer: u64` field; the two `unwrap_or_default()` sites |
-| `core/crates/keepclone-core/src/account/notes.rs`, `.../labels.rs` | `LoroDocument::new(self.peer, now)`, `MapRecord::new(self.peer)`, the third `unwrap_or_default()` site |
+| `core/crates/keepclone-sync/tests/support/mod.rs` | `Device` uses its engine's peer; a second `Device` gets its own database and so its own peer |
+| `core/crates/keepclone-core/src/account.rs` | `self.engine.peer()` for the two `unwrap_or_default()` sites; **`open`/`open_with` signatures unchanged** |
+| `core/crates/keepclone-core/src/account/notes.rs`, `.../labels.rs` | `LoroDocument::new(self.engine.peer(), now)`, `MapRecord::new(..)`, the third `unwrap_or_default()` site |
 | `core/playground/src/lib.rs` | `seed()` on an explicit peer; `Pane::new` passes its peer to `blank` |
 
-Not touched: `core/bindings/flutter/**` and `core/bindings/wasm/**`.
-Neither bridges `Account` today — their exported `open` is the AEAD
-primitive, not `Account::open` — so no `flutter_rust_bridge_codegen
-generate` and no `wasm-pack` regeneration is owed. `frontend/**` is not
-touched at all.
+Not touched: `core/crates/keepclone-crypto/` beyond calling
+`random::bytes`; `core/doc/architecture/crypto.md` and
+`core/doc/slices/crypto/meta.yml`; `core/bindings/**` — neither binding
+bridges `Account`, so no `flutter_rust_bridge_codegen generate` and no
+`wasm-pack` regeneration is owed. `frontend/**` is not touched at all.
 
 ## Docs — exact wording
 
@@ -329,16 +356,30 @@ good removes its name.**" and before "**Registration is open by
 default**":
 
 > **A device writes under one peer id, and it is a durable pseudonym.**
-> Every CRDT operation carries the peer id of the device that made it, and
-> that id is derived once per account from the account's `id_key` and the
-> installation's device id — the same for every record, and for as long as
-> the installation lasts. The server never sees it: it is inside the
-> ciphertext ([ADR-0001](adr/0001-server-never-reads-note-content.md)), so
-> a server breach does not expose it, and two accounts on one device derive
-> different ids, so nothing correlates them. It bites in one place: an
-> attacker holding both the account's keys and the data reads how many
+> Every CRDT operation carries the peer id of the device that made it. That
+> id is a random value the device mints once, when the account first opens
+> on it, and keeps only in its own local database: it is never synced,
+> never written into a record, and cannot be computed from anything that
+> leaves the device — not from the keyring, not from the device id the
+> devices record names, not from the token. The server never sees it
+> either: it is inside the ciphertext
+> ([ADR-0001](adr/0001-server-never-reads-note-content.md)), so a server
+> breach does not expose it, and a device enrolled in two accounts mints
+> two unrelated values, so nothing correlates them. It bites in one place:
+> an attacker holding both the account's keys and the data reads how many
 > devices the account has ever written from and which records each of them
-> touched. **Removing a device does not take that back.** Its entries stay
+> touched. Read the missing link as a **cost, not a defence**: it removes
+> the trivial, computable attribution and nothing more. Any evidence from
+> outside the account still attributes a peer — by elimination, where an
+> attacker holding some of the user's devices reads a link off each one and
+> the peer left without one is named by that absence, a device whose app
+> data the user deleted most of all; by pattern, where a peer that only
+> ever edits one kind of note or writes only in working hours identifies
+> its writer with no identifier at all; and equally by a backup, another
+> service, or knowing the person. That class is not addressed here and is
+> not meant to be: it is already inside the risk a user takes on by keeping
+> and syncing notes digitally at all. **Removing a device does not take
+> that back.** Its entries stay
 > in every record's version vector, and neither an account record's cut nor
 > a note's horizon compaction drops a peer
 > ([`architecture/history.md`](architecture/history.md)) — so there is no
@@ -366,14 +407,14 @@ with
 **(b)** Add, at the end of that section, the heading, the block and the
 prose:
 
-> ### A peer id is derived per account and passed in, never drawn at random
+> ### A peer id is minted once per device and never leaves it
 >
 > ```yaml
 > trap:
 >   binds:
 >     - core/crates/keepclone-document/src/loro/document.rs
 >     - core/crates/keepclone-document/src/loro/map_record.rs
->     - core/crates/keepclone-crypto/src/peer_ids.rs
+>     - core/crates/keepclone-sync/src/peer.rs
 >     - core/crates/keepclone-sync/src/engine.rs
 > ```
 >
@@ -381,19 +422,27 @@ prose:
 > appear as a new peer on every load that writes: the version vector grows
 > by an entry per edit session, and nothing reclaims one — a cut and a
 > note's horizon compaction both carry the whole peer set through. So the
-> peer is `device_peer_id(id_key, device_id)`
-> (`crates/keepclone-crypto/src/peer_ids.rs`), derived once at
-> `Account::open` and threaded down as a constructor parameter.
+> peer is a random `u64` minted once per account per device, kept in that
+> account's local `meta` row (`crates/keepclone-sync/src/peer.rs`) and read
+> by the engine at open.
 >
-> Two ways to "tidy" this are wrong, and both look like fixes. **Restoring
-> a random peer** — dropping the parameter, or defaulting it — reinstates
-> unbounded growth on every record on the wire and on the server.
-> **Deriving it from something global**, such as a bare device id or a
-> hardware identifier, makes one installation's two accounts correlatable
-> to anyone holding both accounts' data; the account's `id_key` in the
-> derivation is what keeps them independent, and it is load-bearing rather
-> than decorative. The cost of the stable id is accepted and written down
-> in [`doc/security.md`](../../../doc/security.md), "Known residuals".
+> Three ways to "tidy" this are wrong, and all three look like fixes.
+> **Restoring a random peer per document** — dropping the parameter, or
+> defaulting it — reinstates unbounded growth on every record on the wire
+> and on the server. **Deriving it instead**, from the account's `id_key`,
+> from the device id or from the token, looks tidier and is the worst of
+> the three: the reader this is measured against holds the account's keys
+> and its data, and the devices record maps a device id to a device *name*,
+> so a derivable peer lets them attribute every operation in every note to
+> a named device. **Publishing the peer-to-device link** in the devices
+> record, to let the UI name which device won a tie, hands over the same
+> thing by another route. A device knows its own peer and no other, and
+> that is the point: the accepted cost is a pseudonym, not a name. It is a
+> cost raised rather than a defence — evidence from outside the account
+> attributes a peer anyway — and
+> [`doc/security.md`](../../../doc/security.md), "Known residuals", is
+> where that is written down; do not restate it more strongly here or
+> anywhere else.
 
 **(c)** In "The sync surface", `rebuild(&cut)`: replace "a blank MapRecord
 on this device's peer with" by "a blank MapRecord on the record's own
@@ -414,38 +463,29 @@ with
 > can hold one that has not registered it.
 
 **(e)** Grep the page for any remaining "fresh random peer" or `set_peer`
-prose and correct it to the same claim: a peer id is derived per account
-and passed in at construction.
+prose and correct it to the same claim: a peer id is minted once per
+device and passed in at construction.
 
-### `core/doc/architecture/crypto.md`
+### `core/doc/architecture/sync.md`, "The tables"
 
-**(a)** In "The surface mirrors the Dart suite", add to the YAML block,
-after the `record_ids:` line:
+**(a)** Add to the YAML block, as its last entry after `sync_notices:`:
 
 > ```
-> peer_ids:    device_peer_id(id_key, device_id) -> u64   (no vector)
+> meta:            the key/value table migration 0001 creates. One row is
+>                  the engine's: peer_id, this device's CRDT peer id for
+>                  this account
 > ```
 
-**(b)** Replace the sentence under that block
+**(b)** Insert between that block and the paragraph beginning "What lives
+only in memory":
 
-> Function for function the Dart `CryptoSuite`, so a vector maps one to
-> one and the facade needs no adapter.
-
-with
-
-> Function for function the Dart `CryptoSuite`, so a vector maps one to
-> one and the facade needs no adapter — with one deliberate exception.
-> `device_peer_id` derives a device's CRDT peer id from the account's
-> `id_key` and has **no vector**, because a peer id exists only where Loro
-> does, which is the Rust core alone: a vector would oblige a Dart
-> implementation with no caller. The vectors hold the two implementations
-> equal for what both implement, and this is not one of those.
-
-### `core/doc/slices/crypto/meta.yml`
-
-Replace the `title:` value with
-
-> `aead-1 in Rust — the primitives, the keyring and its wraps, record ids, the peer id a device writes under, and the vectors that hold the rest equal to the Dart client`
+> The `peer_id` row is a random `u64` the engine mints on the first open
+> and reads on every one after (`src/peer.rs`). It is device-local by
+> construction — never synced, never inside a record, never derived from
+> anything that travels — and every document the engine builds is
+> constructed on it, which is what keeps a record's version vector growing
+> with the devices that touched it rather than with the times they were
+> opened ([`document.md`](document.md#a-peer-id-is-minted-once-per-device-and-never-leaves-it)).
 
 # Task Checklist
 
@@ -453,28 +493,22 @@ Three phases. Each is one fresh agent's work and ends by appending a
 handoff entry to `40-log.md` naming what is done, what the next phase
 needs, and the state of the done-gate commands for the stacks it touched.
 
-## Phase 1 — "A peer id, and no document without one"
+## Phase 1 — "No document without a peer"
 
-1. Write `crates/keepclone-crypto/src/peer_ids.rs` and export it from
-   `lib.rs`. The doc comment carries why there is no vector.
-2. `crates/keepclone-crypto/tests/peer_ids.rs`: per-account separation,
-   determinism across calls, and that the mask puts `u64::MAX` out of
-   reach.
-3. `crates/keepclone-document/tests/peer_id_range.rs`: the range pin
-   against loro 1.16.0.
-4. Make the peer a required constructor parameter on `MapRecord` and
+1. Make the peer a required constructor parameter on `MapRecord` and
    `LoroDocument`, and the first parameter of `from_checkpoint` and
    `from_local` on `Document` and `SyncSurface`. Delete both `set_peer`s
    and `impl Default for MapRecord`. Rework `cut`, `rebuild` and
    `reopened_as_self` as the strategy describes.
-5. Update every test and `examples/state_size.rs` in
+2. `crates/keepclone-document/tests/peer_id_range.rs`: the range pin
+   against loro 1.16.0.
+3. Update every test and `examples/state_size.rs` in
    `crates/keepclone-document`, and the fixtures in `tests/support/mod.rs`.
-6. Gate for this phase — the narrowed form `doc/toolbox.md` ships for
+4. Gate for this phase — the narrowed form `doc/toolbox.md` ships for
    `cargo test`:
 
    ```sh
    cd core && cargo fmt --check
-   cd core && cargo test -p keepclone-crypto
    cd core && cargo test -p keepclone-document
    ```
 
@@ -485,20 +519,25 @@ needs, and the state of the done-gate commands for the stacks it touched.
 
 ## Phase 2 — "One peer for the account, end to end"
 
-1. `SyncEngine` gains `peer: u64` and takes it in `new`; thread it to
-   every record built in `keepclone-sync`, `merge_edit` included.
-2. `Account::open`/`open_with` take `device_id: &str`, derive the peer
-   once, keep it, and hand it to the engine; `notes.rs`, `labels.rs` and
-   the three `unwrap_or_default()` sites use it.
-3. `playground`: `seed()` on an explicit peer, `Pane::new` passing its
+1. Write `crates/keepclone-sync/src/peer.rs`: the `meta` key, the masking
+   as a pure function, and `read_or_mint`.
+2. `SyncEngine` gains `peer: u64`, read in `new` after `storage.migrate()`,
+   and `pub fn peer(&self)`; thread it to every record built in
+   `keepclone-sync`, `merge_edit` included.
+3. `keepclone-core`: `notes.rs`, `labels.rs` and the three
+   `unwrap_or_default()` sites take the engine's peer. No facade signature
+   changes.
+4. `playground`: `seed()` on an explicit peer, `Pane::new` passing its
    peer to `blank`.
-4. `keepclone-sync/tests/support/mod.rs`: `Device` fixes a peer, and a
-   second device gets a different one.
-5. Write the engine-level proofs named in the strategy: one entry after
-   five sessions for a map record and a note, two entries for two
-   devices, and one entry surviving a cut and a compaction.
-6. Update the tests in `keepclone-sync` and `keepclone-core`.
-7. Gate for this phase: the full `cd core` gate below, minus the doc
+5. `keepclone-sync/tests/support/mod.rs`: `Device` uses its engine's peer,
+   and a second device gets its own database.
+6. Write the proofs named in the strategy: `tests/peer.rs` for mint-once,
+   read-back, two databases and the mask; and the engine-level version
+   vector claims — one entry after five sessions for a map record and a
+   note, two entries for two devices, one entry surviving a cut and a
+   compaction.
+7. Update the tests in `keepclone-sync` and `keepclone-core`.
+8. Gate for this phase: the full `cd core` gate below, minus the doc
    checks.
 
 ## Phase 3 — "What the pseudonym reveals"
@@ -506,15 +545,29 @@ needs, and the state of the done-gate commands for the stacks it touched.
 1. `doc/security.md` — the residual, in the wording above.
 2. `core/doc/architecture/document.md` — (a) through (e) above, the
    `trap:` included.
-3. `core/doc/architecture/crypto.md` — (a) and (b) above.
-4. `core/doc/slices/crypto/meta.yml` — the title above.
-5. Confirm `devices_screen.dart:117-119` is unchanged and record the
+3. `core/doc/architecture/sync.md` — (a) and (b) above.
+4. Confirm `devices_screen.dart:117-119` is unchanged and record the
    verdict in `40-log.md`; do not edit the copy.
-6. Run the whole Definition of done, doc checks included, and write
+5. Run the whole Definition of done, doc checks included, and write
    `50-result.md`.
 
 # Boundaries
 
+- **The peer id must never become derivable from anything that travels.**
+  Not from `id_key`, not from the device id the devices record names, not
+  from the device token, not from a record's contents. This is the
+  constraint the whole shape exists for; an executor who finds a "simpler"
+  derivation has found the bug this task removes.
+- **The peer id must never be written into a record, a payload or a
+  request.** It appears only inside Loro's own operation metadata, which
+  is already inside the ciphertext, and in the local `meta` row.
+- **Do not publish a peer-to-device mapping anywhere**, in the devices
+  record or elsewhere, and do not add a UI that names which device won a
+  tie. A device can identify only itself; naming another is a later
+  product decision, weighed on its own.
+- **Do not take a peer, or a device id, as a parameter of `Account::open`
+  or any facade function.** The engine reads or mints it. A shell that can
+  supply one can invent one.
 - **Do not touch `frontend/`.** No Dart file changes: the Flutter app does
   not use the Rust core yet (nothing under `frontend/lib` imports
   `keepclone_core`), so nothing there can observe this change. The
@@ -525,18 +578,14 @@ needs, and the state of the done-gate commands for the stacks it touched.
   should have — stop and say so rather than regenerating.
 - **Do not touch `backend/`.** The peer id is inside the ciphertext; the
   server cannot see it and has nothing to change (ADR-0001).
-- **Do not add a migration, a stored peer column, or a fallback for a
-  record already carrying accumulated peers.** Nothing has shipped. A
-  record with a thousand dead peers is a record from a developer's machine.
+- **Do not add a schema migration.** The `meta` table exists from migration
+  0001 and an unwritten key reads as `None`, which is the mint signal.
 - **Do not add a default, a constant or a `Default` impl for a peer id.**
-  Every construction site names one that came from `device_peer_id`, or
-  from a test that chose it. That is what the `trap:` is about, and a
-  convenience default would quietly reinstate the bug for the one path
-  that used it.
-- **Do not change the derivation's inputs, order or masking.** They are
-  what `security.md` and the trap describe; a change makes both wrong.
-- **`set_keyring` must not recompute or change the peer.** It repairs an
-  account with the same account's keyring.
+  Every construction site names one that came from the engine, or from a
+  test that chose it. That is what the `trap:` is about, and a convenience
+  default would quietly reinstate the bug for the one path that used it.
+- **`set_keyring` must not re-read or change the peer.** It repairs an
+  account with the same account's keyring, on the same database.
 - **Do not change `Timestamp` handling, the undo stack's behaviour, the
   cut, the horizon or the merge rules.** The only behavioural change this
   task makes is which peer a document writes under.
@@ -559,8 +608,11 @@ grep -rn "fn set_peer" core/crates/keepclone-document/src/
 # no default peer anywhere
 grep -rn "impl Default for MapRecord" core/crates/
 
-# the derivation exists, and has exactly one caller in the tree
-grep -rn "device_peer_id" core/crates/ | grep -v "/tests/"
+# the peer is minted in exactly one place
+grep -rn "read_or_mint" core/crates/ | grep -v "/tests/"
+
+# nothing derives a peer from key material
+grep -rni "peer" core/crates/keepclone-crypto/src/
 
 # the trap is registered and reaches the code it is about
 cairn context core/crates/keepclone-document/src/loro/map_record.rs
@@ -569,13 +621,14 @@ cairn arch check
 
 - The three `cargo` lines are clean.
 - The first two greps return **nothing**.
-- The third returns lines in `keepclone-crypto/src/peer_ids.rs` only, plus
+- The third returns lines in `keepclone-sync/src/peer.rs` only, plus
   **exactly one** line outside it: the call in
-  `keepclone-core/src/account.rs`. A second call site outside the crypto
-  crate means the value is being derived twice somewhere instead of
-  threaded.
-- `cairn context` lists the trap "A peer id is derived per account and
-  passed in, never drawn at random".
+  `keepclone-sync/src/engine.rs`. A second call site means the value is
+  being minted twice instead of read.
+- The fourth returns **nothing**: no peer id is derived in the crypto
+  crate, which is the mechanical form of the first boundary.
+- `cairn context` lists the trap "A peer id is minted once per device and
+  never leaves it".
 - `cairn arch check` reports the **same ten** `unused` notices it reports
   today — that is the baseline, not a clean run, and the executor takes it
   before the first edit. Eleven means the new trap's `binds` names a path
@@ -590,6 +643,7 @@ this task changes can move them.
 | Risk | What would show it |
 | --- | --- |
 | A construction site is missed and keeps a random peer, so one record still grows | The engine-level proof asserts exactly one entry after five sessions; a missed site on that path shows up as more. A site off that path shows up as a compile error, because no constructor takes zero peers any more. |
-| The trait change to `from_local`/`from_checkpoint` ripples wider than expected through `keepclone-sync` | Phase 2 stops at the compile error and the handoff names the file; the trait is the seam and the parameter is always `self.peer`. |
+| The trait change to `from_local`/`from_checkpoint` ripples wider than expected through `keepclone-sync` | Phase 1 stops at its own crate and phase 2 stops at the compile error, naming the file in the handoff; the trait is the seam and the parameter is always the engine's peer. |
+| The mint runs before the migration, so the `meta` table does not exist yet | `SyncEngine::new` already calls `storage.migrate()` first and the mint goes after it; `tests/peer.rs` opens an engine over an empty database, which fails loudly if the order is wrong. |
 | `undo_manager` registration is dropped along with `set_peer`, and a session write lands in the undo stack | The undo tests in `keepclone-document/tests/undo.rs` cover the exclusion; they must stay green through phase 1 with no edit beyond passing a peer. |
-| The 8-byte HKDF output collides between two devices on one account | Two devices writing under one peer id would issue operations under the same `(peer, counter)` pair, which is the one thing a CRDT cannot repair. The odds are 2^-64 per pair of devices and there is no cheap detection, so it is accepted rather than defended against — the same risk Loro's own random peers already carry, which is why they are 64 bits wide too. Nothing is built for it; the alternative is a registry of peers per account, which would have to be consistent before the first write and cannot be. |
+| Two devices of one account draw the same `u64` | Two devices writing under one peer id would issue operations under the same `(peer, counter)` pair, which is the one thing a CRDT cannot repair. The odds are 2^-63 per pair of devices, and detecting it would need a registry of peers agreed before the first write, which cannot exist offline. Accepted, not defended against — the same risk Loro's own random peers already carry, which is why they are 64 bits wide too. |

@@ -21,13 +21,16 @@ consistency: 8
 created: 2026-09-18
 ai_confidence: 4
 ai_confidence_reason: >-
-  The decision, its shape, the alternative rejected and the transparency it
-  obliges are all the maintainer's. Preparation closed the one open item:
-  loro 1.16.0's accepted peer-id range is confirmed against the pinned
-  source and the derivation is written out, with no branch left for the
-  executor. Short of 5 because the maintainer was absent, so four calls
-  were taken under a standing brief rather than answered: the derivation
-  itself, putting it in keepclone-crypto with no conformance vector,
-  Account::open taking a device id rather than a ready-made peer, and
-  leaving the devices-screen copy untouched. Each is vetoable at review
+  The decision, its shape, the mechanism, the alternative rejected and the
+  transparency it obliges are all the maintainer's: a random per-account
+  per-device value kept only on the device, after a derived one was ruled
+  out because the devices record would have turned it into a device name,
+  and the doc/security.md limit worded to their correction. loro 1.16.0's
+  accepted peer-id range is confirmed against the pinned source, and no
+  design branch is left for the executor. Short of 5 for one call the
+  maintainer did not make: they said the value lives beside the keyring in
+  keychain-backed storage, and the plan puts it in the account's local
+  `meta` row instead, because the keychain is the shell's and a value
+  crossing from there would be a shell-supplied peer, which their own
+  boundary forbids. Same lifecycle, different store; vetoable at review
   without moving the Goal or the Acceptance Criteria.

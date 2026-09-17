@@ -43,8 +43,12 @@ Set a **stable peer id**. The maintainer's reasons, in order:
 2. it is the smallest fix;
 3. it restores the semantics the word "peer" claims, which any future
    feature reasoning per device needs;
-4. it makes a tie-break attributable to a device, so the UI can say which
-   device won instead of showing nothing.
+4. it makes a tie-break attributable to a device, so the UI can say that
+   *this* device won instead of showing nothing. Only that far: with a
+   device-local secret a device identifies itself and no other, and naming
+   another device would mean publishing the peer-to-device link, which is
+   the attribution the shape exists to withhold. A later task decides
+   whether that trade is worth making.
 
 **Shape: a required constructor parameter** on the document types, not a
 setter. `set_peer` commits first and then sets, so anything written before
@@ -52,13 +56,20 @@ a setter call is stamped with the random id; a required parameter makes
 that state unrepresentable. The test affordance then stops being special —
 a test passes the id it wants, like every other caller.
 
-**Derive the value per account, never from a global device identifier**,
-so the same device is not correlatable across accounts. The derivation is
-`HKDF-SHA256(id_key, info = "peer-id:" || device_id)`, eight bytes read
-big-endian with the top bit cleared. It was settled in preparation and is
-written out in the plan: both inputs already exist, nothing new is stored,
-and clearing the top bit puts the result inside the one range loro 1.16.0
-accepts.
+**The value is per account, and derived from nothing.** A random `u64`,
+minted once per account per device and kept only on that device, with the
+top bit cleared so `PeerID::MAX` — the one value loro 1.16.0 refuses — is
+unrepresentable.
+
+Deriving it was considered and is **wrong**: the reader this is measured
+against holds the account's keys and its data, so anything keyed on
+`id_key` is computable by them, and the device id they would combine it
+with is an entry key in the devices record, which maps it to the device's
+*name*. A derivable peer would let them attribute every operation in every
+note to a named device — strictly more than the cost accepted below. The
+token is known to the server and the keyring is identical on every device,
+so nothing that already exists qualifies. The peer id must not be derivable
+from anything that travels.
 
 ## The cost accepted, and what it obliges
 
@@ -68,6 +79,14 @@ forever. The server never sees it — it is inside the ciphertext
 does not expose it. It matters only where an attacker holds both the data
 and the account's keys, and there it reveals historic device count and
 usage, including devices the user deleted and believes are gone.
+
+Keeping the value device-local raises the cost of attribution; it does not
+prevent it. What it removes is the trivial, computable link from a peer to
+a named device. Evidence from outside the account — other devices the
+attacker holds, a backup, the timing and content of what a peer writes,
+knowing the person — attributes a peer anyway, and that class is already
+inside the risk a user takes on by keeping and syncing notes digitally at
+all. A cost raised, not a defence.
 
 The maintainer weighed that against the storage cost and against the
 maintenance cost of the alternative, and accepted it: key-or-device loss is
@@ -107,7 +126,7 @@ number.
 
 # Goal
 
-A device writes every record of an account under one peer id, derived per
+A device writes every record of an account under one peer id, minted per
 account and passed in at construction — so a record's version vector grows
 with the devices that touched it and not with the times they were opened —
 and the docs say plainly what that pseudonym reveals and what deleting a
@@ -118,9 +137,10 @@ device cannot take back.
 - The document types take their peer id as a **required constructor
   parameter**; no production path can build one on a random peer, and
   `set_peer` as a separate mutator is gone.
-- The id is derived **per account**, so two accounts on one device are not
-  correlatable by it, and it lies inside Loro's accepted peer-id range —
-  confirmed against the version in use, not assumed.
+- The id is **per account and derived from nothing that travels**, so two
+  accounts on one device are not correlatable by it and nobody holding the
+  account's keys can compute it; and it lies inside Loro's accepted
+  peer-id range — confirmed against the version in use, not assumed.
 - A device that loads, writes, closes and repeats adds **one**
   version-vector entry across all those sessions, for a note and for a map
   record alike; a test drives that through the real engine path rather
@@ -129,8 +149,9 @@ device cannot take back.
   deleting a device, and that the only complete escape is manual: export,
   delete the account, wipe the devices, re-import into a fresh account.
 - A `trap:` block (`doc/architecture/traps/schema.yml`) on the page whose
-  subject this is, so a later tidy-up neither "fixes" the derivation back
-  to something global nor re-randomises it as an apparent oversight.
+  subject this is, so a later tidy-up neither re-randomises the peer as an
+  apparent oversight nor "fixes" it into something derived, which would
+  hand a holder of the account's keys the device names as well.
 - The limit is named honestly where it is claimed: deleting a device can
   never remove its traces from notes, because a note's horizon compaction
   leaves the version vector intact. No UI may suggest otherwise.
