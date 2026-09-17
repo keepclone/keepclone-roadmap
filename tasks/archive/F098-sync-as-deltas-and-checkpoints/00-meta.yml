@@ -1,6 +1,6 @@
 id: F098
 title: "Make every record a CRDT document over the core's sync: notes, labels, settings, devices"
-status: review
+status: done
 epic: E01
 milestone: v2
 abstract: >-
