@@ -456,3 +456,106 @@ decision pass).
 
 `git diff --stat frontend` is empty and no `Cargo.toml` changed, so the
 no-new-dependency and untouched-shell boundaries hold.
+
+## Phase E — Docs, the decision, and live proof
+
+Baseline before the first edit, on Phase D's tip: `cargo fmt --check`
+clean, `cargo clippy --all-targets -- -D warnings` clean, `cargo test`
+green (464 passed, 0 failed, 19 ignored), `cairn adr check` no findings,
+`cairn arch check` the same 10 "unused" notices, `roady task check` no
+findings.
+
+### The stale-settings residual is a bug, and it is fixed
+
+Phase D's residual — a device whose settings pointer is stale can delete a
+record off the account — is not benign, and the chain was worked out
+before anything was written:
+
+```text
+A pushes settings(->L1) + L1.  B pushes settings(->L2) + L2, and its
+settings row alone is refused (pulled_through_seq_behind_checkpoint, or a
+pull that lands between the two records of one batch).  C drains in that
+window: it holds L1, L2 and a pointer at L1, merges L2 into L1 and
+DELETEs L2.  B's settings row lands; the account converges on L2.  B, not
+stale, merges L1 into L2 and DELETEs L1.  Both records are tombstoned;
+the tombstone merge cannot help, because the record it would merge into
+is the one the other device deleted.  Every label is gone.
+```
+
+**The rule implemented**: every device merges a record the settings do not
+point at, because no entry may be lost; the DELETE is the creator's alone.
+The one write that can ever name a record in the settings is the one its
+creator made in the transaction that created it, so a creator whose own
+settings name another record knows its own lost by an order no later write
+reopens — the only reading of the race that is final, and a deletion
+cannot be taken back. `republish` skips `delete_from_account` for a record
+`created_here` is false on; the reasoning is the module doc and the trap
+"Only the record's creator takes it off the account" in
+`doc/architecture/account-records.md`.
+
+What it costs, named there: a record whose creator never syncs again keeps
+its rows. That is the case of a device that is gone, and no worse than
+F098 left it.
+
+**Phase D's two tests had to be rebuilt.** Both drove a *creator-less*
+record injected straight onto the server, which is exactly the case the
+rule now leaves standing, so the helper went and a pointer race that
+really reaches the server took its place — `both_records_reach_the_server`
+makes the phone push through `flush_on_exit` after an earlier drained
+pull, so it sends its own record without first reading the laptop's
+pointer and dropping it. Worth knowing: a device that has *pulled* the
+winning pointer discards its own losing record at step 5, before step 8
+ever pushes it, so a losing record can only reach the server when its
+creator pushed before it read the pointer. That is also why the injected
+record was never a faithful model.
+
+The guard is load-bearing: with it neutered,
+`a_device_that_did_not_create_a_record_leaves_it_on_the_account` and
+`a_tombstone_carries_a_record_the_settings_left_into_the_adopted_one`
+both fail.
+
+### The live proof
+
+`a_label_deleted_for_good_leaves_no_copy_of_its_name` in
+`live_convergence.rs`, against a stack of this branch. It needed two
+things of `live_support`: `opened_log()`, every row the server holds
+opened with the account's keys, and `stored_bytes()`, the device's
+database file — the account has no other way to be searched for a name,
+and `Account` exposes no document bytes. Both searches carry a control
+name the account still has, so neither can pass because the search never
+worked.
+
+### Where the plan was adapted
+
+- **`doc/architecture/account-records.md` keeps the settled sentence and
+  gains a qualifier.** The plan's replacement wording says the merging
+  device deletes the record; the rule above narrows that to its creator.
+  The sentence is used as written and the sub-section beside it says which
+  device performs it, rather than editing settled wording.
+- **`core/doc/architecture/sync.md` needed one word changed outside the
+  plan's list**: "another whole history" in the new section, because the
+  gate's `grep -rn "whole history"` line covers that file.
+
+### Gate
+
+```text
+cd core && cargo fmt --check                          clean
+cd core && cargo clippy --all-targets -- -D warnings  clean
+cd core && cargo test                                 465 passed, 0 failed,
+                                                      20 ignored
+cd backend && ./gradlew test                          BUILD SUCCESSFUL (all
+                                                      tasks up to date: no
+                                                      backend source changed
+                                                      in this phase)
+cd core && wasm-pack build bindings/wasm …            builds
+live_sync + live_convergence --ignored                20 passed, 0 failed
+cairn adr check                                       no findings
+cairn arch check                                      the same 10 "unused"
+roady task check                                      no findings
+every narrow grep line                                as the gate asks
+```
+
+`backend/tool/smoke_test.py` is in no task's gate; run against the stack
+anyway it was 116/119, the three failures all the CORS preflight checks,
+which assume the default web port and were given one of this branch's
+own. Not a claim of this task.
