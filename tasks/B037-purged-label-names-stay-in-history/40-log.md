@@ -221,3 +221,137 @@ purge puts a *new* name on the server in its own delta. It leaves at the
 next sync in which some device sees both and writes the purge back — a
 removing write, so a cut — but between those two syncs the account stores
 a name for a label the user deleted. One sync round, not forever.
+
+## Phase C — The engine cuts and rebuilds
+
+Baseline before the first edit, on Phase B's tip: `cargo fmt --check`
+clean, `cargo clippy --all-targets -- -D warnings` clean, `cargo test`
+green (448 passed, 0 failed, 19 ignored), matching Phase A's figure.
+
+### What Loro does that the plan did not anticipate
+
+**A whole-history checkpoint written without the cut is refused exactly
+as a pre-cut delta is.** Probed against loro 1.16: a record that has cut
+answers `ImportUpdatesThatDependsOnOutdatedVersion` —
+`DocumentError::BehindCheckpoint` — to `ExportMode::Snapshot` bytes from
+a device that never saw the cut, and applies none of it. So the plan's
+"a map record's *delta* refused `BehindCheckpoint` is dropped" has to
+cover **every row kind**: the drop is keyed on the record being an
+account record, not on `kind`. Quarantining such a checkpoint would
+freeze the record for good, since the writer's next checkpoint is another
+whole history and equally unimportable — which is the same reason the
+plan gives for dropping a delta. Named in `apply.rs`'s module doc; Phase
+E's `core/doc/architecture/sync.md` and `document.md` sections must carry
+it, because a reader would otherwise rediscover it by freezing a record.
+
+Its consequence, proven in
+`a_whole_history_written_without_the_cut_is_let_go_and_replayed`: the
+receiver cuts again, its cut takes the writer's row off the server, and
+what that row carried comes back when the writer rebuilds on the cut and
+replays. Convergence holds; the round trip costs one extra pass.
+
+### Where the plan was adapted
+
+- **The rebuild's two conditions are one.** The plan sets `cut_due` when
+  the cut does not hold changes this device had, and `due_at` only when
+  the replay wrote. A replay that writes nothing leaves the rebuilt
+  record byte-identical to the cut, so a cut owed then would push a
+  checkpoint identical to the one just pulled and make every other device
+  rebuild on *that* — the plan's "cut chases its own tail" risk, per
+  device, forever. Both are therefore keyed on the replay having written
+  (`Rebuilt::wrote`), which is also the only case where the rebuilt
+  record's root holds a value the state no longer does. Guarded by
+  `a_record_that_has_cut_pushes_nothing_on_a_quiet_pass`.
+- **Migration 0004 adds two columns, not one.** *Files to Modify* names
+  `sync_records.cut_due`; step 2's "mark the outbox row `cuts_history`"
+  needs `sync_outbox.cuts_history` as well, or a cut sealed before a
+  failed push would go out as an ordinary checkpoint after a restart.
+  Proven by `a_cut_whose_push_did_not_land_still_cuts_when_it_does`.
+- **A record owing a cut but no edit is sealed only when a checkpoint may
+  be written.** `records_owing` reads `due_at`, which an exit flush
+  clears while leaving `cut_due` set, so `seal_owed` also walks
+  `records_cutting`. Sealing those unconditionally would queue an empty
+  delta on every pass for a frozen record, so `seal_carried_cut` seals
+  nothing unless `kind_for` answers `Checkpoint`.
+- **The purged-entry repair is wired here, not in Phase D.** No phase's
+  checklist claims it, but design point 6 puts it "where
+  `collapse_duplicate_names` runs" and the write removes a name, which is
+  this phase's machinery. `collapse_duplicate_labels` became
+  `keep_labels`: repair first (a purged id is no active label, so what it
+  writes is never collapsed), then collapse, and `mark_cut_due` when the
+  repair wrote.
+- **The facade says it through one method.** `write_records` keeps its
+  signature; `write_records_removing_a_name(edits, removing_a_name)` is
+  beside it and marks only the records whose merge actually changed
+  something, so a rename to the name already in force cuts nothing. In
+  `keepclone-core`, `edit_labels` takes a `Write` enum, which is what
+  keeps `trash_label` and `restore_label` out of the cutting path.
+- **`BehindCut` no longer needs a note's row.** The variant that carried
+  a note's fork is now two — `NoteBehindHorizon` and `RecordBehindCut` —
+  so the two answers to one refusal are named rather than read off a
+  type test.
+
+### What could not be driven on the fake
+
+`reseal_after_pull` and `fold_queued_into_checkpoints` carry a dropped
+cut row's flag back to the record (`record.cut_due |= row.cuts_history`),
+as step 3 asks. The `pulled_through_seq_behind_checkpoint` path could not
+be made to exercise that line: the pull the retry performs always brings
+that record's newer checkpoint, which either rebuilds the record or is
+let go — and both leave the record owing a cut in their own right, so the
+reseal is a cut whatever the dropped row said. The line stays because the
+account-full fold and a future refusal ordering can reach it; it is the
+one branch of this phase no test pins.
+
+Also not proven here: the `FakeServer`'s `cuts_history_unexpected`
+refusal on a delta. The engine never sends the flag on a delta, so
+nothing on this side can drive it; it mirrors Phase B so a hand-made push
+in a later phase finds the server's answer, not a lie.
+
+### What Phase D picks up
+
+```yaml
+store::mark_cut_due(db, record_id):
+  the one way to say a record owes a cut outside a write. A merge that
+  brings another record's entries into the adopted one is a removing
+  write in the same sense — Phase D step 1's "a merge marks the adopted
+  record cut_due" is this call, after merge_edit.
+SyncEngine::write_records_removing_a_name(edits, removing_a_name):
+  the engine-level door. Only records whose merge changed something are
+  marked.
+rebuild::on_cut:
+  drops the record's outbox and quarantine rows. A Phase D merge that
+  runs in keep_account_records is ordered after the pull, so it never
+  races it.
+keep_labels (account_records.rs):
+  where republish's per-record work for labels now lives; the repair and
+  the collapse are both in it.
+```
+
+Two facts worth carrying:
+
+- A cut record's **state**, not its history, is what a checkpoint carries
+  after the cut. A losing record merged into the adopted one therefore
+  brings its whole history with it, which is why that merge owes a cut.
+- `Labels::purge` writes two keys, so the labels record's entry set and
+  its key set differ. `Labels::entries` already skips `purged/…`; any new
+  code counting keys has to as well.
+
+### Gate
+
+```text
+cd core && cargo fmt --check                          clean
+cd core && cargo clippy --all-targets -- -D warnings  clean
+cd core && cargo test                                 459 passed, 0 failed,
+                                                      19 ignored
+```
+
+Not run, and why: `./gradlew test` (no backend file touched — `git diff
+--stat backend` is empty), `wasm-pack build` (the storage pragma is Phase
+D's), the live sync and convergence tests (Phase E, and they need a stack
+of this branch), `cairn adr check` (Phase E's decision pass).
+
+`cairn arch check`: the same **10 "unused" findings** Phases A and B
+recorded, unchanged by this phase. `git diff --stat frontend` is empty
+and no `Cargo.toml` changed, so the no-new-dependency and untouched-shell
+boundaries hold.
