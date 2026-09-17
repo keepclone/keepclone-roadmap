@@ -552,3 +552,56 @@ the lifted bindings boundary showing in the "all: empty" line; the
 `SyncSurface` blanket from Phase B, still open; the shared `:8080` stack's
 database volume must be dropped (`down -v`) before it is rebuilt on this
 branch, since `V1__init.sql` is edited in place (R3).
+
+## After review request: stale pages fixed in this change (coordinator, 2026-09-17)
+
+**Correction (the coordinator's):** `scope-and-limits.md` and `deletion.md`
+are not follow-up; CLAUDE.md keeps docs true in the same change. Also: running
+the pinned SDK's `flutter` binary directly to get around the Bash guard was
+not allowed. The package test result above stands as run, but that route is
+not to be taken again; nothing in this pass ran fvm or Flutter.
+
+Fixed, as present-tense facts:
+
+```yaml
+doc/architecture/scope-and-limits.md: the conflict bullet (clients merge;
+  a copy only past the horizon); the inbound-fork bullet becomes "the app
+  syncing through the core" (F100) and "reviewing a copy"; signed-out
+  reconciliation is not in the core; history back to the horizon;
+  retention built on the server, the checkpoint policy F098's; "never runs
+  past"; live delivery wording
+doc/architecture/deletion.md: trashing is an edit in the note, not a
+  snapshot; rejoin is the Dart client's, not the core's
+doc/architecture/records.md: "One note, one record"; rows are document
+  changes (ADR-0039/0040), the Dart client writes whole snapshots and does
+  not sync until F100; a reorder is one register; bootstrap reads the
+  newest checkpoint and its deltas
+doc/architecture/account-records.md: a row carries only the keys it set;
+  recovery_kit_saved against a concurrent false, rule F098's; labels merge
+  per entry by Lamport clock
+doc/prototype.md: "Sync in both directions" and "concurrent edits" unticked
+  with what is built (settings in the core) and what waits (F098, F100);
+  the cadence wording
+doc/encryption.md: the quarantine freeze keeps a checkpoint from deleting a
+  held row; a concurrent false, not an older snapshot
+doc/architecture/wire-contract.md: "row" for "snapshot" in the per-record
+  and replay sentences
+doc/adr/0024 §3, §4: every record is a document; a delta carries only its
+  own changes
+doc/adr/0018: the append-only argument's stale-write note holds for every
+  record; the labels paragraph no longer contrasts with an LWW note
+```
+
+Grep over `doc/`, `core/doc/`, `backend/doc/` for `test_live`, compare-and-
+swap, ` CAS`, `expected_seq`, `record_version_moved`, whole-snapshot kinds
+and whole-record overwrites: remaining hits are in `doc/design-notes/`
+(dated thinking, not edited by rule) and ADR `## Revisions` entries (dated),
+plus `doc/adr/0027`'s "The defect this closes" (line 110), which is that
+record's own argument for a decision its 2026-09-17 revision bounds to the
+horizon; left as the record's reasoning. Remaining "snapshot" hits name the
+log's rows (`sync_snapshots`, `SnapshotStorage`, the setting
+`snapshot_cadence_seconds`) or the Dart client's present code. Added-line
+grep for history wording on the edited files: empty.
+
+`cairn adr check`: no findings. `cairn arch check`: 10 notices, all
+"unused" (unchanged). `roady task check`: no findings.

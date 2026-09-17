@@ -110,12 +110,16 @@ By hand: with `KEEPCLONE_SERVER_URL` unset, and against the stack after
 
 Updated: every page the plan's Phase C names, the core slice pages and
 index, `core/CLAUDE.md`, `storage.md`, `bindings.md`, the toolbox's live
-row, root `CLAUDE.md`'s by-hand checks. Traps on
-`core/doc/architecture/sync.md`: a checkpoint needs a pull in the same
-sync, the behind-checkpoint refusal is a retry, local bytes must keep
+row, root `CLAUDE.md`'s by-hand checks. Also made true in this change:
+`doc/architecture/{scope-and-limits,deletion,records,account-records}.md`,
+`doc/prototype.md` (sync and concurrent edits unticked, with what the core
+builds and what F098/F100 do), `doc/encryption.md`'s quarantine and kit
+sentences, and the whole-record sentences in ADR-0018 and ADR-0024's body.
+Traps on `core/doc/architecture/sync.md`: a checkpoint needs a pull in the
+same sync, the behind-checkpoint refusal is a retry, local bytes must keep
 history, the native adapter needs tokio, ports return `impl Future`.
-Left alone: `doc/architecture/scope-and-limits.md` and `deletion.md`,
-which describe the Dart client's fork and snapshot model (Follow-up).
+Left alone by rule: `doc/design-notes/` (dated), ADR `## Revisions`
+entries, and ADR-0027's "The defect this closes", that record's argument.
 
 ## Follow-up
 
@@ -127,8 +131,6 @@ which describe the Dart client's fork and snapshot model (Follow-up).
 - **F098: `POST /sync/snapshots:purge`** stays on the server and the core
   never calls it; ADR-0016's second retention rule has no job. Decide
   whether the endpoint goes.
-- **F098/F100: `scope-and-limits.md` and `deletion.md`** still describe
-  fork detection and snapshot purging as the Dart client does them.
 - **F099/F100:** `Account` is native only; the browser's `fetch` adapter
   and each shell's runtime are theirs. `reqwest` brings `aws-lc-rs` (C)
   into the Flutter binding's native builds; an Android cross build was not
