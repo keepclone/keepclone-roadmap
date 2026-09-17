@@ -1,17 +1,25 @@
 id: F102
 title: "Delete the account and everything it stored"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E03
+milestone: v4
+abstract: >-
+  A user deletes their account, and the server removes every row, blob,
+  device and key it held for it
+components:
+  - frontend
+  - backend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 6
+ease: 4
+ICE: 144
+evidence_confidence: 7
+consistency: 7
 created: 2026-09-17
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 1
+ai_confidence_reason: >-
+  Placeholder captured on the maintainer's request (2026-09-17) so the
+  feature is on the board; nothing is examined yet, neither the
+  confirmation flow, what a signed-in second device sees, nor how an
+  operator's backups are affected.
