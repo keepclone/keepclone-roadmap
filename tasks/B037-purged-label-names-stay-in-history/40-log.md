@@ -355,3 +355,104 @@ of this branch), `cairn adr check` (Phase E's decision pass).
 recorded, unchanged by this phase. `git diff --stat frontend` is empty
 and no `Cargo.toml` changed, so the no-new-dependency and untouched-shell
 boundaries hold.
+
+## Phase D — The account's other copies
+
+Baseline before the first edit, on Phase C's tip: `cargo fmt --check`
+clean, `cargo clippy --all-targets -- -D warnings` clean, `cargo test`
+green (459 passed, 0 failed, 19 ignored), `wasm-pack build bindings/wasm
+--release --target web` builds.
+
+### What Loro does that changes how a merge has to be written
+
+**A cut keeps the change each peer holds at the record's frontier.**
+`MapRecord::cut()` is `ShallowSnapshot(own frontiers)`, and Loro cannot
+cut inside a change: every change an op of the frontier belongs to stays
+in the bytes. Probed against loro 1.16, three ways:
+
+```yaml
+import a foreign history, then cut:        the name is still in the cut
+import two deltas of one peer, then cut:   still there — Loro merges a
+                                           peer's consecutive changes into
+                                           one, so the whole history is
+                                           one boundary change
+import, then write locally, then cut:      gone. The local write depends
+                                           on everything imported, so this
+                                           device's own change is the only
+                                           frontier and the rest are
+                                           ancestors
+```
+
+The purge and rename paths are the third case — the write that removes
+the name is this device's own and is what makes the frontier — so the cut
+Phases A–C built is sound. A merge is the first case, and the plan's
+"a merge brings that record's history into the adopted one, so it owes a
+cut too" does not hold as written: the cut would carry the merged history
+along. Caught by `a_merge_cuts_the_adopted_record_so_a_name_it_brings_in_does_not_stay`,
+which failed with the history merged in and passes with the replay below.
+
+**Phase E must carry this into `core/doc/architecture/document.md`** as a
+trap beside the two Phase A found: a reader who writes "merge the other
+record and cut" will otherwise ship a cut that keeps what it was for.
+
+### Where the plan was adapted
+
+- **A merge replays entries; it does not import changes.** `merge_into`
+  reads the losing record's entries, writes them into the adopted record
+  through `Labels::replay` / `Devices::replay` — the same door the rebuild
+  uses — and hands the result to `merge_edit`. So the adopted record takes
+  in this device's own writes and none of the losing record's history,
+  which is also what the plan's wording ("merges its entries") asks for.
+  The record is still marked `cut_due` when the merge wrote: replaying an
+  entry can put a `purged` over a name the adopted record still had.
+- **`delete_from_account` keeps no document.** The tombstone row is a
+  blank `RecordRow` rather than the old row with `tombstoned = true`
+  (which is what `SyncEngine::delete_record` writes), because the
+  document is the thing that carries the names.
+- **`Reader` gained `settings_id`.** The tombstone path has to know which
+  record the entries belong in; the four construction sites pass
+  `&self.settings_id`.
+
+### A residual the maintainer may want to weigh
+
+A device deletes a record the settings do not point at **as it reads the
+settings now**. Where F098 left such a record on the server, a device
+whose settings are stale can now take one off the account. The window is
+narrow — a device pulls the pointer write and the record's rows in the
+same drain, and `keep_account_records` runs after it — but it is no
+longer nil, and the tombstone merge is what limits the damage: the
+entries reach the adopted record before the record is forgotten.
+
+### What Phase E picks up
+
+```yaml
+docs:
+  core/doc/architecture/document.md: the frontier trap above, beside the
+    two Phase A named
+  doc/architecture/account-records.md: the replacement wording the plan
+    already writes out, plus that the merge writes entries rather than
+    changes — that is why a merged record's history does not survive
+  core/doc/architecture/storage.md: the pragma, and that it is a property
+    of the connection rather than of the file, so `Storage::open` sets it
+    and no migration can
+claims not covered here:
+  the live proof (step 4 of Phase E) and the ADR edits
+```
+
+### Gate
+
+```text
+cd core && cargo fmt --check                          clean
+cd core && cargo clippy --all-targets -- -D warnings  clean
+cd core && cargo test                                 464 passed, 0 failed,
+                                                      19 ignored
+cd core && wasm-pack build bindings/wasm --release --target web   builds
+```
+
+Not run, and why: `./gradlew test` (no backend file touched — `git diff
+--stat backend` is empty), the live sync and convergence tests (Phase E,
+and they need a stack of this branch), `cairn adr check` (Phase E's
+decision pass).
+
+`git diff --stat frontend` is empty and no `Cargo.toml` changed, so the
+no-new-dependency and untouched-shell boundaries hold.
