@@ -1,0 +1,22 @@
+id: F101
+title: "Sync every record as encrypted deltas and checkpoints from the core"
+status: ready
+epic: E01
+milestone: v2
+abstract: >-
+  The core gains the sync engine and the server its wire for it: every record's rows are padded, encrypted deltas and checkpoints, pulled as the newest checkpoint and its tail, compacted behind a covered position, no compare-and-swap; proven live with the settings record
+components:
+  - backend
+  - frontend
+depends_on:
+  - F097
+impact: 10
+confidence: 8
+ease: 2
+ICE: 160
+evidence_confidence: 9
+consistency: 6
+created: 2026-09-17
+ai_confidence: 4
+ai_confidence_reason: >-
+  The scope, the two-task cut, every record as a document and the wire changes are the maintainer's (2026-09-16/17, relayed by the orchestrator); the sealed header, the field name pulled_through_seq, inline compaction, the exit push rule and the crate cut were taken in preparation without the maintainer and are open to veto — confirming them would raise it to 5.
