@@ -74,6 +74,17 @@ I, the playground, outside the repository:
 
 ## B — a checklist line's key, a nested line's parent
 
+> **Corrected during executor 1 (orchestrator, on the maintainer's
+> objection, 2026-09-17; `40-log.md`, "Plan correction: a line's
+> placement is one value").** `parent` and `rank` are one attribute, the
+> placement `{parent, rank}`, written as one value; there is no
+> "parent then rank" pair. Nesting a family on a drop (4.2) and
+> indenting a family (4.3) write the head's placement alone, so the
+> data may nest deeper than one level and the view renders every line
+> under a flat line one level in. A family's concurrent split is not
+> accepted and cannot happen. Where the table below says "each nested
+> line in order" for 4.2 or 4.3, or "parent then rank", read the log.
+
 **The carrier gains `key` and `parent`, and loses `indent`.** Both are
 line attributes on the `\n`, `ExpandType::None`, the value naming the
 `\n`, defaults written as values (the carrier's rule, unchanged). A key

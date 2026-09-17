@@ -1384,3 +1384,378 @@ new checklist, one offline, keep both texts in one item ("mobileweb")
 where Keep keeps one (G); Keep's dropped "x". A page indexing them is
 asked for (H), and the playground moves into the repository as a
 maintained tool (I).
+
+## Fourth round, executor 1: baseline (the third round's uncommitted tree)
+
+Executor 1's gate lines, run before the first edit:
+
+```text
+cd core && cargo fmt --check                          exit 0
+cd core && cargo clippy --all-targets -- -D warnings  exit 0, clean
+cd core && cargo test -p keepclone-document           197 passed + 1 doctest
+                                                      (checklist 52, convergence 31,
+                                                      document 18, operations 38,
+                                                      rank 11, session 16,
+                                                      sync_surface 10, undo 21)
+cargo build --target wasm32-unknown-unknown -p keepclone-document   ok
+cargo run … --example state_size    gate: pass (checkpoint 26,622 = 1.30x,
+                                    keystroke 103, tick 146, snapshot
+                                    61,645 = 3.02x, stream 186,573)
+test-name count (three names)       0 (red, expected)
+'LineAttribute::Indent|Indent::Nested|"indent"' in src   hits (red, expected)
+block grep                          nothing
+```
+
+The size numbers differ from the plan's "1.31x" by a byte count only;
+the third round's last run and this one replay one history. Nothing
+contradicts its own expectation.
+
+## Plan correction: a line's placement is one value, and a family never splits (orchestrator, on the maintainer's objection, 2026-09-17)
+
+Relayed mid-execution by the orchestrating session, applying the
+maintainer's objection to the plan's accepted split (a family nested on
+drop on one device while its head is dragged flat on the other could
+split). **Not accepted.** The design changes, whose reason is the
+maintainer's: concurrent moves of one family must never split it.
+
+```yaml
+placement:   one line attribute {parent, rank} (parent absent for a flat
+             line), written as one value, so last-writer-wins picks one
+             device's whole placement for a line; replaces the plan's two
+             attributes parent and rank written as a consecutive pair
+nest drop (4.2), family indent (4.3):
+             write only the head's placement (parent = the new head's
+             key); its nested lines keep parent = the head. The data may
+             nest deeper than one level; the view renders every line
+             under a flat line at one level, a nested head's lines right
+             after it in their own sibling order
+outdent:     writes the placements it needs; the item's own nested lines
+             already follow it
+family reads (context row, D11 carriage, drop gaps, hide, untick):
+             through the rendered one-level view; hide clears key and
+             placement
+test:        "the accepted split" row is replaced by a named two-device
+             test, both peer orders: A (a1), B (b1 b2), C; one device
+             nests B under A on drop, the other drags B below C; B, b1,
+             b2 end together in one place, every line once
+```
+
+Superseded in the plan by this: the table's "parent then rank" pairs
+(each is one placement write), every "each nested line in order" write
+of 4.2 and 4.3, D11's "nesting a family writes every member, its
+concurrent split accepted", the write rule paragraph and R1 (the pair
+rule is no longer relied on). The plan text is left as prepared; this
+entry and the handoff say what was built instead.
+
+## Amendment to the nest-versus-drag test (orchestrator, from the maintainer's check on Keep, 2026-09-17)
+
+On Keep, a family dropped after the *last* nested line of an item does
+not nest (4.2), so the test's nesting drop uses the gap between A and
+its first nested line a1. Keep showed the offline device's nesting win;
+ours may pick either by Loro's order, which is accepted. Built as
+`a_family_nested_on_one_device_and_dragged_flat_on_the_other_stays_whole`
+(`tests/convergence.rs`). Observed on Loro 1.16.0 with equal histories:
+the two placements tie on the Lamport clock and the higher peer wins,
+phone peer 1 the laptop's flat drag, phone peer 2 the phone's nesting;
+the test asserts exactly that, and says so in its doc comment.
+
+## Handoff after executor 1
+
+### What passes
+
+```text
+cd core && cargo fmt --check                          clean
+cd core && cargo clippy --all-targets -- -D warnings  clean
+cd core && cargo test -p keepclone-document           235 passed + 1 doctest
+                                                      (checklist 76, convergence 36,
+                                                      document 22, operations 38,
+                                                      rank 11, session 17,
+                                                      sync_surface 10, undo 25)
+cargo build --target wasm32-unknown-unknown -p keepclone-document   ok
+cargo run … --example state_size    gate: pass (below)
+three named tests (--list count)    3
+'LineAttribute::Indent|Indent::Nested|"indent"' in src   nothing
+block grep, loro:: outside src/loro/                     nothing
+```
+
+Bug 6 (`a_nested_line_added_while_its_item_is_dragged_elsewhere_follows_the_item`)
+gives line1, line3, line2, 2.1, 2.2, a, 2.3 on both devices, both peer
+orders. Replaced tests: `a_family_dropped_nested_on_one_device_and_flat_on_the_other_keeps_one_drag`
+(by the amended test above); renamed: `a_nested_line_left_first_in_the_order_is_outdented_in_the_same_step`
+to `deleting_a_ticked_item_leaves_its_unticked_nested_lines_flat_in_its_place`,
+and the ranks-and-level/indent names in `checklist.rs` and `undo.rs` to
+key-and-placement names.
+
+### What was built (as corrected)
+
+```yaml
+carrier:     line marks heading, checked, key, placement (src/loro/body.rs).
+             key: i64 bits of the u64, 0 = none. placement: one map value
+             {parent: i64 key or 0, rank: string or ""}. The reading rule
+             is unchanged; the keys are new names on it
+minting:     Document::newline_key(line): FNV-1a over the \n's peer and
+             counter, little-endian, never 0. The tail of a split inside
+             an item takes a key derived (splitmix64 finaliser) from the
+             key of the \n the split inserted, so that \n's own later mint
+             can never equal it
+the order:   model::Order. Parent resolved by the first holder of the key
+             in text; unreadable (no rank, or no holder) takes the
+             placement of the nearest readable line above in text; a cycle
+             of parents reads its first line in text as flat; the view is
+             flat lines by (rank, index), each followed depth first by
+             everything under it, rendered one level in (ChecklistItem.
+             parent = the flat line of the family)
+Body:        order/heads/head (the view's), parent/children/siblings (the
+             data's), family (view: a flat line and all its rows; a nested
+             row alone), carried (the line and everything under it)
+writes:      show: key + placement for each unranked flat run, tied
+             children re-placed. Return at an item's very end (shown): the
+             new \n after the item's, key + placement of the new line only.
+             Return inside: the item's attributes onto the inserted \n, the
+             tail heading/tick cleared, key, placement. Return at offset 0:
+             key + placement of the line above. Placement after an item: an
+             item with lines under it gets the new line first under it (C,
+             any item, not only flat); otherwise after it among its
+             siblings. drag, nest drop, family indent: the one line's
+             placement (+ the target's key if it has none, + tie re-ranks).
+             outdent: key if missing, its placement flat after its family's
+             head, then each row below it in the family not already carried
+             by it or an adopted row, under it. join/cut removing an item
+             with lines under it: those lines under the survivor's family
+             head, after its lines. X: nothing but the family's text, except
+             below. delete_checked_items: each unticked line under a ticked
+             one goes where the highest ticked line above it stood, under
+             that line's parent. delete_forward: D as planned
+```
+
+### Choices inside the latitude (executor 1; open to veto)
+
+- **Dragging a nested row carries the lines placed under it** (a family
+  nested on a drop). One placement write means they follow; the view
+  shows them right after it.
+- **The X on a nested row that has lines placed under it** deletes that
+  row alone and writes those lines' placements where it stood, under
+  its parent. The only exception to D17's "no other line written"; the
+  case did not exist when D17 was settled, and without the write they
+  would fall to the unreadable read.
+- **An outdent changes the checked section's context row** for ticked
+  rows it adopts (they now read under the outdented line); the unchecked
+  rows do not move.
+- **A nested landing goes right before the row below the gap** among
+  its siblings, not right after the row above; the two differ only by
+  ticked siblings between them.
+- **A paste with newlines at an item's end** uses the inside rule (the
+  item's attributes copied onto the head's inserted `\n`), not the
+  after-the-`\n` insertion `split_line` uses.
+- **`Session::delete_forward`** runs a character deletion as typing and
+  the end-of-line case (join, or the no-op) as an operation, which ends
+  the typing step and disarms.
+- **`state_size`** now indents every fourth line and outdents the line
+  after it; without the outdent, every later return continued nested
+  (37 of 40 lines).
+
+### Loro 1.16.0 facts (for executor 2's traps)
+
+- A mark value that is a nested map resolves whole under two concurrent
+  writes (`two_placements_of_one_line_at_once_resolve_to_one_whole`).
+- Two equal-history placements of one line tie on the Lamport clock;
+  the higher peer id wins (amendment above).
+- Not Loro: a rank string ending in `a` (e.g. `"a"`) is not insertable
+  and reads as no rank, so test data using it lands by the unreadable
+  read. Cost two confusing failures here.
+
+### Size (D9)
+
+Gate: pass. Checkpoint 27,667 bytes = 1.36x body (seven runs 27,552 to
+27,850), keystroke 103, tick 144, snapshot 63,335 = 3.10x, stream
+189,213 = 9.27x; body 20,410 bytes, 40 lines, 9 nested. Written into
+`state-size.md` (the plan's file table gives it to executor 1): table,
+run range, verdict, cost paragraph, history block.
+
+### Public API changes executor 2 and the playground follow
+
+```yaml
+removed:   model::Indent; Line.indent; LineAttribute::Indent, ::Rank
+added:     Line.key: Option<u64>, Line.parent: Option<u64> (Line.rank kept);
+           type Key = u64; LineAttribute::Key(Option<Key>),
+           LineAttribute::Placement { parent, rank }; Line::placement();
+           model::Order (sequence, heads, head, parent, children,
+           descendants, key, rank), exported with order()
+trait:     Document::newline_key(line) -> Result<Key, DocumentError>
+session:   Session::delete_forward(caret); editor::delete_forward
+view:      Checklist / ChecklistItem unchanged in shape; item.parent is the
+           text index of the flat line of the row's family. Line::is_nested
+           now means "names a parent": read nesting from the checklist
+           item, not the line. A u64 key exceeds JavaScript's safe
+           integers; the playground should send keys as strings
+```
+
+### Escalations
+
+1. **ADR-0039's model and prose now contradict the build** (maintainer
+   or orchestrator): the model yaml lists `parent` and `rank` as two
+   attributes, and the prose says a drop nesting a family "rewrite[s]
+   every one of those lines' parent; a concurrent drag of the same item
+   can split that family, which is accepted", and r20 "two drags of one
+   family resolve on that one line". The Boundaries forbid either
+   executor editing the model yaml or prose.
+2. **The D17 exception and the carried nested row** (choices above)
+   are behaviour the maintainer has not seen.
+3. **Keep lets the offline nesting win; ours lets the higher peer win**
+   (accepted by the orchestrator; recorded, not a difference page item
+   unless the maintainer says so).
+
+### Red for executor 2
+
+E and F (their five named tests; `return_mid_heading_leaves_the_head_a_heading_and_the_tail_plain`
+still exists); `core/doc/architecture/document.md` (the "Changing" note,
+"Nesting is positional", the trap "A family's drag has to write the same
+sequence on every device", which is obsolete: replace with "a line's
+placement is one value" and "the data nests deeper than the view"); the
+unreadable, shared-key and cycle reads and the choices above belong in
+it; the playground (reads `Line.indent`, will not compile); ADR-0039's
+`built_note`, r10's numbers (1.31 → 1.36), H, I.
+
+## Fourth round, executor 2: baseline (executor 1's uncommitted tree)
+
+The whole done gate, run before the first edit:
+
+```text
+cd core && cargo fmt --check                          exit 0
+cd core && cargo clippy --all-targets -- -D warnings  clean
+cd core && cargo test -p keepclone-document           235 passed + 1 doctest
+cargo build --target wasm32-unknown-unknown -p keepclone-document   ok
+wasm-pack build playground                            no core/playground (red, expected)
+cairn arch check      4 notices, all pre-existing (application's crypto and
+                      storage edges, both bindings' application edge unused)
+cairn adr check       no findings
+roady task check      no findings
+five E/F/B4.1 names (--list count)                    0 (red, expected)
+withdrawn names       return_mid_heading_leaves_the_head_a_heading_and_the_tail_plain
+                      in tests/operations.rs (red, expected)
+loro Cargo.toml grep  the crate's manifest only
+"key and a nested line's parent (the third" in ADR    1 (red, expected)
+differences-from-keep.md in README / ADR              0, 0 (red, expected)
+document.md stale phrases                             four hits (red, expected)
+.gitignore playground lines                           0 (red, expected)
+git diff --stat -- frontend/lib                       empty
+```
+
+The state_size line was executor 1's last run (gate: pass, 1.36x); it
+is rerun at the close.
+
+## Orchestrator lifts two boundaries for executor 2 (2026-09-17)
+
+Relayed at the start of executor 2: **ADR-0039's model yaml and prose
+are executor 2's to correct** to what executor 1 built (one placement
+attribute; nesting or indenting a family writes the head alone; a
+family never splits; Loro's order picks the winner), which answers
+executor 1's escalation 1 and lifts the Boundaries line forbidding it.
+The scenarios, the differences page's structure (a catch-all
+concurrency entry first, then B4.1) and the playground's port were
+specified in the same message.
+
+## Plan correction: a nested row is one item (orchestrator, from the maintainer's review of executor 1's two calls, 2026-09-17)
+
+Relayed mid-execution. A checklist shows one level; the hidden second
+level a family nested on a drop leaves in the data must never change
+what an operation on the nested row does. **Rule (D24): before a drag,
+tick, untick, outdent or the X acts on a nested row with lines placed
+under it, those lines are placed under the row's own parent right
+after it, in their rendered order, in the same commit.** Indent acts on
+flat lines only, so it has nothing to re-place. Consequences:
+
+```yaml
+X on a nested row:      that row alone; its data children stay where they
+                        render (executor 1's call, kept: now the rule)
+drag of a nested row:   the row alone (executor 1's call that it carries
+                        the lines under it: reversed). Own gaps are the
+                        row's alone
+tick / untick:          the row alone; its context row is the flat line
+outdent:                the confirmed rule, read off the view (the rows
+                        below it in the family become its own)
+```
+
+A second message of the same correction: **the X on a top-level row
+removes the row and every item nested under it on screen** (Keep), one
+commit, one undo restoring all with their placements. The crate already
+did this (`delete_line` deletes `Body::family`); it is now the
+maintainer's rule, not a default, and has named tests.
+
+Built as `editor::checklist::as_one_item`, called by `drag`,
+`set_checked`, `outdent_line` (so also the backspace that outdents) and
+`delete_line`. Tests: `dragging_a_nested_row_with_lines_under_it_moves_it_alone`,
+`ticking_…`, `unticking_…`, `outdenting_a_nested_row_with_lines_under_it_adopts_the_rows_below_it`,
+`a_nested_row_dropped_below_the_rows_after_it_moves_past_them`,
+`the_cross_on_a_top_level_row_removes_it_and_every_item_nested_under_it`,
+`the_cross_on_a_nested_row_after_a_family_nest_removes_only_that_row`
+(renamed from `the_cross_on_a_nested_line_with_lines_under_it_leaves_them_in_its_place`),
+`one_undo_of_the_cross_on_a_top_level_row_brings_all_its_items_back_in_place`
+(`tests/undo.rs`) and, both peer orders,
+`a_nested_row_dragged_alone_against_a_drag_of_its_family_keeps_each_line_once`
+(`tests/convergence.rs`): the phone drags nested B alone below C while
+the laptop drags A with its family below C; the writes touch different
+lines, both stand, A and B tie after C and read in text order: C, A,
+b1, b2, a1, B on both.
+
+A dead end on the way: `wrote_nothing` in `tests/support` also asserts
+nothing to undo, so it cannot judge a no-op after an earlier operation
+in the same session; the own-gap test compares versions instead.
+
+## E and F as built (executor 2)
+
+- **E**: `renumber_below` walks from the continued number; a line whose
+  number is not past the one above it counts one further on, the first
+  already past stops the walk.
+- **F 5.1**: `split_attributes` gives every line a split makes inside a
+  line's characters (0 < offset < length) the line's heading, in both
+  modes; at offset 0 and at the end, as built. **A paste with line
+  breaks follows it** (it is a return): `a_pasted_newline_splits_the_line_as_a_return_does`
+  now expects three H1 lines where it expected a plain middle and tail.
+  Derived from D22's "a return inside a line", not asked; open to veto.
+- **F 5.2**: `join` writes no attribute when checkboxes are hidden and
+  the upper line has no characters; backspace and forward delete both
+  reach it. `delete_text` over a selection holding that `\n` still
+  keeps the first line's attributes (not asked; the rule is the
+  keys').
+- **B4.1** recorded verbatim: "1. a / 2. b / 4. c", caret 9.
+
+## Plan corrections and choices (executor 2)
+
+- **The core registry did not cover `core/playground`.** The plan gave
+  the slice `owns: core/playground/**`, but `source_roots` for `core` in
+  `doc/architecture/slices/schema.yml` named only `core/crates`,
+  `core/bindings` and the Dart package, so `cairn context` placed the
+  playground outside every registry and `arch check` could not report an
+  unowned file there. Added `core/playground` to the roots, one line;
+  the file is not in the plan's table. `arch check` now shows the new
+  slice's edge as a notice ("no import goes through any of its via"),
+  the notice every Rust edge carries since no `.rs` is read; the plan's
+  "no finding" is met in kind with the four pre-existing notices.
+- **`core/playground/README.md`** added on the maintainer's request
+  (relayed): how to try it, the commands, a pointer to the page.
+- **The playground's page kept a stale caret across a removal**: after
+  the X, the undo button's run held a caret past the body's end, the
+  crate refused the anchor, and the undo never ran (the driver's first
+  run: `pageerror: range 22..22 lies outside a text of 9 characters`).
+  `app.js` now holds a caret only when it is inside the body.
+- **Crate name** `keepclone-playground` (wasm-pack writes
+  `pkg/keepclone_playground.js`); the scratchpad's was
+  `document-playground`. `wasm-opt = false` kept, with its reason in the
+  manifest.
+- **The driver** is one file, `scenarios.mjs`, taking the served URL,
+  `--executable` and `--only`; the Chromium default is check.mjs's
+  (newest headless shell, then full Chromium). Twelve scenarios: the
+  eight the orchestrator listed, the nested row dragged alone and the X
+  on a parent (the corrections), B4.1 and G (the plan).
+- **The differences page** carries, besides the maintainer's structure
+  (the concurrency catch-all with its three examples, then B4.1), one
+  entry the plan's grep found and that meets its rule: a trashed or
+  frozen note's text can be selected, deliberately
+  (`editor-screen.md`). Not added: history (ADR-0040; unbuilt), colours
+  and labels (the same as Keep), attachment placement (Keep's own).
+- **ADR-0039**: r20 restated, r21 added (preference: families never
+  split, one level, a nested row one item, the X on a parent); the two
+  attributes moved to `alternatives`; model yaml and prose corrected;
+  the fourth round's Revisions entry extended rather than a new entry
+  added, as the orchestrator asked.
