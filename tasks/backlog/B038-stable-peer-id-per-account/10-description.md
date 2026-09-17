@@ -81,9 +81,12 @@ Re-issuing state as fresh operations, so a checkpoint's version vector is
 size 1, was considered and **rejected**. It beats a stable id on privacy
 and loses on maintenance: it is a second sync mechanism every future reader
 has to learn, and the privacy win it buys has already been spent by
-accepting the exposure elsewhere. Its reasoning sits beside the rest in
-`doc/design-notes/2026-09-17-account-records-and-the-causal-graph.md`. Do
-not re-propose it here.
+accepting the exposure elsewhere. It belongs beside the rest of the
+causal-graph reasoning in
+`doc/design-notes/2026-09-17-account-records-and-the-causal-graph.md`,
+which as written weighs a different alternative — per-key registers with
+no causal graph — and does not yet name this one. Do not re-propose it
+here.
 
 Also ruled out: **measuring how often each record is written**. Nothing is
 released, there are no users, and the decision does not depend on the
