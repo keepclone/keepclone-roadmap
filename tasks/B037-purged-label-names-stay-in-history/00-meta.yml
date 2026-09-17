@@ -1,0 +1,29 @@
+id: B037
+title: "Let deleting a label for good remove its name from the account's history"
+status: ready
+epic: E08
+milestone: v2
+abstract: >-
+  An account record keeps its whole CRDT history, so a purged or renamed
+  label's old name stays readable to the account forever
+components:
+  - frontend
+  - backend
+depends_on: []
+impact: 6
+confidence: 7
+ease: 3
+ICE: 126
+evidence_confidence: 9
+consistency: 6
+created: 2026-09-17
+ai_confidence: 3
+ai_confidence_reason: >-
+  Prepared end to end with the maintainer absent. The design is grounded
+  in F098's result, the code and ADR-0018/0040, and no branch is left to
+  the executor, but eight defaults were taken by the preparing agent and
+  are marked vetoable in the plan — renames cutting as purges do, the
+  final purge and its marker, dropping a pre-cut delta rather than
+  holding it, and deleting a labels record the settings do not point at,
+  which overturns an F098 decision. The maintainer accepting those raises
+  it to 5.
