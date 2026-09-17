@@ -1829,3 +1829,49 @@ Driver: two scenarios, `untick-a-nested-item-of-a-ticked-item` and
 `tick-against-an-added-nested-item`; 14 of 14 passed against the
 rebuilt page. ADR-0039 and doc/differences-from-keep.md unchanged: no
 prose in either states the tick behaviour this changes.
+
+## A return on a ticked item makes a ticked item (the maintainer, 2026-09-17)
+
+Relayed, checked on Keep by the maintainer: **return on a ticked item,
+parent or nested, creates a ticked item**, placed by the existing
+return rules. Paste line breaks alike; Keep's paste differs (first line
+joins, further lines unticked, the parent rendered ticked in the
+unticked section), which the maintainer judged a bug: ours is chosen for
+consistency and recorded on `doc/differences-from-keep.md`.
+
+Built: `text::tick_like` for the end-of-item return (`lines::split`) and
+the lines made above at offset 0; `start_fresh` takes the item's tick
+instead of clearing it. `return_on_a_ticked_item_starts_an_unticked_one_after_it_in_the_order`
+encoded the old behaviour; renamed `…_starts_a_ticked_one_…` and its
+expectation flipped.
+
+**Other local operations, checked.** By reading: indent (the line and
+the item above both unticked), the drag (the level comes from an
+unticked row below the gap, whose rendered parent is unticked), "add
+item" (flat), the backspace join and forward-delete join (D23 re-places
+under the survivor's family head, an unticked row's), outdent (flat),
+the X (a family whole, or `as_one_item`). By a throwaway randomized
+probe (400 seeds x 25 operations of every checklist kind, invariant
+checked after each; removed): no break with the fixes, and with them
+disabled breaks in return (4), paste (9) and **a selection deleted
+across items (1)**, which the reading had missed: `delete_text` joining
+lines while shown leaves a row that named a deleted line's key to the
+unreadable read, which gives it the survivor's placement, so under a
+ticked item when the survivor is a ticked nested row
+(food ✓ / bread ✓ / map / pins, delete "ad\nm": pins unticked under
+food). Fixed by running `untick_items_holding_unticked_rows` in the same
+commit (one undo step), the same outcome the merge repair gives; ticking
+the row instead was the other option. Taken without the maintainer, open
+to veto; Keep has no cross-item selection in a checklist to compare.
+
+**Can `delete_checked_items`' guard still be reached other than through
+the post-import repair? No local operation reaches it.** Only a document
+a session opens as it was written (before its first import, undo or
+redo) can hold the state; the guard is kept as defensive code and
+document.md says so.
+
+Tests: `a_return_at_the_end_of_a_ticked_item_with_nested_lines_nests_a_ticked_item_first`,
+`a_return_inside_a_ticked_nested_item_keeps_both_halves_ticked`,
+`a_paste_with_two_line_breaks_into_a_ticked_item_makes_each_line_a_ticked_item`,
+`a_selection_deleted_across_items_leaves_no_ticked_item_holding_an_unticked_row`.
+Driver scenario `return-on-a-ticked-parent`; 15 of 15 passed.
