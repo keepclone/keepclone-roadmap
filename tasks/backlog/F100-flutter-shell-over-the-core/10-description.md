@@ -13,6 +13,9 @@ before the phones bet on it, and until then the Dart client is the core's
 specification. When this task runs, that specification is spent and the
 tree is cut down to a shell.
 
+The Dart client stops syncing when F101 changes the wire, and
+`frontend/test_live/` is deleted there; the Dart sync goes here.
+
 What stays: the screens' knowledge of Keep's phone UX, the theme, the
 lifecycle observers, the keychain and the pickers, all as ports the shell
 fills. What goes: `notes/domain`, `notes/data`, `sync/`, `auth/domain`,
