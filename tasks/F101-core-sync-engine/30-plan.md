@@ -197,9 +197,25 @@ sync_pass(now):
                           state and reads GET /account/storage
   6 echo                  first_seq == cursor + 1 advances the cursor to
                           last_seq; otherwise the next pull drops them
-flush_on_exit(now):       materialise everything owed; push only when
-                          this process completed a pull
+flush_on_exit(now):       seal everything owed; when the last completed
+                          pull is inside HORIZON - EXIT_WITHOUT_PULL_MARGIN
+                          push deltas without pulling; otherwise pull
+                          first; never a checkpoint without a pull in the
+                          same flush (orchestrator, 2026-09-17)
 ```
+
+**Corrected during Phase B (orchestrator, 2026-09-17).** The server
+stores no `pulled_through_seq`: a checkpoint push deletes its record's
+deltas at or below it and all but the three newest checkpoints; reads
+return a record's newest checkpoint plus stored deltas and tombstones; a
+checkpoint whose position is below the record's newest stored checkpoint
+is refused `pulled_through_seq_behind_checkpoint`, which the engine
+answers by pulling, sealing again and pushing once more, holding nothing.
+An `account_full` refusal holds nothing and stops no checkpoint: on a
+full account the engine folds each waiting record into one checkpoint,
+which the server stores when compaction frees what it adds. The `Fake`
+paragraph's "no coverage, no compaction" is superseded: `FakeServer`
+compacts and refuses as the server does. `40-log.md` has the detail.
 
 Classification: unreachable, 5xx, 429 end the pass with rows queued;
 426 sets `upgrade_required` and stops passes; 401 sets `signed_out`; a
@@ -414,6 +430,9 @@ cd core && cargo test                                         # B: green, no net
 cd core && cargo build --target wasm32-unknown-unknown \
     -p keepclone-wasm                                         # B: builds
 cairn arch check                                              # B: no new finding
+                                                              #   but the sync
+                                                              #   slice's 3 "unused"
+                                                              #   edge notices
 WEB_PORT=9101 BACKEND_PORT=8101 \
     docker compose -p keepclone-f101 up --build -d            # A, C
 cd backend && python3 tool/smoke_test.py \

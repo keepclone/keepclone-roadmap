@@ -1,6 +1,6 @@
 id: F101
 title: "Sync every record as encrypted deltas and checkpoints from the core"
-status: ready
+status: review
 epic: E01
 milestone: v2
 abstract: >-
