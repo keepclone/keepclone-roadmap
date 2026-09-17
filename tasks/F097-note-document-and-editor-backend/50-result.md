@@ -12,7 +12,8 @@ placement are a mark on its newline naming that newline. A checklist
 line names the line it is placed under by key, and parent and rank are
 one value, so a line added under a dragged item follows it and two
 moves of one family never split it, as on Keep. The view shows one
-level and a nested row is one item. Every edit Keep's editor makes is
+level and a nested row is one item, and a ticked item holds only ticked
+nested items, also after a merge. Every edit Keep's editor makes is
 an operation, typing is grouped into undo steps, and the document
 exports the deltas and checkpoints sync will carry; the checkpoint is
 1.36 times the body, a keystroke 103 bytes. The playground that
@@ -49,6 +50,11 @@ E, F (executor 2):   renumbering stops at a number already past the new
 D24 (executor 2, the maintainer's correction): a nested row is one item
                      (as_one_item before drag, tick, untick, outdent, X);
                      the X on a top-level row takes every row under it
+tick rule (the maintainer's final review): unticking a nested row
+                     unticks its ticked rendered parent in the same
+                     commit; after an import, undo or redo the session
+                     unticks a ticked item holding an unticked row, in a
+                     commit outside undo
 I, H (executor 2):   core/playground/ (crate, page, driver, README, slice,
                      toolbox rows, page); doc/differences-from-keep.md
 ADR-0039:            model yaml and prose corrected to the placement, r20
@@ -62,6 +68,10 @@ Where to look first:
 the order:            src/model.rs Order::of, Checklist::of
 one placement write:  src/editor/ranks.rs; src/loro/body.rs PLACEMENT
 one item:             src/editor/checklist.rs as_one_item, drag
+the tick rule:        src/editor/checklist.rs set_checked,
+                      untick_items_holding_unticked_rows; src/session.rs
+                      keep_ticked_items_whole; src/loro/document.rs
+                      commit_outside_undo, undo_manager
 E, F:                 src/editor/lines.rs renumber_below, join;
                       src/editor/text.rs split_attributes
 the specification:    core/doc/architecture/document.md
@@ -73,7 +83,9 @@ the specification:    core/doc/architecture/document.md
 core/crates/keepclone-document/:   new crate
   src/model.rs:         Line {key, parent, rank}, LineAttribute::{Key,
                         Placement}, Order, Checklist with context rows
-  src/document.rs:      trait Document, newline_key
+  src/document.rs:      trait Document, newline_key, commit_outside_undo
+  src/loro/document.rs: LoroDocument; the outside-undo origin excluded
+                        from every undo manager it makes
   src/loro/body.rs:     the carrier: heading, checked, key, placement
   src/editor.rs:        Body over Order (data: parent, children, carried;
                         view: head, family)
@@ -83,17 +95,19 @@ core/crates/keepclone-document/:   new crate
   src/editor/lines.rs:  return, markers, renumbering (E), join (F 5.2),
                         forward delete (D), headings
   src/editor/checklist.rs: show, hide, tick, add item, indent, outdent,
-                        the X, the drag, as_one_item (D24)
-  src/session.rs:       Session, delete_forward
-  tests/:               252 tests + 1 doctest (checklist 82, convergence
-                        37, document 22, operations 47, rank 11, session
-                        17, sync_surface 10, undo 26)
+                        the X, the drag, as_one_item (D24); the tick
+                        rule and untick_items_holding_unticked_rows
+  src/session.rs:       Session, delete_forward; the untick after an
+                        import, undo and redo
+  tests/:               262 tests + 1 doctest (checklist 87, convergence
+                        39, document 22, operations 47, rank 11, session
+                        17, sync_surface 10, undo 29)
   examples/state_size.rs: keys and placements in the history
 core/playground/:       new workspace member keepclone-playground:
                         src/lib.rs (Pane over Session), www/index.html,
                         www/app.js, README.md, driver/package.json
                         (playwright-core 1.63.0 exactly), its lock,
-                        driver/scenarios.mjs (twelve scenarios)
+                        driver/scenarios.mjs (fourteen scenarios)
 core/Cargo.toml, core/Cargo.lock: members gain playground
 .gitignore:             playground/www/pkg, playground/driver/node_modules
 doc/architecture/slices/schema.yml: core's source_roots gain core/playground
@@ -122,11 +136,10 @@ The whole done gate, run at the close:
 ```text
 cargo fmt --check                         clean
 cargo clippy --all-targets -D warnings    clean
-cargo test -p keepclone-document          252 passed + 1 doctest
+cargo test -p keepclone-document          262 passed + 1 doctest
 cargo build --target wasm32 -p keepclone-document    ok
-state_size                                gate: pass (checkpoint 27,958 =
-                                          1.37x; five reruns 27,588 to
-                                          27,799; keystroke 103, tick 144)
+state_size                                gate: pass (checkpoint 27,425 =
+                                          1.34x; keystroke 103, tick 143)
 wasm-pack build playground                ok
 cairn arch check                          5 notices, no error: the four
                                           pre-existing unused-edge notices
@@ -143,14 +156,36 @@ playwright pin, .gitignore, playground refs    1; 2; 1 and 10
 git diff --stat -- frontend/lib           empty
 ```
 
+The tick rule's tests, each checked to fail with the rule, the repair
+on import, the repair on undo or the undo exclusion taken out:
+
+```yaml
+checklist.rs:   unticking_a_nested_item_of_a_ticked_item_unticks_that_item_alone
+                an_item_stays_unticked_when_its_last_nested_item_is_ticked
+                unticking_a_nested_item_unticks_the_item_it_renders_under_after_a_family_nest
+                deleting_a_ticked_item_keeps_an_unticked_row_under_it_flat_in_its_place
+                  (the guard, rebuilt on a written document)
+convergence.rs: an_item_ticked_while_the_other_device_adds_under_it_ends_unticked
+                an_item_ticked_while_the_other_device_unticks_under_it_ends_unticked
+                  (both peer orders)
+undo.rs:        one_undo_of_unticking_a_nested_item_ticks_it_and_its_item_again
+                unticking_an_item_after_an_import_is_no_undo_step_of_this_device
+                undoing_an_untick_after_a_row_was_added_under_the_item_keeps_it_unticked
+confirmed:      a_join_of_an_item_with_nested_lines_onto_a_nested_item_gives_them_to_its_parent
+                a_pasted_newline_at_the_end_of_an_item_with_nested_lines_nests_them_first
+```
+
 The driver, headless against the page served on 127.0.0.1:8765
 (`node core/playground/driver/scenarios.mjs http://127.0.0.1:8765/`):
-12 of 12 passed, no page error: merge-experiment ("Aliane1aBxb\nClicne3c"
+14 of 14 passed, no page error: merge-experiment ("Aliane1aBxb\nClicne3c"
 on both), bug-6 (line1, line3, line2, 2.1, 2.2, a, 2.3 on both),
 nest-versus-drag (whole, landed flat below C on both),
-drag-nested-row-alone, cross-on-a-parent (and its undo), b4.2, b4.1,
-b5.1, b5.2, forward delete at a row end, return at a parent's end, g
-("mobileweb" on both).
+drag-nested-row-alone, cross-on-a-parent (and its undo),
+untick-a-nested-item-of-a-ticked-item (food unticked, cheese ticked;
+one undo ticks both), tick-against-an-added-nested-item (food and salt
+unticked, bread and cheese ticked, on both), b4.2, b4.1, b5.1, b5.2,
+forward delete at a row end, return at a parent's end, g ("mobileweb"
+on both).
 
 ## Documentation
 
@@ -160,9 +195,15 @@ b5.1, b5.2, forward delete at a row end, return at a parent's end, g
   the drag); two traps replace "A family's drag has to write the same
   sequence": "A line's placement is one value" and "The data nests
   deeper than the view"; convergence and anomalies; the D-items with
-  who decided.
+  who decided. The tick rule and the session's untick after an import,
+  undo or redo (Checkboxes, D6, D23's guard, a convergence row), with a
+  trap, "A write the session makes on its own has to be kept out of
+  undo"; the join and paste rules marked as the maintainer's.
+- `core/doc/architecture/playground.md`: the two tick scenarios listed.
 - ADR-0039 corrected (the orchestrator lifted the boundary on its model
-  and prose); `one-text.md` gains only the link.
+  and prose); `one-text.md` gains only the link. Its prose states no
+  tick behaviour the tick rule changes, so it is unchanged by it, and
+  so is `doc/differences-from-keep.md`.
 - Left alone: `frontend/doc/architecture/editor.md` and
   `editor-screen.md` (the Boundaries).
 
@@ -177,25 +218,39 @@ b5.1, b5.2, forward delete at a row end, return at a parent's end, g
    change the checked section's context row of ticked rows it adopts
    (D23).
 4. Deleting ticked items places a deleted line's unticked lines where
-   the highest ticked line above them stood (D23).
-5. A join or cut removing a line places the lines under it under the
-   survivor's family head (D23).
-6. A return inside an item with lines under it makes its tail the first
+   the highest ticked line above them stood (D23): now the guard for a
+   state the tick rule forbids but a return inside a ticked item, or a
+   document not yet mended by a session, can still hold.
+5. A return inside an item with lines under it makes its tail the first
    of them (D20).
-7. F 5.1 also with checkboxes shown, and a paste's line breaks inside a
+6. F 5.1 also with checkboxes shown, and a paste's line breaks inside a
    heading keep the heading (D22).
-8. F 5.2 for any lower line, not only a heading; a selection deleted
+7. F 5.2 for any lower line, not only a heading; a selection deleted
    over an empty line's newline still keeps the first line's
    attributes.
-9. A nested landing goes right before the row below the gap (D11).
-10. A paste with line breaks at an item's end uses the inside rule.
-11. Forward delete: a character is typing, a join or no-op an operation
+8. A nested landing goes right before the row below the gap (D11).
+9. A paste with line breaks at an item's end copies the item's
+   attributes as a return inside does.
+10. Forward delete: a character is typing, a join or no-op an operation
     that disarms (D21).
-12. The context row's shape, once per run (D18).
-13. The playground: a workspace member, named `keepclone-playground`,
+11. The context row's shape, once per run (D18).
+12. The playground: a workspace member, named `keepclone-playground`,
     `wasm-opt` off; `core/playground` added to the core registry's roots.
-14. The differences page's third entry (a trashed note's text can be
+13. The differences page's third entry (a trashed note's text can be
     selected), found by the plan's grep.
+
+**Confirmed by the maintainer in the final review:**
+
+- A join or cut removing a line places the lines under it under the
+  survivor's family head (D23), also when that is a nested item: they go
+  after the ones already there
+  (`a_join_of_an_item_with_nested_lines_onto_a_nested_item_gives_them_to_its_parent`).
+- A paste with line breaks at the end of an item with nested lines
+  extends the item with the first line and nests each further one at
+  the top of its nested items, in order
+  (`a_pasted_newline_at_the_end_of_an_item_with_nested_lines_nests_them_first`).
+- The tick rule, and the session's untick of a ticked item holding an
+  unticked row after an import, undo or redo.
 
 **Resolved by the maintainer this round, no longer open:** executor 1's
 "the X on a nested row holding lines under it rewrites their placements"
@@ -204,6 +259,12 @@ reversed (the row moves alone). The X on a top-level row taking every
 row nested under it is the maintainer's rule.
 
 **Recorded, not built:**
+
+- A return or a pasted line break inside a ticked item with nested lines
+  writes an unticked nested row under it (the new line is unticked), a
+  state the tick rule forbids; nothing mends it until an import, undo or
+  redo, and a session opened over such a document does not mend it
+  either. What Keep's return in a ticked item makes is unchecked.
 
 - Which of two concurrent placements of one family wins follows Loro's
   order, where Keep let the offline device win; accepted by the

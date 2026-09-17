@@ -1759,3 +1759,73 @@ in the same session; the own-gap test compares versions instead.
   attributes moved to `alternatives`; model yaml and prose corrected;
   the fourth round's Revisions entry extended rather than a new entry
   added, as the orchestrator asked.
+
+## Follow-up from the maintainer's final review: a ticked item holds only ticked nested items (2026-09-17)
+
+Relayed by the orchestrator, checked on Keep by the maintainer: **a
+ticked parent implies all its nested items are ticked.** Unticking a
+nested row whose rendered parent is ticked unticks that parent too, in
+the same commit; not the converse. "Parent" is the rendered one (D24).
+A second message widened it: the invariant must also hold after a
+merge, **the session unticks the parent** right after an import (and,
+since an undo can tick an item again over a row added since, after
+undo and redo too), deterministic from the merged state, as a commit
+that is no undo step, only while checkboxes show.
+
+Built:
+
+- `set_checked` adds the rendered head (`Body::head`) to the rows it
+  unticks when unticking a nested row.
+- `editor::untick_items_holding_unticked_rows` (reads lines only, so
+  every device writes the same unticks) and `Document::commit_outside_undo`;
+  `LoroDocument` commits with origin `keepclone:outside-undo`, which
+  `undo_manager` excludes on every manager it makes (`around` and
+  `set_peer`). `Session::import`, `undo`, `redo` run it.
+- The exclusion is load-bearing, checked by breaking it: without it,
+  `unticking_an_item_after_an_import_is_no_undo_step_of_this_device`
+  and `undoing_an_untick_after_a_row_was_added_under_the_item_keeps_it_unticked`
+  fail (the repair becomes the newest undo step). Removing the repair
+  from import or from undo fails the convergence pair and the undo test
+  respectively. Recorded as a trap in document.md.
+- `commit_outside_undo` must not commit pending operation writes first:
+  a first draft called `doc.commit()` before `commit_with`, which would
+  have committed the repair itself without the origin. Removed.
+
+**Can the unticked-row-under-a-ticked-item state still arise? Yes**, so
+`delete_checked_items`' guard stays:
+
+```text
+probe (removed): food ticked, bread ticked nested
+return at food's end         food ✓, "" unticked nested, bread ✓
+return inside "food"         "fo" ✓, "od" unticked nested, bread ✓
+paste "x\ny" at food's end   "foodx" ✓, "y" unticked nested, bread ✓
+```
+
+A return or a pasted line break inside a ticked item with nested lines
+writes an unticked nested row under it, locally, and nothing mends it
+until an import, undo or redo; a session opened over a document as it
+was written holds it too. Not changed: what a return in a ticked item
+makes is a product question outside this follow-up (Follow-up in the
+result). The guard test was rebuilt on a written document and renamed
+`deleting_a_ticked_item_keeps_an_unticked_row_under_it_flat_in_its_place`;
+the first rebuild (two devices, tick against untick) stopped holding
+the state once the repair existed.
+
+Tests added: `unticking_a_nested_item_of_a_ticked_item_unticks_that_item_alone`,
+`an_item_stays_unticked_when_its_last_nested_item_is_ticked`,
+`unticking_a_nested_item_unticks_the_item_it_renders_under_after_a_family_nest`,
+`a_join_of_an_item_with_nested_lines_onto_a_nested_item_gives_them_to_its_parent`,
+`a_pasted_newline_at_the_end_of_an_item_with_nested_lines_nests_them_first`
+(checklist.rs); `an_item_ticked_while_the_other_device_adds_under_it_ends_unticked`,
+`an_item_ticked_while_the_other_device_unticks_under_it_ends_unticked`
+(convergence.rs, both peer orders);
+`one_undo_of_unticking_a_nested_item_ticks_it_and_its_item_again`,
+`unticking_an_item_after_an_import_is_no_undo_step_of_this_device`,
+`undoing_an_untick_after_a_row_was_added_under_the_item_keeps_it_unticked`
+(undo.rs). The join and paste tests passed on the existing code: the
+maintainer confirmed behaviour already built (result items 5 and 10).
+
+Driver: two scenarios, `untick-a-nested-item-of-a-ticked-item` and
+`tick-against-an-added-nested-item`; 14 of 14 passed against the
+rebuilt page. ADR-0039 and doc/differences-from-keep.md unchanged: no
+prose in either states the tick behaviour this changes.
