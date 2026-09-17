@@ -1,0 +1,22 @@
+id: F098
+title: "Make every record a CRDT document over the core's sync: notes, labels, settings, devices"
+status: ready
+epic: E01
+milestone: v2
+abstract: >-
+  Over F101's engine, labels, settings and devices become Loro maps with their entry meaning and bootstrap, and notes sync as F097's document with a checkpoint rule, a ninety-day horizon, a checkpoint cut there and a copy for a device behind it
+components:
+  - frontend
+depends_on:
+  - F097
+  - F101
+impact: 10
+confidence: 7
+ease: 3
+ICE: 210
+evidence_confidence: 9
+consistency: 6
+created: 2026-09-16
+ai_confidence: 3
+ai_confidence_reason: >-
+  The scope is the maintainer's (2026-09-16 design session; 2026-09-17 every record a document and the re-cut), but the first plan claim, that a device holding full history imports a checkpoint cut at the horizon, is unproven and its failure would reshape the fork path; proving it in Phase A, and the maintainer confirming the preparation decisions, would raise it to 5.
