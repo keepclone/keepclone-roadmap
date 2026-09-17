@@ -114,3 +114,93 @@ convergence tests (Phase E, and they need a stack), `cairn adr check`
 with no import going through their `via`. That is the branch's baseline
 this phase inherited, unchanged by it, and it is what the *Definition of
 done* means by "nothing beyond the unused notices already there".
+
+## Phase B — The server keeps one checkpoint
+
+Baseline before the first edit, on Phase A's tip: `cd backend &&
+./gradlew test` green, 192 tests, 0 failures.
+
+### Where the plan was adapted
+
+- **No new statement in `SnapshotsRepository`.** *Files to Modify* expects
+  "compact keeping one checkpoint" there, but `compact` already takes
+  `checkpointsKept`, so the cut is a depth of one through the parameter
+  that is already the rule. A cut and an ordinary push then delete by the
+  same SQL and only the number differs — which is also what keeps the
+  full-account measurement honest, since `growthAfterCompaction` runs the
+  very statements the push will run and now runs them at the cut's depth
+  without knowing it.
+- **`cuts_history` is refused on a delta only when it is true.** A delta
+  carrying `false` is stored, unlike `pulled_through_seq`, where any
+  presence is refused. Absent and false say the same thing about a
+  boolean, and a client serializer that emits the field on every row
+  would otherwise be refused for saying nothing. Phase C may rely on
+  this.
+- **`backend/tool/smoke_test.py` gained two checks**, though *Files to
+  Modify* does not name it: `backend/CLAUDE.md` requires a smoke check
+  for any new guarantee, and the guarantee is new even though the
+  endpoint is not.
+
+### The claims, and which of them are load-bearing
+
+The three the phase exists for fail without the change — checked by
+neutering `checkpointsKeptFor` and `cutFault` and re-running the two
+classes: `a checkpoint that cuts leaves its record that one checkpoint`,
+`a delta claiming to cut history is refused for its record only`, and
+`a full account accepts a checkpoint that cuts its record's history`.
+The other five are guards that pass either way by construction (another
+record untouched, a delta above the position kept, a replay compacting
+nothing, a delta saying it cuts nothing stored, and nothing of the flag
+in a dump).
+
+### What Phase C needs to know
+
+```yaml
+wire field:      cuts_history          # snake_case on the wire, as ever
+dto property:    cutsHistory           # backend SnapshotDto, Boolean
+default:         false; absent == false
+valid on:        a checkpoint. true on a delta is refused
+refusal reason:  cuts_history_unexpected
+refusal field:   cutsHistory           # the camelCase property name, as
+                                       # `pulledThroughSeq` already is
+refusal scope:   per record — the siblings of a refused row get
+                 record_group_refused, like every other shape refusal
+refusal order:   envelope shape, then kind/position, then the flag. A
+                 delta carrying both a position and the flag comes back
+                 pulled_through_seq_unexpected, not cuts_history_unexpected
+```
+
+What the push then does, for `FakeServer` to mirror:
+
+- keeps **that record's** newest checkpoint alone — the one just stored —
+  and touches no other record;
+- still deletes only that record's deltas at or below
+  `pulled_through_seq`, so a delta pushed between the writer's pull and
+  its cut survives the cut;
+- **compacts nothing on a replay.** Compaction follows a checkpoint the
+  push stored, and a replayed row is not one. So a `cuts_history` push
+  that is retried after another checkpoint landed does not delete that
+  newer checkpoint — and, the other way round, the
+  `pulled_through_seq_behind_checkpoint` retry has to carry the flag on
+  the *new* row it seals, because replaying the old one cuts nothing;
+- stores the flag nowhere: no column, and no field on a pulled row;
+- is charged what it adds net of what it frees, measured at the cut's
+  depth, so a cutting checkpoint is a way out of a full account.
+
+`keepclone.sync.checkpoints-kept` keeps its default of 3 for every push
+that does not say `cuts_history`.
+
+### Gate
+
+```text
+cd backend && ./gradlew test    200 tests, 0 failures (192 at baseline)
+```
+
+Not run, and why: the three core commands (no Rust touched in this
+phase), `wasm-pack build` (Phase D), the live sync and convergence tests
+and `python3 tool/smoke_test.py` (both need a running stack of this
+branch — Phase E), `cairn adr check` (Phase E's decision pass, though it
+was clean in the commit hook).
+
+`cairn arch check` in the hook: the same **10 "unused" findings** Phase A
+recorded, unchanged by this phase.
