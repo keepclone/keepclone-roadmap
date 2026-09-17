@@ -1,17 +1,29 @@
 id: B038
 title: "Give a device one peer id per account, not a fresh one per edit session"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E01
+milestone: v2
+abstract: >-
+  Loro mints a random peer per document instance and production never sets
+  one, so every record's version vector grows by an entry per edit session
+  that no cut or compaction reclaims; the fix is a stable per-account peer
+  id as a required constructor parameter, and the transparency its durable
+  pseudonym owes
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 8
+confidence: 9
+ease: 5
+ICE: 360
+evidence_confidence: 10
+consistency: 8
 created: 2026-09-18
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 4
+ai_confidence_reason: >-
+  The decision, its shape, the alternative rejected and the transparency it
+  obliges are all the maintainer's, recorded here so preparation does not
+  reopen them. Short of 5 because the derivation function is not chosen:
+  the constraint is fixed (per account, never global, inside Loro's
+  accepted range) but the range has to be confirmed against the version in
+  use before a derivation can be written down.
