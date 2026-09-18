@@ -192,3 +192,57 @@ as it requires: no `fn set_peer`, no `impl Default for MapRecord`,
 `core/doc/architecture/sync.md` (a)–(b) — each adjusted for the account
 tag above — the `devices_screen.dart` verdict, the whole Definition of
 done, and `50-result.md`. No code is left.
+
+## Phase 3 — what the pseudonym reveals
+
+**Baseline, before the first edit** (`cd core`): `cargo fmt --check` clean,
+`cargo clippy --all-targets -- -D warnings` clean, `cargo test` 487 passed
+/ 0 failed / 20 ignored. `cairn arch check` 10 findings (unused).
+
+**Done.** `doc/security.md` carries the residual, `core/doc/architecture/
+document.md` (a)–(e) with the `trap:`, and `core/doc/architecture/sync.md`
+(a)–(b). No code changed; the diff is three documentation pages.
+
+**The plan's wording, extended in two places.** Phase 2's stored row and
+the maintainer's reading of the limit both post-date the plan:
+
+- *The account tag.* `security.md` and `sync.md` (b) now say the row names
+  the account it was minted for and that a row naming another one is
+  re-minted rather than adopted — which is what makes "two accounts on one
+  device are not correlatable" true whatever a wipe clears. The `trap:`
+  grew a fourth wrong "tidy" for the same reason: dropping the tag reads
+  like removing a redundant prefix on a device-local value.
+- *The limit.* The plan's paragraph named elimination and pattern; the
+  wording now says why elimination works (the peer set is readable from the
+  data, so a peer no seized device claims belongs to the one left, a wiped
+  device most clearly of all), gives pattern three instances, and closes
+  them as instances rather than a list, in `security.md`'s own accepted-risk
+  voice — the one `encryption.md`'s "What this does not defend against"
+  uses: name it, say it is not addressed, say why in a clause.
+
+**Also corrected under (e).** The page still spelled the constructors
+without their peer: `LoroDocument::new()` and `LoroDocument::new(at)` are
+now `new(peer, at)`, and `LoroDocument::blank()` is `blank(peer)`.
+
+**The `devices_screen.dart` verdict: unchanged, and it should be.** The
+removal dialog reads "It stops syncing straight away. Notes already on that
+device stay there — removing it here cannot reach it."; the sign-out branch
+reads "This device will be signed out. Its notes stay on it until you sign
+out from the account screen." Both scope their claim to the device's own
+copy. Neither says anything about the account's records, and neither offers
+a sync round or a waiting period after which a removed device's traces are
+gone — which is the one thing the limit forbids a screen to imply. No copy
+change, and no CRDT vocabulary added to a removal dialog.
+`git diff --stat frontend` is empty.
+
+**Definition of done, all of it** (`cd core` for the three cargo lines):
+`cargo fmt --check` clean; `cargo clippy --all-targets -- -D warnings`
+clean; `cargo test` 487 passed / 0 failed / 20 ignored. `grep -rn "fn
+set_peer" core/crates/keepclone-document/src/` nothing; `grep -rn "impl
+Default for MapRecord" core/crates/` nothing; `grep -rn "read_or_mint"
+core/crates/ | grep -v "/tests/"` two lines, `peer.rs:36` and the one call
+at `engine.rs:151`; `grep -rni "peer" core/crates/keepclone-crypto/src/`
+nothing. `cairn context` on `map_record.rs` lists the trap "A peer id is
+minted once per device and never leaves it", and it reaches `peer.rs` and
+`engine.rs` too. `cairn arch check` 10 findings (unused), the baseline.
+`cairn adr check` and `roady task check` no findings.

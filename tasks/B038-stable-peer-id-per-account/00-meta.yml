@@ -1,6 +1,6 @@
 id: B038
 title: "Give a device one peer id per account, not a fresh one per edit session"
-status: in-progress
+status: review
 epic: E01
 milestone: v2
 abstract: >-
