@@ -89,3 +89,21 @@ is reopened on its own peer.
 / 0 failed / 20 ignored. `cairn arch check` still 10 findings (unused).
 Not run, and not owed by this phase: the doc checks and the
 `devices_screen.dart` verdict (phase 3), and everything outside `core`.
+
+**The loro undo finding is fixed, outside this task.** keepclone
+`bca654b` on `agent2`, a standalone commit with no task footer. The
+cause is not loro's undo on a shallow document as such: `UndoManager`
+was built over the blank document before the checkpoint was imported, so
+its mark stood at counter 0 and the first edit after the import was
+recorded as a step reaching back over the whole checkpoint. The stack is
+now installed after the import (`opened_over` in `loro/document.rs`), on
+every path that truncates history — `from_checkpoint`, `from_local` and
+the reopen `compact_to` does. Both reproductions above are tests in
+`crates/keepclone-document/tests/undo.rs`, and both abort at
+`oplog.rs:806` with the fix taken out.
+
+`tests/support/mod.rs`'s `reopened()` **was reverted to `AUTHOR`**: the
+fixture opens on the author's peer again, and the four checklist tests
+pass. Phase 2 needs nothing here. Gate after it: `cargo fmt --check`
+clean, clippy clean, `cargo test` 476 passed / 0 failed / 20 ignored
+(474 plus the two new), `cairn arch check` still 10 findings (unused).
