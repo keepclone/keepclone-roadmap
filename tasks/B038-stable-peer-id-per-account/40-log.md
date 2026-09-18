@@ -107,3 +107,88 @@ fixture opens on the author's peer again, and the four checklist tests
 pass. Phase 2 needs nothing here. Gate after it: `cargo fmt --check`
 clean, clippy clean, `cargo test` 476 passed / 0 failed / 20 ignored
 (474 plus the two new), `cairn arch check` still 10 findings (unused).
+
+## Phase 2 — one peer for the account, end to end
+
+**Baseline, before the first edit** (`cd core`): `cargo fmt --check` clean,
+`cargo clippy --all-targets -- -D warnings` clean, `cargo test` 476 passed
+/ 0 failed / 20 ignored. `cairn arch check` 10 findings (unused).
+
+**Done.** `SyncEngine::new` no longer draws: `peer::read_or_mint(&mut
+storage, &settings_id)` reads the account's `meta` row or mints one there,
+right after `storage.migrate()`. The stored peer is per account per
+device, as the plan says; `draw` is private again and has no other caller.
+
+**The row carries the account it was minted for.** Nothing else in the
+core ties a database to an account, and the Dart wipe is enrolment-driven
+and does not obviously reach `meta`, so a surviving row would have let two
+accounts on one device write under one peer — the correlation the task
+exists to remove. The account identity is `settings_id(&keyring.id_key)`,
+which `SyncEngine::new` already computes two lines above the mint
+(ADR-0018: the one id every client can compute). Nothing new had to be
+invented and no signature moved. The row reads
+`"<settings-id> <decimal peer>"`; a row naming another account, a row that
+does not parse, and a row outside the mintable range are all treated the
+same way — mint again and overwrite. So the row holds exactly one
+account's peer at a time, and an account that lost its row to another
+mints a *new* one rather than recovering its old peer. That is the honest
+shape of a single row and is asserted as such.
+
+**Phase 3's wording has to say this.** The plan's `doc/security.md`
+paragraph and `core/doc/architecture/sync.md` (b) describe the row as a
+random `u64` and no more. Both now also owe: the row names the account it
+was minted for, and an account that finds another's there mints again —
+which is what makes "two accounts on one device are not correlatable by
+it" true whatever a wipe clears. The `trap:` in `document.md` should name
+`crates/keepclone-sync/src/peer.rs` (the plan already does) and the wrong
+"tidy" of dropping the account tag belongs in its list.
+
+**Divergence: `keepclone_document::peers_in_version`.** The version-vector
+proofs have to count the peers a stored record names, and they live in
+`keepclone-sync`, which must never name the CRDT behind `SyncSurface`
+(`Cargo.toml`, and the sync slice's `may_depend_on document` — "Never the
+CRDT behind them"). A `loro` dev-dependency there would have broken that,
+and the crate has no `#[cfg(test)]` module anywhere to reach `peer.rs`'s
+internals from. So the document crate exposes one function,
+`peers_in_version(&[u8]) -> Result<Vec<u64>, DocumentError>`, in the new
+`src/loro/version.rs` — the only module that names `loro`, which is where
+decoding a version belongs. `tests/peer_id_range.rs` now calls it instead
+of decoding a second time.
+
+**Divergence: the mask is proven on the read path, not from a draw.** The
+plan asked for the all-`0xff` input driven through the pure function.
+`masked` was crate-private and the core has no unit-test modules at all,
+so the proof would have meant making an internal public. Instead
+`a_stored_row_this_build_could_not_have_written_is_minted_again` writes
+`u64::MAX` into the `meta` row through `Storage::set` — a real boundary —
+and asserts the engine comes up on a peer inside the range anyway.
+`keepclone-document/tests/peer_id_range.rs` already pins that Loro refuses
+`u64::MAX` and accepts every value up to `u64::MAX >> 1`, so between them
+no engine can come up on a peer Loro refuses.
+
+**The proofs, and that they can fail.** `crates/keepclone-sync/tests/peer.rs`,
+eleven tests, all through the engine. Both mutations were run against
+them:
+
+| mutation | what failed |
+| --- | --- |
+| `read_or_mint` always mints | the four session-spanning claims — read-back, five sessions for a map record, five for a note, and the cut |
+| the stored row's account is ignored | both account-binding claims |
+
+The two-device claims and the compaction claim hold under either, by
+design: they are the guards that keep the one-entry claims from being true
+for the wrong reason.
+
+**Phase gate, after the change** (`cd core`): `cargo fmt --check` clean,
+`cargo clippy --all-targets -- -D warnings` clean, `cargo test` 487 passed
+/ 0 failed / 20 ignored (476 plus the eleven new). `cairn arch check`
+still 10 findings (unused). The Definition of done's greps already read
+as it requires: no `fn set_peer`, no `impl Default for MapRecord`,
+`read_or_mint` in `peer.rs` plus exactly one call in `engine.rs`, and no
+`peer` anywhere in `keepclone-crypto/src/`.
+
+**What phase 3 owes.** Only the documentation: `doc/security.md`,
+`core/doc/architecture/document.md` (a)–(e) with the `trap:`,
+`core/doc/architecture/sync.md` (a)–(b) — each adjusted for the account
+tag above — the `devices_screen.dart` verdict, the whole Definition of
+done, and `50-result.md`. No code is left.
