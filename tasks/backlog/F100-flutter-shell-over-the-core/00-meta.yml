@@ -8,11 +8,7 @@ abstract: >-
 components:
   - frontend
 depends_on:
-  - U007
-  - U008
-  - U009
-  - F103
-  - F104
+  - F117
 impact: 10
 confidence: 7
 ease: 1
@@ -22,8 +18,10 @@ consistency: 8
 derives_from:
   - P001
   - ADR-0038
+  - ADR-0039
+  - ADR-0042
 created: 2026-09-16
 updated: 2026-09-20
 ai_confidence: 3
 ai_confidence_reason: >-
-  Split on 2026-09-20 with the maintainer, who settled the new tree, Android as the close and the three-kinds-of-state cut; the acceptance wording, the TLS route and ADR-0039 r12 wait for the gate after U007 to U009, and eight of the twelve units are not yet tasks.
+  The gate is taken - TLS is ADR-0042, ADR-0039 r12 is a go, freezed is in the shell only, no linux/ runner, and the message-shaped API is confirmed through a worker - and every unit is now a task with its own page; what is left open is whether ADR-0038 r4 takes the clarifying revision proposed here, which is the maintainer's to answer.

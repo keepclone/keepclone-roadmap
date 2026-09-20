@@ -76,6 +76,45 @@ to phone shapes.
   natively only, because `reqwest` cannot run in a Web Worker; a
   `fetch`-based adapter behind the same `Http` port is this task's.
 
+## What U010 measured for this task
+
+`U010` drove `F100`'s first slice through a Web Worker and confirmed the
+message-shaped contract crosses unchanged. Three things it found are
+this task's, in its own words:
+
+**A browser `Clock` is part of this task, alongside the `fetch`
+adapter.** `keepclone_sync::Clock` is a port the account takes by value,
+and the facade's `SystemClock` calls `SystemTime::now()`, which compiles
+for `wasm32-unknown-unknown` and panics when called. A browser build that
+takes the default is green and dead. F099 supplies `Date.now()` behind
+that port and hands it to `Account::open_with` by name.
+
+**Deleting `Account`'s default type parameters is part of it too.**
+`Account<H: Http = NativeHttp, C: Clock = SystemClock>` is the only
+reason the type declaration has to fork per target, and the defaults are
+what let a browser build reach `SystemClock` by accident. Deleting them
+makes every caller name its ports; it reaches the facade's own tests,
+which is why U010 could not do it.
+
+**Budget 3 MB of Loro.** The shipped wasm bundle carries none today — the
+linker drops what no export reaches — and gains 2986 KiB of code
+(1733 KiB -> 5049 KiB after `wasm-opt`, 551 KiB -> 1389 KiB brotli) the
+moment a browser caller reaches the account. The trap on
+`core/doc/architecture/bindings.md` has the measurement.
+
+Two more things `U010` settled that this task consumes rather than
+decides: `tsify-next` for the binding's types, so the `.d.ts` is an
+output of the ordinary `wasm-pack` build and a field renamed in Rust is a
+TypeScript error; and that the page needs no actor — the worker is the
+thread, a mailbox is the queue, the envelope's id is the reply channel,
+and no async runtime is linked into the wasm build.
+
+**The keystroke cost is a blocker, not a margin note.** The same `edit`
+costs 0.33 ms natively and 10-30 ms in a browser, because the core writes
+the whole document on every operation. A shell sending one command per
+keystroke drops frames, and no work on the boundary changes it. `T024`
+fixes it and this task depends on it.
+
 # Goal
 
 A person can open the web client in a browser, enrol, unlock, write and

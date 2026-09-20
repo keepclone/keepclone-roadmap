@@ -54,7 +54,10 @@ iOS cannot be built on the machine there is.
 - **The API is message-shaped.** The browser reaches the core by
   `postMessage`, so everything crossing is plain data: ids and windows
   rather than a handle per object, one event enum. That rule is what
-  keeps the core's API from being shaped twice.
+  keeps the core's API from being shaped twice. U010 ran the same slice
+  through a Web Worker and confirmed it: twelve of the API's types
+  crossed field for field, and every difference was the bridge's shape
+  being dropped.
 
 ## What stays, what goes
 
@@ -69,126 +72,175 @@ hand-written Dart interface in front of the generated bindings, so
 widget tests fake that interface and stay fakes. The editor becomes one
 text field over the note's body while checkboxes are hidden, and one
 field per line while they are shown, as Keep's is (ADR-0039 r7, r12) —
-if U009 says it can.
+and U009 ran that on an Android keyboard and says it holds.
 
-Flutter web and Flutter Linux are dropped as products (ADR-0038);
-whether `linux/` survives as an unshipped development runner is U008's
-to measure. Dropping Flutter web empties `:9090` in the compose stack
-until F099 fills it.
+Flutter web and Flutter Linux are dropped as products (ADR-0038). U008
+measured what a `linux/` development runner buys — two and a half
+seconds a turn against a connected device, at the price of nineteen
+generated CMake and C++ files that track the Flutter pin — so **no
+`linux/` runner is kept**; a test root outside `test/` that opens the
+host `.so` by path is what earns its keep instead. Dropping Flutter web
+empties `:9090` in the compose stack until F099 fills it.
 
 ## The map
 
 ```text
-SC  order and parallelism            (║ = can run in parallel, ◆ = the gate)
+SC  the units, and what runs beside what    (║ parallel, ◆ the gate)
 
  U007 build chain ║ U008 bridge proof ──▶ U010 worker twin (F099's)
         └────┬────┘
-           U009 editor input ──◆ gate
-                               │
-   ┌───────────────────────────┼───────────────────────────┐
- 1 build chain productised   2 core: application API     3 core: account
-   (pins, gradle, .so/ABI,     events, windowed views,     lifecycle  F103
-   mobile/ boots the core)     cards, note + trash cmds,   (needs no gate;
-                               typed settings, status,     may start now)
-                               sync schedule + Lifecycle
-   └───────────────────────────┼───────────────────────────┘
-                 4 bridge + core_client interface + fakes + test harness
-                               │     (the contract; everything below fakes it)
-   ┌────────────┬──────────────┼──────────────┬──────────────────┐
- 5 auth &     6 list, cards,  7 editor: text  9 sync surface:   10 pictures:
-   account      masonry,        body, marks,    indicator, held,   core half F104
-   screens      labels, trash,  title, undo,    quarantine, the    (may start now),
-                settings        live remote     copy notice        then the shell's
-                                │
-                              8 editor: checklist mode
-   └────────────┴──────────────┼──────────────┴──────────────────┘
-                 11 close: frontend/ deleted, docs, CLAUDE.md and slices
-                    describe a shell, golden path on Android, ADR-0038 built_note
-                               │
-                 12 iOS  F037 (after this task; needs macOS)
+        U009 editor input ──◆ the gate, passed 2026-09-20
+                            │  TLS is ADR-0042; freezed in the shell
+                            │  only; no linux/ runner; the API is
+                            │  message-shaped; ADR-0039 r12 is a go
+   ┌────────────────────────┼─────────────────────────┐
+ F106 build chain        F107 application API:      F103 account
+   productised in          the vocabulary and         lifecycle ✓ done
+   mobile/                 the list side
+   (ADR-0042, ADR-0010)         │                   F104 pictures in
+                        ┌───────┴───────┐             the core, at review
+                     F108 editor     F109 sync
+                       session         surface,
+                       + the open      the schedule,
+                       note defect     the Lifecycle port
+                          │   (T024 runs beside these)
+   └──────────────────────┼─────────────────────────┘
+                     F110 the bridge, core_client, its fakes and the
+                          widget-test harness   ── the serial point ──
+                              │
+ ┌───────────┬────────────────┼───────────────┬────────────────┐
+F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
+  and         cards,          the text        surface and      in the
+  account     labels,         body            the copy         shell
+  screens     trash,            │             notice
+              settings       F114 editor:
+                               checklist mode
+ └───────────┴────────────────┼───────────────┴────────────────┘
+                     F117 close: frontend/ deleted, the docs, the
+                          registry, the golden path on Android
+                              │
+                     F037 iOS, after this task (needs macOS)
 ```
 
 | Unit | Task | Shared with F099 | Runs |
 |---|---|---|---|
-| spike: phone build chain and TLS | U007 | no | now, beside U008 |
-| spike: one slice through the bridge | U008 | its findings | now, beside U007 |
-| spike: editor input on Android | U009 | no | after U007, U008 |
-| spike: the worker twin | U010 | it is F099's | after U008 |
-| 1 build chain productised | after the gate | no | beside 2, 3 |
-| 2 core: application API | after the gate | in full | beside 1, 3 |
-| 3 core: account lifecycle | F103 | in full | now |
-| 4 bridge, `core_client`, fakes, harness | after the gate | the fixtures | after 1, 2, 3; serial |
-| 5 auth and account screens | after the gate | no | after 4, beside 6–10 |
-| 6 list, cards, labels, trash, settings | after the gate | no | after 4 |
-| 7 editor: text body | after the gate | no | after 4 |
-| 8 editor: checklist mode | after the gate | no | after 7 |
-| 9 sync surface and the copy notice | after the gate | no | after 4 |
-| 10 pictures | F104, then a shell task after the gate | core half in full | F104 now; shell after 4 |
-| 11 close | after the gate | the golden-path scenario | last |
+| spike: phone build chain and TLS | U007 | no | done |
+| spike: one slice through the bridge | U008 | its findings | done |
+| spike: editor input on Android | U009 | no | at review |
+| spike: the worker twin | U010 | it is F099's | at review |
+| 1 build chain productised in `mobile/` | F106 | no | now, beside F107 |
+| 2a core: the vocabulary and the list side | F107 | in full | now, beside F106 |
+| 2b core: the editor session, and the open-note defect | F108 | in full | after F107, beside F109 |
+| 2c core: sync, status, settings, labels, devices | F109 | in full | after F107, beside F108 |
+| — core: one write per keystroke | T024 | it is F099's blocker | beside F108/F109 |
+| 3 core: account lifecycle | F103 | in full | done |
+| 4 bridge, `core_client`, fakes, harness | F110 | the fixtures | after F103, F106, F107, F108, F109; serial |
+| 5 auth and account screens | F111 | no | after F110, beside 6-10 |
+| 6 list, cards, labels, trash, settings | F112 | no | after F110 |
+| 7 editor: the text body | F113 | no | after F110 |
+| 8 editor: checklist mode | F114 | no | after F113 |
+| 9 sync surface and the copy notice | F115 | no | after F110 |
+| 10 pictures: the core half | F104 | in full | at review |
+| 10 pictures: the shell's half | F116 | no | after F110 |
+| 11 close | F117 | the golden-path scenario | last |
 | 12 iOS | F037 | no | after this task |
 
-Unit 4 is serial on purpose: `api.rs` and the five committed generated
-files are one place where parallel branches conflict, so the bridge moves
-in one task and the screens work against its fakes.
+F110 is serial on purpose: `api.rs` and the committed generated files
+are one place where parallel branches conflict, so the bridge moves in
+one task and the screens work against its fakes. **Every later unit that
+needs a new message goes through a small change in F110's files** rather
+than editing `api.rs` on its own branch.
 
 Search is not on the map: the Dart search screen searches nothing, and
 F021 is where it is built, in the core.
 
-## The gate
+## The gate, and what it decided
 
-After U007, U008 and U009 the maintainer decides, and units 1, 2, 4–9
-and 11 are written as tasks only then, because their shape depends on
-it:
+The gate was taken on 2026-09-20, after U007, U008, U009 and U010. What
+it settled:
 
-- the wording of the acceptance criteria below, confirmed or amended
-  from U008's write-up
-- the phone's TLS route, as a decision record from U007's proposal
-- ADR-0039 r12: go, or revised from U009
-- whether ADR-0038 r4 gets a clarifying revision that names view state
-  as the shell's
+```yaml
+the phone's TLS:  ADR-0042 — rustls on ring with rustls-platform-
+                  verifier. The core keeps its own TLS on phones; a
+                  person reaches a private server by installing their
+                  CA, and there is no in-app trust waiver
+freezed:          taken, in the shell package only. The application API
+                  is a command set and an event stream, which is what
+                  sum types are for; the trap on bindings.md stands for
+                  keepclone_core, whose surface is crypto primitives
+the linux/ runner: not kept. It saves 2.5 s a turn and costs nineteen
+                  generated files that track the Flutter pin
+the API's shape:  message-shaped, confirmed by use rather than argued —
+                  U010 crossed it through a Web Worker unchanged.
+                  #[frb(sync)] refused; the asynchronous default taken
+ADR-0039 r12:     a go, as written. U009 ran one text field over the
+                  body and one field per line with checkboxes shown,
+                  with one input layer under both, on a real Android
+                  keyboard: the field and the core agreed after every
+                  keystroke, an anchor carried the caret across a remote
+                  edit without crossing the bridge, and a keystroke cost
+                  2-8 ms warm. What the emulator never exercised — a
+                  composing region above all, and with it autocorrect as
+                  a replacement, emoji and ZWJ through the keyboard's
+                  picker, a remote edit landing mid-composition, a
+                  second keyboard and CJK — is carried by F113 as
+                  acceptance criteria checked on a physical phone
+```
 
-## Leading a set of these tasks
+Still open, and not this task's to close silently:
 
-Everything needed is here and in the design note under Evidence; no
-session's memory is. Before preparing or creating a unit: read this
-page, the note, and P001 with ADR-0038, and run `cairn context` on the
-paths the unit touches. A unit's task depends on the tasks named in its
-row and on nothing that merely sounds earlier. A core unit is Rust only,
-is reviewable through `cargo test` and the live tests, and is judged by
-whether the web client could consume it unchanged. A shell unit works in
-`mobile/` against unit 4's fakes and ports screens out of `frontend/`
-without editing it. When a unit gets a task, put its id in the table in
-the same edit; when a finding moves the map, change the map here first
-and the tasks after. Committing and accepting are the maintainer's.
+**Whether ADR-0038 r4 gets a clarifying revision.** U008's answer is
+*no*: r4 says the core holds "the state a screen draws and the commands
+it accepts", and everything the bridge slice moved is that. One
+clarification is worth adding **if** r4 is being revised anyway, and it
+is about the API rather than the cut. The proposed wording, for the
+maintainer to accept or drop — this task does not edit the ADR:
+
+> The core's surface is commands and one event stream, and it hands out
+> ids rather than handles. That is ADR-0038 r5's rule read forward, and
+> it is now load-bearing on both platforms rather than only in the
+> browser.
 
 ## Open questions
+
+Each now belongs to the unit that answers it; they are repeated in that
+task's own page.
 
 - How much of the notes list's masonry (ADR-0031, superseded) is kept:
   the packing over windows of a projection, fed in order, or a simpler
   grid. `note_card_metrics` measures a card from its preview runs and
-  attachment plan, so the core's card has to carry both.
+  attachment plan, so the core's card has to carry both. **F107** shapes
+  the card, **F112** decides the packing.
 - What the sync indicator (ADR-0032) and the conflict review (ADR-0027
-  as a fallback) look like once forks are rare.
+  as a fallback) look like once forks are rare. **F109** and **F115**.
 - Whether per-device preferences (theme mode, columns, sort) live in
   the core's `meta` table or in the shell; sort order feeds a
-  projection, theme does not.
+  projection, theme does not. **F109**.
 - Whether the core owns the sync schedule and the shell only feeds it
-  lifecycle and connectivity, which the three-kinds cut implies and unit
-  2 has to confirm.
+  lifecycle and connectivity, which the three-kinds cut implies.
+  **F109**.
+- Where the `Image` port is filled: in Rust inside the Flutter binding,
+  or from Dart across a callback the bridge turns into a panic when the
+  isolate goes away. **F116**, and it changes what **F110** bridges.
+- **The `fvm` guard does not know about `mobile/`.** It refuses `fvm`
+  anywhere outside `frontend/`, and the directory is a constant in
+  cairn's own source, outside every keepclone checkout. Until it admits
+  the new tree, nothing in `mobile/` can be analysed or tested.
+  **F106**, and it blocks that task's preparation.
 
 ## Left by F101 and F098
 
 - **The copy notice needs a screen.** A device back after the ninety-day
   horizon keeps its unsynced note edits as a copy and raises a notice;
-  no shell renders it yet. Unit 9.
+  no shell renders it yet. **F115**.
 - **`bootstrap` is the call a freshly enrolled device makes**: it finds
   the labels and devices records through the settings before it pulls.
-  F103.
+  Built in F103; **F111** calls it.
 - **The facade may be reshaped** for this shell; F101 and F098 built it
-  for tests, not for a UI. This shell shapes it first, under the
-  message-shaped rule, and U010 checks F099 can follow.
-- **Android's TLS pulls in C.** `reqwest` brings `aws-lc-rs` into the
-  native builds. U007.
+  for tests, not for a UI. **F107**, **F108** and **F109** shape it under
+  the message-shaped rule, and U010 has already checked F099 can follow.
+- **Android's TLS pulls in C.** Settled: ADR-0042 takes `ring`, which
+  drops `aws-lc-sys` and `cmake` out of the graph entirely.
 
 # Goal
 
@@ -203,17 +255,29 @@ The umbrella is done when its units are and these hold:
 
 - `mobile/pubspec.yaml` has no `drift`, `http`, `cryptography` or
   `appflowy_editor`; `fvm flutter analyze` is clean.
-- Exactly one slice imports `package:keepclone_core`, and
-  `cairn arch check` enforces it.
+- **Exactly one Dart file names the generated output directory, and it
+  exports the generated value classes**, enforced by `cairn arch check`.
+  This replaces the earlier "exactly one slice imports
+  `package:keepclone_core`" on U008's amendment: the generated classes
+  are the interface's vocabulary and are reached everywhere; what must be
+  reached in one place is `RustLib`, `ExternalLibrary` and the generated
+  free functions. A criterion forbidding generated types outside one
+  slice would force a second set of models with a converter between them
+  — the mapping layer the typed bridge exists to remove.
 - No Dart file parses a record, holds a key, or decides which notes a
-  view holds. Cubits may exist; none holds a rule.
-- Widget tests fake the Dart interface in front of the bindings; no
-  widget test reaches the core.
+  view holds. Cubits may exist; none holds a rule (reviewed, not
+  grepped).
+- Widget tests fake the Dart interface in front of the bindings, and
+  **the suite passes with no core library present**; no widget test
+  reaches the core.
+- `flutter_rust_bridge` is pinned without a caret on all three sides,
+  and both generated halves are committed.
 - The golden path passes on an Android device against a backend of this
   branch, checked twice over as today: what the screen publishes, and
   the on-device SQLite file, now the core's.
 - A note edited on a second device appears in the phone's open editor
-  without closing it.
+  without closing it — and the note this device has open reaches the
+  other device too, which F108 is what makes true.
 - `mobile/`'s architecture page, `CLAUDE.md` and slice registry describe
   a shell; `frontend/` is deleted; ADR-0038's `built_note` names the DOM
   shell (F099) and iOS (F037) as what remains.
@@ -221,8 +285,53 @@ The umbrella is done when its units are and these hold:
 # Evidence
 
 - `doc/design-notes/2026-09-20-shell-over-the-core-the-cut-and-the-order.md`
-- ADR-0038 r3, r4, r7; ADR-0039 r7, r12; P001 r3; ADR-0022 and ADR-0031
-  as superseded
+- `doc/design-notes/2026-09-20-working-over-the-bridge.md` (U008) and
+  `doc/design-notes/2026-09-20-the-same-slice-through-a-worker.md` (U010)
+- U007's, U008's, U009's and U010's `50-result.md`
+- ADR-0038 r3, r4, r5, r7; ADR-0039 r7, r12; ADR-0042; P001 r3;
+  ADR-0022 and ADR-0031 as superseded
 - `doc/design-notes/2026-09-16-one-core-thin-shells.md`, forks 1 and 2
 - `frontend/doc/architecture.md` and `frontend/CLAUDE.md`, the tree this
   replaces
+
+# Leading a set of these tasks
+
+Everything needed is here and in the design notes under Evidence; no
+session's memory is. Before preparing or creating a unit: read this
+page, the notes, and P001 with ADR-0038, and run `cairn context` on the
+paths the unit touches. A unit's task depends on the tasks named in its
+row and on nothing that merely sounds earlier. A core unit is Rust only,
+is reviewable through `cargo test` and the live tests, and is judged by
+whether the web client could consume it unchanged. A shell unit works in
+`mobile/` against F110's fakes and ports screens out of `frontend/`
+without editing it. When a finding moves the map, change the map here
+first and the tasks after. Committing and accepting are the
+maintainer's.
+
+**What can run in parallel.** F106 beside F107; F108 beside F109 and
+beside T024; then F110 alone; then F111, F112, F113, F115 and F116 all
+beside each other, with F114 after F113. F117 is last and needs them
+all.
+
+**One branch at review at a time.** `roady task accept <ID>` amends the
+status change onto the branch's tip commit and prints a merge that
+fast-forwards `main` to that tip. A branch carrying two tasks therefore
+lands both, whatever the review said about only one of them. So a
+worktree takes one task to review, waits for it to be accepted and
+merged, and starts the next from the new `main`.
+
+**Disk, not CPU, is what limits the parallelism.** Each isolated
+worktree builds its own `core/target`, which runs 10-25 GB, and this
+machine is tight. Two or three concurrent shell units are realistic; a
+worktree's build output is cleaned when its task is accepted, and a unit
+that is only editing Dart does not need a Rust target directory at all.
+
+**`roady` in a worktree that is not beside the store.** `.cairn/
+roady.yml` says `store: ../roadmap`, which resolves from every checkout
+that sits beside the store and from none that does not. The read
+commands take an override — `roady roadmap status --roadmap <abs path>`,
+`roady task path <ID> --roadmap <abs path>` — and the writing ones
+(`task new`, `task place`, `task ready`, `task review`, `task accept`)
+take none, by design: they write this repository's tree. From such a
+worktree, make the status edits from a checkout that sits beside the
+store.
