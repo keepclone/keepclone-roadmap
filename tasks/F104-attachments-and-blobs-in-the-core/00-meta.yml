@@ -1,6 +1,6 @@
 id: F104
 title: "Give the core a note's pictures: sealed blobs, their transfer and the image port"
-status: backlog
+status: ready
 epic: E11
 milestone: v2
 abstract: >-
@@ -22,4 +22,4 @@ derives_from:
 created: 2026-09-20
 ai_confidence: 3
 ai_confidence_reason: >-
-  Cut from F100 in the 2026-09-20 session, where it was the part nobody had named; the Dart blob service was read for its surface only, and how much of its transfer policy carries over is open.
+  Prepared against the code, ADR-0014, ADR-0034, ADR-0040 and the Dart pipeline it replaces; no question is left for the executor. Capped at 3 because the maintainer was away: where the bytes live, what the Image port is for, how much of the transfer policy carries over, and sealing a fork's copy inside the pull's transaction were settled by the preparing agent and are open to veto. The maintainer confirming the four raises it to 5.
