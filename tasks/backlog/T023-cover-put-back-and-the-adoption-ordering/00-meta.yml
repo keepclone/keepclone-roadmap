@@ -1,17 +1,25 @@
 id: T023
 title: "Cover the SecureStore put-back failure and the adoption ordering"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v5
+abstract: >-
+  Two gaps F103's review left: the put-back path has a fake that can
+  refuse and no test that drives it, and the adoption test beside it
+  passes against the ordering it is meant to guard
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 8
+ease: 8
+ICE: 256
+evidence_confidence: 9
+consistency: 8
 created: 2026-09-20
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Both gaps are visible in the tree — `refuse_with` has no caller, and
+  the named test's assertions do not distinguish the two orderings — but
+  neither was put to the user, and what the put-back failure should do
+  for the caller is a question the task does not answer.

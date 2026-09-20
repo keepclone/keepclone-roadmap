@@ -1,17 +1,27 @@
 id: F105
 title: "Sign out revokes this device on the server, best effort"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E03
+milestone: v5
+abstract: >-
+  Signing out clears the device locally and leaves its row and token
+  valid on the server; tell the server on the way out, without ever
+  blocking the sign-out
+components:
+  - frontend
+  - backend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 8
+ease: 6
+ICE: 240
+evidence_confidence: 9
+consistency: 7
 created: 2026-09-20
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read out of the code: `Enrolment::sign_out` makes no server call and
+  the device id is cleared with everything else. Not put to the user,
+  and one open question stands — whether a device may revoke itself
+  through the existing endpoint. Reaches 4 once that is answered against
+  `backend/doc/architecture/api.md` and the backend's own slice.
