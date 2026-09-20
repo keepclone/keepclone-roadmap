@@ -592,33 +592,33 @@ diff. **Do not start a phase before the one before it is green.**
 
 ## Phase 1 — the vocabulary and the session
 
-- [ ] `messages.rs`: every type above, internally tagged, `serde` derives
+- [x] `messages.rs`: every type above, internally tagged, `serde` derives
       only, no `cfg`, no `keepclone-document` import, no `usize`.
-- [ ] `Application`, `dispatch`, `into_account`; `Start` drops every open
+- [x] `Application`, `dispatch`, `into_account`; `Start` drops every open
       view; an unknown view id is `Failure::NoSuchView`.
-- [ ] `tests/support/two_devices.rs`, the fixture every phase's tests
+- [x] `tests/support/two_devices.rs`, the fixture every phase's tests
       arrange through — one device here, the second one used in phase 4.
-- [ ] `OpenView` / `CloseView` / `ViewCount` / `ViewWindow` over the four
+- [x] `OpenView` / `CloseView` / `ViewCount` / `ViewWindow` over the four
       filters, with `ViewSort::Manual` only, and a `Card` carrying
       everything but its preview.
-- [ ] The label filter resolves through the alias chain, so a note
+- [x] The label filter resolves through the alias chain, so a note
       carrying an alias of the chosen label is in the view.
-- [ ] Claims to pin: a closed view answers nothing and closing it again
+- [x] Claims to pin: a closed view answers nothing and closing it again
       is refused; a window past the end answers what there is rather
       than refusing; the four filters each admit exactly what they
       should and the trash admits nothing a live view shows.
-- [ ] `cargo clippy --target wasm32-unknown-unknown -p keepclone-wasm`
+- [x] `cargo clippy --target wasm32-unknown-unknown -p keepclone-wasm`
       is clean, which is what says the vocabulary is not native-only.
 
 ## Phase 2 — the card a shell can size
 
-- [ ] `preview.rs`: the runs, the headings, the indent, the checklist's
+- [x] `preview.rs`: the runs, the headings, the indent, the checklist's
       rows, `ticked_count`, `truncated`, and the two bound sets.
-- [ ] `name_order.rs`: the fold and the total order, with the doc
+- [x] `name_order.rs`: the fold and the total order, with the doc
       comment's own example list as the test.
-- [ ] `cards.rs`: labels resolved, ordered and handed over as names;
+- [x] `cards.rs`: labels resolved, ordered and handed over as names;
       attachments as the grid plan's inputs; colour verbatim.
-- [ ] Claims to pin: every field `note_card_metrics.dart` reads is on
+- [x] Claims to pin: every field `note_card_metrics.dart` reads is on
       the card and reachable without the body; a checklist card's rows
       match its lines one for one under the bounds; a trash card is
       built under the tighter bounds; a label that is trashed, purged or
@@ -627,17 +627,17 @@ diff. **Do not start a phase before the one before it is green.**
 
 ## Phase 3 — the sorts and the note commands
 
-- [ ] The remaining three sorts, each with the Dart list's tie-breaks,
+- [x] The remaining three sorts, each with the Dart list's tie-breaks,
       the untitled bucket last under `Title`, and the closing note id on
       all four.
-- [ ] `pinned_count` on `Counted`, 0 in the trash.
-- [ ] `Document::remove_meta`, its Loro half, `editor::clear_meta` and a
+- [x] `pinned_count` on `Counted`, 0 in the trash.
+- [x] `Document::remove_meta`, its Loro half, `editor::clear_meta` and a
       document-crate test.
-- [ ] `Account::set_note_meta` / `set_note_label` / `move_note`, each
+- [x] `Account::set_note_meta` / `set_note_label` / `move_note`, each
       applying through the open session when the note is open.
-- [ ] The eleven note commands, the trash filter over the retention
+- [x] The eleven note commands, the trash filter over the retention
       window, and `TrashWindow`. `CreateNote` creates and closes.
-- [ ] Claims to pin: each sort's order is the one the Dart repository
+- [x] Claims to pin: each sort's order is the one the Dart repository
       produces, tie-breaks included, and two notes sharing a timestamp
       order by id; a note with no rank sorts before one that has one;
       restoring clears the stamp rather than dating it, and the note is
@@ -648,9 +648,9 @@ diff. **Do not start a phase before the one before it is green.**
 
 ## Phase 4 — the events, two devices, and the pages
 
-- [ ] `SyncPass`, `reproject`, `Origin`, and `NoteChanged` declared for
+- [x] `SyncPass`, `reproject`, `Origin`, and `NoteChanged` declared for
       `F108` to raise.
-- [ ] Claims to pin: a note created through `CreateNote` reaches the
+- [x] Claims to pin: a note created through `CreateNote` reaches the
       second device after a pass on each side, which is what says it was
       not left open; a view answers only the range that moved
       (`a_view_answers_only_the_range_that_moved`); a pull of N notes
@@ -659,22 +659,22 @@ diff. **Do not start a phase before the one before it is green.**
       inside the range the event names; a local command's event carries
       the command id it was given and a pass's carries `Remote`; a
       command naming a view closed since the last `Start` is refused.
-- [ ] Clearing a register converges: one device restores a trashed note
+- [x] Clearing a register converges: one device restores a trashed note
       (clears `trashedAt`) while the other trashes it again (sets it),
       and after a pass on each side both hold the same one of the two,
       whole — the note is in the same view on both. The same for
       `SetColour(None)` against a colour set elsewhere. A note that is
       trashed on one device and live on the other is the failure this
       pins.
-- [ ] `core/doc/architecture/application-api.md`: the rule, the
+- [x] `core/doc/architecture/application-api.md`: the rule, the
       vocabulary, the card and what each field is for, the projection
       and how a range is computed, what `Start` drops, and a `trap:`
       block on the two things that surprise — that a card diff and not
       an id diff is what keeps a list fresh, and that an insertion at
       the head reports the whole tail.
-- [ ] The index row, the slice page's file map, the document page's
+- [x] The index row, the slice page's file map, the document page's
       line, and the two `binds:` additions.
-- [ ] The whole done gate, then `du -sh core/target` into
+- [x] The whole done gate, then `du -sh core/target` into
       `50-result.md`.
 
 ---
@@ -747,7 +747,8 @@ it:
 ```sh
 # the vocabulary is plain and target-free
 grep -n "usize\|std::ops::Range\|cfg(" \
-    core/crates/keepclone-core/src/application/messages.rs   # nothing
+    core/crates/keepclone-core/src/application/messages.rs \
+    | grep -v "^[0-9]*: *//"          # nothing: comments may say why
 
 # the card is not the spikes' card
 grep -n "label_count\|preview: String" \
