@@ -45,7 +45,7 @@ the dart package:
                                keepclone_core/ (decided below)
 the pins (ADR-0010):
   rust-toolchain.toml          + aarch64-linux-android, x86_64-linux-
-                               android (armeabi-v7a measured, not shipped)
+                               android, and no third Android target
   cargo-ndk                    4.1.2, --locked
   NDK                          28.2.13676358, named through
                                ANDROID_NDK_HOME rather than discovered
@@ -69,8 +69,10 @@ the TLS (ADR-0042):
                                System.loadLibrary, answered by an
                                extern "system" fn in the Flutter binding
 the docs:
-  doc/toolbox.md               U007's two drafted rows, verbatim
-  the six traps                each onto the page its subject already
+  doc/toolbox.md               U007's two drafted rows, verbatim, and a
+                               row for every other toolchain command this
+                               task introduces
+  the traps                    each onto the page its subject already
                                has, not into a new file
 ```
 
@@ -79,10 +81,9 @@ the docs:
 `frontend/packages/keepclone_core/` becomes
 `mobile/packages/keepclone_core/`. Referencing it across the trees is not
 an option that survives: `F117` deletes `frontend/`, and the `fvm` guard
-refuses `fvm` anywhere whose effective directory is not under
-`frontend/`, so a package that stays there cannot be analysed once the
-shell is the thing being worked on. Two records move with it, in this
-task's commit:
+refuses `fvm` anywhere whose effective directory is not under a pinned
+directory, so a package that stays there cannot be analysed once
+`frontend/` is gone. Two records move with it, in this task's commit:
 
 - `ADR-0038`'s `binds` entry `frontend/packages/keepclone_core/**`
 - `doc/architecture/slices/schema.yml`, whose `core` registry lists
@@ -92,26 +93,38 @@ task's commit:
   runs only there"
 
 The same file gains a **fourth registry**, `mobile:`, with
-`source_roots: [mobile/lib]` and `test_roots: [mobile/test]`, and
-`mobile/doc/slices/` gets enough of a registry for `cairn arch check` to
-pass on a tree that is still nearly empty. `frontend`'s registry is left
-alone; `F117` removes it.
+`source_roots: [mobile/lib]` and `test_roots: [mobile/test,
+mobile/tool/measure]`, and `mobile/doc/slices/` gets enough of a registry
+for `cairn arch check` to pass on a tree that is still nearly empty.
+`frontend`'s registry is left alone; `F117` removes it.
+
+`ADR-0010`'s `binds`, `doc/toolbox.md`'s three `keepclone_core` rows and
+the pages under `core/doc/` that name the old path move with it in the
+same commit, because a `binds` glob matching nothing tracked is a
+finding.
 
 ## The `fvm` guard admits `mobile/`
 
 `cairn guard bash` guards several folders and reads which from
-`toolchain.pins` in `.cairn/cairn.yml`; this repository pins `mobile`
-beside `frontend` (`5caa4e3`). `fvm flutter analyze` and
+`toolchain.pins` in `.cairn/cairn.yml`; this repository already pins
+`mobile` beside `frontend` (`5caa4e3`). `fvm flutter analyze` and
 `fvm flutter test` therefore run in the new tree from its first commit,
-and nothing here waits on the cairn repository.
+`.cairn/cairn.yml` needs no edit here, and nothing waits on the cairn
+repository.
 
-## Open questions
+## Settled at preparation, 2026-09-21 — both vetoable at `ready`
 
-- Whether `armeabi-v7a` is dropped from the pin entirely or kept as a
-  measured-not-shipped target. `U007` built it; nothing ran on it.
-- Whether R8 is turned on for the release build in this task. It is off
-  in `U007`'s spike, and the keep rule for
-  `org.rustls.platformverifier.**` is drafted but untested.
+- **`armeabi-v7a` is neither pinned nor shipped.** `U007` cross-built it
+  and nothing ever ran on it; a pinned target nobody runs is a toolchain
+  download and a claim no check can fail. The measurement stays in
+  `U007`'s result. `core/rust-toolchain.toml` gains
+  `aarch64-linux-android` and `x86_64-linux-android` and no third
+  Android target.
+- **R8 stays off.** The goal here is a working baseline, and the keep
+  rule for `org.rustls.platformverifier.**` that R8 would need is
+  drafted in `U007` and untested. Turning it on is its own brief task,
+  filed separately; this one changes nothing about `isMinifyEnabled`
+  and writes no `proguard-rules.pro`.
 
 # Goal
 
@@ -126,6 +139,8 @@ verifier in the graph, on pins recorded where `ADR-0010` says pins live.
   -t arm64-v8a -t x86_64 -o ../mobile/android/app/src/main/jniLibs build
   --release -p keepclone-flutter` exits 0 and writes both `.so` files;
   `file` reports the right architecture for each.
+- `core/rust-toolchain.toml` names exactly two Android targets, and
+  `armv7-linux-androideabi` is not one of them.
 - The app starts on an emulator and renders the core's `version()` read
   through the release library. A debug library is not the proof — `U008`
   measured it ten times slower and nineteen times larger.
@@ -159,8 +174,10 @@ verifier in the graph, on pins recorded where `ADR-0010` says pins live.
   `jniLibs/` is stale until the row is run, and every toolchain command
   this task introduces has a row.
 - `U007`'s six traps are on the pages their subjects have, in
-  `doc/architecture/traps/schema.yml`'s shape, and `cairn context
-  mobile/lib/main.dart` hands them back.
+  `doc/architecture/traps/schema.yml`'s shape, together with the one the
+  provider switch itself creates — that `rustls-no-provider` turns a
+  missing provider into a panic while a client is *built* — and
+  `cairn context mobile/lib/main.dart` hands back the ones aimed at it.
 - `cairn arch check` and `cairn adr check` pass; `mobile/` is a registry
   and no file in it is unowned. `ADR-0038`'s `binds` names
   `mobile/packages/keepclone_core/**`.

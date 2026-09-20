@@ -1,0 +1,25 @@
+id: F106
+title: "Stand up the mobile app tree and its Android build chain"
+status: ready
+epic: E04
+milestone: v2
+abstract: >-
+  No Flutter tree can build the core for a phone: mobile/ does not exist, no Android target is pinned, and the TLS route ADR-0042 decided is not in the tree
+components:
+  - frontend
+depends_on: []
+impact: 9
+confidence: 8
+ease: 3
+ICE: 216
+evidence_confidence: 10
+consistency: 8
+derives_from:
+  - ADR-0038
+  - ADR-0042
+  - ADR-0010
+created: 2026-09-20
+updated: 2026-09-21
+ai_confidence: 4
+ai_confidence_reason: >-
+  Both open questions are closed — armeabi-v7a is not pinned and R8 stays off — and every path the plan names was read, with the two cairn behaviours the plan rests on checked in cairn's own source rather than assumed. It is 4 and not 5 because the two answers came from the lead and are marked vetoable at ready, and because how the two network measurements are made is a call this preparation took rather than one the maintainer was asked.
