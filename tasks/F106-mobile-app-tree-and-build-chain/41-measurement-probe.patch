@@ -1,0 +1,205 @@
+F106's measurement probe, taken off the branch before the commit.
+
+It exists so the two network measurements in 50-result.md can be taken
+again: a GET through keepclone_sync::NativeHttp — the production adapter
+— from inside the release app, to a TLS server behind a private CA and
+to a plain http:// server, with the outcome written to logcat.
+
+Apply from the repository root:
+
+    git apply <this file>
+    cd core && ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358 \
+      cargo ndk -t x86_64 -o ../mobile/android/app/src/main/jniLibs \
+      build --release -p keepclone-flutter
+    cd mobile && fvm flutter build apk --release
+
+The URLs it reaches are compiled in: https://10.0.2.2:8443/server/info
+and http://10.0.2.2:8081/server/info — 10.0.2.2 is the host's loopback
+seen from an emulator. Stand the two servers up outside the repository.
+
+MainActivity logs `probe tls=<n>` and `probe cleartext=<n>` under the
+tag `keepclone`: the HTTP status, -1 for Unreachable, -2 when the probe
+could not run. The reason behind an Unreachable is logged under
+`keepclone-core`, because the port maps every failure to one variant.
+
+For the user-CA case on API 36 the certificate has to go in
+/data/misc/user/0/cacerts-added/<subject_hash_old>.0 — the legacy
+/data/misc/keychain/cacerts-added/ is read by nothing there.
+
+It depends on keepclone-sync, tokio, reqwest, log and android_logger
+under cfg(target_os = "android"), which is why it does not stay: a
+binding sees the facade and nothing behind it (core/CLAUDE.md).
+
+diff --git b/core/Cargo.lock a/core/Cargo.lock
+index 6e344d6..8e23132 100644
+--- b/core/Cargo.lock
++++ a/core/Cargo.lock
+@@ -1492,10 +1492,15 @@ dependencies = [
+ name = "keepclone-flutter"
+ version = "0.1.0"
+ dependencies = [
++ "android_logger",
+  "flutter_rust_bridge",
+  "jni",
+  "keepclone-core",
++ "keepclone-sync",
++ "log",
++ "reqwest",
+  "rustls-platform-verifier",
++ "tokio",
+ ]
+ 
+ [[package]]
+diff --git b/core/bindings/flutter/Cargo.toml a/core/bindings/flutter/Cargo.toml
+index c3c15a8..477ea36 100644
+--- b/core/bindings/flutter/Cargo.toml
++++ a/core/bindings/flutter/Cargo.toml
+@@ -39,3 +39,11 @@ keepclone-core = { workspace = true }
+ [target.'cfg(target_os = "android")'.dependencies]
+ jni = "0.22"
+ rustls-platform-verifier = "0.7"
++# Branch-only, for F106's measurement probe: the production Http adapter
++# and a runtime to await it on. Removed before the commit — a binding
++# sees the facade and nothing behind it (core/CLAUDE.md).
++keepclone-sync = { workspace = true }
++tokio = { workspace = true, features = ["rt", "macros"] }
++android_logger = "0.15"
++log = "0.4"
++reqwest = { workspace = true }
+diff --git b/core/bindings/flutter/src/android_reach.rs a/core/bindings/flutter/src/android_reach.rs
+new file mode 100644
+index 0000000..0f34036
+--- /dev/null
++++ a/core/bindings/flutter/src/android_reach.rs
+@@ -0,0 +1,93 @@
++//! **Branch-only.** The measurement probe for F106, and nothing else.
++//!
++//! Two of F106's acceptance criteria need the *core's own* client to
++//! open a socket from inside the release app: whether a certificate
++//! chaining to a CA in the phone's user store is accepted with the app
++//! declaring nothing (ADR-0042 r4), and whether a plain `http://` URL is
++//! reachable at `targetSdkVersion=36`. Neither can be answered from
++//! Kotlin — `HttpURLConnection` is exactly the stack that behaves
++//! differently — and `api.rs` cannot carry a `server_info` today.
++//!
++//! So this sends one `GET` through `keepclone_sync::NativeHttp`, the
++//! production adapter, and answers with the status. It is removed before
++//! the commit; from F111 on, enrolment against a real server exercises
++//! the same path.
++
++use jni::objects::JClass;
++use jni::sys::jint;
++use jni::{EnvUnowned, Outcome};
++use keepclone_sync::{Http, Method, NativeHttp, Request};
++
++const TLS_URL: &str = "https://10.0.2.2:8443/server/info";
++const CLEARTEXT_URL: &str = "http://10.0.2.2:8081/server/info";
++
++/// The adapter answered `Unreachable`: no answer at all.
++const UNREACHABLE: jint = -1;
++/// The probe could not be run — no runtime, or the JVM refused.
++const NOT_RUN: jint = -2;
++
++/// `which` is 0 for the TLS URL and anything else for the cleartext one;
++/// the answer is the HTTP status, or one of the two codes above.
++///
++/// # Safety
++///
++/// Called by the JVM through JNI. Call it off the main thread: it blocks
++/// on a request.
++#[unsafe(no_mangle)]
++pub extern "system" fn Java_dev_keepclone_keepclone_MainActivity_probeReach<
++    'caller,
++>(
++    mut unowned_env: EnvUnowned<'caller>,
++    _class: JClass<'caller>,
++    which: jint,
++) -> jint {
++    let outcome = unowned_env
++        .with_env(|_env| -> jni::errors::Result<jint> { Ok(reach(which)) })
++        .into_outcome();
++    match outcome {
++        Outcome::Ok(status) => status,
++        _ => NOT_RUN,
++    }
++}
++
++fn reach(which: jint) -> jint {
++    android_logger::init_once(
++        android_logger::Config::default()
++            .with_max_level(log::LevelFilter::Trace)
++            .with_tag("keepclone-core"),
++    );
++    let url = if which == 0 { TLS_URL } else { CLEARTEXT_URL };
++    let runtime = match tokio::runtime::Builder::new_current_thread()
++        .enable_all()
++        .build()
++    {
++        Ok(runtime) => runtime,
++        Err(_) => return NOT_RUN,
++    };
++    runtime.block_on(async {
++        let request = Request {
++            method: Method::Get,
++            url: url.to_owned(),
++            headers: Vec::new(),
++            body: Vec::new(),
++        };
++        match NativeHttp::default().send(request).await {
++            Ok(response) => jint::from(response.status as i16),
++            Err(_) => {
++                say_why(url).await;
++                UNREACHABLE
++            }
++        }
++    })
++}
++
++/// The port maps every failure to `Unreachable`, which is right for the
++/// engine and useless for a measurement. This repeats the same request
++/// on a bare `reqwest` client — the same features, the same verifier —
++/// only to put the reason in `logcat`.
++async fn say_why(url: &str) {
++    match reqwest::Client::default().get(url).send().await {
++        Ok(response) => log::info!("direct status={}", response.status()),
++        Err(error) => log::error!("direct error={error:?}"),
++    }
++}
+diff --git b/core/bindings/flutter/src/lib.rs a/core/bindings/flutter/src/lib.rs
+index 50a6355..a456149 100644
+--- b/core/bindings/flutter/src/lib.rs
++++ a/core/bindings/flutter/src/lib.rs
+@@ -16,6 +16,10 @@ pub mod api;
+ #[cfg(target_os = "android")]
+ #[allow(unsafe_code)]
+ mod android;
++// Branch-only: F106's measurement probe. Removed before the commit.
++#[cfg(target_os = "android")]
++#[allow(unsafe_code)]
++mod android_reach;
+ // The generated wire code is `extern "C"` and touches raw pointers; the
+ // generator's own allow list covers its style, and this covers what the
+ // workspace forbids for hand-written code. Nothing else in the crate is.
+diff --git b/mobile/android/app/src/main/kotlin/dev/keepclone/keepclone/MainActivity.kt a/mobile/android/app/src/main/kotlin/dev/keepclone/keepclone/MainActivity.kt
+index 314a779..46ec204 100644
+--- b/mobile/android/app/src/main/kotlin/dev/keepclone/keepclone/MainActivity.kt
++++ a/mobile/android/app/src/main/kotlin/dev/keepclone/keepclone/MainActivity.kt
+@@ -16,11 +16,18 @@ class MainActivity : FlutterActivity() {
+      */
+     private external fun initRustlsVerifier(context: Any): Int
+ 
++    /** Branch-only: F106's measurement probe. Removed before the commit. */
++    private external fun probeReach(which: Int): Int
++
+     override fun onCreate(savedInstanceState: Bundle?) {
+         super.onCreate(savedInstanceState)
+         System.loadLibrary(CORE_LIBRARY)
+         val verifier = initRustlsVerifier(applicationContext)
+         Log.i(TAG, "rustls verifier init=$verifier")
++        Thread {
++            Log.i(TAG, "probe tls=" + probeReach(0))
++            Log.i(TAG, "probe cleartext=" + probeReach(1))
++        }.start()
+     }
+ 
+     private companion object {
