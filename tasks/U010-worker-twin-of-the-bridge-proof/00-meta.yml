@@ -1,0 +1,25 @@
+id: U010
+title: "Drive the same slice through a Web Worker, to prove the core's API is message-shaped"
+status: ready
+epic: E14
+milestone: v2
+abstract: >-
+  U008's slice through wasm in a Web Worker with a bare page: types generated to TypeScript, events over postMessage, a fake Http; the check that what the phone shell shapes first is something a message can carry
+components:
+  - frontend
+depends_on:
+  - U008
+impact: 7
+confidence: 8
+ease: 4
+ICE: 224
+evidence_confidence: 8
+consistency: 8
+derives_from:
+  - P001
+  - ADR-0038
+created: 2026-09-20
+updated: 2026-09-20
+ai_confidence: 3
+ai_confidence_reason: >-
+  Prepared against the code, U008's branch and F103's result with the maintainer away, so the nine forks the plan lists — tsify-next over ts-rs and specta, the worker itself as the actor with no runtime, the branch cut from U008's so the message types are copied, tagged sum types, a failure as a variant, patching the facade on the throwaway branch to price Account on wasm32, a design note of its own, OPFS for one device only, and F099's amendment handed over as text — were settled by default rather than asked. Each is open to veto in the plan; confirming them raises this to 5. Ease moved 5 → 4 as the plan showed the size: a wasm crate, a page, a runner, two browsers, two measurements and a facade patch whose cascade is unknown.
