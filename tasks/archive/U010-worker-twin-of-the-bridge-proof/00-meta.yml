@@ -1,6 +1,6 @@
 id: U010
 title: "Drive the same slice through a Web Worker, to prove the core's API is message-shaped"
-status: review
+status: done
 epic: E14
 milestone: v2
 abstract: >-
