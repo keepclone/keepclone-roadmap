@@ -1,17 +1,23 @@
 id: T025
 title: "Turn R8 on for mobile/'s release build"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E04
+milestone: v5
+abstract: >-
+  mobile/'s release build ships unshrunk, and the one keep rule that makes shrinking survive the TLS path has been drafted but never run
+components:
+  - frontend
+depends_on:
+  - F106
+impact: 5
+confidence: 7
+ease: 6
+ICE: 210
+evidence_confidence: 8
+consistency: 8
+derives_from:
+  - ADR-0042
 created: 2026-09-21
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  F106 recorded the deferral and U007 drafted the rule, so the problem and its failure mode are certain; whether that single keep rule is the whole rule set is untested, and nothing here was checked against a shrunk build.

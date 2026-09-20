@@ -1,17 +1,23 @@
 id: T027
 title: "Give a projection an index so a view does not decode every note"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E04
+milestone: v4
+abstract: >-
+  F107's views build every card by reading every note whole, on every pass and every command, so a list costs a walk of the whole account
+components:
+  - frontend
+depends_on:
+  - F107
+impact: 6
+confidence: 7
+ease: 4
+ICE: 168
+evidence_confidence: 7
+consistency: 8
+derives_from:
+  - ADR-0038
 created: 2026-09-21
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted against F107's description rather than code, because the projection and the page naming the index do not exist yet; what the index holds and what maintains it are both open, and the cost is reasoned rather than measured.
