@@ -205,3 +205,181 @@ a claim owed from B:      removing an attachment queues the delete, and
                           deleting a note queues its blobs' — provable
                           only once the fake server sees the DELETE
 ```
+
+## Phase C handoff — the wire and the transfer
+
+Built:
+
+```yaml
+wire.rs:        BLOBS_PATH, blob_path(address), and the four codes
+                (blob_not_found, blob_deleted, blob_too_large,
+                hash_mismatch)
+http.rs:        ContentType per request; `send` reduced to the two
+                statuses that are the account's own state, and one
+                classifier per endpoint — Exchange for a record,
+                BlobExchange for a blob
+blobs.rs:       store_downloaded, confirm, remember_deleted,
+                mark_too_large, clear_too_large_marks, pending,
+                owed_deletes, settle_delete, forget, free_unnamed,
+                addresses_by_note_recency
+transfer.rs:    transfer_pass (free, uploads, downloads),
+                send_blob_deletes, download_blob, retry_refused_blobs,
+                TransferOutcome, Downloaded, the back-off's two
+                constants
+pass.rs:        the blob deletes first in sync_pass, before the record
+                deletes, the pull and the push; finish_pull records
+                that this session has read the log to its end
+engine.rs:      SyncConfig.keeps_every_attachment; pulled_to_end,
+                wanted_blobs and refused_blobs in memory
+facade:         Account::transfer_pass, retry_refused_attachments, and
+                attachment_bytes' download with its four outcomes
+fake server:    PUT/GET/DELETE under /attachment/blobs/{address}, the
+                201-then-200 of a repeat, the marker a DELETE leaves,
+                and blob bytes counted into GET /account/storage
+tests:          keepclone-sync/tests/attachments.rs, 14 tests
+```
+
+Judgement calls, each open to veto:
+
+- **507 is classified before the 5xx sweep, and `send` no longer
+  classifies statuses at all.** The first shape of this had one `send`
+  turning every 429 and 5xx into `ServerUnavailable`; 507 sits inside
+  that range and never reached the blob classifier, so a full account
+  read as "the server is not answering". `send` now takes out only 426
+  and 401 — the two that are the account's state and are recorded the
+  same way for every caller — and each classifier reads the rest.
+- **`keeps_every_attachment` is on `SyncConfig`, and the facade derives
+  it from the target rather than taking it from `ServerConfig`.** The
+  plan calls it "a configured flag". `ServerConfig` is constructed in
+  `enrolment.rs`, which another worktree is changing for the cherry-pick
+  after this task, and a field there would have collided. It is also
+  the better home: the web's bounded storage is a property of the
+  target, not of the account, so nothing on the wire carries it and
+  F099's build gets `false` without a shell having to say so.
+- **A sync the user asks for is its own command**, `retry_refused_blobs`
+  / `Account::retry_refused_attachments`, rather than a second kind of
+  pass. It mirrors `retry_rejected`, which is what the shell already
+  calls on the user's "try again". It clears the too-large marks and
+  ends every wait; the addresses whose bytes did not hash stay refused,
+  because §8 scopes that refusal to the process.
+- **A blob delete that is not a reason to end the pass settles the
+  debt.** The account answers 204 for a stored blob, a deleted one and
+  an address it never held alike, so only unreachable / 5xx / 401 / 426
+  keep the row. A malformed address kept forever would be re-sent on
+  every pass for the life of the device.
+- **The free's read has no caller-supplied set at all.** The plan says
+  the free may not free by the pass's earlier read; `blobs::free_unnamed`
+  therefore takes only the connection and the peer and reads the notes
+  itself, so freeing by a stale set is not expressible rather than
+  merely avoided. The pass still reads `named` once, for the uploads and
+  the downloads, where a stale read costs a download at worst.
+- **The eleventh claim is tested as "a picture another note names keeps
+  its bytes through the free".** The core's pass is `&mut self` on one
+  synchronous connection, so no write can land between the free's read
+  and its transaction inside one pass; the window the plan names is
+  across passes. The test takes it there: a second note starts naming a
+  confirmed address after the pass that uploaded it, the first note lets
+  it go, and the free keeps the bytes.
+- **Two claims got a test each beyond the plan's eleven**: a transfer
+  pass on a signed-out device asks the server nothing, and what the
+  account holds is the ciphertext rather than the picture (ADR-0001 at
+  the one place bytes leave the device).
+
+Corrections to phase B's tests, not to its code: two tests in
+`keepclone-core/tests/attachments.rs` opened an `Account` over
+`NativeHttp` and asked for bytes the device does not hold. That was a
+local read in phase B and is one download now, so they panicked in
+`block_on` for want of a tokio reactor. Both now open over the engine's
+fake server, which is what being told "nothing here yet" needs.
+
+What phase D needs beyond the plan:
+
+```yaml
+the fork's re-seal:  seal_blob/open_blob are the crypto crate's;
+                     blobs::store_sealed writes the copy's bytes, and
+                     fork.rs already holds the transaction
+the measurement:     the maintainer asks for the longest transaction
+                     the fork's re-seal produces for a picture at the
+                     byte cap, printed rather than asserted, and written
+                     onto core/doc/architecture/attachments.md with
+                     what it blocks
+do not touch:        src/device.rs and src/enrolment.rs and their
+                     tests — a sign-out fix lands there by cherry-pick
+                     after this task
+```
+
+## Phase D handoff — the copy, the docs, the wire
+
+Built:
+
+```yaml
+fork.rs:        reseal_shared_pictures, in the pull page's transaction:
+                an address the arriving checkpoint also names is opened
+                and sealed again under a fresh content key, and the copy
+                names the new one. `behind_horizon` and `keep_as_copy`
+                take the keyring and the reset document to do it
+tests:          four more in keepclone-sync/tests/attachments.rs — the
+                two notes share no address, the shared picture is sealed
+                again and opens to the same bytes, a copy is still made
+                when a shared picture has no bytes here, and the
+                measurement below
+live tests:     keepclone-core/tests/live_attachments.rs, three
+                #[ignore]d tests, green against a backend of this branch
+docs:           core/doc/architecture/attachments.md (new), and the
+                edits to architecture.md, sync.md, storage.md,
+                crypto.md, doc/toolbox.md, ADR-0014 and ADR-0034 binds
+```
+
+**The measurement the maintainer asked for.** The re-seal runs inside
+the pull page's transaction, and the core has one synchronous
+connection, so whatever it costs is what everything queued behind it
+waits — a keystroke's write included.
+`a_forked_copy_reseals_a_capped_picture_inside_the_pulls_transaction`
+times a forking pull with a picture at the byte cap against the same
+fork with a 64-byte one, and prints both rather than asserting a bound:
+
+```text
+release  10 MiB picture: ~91 ms    64-byte picture: ~3.7 ms
+debug    10 MiB picture: ~6.2 s    64-byte picture: ~24 ms
+```
+
+So ~87 ms per picture, five or six frames, and it multiplies: a forked
+note carrying four pictures holds the transaction about a third of a
+second. It is written onto `attachments.md` as a known cost under its
+own `trap:` heading, with what would lift it — a second read connection
+in WAL mode on native, inside `keepclone-storage`, which no shell sees
+and which would let reads proceed rather than shortening the write.
+Not done here: it is a storage-crate change and outside this task's
+boundaries.
+
+Judgement calls, each open to veto:
+
+- **The copy's entry keeps its `mime`, `width` and `height` and changes
+  only its `hash`.** A re-seal changes the ciphertext and nothing about
+  the picture, and ADR-0034 requires the dimensions of every `image/*`
+  entry; re-measuring would mean an `Image` port inside the pull, which
+  no shell hands the engine there.
+- **A picture with no bytes here is dropped from the copy, and the copy
+  is still made.** §4 says so, and the reason is worth keeping in view:
+  the picture is still on the note that stays, so the entry costs
+  nothing to drop and a copy refused would cost the user their edit.
+  The same arm covers bytes no key here opens.
+- **The live test's third case asserts the marker, not a race.** The
+  plan asks for "an upload to a deleted address answered as deleted".
+  Producing a real upload against a deleted address needs a device
+  holding bytes for an address the account has a marker at, which no
+  command sequence reaches without a fault injector the live harness
+  has not got. The test drives the same server state through the
+  download and across a restart, which is what a device actually does
+  with a marker; the upload arm is proved against the fake server
+  (`an_upload_the_account_answers_deleted_settles_the_debt`).
+- **`doc/toolbox.md` grew its existing live row rather than a second
+  one.** The plan said append, not rewrite; a fourth `--test` on the
+  same command is the append, and a row of its own would have described
+  the same invocation twice.
+
+Left alone deliberately: `core/crates/keepclone-core/src/account.rs:13`
+("Native only for now: the engine sends through `reqwest`") is stale as
+of F103, as the baseline entry records. This task's edits to that file
+did not land on it, and rewriting a module comment this task did not
+touch would widen the diff a reviewer has to read.
