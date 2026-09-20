@@ -1,17 +1,24 @@
 id: F103
 title: "Give the core the account's lifecycle: enrol, unlock, passphrase, recovery, devices"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E03
+milestone: v2
+abstract: >-
+  Everything between a server address and an open account, once, in the core: enrol, the keyring's creation, unlock into an account, sign-out, the passphrase, the recovery code, the device list, and the SecureStore port a shell fills
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 9
+confidence: 8
+ease: 3
+ICE: 216
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - P001
+  - ADR-0038
+  - ADR-0020
 created: 2026-09-20
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Cut from F100 in the 2026-09-20 session and grounded in an inventory of the facade; where the unlocked keyring lives between launches and what sign-out wipes are open and shape the SecureStore port.

@@ -10,6 +10,10 @@ SearchScreen is a shell that says search is not built. Because the server
 never sees plaintext, this needs a local index rather than a query parameter
 - the one place the blind-server decision makes a feature harder.
 
+Since ADR-0038 the index belongs in the core, over the core's SQLite,
+and a shell only draws the results (F100's map); the Goal and criteria
+below predate that and are re-scoped when this task is next updated.
+
 # Goal
 
 Build an FTS5 index in the local database over title and document text,

@@ -39,7 +39,13 @@ new device; a closing tab held while work is undelivered; the web image
 beside the backend's, joined by two variables and one allowed origin.
 
 The Flutter shell (F100) runs first and shapes the facade, which this
-task may move; the layout here comes from Keep's own web client — what
+task may move. What limits the moving is F100's contract that the core's
+application API is message-shaped — plain data, ids and windows, one
+event enum — because this shell reaches the core by `postMessage`; U010
+drives F100's first slice through a worker to check it. The core tasks
+under F100 are this task's too and are built once: the application API
+(F100's unit 2), the account's lifecycle (F103) and a note's pictures
+(F104). The layout here comes from Keep's own web client — what
 F093 gathered — and the core's behaviour is read from the core's own
 pages, so a phone shell already running must not anchor the web client
 to phone shapes.
@@ -65,7 +71,7 @@ to phone shapes.
 - **`bootstrap` is the call a freshly enrolled device makes**: it finds
   the labels and devices records through the settings before it pulls.
 - **The facade may be reshaped** for this shell; F101 and F098 built it
-  for tests, not for a UI.
+  for tests, not for a UI. F100's map says which core task shapes what.
 - **The browser needs its own HTTP adapter.** The core's `Account` builds
   natively only, because `reqwest` cannot run in a Web Worker; a
   `fetch`-based adapter behind the same `Http` port is this task's.

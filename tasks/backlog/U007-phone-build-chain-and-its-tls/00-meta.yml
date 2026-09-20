@@ -1,17 +1,23 @@
 id: U007
 title: "Prove the phone build chain for the core, and choose its TLS"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E04
+milestone: v2
+abstract: >-
+  The Flutter binding cross-built for Android for the first time, TLS compared three ways including the Http port filled from Dart, and what iOS needs written down before anybody owns a Mac
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 8
+confidence: 8
+ease: 5
+ICE: 320
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - P001
+  - ADR-0038
 created: 2026-09-20
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Cut from F100 in the 2026-09-20 session with the maintainer; the task is the open question itself, and which of the three TLS routes wins is what it exists to find out.

@@ -1,20 +1,29 @@
 id: F100
-title: "Re-plumb the Flutter shell onto the core: Android, then iOS"
+title: "Put a Flutter shell over the core: Android"
 status: backlog
 epic: E04
 milestone: v2
 abstract: >-
-  The Flutter app keeps its screens and loses its underside: the core through flutter_rust_bridge, iOS for the first time, the Dart domain deleted
+  The umbrella of the phone shell's transition: a new Flutter tree in mobile/ over the core, the core's application API built once for both shells, frontend/ deleted; its description is the map the parts hang under
 components:
   - frontend
-depends_on: []
+depends_on:
+  - U007
+  - U008
+  - U009
+  - F103
+  - F104
 impact: 10
 confidence: 7
 ease: 1
 ICE: 70
 evidence_confidence: 9
 consistency: 8
+derives_from:
+  - P001
+  - ADR-0038
 created: 2026-09-16
+updated: 2026-09-20
 ai_confidence: 3
 ai_confidence_reason: >-
-  Argued and confirmed with the maintainer in the 2026-09-16 design session and recorded in ADR-0038 to ADR-0041; the open questions in the description are implementation-shaping, and one of them (the storage spike) can change the outcome.
+  Split on 2026-09-20 with the maintainer, who settled the new tree, Android as the close and the three-kinds-of-state cut; the acceptance wording, the TLS route and ADR-0039 r12 wait for the gate after U007 to U009, and eight of the twelve units are not yet tasks.

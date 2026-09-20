@@ -1,13 +1,15 @@
 id: F037
 legacy_id: R73
-title: "iOS"
+title: "Bring the Flutter shell to iOS"
 status: backlog
 epic: E04
 milestone: v5
-abstract: "Named once, as a nice-to-have"
+abstract: >-
+  The shell F100 builds for Android, on iOS for the first time: the core as an .xcframework, the keychain behind the secure-storage port; cannot be executed until there is a macOS machine to build on
 components:
   - frontend
-depends_on: []
+depends_on:
+  - F100
 impact: 4
 confidence: 7
 ease: 4
@@ -15,3 +17,9 @@ ICE: 112
 evidence_confidence: 7
 consistency: 7
 created: 2026-08-02
+derives_from:
+  - ADR-0038
+updated: 2026-09-20
+ai_confidence: 3
+ai_confidence_reason: >-
+  Re-described on 2026-09-20 when F100 was split and its iOS half moved here; no macOS machine exists yet, so every iOS-specific question is open and the scores are the inventory pass's, not re-examined.

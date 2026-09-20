@@ -1,17 +1,23 @@
 id: U008
 title: "Drive one slice of the app through the bridge, and write down how working there feels"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E04
+milestone: v2
+abstract: >-
+  A throwaway slice on the Linux host: a windowed list, an open note, typing, a second device's edit landing live, through flutter_rust_bridge with typed models, streams, a hand-written Dart interface, a fake, a cubit and one widget test; the write-up is the deliverable
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 9
+confidence: 8
+ease: 4
+ICE: 288
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - P001
+  - ADR-0038
 created: 2026-09-20
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Cut from F100 in the 2026-09-20 session; the maintainer confirmed the three-kinds-of-state cut this proves, and the bridge questions it lists are open by design.
