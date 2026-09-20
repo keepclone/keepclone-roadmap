@@ -32,15 +32,33 @@ Rust only: the facade and the crates behind it, proven by `cargo test`
 against the fake server and by live tests against a backend. No binding
 work beyond keeping both bindings compiling; unit 4 bridges it.
 
-## Open questions
+## Settled in preparation, 2026-09-20
 
-- What `SecureStore` holds and when: the token, the wrapped keyring,
-  the unlocked state between launches (ADR-0008, ADR-0020), and what a
-  browser's WebCrypto-wrapped origin store needs from the same port.
-- What sign-out wipes locally, and what a device the server signed out
-  (F012) does — the same command or a second one.
-- Whether listing and revoking devices belongs here or with the account
-  screens; the server endpoints exist either way.
+The maintainer was away; each of these is a default taken to keep the
+plan whole, and each is listed in `30-plan.md` as open to veto.
+
+- **`SecureStore` holds two entries and nothing else** — the device
+  token and the unwrapped keyring, under separate names, because
+  ADR-0008 and ADR-0020 lock them independently. Everything that
+  identifies without authorizing — the device id, the server address,
+  which account this database is bound to — is a `meta` row in the
+  core's SQLite. Nothing is cached between launches anywhere else.
+- **The port is asynchronous and string-keyed**, returning `impl
+  Future` as `Http` and `Clock` do, so a Flutter keychain and a
+  WebCrypto-wrapped origin store each fill it without a second shape.
+- **Sign-out and a revocation are two different things.** Sign-out
+  wipes both entries and every account row in the database, keeping
+  only the device-scoped `meta` rows, so a later launch has nothing to
+  unlock. A device the server signed out keeps everything: the engine
+  already records `signed_out` on a 401, and re-enrolling into the same
+  account keeps the database and re-reads the log from zero.
+- **Devices and API keys belong here.** Listing, revoking and renaming a
+  device, and minting the API key a recovery kit needs, are the core's
+  commands; the screens are unit 5.
+- **The 404 branch of enrolment is in scope** — adopting a keyless
+  account, losing that race, and the repair of an account whose keys a
+  server lost — because `doc/encryption.md` specifies it and a shell
+  over a core without it is a regression against what is being replaced.
 
 # Goal
 
@@ -54,13 +72,21 @@ HTTP.
   device into it, unlocks with the passphrase and with the recovery
   code, opens the account and bootstraps; a wrong secret is
   `WrongSecret` and nothing more.
+- Enrolment against an account with no key material adopts it; a device
+  that loses that race opens what the winner stored; an account that has
+  records is refused and leaves no session behind; an account whose keys
+  the server lost is repaired from a device that holds the keyring.
 - The passphrase can be set, changed and removed, and the key material
   the server holds follows; the recovery code is generated and the kit
   flag set, as `doc/recovery.md` describes.
-- Devices are listed, renamed and revoked; sign-out leaves nothing a
-  later launch could unlock.
+- Devices are listed, renamed and revoked; API keys are listed, minted
+  and revoked; sign-out leaves nothing a later launch could unlock, and
+  a device re-enrolled into the same account keeps its unsynced edits.
 - `SecureStore` is a trait with a hand-written fake; no test touches a
   keychain.
+- Nothing on this path names `reqwest`: the facade compiles for
+  `wasm32-unknown-unknown`, which is what proves the calls go through
+  the `Http` port.
 - The live tests cover enrol-to-bootstrap against a backend of this
   branch; `cargo clippy` is clean on both targets.
 - `core/doc/architecture/` gains the page for it and the slice registry
@@ -68,10 +94,12 @@ HTTP.
 
 # Evidence
 
-- ADR-0038 (the ports); ADR-0020; ADR-0008; `doc/encryption.md`;
-  `doc/recovery.md`
+- ADR-0038 (the ports); ADR-0020; ADR-0008; ADR-0019; ADR-0029;
+  `doc/encryption.md`; `doc/recovery.md`; `doc/security.md`
 - `core/crates/keepclone-core/src/account.rs`, what `open` takes;
   `core/crates/keepclone-crypto/src/vault.rs`, `recovery_code.rs`
-- `frontend/lib/auth/domain/`, the reference being replaced
+- `backend/doc/architecture/api.md`, the endpoint contract
+- `frontend/lib/auth/domain/`, `frontend/lib/auth/data/`, the reference
+  being replaced
 - F098's and F101's results, Follow-up
 - `doc/design-notes/2026-09-20-shell-over-the-core-the-cut-and-the-order.md`
