@@ -103,7 +103,7 @@ SC  the units, and what runs beside what    (║ parallel, ◆ the gate)
                        session         surface,
                        + the open      the schedule,
                        note defect     the Lifecycle port
-                          │   (T024 runs beside these)
+                          │   (T024, T026 run beside these)
    └──────────────────────┼─────────────────────────┘
                      F110 the bridge, core_client, its fakes and the
                           widget-test harness   ── the serial point ──
@@ -133,8 +133,9 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 | 2b core: the editor session, and the open-note defect | F108 | in full | after F107, beside F109 |
 | 2c core: sync, status, settings, labels, devices | F109 | in full | after F107, beside F108 |
 | — core: one write per keystroke | T024 | it is F099's blocker | beside F108/F109 |
+| — core: a binding reaches a server through the facade | T026 | in full | beside F108/F109; F110 needs it |
 | 3 core: account lifecycle | F103 | in full | done |
-| 4 bridge, `core_client`, fakes, harness | F110 | the fixtures | after F103, F106, F107, F108, F109; serial |
+| 4 bridge, `core_client`, fakes, harness | F110 | the fixtures | after F103, F106, F107, F108, F109, T026; serial |
 | 5 auth and account screens | F111 | no | after F110, beside 6-10 |
 | 6 list, cards, labels, trash, settings | F112 | no | after F110 |
 | 7 editor: the text body | F113 | no | after F110 |
