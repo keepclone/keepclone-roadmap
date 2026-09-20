@@ -1,6 +1,6 @@
 id: F103
 title: "Give the core the account's lifecycle: enrol, unlock, passphrase, recovery, devices"
-status: review
+status: done
 epic: E03
 milestone: v2
 abstract: >-
