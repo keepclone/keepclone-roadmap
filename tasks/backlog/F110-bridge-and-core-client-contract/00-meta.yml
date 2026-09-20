@@ -1,0 +1,17 @@
+id: F110
+title: "Bridge the application API and hand the shell a core_client it can fake"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-20
+ai_confidence:
+ai_confidence_reason:
