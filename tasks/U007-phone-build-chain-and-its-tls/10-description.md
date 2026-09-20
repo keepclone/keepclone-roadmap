@@ -38,20 +38,40 @@ This is a self-hosted product, so a server behind a private CA the user
 installed on the phone is an ordinary case, and the route that honours it
 without a setting is worth more than the one that builds first.
 
+**The NDK is needed whatever TLS wins.** `keepclone-storage` takes
+`rusqlite` with `bundled`, so SQLite's C is compiled per ABI on every
+route. What the TLS choice decides is only whether `aws-lc-sys` and
+`cmake` and the verifier's JNI start-up come with it.
+
 iOS cannot be built here: the machine is Linux and there is no Mac yet.
 What can be done is a paper answer — the targets, the `.xcframework`
 step, what each TLS route means there — and whether a hosted macOS
 builder's free tier can compile the crate, so F037 starts from facts.
 
-## Open questions
+## Settled for this spike, open to the maintainer's veto
 
-- Which ABIs ship (`arm64-v8a`, `armeabi-v7a`, `x86_64` for the
-  emulator), and what each adds to the APK.
-- Whether Gradle drives `cargo ndk` or a toolbox row does and Gradle
-  only packs the result.
-- With `http_from_dart`: what the exit flush does when the Dart side is
-  being torn down, and whether blob-sized bodies cross the bridge without
-  a copy that hurts.
+The maintainer was away at preparation; each of these is a default
+taken so the spike has one shape, and any of them can be overruled
+without re-planning the rest. `30-plan.md` carries the reasoning.
+
+- **The proof runs on the emulator `S23_API_36`** (x86_64, API 36),
+  the only Android there is on this machine; `aarch64` is proven by
+  cross-compiling and linking, not by running.
+- **Ship `arm64-v8a` and `x86_64`; `armeabi-v7a` is measured, not
+  shipped.** Each ABI is a second copy of SQLite and of whatever TLS
+  wins.
+- **A toolbox row drives `cargo ndk`; Gradle only packs the `.so`.**
+  The spike records the iteration cost that would overturn this.
+- **NDK 28.2.13676358**, because Flutter 3.41.9's Gradle plugin
+  defaults to exactly that version and a second NDK in the same build
+  is a fight.
+- **A tie between the routes is proposed as `http_from_dart`**: it is
+  the shape F099 needs anyway, and it is the one that inherits the
+  platform's trust store.
+
+What the spike still answers rather than assumes: with `http_from_dart`,
+what a flush on the way out does while the Dart side is being torn down,
+and whether blob-sized bodies cross the bridge without a copy that hurts.
 
 # Goal
 
@@ -61,19 +81,28 @@ from pins and commands that are known to work.
 
 # Acceptance Criteria
 
-- `keepclone-flutter` cross-builds for Android from `cd core && …` and an
-  app on an emulator or device prints the core's `version()`.
-- Each of the three routes reaches a backend over TLS from Android, or
-  the result says exactly where it stopped; a server certificate from a
-  user-installed CA is tried on each.
-- The result holds a proposed decision record for the route (not
-  accepted; that is the maintainer's), the pins ADR-0010 wants
+- `keepclone-flutter` cross-builds for `x86_64-linux-android` and
+  `aarch64-linux-android` from a `cd core && …` line, and an app on the
+  emulator prints the string the core's `version()` returns.
+- Each of the three routes either reaches a TLS server from the
+  emulator and prints the body of `GET /server/info`, or the result
+  names the exact step it stopped at and the error it stopped with.
+- Each route is tried twice against that server: once with the issuing
+  CA in the system store, once with it installed as a user CA only. The
+  result says for each whether it was honoured, and what the app had to
+  declare for it to be.
+- The result holds a proposed decision record for the route — a
+  complete ADR body, marked proposed, that the maintainer can accept or
+  reject without rewriting it — plus the pins ADR-0010 wants
   (`cargo-ndk`, the NDK, the Rust targets) and the drafted
   `doc/toolbox.md` rows.
 - The result states what iOS needs and whether a hosted macOS builder
-  compiled the crate; F037's open questions are updated from it.
-- The code is a branch or a scratch directory; nothing lands in `core/`
-  or `mobile/` beyond what the result names as ready to keep.
+  compiled the crate — or, if that needs an account the maintainer
+  holds, says so and answers the rest on paper — and names what each of
+  F037's open questions should become, for a `task-update` run to carry
+  over. This task does not edit F037.
+- Nothing lands in this repository: the work is a throwaway branch in
+  an isolated worktree, and what comes back is the task's own files.
 
 # Evidence
 

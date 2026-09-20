@@ -1,6 +1,6 @@
 id: U007
 title: "Prove the phone build chain for the core, and choose its TLS"
-status: backlog
+status: ready
 epic: E04
 milestone: v2
 abstract: >-
@@ -18,6 +18,7 @@ derives_from:
   - P001
   - ADR-0038
 created: 2026-09-20
+updated: 2026-09-20
 ai_confidence: 3
 ai_confidence_reason: >-
-  Cut from F100 in the 2026-09-20 session with the maintainer; the task is the open question itself, and which of the three TLS routes wins is what it exists to find out.
+  Prepared on 2026-09-20 with the maintainer away, so every open question was closed with a default rather than an answer; the five under "Settled for this spike" in 10-description.md are the ones a veto would move. The machine facts the plan rests on were measured rather than assumed, and the acceptance criteria are testable, so a veto pass on those five defaults is all that stands between this and a 5.
