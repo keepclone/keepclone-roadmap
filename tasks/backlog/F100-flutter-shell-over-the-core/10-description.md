@@ -98,7 +98,7 @@ SC  the units, and what runs beside what    (║ parallel, ◆ the gate)
    productised in          the vocabulary and         lifecycle ✓ done
    mobile/                 the list side
    (ADR-0042, ADR-0010)         │                   F104 pictures in
-                        ┌───────┴───────┐             the core, at review
+                        ┌───────┴───────┐             the core ✓ done
                      F108 editor     F109 sync
                        session         surface,
                        + the open      the schedule,
@@ -126,8 +126,8 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 |---|---|---|---|
 | spike: phone build chain and TLS | U007 | no | done |
 | spike: one slice through the bridge | U008 | its findings | done |
-| spike: editor input on Android | U009 | no | at review |
-| spike: the worker twin | U010 | it is F099's | at review |
+| spike: editor input on Android | U009 | no | done |
+| spike: the worker twin | U010 | it is F099's | done |
 | 1 build chain productised in `mobile/` | F106 | no | now, beside F107 |
 | 2a core: the vocabulary and the list side | F107 | in full | now, beside F106 |
 | 2b core: the editor session, and the open-note defect | F108 | in full | after F107, beside F109 |
@@ -140,7 +140,7 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 | 7 editor: the text body | F113 | no | after F110 |
 | 8 editor: checklist mode | F114 | no | after F113 |
 | 9 sync surface and the copy notice | F115 | no | after F110 |
-| 10 pictures: the core half | F104 | in full | at review |
+| 10 pictures: the core half | F104 | in full | done |
 | 10 pictures: the shell's half | F116 | no | after F110 |
 | 11 close | F117 | the golden-path scenario | last |
 | 12 iOS | F037 | no | after this task |
