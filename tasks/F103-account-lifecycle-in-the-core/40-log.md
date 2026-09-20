@@ -236,3 +236,85 @@ and taken down afterwards. All three live files were run: 6 + 5 + 15
 tests, all passing — the 20 that existed before go through the rewritten
 support, which is what proves the facade's enrolment against a real
 server for them too.
+
+## Review found five things, and this pass fixed them
+
+The task came back from review with three blockers and four cheap
+fixes. What is worth keeping from the repair:
+
+**The enrolment ordering was the whole finding.** The ladder uploaded
+key material built from a keyring the secret store had not taken yet,
+and wrote the token before the keyring. Both orders are now the other
+way round, and the invariants they buy are written on
+`core/doc/architecture/account.md` as a trap — with what each failure
+point leaves and what a retry does with it. Three decisions inside it
+that the page states but does not argue:
+
+- **A retry converges because the ladder tries the keyring this device
+  already holds before it asks for a secret.** Without that, a device
+  whose adoption landed has nothing to type: the recovery code is
+  inside the keyring it is holding. It also means a second enrolment on
+  the same account needs no secret, which the live run exercises.
+- **A refusal puts the store back.** The 409s and every other refusal
+  prove the server took nothing this device generated, so the keyring
+  and the token the store held before the attempt are written back. A
+  wire error is not a refusal and does not: whether the material landed
+  is unknown, and the generated keyring is the only thing that could
+  open it.
+- **A keyring being replaced is not irreplaceable** — its own server
+  holds material the user's recovery code opens — which is why
+  overwriting it for a pending adoption is a cost worth paying and
+  losing a freshly generated one is not.
+
+**`SecretString` rather than five hand-written `Debug` impls.** The
+recovery code, the device token and the API keys are one kind of thing;
+one newtype that redacts, zeroizes and hands the string back through
+`reveal()` covers `RecoveryKit`, `CreatedAccount`, `MintedApiKey`,
+`Session` and `MintedKey`, and makes every place that needs the secret
+itself greppable. `ServerConfig.token` stayed a `String` with a
+hand-written `Debug`: the plan's boundary protects that struct's shape
+because both live files and `account_sync.rs` build one, and changing
+the field type is churn a binding task would have to redo. It is the
+one mixed case and it is deliberate.
+
+**`Session` has no `{:?}` test.** It is `pub(crate)`, the crate has no
+`#[cfg(test)]` module anywhere in `src/`, and adding the first one to
+prove a field's type would be a convention change for no new fact: the
+field is a `SecretString` and the newtype's own redaction test covers
+what it prints.
+
+**Narrowed, and what it cost.** `set_account_settings_id`,
+`set_server_base_url`, `KEPT_ON_SIGN_OUT` and the facade's
+`Storage::clear_account_data` are `pub(crate)`; the readers stay public
+because a shell shows the server address and `tests/enrolment.rs` and
+`tests/live_account.rs` assert on them. No test outside the crate needs
+the setters: the two in `tests/device.rs` that used them drove the
+storage layer through the facade rather than the lifecycle, and what
+they claimed — the bound facts read back, a clear that keeps the device
+id — is what `a_sign_out_leaves_nothing_a_later_launch_could_unlock`
+and `signing_in_again_on_the_same_account_keeps_what_this_device_holds`
+already prove through `Enrolment`. Deleted with the three that
+exercised only the fake; `tests/device.rs` is now the device id and one
+reader test.
+
+**The tests were checked against the old code.** The three ordering
+tests were run with `adopt` uploading before it holds, `bind` writing
+the token first, and the ladder not trying what is held: all three
+fail, two on the assertion they name and the retry one on the
+`SecretRequired` its `unwrap` gets. The rewritten
+`signing_in_on_another_account_clears_the_records_of_the_first` was run
+with `bind` treating every account as the same one: it fails on the
+note the second account's database must not hold.
+
+The fake secure store grew `refuse_writing(name, error)` and
+`stop_refusing()` beside `refuse_with`, because a test that stops one
+write in a sequence has to let the rest of it run. A removal is not
+refused by the targeted form, on purpose: it is the writes that put
+something where it does not belong.
+
+Gate, all of it re-run after the fixes: `cargo fmt --check`,
+`cargo clippy --all-targets -- -D warnings`, the wasm clippy line and
+`cairn arch check` (the same 10 notices) clean; `cargo test` 55 binaries
+ok; `live_account` 6 passed, and `live_sync` + `live_convergence` 5 + 15
+passed, against a stack of this branch under `keepclone-f103` on
+8094/9094, taken down with `-v`.
