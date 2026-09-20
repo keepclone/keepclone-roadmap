@@ -4,7 +4,7 @@ status: ready
 epic: E02
 milestone: v2
 abstract: >-
-  ADR-0039 r12 on a real device: one TextField over the core's session under composition and autocorrect, a remote edit landing mid-composition, and a field per line with checkboxes shown; out comes a go or a revision of r12
+  ADR-0039 r12 on a real soft keyboard: one TextField over the core's session under composition and autocorrect, a remote edit landing mid-composition, and a field per line with checkboxes shown; out comes a go or a revision of r12
 components:
   - frontend
 depends_on:
