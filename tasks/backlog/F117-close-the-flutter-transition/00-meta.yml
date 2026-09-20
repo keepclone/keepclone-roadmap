@@ -1,17 +1,27 @@
 id: F117
 title: "Close the transition: delete frontend/ and make mobile/ the client"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E04
+milestone: v2
+abstract: >-
+  Two client trees cannot both be the client: frontend/ has to go, and with it the web image, the Linux target, the slice registry, the component docs and every path in a record that still names it
+components:
+  - frontend
+depends_on:
+  - F111
+  - F112
+  - F114
+  - F115
+  - F116
+impact: 9
+confidence: 8
+ease: 3
+ICE: 216
+evidence_confidence: 10
+consistency: 6
+derives_from:
+  - ADR-0038
 created: 2026-09-20
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  What has to be deleted and which records name it is readable from the tree today, but whether every frontend/doc page has a successor in mobile/ cannot be known until the units above have run, and what happens to the shared stack's web service is the maintainer's call.

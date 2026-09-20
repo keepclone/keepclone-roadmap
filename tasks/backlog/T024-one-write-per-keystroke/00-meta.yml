@@ -1,17 +1,20 @@
 id: T024
 title: "Stop writing the whole document on every editor operation"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E02
+milestone: v2
+abstract: >-
+  edit_note writes the whole document to storage on every operation, so a keystroke costs 0.33 ms natively and 10-30 ms in a browser, and the cost grows with the length of the note
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 8
+confidence: 7
+ease: 4
+ICE: 224
+evidence_confidence: 10
+consistency: 8
 created: 2026-09-20
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  The cost is measured twice, natively and in two browsers, but nothing has examined which of a delta write, a debounce or a write-behind is the fix or which crate it belongs in, and that choice moves the acceptance criteria.

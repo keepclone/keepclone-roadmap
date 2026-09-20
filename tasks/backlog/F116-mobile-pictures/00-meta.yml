@@ -1,17 +1,25 @@
 id: F116
 title: "Give mobile/ a note's pictures: picker, grid and viewer over the Image port"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E11
+milestone: v2
+abstract: >-
+  F104 put a note's pictures in the core end to end and no shell can add one or show one: there is no picker, no grid, no viewer, and nothing fills the Image port
+components:
+  - frontend
+depends_on:
+  - F110
+impact: 7
+confidence: 8
+ease: 4
+ICE: 224
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0014
+  - ADR-0034
+  - ADR-0038
 created: 2026-09-20
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The core half is built and documented and the Dart surfaces exist as a reference, but where the Image port is filled is undecided and a Dart callback is the shape U007 measured as a panic on every app exit, so the answer changes what F110 bridges.

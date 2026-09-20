@@ -1,17 +1,25 @@
 id: F108
 title: "Give the core an application API: the editor session, and seal an open note"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E02
+milestone: v2
+abstract: >-
+  The editor half of the core's application API does not exist as messages, and underneath it a note that is open is pushed by no pass, so nothing a person is currently writing reaches their other devices
+components:
+  - frontend
+depends_on:
+  - F107
+impact: 10
+confidence: 8
+ease: 2
+ICE: 160
+evidence_confidence: 10
+consistency: 7
+derives_from:
+  - P001
+  - ADR-0038
+  - ADR-0030
 created: 2026-09-20
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The surface is U008's proposal confirmed by U010 and exercised on a device by U009, and the defect is reproduced by a named test; how an open session is sealed is genuinely undecided and changes what the acceptance criteria measure.

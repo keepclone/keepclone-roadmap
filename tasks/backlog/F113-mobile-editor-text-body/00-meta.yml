@@ -1,17 +1,25 @@
 id: F113
 title: "Build the note editor's text body in mobile/ over the core's session"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E02
+milestone: v2
+abstract: >-
+  The note editor is 7.6k lines of Dart over AppFlowy and a Dart EditorSession; mobile/ needs the same screen over the core's session, with one text field over the body and no editor package at all
+components:
+  - frontend
+depends_on:
+  - F108
+  - F110
+impact: 10
+confidence: 8
+ease: 2
+ICE: 160
+evidence_confidence: 9
+consistency: 7
+derives_from:
+  - ADR-0039
+  - ADR-0038
 created: 2026-09-20
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  U009 ran the input layer against a real soft keyboard and r12 is a go, so the shape is settled; six behaviours the emulator never exercised - a composing region above all - are written as acceptance criteria that only a physical phone can answer, and what they find could change the input layer.

@@ -1,17 +1,27 @@
 id: F110
 title: "Bridge the application API and hand the shell a core_client it can fake"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E04
+milestone: v2
+abstract: >-
+  The Flutter binding exposes crypto and a storage handle only; nothing of the application API crosses it, and there is no Dart interface a screen can be written against or a test can fake
+components:
+  - frontend
+depends_on:
+  - F103
+  - F106
+  - F107
+  - F108
+  - F109
+impact: 10
+confidence: 8
+ease: 3
+ICE: 240
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0038
 created: 2026-09-20
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  U008 built and measured this crossing end to end, so the shape and its costs are known; how the Dart interface is cut into slices and how a regenerated pair is kept honest at review are open, and the surface it bridges does not exist yet.

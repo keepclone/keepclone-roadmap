@@ -1,17 +1,24 @@
 id: F114
 title: "Build the editor's checklist mode in mobile/"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E10
+milestone: v2
+abstract: >-
+  With checkboxes shown Keep's editor is one field per line, and none of it exists in mobile/: no checkbox, no indent, no drag reorder, no checked section and no checklist menu
+components:
+  - frontend
+depends_on:
+  - F113
+impact: 8
+confidence: 8
+ease: 3
+ICE: 192
+evidence_confidence: 9
+consistency: 7
+derives_from:
+  - ADR-0007
+  - ADR-0039
 created: 2026-09-20
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  U009 measured the per-line half of the input layer and ADR-0007 and ADR-0039 settle what a checklist is; what hiding checkboxes does to a checked section's order, and whether a drag sends one rank move or many, are unanswered.
