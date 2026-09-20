@@ -1,6 +1,6 @@
 id: U009
 title: "Prove one text field over the core's body on an Android keyboard"
-status: backlog
+status: ready
 epic: E02
 milestone: v2
 abstract: >-
@@ -21,6 +21,7 @@ derives_from:
   - ADR-0038
   - ADR-0039
 created: 2026-09-20
+updated: 2026-09-20
 ai_confidence: 3
 ai_confidence_reason: >-
-  Cut from F100 in the 2026-09-20 session; whether r12 holds under a soft keyboard is unknown and is the task, and what counts as a pass on composition is sharpened in preparation.
+  Prepared without the maintainer, who was away: the scripted run, the remote-edit policy and the per-line fields' input layer were settled with defaults marked open to veto, and the acceptance criteria moved from a physical device to the emulator's Gboard plus a phone checklist. Answering those three and confirming that move would raise it to 5.
