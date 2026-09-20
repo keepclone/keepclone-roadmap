@@ -187,19 +187,36 @@ ADR-0039 r12:     a go, as written. U009 ran one text field over the
                   acceptance criteria checked on a physical phone
 ```
 
-Still open, and not this task's to close silently:
+## Taken after the gate, 2026-09-20
 
-**Whether ADR-0038 r4 gets a clarifying revision.** U008's answer is
-*no*: r4 says the core holds "the state a screen draws and the commands
-it accepts", and everything the bridge slice moved is that. One
-clarification is worth adding **if** r4 is being revised anyway, and it
-is about the API rather than the cut. The proposed wording, for the
-maintainer to accept or drop — this task does not edit the ADR:
+```yaml
+ADR-0038 r4:      revised. The record now says which state stays in a
+                  shell: rule state is the core's, view state is the
+                  shell's in its platform's own state library, and
+                  platform glue is the shell's and is not presentation
+the fvm guard:    cairn guards several folders and reads which from
+                  .cairn/cairn.yml; this repository pins mobile beside
+                  frontend, so F106 is no longer blocked
+an open note:     sealed and pushed by every sync pass — no second timer
+                  and no idle flush. Sealing on close comes from
+                  snapshots; a CRDT document can send a half-written
+                  sentence harmlessly, and one mechanism is less
+                  machinery during the migration. F108
+the sync timer:   the core owns the rule of when a pass is due and
+                  answers when to be asked again; the shell owns the
+                  timer and feeds lifecycle through the Lifecycle port.
+                  A worker and a phone have different facilities. F109
+who measures a picture:
+                  the shell, before it calls, with the platform's
+                  decoder; the attach command carries the bytes with
+                  width, height and mime as plain data and the core
+                  keeps the caps and the sniffing. The Image port goes:
+                  F108 changes the facade, F116 fills the numbers
+```
 
-> The core's surface is commands and one event stream, and it hands out
-> ids rather than handles. That is ADR-0038 r5's rule read forward, and
-> it is now load-bearing on both platforms rather than only in the
-> browser.
+The API sentence U008 drafted for r4 — that the core's surface is
+commands and one event stream and hands out ids rather than handles — is
+not in the record; r4's revision is about the cut.
 
 ## Open questions
 
@@ -216,17 +233,6 @@ task's own page.
 - Whether per-device preferences (theme mode, columns, sort) live in
   the core's `meta` table or in the shell; sort order feeds a
   projection, theme does not. **F109**.
-- Whether the core owns the sync schedule and the shell only feeds it
-  lifecycle and connectivity, which the three-kinds cut implies.
-  **F109**.
-- Where the `Image` port is filled: in Rust inside the Flutter binding,
-  or from Dart across a callback the bridge turns into a panic when the
-  isolate goes away. **F116**, and it changes what **F110** bridges.
-- **The `fvm` guard does not know about `mobile/`.** It refuses `fvm`
-  anywhere outside `frontend/`, and the directory is a constant in
-  cairn's own source, outside every keepclone checkout. Until it admits
-  the new tree, nothing in `mobile/` can be analysed or tested.
-  **F106**, and it blocks that task's preparation.
 
 ## Left by F101 and F098
 

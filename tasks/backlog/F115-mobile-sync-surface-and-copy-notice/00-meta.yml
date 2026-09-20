@@ -19,6 +19,7 @@ derives_from:
   - ADR-0032
   - ADR-0038
 created: 2026-09-20
+updated: 2026-09-20
 ai_confidence: 3
 ai_confidence_reason: >-
   Everything but the copy notice has a shipped Dart surface and a written page to port from; what a horizon copy says and where it appears has never been drawn or designed, and ADR-0032's cells were shaped when a fork was common.

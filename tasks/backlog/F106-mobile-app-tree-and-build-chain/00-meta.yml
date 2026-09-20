@@ -19,6 +19,7 @@ derives_from:
   - ADR-0042
   - ADR-0010
 created: 2026-09-20
+updated: 2026-09-20
 ai_confidence: 3
 ai_confidence_reason: >-
-  Grounded in U007's measured result and ADR-0042, but the fvm guard's frontend/ constant lives in cairn's own source outside this repository and nothing in mobile/ can be analysed until the maintainer decides how it admits the new tree; two smaller questions (armeabi-v7a, R8) are also open.
+  Grounded in U007's measured result and ADR-0042, and the guard now pins mobile beside frontend so nothing blocks preparation; two smaller questions (armeabi-v7a, R8) are still open and both move an acceptance criterion.

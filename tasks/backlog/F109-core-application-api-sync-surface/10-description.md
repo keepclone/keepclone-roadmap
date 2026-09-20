@@ -27,16 +27,18 @@ pass is due is unit 2's and the shell's."
 
 ```yaml
 the schedule:
-  the rule of when a pass is due is the core's; the shell feeds it
-  lifecycle and connectivity and nothing else. frontend/lib/sync/domain/
-  sync_scheduler.dart and doc: frontend/doc/architecture/sync-scheduler.md
-  are the specification — the two passes, the per-session stack, the
-  activation value, the failure classification and the API floor
+  the rule of when a pass is due is the core's; the timer is the shell's,
+  and the shell feeds lifecycle and connectivity and nothing else.
+  frontend/lib/sync/domain/sync_scheduler.dart and the page
+  frontend/doc/architecture/sync-scheduler.md are the specification —
+  the two passes, the per-session stack, the activation value, the
+  failure classification and the API floor
 the Lifecycle port:
-  the last of ADR-0038's five ports with no implementation (SecureStore
-  landed with F103, Image with F104). The shell says foreground,
-  background and going away; the core decides what that means, including
-  flush_on_exit. frontend/lib/core/lifecycle/ is what fills it today
+  the last of ADR-0038's ports with no implementation (SecureStore
+  landed with F103; F108 turns Image into fields on a command). The
+  shell says foreground, background and going away; the core decides
+  what that means, including flush_on_exit.
+  frontend/lib/core/lifecycle/ is what fills it today
 status:
   the two axes of ADR-0032 as a typed enum, never a string, so a shell
   switches on it exhaustively. StatusChanged carries no payload; the
@@ -58,14 +60,18 @@ labels and devices:
   past the API for them
 ```
 
+## Decided: the core owns the rule, the shell owns the timer
+
+The core decides when a pass is due and answers when to be asked again;
+each shell schedules that with the facility it has and feeds lifecycle
+events back through the `Lifecycle` port. A Web Worker and a phone have
+different timer facilities — the browser has no foreground service and
+Android has rules of its own — and the rule is the half that must not be
+written twice.
+
 ## Open questions
 
-- **Does the core own the timers, or only the rule?** The three-kinds cut
-  implies the core decides when a pass is due and the shell provides no
-  policy; whether the core also holds a timer, or answers "ask me again
-  in N seconds" and lets each platform schedule it, is undecided. The
-  browser has no foreground service and Android has its own rules.
-- Whether connectivity is a sixth port or part of `Lifecycle`.
+- Whether connectivity is a port of its own or part of `Lifecycle`.
 - Whether per-device preferences (theme mode, column count, sort order)
   live in the core's `meta` table or in the shell. Sort feeds a
   projection and belongs here; theme does not.
@@ -82,8 +88,9 @@ labels and devices — with no rule about when to sync left in Dart.
 
 # Acceptance Criteria
 
-- When a pass is due is decided in the core and tested there; the shell's
-  only input is lifecycle and connectivity. Everything
+- When a pass is due is decided in the core and tested there; the core
+  answers when to be asked again and holds no timer, and the shell's only
+  input is lifecycle and connectivity. Everything
   `frontend/doc/architecture/sync-scheduler.md` describes has a test in
   the core or a written reason why it is gone.
 - A `Lifecycle` port exists with a hand-written fake, and a flush on the

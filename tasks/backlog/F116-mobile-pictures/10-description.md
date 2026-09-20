@@ -1,10 +1,10 @@
-# Give mobile/ a note's pictures: picker, grid and viewer over the Image port
+# Give mobile/ a note's pictures: picker, grid and viewer
 
 # Abstract
 
 `F104` put a note's pictures in the core end to end — sealed, stored,
 transferred, freed — and no shell can add one or show one: there is no
-picker, no grid, no viewer, and nothing fills the `Image` port.
+picker, no grid, no viewer, and nothing measures a picked picture.
 
 # Context
 
@@ -16,7 +16,7 @@ What the core already offers (`core/crates/keepclone-core/src/account/
 attachments.rs`, and the page `core/doc/architecture/attachments.md`):
 
 ```text
-attach_picture(note_id, bytes, &impl Image) -> AttachmentRef
+attach_picture(note_id, bytes, width, height, mime) -> AttachmentRef
 attachment_bytes(address) -> Vec<u8>
 remove_attachment(note_id, address) -> Edit
 transfer_pass() -> TransferOutcome
@@ -24,11 +24,27 @@ retry_refused_attachments()
 attachments_not_on_device() -> usize
 ```
 
-The `Image` port **measures and nothing else** — no decode for display,
-no downscale, no re-encode. The byte cap, the pixel cap, the type sniffed
-from the leading bytes and the address are all rules in Rust, because "a
-rule a shell could get wrong is a rule written twice". A bounded copy is
-what a shell's picker asks the platform for.
+`F108` gives the command that shape. The byte cap, the pixel cap, the
+type sniffed from the leading bytes and the address stay rules in Rust,
+because "a rule a shell could get wrong is a rule written twice". A
+bounded copy is what a shell's picker asks the platform for.
+
+## Decided: this shell measures, before it calls
+
+The shell measures a picked picture with the platform's decoder and
+hands the bytes over with `width`, `height` and `mime` as plain data;
+the core never calls back into a shell. The core enforces both caps from
+those numbers and sniffs the type itself, and a picture arriving from
+another device already carries its dimensions in the note, so this unit
+measures only on attach.
+
+Why: Flutter's decoder knows every format the device produces — HEIC
+above all — and applies the camera's orientation tag; no callback means
+no failing-callback-becomes-a-panic path (`U007`), and the command stays
+message-shaped. One implementation covers Android and iOS, and the
+browser's is about twenty lines, so it is written twice in total. Cost
+accepted: the core trusts its own shell's numbers, and a wrong one
+distorts the layout of the person's own note and nothing else.
 
 ## What this unit draws
 
@@ -54,15 +70,6 @@ the card:       F112 reserves the space the Card's attachment plan
 
 ## Open questions
 
-- **Where the `Image` port is filled.** Filling a Rust trait from Dart
-  means a callback across the bridge, and `U007` measured what that
-  costs: `flutter_rust_bridge` assumes an `impl Fn(T) -> DartFnFuture<U>`
-  is infallible and **panics** when the Dart side cannot answer, which is
-  every app exit. Measuring a picture's header needs no platform at all,
-  so filling `Image` inside the Flutter binding in Rust — and leaving the
-  Dart-side shape to the browser, where it is genuinely needed — is the
-  cheaper answer. Decide it in preparation; it changes what `F110` has
-  to bridge.
 - Whether a picked picture crosses the bridge as bytes and what that
   costs: `U007` measured 8 MB at about 30 ms each way, which is fine for
   the 10 MB cap but is not free.
@@ -84,9 +91,10 @@ core.
 - A picture picked on a device is attached through `attach_picture`,
   appears in the editor's grid and on the card, and survives a sync pass
   to a second device.
-- The `Image` port is filled, and where it is filled is written down with
-  the reason; if it is filled from Dart, a Dart side that cannot answer
-  returns an error rather than panicking.
+- A picked picture is measured with the platform's decoder and attached
+  with its `width`, `height` and `mime` as plain data; no callback
+  crosses the bridge, and a picture the decoder cannot read is refused
+  in words a person can act on rather than throwing.
 - The grid matches `frontend/doc/architecture/attachment-grid.md`: Keep's
   row rule, the tile states, the mark for a picture not yet on the
   server, one decode per address, and eviction when a picture arrives.
@@ -106,7 +114,8 @@ core.
 
 - `F104`'s `50-result.md` and `core/doc/architecture/attachments.md`,
   including its four traps
-- `core/crates/keepclone-core/src/image.rs` — what the port is and is not
+- `core/crates/keepclone-core/src/image.rs` — what the measurement is
+  and is not; `F108` turns it into fields on the attach command
 - `ADR-0014`, `ADR-0034`, `ADR-0035`
 - `frontend/doc/architecture/attachment-grid.md`,
   `frontend/doc/architecture/attachments.md`;

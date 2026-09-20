@@ -28,9 +28,9 @@ phone it is 4.7 % of a 60 Hz frame and nobody will see it.
 - Whether the fix is a delta write, a debounce, or a write-behind, and
   whether it lives in `keepclone-document`, in the facade's session, or
   in `keepclone-storage`.
-- Whether it interacts with how `F108` decides to seal an open session.
-  Both change the same write path, so this is best sequenced after
-  `F108` even though it does not depend on it.
+- How it meets `F108`'s seal, which is every sync pass. Both change the
+  same write path, so this is best sequenced after `F108` even though it
+  does not depend on it.
 
 # Goal
 

@@ -97,18 +97,16 @@ The same file gains a **fourth registry**, `mobile:`, with
 pass on a tree that is still nearly empty. `frontend`'s registry is left
 alone; `F117` removes it.
 
+## The `fvm` guard admits `mobile/`
+
+`cairn guard bash` guards several folders and reads which from
+`toolchain.pins` in `.cairn/cairn.yml`; this repository pins `mobile`
+beside `frontend` (`5caa4e3`). `fvm flutter analyze` and
+`fvm flutter test` therefore run in the new tree from its first commit,
+and nothing here waits on the cairn repository.
+
 ## Open questions
 
-- **The `fvm` guard does not know about `mobile/`, and it is not in this
-  repository.** `.claude/settings.json` wires a `PreToolUse` hook to
-  `cairn guard bash`, which refuses `fvm` outside `frontend/`; the
-  directory is the constant `FRONTEND = "frontend"` in cairn's own
-  `bin/cairn_lib/guard/command.py`, outside every keepclone checkout.
-  Until that admits `mobile/`, no `fvm flutter analyze` and no
-  `fvm flutter test` can run in the new tree, and this task cannot
-  finish. Whether it becomes a list read from `.cairn/cairn.yml`, or a
-  second hardcoded name, is the maintainer's call in the cairn
-  repository. **This blocks preparation, not just execution.**
 - Whether `armeabi-v7a` is dropped from the pin entirely or kept as a
   measured-not-shipped target. `U007` built it; nothing ran on it.
 - Whether R8 is turned on for the release build in this task. It is off

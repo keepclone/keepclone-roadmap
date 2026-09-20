@@ -20,6 +20,7 @@ derives_from:
   - ADR-0038
   - ADR-0032
 created: 2026-09-20
+updated: 2026-09-20
 ai_confidence: 3
 ai_confidence_reason: >-
-  The Dart scheduler and status tracker are a complete specification of the behaviour, but whether the core holds the timers or only the rule, and whether connectivity is a port of its own, are undecided and change what the shell has to fill.
+  The Dart scheduler and status tracker are a complete specification of the behaviour and the maintainer has settled that the core owns the rule and the shell the timer; whether connectivity is a port of its own and where per-device preferences live are still open and change what the shell has to fill.

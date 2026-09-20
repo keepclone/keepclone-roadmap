@@ -48,9 +48,13 @@ note live, so as it stands the product's central promise does not hold.
 a second device appears in the phone's open editor without closing it" —
 in both directions: the other device cannot see this one's edit either.
 
-Whether the fix is a periodic seal, a seal per pass, or an explicit
-flush on the facade is this unit's call. Whatever it is, it has to leave
-undo, the anchors and the fork detection intact.
+**Decided: every sync pass seals the open note and pushes it.** No
+second timer, and no idle flush. Sealing on close comes from snapshots,
+where two edits of one note could not merge; with a CRDT document a pass
+may send a half-written sentence harmlessly, and one mechanism deciding
+when to send is less machinery to carry through the migration. An idle
+flush stays possible later if the uploads prove too chatty. The seal has
+to leave undo, the anchors and the fork detection intact.
 
 ## What this unit builds
 
@@ -68,8 +72,10 @@ the session:
              ok_or_else(missing("at")) on the way in, and U010 found the
              guard unreachable once it is an enum)
   attachments as operations: attach, remove, and what a picture's entry
-             is inside the note (F104 built the storage and the Image
-             port; this gives them a place in the editor's vocabulary)
+             is inside the note (F104 built the storage; this gives it a
+             place in the editor's vocabulary). The attach command
+             carries the bytes with width, height and mime as plain
+             fields — see below
   undo/redo + can_undo / can_redo
 anchors:
   the shell holds a caret across a remote edit by asking the core to hold
@@ -90,13 +96,33 @@ offsets:
   tests, so the conversion stays on the shell's side and F113 owns it
 ```
 
+## Decided: the shell measures a picture, and the `Image` port goes
+
+The shell measures a picked picture with the platform's decoder before
+it calls, and the attach command carries the bytes together with
+`width`, `height` and `mime` as plain data; the core never calls back
+into a shell. The core still enforces the byte cap and the pixel cap
+from those numbers and sniffs the type from the leading bytes itself,
+and a picture arriving from another device already carries its
+dimensions in the note, so a picture is measured only when it is
+attached.
+
+Why: the platform's decoder knows every format the device produces —
+HEIC above all — and applies the camera's orientation tag; no callback
+means no failing-callback-becomes-a-panic path (`U007`), and the command
+stays message-shaped. Flutter's decoder is one implementation for
+Android and iOS and the browser's is about twenty lines, so it is
+written twice in total. Cost accepted: the core trusts its own shell's
+numbers, and a wrong one distorts the layout of the person's own note
+and nothing else.
+
+`F104` built `Image` as a port passed per call —
+`attach_picture(note_id, bytes, &impl Image)` over
+`measure(bytes) -> PictureSize`. That parameter becomes fields on the
+attach command here; `F116` is the shell that fills them.
+
 ## Open questions
 
-- **How an open note is sealed.** Periodic, per pass, or a flush the
-  shell calls. A periodic seal writes a version the person did not ask
-  for; a seal per pass makes a pass write; a flush puts the rule back in
-  the shell, which `P001` refuses. Decide it with the fork detection and
-  the snapshot cadence (`ADR-0016`, `ADR-0027`) in view.
 - Whether `flutter_rust_bridge` carries `std::ops::Range<usize>` decides
   whether the six variants keep it or become `from`/`to` pairs. `F107`
   answers it; if it has not, this unit must.
@@ -131,7 +157,14 @@ it has open reaches the other devices too.
   edited in turn undo one at a time.
 - Attachments have operations in the editor's vocabulary, and a note's
   pictures survive an open/edit/close round trip (`F104`'s tests stay
-  green).
+  green, with the numbers handed in).
+- The attach command carries `width`, `height` and `mime` as plain
+  fields, no `Image` trait is passed or called, and the byte cap, the
+  pixel cap and the type sniffing still refuse what they refused.
+- `core/doc/architecture/attachments.md` and `ADR-0038` are made true in
+  the same commit: the page describes a picture measured by the shell,
+  and the record — which names `Image` among the five ports a shell
+  fills — is revised to four.
 - Line attributes (heading, checked, indent) and spans with marks cross
   as typed data; no shell has to parse a body.
 - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,

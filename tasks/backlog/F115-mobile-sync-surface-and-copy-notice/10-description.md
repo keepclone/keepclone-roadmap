@@ -42,7 +42,9 @@ the copy notice: the notice itself, and the screen that reviews a copy —
                  (frontend/doc/architecture/conflict-review.md,
                  note_copy_text.dart)
 the lifecycle:   the observer that fills F109's Lifecycle port, including
-                 the flush on the way out. frontend/lib/core/lifecycle/
+                 the flush on the way out, and the timer that asks the
+                 core again when it said to — F109 owns the rule, a shell
+                 owns the timer. frontend/lib/core/lifecycle/
                  is the reference; hold_the_closing_tab_web.dart does not
                  come to a phone
 ```

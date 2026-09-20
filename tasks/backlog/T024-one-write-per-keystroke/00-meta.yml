@@ -15,6 +15,7 @@ ICE: 224
 evidence_confidence: 10
 consistency: 8
 created: 2026-09-20
+updated: 2026-09-20
 ai_confidence: 2
 ai_confidence_reason: >-
   The cost is measured twice, natively and in two browsers, but nothing has examined which of a delta write, a debounce or a write-behind is the fix or which crate it belongs in, and that choice moves the acceptance criteria.
