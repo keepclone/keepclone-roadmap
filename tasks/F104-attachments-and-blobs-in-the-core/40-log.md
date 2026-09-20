@@ -383,3 +383,116 @@ Left alone deliberately: `core/crates/keepclone-core/src/account.rs:13`
 of F103, as the baseline entry records. This task's edits to that file
 did not land on it, and rewriting a module comment this task did not
 touch would widen the diff a reviewer has to read.
+
+## Review findings, fixed on `agent1`
+
+Five findings from the maintainer's review, each fixed in this pass. The
+blocker first, because the orderings are what its rule rests on.
+
+**A pending blob's bytes were never freed.** `free_unnamed` considered
+only rows in a state other than pending, and `blobs::forget` had no
+other caller: a picture attached and removed before its first upload
+kept up to 10 MiB on the device for good — no note named it, so no pass
+would ever send it, and the free refused it because "the only copy there
+is" was read as "never". The rule now: a row goes when no note names it
+and, if it is pending, `blob_deletes` no longer holds its address. The
+orderings walked, and what each leaves on disk:
+
+```yaml
+removed before the first transfer pass, delete not yet sent:
+  kept. The debt says the removal has not reached the account
+the delete has gone out and settled:
+  freed, row and bytes, in the next transfer pass
+the note deleted with a confirmed and a pending picture on it:
+  both freed once the pass has sent both deletes
+removed, then the same address named again before the free:
+  kept, and uploaded — the free reads what the notes name inside its
+  own transaction, so the second note's name is seen
+the removal arrives from another device (no local debt):
+  freed at once. That device owes the server the delete (§5), and a
+  blob no note names is never uploaded from here either
+no note ever named the address:
+  freed. Nothing can ask for it, and nothing was ever owed
+```
+
+Tests: `the_free_lets_go_of_every_picture_whose_note_and_delete_have_gone`
+(fails without the fix: the pending row and its bytes survive),
+`a_picture_whose_delete_is_still_owed_keeps_the_only_copy_of_it` (fails
+without it on its second half) and
+`a_picture_named_again_before_the_free_is_kept_and_still_uploaded`, which
+is the guard against the fix freeing too much.
+`a_blob_no_record_names_is_not_uploaded_and_stays_pending` asserted the
+leak in its name: it is now
+`a_blob_no_record_names_is_never_uploaded` and asserts what it was about.
+
+The finding named `keepclone-core/tests/attachments.rs:367`; the test
+that asserted the leak is `keepclone-sync/tests/attachments.rs:367`. The
+core-level test at that line is about a sign-out and is untouched.
+
+**The hash on a record was never checked.** It went verbatim into a URL,
+and a resolver reads `..` in a path, so a record naming
+`../../sync/records/{id}` would have aimed a blob's `DELETE` at another
+endpoint. Two guards, following what the engine already does rather than
+inventing a third answer: `wire::blob_path` returns
+`SyncError::NotABlobAddress` (a typed error — the shape is not a
+quarantine question, because the record opens and reads perfectly well
+and quarantining it would freeze a note over one entry), and every read
+of what the notes name drops an entry whose hash is not an address, so
+one never becomes a debt, an upload, a download or a missing count. The
+edit that takes such an entry off a note still lands and queues nothing:
+refusing it would leave a note carrying something nobody can remove.
+Test: `a_record_naming_a_path_instead_of_an_address_reaches_no_url`.
+
+**The fork's re-seal re-ordered the copy's list.** Fixed rather than
+recorded: it needed no new document operation. Every entry is written
+again in the order it stood in, each in a commit of its own, because a
+tag is `<lamport>.<peer>.<counter>` and only a commit moves the lamport
+— ten adds inside one change would sort `10` between `1` and `2`. Test:
+`a_horizon_copy_draws_its_pictures_in_the_order_the_note_had`.
+
+Writing that test took three attempts, and the reason is worth keeping:
+the order of two entries added on two devices is decided by
+`(lamport, peer)`, and when the lamports tie the random peer id decides.
+A test that let the phone attach straight after the laptop passed or
+failed by which peer id was drawn. It now has the phone type before it
+attaches, which puts its lamport clearly ahead, and asserts the note's
+order before the fork as well — so a run where that assumption stops
+holding fails loudly instead of passing for the wrong reason.
+
+**The measurement ran on every `cargo test`.** Two 10 MiB pictures, ~6 s
+in a debug build, for a number cargo hides and an assertion the tests
+above already make. It is `#[ignore]`d, and `doc/toolbox.md` has a row
+of its own for it (release, `--nocapture`), which is where
+`attachments.md` now points. Re-run under the new code in debug: 5.28 s
+against 21.9 ms, the same shape as the recorded 6.2 s / 24 ms. The
+release numbers on the page were not re-measured — no release build on
+this machine, where disk is short — and nothing in this pass changes
+what the re-seal does per picture.
+
+**Blob size leakage was written down nowhere.** A blob is the plaintext
+and 117 bytes, unpadded, so the row's length is the file's length; a
+record gets ADR-0041's padding and an attachment does not. Stated as a
+fact and its reason in `doc/security.md` under what the server knows
+anyway, and on `attachments.md` beside the framing. No ADR was written:
+this pass records a property of the design as built, and
+`doc/adr/` belongs to another agent this session.
+
+Judgement calls, each open to veto:
+
+- **The pending row waits for the debt, not merely for the notes.**
+  Freeing it the moment no note names it would be simpler and would also
+  have closed the finding. The debt is kept as the second condition
+  because it is the only local record that the removal has not reached
+  the account, and freeing before it has cannot be undone.
+- **A misshapen hash is dropped, not quarantined.** The record is
+  readable and every other entry on it is fine; `apply.rs` quarantines a
+  row it cannot open, which is not this case.
+- **`blob_path` returns a `Result` rather than taking a checked type.**
+  An address type through `blobs.rs`, the engine and the facade is the
+  tidier answer and a much larger diff than this task's remainder
+  deserves; it is in the result's follow-ups.
+
+A pre-existing wrinkle this pass leaves alone, also in the follow-ups:
+naming an address again after its delete is queued does not take the
+delete off the queue, so the pass tells the account to delete a blob a
+note names, and the upload that follows is answered `blob_deleted`.
