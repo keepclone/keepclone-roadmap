@@ -1,9 +1,12 @@
 # Result
 
 Branch `feat/F113-mobile-editor-text-body`, one commit,
-`1b6a2f4dd019710289dbf45afdd6e18c98c3d314`, onto
-`be400e5878568489e0c56e714d4a49817ab499a9`. Nothing pushed. The
-pre-squash tip was `4b47a2b`.
+`c1af3be1f559c2083c38c82fcb69a3e391dcae6d`, onto
+`be482b78d67dfb2fad1edf4441e9d967d8d34073` (T024). Nothing pushed.
+
+The first review returned BLOCK; this is the state after that pass. The
+pre-fix tip was `1b6a2f4`, and what changed since is in `40-log.md`
+under "After the review".
 
 ## Commit
 
@@ -16,23 +19,34 @@ the rules are the core's, and what is left is the mapping between
 two counting systems and the question of when a field may be
 written to.
 
-A durable commit per keystroke is 11-17 ms, so a field that awaited
-one would stutter and, worse, rewind when a stale answer landed
-after two newer characters. The field is optimistic instead: the
-operations go in order and are never awaited, and it is written
+A durable commit per keystroke is a round trip, so a field that
+awaited one would stutter and, worse, rewind when a stale answer
+landed after two newer characters. The field is optimistic instead:
+the operations go in order and are never awaited, and it is written
 back only when the core says it moved the text, refused an edit,
 took another device's, or lost the session.
 
 Three things follow, and each is a test. A generation counts what
 the fields accepted, so an answer read while somebody was typing is
 discarded rather than written. A reconcile waits for a composing
-region to close, because writing one restarts the input method and
-loses what was being composed. And the caret is held by an anchor
-before a remote edit can land, so it names the character it was on
-rather than an offset that has moved.
+region to close — asked again after its own round trips, because a
+region can open over text that does not change and no generation
+sees that. And the caret is held by an anchor before a remote edit
+can land, so it names the character it was on rather than an offset
+that has moved.
+
+Where a value alone is ambiguous the caret settles it: which of two
+identical characters was typed, and whether a removal was a
+backspace or a forward delete. Both decide where the CRDT puts the
+change.
+
+Every way out of the screen closes the session first, trashing
+included: nothing else closes one, and a note left open keeps its
+undo stack and its carets for the life of the process.
 
 The mapping is four pure files with no Flutter, no note and no core
-client in them, so the per-line fields inherit it unchanged.
+client in them, and every offset it emits takes a line's start, so
+the per-line fields inherit it unchanged.
 
 Closes F113
 ```
@@ -71,7 +85,8 @@ mobile/lib/notes/editor/input/:
                          scalars exactly once
   title_operations.dart  the same, for the title's delete and insert
   note_text.dart         Note.lines -> the body's text and its runs
-  -> no Flutter, no note id, no core client. F114 reuses them unchanged
+  -> no Flutter, no note id, no core client. F114 reuses them
+     unchanged, and passes its line's start as `baseScalars`
 
 mobile/lib/notes/editor/:
   open_note_editor.dart      the view state: the session, the keystroke
@@ -113,11 +128,11 @@ already carry every command used.
 
 ## Tests
 
-138 green, from 21 at the baseline.
+168 green, from 21 at the baseline.
 
 ```text
 cd mobile && fvm flutter analyze                     No issues found!
-cd mobile && fvm flutter test                        +138: All tests passed!
+cd mobile && fvm flutter test                        +168: All tests passed!
 cd mobile && fvm dart format --output=none --set-exit-if-changed .   clean
 cairn arch check 2>&1 | grep "mobile/" | wc -l       0
 grep -rn "^import 'package:keepclone_core" mobile/lib | wc -l            1
@@ -133,8 +148,10 @@ library built**, which is what a fresh checkout runs.
 
 The seven permanent failures are each a test in
 `open_note_editor_test.dart`, and each was shown to go red by breaking
-the production line it guards — the mutations and their red output are
-in `40-log.md`.
+the production line it guards. The review's three blockers and its
+seven unpinned behaviours were pinned the same way — nineteen mutations
+in all, each red on an assertion. Every one is in `40-log.md` with its
+output.
 
 The rest of the claims the plan asked the suite to carry:
 
@@ -159,6 +176,31 @@ backing out:             an empty note this screen made is trashed and
 a trashed note:          keyboard down, pin/archive/formatting greyed,
                          undo and redo gone, and a tap answers "Notes in
                          Trash cannot be edited." with a Restore
+```
+
+And what the review added:
+
+```yaml
+a held reconcile runs:   a remote edit lands after ONE keystroke and
+                         nothing stays owed; a discarded answer is asked
+                         for again with no further keystroke
+one CloseNote, ever:     after a trash, after a delete forever, after a
+                         restore-and-pop and after a plain back — and
+                         never two, however the screen was left
+a region is never
+written over:            one that opens DURING the note read holds the
+                         write, the composing range survives, and the
+                         text arrives when it collapses
+order:                   a correction is the delete then the insert; a
+                         pasted block keeps its pieces in order
+which removal:           a forward delete and a backspace are told apart
+                         by where the caret was
+scalars at the anchor:   HoldCaret over non-BMP text counts scalars
+no anchor yet:           a remote edit before the first anchor answers
+                         keeps the raw offset, and the caret slides
+the caret settles it:    a repeated character, and a repeated emoji,
+                         land where the caret says
+a line's start:          every offset bodyOperations emits takes it
 ```
 
 ## Documentation
@@ -197,7 +239,7 @@ other four need no server.
 | 1 | a composing region opens, and typing through it leaves the field and the core in agreement | | | |
 | 2 | autocorrect replacing a word produces a delete and an insert over the range the keyboard touched, and nothing wider | | | |
 | 3 | an emoji or ZWJ sequence from the keyboard's own picker round-trips, and one backspace removes one grapheme | | | |
-| 4 | a remote edit landing mid-composition does not restart input or lose what is being composed | | | |
+| 4 | a remote edit landing mid-composition does not restart input or lose what is being composed — **and, read back afterwards, WHERE the remote text and the composed text each landed**, since an operation computed during that window carries an offset the import has moved (the trap on the editor's page) | | | |
 | 5 | 1–3 under Samsung's keyboard | | | |
 | 6 | 1–3 under a Japanese or Chinese IME | | | |
 
@@ -205,11 +247,27 @@ Whatever these find goes on `mobile/doc/architecture/editor.md` as a
 `trap:`. If 1 or 4 fails, the fix is the reconcile's wait condition in
 `open_note_editor.dart` and nowhere else.
 
+**There is no by-hand route to a read-only note.** The probe's
+`write a note` action creates a note and opens the editor on it, and
+nothing on a handset passes `readOnly: true` — the trash screen that
+will is `F112`'s. So the trashed-note behaviour (keyboard down, greyed
+controls, "Notes in Trash cannot be edited.", Restore) is covered by
+widget tests only until `F112` lands, and is not one of the six above.
+
 ## Follow-up
 
 Each a one-line task, none of them blocking.
 
 ```yaml
+an edit computed during the reconcile window carries a stale offset:
+  between a remote edit reaching the core and the reconcile writing the
+  field, offsets are against the older text, so a character typed then
+  lands shifted by what the import inserted before it. Nothing in the
+  shell can rebase it — it is handed a note, not a diff — and the fix is
+  the core's: an edit that names the version it was computed against.
+  Bounded (one round trip, or one composition under D2) and written up
+  as a trap
+
 the marks show no on-state:
   H1/H2/Aa draw which is on, because a line's heading is on the Note.
   B/I/U do not: under a caret the answer is the session's pending

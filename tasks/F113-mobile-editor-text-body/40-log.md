@@ -190,3 +190,260 @@ second-keyboard and CJK checks need a physical handset and an APK built
 from a checkout that has a core build; neither is in this worktree, and
 no Rust was compiled here. They are listed unanswered in `50-result.md`
 for the maintainer.
+
+---
+
+# After the review
+
+The review verdict was BLOCK: three reproduced defects in
+`open_note_editor.dart`, four pieces of behaviour a mutation left green,
+and three smaller corrections. Everything below is that pass. The suite
+went from 138 tests to 168.
+
+## The three blockers, and the one thing they had in common
+
+All three are the same shape — **state read at a gate, and acted on
+after awaits that can change it** — which is why they are written up
+together on `mobile/doc/architecture/editor.md` rather than as three
+unrelated bugs.
+
+### A remote edit was dropped, and one more keystroke hid it
+
+`_reconcileNow` put its re-trigger *after* the try/finally. Every branch
+that gives up early — the generation moved, the screen went — returns
+from inside the try, so the trailing `_reconcileWhenReady()` was reached
+only on the one path that had nothing left to do. With `_reconciling`
+still true at every earlier trigger, nothing else could restart it
+either.
+
+The interleaving that shows it: a remote edit arrives, the note read is
+withheld, one keystroke lands, its edit answers, the read is released —
+the answer is discarded because the generation moved, the reconcile is
+re-armed, and it is never run again. The field keeps the old text and
+`pendingReconcile` stays `remote` for good.
+
+The suite missed it because a *second* keystroke unwedges it, and "a
+late answer does not rewind the field" ends in exactly the wedged state
+while asserting only that nothing was rewound. That test now asserts the
+end state as well.
+
+### Trashing a note leaked its session
+
+`_leaving` set `_closed = true` and only then awaited the trash. The
+screen pops, disposes, and calls `leave()` — which saw `_closed` and
+returned without sending anything. `CloseNote` was never sent.
+
+Nothing else closes a session: the core's `trash` and `delete_forever`
+do not, and `application-api.md` says there is no reaper, so the note,
+its undo stack and its carets stay for the life of the process. Every
+exit now goes through one `_closeSession`, and it runs *before* the flag
+the pop's own `leave` reads. A second flag, `_left`, is what keeps the
+discard from happening twice.
+
+### A value was written into an open composing region
+
+`_reconcileWhenReady` asked `body.isComposing` before two bridge round
+trips, and `_show` wrote after them without asking again. A region
+opening over text that does not change is invisible to every other
+guard: the delta is empty, so no generation moves. The question is now
+asked again immediately before the write.
+
+## The fourth instance of that shape
+
+Asked for by the reviewer, and found: **`open()` and `refresh()` both
+write into the controller after their awaits with no check that the
+screen is still there.** `open()` awaits `openNote` and then `note`
+before calling `_show`; `refresh()` awaits `note` before `showRuns`.
+Between those the route can pop and dispose — and `showRuns` notifies a
+disposed `ChangeNotifier`, which throws, where doing nothing is the
+right answer. Both now return early on `_disposed || _closed`.
+
+The three the reviewer offered as candidates were checked and are not
+instances:
+
+```yaml
+the title field:   its write is inside _show, so the composing re-check
+                   added for blocker 3 already covers it — that check
+                   asks both fields
+the refusal path:  _afterRefusal sets a reason and calls
+                   _reconcileWhenReady, which re-reads every gate it
+                   needs; it writes nothing itself
+NoteNotOpen:       the reopen is inside _reconcileNow, before the same
+                   awaits and behind the same re-checks as any other
+                   reason
+```
+
+## Where a value alone is ambiguous, the caret settles it
+
+Two of the smaller items turned out to be one finding. A reported value
+does not say which of two identical characters was typed (`aaa` ->
+`aaaa` reads as an insertion at 3 whichever `a` was made), and it does
+not say whether a one-character removal was a backspace or a forward
+delete — both leave the caret at the delta's start.
+
+Both are answerable, and neither needs a key event:
+
+```yaml
+which character:  the collapsed caret in the NEW value. The insertion
+                  started at caret - inserted.length when rebuilding
+                  from there gives the reported text exactly; otherwise
+                  the spanning diff stands. The same from the caret
+                  forward for a deletion
+which removal:    the collapsed caret in the OLD value, which
+                  _shownSelection already holds. A range after it is a
+                  forward delete, a range before it a backspace; an
+                  unknown earlier caret reads as a backspace, which is
+                  what a soft keyboard sends
+```
+
+So item 10 did **not** have to be left. `Operation.deleteForward` is
+sent when the deleted range was after the caret, and the plan's note
+that only a backspace takes back an automatic marker edit is what makes
+the distinction worth drawing rather than collapsing.
+
+## `bodyOperations` takes a line's start
+
+`int baseScalars = 0`, added to every `at`, `end` and `caret` it emits.
+The reviewer is right that F114's per-line field could not otherwise
+place its operations in the body's offsets without a second conversion
+beside the first — which is exactly the two-mappings-that-disagree
+failure the pure layer exists to prevent. The default keeps this unit's
+behaviour unchanged.
+
+## Proving the new tests can fail
+
+Ten mutations, each on the production line its test guards, each red on
+an assertion rather than at load.
+
+```text
+=== B1 the re-trigger moved back below the try/finally
+--- a remote edit lands after ONE keystroke, and nothing is owed
+  Expected: 'xyzabcd'
+  Actual: 'abcd'
+  Which: differs at offset 0:
+    xyzabcd
+    abcd
+    ^
+  test/notes/editor/open_note_editor_test.dart 238:33
+
+=== B2 _leaving sets _closed instead of closing the session
+--- trashing the note closes it, and the pop does not close it again
+  Expected: <1>
+  Actual: <0>
+  Which: is not equal
+  test/notes/editor/open_note_editor_test.dart 280:30
+
+=== B3 the composing re-check after the awaits removed
+--- a region opening while the note is being read holds the write
+  Expected: 'ab'
+  Actual: 'xyzab'
+  Which: differs at offset 0:
+    ab
+    xyzab
+    ^
+  test/notes/editor/open_note_editor_test.dart 353:31
+
+=== 4 the operations of one value sent reversed
+--- a correction is the delete and then the insert
+  Expected: [Operation.deleteText(at: 1, end: 3), Operation.insertText(at: 1, text: he)]
+  Actual: [Operation.insertText(at: 1, text: he), Operation.deleteText(at: 1, end: 3)]
+  Which: at [<0>] is <Operation.insertText(at: 1, text: he)>
+  which does not equal <Operation.deleteText(at: 1, end: 3)>
+  test/notes/editor/open_note_editor_test.dart 376:27
+
+=== 5 caretCollapsedAtStart drops the `== delta.start`
+--- a caret nowhere near the change is a range delete
+  Expected: <Operation.deleteText(at: 3, end: 4)>
+  Actual: <Operation.backspace(caret: 4)>
+  Which: is not equal
+  test/notes/editor/open_note_editor_test.dart 438:9
+
+=== 6 HoldCaret sends raw UTF-16 units
+--- the caret held is counted in scalars, not in units
+  Expected: <3>
+  Actual: <5>
+  Which: is not equal
+  test/notes/editor/open_note_editor_test.dart 452:7
+
+=== 7 a caret is resolved although no anchor ever answered
+--- a remote edit arriving before the anchor does keeps the raw offset
+  Expected: <8>
+  Actual: <12>
+  Which: is not equal
+  test/notes/editor/open_note_editor_test.dart 474:47
+
+=== 8 the caret does not settle an ambiguous delta
+--- a repeated character is placed where the caret says
+  Expected: <1>
+  Actual: <3>
+  Which: is not equal
+  test/notes/editor/input/text_delta_test.dart 127:26
+
+=== 9 baseScalars ignored
+--- a line's start moves an insert into the body's offsets
+  Expected: [Operation.insertText(at: 13, text: k)]
+  Actual: [Operation.insertText(at: 3, text: k)]
+  Which: at [<0>] is <Operation.insertText(at: 3, text: k)>
+  which does not equal <Operation.insertText(at: 13, text: k)>
+  test/notes/editor/input/body_operations_test.dart 149:9
+
+=== 10 a forward delete sent as a backspace
+--- the caret staying where the deletion began is a forward delete
+  Expected: [Operation.deleteForward(caret: 1)]
+  Actual: [Operation.backspace(caret: 2)]
+  Which: at [<0>] is <Operation.backspace(caret: 2)>
+  which does not equal <Operation.deleteForward(caret: 1)>
+  test/notes/editor/input/body_operations_test.dart 199:9
+```
+
+## A test that failed for the right reason, and taught something else
+
+The anchor test (item 7) failed on its first run with the caret at 12
+rather than 8 — a resolved caret, although every `HoldCaret` was being
+withheld. Two things were wrong, and the second was the one worth
+recording.
+
+First, withholding was switched on *after* `open()`, and `open()`'s own
+`_show` holds a caret; that anchor had already answered. Second, and the
+reason the diagnosis took two rounds: the edit meant to move the
+withholding earlier **silently did not apply**. The patch script matched
+a literal that `dart format` had since reflowed onto different lines,
+and a `str.replace` that matches nothing changes nothing and reports
+nothing — so two runs were spent debugging production code that was
+never wrong. Every later patch in this pass asserts its anchor is
+present before writing.
+
+The behaviour itself is now pinned: with no anchor answered, the field
+keeps the offset it is drawing and the caret slides, which is what the
+first moments of a freshly opened note actually do. It is on the doc
+page beside the anchor rule.
+
+## The window nothing in the shell can close
+
+Holding the reconcile (D2) has a cost the plan did not state, and it is
+not that the field looks stale. Between a remote edit reaching the core
+and the reconcile writing the field, the shell computes offsets against
+the older text — so a character typed in that window lands shifted by
+whatever the other device inserted before it: the person means
+`oat Oat !milk`, the core is told `at: 4`, and the note reads
+`oat !Oat milk`.
+
+Rebasing it in Dart would need to know what the import inserted, and the
+shell is handed a note rather than a diff. The window is one round trip
+in the ordinary case and one composition under D2. The fix is the
+core's — an edit naming the version it was computed against. Written up
+as a `trap:` on the editor's page, because the next reader would
+otherwise assume the anchor covers it: it does not, since an anchor says
+where a caret goes after an import, not what an operation computed
+before one should become.
+
+## Rebase
+
+`main` had moved to `be482b7` (T024, core-only, sharing no file with
+this branch). `git rebase --onto be482b7 be400e5` applied with no
+conflict, and the three working commits were squashed back to one. The
+pre-fix tip was `1b6a2f4`; the branch is `c1af3be` on `be482b7`.
+
+The commit body gained the caret-settles-ambiguity and
+closes-the-session-once claims, and dropped the "11-17 ms" figure, which
+is T024's to state now that it has landed.
