@@ -19,6 +19,23 @@ recovery kit and the device list, generic over an `Http` port and a
 `SecureStore` port, and proved the path against a live server. What is
 missing is the platform's half: a keychain, and screens.
 
+`T026` then turned all of it into commands and `F109` added the devices,
+so the vocabulary these screens drive is settled rather than expected
+(`core/doc/architecture/application-api.md`):
+
+```yaml
+phases:   NoAccount | Enrolled | Open, with PhaseChanged{phase} as the
+          event. There is no "Locked": the passphrase is asked of a NEW
+          device adopting the account's keys, never of this one
+commands: ServerInfo, CreateAccount, Enrol, RestoreKeysAndEnrol, Open,
+          SignOut, Passphrase, SetPassphrase, RemovePassphrase,
+          RestoreKeys, RecoveryKit, ApiKeys, MintApiKey, RevokeApiKey
+          (T026), and Devices, RenameDevice, RevokeDevice (F109)
+refusals: a command that does not fit the phase is refused before any
+          work; ServerDescription.too_old is derived in the core, so
+          the screen reads a verdict rather than comparing versions
+```
+
 ## What is ported, and from where
 
 ```yaml
@@ -66,9 +83,22 @@ is sent.
   see (`ADR-0001`: the device token and the request metadata, never note
   content) and lets the person continue.
 - Whether "non-local" means loopback and RFC1918, or loopback only.
-- Whether a keychain that refuses is a blocking error or a degraded
-  enrolment. `F103` made the core survive it; the screen has to say
-  something.
+
+## A keychain that refuses
+
+Settled on the core's side, so the screen reads a verdict rather than
+deciding one:
+
+```yaml
+unreachable at construction:  a Session::new error — there is no
+                              session, and the app cannot go on
+a refused write:              Failure::SecureStoreRefused, and
+                              Failure::SecureStoreUnavailable where the
+                              store is there and will not answer
+```
+
+What is left for this unit is what each of the two says to a person,
+which is wording rather than a branch.
 
 # Goal
 
@@ -84,9 +114,11 @@ their devices and signs out — with no key and no HTTP call in Dart.
 - `SecureStore` is filled by `flutter_secure_storage`, and the keys and
   the token live there (`ADR-0008`); `ADR-0038`'s `built_note` records
   that the port now has a shell.
+- The screens route on `Phase` and `PhaseChanged{phase}` and on nothing
+  of their own; no Dart re-derives whether a server is too old.
 - Widget tests cover each screen against the hand-written fake, with no
   core library present, including the refusals `F103`'s ladder can
-  answer with.
+  answer with and both `SecureStore` failures.
 - A non-local `http://` address raises a warning before anything is sent,
   and the warning says what is exposed and what is not.
 - No Dart file in `mobile/` holds a key, speaks HTTP, or knows the
@@ -101,6 +133,10 @@ their devices and signs out — with no key and no HTTP call in Dart.
 - `F103`'s `50-result.md` and `core/doc/architecture/account.md` — the
   ladder, the write order, what each refusal leaves behind, and the
   follow-up "no shell fills `SecureStore` yet"
+- `T026`'s `50-result.md` and
+  `core/doc/architecture/application-api.md` — the three phases, the
+  commands each one takes, and the failures they answer with
+- `F109`'s `50-result.md` — `Devices`, `RenameDevice`, `RevokeDevice`
 - `ADR-0008`, `ADR-0019`, `ADR-0020`, `ADR-0005`, `ADR-0004`;
   `ADR-0042`'s "What a person can connect to"
 - `doc/recovery.md`, `doc/encryption.md`

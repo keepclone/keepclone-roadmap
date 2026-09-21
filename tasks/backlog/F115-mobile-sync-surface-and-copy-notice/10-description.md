@@ -3,9 +3,9 @@
 # Abstract
 
 `mobile/` says nothing about sync: no status, no held or quarantined
-rows, no lifecycle observer filling the core's port — and the copy a
-returning device keeps after the ninety-day horizon has never had a
-screen on any shell.
+rows, nothing feeding the core lifecycle or running the timer it asks
+for — and the copy a returning device keeps after the ninety-day horizon
+has never had a screen on any shell.
 
 # Context
 
@@ -15,7 +15,33 @@ builds; does not touch `api.rs`. Runs beside `F111`, `F112`, `F113` and
 
 `ADR-0032` settles what the app says about sync: one status on two axes,
 behind every surface. The Dart side classified it itself; after `F109`
-the core answers a typed value and the shell only draws it.
+the core answers a typed `Status` — activity, health, loudness,
+severity, remedy, the counts and the facts — and the shell only
+switches on it.
+
+`F109` is built, so the vocabulary this unit draws against is settled
+rather than expected (`core/doc/architecture/application-api.md`):
+
+```yaml
+Schedule:   next_pass_at, next_transfer_at, next_status_change_at —
+            absolute millis, or None. The core owns the rule, the shell
+            owns the timer and asks Schedule when to be asked again
+Lifecycle:  a Command, not a port. Lifecycle{Foreground|Background|
+            GoingAway}: Foreground makes a pass due, Background stops
+            the schedule and seals and sends, GoingAway seals and sends
+            and leaves the schedule alone
+rows:       HeldRow and QuarantinedRow, each id, kind, reason and
+            error_type and no payload; RetryHeld{record_id} -> Done or
+            NoHeldRow, and can_retry is true only for a row the server
+            refused for good
+notices:    NoticeRaised{note_id, copy_id, cause} as an event, Notices
+            to list what is unacknowledged, AcknowledgeNotice(id)
+```
+
+**Connectivity is fed nowhere.** `F109` settled it: offline is derived
+from the pass, which is the only source that cannot lie, and a shell
+that knows the network came back asks for a pass — which is what "sync
+now" already is.
 
 **The copy notice is the one surface nothing has ever drawn.** `F101` and
 `F098` left it: a device that comes back after the ninety-day horizon
@@ -31,9 +57,11 @@ the indicator:   sync_status_icon.dart, sync_status_text.dart — the two
                  axes, how loud each cell is, and the activity floor
                  (frontend/doc/architecture/sync-status.md)
 the sync screen: sync_screen.dart — last successful pass, what failed
-the held rows:   the outbox gate's five reasons (ADR-0028) and the
-                 quarantine (ADR-0024), each with what it is waiting for
-                 and a retry. F046 is the screen this replaces;
+the held rows:   the outbox gate's three reasons (ADR-0028 —
+                 FrozenByQuarantine, RejectedPermanently,
+                 NeedsANewerWriter) and the quarantine (ADR-0024), each
+                 with what it is waiting for and, where can_retry says
+                 so, a RetryHeld. F046 is the screen this replaces;
                  record_attention_text.dart is its wording
 the banners:     systemic_hold_banner.dart (a full account, ADR-0035),
                  update_required_banner.dart (the API floor, ADR-0029)
@@ -41,12 +69,12 @@ the copy notice: the notice itself, and the screen that reviews a copy —
                  both sides shown, and the three outcomes
                  (frontend/doc/architecture/conflict-review.md,
                  note_copy_text.dart)
-the lifecycle:   the observer that fills F109's Lifecycle port, including
-                 the flush on the way out, and the timer that asks the
-                 core again when it said to — F109 owns the rule, a shell
-                 owns the timer. frontend/lib/core/lifecycle/
-                 is the reference; hold_the_closing_tab_web.dart does not
-                 come to a phone
+the lifecycle:   the observer that sends Lifecycle{Foreground},
+                 {Background} and {GoingAway} as the app moves, and the
+                 timer the shell runs on the three timestamps Schedule
+                 answers with — F109 owns the rule, a shell owns the
+                 timer. frontend/lib/core/lifecycle/ is the reference;
+                 hold_the_closing_tab_web.dart does not come to a phone
 ```
 
 ## Open questions
@@ -58,8 +86,6 @@ the lifecycle:   the observer that fills F109's Lifecycle port, including
   three outcomes are the fallback and may be wrong for this case.
 - What the sync indicator looks like once forks are rare (`F100`'s open
   question). `ADR-0032`'s cells were designed when a fork was common.
-- Whether the shell feeds connectivity at all, or only lifecycle —
-  `F109` decides; this unit fills whatever port comes out of it.
 - Whether the held-rows screen is reachable from the indicator or only
   from settings.
 
@@ -71,19 +97,21 @@ app syncs on the way out without being asked.
 
 # Acceptance Criteria
 
-- One typed status from the core drives every surface that mentions sync;
-  nothing in Dart classifies a failure.
+- `F109`'s typed `Status` drives every surface that mentions sync;
+  nothing in Dart classifies a failure or derives a remedy.
 - The held and quarantined rows are listed with their reason and what
-  each is waiting for, and a retry from the screen clears a row that
-  succeeds.
+  each is waiting for, and `RetryHeld` from the screen clears a row that
+  succeeds — offered only where `can_retry` says it would do something.
 - The two banners appear on the states they belong to: a full account
   (`ADR-0035`) and a server below the API floor (`ADR-0029`).
 - **A horizon copy raises a notice the person can open, the screen shows
   both the kept copy and what the account has, and every outcome it
   offers is a core command.** This is the first time the notice is
   rendered anywhere.
-- The `Lifecycle` port is filled by a Flutter observer, and a flush runs
-  when the app leaves the foreground; a test drives the port's fake.
+- A Flutter observer sends `Lifecycle{Foreground}`, `{Background}` and
+  `{GoingAway}` as the app moves, and the shell's timer runs on
+  `Schedule`'s three timestamps rather than on a period of its own; a
+  test drives both against the fake, including the seal on the way out.
 - Widget tests cover each surface against the hand-written fake, with no
   core library present.
 - Checked by hand against a stack of the branch: a pass that fails, a row
@@ -96,6 +124,10 @@ app syncs on the way out without being asked.
 # Evidence
 
 - `ADR-0032`, `ADR-0028`, `ADR-0024`, `ADR-0027`, `ADR-0029`, `ADR-0035`
+- `core/doc/architecture/application-api.md` — `Schedule`, `Lifecycle`,
+  `Status`, the held and quarantined rows, and the notices, as `F109`
+  built them
+- `F109`'s `50-result.md` — the surface this unit draws against
 - `F101`'s and `F098`'s results — the copy notice nobody renders
 - `frontend/doc/architecture/sync-status.md`, `outbox-gate.md`,
   `conflict-review.md`; `frontend/lib/sync/presentation/`,

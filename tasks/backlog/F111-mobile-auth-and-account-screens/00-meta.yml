@@ -20,6 +20,7 @@ derives_from:
   - ADR-0008
   - ADR-0042
 created: 2026-09-20
+updated: 2026-09-21
 ai_confidence: 3
 ai_confidence_reason: >-
-  Every rule is already in the core with tests and a written page, and the screens exist in frontend/ as the reference; the http:// warning's wording and reach, and what a refusing keychain shows, are product calls nobody has made.
+  Every rule is already in the core with tests and a written page, and T026 and F109 have since settled the phases, the commands and what a refusing keychain answers with; the http:// warning's wording and reach, and the words each SecureStore failure shows, are product calls nobody has made.
