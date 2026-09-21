@@ -67,11 +67,14 @@ not in scope:
 - What a window of a projection does to the scroll physics: `masonry_
   layout.dart` packs what it has, and the core answers ranges. Whether
   the shell asks ahead, and by how much, is unmeasured.
-- Whether per-device preferences (column count, theme mode, sort) are
-  read from the core or kept in the shell — `F109` settles it; this unit
-  consumes the answer.
 - Whether the drawer's label list is a view like any other or a
   command's answer.
+
+**Settled since this was written:** per-device preferences are split,
+not a single question. `F109`'s `DeviceSettings` carries `note_sort` and
+nothing else, because the sort feeds a projection the core owns; theme
+mode and column count stay in the shell, because they draw nothing the
+core knows about.
 
 # Goal
 

@@ -19,6 +19,7 @@ derives_from:
   - P001
   - ADR-0038
 created: 2026-09-20
+updated: 2026-09-21
 ai_confidence: 3
 ai_confidence_reason: >-
-  The screens and their documented behaviour exist in frontend/ as a complete reference, but how much of the masonry survives over windows of a projection, and how far ahead the shell asks, are open and could change what this delivers.
+  The screens and their documented behaviour exist in frontend/ as a complete reference, and F109 has since settled the per-device split (DeviceSettings carries note_sort alone); how much of the masonry survives over windows of a projection, and how far ahead the shell asks, are open and could change what this delivers.

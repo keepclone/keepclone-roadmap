@@ -20,7 +20,7 @@ derives_from:
   - ADR-0034
   - ADR-0038
 created: 2026-09-20
-updated: 2026-09-20
+updated: 2026-09-21
 ai_confidence: 3
 ai_confidence_reason: >-
-  The core half is built and documented, the Dart surfaces exist as a reference, and the maintainer has settled that this shell measures a picture before it calls; what the grid shows for a picture not on this device, and whether the camera is in this unit, are still open.
+  The core half is built and documented, the vocabulary is now F108's and F109's rather than the facade's, the Dart surfaces exist as a reference, and the maintainer has settled that this shell measures a picture before it calls; what the grid shows for a picture not on this device, and whether the camera is in this unit, are still open.

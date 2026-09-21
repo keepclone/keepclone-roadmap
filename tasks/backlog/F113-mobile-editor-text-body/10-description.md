@@ -49,8 +49,16 @@ the code:
 ```
 
 **The core counts Unicode scalar values and the platform counts UTF-16
-units.** The mapping is the shell's, in the input layer, and this unit
-owns it.
+units.** Every `at`, `end`, `line` and `gap` on the API is a `u32` count
+of scalar values from the start of the body; the UTF-16 mapping is the
+shell's, in the input layer, and this unit owns it.
+
+The caret is `Command::HoldCaret`, answered by `CaretHeld { anchor_id }`,
+and `Command::ResolveCaret`, answered by `CaretAt { at }` — not the
+facade's `note_anchor` / `note_resolve`, which never reached the wire.
+An anchor never leaves the core: `HoldCaret` answers a number, a shell
+can only hand that number back, and the token is spent by resolving;
+`CloseNote` drops every caret of that note.
 
 ## What was never exercised, and is this task's to close
 

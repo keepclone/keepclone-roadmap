@@ -20,6 +20,7 @@ derives_from:
   - ADR-0039
   - ADR-0038
 created: 2026-09-20
+updated: 2026-09-21
 ai_confidence: 3
 ai_confidence_reason: >-
   U009 ran the input layer against a real soft keyboard and r12 is a go, so the shape is settled; six behaviours the emulator never exercised - a composing region above all - are written as acceptance criteria that only a physical phone can answer, and what they find could change the input layer.

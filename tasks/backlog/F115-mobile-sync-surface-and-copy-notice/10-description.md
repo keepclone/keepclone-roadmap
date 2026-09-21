@@ -38,10 +38,12 @@ notices:    NoticeRaised{note_id, copy_id, cause} as an event, Notices
             to list what is unacknowledged, AcknowledgeNotice(id)
 ```
 
-**Connectivity is fed nowhere.** `F109` settled it: offline is derived
-from the pass, which is the only source that cannot lie, and a shell
-that knows the network came back asks for a pass — which is what "sync
-now" already is.
+**Connectivity is fed nowhere** — the question this task carried is
+answered, and the answer is no. `Status.is_offline` is derived from the
+pass, which is the only source that cannot lie: a device on wifi with no
+route to a private server is connected and unreachable. A shell that
+knows the network came back asks for a pass, which is what "sync now"
+already is.
 
 **The copy notice is the one surface nothing has ever drawn.** `F101` and
 `F098` left it: a device that comes back after the ninety-day horizon

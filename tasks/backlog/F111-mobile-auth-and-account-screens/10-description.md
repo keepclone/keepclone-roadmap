@@ -60,9 +60,15 @@ core and is not re-implemented.
 platform glue this unit fills:
   SecureStore  ->  flutter_secure_storage, as ADR-0008 requires. F103's
                    hand-written fake is the contract; the port is
-                   asynchronous and string-valued, with two entry names
-  the first call after enrolment is bootstrap(), which finds the labels
-  and devices records through the settings before the first pull (F101)
+                   asynchronous and string-valued, with two entry names.
+                   F110 settles how it is handed over: two fallible Dart
+                   callbacks given at start(), with the core keeping the
+                   write order
+  opening and bootstrapping are one command — Command::Open
+  { app_version }, answered by Reply::Opened { bootstrap }. The
+  bootstrap finds the labels and devices records through the settings
+  before the first pull (F101), and the PassOutcome it carries says how
+  that first pass went; offline is one of its outcomes and not a failure
 ```
 
 ## The `http://` warning
@@ -122,7 +128,8 @@ their devices and signs out — with no key and no HTTP call in Dart.
 - A non-local `http://` address raises a warning before anything is sent,
   and the warning says what is exposed and what is not.
 - No Dart file in `mobile/` holds a key, speaks HTTP, or knows the
-  enrolment ladder's order.
+  enrolment ladder's order — the `SecureStore` adapter passes the
+  keyring document through as an opaque string it never parses.
 - `cd mobile && fvm flutter analyze` clean, `fvm flutter test` green,
   `cairn arch check` clean.
 - `mobile/doc/` describes the auth slice; nothing under `frontend/` is
