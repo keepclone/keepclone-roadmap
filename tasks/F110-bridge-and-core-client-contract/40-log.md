@@ -1282,3 +1282,142 @@ and are not in this gate.
 `du -sh core/target mobile/build` → 20G, 1.6G.
 
 Pre-squash tip: 2658156532617cfa6af9d789b82c9ec1ae362eaf (`wip(core): phase 3 of F110`), on top of 4adf3d5.
+
+---
+
+## After the review (done, green)
+
+Accept-with-follow-ups. Five items folded into the same commit, because
+each is F110's own claim or a shape five screen units will copy. Tip
+before them: `afb5c5158990f11017172057164297c9f3769551`.
+
+### 1. The ordering test could not fail, and now can
+
+`a_command_puts_its_events_on_the_sink_before_it_answers` asserted the
+end state, and **both orders leave the same end state**: the recorder is
+filled on the actor thread before the test thread wakes, so moving
+`answer.send(reply)` above the `for event in events` loop left it green.
+The reviewer saw 20/20.
+
+The assertion has to be made **while the event is still in the sink**.
+`HeldSink` records the event, says it was entered, and blocks inside
+`push` until the test releases it; the command is dispatched from a
+thread of its own; and the test asserts that no reply arrives in that
+window. While the actor thread is parked in `push` it has not reached
+`answer.send`, so a reply there can only mean the reply went first.
+
+Proved by repeating exactly the reviewer's mutation — `answer.send`
+moved above the loop — **10 runs, 10 red**:
+
+```text
+thread 'actor::tests::a_command_puts_its_events_on_the_sink_before_it_answers'
+panicked at bindings/flutter/src/actor.rs:305:13:
+the reply arrived while the sink still held the event: Ok(Started)
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 6 filtered out
+```
+
+Restored, and 10 runs 10 green. `serve()` is byte-identical to what it
+was; the diff is the test module only. `push` waits with
+`recv_timeout`, not `recv`, so a command that one day raises more events
+than the test releases fails visibly instead of wedging the suite.
+
+### 2. The second-start measurement stands on its own
+
+Run alone it failed on "events arrive again", and the assertion under it
+— that the old stream is closed — never ran at all. The cause is not the
+seam: **`Command::Start` raises a `PhaseChanged` only where the phase
+moved**, and a second start over a device that is already where it was
+raises nothing. In the file it passed on a phase the test above had
+left behind.
+
+So the test arranges the event it waits for: it enrols, which leaves the
+phase `Enrolled` and both secrets in its own store, and then starts
+again over an **empty** store. The next `Command::Start` finds no
+secrets, the phase moves back to `NoAccount`, and that is the event —
+on the new stream, exactly one, and nothing more on the old one, which
+is closed. It costs one account on the stack per run, which is what the
+test above costs too.
+
+**The first fix passed alone and then failed in the file**, the other
+way round, with `CoreRefused(Failure.accountAlreadyOpen())`: after the
+test above, the process's one session is open, and a `Command::Start`
+over an empty store does not put it back to `NoAccount` — so the enrol
+the arrangement needs was refused. `Command::SignOut` is the one command
+`out_of_phase` lets through in every phase, so the arrangement now signs
+out first where the phase is not already `NoAccount`. That is what makes
+it independent rather than differently dependent.
+
+```text
+alone:       1 passed   (fvm flutter test tool/measure --plain-name '…')
+in the file: 3 passed
+both run twice, in both orders
+```
+
+### 3. A start() that fails no longer leaves an error nobody handles
+
+`start()` has a `Stream` where its `Result` would be, so a core that
+could not open its database reports that **as an error on the event
+stream**. `BridgeCoreClient` handed that stream on unchanged, and
+`PhaseRoute` listens with no `onError` — so a shell drew the refusal
+correctly *and* raised an unhandled async error beside it.
+
+Fixed at the seam rather than in the screen, because the alternative is
+a rule every one of `F111`–`F116` has to remember:
+`BridgeCoreClient` puts a `handleError` in front of the broadcast
+stream. Nothing is swallowed — the same verdict is what every command
+then throws, carrying the same `kind` and `message` — and
+`CoreClient.events` now says in as many words that it carries events,
+never an error, and can only close.
+
+Pinned by `a core that will not start leaves no error on the stream` in
+`mobile/test/core/core_client_test.dart`, which listens with no
+`onError`, as a screen does. Red before the fix:
+
+```text
+00:00 +5 -1: a core that will not start leaves no error on the stream [E]
+  Instance of 'CoreUnavailable'
+  dart:async                             new Stream.error
+  test/core/core_client_test.dart 86:17  main.<fn>
+```
+
+`core_bindings.dart` and `bindings.md` now both say the same thing about
+where the verdict arrives and where it stops.
+
+### 4 and 5. Two claims written down
+
+`mobile/doc/slices/core/core.md` gains a trap beside "A secret is a
+handle": **the secrets claim covers `Command` and `Reply` and reaches no
+further.** The `SecureStore` port carries its entries as plain `String`,
+so `StoreEntry` and `StoreWrite` are freezed classes holding the
+plaintext and `StoreEntry.value(value: keyring).toString()` prints the
+document that opens every note. Nothing logs, prints or `toString()`s
+one.
+
+`bindings.md`'s `start()` trap gains the two edges that are true today
+and untested by design: recovering from a dead actor takes **two**
+`start()` calls, the first answering `Stopped` and emptying the slot;
+and a `send()` racing the very first `start()` answers
+`CoreUnavailable { NotStarted }` rather than waiting. No code changed
+for either — they are the lead's backlog task.
+
+### The gate after the review
+
+```yaml
+cd core && cargo fmt --check:                            clean
+cd core && cargo clippy --all-targets -- -D warnings:    clean
+cd core && ANDROID_NDK_HOME=… cargo ndk -t x86_64 \
+             clippy -p keepclone-flutter -- -D warnings: clean
+cd core && cargo test:  70 suites, 777 passed, 0 failed, 34 ignored
+cd mobile && fvm flutter analyze:                        no issues
+cd mobile && fvm dart format --output=none --set-exit-if-changed .: clean
+cd mobile && fvm flutter test:                           21 passed
+tool/measure over the release .so, the second-start test alone: 1 passed
+tool/measure over the release .so, the whole root:              3 passed
+```
+
+The keystroke on that run: `Command.phase` median 204 us, one keystroke
+median 17670 us. Both inside the spread the three earlier runs already
+showed (11.3-17.7 ms), and the finding is unchanged: the bridge is
+about one per cent of a keystroke and the rest is the core's own work.
+
+`du -sh core/target` → 21G.

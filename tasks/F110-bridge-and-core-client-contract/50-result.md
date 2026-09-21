@@ -92,8 +92,14 @@ mobile/lib/core/core_bindings.dart:
   library present
 mobile/lib/core/core_client.dart:
   CoreClient, Sent, CoreRefused, CoreAnsweredOtherwise, and the three
-  helpers every typed extension is built on
-mobile/lib/core/bridge_core_client.dart:  it, over the real bridge
+  helpers every typed extension is built on. `events` carries events and
+  never an error, which is a promise and not an accident
+mobile/lib/core/bridge_core_client.dart:
+  it, over the real bridge. `start()` has a Stream where its Result
+  would be, so a core that will not open reports that as an error on
+  the event stream — and this is where that stops: the same verdict is
+  what every command then throws, and a stream that can carry an error
+  is one every screen has to remember an `onError` for
 mobile/lib/core/core_account.dart  core_views.dart  core_notes.dart
 mobile/lib/core/core_editor.dart   core_sync.dart:  the typed surface
 mobile/lib/core/core_secrets.dart:        the two named crossings
@@ -113,7 +119,9 @@ mobile/tool/measure/:
 
 ```yaml
 core/doc/architecture/bindings.md:
-  nine new traps. The five the crossing needed — the bare-name rule, the
+  nine new traps, two of which also carry what is true and untested by
+  design: recovering from a dead actor takes two start() calls, and a
+  send() racing the very first start() answers NotStarted. The five the crossing needed — the bare-name rule, the
   dashed crate name, the third-party override, where the generator
   writes a foreign crate's Dart, the fallible-callback panic — and four
   more: the actor thread owning the runtime, start() being idempotent,
@@ -121,6 +129,10 @@ core/doc/architecture/bindings.md:
   this file as a serial merge point. Plus the measured analyzer output
   for a field renamed in Rust
 core/doc/slices/bindings-flutter/bindings-flutter.md:  the file map
+mobile/doc/slices/core/core.md:
+  a trap of its own: the secrets claim covers Command and Reply and
+  reaches no further — StoreEntry and StoreWrite carry the keyring as a
+  plain Dart String and print it, so nothing logs one
 mobile/doc/architecture.md:
   the shape today, and how the shell reaches the core, with the
   sequence diagram for one command
@@ -150,7 +162,7 @@ cd mobile/packages/keepclone_core && fvm flutter analyze: no issues
 cd mobile/packages/keepclone_core && fvm flutter test:    19 passed
 cd mobile && fvm flutter analyze:                         no issues
 cd mobile && fvm dart format --output=none --set-exit-if-changed .: clean
-cd mobile && fvm flutter test (no core library):          20 passed
+cd mobile && fvm flutter test (no core library):          21 passed
 cd mobile && KEEPCLONE_CORE_LIB=…/release/… \
   fvm flutter test tool/measure:                          3 passed
 cairn arch check:  no mobile finding
@@ -207,6 +219,10 @@ a keystroke costs 11 ms in the core, and 0.13 ms of it is the bridge:
   cannot await the core between keystrokes, and whether the write can be
   made cheaper is the core's question, inside boundaries this task could
   not cross
+the binding's dead-actor path, and a restart above it: recovering from a
+  dead actor takes two start() calls, ACTOR's mutex is held across
+  resubscribe's wait, and neither is covered by a test. Raised at review
+  and filed by the lead; bindings.md records what is true today
 core/bindings/wasm/check/check.mjs: migratedTo is pinned to a schema
   version five migrations old
 cairn: let a registry declare a foreign `package:` prefix and the one
