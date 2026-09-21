@@ -2,9 +2,14 @@
 
 # Decision for the maintainer
 
-**One thing has to be decided before this is executed: how much of what
-somebody typed a crash may take with it.** Everything else in this plan
-follows from it, and the measurement below says the price of each answer.
+**Decided 2026-09-21: A and B together, as one task; neither C nor D.**
+What was decided is how much of what somebody typed a crash may take:
+nothing to a kill of the app, the last seconds of typing to the machine
+losing power. The options and their measured prices stay below as the
+argument, and every row of *Open to veto* stands as written. One
+measurement was added with the decision — what a typed character adds to
+the stored note — because the write's frequency and the CRDT's size are
+separate costs and only the first was measured.
 
 ## What a person typing a note lives through today
 
@@ -550,6 +555,19 @@ cd core && cargo test                                 # all green today
 # the measurement this task adds; prints, does not assert
 cd core && cargo test --release -p keepclone-sync \
     --test editor_write_cost -- --ignored --nocapture --test-threads=1
+```
+
+```sh
+# what a typed character adds to the stored note; prints, does not assert
+cd core && cargo test --release -p keepclone-sync \
+    --test editor_write_cost -- --ignored --nocapture --test-threads=1
+#   reports the snapshot's growth in bytes per character over 200
+#   characters on text that does not compress, twice: typed in sequence
+#   at one caret, and scattered across the note. Loro run-length-encodes
+#   a peer's adjacent inserts and merges its changes inside one second
+#   (loro/document.rs, change_merge_interval 0), so the first should be
+#   near one byte a character. More than about two is a finding for a
+#   task of its own, not something this one fixes
 ```
 
 ```sh

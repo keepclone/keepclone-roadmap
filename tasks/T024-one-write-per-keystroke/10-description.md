@@ -67,10 +67,9 @@ frame.
 
 # Open questions
 
-- **How much of what somebody typed may a crash take?** Every fix trades
-  durability differently, and the options, their measured costs and a
-  recommendation are the first section of `30-plan.md`, written for the
-  maintainer to answer. Until it is answered this task is not ready.
+None. How much of what somebody typed a crash may take was decided on
+2026-09-21 — nothing to a kill of the app, seconds to a power loss — and
+the argument is the first section of `30-plan.md`.
 
 # Evidence
 

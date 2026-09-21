@@ -1,6 +1,6 @@
 id: T024
 title: "Stop writing the whole document on every editor operation"
-status: backlog
+status: ready
 epic: E02
 milestone: v2
 abstract: >-
@@ -16,6 +16,6 @@ evidence_confidence: 10
 consistency: 7
 created: 2026-09-20
 updated: 2026-09-21
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  The cost is now measured at 3e81883 and decomposed — the per-transaction commit is 9.5 ms flat and the per-keystroke decode is 152-961 µs — and the library defaults are read from the pinned sources, but the durability trade every fix makes is written up as a decision for the maintainer and has not been answered. Answering it, and confirming WAL works over the OPFS pool VFS, raises this to 5.
+  The cost is measured and decomposed at 3e81883, the library defaults are read from the pinned sources and the durability decision is taken (WAL with synchronous NORMAL, and the open note kept decoded); what is left is that nobody has run WAL over the OPFS pool VFS, which the plan finds out first so a failure stops the task rather than wasting it.
