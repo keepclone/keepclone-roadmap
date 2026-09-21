@@ -593,7 +593,9 @@ The release manifest carries no `INTERNET` permission (`U009`), so the
 two checks that need a second device are run from the **debug** APK
 against the stack on `:8080`; the other four need no server. The second
 device is `core/target/release/examples/second_device`
-(`doc/toolbox.md`).
+(`doc/toolbox.md`). A phone on USB reaches the stack on this machine
+through `adb reverse tcp:8080 tcp:8080`, after which the app's server
+address is `http://127.0.0.1:8080`.
 
 Enter the editor from the probe's `write a note` action. **Write the
 handset and the keyboard down beside every verdict**, in the task's
