@@ -1,6 +1,6 @@
 id: F113
 title: "Build the note editor's text body in mobile/ over the core's session"
-status: backlog
+status: ready
 epic: E02
 milestone: v2
 abstract: >-
