@@ -139,7 +139,8 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 | 5 auth and account screens | F111 | no | after F110, beside 6-10 |
 | 6 list, cards, labels, trash, settings | F112 | no | after F110 |
 | 7 editor: the text body | F113 | no | after F110 |
-| 8 editor: checklist mode | F114 | no | after F113 |
+| 7b core: an edit lands where it was typed when the field is older than the core | B041 | in full | after F113, alone, before F114 |
+| 8 editor: checklist mode | F114 | no | after F113 and B041 |
 | 9 sync surface and the copy notice | F115 | no | after F110 |
 | 10 pictures: the core half | F104 | in full | done |
 | 10 pictures: the shell's half | F116 | no | after F110 |
