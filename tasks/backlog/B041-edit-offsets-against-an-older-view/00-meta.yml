@@ -16,6 +16,6 @@ ICE: 196
 evidence_confidence: 9
 consistency: 8
 created: 2026-09-21
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  The defect is reproduced and the maintainer chose to fix it in the core ahead of the screen units; the mechanism is a sketch until preparation has read whether Loro hands the session a remote import as a text delta.
+  Loro hands the session a remote import as a text delta in the core's own unit, confirmed by a probe and cited to the pinned source, so the mechanism is a log and a transform rather than a guess; the choices are taken as the plan writes them - a stale line-indexed operation is refused by name, a delete straddling a remote insert keeps the remote text as two spans in one commit, the automatic tail is logged as unseen - and each stays open to the maintainer's veto. What keeps it from 5 is the width of the change: three crates, the serial bridge files, the fixture, the fake and the editor's send sites in one task.

@@ -32,19 +32,23 @@ which is an anomaly Keep does not show. A shell cannot fix it: it does
 not know what the remote edit changed. A worker-hosted core (`F099`) has
 the same window, so the fix is the core's and is made once.
 
-The shape this task starts from, to be confirmed in preparation: the
-session remembers what remote imports changed in the body and the title
-since the shell last fetched the note, as text deltas; an `Edit` names
-the view it was computed against (a generation the `Note` answer
-carries); the core transforms the operation's offsets through the
-deltas the shell has not seen before applying it. Whether Loro's import
-event hands the session that delta is the first thing to read in the
-pinned source.
+Preparation settled the mechanism. Loro hands the session what an import
+changed, as a retain/insert/delete delta per root, counted in Unicode
+scalar values and delivered inside `doc.import()` — the unit the
+operations already speak. So the session logs the text changes the shell
+did not make, an operation names the view it was computed against, and
+the core transforms its offsets through the log before applying it and
+transforms the log against the operation as it passes.
 
-This crosses `F110`'s serial files: one number on `Edit` and on the
-`Note` answer, both generated halves, the golden-path fixture and the
-fake. It runs alone, before `F114` is executed and before another screen
-unit needs a message.
+A remote import is not the only source: a return that continues a list
+marker writes a marker and renumbers below it in a commit of its own,
+which makes the field older than the core the same way. The same log
+covers it.
+
+This crosses `F110`'s serial files: a number on `Edit`, on `HoldCaret`
+and on the `Note` answer, a refusal beside them, both generated halves,
+the golden-path fixture and the fake. It runs alone, before `F114` is
+executed and before another screen unit needs a message.
 
 # Goal
 
@@ -59,13 +63,16 @@ about the window.
   insertion, a mark and a heading, the title, offsets at both ends, and
   several remote edits queued — each a test through `Session::dispatch`.
 - An operation that names a view the core no longer holds is a refusal
-  with a name, and the shell's answer to it is a reconcile; pinned on
-  both sides.
+  with a name, and so is one the core cannot rebase — a line- or
+  gap-indexed operation against a view that has moved. The shell's
+  answer to both is a reconcile; pinned on both sides.
 - Undo, anchors, fork detection and the seal on every pass are unchanged;
   `cargo test` and the live tests stay green.
-- The vocabulary change is one field on `Edit` and one on the `Note`
-  answer; regenerating moves nothing afterwards; the golden-path fixture
-  and `FakeCoreClient` say what the core says.
+- The vocabulary change is one field on `Edit`, one on `HoldCaret` —
+  an anchor is taken against the older view too — one on the `Note`
+  answer and one refusal; no new enum. Regenerating moves nothing
+  afterwards; the golden-path fixture and `FakeCoreClient` say what the
+  core says.
 - `mobile/lib/notes/editor/` sends the view it computed against;
   `mobile/doc/architecture/editor.md` loses the trap about the window;
   `F113`'s by-hand check 4 reads back where both texts landed.
@@ -77,3 +84,6 @@ about the window.
   the trap on `mobile/doc/architecture/editor.md`
 - `F113`'s `30-plan.md`, D1 and D2
 - `core/doc/architecture/application-api.md`, "The editor session"
+- the pinned Loro read in `30-plan.md`: `loro-1.16.0/src/event.rs:60`,
+  `loro-internal-1.16.0/src/handler.rs:442` and `src/event.rs:330-337`,
+  with the probe output that shows the unit and the delivery
