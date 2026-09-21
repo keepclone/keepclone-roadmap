@@ -727,20 +727,20 @@ phase 4.
 
 ## Phase 1 — the session, its phases, and the way out
 
-- [ ] Establish the baseline: every gate line below, run before the
+- [x] Establish the baseline: every gate line below, run before the
       first edit, recorded in `40-log.md`.
-- [ ] `Phase` and `PhaseChanged` in `messages.rs`; `Command::Phase`,
+- [x] `Phase` and `PhaseChanged` in `messages.rs`; `Command::Phase`,
       `Command::Open`, `Command::SignOut`; `Reply::Phase`,
       `Reply::Opened`; `Failure::NoAccount`, `AccountNotOpen`,
       `AccountAlreadyOpen`, `SecureStoreUnavailable`,
       `SecureStoreRefused`.
-- [ ] `session.rs`: `Session`, `Held`, `new` / `new_with` with the two
+- [x] `session.rs`: `Session`, `Held`, `new` / `new_with` with the two
       defaults, the phase read, `Start` settling it, the routing table,
       the two transitions.
-- [ ] The server-side sign-out: a delegated reply that is
+- [x] The server-side sign-out: a delegated reply that is
       `Failure::SignedOut` or `PassOutcome::SignedOut` drops the token
       entry alone and lands on `NoAccount`.
-- [ ] Claims to pin in `tests/session.rs`:
+- [x] Claims to pin in `tests/session.rs`:
       a fresh device is `NoAccount`; a device holding all three things
       is `Enrolled` after `Start`; a device missing any one of them is
       not; an account command on `Enrolled` is `AccountNotOpen` and
@@ -753,16 +753,16 @@ phase 4.
 
 ## Phase 2 — the way onto an account, and the secrets
 
-- [ ] `Command::ServerInfo`, `CreateAccount`, `Enrol`,
+- [x] `Command::ServerInfo`, `CreateAccount`, `Enrol`,
       `RestoreKeysAndEnrol`; their replies; the twelve enrolment
       failures; `ServerDescription`.
-- [ ] `SecretString` gains `Serialize`; every secret-bearing field in
+- [x] `SecretString` gains `Serialize`; every secret-bearing field in
       `messages.rs` is one.
-- [ ] `not_a_write` names the variant only.
-- [ ] Verify — do not assume — that no `Display` on `AccountError`,
+- [x] `not_a_write` names the variant only.
+- [x] Verify — do not assume — that no `Display` on `AccountError`,
       `EnrolmentError` or `SecureStoreError` interpolates a secret, and
       record the finding in `40-log.md`.
-- [ ] Claims to pin:
+- [x] Claims to pin:
       the whole `EnrolmentError` set maps to a distinct `Failure` and
       none falls through to `Internal`; a wrong secret is `WrongSecret`
       and says nothing more; `too_old` is true exactly when the server's
@@ -773,12 +773,12 @@ phase 4.
 
 ## Phase 3 — the open account's lifecycle
 
-- [ ] `Account::restore_key_material()` on the facade, and the fake
+- [x] `Account::restore_key_material()` on the facade, and the fake
       server's route if it is not already there.
-- [ ] `lifecycle.rs`: `owns()`, and `Passphrase`, `SetPassphrase`,
+- [x] `lifecycle.rs`: `owns()`, and `Passphrase`, `SetPassphrase`,
       `RemovePassphrase`, `RestoreKeys`, `RecoveryKit`, `ApiKeys`,
       `MintApiKey`, `RevokeApiKey`; the one line in `dispatch`.
-- [ ] Claims to pin:
+- [x] Claims to pin:
       `Passphrase` answers `set` from the server and not from this
       device; a server with no key material refuses it `NoKeyMaterial`
       rather than answering false; `SetPassphrase` with no `current` on
@@ -788,7 +788,7 @@ phase 4.
       is shown; `RevokeApiKey` on a key that is gone is `NoSuchApiKey`;
       a repair that another device already made answers
       `already_restored`.
-- [ ] Claims about what this unit does NOT change: F103's ladder, its
+- [x] Claims about what this unit does NOT change: F103's ladder, its
       write order and its refusals are exercised by
       `tests/enrolment.rs` and `tests/account_keys.rs` — 45 tests — and
       **those files are not edited and must stay green**. Test only what
@@ -797,14 +797,14 @@ phase 4.
 
 ## Phase 4 — the pages, the registry, and the live run
 
-- [ ] `application-api.md`: the session, the phases as the chart above,
+- [x] `application-api.md`: the session, the phases as the chart above,
       the routing table, and why a secret is a type here too.
-- [ ] `account.md`: the phases beside the ladder, and the binding's debt
+- [x] `account.md`: the phases beside the ladder, and the binding's debt
       extended from the three facade structs to the vocabulary.
-- [ ] `application.md` (the slice registry) and `doc/toolbox.md`'s live
+- [x] `application.md` (the slice registry) and `doc/toolbox.md`'s live
       row.
-- [ ] ADR-0038's `built_note`: one sentence.
-- [ ] `tests/live_session.rs` against a stack of this branch, and the
+- [x] ADR-0038's `built_note`: one sentence.
+- [x] `tests/live_session.rs` against a stack of this branch, and the
       whole gate.
 
 ---
