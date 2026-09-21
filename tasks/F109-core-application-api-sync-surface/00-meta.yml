@@ -1,6 +1,6 @@
 id: F109
 title: "Give the core an application API: sync, status, settings, labels and devices"
-status: ready
+status: review
 epic: E01
 milestone: v2
 abstract: >-

@@ -786,16 +786,16 @@ phase 4.
 
 ## Phase 1 — what the engine says, the schedule, and lifecycle
 
-- [ ] Establish the baseline: every gate line below, run before the
+- [x] Establish the baseline: every gate line below, run before the
       first edit, recorded in `40-log.md`.
-- [ ] The engine's six additions, each with a test in
+- [x] The engine's six additions, each with a test in
       `keepclone-sync`'s own suite where one is cheap.
-- [ ] `messages.rs`: `LifecycleEvent`, `Schedule`, `Transfer`, and the
+- [x] `messages.rs`: `LifecycleEvent`, `Schedule`, `Transfer`, and the
       commands and replies of this phase.
-- [ ] `application/sync.rs`: the schedule rule, `Command::Lifecycle`,
+- [x] `application/sync.rs`: the schedule rule, `Command::Lifecycle`,
       `Command::Schedule`, `Command::TransferPass`, and `restate()`
       raising at most one `StatusChanged`.
-- [ ] Claims to pin: a pass is due five seconds after the last one and
+- [x] Claims to pin: a pass is due five seconds after the last one and
       not sooner; no pass is due while signed out, while below the API
       floor, or in the background; foreground makes one due now;
       background and going away each seal and send what is owed; the
@@ -805,12 +805,12 @@ phase 4.
 
 ## Phase 2 — the status
 
-- [ ] `messages.rs`: `Status`, the five enums, `AccountState`.
-- [ ] `application/status.rs`: health, severity, loudness and the two
+- [x] `messages.rs`: `Status`, the five enums, `AccountState`.
+- [x] `application/status.rs`: health, severity, loudness and the two
       remedies, ported from `sync_status.dart`; the activity latch;
       `is_stale` / `is_stuck` over `last_pull_at` and `watching_since`;
       `next_status_change_at` naming the next boundary.
-- [ ] Claims to pin, each a cell of ADR-0032 rather than a method call:
+- [x] Claims to pin, each a cell of ADR-0032 rather than a method call:
       a healthy idle account with nothing queued is calm; queued work
       is not a health question; a failed attempt is blocked and calm
       until 24 hours, warn after it and alarm after seven days; a held
@@ -819,23 +819,23 @@ phase 4.
       alarm too; a full account is alarm whatever the severity says;
       the remedy ladder answers the first rung that matches, and the
       systemic remedy is `None` while the severity is local.
-- [ ] **A status that says synced when it is not is the permanent
+- [x] **A status that says synced when it is not is the permanent
       failure this phase settles.** Pin: a pass that pulled a page and
       then failed answers `Blocked` and not `Downloading`, because
       health is never latched; `last_synced_at` moves only when the
       pull drained; and an account with rows queued never answers a
       status a shell could draw as "everything is synced".
-- [ ] The activity floor: an activity is entered when the pass returns
+- [x] The activity floor: an activity is entered when the pass returns
       and still stands a moment later, is gone once the floor has
       passed, and `next_status_change_at` named the instant it went.
 
 ## Phase 3 — held rows, the quarantine, and the notices
 
-- [ ] `messages.rs`: `HeldRow`, `QuarantinedRow`, `RecordKind`,
+- [x] `messages.rs`: `HeldRow`, `QuarantinedRow`, `RecordKind`,
       `RowKind`, `HoldReason`, `Notice`, `NoticeCause`.
-- [ ] `application/rows.rs`: `HeldRows`, `RetryHeld`, `Notices`,
+- [x] `application/rows.rs`: `HeldRows`, `RetryHeld`, `Notices`,
       `AcknowledgeNotice`, and `NoticeRaised` raised by a pass.
-- [ ] Claims to pin: each of the three hold reasons reaches a shell
+- [x] Claims to pin: each of the three hold reasons reaches a shell
       typed, with the record kind typed beside it and the error type
       verbatim; no field of either row can carry a payload (a note's
       text appears nowhere in a row, driven through the real path and
@@ -845,7 +845,7 @@ phase 4.
       record with no rejected row is refused rather than silently
       doing nothing; a retry that succeeds takes the row off the list
       and moves the status.
-- [ ] A horizon copy raises one `NoticeRaised`, the notice names the
+- [x] A horizon copy raises one `NoticeRaised`, the notice names the
       note and the copy, acknowledging it takes it off the list, and
       acknowledging one twice is refused. The two-device fixture and
       the horizon are what `keepclone-sync`'s own fork tests already
