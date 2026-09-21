@@ -1,17 +1,22 @@
 id: T032
 title: "Seal an open note with the pass's own clock reading"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E01
+milestone: v4
+abstract: >-
+  A pass reads the clock, then the open-note seal reads it again and writes the later of the two as the due date, so an open note can miss the very pass that brought it due
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 8
+ease: 8
+ICE: 256
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0016
 created: 2026-09-21
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Both clock reads and the filter between them were read at the line, but nobody has been asked whether a one-pass delay is worth changing at all, and which of the two shapes the fix takes is open.

@@ -1,17 +1,22 @@
 id: T037
 title: "Give the engine's meta pass-through a namespace"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E01
+milestone: v5
+abstract: >-
+  SyncEngine::set_meta writes an unnamespaced key into the same meta table that holds peer_id, device_id, account_settings_id and server_base_url, so one caller-supplied string away is an engine-owned row overwritten
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 8
+ease: 8
+ICE: 256
+evidence_confidence: 8
+consistency: 8
+derives_from:
+  - ADR-0038
 created: 2026-09-21
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The pass-through and the engine-owned keys sharing the table were read at the line, and no caller-supplied key reaches it today; which shape closes it — a key prefix or a typed key enum — is an unmade call, and nobody has confirmed a defensive change is wanted at all.

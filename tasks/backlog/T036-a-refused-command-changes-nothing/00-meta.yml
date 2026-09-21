@@ -1,17 +1,22 @@
 id: T036
 title: "Pin that a refused command changes nothing, in every phase"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E03
+milestone: v4
+abstract: >-
+  Only one out-of-phase test asserts that nothing moved on disk or in the SecureStore; the Enrol cases while Open and the NoAccount cases assert the Failure alone - and CreateAccount is accepted in the Open phase while the page's chart does not list it
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 8
+ease: 7
+ICE: 224
+evidence_confidence: 9
+consistency: 6
+derives_from:
+  - ADR-0038
 created: 2026-09-21
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The one test that asserts nothing moved and the ones that do not were read in tests/session.rs, and out_of_phase's position ahead of any work is checked; whether CreateAccount in the Open phase is intended or a slip has not been put to anyone.
