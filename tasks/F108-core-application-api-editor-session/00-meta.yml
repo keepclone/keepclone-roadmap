@@ -1,0 +1,26 @@
+id: F108
+title: "Give the core an application API: the editor session, and seal an open note"
+status: ready
+epic: E02
+milestone: v2
+abstract: >-
+  The editor half of the core's application API does not exist as messages, and underneath it a note that is open is pushed by no pass, so nothing a person is currently writing reaches their other devices
+components:
+  - frontend
+depends_on:
+  - F107
+impact: 10
+confidence: 8
+ease: 2
+ICE: 160
+evidence_confidence: 10
+consistency: 7
+derives_from:
+  - P001
+  - ADR-0038
+  - ADR-0030
+created: 2026-09-20
+updated: 2026-09-21
+ai_confidence: 4
+ai_confidence_reason: >-
+  Every open question the description carried is closed: F107 settled the range shape by building it (u32 at/end pairs, no Range on the wire), the error type is F107's additive Failure enum, T024 is sequenced after, and the offsets answer is read off U009 and the document page. The maintainer has settled the seal (every pass), who measures a picture, and the message-shaped rule. What is left is a veto list at the top of 30-plan.md; five of its entries could move an acceptance criterion — the offsets contract, what the declared mime is for, AttachmentBytes being in this unit at all, the editor Note carrying more than the five fields the design note sketched, and the live test being written here but run by hand. A maintainer pass over those five makes it a 5.

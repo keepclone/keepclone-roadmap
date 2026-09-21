@@ -76,7 +76,8 @@ the session:
              place in the editor's vocabulary). The attach command
              carries the bytes with width, height and mime as plain
              fields — see below
-  undo/redo + can_undo / can_redo
+  undo/redo as commands of their own, and can_undo / can_redo answered
+             with every edit, because that is when the two buttons change
 anchors:
   the shell holds a caret across a remote edit by asking the core to hold
   a position and handing the token back. U009 measured this working:
@@ -121,15 +122,26 @@ and nothing else.
 `measure(bytes) -> PictureSize`. That parameter becomes fields on the
 attach command here; `F116` is the shell that fills them.
 
-## Open questions
+## What preparation closed
 
-- Whether `flutter_rust_bridge` carries `std::ops::Range<usize>` decides
-  whether the six variants keep it or become `from`/`to` pairs. `F107`
-  answers it; if it has not, this unit must.
-- The error type: the facade's variants as an enum, which is what
-  `freezed` and `serde(tag)` both want.
-- Whether `edit` stays one command per keystroke at all — see `T024`,
-  which is the same write path.
+- **Ranges.** `F107` settled it by building it: nothing on the wire
+  carries `std::ops::Range`, and every count and offset is `u32`. The
+  six variants become half-open `at`/`end` pairs, which `U010` already
+  crossed through a Web Worker unchanged. The facade's own
+  `NoteOperation` keeps its `Range<usize>`; it is not on the wire.
+- **The error type.** `F107`'s `Failure` is an internally tagged enum
+  and takes further variants additively. This unit adds its own; no
+  refusal is a string a shell reads.
+- **`edit` stays one command per operation.** The cost of the write
+  under it is `T024`, which is the same write path and is sequenced
+  after this unit. Nothing here changes what a keystroke costs.
+- **Offsets.** The boundary counts Unicode scalar values, as the
+  document and `NoteOperation` already do; the UTF-16 mapping stays in
+  the shell, where `U009` wrote and unit-tested it and where the web
+  playground has the same pair. `F113` carries it on a device.
+
+`30-plan.md` opens with the choices the plan made that are still open to
+the maintainer's veto.
 
 # Goal
 
@@ -145,10 +157,16 @@ it has open reaches the other devices too.
   messages, and `Operation` is a sum type with one variant per editor
   operation.
 - **A second device sees an edit made on the first while the first keeps
-  the note open**, proved by a test with two devices over one server, and
-  by the live tests against a running stack. The inverse —
-  `a_note_left_open_is_pushed_by_no_pass` — fails before the fix and
-  passes after it.
+  the note open**, proved by a test with two devices over one server.
+  What the arrangement does today — the second device answering "no note
+  with this id" however many passes run — is recorded from the baseline
+  run before the fix.
+- A pass over an open note leaves its undo stack, its anchors and its
+  fork detection intact, and a pass over an open note owing nothing
+  queues nothing.
+- The same claim exists as an `#[ignore]`d live test against a running
+  stack. Writing and compiling it is this task's; running it is a
+  by-hand check, as `doc/toolbox.md` has it.
 - A remote edit merged into an open note raises `NoteChanged` with
   `origin: Remote`, and a local edit raises it with `origin: Local`.
 - An anchor held before a remote insertion resolves to the position the
@@ -167,6 +185,11 @@ it has open reaches the other devices too.
   fills — is revised to four.
 - Line attributes (heading, checked, indent) and spans with marks cross
   as typed data; no shell has to parse a body.
+- Offsets cross as Unicode scalar counts in `u32`, and an offset past
+  the body is a typed refusal with nothing written — so a shell whose
+  mapping is wrong meets an answer rather than a silent mis-edit.
+- `messages.rs` still holds no `usize`, no `std::ops::Range`, no `cfg`
+  and no document type, and nothing under `core/bindings/` moved.
 - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,
   `cargo test`, and `cargo clippy --target wasm32-unknown-unknown -p
   keepclone-wasm -- -D warnings` are clean.
