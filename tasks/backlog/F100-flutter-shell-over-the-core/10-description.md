@@ -128,10 +128,10 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 | spike: one slice through the bridge | U008 | its findings | done |
 | spike: editor input on Android | U009 | no | done |
 | spike: the worker twin | U010 | it is F099's | done |
-| 1 build chain productised in `mobile/` | F106 | no | now, beside F107 |
-| 2a core: the vocabulary and the list side | F107 | in full | now, beside F106 |
-| 2b core: the editor session, and the open-note defect | F108 | in full | after F107, beside F109 |
-| 2c core: sync, status, settings, labels, devices | F109 | in full | after F107, beside F108 |
+| 1 build chain productised in `mobile/` | F106 | no | at review |
+| 2a core: the vocabulary and the list side | F107 | in full | done |
+| 2b core: the editor session, and the open-note defect | F108 | in full | now, beside F109 |
+| 2c core: sync, status, settings, labels, devices | F109 | in full | now, beside F108 |
 | — core: one write per keystroke | T024 | it is F099's blocker | beside F108/F109 |
 | — core: a binding reaches a server through the facade | T026 | in full | beside F108/F109; F110 needs it |
 | 3 core: account lifecycle | F103 | in full | done |
