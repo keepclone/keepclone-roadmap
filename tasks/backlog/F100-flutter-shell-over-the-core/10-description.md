@@ -133,7 +133,7 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 | 2b core: the editor session, and the open-note defect | F108 | in full | done |
 | 2c core: sync, status, settings, labels, devices | F109 | in full | now, beside F108 |
 | — core: one write per keystroke | T024 | it is F099's blocker | beside F108/F109 |
-| 2d core: the account's lifecycle as commands — server info, enrol, unlock, passphrase, recovery, API keys, sign-out | T026 | in full | now, beside F108/F109; F110 needs it |
+| 2d core: the account's lifecycle as commands — server info, enrol, unlock, passphrase, recovery, API keys, sign-out | T026 | in full | done |
 | 3 core: account lifecycle | F103 | in full | done |
 | 4 bridge, `core_client`, fakes, harness | F110 | the fixtures | after F103, F106, F107, F108, F109, T026; serial |
 | 5 auth and account screens | F111 | no | after F110, beside 6-10 |
