@@ -56,3 +56,16 @@ core still reaches a server after shrinking.
   "R8 stays off", and why
 - `U007`'s result — the drafted rule, untested
 - `ADR-0042` — the core's own TLS and the user-CA route
+
+## Found by F106
+
+Flutter's Gradle plugin turns R8 on for a release build by default, and
+F106 met the failure this task exists to prevent: with R8 on and no keep
+rule, `classes.dex` carried no `org.rustls.platformverifier.*`,
+`init_with_env` still answered 0, and every handshake failed. `mobile/`
+therefore sets `isMinifyEnabled = false` and `isShrinkResources = false`
+explicitly, with a trap on `mobile/doc/architecture/android-build.md`.
+This task removes those two lines and adds the keep rule; the check that
+catches a wrong rule is the user-CA request of ADR-0042 from a release
+build, and F106's measurement probe is kept as a patch in F106's task
+directory.

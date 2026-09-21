@@ -55,3 +55,11 @@ pinned.
 - `core/crates/keepclone-core/src/account.rs` — the account the walk
   goes through
 - `core/doc/architecture/application-api.md`, once `F107` has written it
+
+## Found by F107's review
+
+`names_of` in `core/crates/keepclone-core/src/application.rs` calls
+`Account::resolve_label` once per carried label per note, which re-reads
+the settings and labels records each time and defeats the map its own
+comment says is resolved once per projection; it also drops a resolve
+error silently. Folding the name into that map belongs with the index.
