@@ -1,0 +1,27 @@
+id: T026
+title: "Give the core an application API: the account's lifecycle"
+status: ready
+epic: E03
+milestone: v2
+abstract: >-
+  F103 put everything between a server address and an open account in the facade and nothing turned it into commands, so the lifecycle has no message-shaped vocabulary, no state a shell routes on, and no binding that can reach a server through keepclone-core alone
+components:
+  - frontend
+depends_on:
+  - F103
+  - F107
+impact: 9
+confidence: 8
+ease: 3
+ICE: 216
+evidence_confidence: 10
+consistency: 7
+derives_from:
+  - P001
+  - ADR-0038
+  - ADR-0020
+created: 2026-09-21
+updated: 2026-09-21
+ai_confidence: 4
+ai_confidence_reason: >-
+  Widened from the narrow Http gap into F100's unit 2d on the maintainer's brief, which settled the shape (one session type in front of Application with explicit states, one dispatch, a typed Failure for a command that does not fit the state), the secrets rule, and the scope lines against F105, F109 and F111. Everything else is closed from the facade's source, F103's result and the Dart screens rather than left to the executor. What is open is the veto list at the top of 30-plan.md; five entries there could move an acceptance criterion - the three phase names and the AccountNotOpen spelling the brief called Locked, PhaseChanged carrying its phase where F107's StatusChanged carries nothing, the automatic drop to NoAccount when the server says SignedOut, and the two additive facade methods (Account::into_storage, and the authenticated key-material repair F111's account screen needs). A maintainer pass over those makes it a 5.
