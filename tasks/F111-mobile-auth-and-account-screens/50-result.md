@@ -1,0 +1,164 @@
+# Result — F111
+
+`mobile/` has a way in. A person types their server's address, is
+cautioned if it is plain `http://` to somewhere that is not local,
+tests it, creates or joins an account, watches it open by itself, and
+reaches the account's own screens — the devices on it and the keys that
+add more, the passphrase, the recovery kit, the repair for a server that
+lost its keys, and the way off. No key, no HTTP call and no rule about
+the enrolment ladder is in Dart.
+
+## What was built
+
+```yaml
+lib/auth/:
+  connect_screen.dart       Phase.noAccount
+  opening_screen.dart       Phase.enrolled, which opens by itself
+  account_screen.dart       reached from the open-phase probe (D4)
+  passphrase_screen.dart    set, change, remove
+  devices_screen.dart       the devices, and the keys that add more
+  recovery_kit_dialog.dart  the one widget that reveals a secret
+  secret_crossing.dart      the only file here naming either crossing
+  server_address.dart       pure, table-tested (D1)
+  widgets/                  secret_field, refusal_text, busy_button
+
+test/auth/:                 101 tests, all with no core library present
+docs:                       mobile/doc/architecture/auth.md, the auth
+                            slice, and the three index fixes
+```
+
+## The decisions, as taken
+
+```yaml
+D1-A:  a non-local plain http:// address raises a caution under the
+       field and stops nothing. Local means loopback, RFC1918,
+       link-local and localhost
+D2-B:  the kit is revealed, selectable, and has a copy button; the page
+       says plainly what the clipboard costs on Android 13+
+D3:    AccountHasRecords raises a second button offering
+       RestoreKeysAndEnrol, and KeyringNotHeld says so plainly
+D4:    one `account` action on the open-phase probe, which F112
+       re-points
+vetoes: every row stands as written
+```
+
+## Where the plan was departed from, and why
+
+1. **No "Server" row on the account screen.** Nothing in the command
+   vocabulary answers the account's base URL — `Reply::RecoveryKit` is
+   the only value carrying one, and reading it mints an API key. A
+   command or a settings field for it is a change to `api.rs`, which is
+   serial (`B041`'s queue), so the row was left out rather than the file
+   touched. **This is the one thing F111 needs from a serial file.**
+2. **The kit is not shown once, automatically, right after a
+   just-created account opens** (veto 5's first half). `Command::
+   RecoveryKit` is a `Phase.open` command, and the core raises
+   `PhaseChanged` *before* the `Open` reply lands — so the opening
+   screen is already being replaced when it could ask. The host for it
+   is whatever draws `Phase.open`, which is `F112`'s. The second half is
+   built: the account screen's kit row reads "Not saved yet" while
+   `settings.account.recoveryKitSaved` is false.
+3. **`MintApiKey` is unused.** "Create a key for a new device" sends
+   `RecoveryKit`, which mints the key *and* answers the server address
+   and this device's recovery code — the three things the other device
+   needs, in the one command whose answer the kit dialog already
+   reveals. Using `MintApiKey` would have meant revealing a secret
+   somewhere other than that dialog.
+4. **The API key field is a `SecretField` too**, not a plain one: the
+   properties the plan pins are worth having on every field a secret is
+   typed into, and it is what makes the by-hand autofill check below
+   meaningful.
+
+## The gate
+
+```sh
+cd mobile && fvm flutter analyze       # No issues found!
+cd mobile && fvm flutter test          # All tests passed! (269, was 168)
+cd mobile && fvm dart format .         # Formatted 78 files (0 changed)
+cairn arch check 2>&1 | grep "mobile/" # nothing
+```
+
+```sh
+grep -rn "^import 'package:keepclone_core" mobile/lib | wc -l     # 1
+grep -rln "revealSecret\|secretFromText" mobile/lib | wc -l       # 1
+grep -rln "secretOf\|plaintextOf" mobile/lib/auth | wc -l         # 1
+grep -rn "package:http\|dart:io\|HttpClient\|Socket(" mobile/lib/auth | wc -l   # 0
+grep -rn "flutter_secure_storage\|FlutterSecureStorage" mobile/lib/auth | wc -l # 0
+grep -rn "minApiVersion <\|apiVersion <\|apiVersion >" mobile/lib | wc -l       # 0
+grep -rn "enableIMEPersonalizedLearning: false" \
+  mobile/lib/auth/widgets/secret_field.dart | wc -l                             # 1
+grep -c "Two slices" mobile/doc/slices/README.md                  # 0
+git status --porcelain mobile/pubspec.yaml mobile/lib/core \
+  mobile/test/support core frontend | wc -l                       # 0
+```
+
+The crossing's way back is named `revealed` rather than `plaintextOf`
+so that the third line stays exactly one file; the reason is on
+`mobile/doc/architecture/auth.md`.
+
+## The claims, and the test that carries each
+
+```yaml
+a typed secret crosses once, as a handle, at send time:
+  connect_screen_test "a typed secret crosses once, and the fields are
+  emptied", which also asserts nothing crossed while typing
+the controller is empty afterwards:      the same test
+nothing generated is ever rendered:      no_secret_is_rendered_test walks
+  all five screens with a handle whose toString() IS the plaintext and a
+  Failure carrying it, and asserts the kit dialog is the one exception
+the kit's plaintext does not outlive its dialog:
+  account_screen_test "does not outlive the dialog that showed it"
+MarkRecoveryKitSaved is sent only when the person says so:
+  three tests — said, copied, and merely shown
+every field property is pinned, reveal included:
+  secret_field_test, four tests
+the phases route, and PhaseChanged moves them:  phase_route_test
+```
+
+Each was also **proved able to fail**: the production line was broken,
+the assertion seen red, and the output pasted into `40-log.md`.
+
+## The permanent failures, each a test
+
+```yaml
+a wrong secret:                    connect_screen_test, passphrase_screen_test
+SecureStoreRefused mid-enrol:      connect_screen_test — the platform's
+                                   message, nothing was written, the form
+                                   stays and the button can be pressed again
+SecureStoreUnavailable mid-enrol:  the same, saying to unlock the device
+Open failing:                      opening_screen_test — the reason,
+                                   Try again, Sign out. B040 is NOT fixed
+a server below the floor:          connect_screen_test — a dead end naming
+                                   both numbers, and no retry
+signing out with no server:        account_screen_test — it succeeds and
+                                   says so
+offline, everywhere else:          a sentence and a retry, never an error
+```
+
+## By hand, for the maintainer — not run here
+
+No APK was built and no phone is attached to this machine.
+
+| # | What to check | Steps | Result |
+|---|---|---|---|
+| 1 | `SecureStoreUnavailable` reaches the screen | Boot the phone and do not unlock it; run the app; type a server and an API key; tap `Connect this device` | |
+| 2 | Nothing typed enters the keyboard's dictionary | Set a passphrase of a nonsense word; open any other app; type its first three letters and read the suggestion strip | |
+| 3 | No password manager is offered the secrets | Install one; open the connect screen; tap the API key field, then the secret field; confirm neither offers to fill or to save | |
+| 4 | The Android 13+ clipboard preview | Account → Recovery kit → `Copy and close`; read what the system preview shows | |
+| 5 | The recents thumbnail and a screenshot | Reveal the kit; press Overview; take a screenshot. Both are allowed today (veto 12) — confirm that is wanted | |
+| 6 | The whole path against a stack of this branch | Create an account; save the kit; set a passphrase; enrol a second device with the recovery code, and a third with the passphrase; rename a device; revoke one; sign out; sign back in | |
+| 7 | A plain `http://` address on a real network | Type a non-local `http://` address: the caution appears; enrol past it and confirm it works | |
+| 8 | Font scale, landscape, both brightnesses | Raise the system font scale to its maximum and walk all five screens, rotated, in light and dark | |
+
+## What is left for a sibling unit
+
+```yaml
+F112:  the notes list on Phase.open, which takes the account screen's
+       push off the probe — and is the host the kit dialog needs to be
+       shown once after a just-created account opens
+F115:  what the first pass did, and the sync surface the sign-out dialog
+       would count with
+B040:  a partial Open is shown, never recovered from
+B041:  the server address as something a command answers, if the account
+       screen is to have its Server row
+```
