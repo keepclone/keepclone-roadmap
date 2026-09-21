@@ -1,6 +1,6 @@
 id: F108
 title: "Give the core an application API: the editor session, and seal an open note"
-status: review
+status: done
 epic: E02
 milestone: v2
 abstract: >-
