@@ -1,17 +1,20 @@
 id: T041
-title: "Let a slice registry declare a foreign package: prefix and the file allowed to name it"
+title: "Let a slice registry declare a foreign package prefix, and its one file"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E04
+milestone: v4
+abstract: >-
+  cairn arch check builds a registry's prefixes from its own source roots, so a rule about a package another registry owns cannot be written at all and F110 has to enforce F100's one-file criterion with a grep gate instead
+components:
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 7
+ease: 5
+ICE: 140
+evidence_confidence: 9
+consistency: 7
 created: 2026-09-21
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The limitation is stated in F110's prepared description and the workaround is the gate line it ships with, but the check lives in the cairn repository and nobody has looked at what declaring a foreign prefix would cost there.
