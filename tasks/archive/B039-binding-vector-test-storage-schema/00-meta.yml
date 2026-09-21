@@ -1,6 +1,6 @@
 id: B039
 title: "Green the binding package's vector test against the current storage schema"
-status: backlog
+status: done
 epic: E07
 milestone: v2
 abstract: >-
