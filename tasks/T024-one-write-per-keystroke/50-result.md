@@ -28,12 +28,24 @@ Closes T024
 
 Two changes, both below the facade, no new message.
 
-**A — the pragmas.** `Storage::open` asks for `journal_mode = WAL` and
-`synchronous = NORMAL`, and on wasm `locking_mode = EXCLUSIVE` before
-them. The journal-mode answer is read back, because the pragma reports
-the mode in force rather than failing; anything but `wal` (or `memory`,
-which is what an in-memory database answers and has nothing to lose) is
+**A — the pragmas, and the checkpoint that makes them honest.**
+`Storage::open` asks for `journal_mode = WAL` and `synchronous =
+NORMAL`, and on wasm `locking_mode = EXCLUSIVE` before them. The
+journal-mode answer is read back, because the pragma reports the mode in
+force rather than failing; anything but `wal` (or `memory`, which is
+what an in-memory database answers and has nothing to lose) is
 `StorageError::JournalModeRefused`, naming what it got.
+
+Under `NORMAL` a commit in a write-ahead log is not synced at all — the
+fsync is in the checkpoint (`sqlite3.c:60219`, `:69612`) — and SQLite's
+own checkpoint waits for a thousand pages (`:14856`), which is minutes
+of typing rather than seconds. The log also goes on carrying the page
+image `secure_delete` zeroed in the database, so a name deleted for good
+stayed readable in `<file>-wal`. **`Storage::checkpoint()` empties the
+log with `TRUNCATE`, and the sync pass calls it at the end of every
+pass** — however the pass ended — with `close()` doing the same. One
+mechanism, two promises: the power-loss window is one pass, and the old
+page images go with the log.
 
 **B — the kept document.** `merge_edit` takes the engine's decoded copy
 of a record in `open_records` instead of rebuilding it from
@@ -46,19 +58,22 @@ writers of a record row need no invalidation call and cannot forget one.
 
 | File | What it now does |
 | --- | --- |
-| `core/crates/keepclone-storage/src/lib.rs` | `choose_the_journal` beside the `secure_delete` line; `JournalModeRefused`; a unit test module reading both pragmas off the connection `open` returns |
+| `core/crates/keepclone-storage/src/lib.rs` | `choose_the_journal` beside the `secure_delete` line; `JournalModeRefused`; `checkpoint()` and `Checkpoint`; `close()` empties the log first; a unit test module reading both pragmas off the connection `open` returns |
+| `core/crates/keepclone-sync/src/pass.rs` | every pass and every exit flush ends by emptying the log, outside the early returns |
 | `core/crates/keepclone-storage/tests/storage.rs` | a refused journal mode is a named error; a second `open` on a file held under exclusive locking fails loudly; a row written before a kill is read back from the log; temporary files take their `-wal` and `-shm` siblings with them |
 | `core/crates/keepclone-core/src/storage.rs` | the facade maps the new variant onto its existing `Database(String)`, so no shell-facing enum grows a variant |
-| `core/crates/keepclone-sync/src/engine.rs` | `KeptDocument`/`KeptDocuments`, `merge_edit`'s sixth argument, `decodes_while_open`, `close` forgets the copy |
+| `core/crates/keepclone-sync/src/engine.rs` | `KeptDocument`/`KeptDocuments`/`Kept`, `merge_edit`'s sixth argument, `documents_decoded`, `close` forgets the copy, and a unit-test module for the copy's own rule |
 | `core/crates/keepclone-sync/src/account_records.rs` | its three `merge_edit` calls pass no kept copy |
 | `core/crates/keepclone-sync/tests/keystrokes.rs` *(new)* | 11 tests: the decode count, and one per writer of a record row |
 | `core/crates/keepclone-sync/tests/editor_write_cost.rs` *(new)* | the `#[ignore]`d measurement, with the snapshot growth per typed character the plan added |
 | `core/crates/keepclone-sync/tests/support/mod.rs`, `keepclone-core/tests/{support,live_support}/mod.rs`, `keepclone-core/tests/storage.rs` | the same `-wal`/`-shm` cleanup: a fresh database beside a foreign log is what loses rows |
-| `core/bindings/wasm/check/worker.js`, `check.mjs` | a hundred timed committed writes on OPFS, reported; `SCHEMA_VERSION` 2 → 5 |
+| `core/bindings/wasm/check/worker.js`, `check.mjs` | a hundred timed committed writes on OPFS and one timed checkpoint, reported; `SCHEMA_VERSION` 2 → 5 |
+| `core/bindings/wasm/src/lib.rs`, `keepclone-core/src/storage.rs` | `checkpoint()` on the storage handle, so the browser check can time on OPFS what the pass does |
 | `core/doc/architecture/storage.md` | *What a keystroke waits for*: the pragmas, the numbers, what a kill may take, and why the browser needs the third line |
 | `core/doc/architecture/sync.md` | *An open record's document is kept decoded between keystrokes*, with the seven writers as its trap binds |
 | `core/doc/architecture/bindings.md` | the check's verdict gains `writeTimed`, and `migratedTo` is 5 |
-| `doc/adr/0016-snapshot-cadence-and-retention.md` | the 2026-09-21 revision: *no edit stays only in memory* stands, and what the commit now promises against |
+| `doc/adr/0016-snapshot-cadence-and-retention.md` | the 2026-09-21 revision: *no edit stays only in memory* stands; the window is one pass or a thousand pages, with SQLite's own words for why; and the same checkpoint is what keeps a deleted name deleted |
+| `doc/architecture/history.md` | *gone from the device* is gone from both of its files, one pass later |
 | `doc/toolbox.md` | the row for the measurement, `--test-threads=1` and why |
 
 Not touched, deliberately: `application/messages.rs` (`git diff 3e81883`
@@ -68,14 +83,15 @@ the cadence, and the migration list (`LATEST_VERSION` stays 5).
 
 ## Tests
 
-Rebased onto `be400e5` (F110) and re-gated there:
+Rebased onto `be400e5` (F110) and re-gated there, then again after the
+review's fixes:
 
 ```yaml
 cargo fmt --check:                                     clean
 cargo clippy --all-targets -- -D warnings:             clean
 cargo clippy --target wasm32-unknown-unknown -p keepclone-wasm:  clean
 cargo ndk -t x86_64 clippy -p keepclone-flutter:       clean
-cargo test:                                            793 passed, 0 failed
+cargo test:                                            803 passed, 0 failed
 cargo build -p keepclone-flutter:                      built
 mobile/packages/keepclone_core && fvm flutter test:    19 passed
 mobile && fvm flutter test:                            21 passed
@@ -84,12 +100,18 @@ wasm-pack build bindings/wasm --release --target web:  built
 check.mjs --browser chromium:                          exit 0, passed: true
 check.mjs --browser firefox:                           exit 0, passed: true
 flutter_rust_bridge_codegen generate:                  0 files moved
+cairn adr check:                                       no findings
 ```
 
 **Through the bridge, on the real stack** (`core_bridge_test.dart`, 200
-samples, release library): one keystroke **median 998 µs**, mean 1 014,
-slowest 1 563 — against the 11–17 ms F110 measured with the same test.
-The bridge's own round trip (`Command.phase`) is 152 µs of that.
+samples, release library): one keystroke **median 982 µs**, mean 992,
+slowest 1 426 — against the 11–17 ms F110 measured with the same test.
+The bridge's own round trip (`Command.phase`) is 133 µs of that.
+
+**What emptying the log costs**, which a pass pays once and a keystroke
+never does: 22.1 ms for a 198 KB log, 22.1 ms for 939 KB and 7.4 ms for
+4.1 MB on this host's file system; 6.5–32 ms on OPFS. It does not grow
+with the log, because the cost is the fsync.
 
 The browser check passes outright for the first time: it was exiting 1
 at `3e81883` on both browsers because it pinned `SCHEMA_VERSION = 2`
@@ -145,6 +167,27 @@ quote the 0.33 ms in-memory figure as "native" — the living pages that
 repeat it are the ones corrected. `application-api.md`'s "stored at
 once; sealed by the next pass" is still true and unchanged.
 
+## Proposed for ADR-0040, which is the maintainer's to edit
+
+`doc/adr/00-RULES.md` routes a record carrying a preference claim to the
+maintainer, and ADR-0040 has two (r9 and r10, both `owner: user`). The
+ADR-0016 revision therefore names r13 in prose and changes nothing
+there. No forward edge was added either: ADR-0040 already refines
+ADR-0016, and adding the opposite made `cairn adr check` report four
+cycles.
+
+What r13 would gain, as a revision entry rather than a new claim:
+
+> **2026-09-21** — What "may not stay readable" reaches, on the device.
+> The cut takes the name out of the record's history and the server's
+> rows. On the device it takes it out of the database file at once and
+> out of the write-ahead log beside it at the end of the next sync pass:
+> SQLite hands a freed page back zeroed (`secure_delete`), and the log
+> goes on carrying what that page held until it is emptied. So the
+> promise holds of both files, one pass later — five seconds, or the
+> next start if the process ended first. The mechanism and its window
+> are in `core/doc/architecture/storage.md` (task `T024`).
+
 ## Follow-up
 
 * **A scattered character costs about 9 bytes of stored snapshot.**
@@ -165,6 +208,12 @@ once; sealed by the next pass" is still true and unchanged.
   a run that fails before `close()` leaves a log that the next run with
   the same pid opens beside a fresh database. The four Rust helpers were
   fixed the same way; this one is out of this task's boundary.
+* **The checkpoint is on the editor's thread.** A keystroke arriving
+  while a pass is emptying the log waits for it: a frame or two once
+  every five seconds, against the 14 ms every keystroke paid before. A
+  second connection for reads inside `keepclone-storage` is what takes
+  it off that path, and `attachments.md` already names the same fix for
+  a forking pull's re-seal.
 * **A journal-mode refusal reaches a shell as `CoreStorageErrorKind.database`**
   with the mode in its message. Giving it a `kind` of its own means
   `api.rs` and both generated halves, which are serial — the lead's call,

@@ -311,3 +311,216 @@ Command.phase over the bridge:  median 152 us   # the bridge's own floor
 
 So about a twelvefold cut end to end, and the round trip itself is now
 a sixth of what is left.
+
+## After the review
+
+Pre-fix tip `4c19b34`. Both findings that touch what this task promises
+are fixed by one mechanism; five small ones with them.
+
+### F2 — what the sources actually say
+
+```yaml
+wal_autocheckpoint, both targets: 1000 pages
+  libsqlite3-sys-0.38.2/sqlite3/sqlite3.c:14856-14857
+    #ifndef SQLITE_DEFAULT_WAL_AUTOCHECKPOINT / # define … 1000
+  :190852  sqlite3_wal_autocheckpoint(db, SQLITE_DEFAULT_WAL_AUTOCHECKPOINT)
+           — per connection, on open
+  :10353   "Every new database connection defaults to having the
+            auto-checkpoint enabled with a threshold of 1000 …"
+  :10350   "Checkpoints initiated by this mechanism are PASSIVE"
+  libsqlite3-sys-0.38.2/build.rs — no WAL or synchronous flag
+  sqlite-wasm-rs-0.5.5/build.rs:3-28 — 23 flags, none of them either
+synchronous = NORMAL in WAL mode syncs a commit: it does not
+  sqlite3.c:60219-60222  "Note that with synchronous=NORMAL in WAL mode,
+                          transaction commit is not synced meaning that
+                          the 0x04 and 0x08 bits are both zero."
+  sqlite3.c:69612-69624  "All I/O barrier operations (a.k.a fsyncs) occur
+                          in this routine when SQLite is in WAL-mode in
+                          synchronous=NORMAL" — the routine is the
+                          checkpoint; "Fsync is called on the WAL before
+                          writing content out of the WAL and into the
+                          database."
+```
+
+So the fsync is in the checkpoint and nowhere else, and left alone the
+checkpoint waits for a thousand pages. At one or two pages a keystroke
+that is hundreds of keystrokes: "the last seconds of typing" was
+unfounded, exactly as the review says.
+
+### F1 — probed, and it is as reported
+
+A large `meta` value written, overwritten, and neither connection
+closed:
+
+```yaml
+database  4096 bytes, holds the removed string: false
+log     144232 bytes, holds the removed string: true
+```
+
+The database was 4 KB because at that point *everything* was in the log.
+
+### The mechanism
+
+`Storage::checkpoint()` runs `PRAGMA wal_checkpoint(TRUNCATE)` and
+answers `Emptied` or `Busy` — the pragma reports a busy reader in its
+row rather than failing, so the answer is read. `SyncEngine::sync_pass`
+and `flush_on_exit` call it **after** the pass, outside every early
+return, so it runs on a pass that ended offline or errored; `close()`
+calls it before closing. Nothing crosses the facade as a message: the
+call is engine → storage. `documents_decoded` replaces
+`decodes_while_open` (see F8).
+
+The pass interval, read from the code: `INTERVAL_MILLIS = 5_000` in
+`core/crates/keepclone-core/src/application/sync.rs:24`. So the window
+is **one sync pass, or a thousand pages, whichever comes first**.
+
+### The four design points
+
+```yaml
+(a) the probe as a test:
+    a_value_overwritten_is_in_neither_file_once_the_log_is_checkpointed
+    and a_pass_empties_the_write_ahead_log (the pass level)
+    red with the checkpoint skipped:
+      "assertion `left == right` failed: the pass left the log where it
+       was;  left: 168952  right: 0"
+(b) a checkpoint that cannot complete:
+    a_log_something_is_still_reading_is_busy_rather_than_an_error —
+    Busy, not an error, and Emptied once the reader lets go. The pass
+    ignores both on purpose, and says why in pass.rs. On wasm under
+    EXCLUSIVE it completes: the browser check reports emptied: true in
+    both browsers.
+    a_database_held_in_memory_takes_a_checkpoint_without_complaining
+    covers the third case, since most tests run on :memory:.
+(c) the delete-for-good paths: NOT given a checkpoint of their own.
+    Each is followed by the pass that sends the delete, so the image is
+    gone by the time the account knows; a second mechanism would buy one
+    pass interval on a file only the device's owner can read. The window
+    is written into storage.md and history.md instead, which is the
+    cheaper half and makes the claim true rather than absolute.
+(d) what it costs, per pass, never per keystroke:
+      host file:  20 keystrokes / 198 KB log — 22.1 ms
+                 200 keystrokes / 939 KB log — 22.1 ms
+                1000 keystrokes / 4.1 MB log —  7.4 ms
+      OPFS:      chromium 6.5 and 32.2 ms, firefox 7.9 and 11.2 ms
+    It does not grow with the log — the fsync is the cost — and the
+    larger log was faster because the automatic checkpoint had already
+    run under it. The 32 ms is a first checkpoint on a cold file.
+```
+
+**One thing the measurement says that the fix does not remove**: the
+checkpoint is on the same thread as the editor, so a keystroke arriving
+during one waits for it. That is a frame or two once every five seconds
+against the 14 ms every keystroke paid before. The 200-keystroke bridge
+run showed a slowest of 1 426 µs, so nothing of that size landed in it.
+Written into storage.md, and the second read connection
+(`attachments.md`) is what would take it off the editor's path.
+
+### F3 — the full-byte compare, and the weaker key that passed
+
+`KeptDocuments` now has unit tests inside `engine.rs`, which is where
+two rows can differ in a way a note cannot be made to differ on demand.
+Under the reviewer's mutation (`kept.stored.len() == stored.len()`):
+
+```text
+test engine::tests::a_row_of_the_same_length_with_other_bytes_is_not_the_row_kept … FAILED
+  panicked at crates/keepclone-sync/src/engine.rs:1041: assertion failed: taken.is_none()
+```
+
+The behavioural case is
+`a_character_another_device_replaced_survives_the_next_keystroke` — a
+remote edit that deletes a character and inserts another. It does not
+kill the length mutation (two Loro snapshots of different content are
+not the same length), and it does kill the invalidation outright:
+
+```text
+the replacement is gone: milk and and eggs
+```
+
+— note the second symptom, the duplicated " and": a stale copy written
+back loses what arrived and repeats what did not.
+
+**It only means that with a keystroke before the pull**, which the first
+version of the test did not have: `create_note` writes before `open`, so
+the slot is empty until the first keystroke on an open note. Corrected,
+and the same reading applies to every "survives" test here.
+
+### F4 — the seal that cuts
+
+`a_seal_that_cuts_survives_the_next_write`: a purge makes the record owe
+a cut, the next checkpoint writes the cut's own bytes into the row
+(`seal.rs`), and the write after it must land on the cut. Red under the
+invalidation mutation:
+
+```text
+the cut was undone: the purged name is back in the row
+```
+
+### F8 — the names that oversold
+
+```yaml
+a_note_nobody_opened_is_decoded_on_every_write:
+  kept, and made able to fail. The counter now counts every document an
+  edit had to rebuild rather than only an open record's misses, so the
+  test asserts 3 decodes for 3 writes; it goes red the moment an
+  unopened record starts being cached. That is why the accessor is
+  `documents_decoded` now.
+a_seal_survives_the_next_keystroke ->
+  a_note_typed_into_across_two_seals_reaches_the_server_whole
+a_compaction_survives_the_next_keystroke ->
+  a_note_typed_into_after_a_compaction_keeps_the_shortened_history
+```
+
+### F5, F9, F7 and the nit
+
+The last three Rust temp helpers (`keepclone-storage/src/lib.rs`
+`a_file`, `keepclone-core/tests/live_session.rs` `location`) and the
+Dart one (`crypto_vectors_test.dart` `_temporaryLocation`, plus the
+`deleteSync` at the end of its storage test, both through one `_remove`)
+take `-wal` and `-shm` with them. `attachments.md` now says the write-
+ahead log is in force and that only the second connection is missing;
+"pair of files now" lost its "now".
+
+### ADR-0040 is named, not edited
+
+`doc/adr/00-RULES.md` says a record with a preference claim is the
+maintainer's, and ADR-0040 has two (r9, r10, both `owner: user`). So the
+ADR-0016 revision names ADR-0040 r13 in prose and proposes no edit to
+it; `50-result.md` carries the text for the maintainer.
+
+**The forward edge already exists, in the other direction.** ADR-0040
+refines ADR-0016. Adding `refines: [ADR-0040#r13]` to ADR-0016 made
+`cairn adr check` report four cycles, so it was removed and the prose
+carries the relationship:
+
+```text
+doc/adr/0016-…: cycle: ADR-0016 -> ADR-0040 -> ADR-0016
+doc/adr/0016-…: cycle: ADR-0016 -> ADR-0040 -> ADR-0024 -> ADR-0023 -> ADR-0016
+doc/adr/0016-…: cycle: ADR-0016 -> ADR-0040 -> ADR-0027 -> ADR-0016
+doc/adr/0016-…: cycle: ADR-0016 -> ADR-0040 -> ADR-0030 -> ADR-0016
+```
+
+### The gate, after the fixes
+
+```yaml
+cargo fmt --check:                                      clean
+cargo clippy --all-targets -- -D warnings:              clean
+cargo clippy --target wasm32-unknown-unknown -p keepclone-wasm:  clean
+cargo ndk -t x86_64 clippy -p keepclone-flutter:        clean
+cargo test:                                             803 passed, 0 failed
+cargo build -p keepclone-flutter:                       built
+mobile/packages/keepclone_core && fvm flutter test:     19 passed
+mobile && fvm flutter test:                             21 passed
+tool/measure, release, shared stack:                    3 passed
+check.mjs chromium / firefox:                           exit 0, passed: true
+cairn adr check:                                        no findings
+```
+
+One keystroke over the bridge: **median 982 µs**, mean 992, slowest
+1 426 — the checkpoint is per pass and did not move it.
+
+### The branch, after the review
+
+Folded into the one commit on `be400e5`: pre-fix tip `4c19b34`, the
+commit now `be482b7`. Its body gained the paragraph about the
+checkpoint, because the promise's wording changed. Nothing pushed;
+nothing committed in the store.
