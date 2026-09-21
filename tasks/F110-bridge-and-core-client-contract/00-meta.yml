@@ -1,0 +1,29 @@
+id: F110
+title: "Bridge the application API and hand the shell a core_client it can fake"
+status: ready
+epic: E04
+milestone: v2
+abstract: >-
+  The Flutter binding exposes crypto and a storage handle only; nothing of the application API crosses it, and there is no Dart interface a screen can be written against or a test can fake
+components:
+  - frontend
+depends_on:
+  - F103
+  - F106
+  - F107
+  - F108
+  - F109
+  - T026
+impact: 10
+confidence: 8
+ease: 2
+ICE: 160
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0038
+  - ADR-0042
+created: 2026-09-20
+ai_confidence: 3
+ai_confidence_reason: >-
+  Every open question is closed and each answer is checked against the code, flutter_rust_bridge 2.13's own source, ADR-0038 and ADR-0042 — but they are answers an agent took, not answers the maintainer gave, which is the cap. Five are listed under "Open to veto" at the top of 30-plan.md; the one that would move the plan is how SecureStore is filled, where the recommendation is two frb callbacks over flutter_secure_storage. Confirming those five makes it a 5. One thing is not yet proven rather than not yet decided: that frb carries a mirrored enum-with-data from another crate with an opaque field inside it, which is the first step of phase 1 and has a named fallback.
