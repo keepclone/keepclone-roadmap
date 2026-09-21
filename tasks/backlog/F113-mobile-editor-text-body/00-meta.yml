@@ -21,6 +21,6 @@ derives_from:
   - ADR-0038
 created: 2026-09-20
 updated: 2026-09-21
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  U009 ran the input layer against a real soft keyboard and r12 is a go, so the shape is settled; six behaviours the emulator never exercised - a composing region above all - are written as acceptance criteria that only a physical phone can answer, and what they find could change the input layer.
+  The three decisions at the top of the plan are taken as recommended - an optimistic field that never awaits the core, a reconcile held while a composing region is open, an anchor held before every remote edit can land - the first two because their alternatives are ruled out by F100's map and by the platform, the third because a sliding caret is an anomaly Keep does not show; each stays open to the maintainer's veto with the table above them. No new message crosses the bridge, every platform claim is cited to the pinned SDK and every gate line was run at be400e5. What keeps it from 5 is that the six composing, autocorrect, emoji and CJK checks need a physical phone and none is attached, so they are the maintainer's by-hand gate.

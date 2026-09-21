@@ -70,9 +70,9 @@ the platform restart input, was never reproduced. The guard against it
 real composition. `teh ` was not autocorrected either, and tapping a
 suggestion appended rather than replaced.
 
-So six things are unmeasured, and they become acceptance criteria below,
-**checked on a physical phone by the maintainer from an APK this task
-leaves behind**: a composing region; autocorrect as a replacement; an
+So six things are unmeasured, and they become the by-hand gate below,
+**checked on a physical phone by the maintainer from an APK built from
+this branch**: a composing region; autocorrect as a replacement; an
 emoji or ZWJ sequence through the keyboard's own picker, with one
 backspace deleting one grapheme; a remote edit landing mid-composition; a
 second keyboard (Samsung's); and CJK.
@@ -93,21 +93,41 @@ remote edits:    a NoteChanged with origin Remote redraws the open note
                  without closing it, and the caret survives it
 labels:          the chips under the body, the # inline picker
 the bottom bar:  its own chrome, above the keyboard
-read-only:       a trashed note, and what its disabled controls say
+read-only:       a trashed note, and what its disabled controls say.
+                 `Note` carries no `trashed` field, so the screen that
+                 opened the editor says which it is — a parameter, not
+                 something the editor derives
 out of scope:    checkboxes and everything per-line — F114
                  pictures above the title — F116
+                 the note's colour and the palette sheet — F112 brings
+                 note_palette.dart
+                 the attention strip and the conflict-copy strip — F115;
+                 ADR-0030 is superseded by ADR-0040 and the hold they
+                 announced does not exist under the CRDT
 ```
 
-## Open questions
+## What preparation settled
 
-- Whether a composing region, once one is met on a real phone, needs the
-  input layer to hold back operations until the composition commits, or
-  whether the minimal diff is enough. The answer is a fact about the
-  platform and belongs on `mobile/`'s editor page as a trap.
-- What the editor does while the core is mid-pass on the note it holds
-  open, now that `F108` seals an open session.
-- Whether the marks toolbar keeps the layout `F048` gave it, or the
-  chrome moves now that there is no AppFlowy bar under it.
+- **A composing region does not need operations held back.** The minimal
+  diff stands; what must never happen is a *write into the field* while
+  a composition is open. Android restarts the input method if and only
+  if a composing region was open and the framework changed it
+  (`TextInputPlugin.java:506-528`), and `[-1, -1]` — every value the
+  `U009` emulator reported — can never trigger it. So the reconcile
+  waits for the composition to close. Whether a real keyboard behaves as
+  the embedding says is the phone check below, and its answer goes on
+  `mobile/doc/architecture/editor.md` as a trap.
+- **The editor does nothing special while a pass is running.** `F108`
+  made every pass bring an open note's record due before it seals, and
+  `Sealer::seal_as` builds a separate document from the stored record —
+  the live session, its undo stack and its carets are structurally out of
+  the way. The editor keeps typing.
+- **The marks toolbar keeps the layout `F048` gave it.** It is a peer of
+  the bottom bar and replaces it; there was never an AppFlowy bar under
+  it, only the same strip.
+- **No new message crosses the bridge for this unit.** Every operation it
+  sends is already a variant of `Operation`, and `core_editor.dart`
+  already exposes every command it needs.
 
 # Goal
 
@@ -118,37 +138,53 @@ agreeing after every keystroke.
 
 # Acceptance Criteria
 
+What the executor's gate can settle on this machine:
+
 - The title, the body, the marks toolbar, the headings, undo/redo, the
   labels under the body and the bottom bar all work over the core's
   session; no editor package is in `mobile/pubspec.yaml`.
-- Every keystroke reaches the core as an operation and the field and the
-  core hold the same text afterwards, pinned by a test that replays
+- Every keystroke reaches the core as an operation, and the field and the
+  core reconverge after every one of them, pinned by tests replaying
   `U009`'s gates G1, G3 and G6.
+- **No keystroke waits for the core.** With every reply withheld, N
+  keystrokes leave N characters on the field and N `Command.edit`s sent
+  in order. The round-trip number itself stays where it already lives,
+  `mobile/tool/measure/core_bridge_test.dart`, and `T024` is what moves
+  it.
+- Each of these cannot happen, and a test says so: the field and the core
+  disagreeing and never reconverging; an edit refused by the core while
+  the field still shows it; a late answer rewinding the field over newer
+  keystrokes; a session that cannot be reopened after `NoteNotOpen`.
 - A remote edit lands in the open editor without a reopen, and the caret
   is where the anchor says it should be. The anchor does not cross into
-  Dart.
-- **On a physical phone, from an APK this task leaves behind and checked
-  by the maintainer**, each of these holds and is written down with the
-  handset and keyboard it was seen on:
-  - a composing region opens, and typing through it leaves the field and
-    the core in agreement;
-  - autocorrect replacing a word produces a delete and an insert over the
-    range the keyboard touched, and nothing wider;
-  - an emoji or ZWJ sequence entered through the keyboard's own picker
-    round-trips, and one backspace removes one grapheme;
-  - a remote edit landing mid-composition does not restart input or lose
-    what is being composed;
-  - the same holds under a second keyboard (Samsung's);
-  - the same holds for CJK input.
-- A keystroke's round trip stays in the single-digit milliseconds on a
-  release build, measured and written down.
+  Dart, and no raw offset is kept across an import.
 - Widget tests cover the screen against the hand-written fake, with no
   core library present; the input layer's UTF-16 mapping has unit tests
   of its own.
-- `cd mobile && fvm flutter analyze` clean, `fvm flutter test` green,
-  `cairn arch check` clean.
+- `cd mobile && fvm flutter analyze` clean, `cd mobile && fvm flutter
+  test` green, `cd mobile && fvm dart format --output=none
+  --set-exit-if-changed .` clean, and `cairn arch check` naming nothing
+  under `mobile/`.
 - `mobile/doc/` has the editor's page, carrying the platform facts this
-  task learns as `trap:` blocks; nothing under `frontend/` is edited.
+  task learns as `trap:` blocks, and the new slice is registered; nothing
+  under `frontend/`, `core/` or `mobile/packages/` is edited.
+
+**By hand, by the maintainer, on a physical Android phone** — none of
+these can run here: `adb devices` lists only `emulator-5554`. From an APK
+built from this branch — by the maintainer, since the executor's worktree
+compiles no Rust — each holds and is written into `50-result.md` with the
+handset and keyboard it was seen on:
+
+- a composing region opens, and typing through it leaves the field and
+  the core in agreement;
+- autocorrect replacing a word produces a delete and an insert over the
+  range the keyboard touched, and nothing wider;
+- an emoji or ZWJ sequence entered through the keyboard's own picker
+  round-trips, and one backspace removes one grapheme;
+- a remote edit landing mid-composition does not restart input or lose
+  what is being composed;
+- the same holds under a second keyboard (Samsung's);
+- the same holds for CJK input.
 
 # Evidence
 
@@ -160,3 +196,12 @@ agreeing after every keystroke.
   behaviour to match
 - `frontend/lib/notes/presentation/note_editor/**` (~7.6k lines) as
   reference
+- the pinned Flutter SDK, 3.41.9, for every platform claim this task
+  rests on: `packages/flutter/lib/src/widgets/editable_text.dart`
+  (276-282, 3852-3862, 4731-4750) and
+  `engine/src/flutter/shell/platform/android/io/flutter/plugin/editing/TextInputPlugin.java`
+  (488-528)
+- `core/doc/architecture/application-api.md` "The editor session" and
+  "Offsets are Unicode scalar values, and the shell converts";
+  `core/doc/architecture/document.md` "Markers, and the backspace that
+  takes an automatic edit back", "Title, registers, sets", "Undo"
