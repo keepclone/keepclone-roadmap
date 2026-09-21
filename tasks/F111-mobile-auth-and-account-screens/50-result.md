@@ -69,11 +69,51 @@ vetoes: every row stands as written
    typed into, and it is what makes the by-hand autofill check below
    meaningful.
 
+## What the review added
+
+Accept with follow-ups; nine items, folded into the same commit. Each
+has a test that was seen red against the broken line (`40-log.md`).
+
+```yaml
+one pop, ever:       the kit dialog sets a flag before its first await
+                     and disables both actions, so a second tap inside
+                     the write cannot pop the screen underneath. The
+                     same shape guards signing out
+a core that is not
+there:               the three handlers that caught only CoreRefused
+                     catch Object now: one fixed sentence, and the row
+                     works again. A CoreUnavailable used to leave a row
+                     busy for ever with nothing said
+a kit that will not
+open:                a sentence and a Close, rather than "Opening the
+                     kit…" for ever behind a barrier that cannot be
+                     dismissed. Nothing of the error is rendered
+the second leg:      Enrol refusing after CreateAccount succeeded no
+                     longer claims nothing was changed. The screen says
+                     the account exists, keeps the key it was handed —
+                     a handle, never rendered — and offers to join with
+                     it; making a second account is withdrawn until the
+                     join lands
+the minted key:      the reminder says a fresh key was made and that
+                     the older ones work until they are revoked, which
+                     is where a growing list gets explained
+the probe:           main.dart's probe no longer prints the thrown
+                     value — the one live counter-example to "nothing
+                     generated is rendered" — and the walk test covers
+                     it
+what is local:       .local (mDNS), fc00::/7 and a trailing dot join
+                     loopback, RFC1918 and link-local
+the pinning tests:   a command cannot be sent twice, a screen disposed
+                     mid-await writes nothing, the fields are cleared on
+                     leave, and every screen is walked refused as well
+                     as answered
+```
+
 ## The gate
 
 ```sh
 cd mobile && fvm flutter analyze       # No issues found!
-cd mobile && fvm flutter test          # All tests passed! (269, was 168)
+cd mobile && fvm flutter test          # All tests passed! (298, was 168)
 cd mobile && fvm dart format .         # Formatted 78 files (0 changed)
 cairn arch check 2>&1 | grep "mobile/" # nothing
 ```
@@ -104,8 +144,20 @@ a typed secret crosses once, as a handle, at send time:
   emptied", which also asserts nothing crossed while typing
 the controller is empty afterwards:      the same test
 nothing generated is ever rendered:      no_secret_is_rendered_test walks
-  all five screens with a handle whose toString() IS the plaintext and a
-  Failure carrying it, and asserts the kit dialog is the one exception
+  all five screens and the probe, answered and refused, with a handle
+  whose toString() IS the plaintext and a Failure carrying it, and
+  asserts the kit dialog is the one exception
+a command cannot be sent twice:          connect_screen_test and
+  passphrase_screen_test, each holding the command open across a frame
+a screen disposed mid-await writes nothing:
+  connect_screen_test "writes nothing into a screen that has gone"
+the fields are cleared on leave:
+  connect_screen_test "a field is emptied when the screen goes"
+a dialog pops once, whatever is tapped:
+  account_screen_test "a second tap while it is saving does not pop the
+  screen"
+a core that is not there is a sentence, not a dead row:
+  three tests, one per handler
 the kit's plaintext does not outlive its dialog:
   account_screen_test "does not outlive the dialog that showed it"
 MarkRecoveryKitSaved is sent only when the person says so:
@@ -149,6 +201,8 @@ No APK was built and no phone is attached to this machine.
 | 6 | The whole path against a stack of this branch | Create an account; save the kit; set a passphrase; enrol a second device with the recovery code, and a third with the passphrase; rename a device; revoke one; sign out; sign back in | |
 | 7 | A plain `http://` address on a real network | Type a non-local `http://` address: the caution appears; enrol past it and confirm it works | |
 | 8 | Font scale, landscape, both brightnesses | Raise the system font scale to its maximum and walk all five screens, rotated, in light and dark | |
+| 9 | The account made but not joined | Create an account with the server reachable, then take the network down before the join lands (or point at a server that refuses the enrol): the screen says the account was made, `Join the account just created` finishes it, and the server has one account and not two | |
+| 10 | A `.local` address on a real network | Type the server's mDNS name over plain `http://`: no caution, and enrolment works | |
 
 ## What is left for a sibling unit
 
@@ -161,4 +215,19 @@ F115:  what the first pass did, and the sync surface the sign-out dialog
 B040:  a partial Open is shown, never recovered from
 B041:  the server address as something a command answers, if the account
        screen is to have its Server row
+```
+
+And two the review left standing, neither a blocker:
+
+```yaml
+a bare host name:   `notes.example.com`, with no scheme, is `unusable`
+                    and the screen asks for a full address rather than
+                    assuming https://. Guessing a scheme for a person
+                    who is about to type an API key into it is a choice
+                    worth making deliberately, not in a follow-up patch
+signing out twice:  the in-flight guard is there and behaves like every
+                    other action's, but no widget test can show it —
+                    `showDialog` pushes its route synchronously, so the
+                    modal barrier absorbs the second tap whatever the
+                    code does. It is a by-hand check on a handset
 ```
