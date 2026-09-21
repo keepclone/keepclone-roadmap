@@ -132,7 +132,7 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 | 2a core: the vocabulary and the list side | F107 | in full | done |
 | 2b core: the editor session, and the open-note defect | F108 | in full | done |
 | 2c core: sync, status, settings, labels, devices | F109 | in full | done |
-| — core: one write per keystroke | T024 | it is F099's blocker | now, beside 5-10 |
+| — core: one write per keystroke | T024 | it is F099's blocker | done |
 | 2d core: the account's lifecycle as commands — server info, enrol, unlock, passphrase, recovery, API keys, sign-out | T026 | in full | done |
 | 3 core: account lifecycle | F103 | in full | done |
 | 4 bridge, `core_client`, fakes, harness | F110 | the fixtures | done |
@@ -161,8 +161,10 @@ database in memory; on a real file one keystroke costs 11-17 ms, nearly
 all of it one durable commit per character, and F110's release
 measurement over the bridge agrees (the bridge itself is 0.13 ms of it).
 The phone has the browser's problem, so T024 runs beside the screen
-units rather than after them, and **F113 does not await the core between
-keystrokes** until T024 has landed.
+units rather than after them. T024 landed on 2026-09-21: a keystroke
+over the bridge costs 1 ms, the log is checkpointed at every sync pass,
+and **F113's field does not await the core between keystrokes** either
+way.
 
 F110 is serial on purpose: `api.rs` and the committed generated files
 are one place where parallel branches conflict, so the bridge moves in
