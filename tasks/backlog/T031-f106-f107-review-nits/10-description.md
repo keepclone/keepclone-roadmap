@@ -1,11 +1,12 @@
-# Tidy what the F106 and F107 reviews noted
+# Tidy what the core application-API reviews noted
 
 # Abstract
 
-The `F106` and `F107` reviews left a list of small wrongs — over-long
-lines, a drifted diagram, docs prescribing what the tree does not have,
-comments describing the wrong language, and three code shapes that are
-misleading rather than broken.
+The `F106`, `F107`, `F108`, `T026` and `F109` reviews each left a list
+of small wrongs — over-long lines, a drifted diagram, comments narrating
+history nothing has shipped to justify, docs describing behaviour the
+code does not have, and code shapes that are misleading rather than
+broken.
 
 # Context
 
@@ -52,11 +53,88 @@ behavioural, small:
 string that can carry note text is the wrong shape to leave standing
 even when today's commands do not reach it.
 
+The three reviews after those two left the same kind of list, so they
+join this pass rather than start their own. They are checklist lines
+because they are read one at a time.
+
+## From F108's review
+
+History narration, which nothing has shipped to justify:
+
+- [ ] `core/crates/keepclone-sync/src/pass.rs:34` — "used to go out only
+      when the note closed"
+- [ ] `core/crates/keepclone-sync/src/engine.rs:405-409`, the doc
+      comment on `seal_open_records` — "was the one thing no pass could
+      reach" and "ever brought it back"
+
+Docs and code shapes:
+
+- [ ] `core/doc/architecture.md:71` still describes `attachments.md` as
+      covering "the `Image` port", which `F108` removed
+- [ ] `application-api.md` and the doc comment on
+      `Account::take_changed_open_notes` say a read of a note the pass
+      deleted answers `NoSuchNote`; the code answers `NoteNotOpen`
+- [ ] `application/editor.rs:362` — the `_ => NoteOperation::CaretMoved`
+      catch-all defeats exhaustiveness, so a new operation compiles into
+      a caret move
+- [ ] `application/editor.rs:188-192` — `attachment_bytes` maps through
+      `editor_failure(error, "")`, so a `NoSuchNote` from there would
+      carry an empty `note_id`
+- [ ] `application/editor.rs:43` `next_anchor` is `u32` while
+      `application.rs:108` `next_view` is `u64`
+- [ ] `is_image` and the `LineHeading -> Heading` conversion are each
+      written twice — `cards.rs`/`preview.rs` and
+      `application/editor.rs:426`, `:432`
+- [ ] `ImageUnreadable` is exported (`lib.rs:79`) and nothing
+      constructs it
+
+## From T026's review
+
+History narration:
+
+- [ ] `core/crates/keepclone-core/tests/session.rs` — "the one place a
+      whole command used to be formatted"
+- [ ] `core/doc/architecture/account.md` — "Nothing in the core used to
+      say … and `Session` now does"
+
+Docs and code shapes:
+
+- [ ] `application-api.md` says `Start` re-reads the three entries; in
+      the `Open` phase `settle()` reads nothing
+- [ ] `tests/live_session.rs`'s header claims it names no crate but
+      `keepclone-core`, while `#[tokio::test]` names tokio
+- [ ] `application.rs`'s module doc lists the modules and leaves out
+      `session` and `lifecycle`
+- [ ] `SecretString` derives a `PartialEq` that is not constant-time;
+      nothing compares with it today
+- [ ] `account.md`'s wasm-default paragraph has no `trap:` block, so
+      `cairn context` hands it to nobody
+
+## From F109's review
+
+- [ ] `application-api.md:569` says "The four ports" where `ADR-0038`
+      now says three
+- [ ] the difference from Dart's `Timer.periodic` — a user-requested
+      pass moves the next automatic one out by five seconds — is in a
+      doc comment and not on the API page
+- [ ] `application/status.rs:350` — `ahead()` uses `>`, so a status read
+      at exactly `since + 24h` schedules no re-ask for that boundary
+- [ ] `tests/application_rows.rs:95` — `type_body_through` sets `pinned`
+      and types no body
+- [ ] `restate()` swallows a failed ledger read; it is documented, and
+      it is the one silent failure on the path
+- [ ] behavioural, small: `transfer()` and `shell_lifecycle()` do not
+      call `changed_notes()`, so a downloaded picture or an exit seal
+      raises no `NoteChanged` for an open editor
+- [ ] a signed-out account's remedy reads `SyncNow`
+
 ## Open question
 
-Whether the two behavioural entries belong in this pass or want tasks of
-their own once someone has looked at them. The trash card's `pinned`
-flag in particular may be a projection decision rather than a slip.
+Whether the three behavioural entries belong in this pass or want tasks
+of their own once someone has looked at them. The trash card's `pinned`
+flag in particular may be a projection decision rather than a slip, and
+the missing `NoteChanged` after a transfer is a rule about what an open
+editor is told rather than a nit.
 
 # Goal
 
@@ -67,11 +145,15 @@ why it stands.
 
 - Every entry above is either fixed or answered in one line saying why
   it stays; none is left silently.
-- The two behavioural entries each gain a test that fails without the
-  fix — the trash card's `pinned` flag, and a trashed note past the
-  retention window appearing in a view.
+- The three behavioural entries each gain a test that fails without the
+  fix — the trash card's `pinned` flag, a trashed note past the
+  retention window appearing in a view, and a `NoteChanged` an open
+  editor is not sent after a transfer or an exit seal.
 - `not_a_write` formats ids only, with a test that a command carrying
   note text cannot put that text into a failure string.
+- No comment or doc line left in the tree narrates a mechanism that was
+  removed or changed; a grep of the diff finds no "used to", "now does"
+  or "no longer".
 - `cd core && cargo fmt --check`, `cargo clippy --all-targets -- -D
   warnings` and `cargo test` are clean; `cd mobile && fvm flutter
   analyze` is clean.
@@ -80,6 +162,10 @@ why it stands.
 
 - `F106`'s `50-result.md` and `40-log.md` — the build-chain review
 - `F107`'s `50-result.md` — the application API review
+- `F108`'s `50-result.md` and `40-log.md` — the editor session and the
+  open-note seal
+- `T026`'s `50-result.md` and `40-log.md` — the account's lifecycle
+- `F109`'s `50-result.md` — sync, status, settings, labels, devices
 - `core/doc/architecture/application-api.md` — the page the "in id
   order" claim and the projection shapes are on
 - `mobile/doc/architecture/android-build.md` — the page the Gradle file
