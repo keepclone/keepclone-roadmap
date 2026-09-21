@@ -3,8 +3,8 @@
 # Abstract
 
 `F103` put the whole path from a server address to an open account in the
-core, and no shell fills it: `mobile/` has no way in, and `SecureStore`
-has no implementation outside a test fake.
+core and `F110` bridged it, and no screen drives it: `mobile/` has no way
+in but a probe with the server address compiled into it.
 
 # Context
 
@@ -16,8 +16,10 @@ screen does.
 The rules are all in the core already. `F103` built `Enrolment`, the
 ladder, the write order, `restore_keys`, `sign_out`, the passphrase, the
 recovery kit and the device list, generic over an `Http` port and a
-`SecureStore` port, and proved the path against a live server. What is
-missing is the platform's half: a keychain, and screens.
+`SecureStore` port, and proved the path against a live server. `F110`
+then filled `SecureStore` with `flutter_secure_storage`
+(`mobile/lib/core/secure_store_adapter.dart`) and gave every account
+command a typed method on `CoreClient`. What is missing is the screens.
 
 `T026` then turned all of it into commands and `F109` added the devices,
 so the vocabulary these screens drive is settled rather than expected
@@ -47,9 +49,12 @@ frontend/lib/auth/presentation/:
   recovery_kit_banner.dart   and recovery_kit_dialog.dart (doc/recovery.md)
   devices_screen.dart        the account's devices, renaming one
   keys_missing_banner.dart   what a device without key material says
-frontend/lib/account_bootstrap.dart, storage_unavailable.dart:
-  the states before an account is open
 ```
+
+`frontend/lib/account_bootstrap.dart` is **not** ported: the bootstrap
+is the core's, inside `Command::Open`. `frontend/lib/storage_unavailable.dart`
+is not either — it is a browser's refusal to keep data, and this shell's
+counterpart is the `CoreUnavailable` `main.dart` already draws.
 
 Ported means the screen's knowledge of the flow and of Keep's phrasing,
 re-based on the core's commands. Every rule — the ladder's order, what a
@@ -57,18 +62,18 @@ refusal leaves behind, whether a rejoin keeps the database — stays in the
 core and is not re-implemented.
 
 ```yaml
-platform glue this unit fills:
-  SecureStore  ->  flutter_secure_storage, as ADR-0008 requires. F103's
-                   hand-written fake is the contract; the port is
-                   asynchronous and string-valued, with two entry names.
-                   F110 settles how it is handed over: two fallible Dart
-                   callbacks given at start(), with the core keeping the
-                   write order
+what the screens meet, already settled:
+  the keychain is filled and wired (F110); this unit adds no
+  dependency, touches no file under mobile/lib/core/ and adds no
+  message to api.rs
   opening and bootstrapping are one command — Command::Open
   { app_version }, answered by Reply::Opened { bootstrap }. The
   bootstrap finds the labels and devices records through the settings
   before the first pull (F101), and the PassOutcome it carries says how
   that first pass went; offline is one of its outcomes and not a failure
+  a typed secret becomes a SecretString at one named crossing
+  (mobile/lib/core/core_secrets.dart); the recovery kit is shown by the
+  other, and only inside the dialog that shows it
 ```
 
 ## The `http://` warning
@@ -81,14 +86,12 @@ of a person who types a non-local `http://` address on the enrolment
 screen — the address is the one place they can see it before anything
 is sent.
 
-## Open questions
-
-- What the warning says and how hard it is to pass. Keep has no
-  counterpart to copy, and the wording is the maintainer's call; the
-  honest default is a warning that explains what an eavesdropper would
-  see (`ADR-0001`: the device token and the request metadata, never note
-  content) and lets the person continue.
-- Whether "non-local" means loopback and RFC1918, or loopback only.
+Both open questions — what the warning says and how hard it is to pass,
+and whether "non-local" means loopback only — are answered with options
+and a recommendation in `30-plan.md` (D1), for the maintainer to take or
+strike. The core has no verdict for this and adding one would change
+`api.rs`, which is serial; the plan puts the classification in one pure
+function under `lib/auth/` and says why that is a named exception.
 
 ## A keychain that refuses
 
@@ -114,25 +117,32 @@ their devices and signs out — with no key and no HTTP call in Dart.
 
 # Acceptance Criteria
 
-- Enrol, unlock, passphrase, recovery kit, devices and sign-out all work
-  on a device against a stack of the branch, and every one of them goes
-  through `F110`'s interface.
-- `SecureStore` is filled by `flutter_secure_storage`, and the keys and
-  the token live there (`ADR-0008`); `ADR-0038`'s `built_note` records
-  that the port now has a shell.
 - The screens route on `Phase` and `PhaseChanged{phase}` and on nothing
-  of their own; no Dart re-derives whether a server is too old.
-- Widget tests cover each screen against the hand-written fake, with no
-  core library present, including the refusals `F103`'s ladder can
-  answer with and both `SecureStore` failures.
+  of their own; `main.dart` draws a real screen for `NoAccount` and for
+  `Enrolled`, and the account screen is reachable once the account is
+  open. No Dart re-derives whether a server is too old.
+- Widget tests cover each screen against the hand-written fake, **with
+  no core library present**, including every refusal the ladder can
+  answer with, both `SecureStore` failures, a wrong secret, a server
+  below the floor, and `Open` failing part-way (B040 is shown, not
+  fixed).
+- A typed secret crosses into the core exactly once, as a
+  `SecretString`; the controller is empty afterwards; no `Command`,
+  `Reply`, `Failure` or `StoreEntry` is rendered into a screen, a log
+  line or an exception. The recovery kit's plaintext exists only while
+  its dialog is on screen.
 - A non-local `http://` address raises a warning before anything is sent,
   and the warning says what is exposed and what is not.
+- Being offline is never shown as an error: `ServerInfo` unreachable,
+  a bootstrap that could not reach the server, and an account screen
+  that cannot list devices each say so and offer a retry.
 - No Dart file in `mobile/` holds a key, speaks HTTP, or knows the
-  enrolment ladder's order — the `SecureStore` adapter passes the
-  keyring document through as an opaque string it never parses.
+  enrolment ladder's order.
 - `cd mobile && fvm flutter analyze` clean, `fvm flutter test` green,
-  `cairn arch check` clean.
-- `mobile/doc/` describes the auth slice; nothing under `frontend/` is
+  `cairn arch check 2>&1 | grep "mobile/"` empty.
+- `mobile/doc/` describes the auth slice and carries the field
+  properties a secret entry depends on; nothing under `frontend/`,
+  `mobile/lib/core/`, `mobile/test/support/` or `mobile/pubspec.yaml` is
   edited.
 
 # Evidence

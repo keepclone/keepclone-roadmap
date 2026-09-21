@@ -4,15 +4,15 @@ status: backlog
 epic: E03
 milestone: v2
 abstract: >-
-  F103 put the whole path from a server address to an open account in the core and no shell fills it: mobile/ has no way in, and SecureStore has no implementation outside a test fake
+  F103 put the whole path from a server address to an open account in the core and F110 bridged it and filled the keychain, and no screen drives it: mobile/ has no way in but a probe with the server address compiled into it
 components:
   - frontend
 depends_on:
   - F110
 impact: 8
 confidence: 8
-ease: 4
-ICE: 256
+ease: 3
+ICE: 192
 evidence_confidence: 9
 consistency: 8
 derives_from:
@@ -21,6 +21,6 @@ derives_from:
   - ADR-0042
 created: 2026-09-20
 updated: 2026-09-21
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Every rule is already in the core with tests and a written page, and T026 and F109 have since settled the phases, the commands and what a refusing keychain answers with; the http:// warning's wording and reach, and the words each SecureStore failure shows, are product calls nobody has made.
+  Every rule is in the core with tests and a written page, the whole typed surface this unit needs already exists on CoreClient, and the plan closes the flow, the refusal table, the offline behaviour and the secret handling with a test for each. What keeps it below 5 is two product calls the maintainer has not made and the plan only recommends - the http:// warning's wording and reach (D1) and whether the recovery kit keeps a copy button given Android's clipboard preview (D2) - plus a twelve-row veto table whose defaults set the shape of five screens.
