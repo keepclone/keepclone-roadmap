@@ -1,17 +1,20 @@
 id: T031
 title: "Tidy what the F106 and F107 reviews noted"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v4
+abstract: >-
+  The F106 and F107 reviews left a list of small wrongs — over-long lines, a drifted diagram, docs prescribing what the tree does not have, comments describing the wrong language, and three code shapes that are misleading rather than broken
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 8
+ease: 6
+ICE: 144
+evidence_confidence: 9
+consistency: 5
 created: 2026-09-21
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Every item was read at the path and line it names, but the two behavioural ones may turn out to want their own task once someone looks at them properly, and nobody has confirmed the list is worth doing as one pass.

@@ -1,17 +1,22 @@
 id: T028
 title: "Keep the binding and reqwest on one rustls-platform-verifier"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E04
+milestone: v5
+abstract: >-
+  The JNI init and the verifier reqwest reads share a crate global, so two resolved majors of rustls-platform-verifier give a green build and a handshake failure on the phone, and nothing checks for it
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 7
+ease: 7
+ICE: 196
+evidence_confidence: 7
+consistency: 7
+derives_from:
+  - ADR-0042
 created: 2026-09-21
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The coupling is read out of the manifests and the lock file rather than reproduced, and where the check belongs — a clippy-time gate, a test, or a line in a toolbox command — is left open.

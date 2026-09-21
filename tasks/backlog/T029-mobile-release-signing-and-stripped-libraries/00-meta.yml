@@ -1,17 +1,22 @@
 id: T029
 title: "Sign mobile/'s release with a real key, and ship stripped libraries"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E04
+milestone: v5
+abstract: >-
+  mobile/'s release build signs with the debug keys and carries unstripped native libraries, so what it produces is a release in name only
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 7
+ease: 5
+ICE: 210
+evidence_confidence: 10
+consistency: 7
+derives_from:
+  - ADR-0010
 created: 2026-09-21
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Both halves are read straight out of the build files and the measured sizes, but where the signing key and its password live for this project has not been decided with the maintainer, and that decision could move the criteria.
