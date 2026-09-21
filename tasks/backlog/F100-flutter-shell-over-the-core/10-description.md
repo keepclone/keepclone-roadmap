@@ -143,7 +143,7 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 | 6d the trash screen and the labels screen | F120 | no | after F112, beside 6b |
 | 6e the settings screen and the standing kit nudge | F121 | no | after F112, beside 6b |
 | 7 editor: the text body | F113 | no | done; six by-hand checks on a physical phone are open, in its 30-plan.md |
-| 7b core: an edit lands where it was typed when the field is older than the core | B041 | in full | now, alone, before F114 |
+| 7b core: an edit lands where it was typed when the field is older than the core | B041 | in full | done |
 | 8 editor: checklist mode | F114 | no | after F113 and B041 |
 | 9 sync surface and the copy notice | F115 | no | after F110 |
 | 10 pictures: the core half | F104 | in full | done |
