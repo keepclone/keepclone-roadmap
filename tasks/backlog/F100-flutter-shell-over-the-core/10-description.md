@@ -133,7 +133,7 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 | 2b core: the editor session, and the open-note defect | F108 | in full | now, beside F109 |
 | 2c core: sync, status, settings, labels, devices | F109 | in full | now, beside F108 |
 | — core: one write per keystroke | T024 | it is F099's blocker | beside F108/F109 |
-| — core: a binding reaches a server through the facade | T026 | in full | beside F108/F109; F110 needs it |
+| 2d core: the account's lifecycle as commands — server info, enrol, unlock, passphrase, recovery, API keys, sign-out | T026 | in full | now, beside F108/F109; F110 needs it |
 | 3 core: account lifecycle | F103 | in full | done |
 | 4 bridge, `core_client`, fakes, harness | F110 | the fixtures | after F103, F106, F107, F108, F109, T026; serial |
 | 5 auth and account screens | F111 | no | after F110, beside 6-10 |
@@ -145,6 +145,15 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 | 10 pictures: the shell's half | F116 | no | after F110 |
 | 11 close | F117 | the golden-path scenario | last |
 | 12 iOS | F037 | no | after this task |
+
+**The account's lifecycle had no unit (found 2026-09-21, preparing
+F109).** F103 built enrolment, unlock, the passphrase, recovery, the API
+keys and sign-out on the facade; F110 bridges "every command F107, F108
+and F109 built"; F111 draws the screens for exactly those things — and
+nothing turned them into commands. They happen before an account is
+open, so the vocabulary needs a state before `Application` exists.
+`T026`, filed for the narrower gap that no binding can name an `Http`,
+is widened into unit 2d and carries both.
 
 F110 is serial on purpose: `api.rs` and the committed generated files
 are one place where parallel branches conflict, so the bridge moves in
