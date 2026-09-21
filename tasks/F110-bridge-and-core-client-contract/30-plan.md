@@ -506,8 +506,8 @@ merge-free boundary.
 
 ## Phase 1 — the crossing and the actor (Rust)
 
-1. Baseline: run the whole host gate before the first edit and record it.
-2. **Prove the two frb questions before building on them**, smallest
+1. [x] Baseline: run the whole host gate before the first edit and record it.
+2. [x] **Prove the two frb questions before building on them**, smallest
    possible change first: that `keepclone_core::application::messages` in
    `rust_input` generates Dart sum types for `Command` and `Reply`
    (not opaque handles), and that a `SecretString` field inside a
@@ -515,33 +515,33 @@ merge-free boundary.
    generated Dart. If either fails, stop and take the named fallback
    (re-declare `Command` and `Reply` in `api.rs` with `From` impls) —
    the Dart surface and every later phase are unchanged by that choice.
-3. `actor.rs`: the thread, the current-thread runtime with `enable_all()`,
+3. [x] `actor.rs`: the thread, the current-thread runtime with `enable_all()`,
    the mailbox, events-then-reply, a second `start()` replacing sink and
    closures and dropping the old sink.
-4. `secrets.rs`: `ShellSecrets` over the three Dart closures, each
+4. [x] `secrets.rs`: `ShellSecrets` over the three Dart closures, each
    declared fallible so a Dart throw is an `Err` and not a panic.
-5. `api.rs`: the six functions. Nothing opaque but `SecretString`.
-6. `ServerConfig.token` becomes a `SecretString`; fix the call sites.
-7. Regenerate; commit both halves; prove a second regeneration moves
+5. [x] `api.rs`: the six functions. Nothing opaque but `SecretString`.
+6. [x] `ServerConfig.token` becomes a `SecretString`; fix the call sites.
+7. [x] Regenerate; commit both halves; prove a second regeneration moves
    nothing.
-8. Green: the host gate's Rust half.
+8. [x] Green: the host gate's Rust half.
 
 ## Phase 2 — the seam (Dart)
 
-9. `core_bindings.dart`, `core_client.dart`, `Sent`, `CoreRefused`,
+9. [x] `core_bindings.dart`, `core_client.dart`, `Sent`, `CoreRefused`,
    `BridgeCoreClient`, the typed extensions by subject.
-10. `secure_store_adapter.dart` over `flutter_secure_storage`: catches
+10. [x] `secure_store_adapter.dart` over `flutter_secure_storage`: catches
     everything, times out, answers `unavailable`. Its unit tests pin that
     a throwing store and a hanging store both become an answer.
-11. `core_secrets.dart`, and the test pinning that neither a `Command`
+11. [x] `core_secrets.dart`, and the test pinning that neither a `Command`
     nor a `Reply` carrying a secret renders its plaintext.
-12. `FakeCoreClient` and the harness in `mobile/test/support/`.
-13. The `core` slice in `mobile/doc/slices/`, `app` narrowed, the README
+12. [x] `FakeCoreClient` and the harness in `mobile/test/support/`.
+13. [~] The `core` slice in `mobile/doc/slices/`, `app` narrowed, the README
     and `mobile/doc/architecture.md` brought true.
-14. `main.dart` calls `start()` with the adapter and the database path,
+14. [x] `main.dart` calls `start()` with the adapter and the database path,
     then `Command::Start`, and routes on `Phase`. No screen beyond what
     proves the bridge.
-15. Green: the host gate's Dart half, with no core library present.
+15. [x] Green: the host gate's Dart half, with no core library present.
 
 ## Phase 3 — the fixture, the real core, the phone
 
