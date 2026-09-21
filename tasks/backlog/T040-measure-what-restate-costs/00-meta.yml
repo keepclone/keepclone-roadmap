@@ -1,0 +1,17 @@
+id: T040
+title: "Measure what restate() costs per writing command"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-21
+ai_confidence:
+ai_confidence_reason:
