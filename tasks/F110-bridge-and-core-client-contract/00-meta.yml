@@ -1,6 +1,6 @@
 id: F110
 title: "Bridge the application API and hand the shell a core_client it can fake"
-status: ready
+status: review
 epic: E04
 milestone: v2
 abstract: >-

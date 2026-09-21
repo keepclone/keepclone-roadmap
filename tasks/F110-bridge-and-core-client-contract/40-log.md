@@ -955,3 +955,330 @@ untouched by this executor:
   "a field renamed in Rust is a Dart analyzer error naming every call
     site": done once and written into bindings.md — not done
 ```
+
+---
+
+## Phase 3 — the fixture, the real core, the phone (done, green)
+
+Worktree:
+`{keepclone}/keepclone/.claude/worktrees/agent-ac2717f9abc2f9447`.
+Continued on `feat/F110-bridge-and-core-client` from `4adf3d5`.
+
+Baseline before the first edit, on a worktree with no `core/target` at
+all:
+
+```yaml
+cd core && cargo fmt --check:                            clean
+cd core && cargo clippy --all-targets -- -D warnings:    clean
+cd core && cargo test:                                   green, exit 0
+cd core && cargo build -p keepclone-flutter:             clean
+cd core && ANDROID_NDK_HOME=~/Android/Sdk/ndk/28.2.13676358 \
+  cargo ndk -t x86_64 clippy -p keepclone-flutter -- -D warnings: clean
+```
+
+The baseline `cargo test` was piped through `tail -80`, so its suite
+counts were lost and only the exit code survived. The gate's own run is
+below and is the number that counts.
+
+### The fixture is the open account, and enrolment is deliberately not in it
+
+`core/crates/keepclone-core/fixtures/golden-path.json` holds ten steps
+over an **already open** account: a view opened, the count, a note made,
+the editor taking it, a title and a line typed, the note read back, the
+list windowed, and both handles given back.
+
+**Two things kept enrolment out of it.** A `Command::Enrol` carries a
+`SecretString`, which arrives in Dart as an opaque handle a shell can
+only make by calling `secret_from_text` **into the core library** — and
+`fvm flutter test` runs with no library present, so a fake could neither
+build one to answer with nor compare one it was sent. And a fixture
+carrying an API key is a plaintext secret in a tracked file. So the Rust
+replay enrols in its own preamble, against the engine's `FakeServer`,
+and the file starts where a screen starts. `tests/enrolment.rs` and
+`tests/session.rs` already own the ladder.
+
+A value the core mints is written `$name`. The replay binds one to
+whatever the real core answered the first time it meets it and
+substitutes it into every later command; the Dart reader uses the name
+itself, because on that side nothing but consistency matters. Two holes:
+`$view` and `$note`. A third test asserts that the declared holes and
+the used holes are the same set, so a typo is a failure rather than a
+literal that matches nothing.
+
+**What the replay found, which is the point of having written it:** five
+of the ten steps were wrong as first written, and all five were wrong
+about events, not about replies.
+
+```yaml
+createNote:   raises ViewChanged{0..1, Local} and StatusChanged — and no
+              NoteChanged, because the note is new rather than changed
+edit (x2):    raises ViewChanged and NoteChanged, and NOT StatusChanged.
+              An edit does not move the status; making a note does
+edit #2:      answers caret: 4 where the first answers caret: null —
+              insertText puts the caret after what it inserted, and
+              titleInsert leaves it where the editor had it
+```
+
+The matcher does not short-circuit: a step that fails still binds what
+it can, so one run reports every wrong step instead of stopping at the
+first hole nothing had filled. That was worth the ten extra lines — the
+first version stopped at step 3 and cost a whole cycle.
+
+### The fake reads the file, and the harness pumps a probe over it
+
+`mobile/test/support/golden_path.dart` decodes the file into the
+generated Dart values. It is hand-written and covers only the variants
+the file uses; anything else is an `UnimplementedError` naming the tag,
+so growing the fixture fails loudly rather than silently answering
+nothing. The generated classes carry no `fromJson` — frb's freezed
+output is not `@JsonSerializable` — so there was no decoder to generate.
+
+`FakeCoreClient.replaying()` walks the steps in order, checks that the
+command it was sent equals the step's, raises that step's events before
+answering, and fails with both commands named when a shell leaves the
+path. `mobile/test/core/golden_path_test.dart` pumps a probe widget over
+it that drives the whole path and draws the card; the probe lives in the
+test file, because `mobile/lib` gets no screen (Boundaries).
+
+### `mobile/tool/measure` against the running stack
+
+`core_bridge_test.dart` drives the slice `U008` drove, over the release
+library and the machine-wide stack on `:8080`: `Start`, `Phase`,
+`ServerInfo`, `CreateAccount`, `Enrol`, `Open`, a view, a note, a title,
+a window, two hundred keystrokes, a pass, device B, a second pass.
+
+Device B is `core/bindings/flutter/examples/second_device.rs` — a
+process of its own, because `start()` is a process-global `OnceLock` and
+the Dart side cannot be two devices. It speaks the same `Session` and
+the same commands, and takes everything from the environment rather than
+from arguments, since all of it but the note id is a secret and an
+argument list is world-readable.
+
+**The no-reopen claim is `Command::Note`.** A note no session holds is
+refused with `NoteNotOpen`, so an answer after device B's edit landed is
+the session that was opened before device B existed, still holding it —
+and its first span starts with device B's text. Beside it, exactly one
+`NoteChanged { Remote }` for that note.
+
+### The keystroke costs eleven milliseconds, and the bridge is not why
+
+`Command::Phase` is timed beside the keystroke because it is the
+cheapest command there is — it re-reads nothing — so what it costs is
+the round trip alone, and the difference is the core's own work.
+
+```yaml
+release library, 200 samples each, over the shared stack:
+  Command.phase:   median 133 us, mean 156 us, slowest 880 us
+  one keystroke:   median 11291 us, mean 11236 us, slowest 20546 us
+```
+
+The bridge is **1.2 %** of a keystroke, and U008's ~130 µs is confirmed
+to the microsecond. The other 11 ms is the core: one
+`Operation::InsertText` through the document and into the database. Two
+earlier runs on the same machine gave medians of 17.7 ms and 15.0 ms, so
+the number moves with what else the disk is doing — but never into the
+same order as the crossing.
+
+**This is a finding and not a defect this task may fix.** It is inside
+`application/**` and the storage crate, both out of bounds here, and it
+is listed as a follow-up. What it means for `F113` is that a text field
+cannot await the core between keystrokes.
+
+### A second `start()`, on the host
+
+The second test in that file re-starts the core twice more in the same
+process and asserts the subscription rather than the phase: events
+arrive again, the stream nobody is on any more is closed, and nothing
+throws. **It says nothing about the phase on purpose** — one process
+holds one session, so `databasePath` is read by the first `start()` of
+the process and by no later one. The first draft asserted
+`Phase.noAccount` and failed against the session the test above had
+already opened; the assertion was wrong, not the code.
+
+### The emulator, and the keystore
+
+AVD `S23_API_36` on `emulator-5554`, the machine-wide stack, the release
+library in `jniLibs/` for both shipped ABIs, a release APK of 58.4 MB,
+`dev.keepclone.keepclone`. The probe in `main.dart` grew two buttons —
+"ask the server" and "enrol here" — which is the minimum that makes the
+keystore reachable on a phone; it stays a probe.
+
+Each step, and what it proved:
+
+```yaml
+1. install, am start:        draws "no account on this device" — Start and
+                             Phase answered from the PACKED RELEASE
+                             library. logcat: `rustls verifier init=0`,
+                             no exception
+2. tap "ask the server":     "api 1, minimum 1" — ServerInfo answered over
+                             http://10.0.2.2:8080
+3. tap "enrol here":         "enrolled as device 359cc737-…" — an account
+                             created and adopted, the ladder writing both
+                             secrets through SecureStoreAdapter
+4. force-stop, am start:     "enrolled, not open" — A COLD RELAUNCH READ
+                             BOTH ENTRIES BACK OUT OF THE REAL KEYSTORE.
+                             This is the claim: the phase could not settle
+                             there if either read had failed
+5. tap "open the account":   "opened, and the first pass said
+                             PassOutcome.completed()" — the account open,
+                             and a real pass done against the backend
+```
+
+What the store holds, names only. `run-as` refuses a release build, so
+this needed `adb root`, and `adb unroot` after it:
+
+```text
+/data/data/dev.keepclone.keepclone/shared_prefs/FlutterSecureStorage.xml
+  <string name="…_keyring">       350 bytes decoded, 38 % printable
+  <string name="…_device_token">   71 bytes decoded, 39 % printable
+```
+
+Two entries, named exactly `keyring` and `device_token` under
+flutter_secure_storage's own prefix — the core's `KEYRING_ENTRY` and
+`DEVICE_TOKEN_ENTRY`. Both values are ciphertext: the keyring is a JSON
+document and its first decoded bytes are `a9670d7f…`, and no marker of
+either plaintext appears in the file. **No value is recorded anywhere.**
+
+Evidence is in this executor's scratchpad, under `f110-emulator/`:
+`01-launch-noaccount.png`, `02-serverinfo.png`, `03-enrolled.png`,
+`04-cold-relaunch.png`, `05-open.png`, `06-securestore.xml`,
+`07-stale-jnilibs.{png,logcat.txt}`, `15-before-restart.png`,
+`16-after-restart.{png,logcat.txt}`.
+
+### A stale `jniLibs/` stops the app, verbatim
+
+Made honestly rather than simulated: `git checkout 3e81883 --
+core/bindings/flutter/src`, cross-build x86_64 into `jniLibs/`, restore
+the sources, rebuild the APK on the library that is now a branch behind.
+The hash in `frb_generated.rs` is `788770488` at the base and
+`2102784770` on the branch.
+
+```text
+E/flutter: Unhandled Exception: Bad state: Content hash on Dart side
+(2102784770) is different from Rust side (788770488), indicating
+out-of-sync code. This may happen when, for example, the Dart code is
+hot-restarted/hot-reloaded without recompiling Rust code.
+E/flutter: #2 RustLib.init (package:keepclone_core/…/frb_generated.dart:30)
+E/flutter: #3 loadCoreLibrary (package:keepclone/core/core_bindings.dart:70)
+E/flutter: #4 main (package:keepclone/main.dart:33)
+```
+
+It stops in `main`, before `runApp`, so the app draws nothing rather
+than answering on the wrong library. `jniLibs/` was rebuilt correctly
+afterwards.
+
+### The hot restart, and the run that lied about it
+
+`flutter run --pid-file=<file>` and `kill -USR2 <pid>` is hot restart
+with no terminal to type `R` into, which is how this was driven.
+
+**The first attempt reported a pass that was not one.** The tool printed
+"Restarted application in 3,963ms" and then "Lost connection to device",
+and the screen still carried the probe's `said` line — state a restart
+resets. A restart whose new isolate never draws leaves the engine
+showing the last frame, which looks exactly like a restart that worked.
+The clean run is the evidence:
+
+```text
+Performing hot restart...
+Restarted application in 1,200ms.
+```
+
+before: "the account is open", and "opened, and the first pass said
+PassOutcome.completed()"
+after:  "enrolled, not open", with **no** `said` line
+
+The `said` line disappearing is what says the tree was rebuilt, and
+"enrolled, not open" is live state read after the restart: a second
+`RustLib.init`, a second `start()`, `Command::Start` reading the real
+keystore again and `Command::Phase` answering. `adb logcat` over the
+whole window: zero `Unhandled Exception`, zero `FATAL`, and no "Should
+not initialize flutter_rust_bridge twice" — a hot restart gives Dart a
+fresh isolate, so `RustLib`'s static state is fresh with it.
+
+The phase moving `Open` → `Enrolled` is correct and not a regression: a
+restarted shell has not opened the account, and `Command::Start` settles
+the phase from what the secret store holds.
+
+**`flutter run` failed to attach three times in a row** in between, each
+with `Error connecting to the service protocol … Connection refused`
+after `Width is zero. 0,0`, while a manual `am start` in the same minute
+launched and fully drew the same APK. It came back after `adb shell pm
+clear`. Nothing points at this branch — the app is healthy in every
+direct launch — and the machine is shared with other Flutter tooling, so
+it is recorded here rather than chased.
+
+### A field renamed in Rust is a Dart analyzer error, measured
+
+`Reply::ViewOpened { view_id }` → `opened_view_id` in
+`application/messages.rs`, plus the one call site in `application.rs`
+that the generator's `cargo expand` needs in order to compile, then
+regenerate, then `cd mobile && fvm flutter analyze`: **five errors, and
+every call site is among them** — the reader in
+`lib/core/core_views.dart`, the value `test/core/core_client_test.dart`
+builds, and the fixture decoder. Both directions are named: the getter a
+reply is read through, and the named parameter one is constructed with.
+The output is on `core/doc/architecture/bindings.md` under the claim it
+proves.
+
+Reverted immediately; `git status --porcelain` before and after are
+identical, so nothing of it landed and `application/**` is unchanged.
+Worth noting what the rename does **not** reach:
+`fixtures/golden-path.json` spells the field in JSON, and the Rust
+replay is what catches that.
+
+### Decisions beyond the plan
+
+```yaml
+device B is an example in the BINDING crate, not in keepclone-core:
+  the plan says only "a Rust helper". Putting it under
+  core/bindings/flutter/examples/ keeps it inside the crate this task
+  owns, rather than adding a third exception to the two the Boundaries
+  enumerate inside keepclone-core
+Command.phase is timed beside the keystroke:
+  the plan asks only for the keystroke. A number with no floor beside it
+  cannot answer "is the bridge the cost", which is the question anybody
+  reading it will have
+the fixture starts at an open account:
+  forced, and argued above
+the probe gets two buttons:
+  the lead asked for the keystore proven on a phone, and an enrolment is
+  the only thing that writes to it. Two buttons and one line of text; no
+  field, no navigation, no state management
+```
+
+### The gate after phase 3
+
+```yaml
+cd core && cargo fmt --check:                            clean
+cd core && cargo clippy --all-targets -- -D warnings:    clean
+cd core && cargo clippy --target wasm32-unknown-unknown \
+             -p keepclone-wasm -- -D warnings:           clean
+cd core && ANDROID_NDK_HOME=~/Android/Sdk/ndk/28.2.13676358 \
+  cargo ndk -t x86_64 clippy -p keepclone-flutter -- -D warnings: clean
+cd core && cargo test:  70 suites, 777 passed, 0 failed, 34 ignored
+cd core && cargo build -p keepclone-flutter: clean
+the collision gate (doc/toolbox.md's perl line):  prints nothing
+regenerating moves nothing:                       0 paths
+cd mobile/packages/keepclone_core && fvm flutter analyze:  no issues
+cd mobile/packages/keepclone_core && fvm flutter test:     19 passed
+cd mobile && fvm flutter analyze:                          no issues
+cd mobile && fvm dart format --output=none --set-exit-if-changed .: clean
+cd mobile && fvm flutter test (no KEEPCLONE_CORE_LIB):     20 passed
+cd mobile && KEEPCLONE_CORE_LIB=…/release/… fvm flutter test tool/measure:
+                                                           3 passed
+cairn arch check:  no mobile finding; the same 10 notices the core
+                   registry has carried since before this branch
+grep -rn "^import 'package:keepclone_core" mobile/lib | wc -l        # 1
+grep -rn "^import 'package:keepclone_core" mobile/test mobile/tool   # 0
+grep -rln "revealSecret\|secretFromText" mobile/lib | wc -l          # 1
+grep -rn "frb(sync)" core/bindings/flutter/src | wc -l               # 0
+history narration in the diff:                                        none
+```
+
+The 34 ignored are the live suites, which need a backend of their own
+and are not in this gate.
+
+`du -sh core/target mobile/build` → 20G, 1.6G.
+
+Pre-squash tip: 2658156532617cfa6af9d789b82c9ec1ae362eaf (`wip(core): phase 3 of F110`), on top of 4adf3d5.
