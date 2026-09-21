@@ -1,18 +1,18 @@
 id: F112
-title: "Re-plumb the notes list, labels, trash and settings in mobile/"
+title: "Draw the notes list in mobile/, over windows of a core view"
 status: backlog
 epic: E11
 milestone: v2
 abstract: >-
-  The screens outside the editor - the list, its cards, the drawer, labels, the trash and settings - exist only over drift and a Dart domain that is being deleted
+  Phase.open still draws a probe; this replaces it with the notes list - cards, the masonry, the pinned and other sections - drawn from windows of a projection the core owns, with the editor and the account reachable from it
 components:
   - frontend
 depends_on:
   - F110
 impact: 9
 confidence: 8
-ease: 2
-ICE: 144
+ease: 4
+ICE: 288
 evidence_confidence: 9
 consistency: 8
 derives_from:
@@ -22,4 +22,4 @@ created: 2026-09-20
 updated: 2026-09-21
 ai_confidence: 3
 ai_confidence_reason: >-
-  The screens and their documented behaviour exist in frontend/ as a complete reference, and F109 has since settled the per-device split (DeviceSettings carries note_sort alone); how much of the masonry survives over windows of a projection, and how far ahead the shell asks, are open and could change what this delivers.
+  Sized against F113 and F111 the original task was three times a reviewable diff, so it is narrowed to the first of five and the four siblings are described for the lead to file - a split the lead has to accept before this scope is real. The plan is grounded in the code at 9db7ea9, every platform claim is cited to the pinned Flutter 3.41.9 source and every gate line was run there; no new message crosses the bridge. What keeps it at 3 is that the two decisions the packing rests on (the whole view versus a moving window, and the masonry versus a uniform grid) are put to the maintainer rather than answered, and either one moves an acceptance criterion.

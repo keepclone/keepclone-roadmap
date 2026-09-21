@@ -137,14 +137,18 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 | 3 core: account lifecycle | F103 | in full | done |
 | 4 bridge, `core_client`, fakes, harness | F110 | the fixtures | done |
 | 5 auth and account screens | F111 | no | done; a by-hand list on a phone is open, in its 50-result.md |
-| 6 list, cards, labels, trash, settings | F112 | no | after F110 |
+| 6a the notes list over a core view: cards, the masonry, sections, the drawer's shell | F112 | no | now |
+| 6b acting on notes from the list: selection, batch bar, sort, the drawer's filters | F118 | no | after F112 |
+| 6c manual ordering by dragging a card | F119 | no | after F118 |
+| 6d the trash screen and the labels screen | F120 | no | after F112, beside 6b |
+| 6e the settings screen and the standing kit nudge | F121 | no | after F112, beside 6b |
 | 7 editor: the text body | F113 | no | done; six by-hand checks on a physical phone are open, in its 30-plan.md |
 | 7b core: an edit lands where it was typed when the field is older than the core | B041 | in full | now, alone, before F114 |
 | 8 editor: checklist mode | F114 | no | after F113 and B041 |
 | 9 sync surface and the copy notice | F115 | no | after F110 |
 | 10 pictures: the core half | F104 | in full | done |
 | 10 pictures: the shell's half | F116 | no | after F110 |
-| 11 close | F117 | the golden-path scenario | last |
+| 11 close | F117 | the golden-path scenario | last; needs 5-10, 6b-6e and 7b |
 | 12 iOS | F037 | no | after this task |
 
 **The account's lifecycle had no unit (found 2026-09-21, preparing

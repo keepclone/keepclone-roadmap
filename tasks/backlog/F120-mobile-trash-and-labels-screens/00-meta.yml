@@ -1,17 +1,21 @@
 id: F120
 title: "Give mobile/ the trash screen and the labels screen"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E11
+milestone: v2
+abstract: >-
+  mobile/ has no trash screen and no labels screen, so a trashed note cannot be restored or deleted for good and a label cannot be made, renamed or removed
+components:
+  - frontend
+depends_on:
+  - F112
+impact: 7
+confidence: 8
+ease: 5
+ICE: 280
+evidence_confidence: 8
+consistency: 8
 created: 2026-09-21
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Filed from F112's split with its scope and seams named; not prepared, so the plan, the shared files and the gate are still to be written.
