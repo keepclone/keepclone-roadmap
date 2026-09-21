@@ -1,17 +1,21 @@
 id: B041
 title: "Land an edit where it was typed when the field is older than the core"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E02
+milestone: v2
+abstract: >-
+  an editor operation carries an offset counted in the text the shell shows, so a character typed while a remote edit has reached the core and not yet the field lands shifted; the core rebases the offset against the view the operation names
+components:
+  - frontend
+depends_on:
+  - F113
+impact: 7
+confidence: 7
+ease: 4
+ICE: 196
+evidence_confidence: 9
+consistency: 8
 created: 2026-09-21
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The defect is reproduced and the maintainer chose to fix it in the core ahead of the screen units; the mechanism is a sketch until preparation has read whether Loro hands the session a remote import as a text delta.
