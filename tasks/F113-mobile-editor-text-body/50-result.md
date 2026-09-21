@@ -1,0 +1,247 @@
+# Result
+
+Branch `feat/F113-mobile-editor-text-body`, one commit,
+`1b6a2f4dd019710289dbf45afdd6e18c98c3d314`, onto
+`be400e5878568489e0c56e714d4a49817ab499a9`. Nothing pushed. The
+pre-squash tip was `4b47a2b`.
+
+## Commit
+
+```
+feat(editor): let a note be written, without waiting for the core
+
+The note editor was 7.6k lines of Dart over an editor package and a
+Dart session that held the rules. Here the body is one text field,
+the rules are the core's, and what is left is the mapping between
+two counting systems and the question of when a field may be
+written to.
+
+A durable commit per keystroke is 11-17 ms, so a field that awaited
+one would stutter and, worse, rewind when a stale answer landed
+after two newer characters. The field is optimistic instead: the
+operations go in order and are never awaited, and it is written
+back only when the core says it moved the text, refused an edit,
+took another device's, or lost the session.
+
+Three things follow, and each is a test. A generation counts what
+the fields accepted, so an answer read while somebody was typing is
+discarded rather than written. A reconcile waits for a composing
+region to close, because writing one restarts the input method and
+loses what was being composed. And the caret is held by an anchor
+before a remote edit can land, so it names the character it was on
+rather than an offset that has moved.
+
+The mapping is four pure files with no Flutter, no note and no core
+client in them, so the per-line fields inherit it unchanged.
+
+Closes F113
+```
+
+## Summary
+
+A person can write a note on this shell: type, correct, format with two
+heading levels, undo, add a label by typing `#`, and see another
+device's edit land in the note they still have open with the caret where
+they left it. The body is one `TextField` and there is no editor package
+in `mobile/pubspec.yaml`.
+
+The three decisions the plan put to the maintainer were taken as
+recommended and are what the code does:
+
+```yaml
+D1 option B:  an optimistic field, ordered fire-and-forget sends, the
+              field written back only on automatic, a refusal,
+              NoteChanged{Remote} or NoteNotOpen, behind a generation
+              guard
+D2 option B:  the reconcile is held while a composing region is open and
+              runs the moment it collapses with nothing in flight
+D3 option A:  an anchor after every operation and every caret move,
+              fire-and-forget; the newest anchor id is the live one
+```
+
+Every row of "Open to veto" stands as written, `V1` through `V11`.
+
+## Changes
+
+```yaml
+mobile/lib/notes/editor/input/:
+  scalar_offsets.dart    units <-> scalars, and the surrogate boundary
+  text_delta.dart        one reported value -> the stretch that changed
+  body_operations.dart   that stretch -> Operations, converting to
+                         scalars exactly once
+  title_operations.dart  the same, for the title's delete and insert
+  note_text.dart         Note.lines -> the body's text and its runs
+  -> no Flutter, no note id, no core client. F114 reuses them unchanged
+
+mobile/lib/notes/editor/:
+  open_note_editor.dart      the view state: the session, the keystroke
+                             path, the reconcile, the anchor, the
+                             NoteNotOpen recovery, close
+  note_body_controller.dart  the core's runs painted over the field's
+                             text, clipped to it, and the one place a
+                             value is written
+  note_body_field.dart       the field over the whole body
+  note_title_field.dart      the title, its `next` key, its clear
+  note_editor_screen.dart    the scaffold, the scroll view, the bars
+  widgets/                   the markup toolbar, the bottom bar, the
+                             chips, the `#` picker and what it derives,
+                             the answers a greyed control gives, the tap
+                             that brings the keyboard back
+
+shared, one change each:
+  mobile/lib/main.dart             one `write a note` entry in the
+                                   Phase.open probe map
+  mobile/doc/slices/README.md      one row
+  mobile/doc/architecture.md       one row, and the directory in
+                                   "The shape today"
+  mobile/doc/slices/app/meta.yml   one may_depend_on entry — the
+                                   consequence of the probe entry; see
+                                   40-log.md
+
+new docs:
+  mobile/doc/architecture/editor.md    the page, with five trap: blocks
+  mobile/doc/slices/editor/            the slice and its page
+
+NOT touched: mobile/pubspec.yaml, mobile/lib/core/**,
+             mobile/test/support/**, core/**, frontend/**,
+             mobile/packages/**
+```
+
+No new message crosses the bridge. Every operation sent is already a
+variant of `Operation`, and `core_editor.dart` and `core_notes.dart`
+already carry every command used.
+
+## Tests
+
+138 green, from 21 at the baseline.
+
+```text
+cd mobile && fvm flutter analyze                     No issues found!
+cd mobile && fvm flutter test                        +138: All tests passed!
+cd mobile && fvm dart format --output=none --set-exit-if-changed .   clean
+cairn arch check 2>&1 | grep "mobile/" | wc -l       0
+grep -rn "^import 'package:keepclone_core" mobile/lib | wc -l            1
+grep -rn "^import 'package:keepclone_core" mobile/test mobile/tool | wc -l  0
+grep -rln "revealSecret\|secretFromText" mobile/lib | wc -l              1
+grep -n "appflowy\|flutter_bloc\|drift" mobile/pubspec.yaml | wc -l      0
+grep -rn "\.text = " mobile/lib/notes | wc -l                            0
+grep -rn "package:keepclone/notes" mobile/lib/core mobile/test/core | wc -l  0
+```
+
+`fvm flutter test` collects `mobile/test` only and passes with **no core
+library built**, which is what a fresh checkout runs.
+
+The seven permanent failures are each a test in
+`open_note_editor_test.dart`, and each was shown to go red by breaking
+the production line it guards — the mutations and their red output are
+in `40-log.md`.
+
+The rest of the claims the plan asked the suite to carry:
+
+```yaml
+no keystroke waits:      with every reply withheld, three keystrokes
+                         leave three characters on the field and three
+                         Command.edits in the order they were made
+teh -> the:              reaches the core as DeleteText(1,3) then
+                         InsertText(1,"he"), and nothing wider
+an emoji:                one scalar, two units, in both directions; no
+                         diff boundary splits a pair, checked on two
+                         emoji sharing a high surrogate, a flag, a ZWJ
+                         family, a combining mark and a CRLF
+a return:                SplitLine, never an inserted "\n"; a pasted
+                         block counts the split's own scalar
+a removal:               one scalar under a collapsed caret is
+                         Backspace, a removed selection is DeleteText
+bold:                    leaves the selection exactly where it was
+the title's `next` key:  the caret lands at the END of the body
+backing out:             an empty note this screen made is trashed and
+                         "Empty note discarded" is said
+a trashed note:          keyboard down, pin/archive/formatting greyed,
+                         undo and redo gone, and a tap answers "Notes in
+                         Trash cannot be edited." with a Restore
+```
+
+## Documentation
+
+`mobile/doc/architecture/editor.md` is the editor's page. It carries the
+two traps preparation found plus the three this unit's design turns on,
+each as a heading stating the claim and a `trap:` block naming the code
+paths, so `cairn context mobile/lib/notes/editor/open_note_editor.dart`
+hands all five to the next reader:
+
+```yaml
+- A late answer may not rewind the field
+- Nothing is written into the field while a composition is open
+- The caret is held before somebody else's edit can land
+- `TitleInsert` folds a line break and does not say so
+- `Command.start` closes every editor session
+```
+
+The page also says what the markup strip can and cannot show, and why —
+see Follow-up.
+
+## By hand, by the maintainer, on a physical Android phone
+
+**Not run. `adb devices` on this machine lists only `emulator-5554`,**
+and the executor's worktree compiles no Rust, so it cannot build the
+APK. The emulator and the compose stack were not touched.
+
+The APK is built from a checkout that already has a core build, with the
+`doc/toolbox.md` spellings the plan quotes; the editor is reached from
+the probe's **`write a note`** action, which is now wired. Two of the six
+need a second device and therefore the debug APK against `:8080`; the
+other four need no server.
+
+| # | Check | Handset | Keyboard | Verdict |
+|---|---|---|---|---|
+| 1 | a composing region opens, and typing through it leaves the field and the core in agreement | | | |
+| 2 | autocorrect replacing a word produces a delete and an insert over the range the keyboard touched, and nothing wider | | | |
+| 3 | an emoji or ZWJ sequence from the keyboard's own picker round-trips, and one backspace removes one grapheme | | | |
+| 4 | a remote edit landing mid-composition does not restart input or lose what is being composed | | | |
+| 5 | 1–3 under Samsung's keyboard | | | |
+| 6 | 1–3 under a Japanese or Chinese IME | | | |
+
+Whatever these find goes on `mobile/doc/architecture/editor.md` as a
+`trap:`. If 1 or 4 fails, the fix is the reconcile's wait condition in
+`open_note_editor.dart` and nowhere else.
+
+## Follow-up
+
+Each a one-line task, none of them blocking.
+
+```yaml
+the marks show no on-state:
+  H1/H2/Aa draw which is on, because a line's heading is on the Note.
+  B/I/U do not: under a caret the answer is the session's pending
+  toggle, which never crosses the bridge, and deriving it in Dart would
+  put a rule in the shell. A `mark_is_on` on the editor session is a
+  core change, in F110's files — a task, not a deviation to patch here
+
+the `#` picker is a card under the body, not at the caret:
+  the frontend overlays it on the caret's rect, one frame late because
+  the rect still reports the pre-keystroke caret. Inline needs no
+  geometry and behaves on a phone; placing it at the caret is cosmetic
+  and its own task
+
+Restore always pops the screen:
+  the frontend's snackbar Restore restores and stays, because its
+  editor watches the row and becomes writable. Here `readOnly` is a
+  screen parameter (V4), so staying would leave a screen that still
+  refuses edits. Both Restores restore and pop
+
+an anchor per keystroke is never released:
+  by design — there is no release command, and CloseNote drops them all.
+  If a long session's count ever matters, dropping superseded anchors is
+  the core's to do
+
+two sentences in shared docs went stale and were left alone:
+  mobile/doc/slices/README.md still opens "Two slices", and
+  mobile/doc/architecture.md still lists the editor among the screens
+  that "arrive a unit at a time". Both are one-line fixes that all five
+  sibling branches would make identically, so they are left for whoever
+  resolves the rebase
+
+the labels behind the chips:
+  tapping a chip answers "This is not built yet." — the label screen is
+  F112's, and the `#` picker is what attaches a label here
+```
