@@ -1,0 +1,17 @@
+id: U011
+title: "Decide whether the app offers a cleartext http:// server"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-21
+ai_confidence:
+ai_confidence_reason:
