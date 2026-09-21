@@ -1,0 +1,26 @@
+id: F109
+title: "Give the core an application API: sync, status, settings, labels and devices"
+status: ready
+epic: E01
+milestone: v2
+abstract: >-
+  The core has passes but no schedule, a status no shell can switch on, settings by string key, and no way to say a record is held, quarantined or forked, so a sync surface is still rule state in Dart
+components:
+  - frontend
+depends_on:
+  - F107
+impact: 9
+confidence: 7
+ease: 2
+ICE: 126
+evidence_confidence: 8
+consistency: 7
+derives_from:
+  - P001
+  - ADR-0038
+  - ADR-0032
+created: 2026-09-20
+updated: 2026-09-21
+ai_confidence: 4
+ai_confidence_reason: >-
+  Both open questions are closed from the code and the records rather than left to the executor — lifecycle is a command and not a trait, connectivity is not fed at all, and the note sort order is the core's while theme and columns stay in the shell — and the Dart scheduler and status tracker give the derivation verbatim. Twelve calls are listed under "Open to veto" at the top of 30-plan.md; three of them move an acceptance criterion if the maintainer disagrees (ADR-0038's port list losing Lifecycle, the activity axis reported after the pass rather than during it, and "last synced" meaning the last pull that drained). Confirming those at ready makes it a 5.
