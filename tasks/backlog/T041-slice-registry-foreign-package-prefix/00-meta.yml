@@ -1,0 +1,17 @@
+id: T041
+title: "Let a slice registry declare a foreign package: prefix and the file allowed to name it"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-21
+ai_confidence:
+ai_confidence_reason:
