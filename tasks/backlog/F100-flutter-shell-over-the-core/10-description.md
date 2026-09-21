@@ -131,11 +131,11 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 | 1 build chain productised in `mobile/` | F106 | no | done |
 | 2a core: the vocabulary and the list side | F107 | in full | done |
 | 2b core: the editor session, and the open-note defect | F108 | in full | done |
-| 2c core: sync, status, settings, labels, devices | F109 | in full | now, beside F108 |
+| 2c core: sync, status, settings, labels, devices | F109 | in full | done |
 | — core: one write per keystroke | T024 | it is F099's blocker | beside F108/F109 |
 | 2d core: the account's lifecycle as commands — server info, enrol, unlock, passphrase, recovery, API keys, sign-out | T026 | in full | done |
 | 3 core: account lifecycle | F103 | in full | done |
-| 4 bridge, `core_client`, fakes, harness | F110 | the fixtures | after F103, F106, F107, F108, F109, T026; serial |
+| 4 bridge, `core_client`, fakes, harness | F110 | the fixtures | now; serial |
 | 5 auth and account screens | F111 | no | after F110, beside 6-10 |
 | 6 list, cards, labels, trash, settings | F112 | no | after F110 |
 | 7 editor: the text body | F113 | no | after F110 |
