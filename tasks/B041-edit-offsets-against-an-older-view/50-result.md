@@ -29,7 +29,8 @@ Closes B041
 ```
 
 One commit on `fix/B041-edit-offsets-against-an-older-view`, rebased
-onto `9db7ea9789424d020e6ba63cadfaf8f49cd6991a` (`F111`).
+onto `9db7ea9789424d020e6ba63cadfaf8f49cd6991a` (`F111`), and folded
+back into one commit after the review.
 
 ## Summary
 
@@ -71,7 +72,9 @@ core/crates/keepclone-core/src/account.rs:
   the set of reset open notes.
 core/crates/keepclone-core/src/application/view_log.rs (new):
   the log, the cap, the offset and range transforms, the delta
-  transform, what an operation writes and what it is refused for.
+  transform and which side of it wins a tie, what an operation writes,
+  what normalises two spellings of one delta, and what it is refused
+  for.
 core/crates/keepclone-core/src/application/editor.rs:
   the log on Editors and its lifetime, the order of one Edit, the
   refusal, HoldCaret's rebase, the view on the Note answer.
@@ -105,12 +108,16 @@ core/crates/keepclone-document/tests/text_changes.rs (new, 8):
   order, that a mark-only change is not reported, that an operation's
   second commit is a change of its own, and that compaction's
   replacement document goes on reporting.
-core/crates/keepclone-core/tests/application_view.rs (new, 32):
-  every row of the plan's matrix, each through Session::dispatch, plus
-  a seeded randomized convergence test over four seeds: random local
+core/crates/keepclone-core/tests/application_view.rs (new, 37):
+  every row of the plan's matrix, each through Session::dispatch; the
+  tie the two halves of the transform have to answer alike, in its
+  forward and its backward shape; what the log drops, and what a fork
+  reset takes with it; and a seeded randomized test over five seeds
+  whose oracle is a model of the whole document — random local
   operations named against one older view, interleaved with random
-  imports, asserting that striking the other device's characters out of
-  the document leaves exactly what the shell believes it has.
+  imports, with deletions inside what an earlier import wrote, and with
+  the other device putting text exactly where the person is about to
+  type.
 core/crates/keepclone-core/src/application/view_log.rs (5):
   the delta-against-delta transform, which no session test names
   directly.
@@ -129,9 +136,9 @@ dropped. Each is in `40-log.md` with its output.
 
 The whole done gate ran green, `tool/measure` included, against the
 shared stack. The keystroke over the bridge is 995us median after and
-989us before, both from the release library. Re-run on the rebase onto
-`F111`: `cargo test` 848 passed, `mobile fvm flutter test` 302 passed,
-the analyzer and `cairn arch check` clean, and regenerating still moves
+989us before, both from the release library. Re-run after the review:
+`cargo test` 855 passed, `mobile fvm flutter test` 302 passed, the
+analyzer and `cairn arch check` clean, and regenerating still moves
 nothing. `F111` touched nothing under `core/`, so the release, NDK and
 `tool/measure` lines were not re-run.
 
@@ -153,6 +160,16 @@ respelled.
 ## Follow-up
 
 ```yaml
+the Unicode-scalar delta unit is pinned on the host only:
+  `view_log` is compiled out on wasm32, so no wasm build runs the
+  transform today, and the unit is argued from the crate features
+  (`loro` exposes no `wasm` feature, so loro-internal's is off in every
+  build here) rather than asserted there. The wasm binding names neither
+  keepclone-document nor loro and exposes the crypto and storage surface
+  only, and there is no `cargo test --target wasm32` row, so asserting
+  it there means giving that binding a document surface first. A task
+  when the web shell reaches the editor, which is when it starts to
+  matter.
 V11, named and not fixed:
   a return on a line holding only a list marker deletes the marker and
   inserts no line, so the field holds text the core does not. It is a

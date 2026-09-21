@@ -288,3 +288,154 @@ cairn arch check | grep mobile/ | wc -l:      0
 ```
 
 The commit is `44179b1`, parent `9db7ea9`. Nothing was pushed.
+
+## After the review
+
+The pre-fix tip was `44179b1`; the one commit is now `a7cd678` on
+`9db7ea9`. Main did not move, so nothing was rebased.
+
+### The blocker: the two halves of the transform disagreed at a tie
+
+`ViewLog::rebase` runs Jupiter's pairwise pass: each kept entry is
+transformed against the operation, and the operation is carried forward
+through that entry so the next one is read against where it stands.
+`map_offset`'s forward anchoring puts an operation **after** an entry's
+insertion at the same position, and `transform(entry, operation)` agreed
+— but the carrying call `transform(operation, entry)` used the same
+left-wins function and so put the operation first. From the second entry
+on, the operation carried forward sat an insertion too early, and an
+entry touching inside that run was transformed against a position
+nothing stood at.
+
+`transform` now takes which side goes first, and the entry wins in both
+calls. That is the only choice that composes: the two are halves of one
+transform, and TP1 holds only if the order between the two sides is the
+same in each. It is also the rule forward anchoring already states from
+the other side, so the offset transform and the delta transform now say
+one thing.
+
+**The mirrored cases, checked.** A tie is only ever insertion against
+insertion. A deletion never takes out what the other side wrote and
+never takes out a second time what the other side already took,
+whichever way round the pair is asked, so `First` decides nothing for it
+— checked by hand for all four pairings and pinned by two rows:
+
+```yaml
+a range end (backward-anchored) at a remote insertion:
+  a_range_end_tied_to_a_remote_insertion_leaves_the_next_operation_alone
+a deletion beginning where the other device inserted:
+  a_delete_beginning_where_the_other_device_inserted_keeps_that_text
+the blocker itself, the reviewer's case verbatim:
+  a_second_operation_lands_after_the_first_through_two_unseen_changes
+```
+
+```yaml
+- claim: the two halves answer a tie the same way
+  test:  a_second_operation_lands_after_the_first_through_two_unseen_changes
+  broke: First::Right -> First::Left on the carrying call
+  red:   |
+      left: "aXYW"
+     right: "aXWY"
+```
+
+### A second defect the widened random test found
+
+`Written::matches` compared the document's reported delta with the one
+the rebased offsets described **by spelling**. Loro reports a deletion
+made in two calls as two steps where the same deletion in one call is a
+single step, so `[Retain(1), Delete(2), Delete(1)]` did not match
+`[Retain(1), Delete(3)]` — and the operation's own effect was then
+written down as a change the shell had not made, moving every offset
+after it. Both sides are now normalised (adjacent steps of one kind
+merged, a step reaching nothing dropped, the trailing retain left off).
+
+```yaml
+- claim: an operation's own effect is recognised however it is spelled
+  test:  every_character_ends_up_where_the_two_devices_put_it (seed 2),
+         a_delta_spelled_in_two_steps_is_the_delta_spelled_in_one
+  broke: compared change.delta == delta, unnormalised
+  red:   |
+    seed 2, round 7
+      left: "034E56D7aCb89B"
+     right: "03456DE7aCb89B"
+```
+
+### The five unpinned claims
+
+```yaml
+1 forget_before (step 8):
+   done. a_view_the_shell_has_already_drawn_past_is_not_answered_again —
+   the shell reads the note, types against what it now holds, and the
+   view before that is then refused rather than answered through entries
+   that have since been transformed against an operation from another
+   frame.
+   red under `// log.forget_before(view);`:
+     the operation was not refused: Edited { changed: true, … }
+2 forget_reset_views:
+   done, through dispatch.
+   a_note_a_fork_reset_forgets_what_was_counted_against_it — the other
+   device writes past the horizon until its checkpoint cuts after
+   history this device holds, the pass resets the open note, and the
+   view the shell had drawn is then refused and the count starts again
+   at 0.
+   red with the loop's body replaced by `let _ = note_id;`:
+     the operation was not refused: Edited { changed: true, … }
+3 a replayed import logs nothing:
+   done. keepclone-document a_replayed_import_reports_nothing.
+   There is no line of ours to break — Loro fires no event for bytes it
+   already holds — so the mutation is the careless design the test
+   guards against: logging the import call rather than the event.
+   red:  left: 3 / right: 1
+4 the randomized test:
+   widened. The generator now makes remote deletions inside what an
+   earlier import inserted, and deliberately puts the other device's
+   text exactly where the person is about to type — keeping the OLDEST
+   such tie, so the change tied against is not the last entry in the log
+   and the carried operation is actually read. The oracle is a model of
+   the whole document, one entry per character with who wrote it: a
+   local insertion goes immediately before the local character it was
+   typed in front of, so anything the other device put there stands
+   first, and a local deletion takes the local characters of its range
+   and nothing else. The model is checked after every round, so a
+   failure names the operation that caused it. Five seeds, 24 rounds,
+   2.6s.
+   red under the blocker:   seed 2, round 21
+     left: "0dfL4c57aKCbGJ8HI9B" / right: "0dfL4c57aeCbGJ8HI9B"
+   red under the plan's step 6 (rebase against the document's delta):
+     seed 2, round 18
+     left: "0d4c57KaeCbGJ8HI9B" / right: "0d4c57aeKCbGJ8HI9B"
+5 the Unicode-scalar unit on wasm32:
+   not done, and no harness built to avoid saying so. The wasm binding's
+   Cargo.toml names neither keepclone-document nor loro, and its 198
+   lines expose the crypto and storage surface only; the browser check
+   drives vector files and OPFS through exactly that surface. There is
+   no `cargo test --target wasm32` row in doc/toolbox.md. So an
+   assertion with an astral character there means first giving the wasm
+   binding a document surface, which is the harness. Named as a
+   follow-up in 50-result.md. Worth adding: `view_log` is compiled out
+   on wasm32 today, under the same cfg as every other application
+   module, so no wasm build runs the transform at all.
+```
+
+### The gate, after the review
+
+```yaml
+cargo fmt --check:                              clean
+cargo clippy --all-targets -- -D warnings:      clean
+cargo clippy --target wasm32 -p keepclone-wasm: clean
+cargo test:                                     855 passed, 0 failed,
+                                                39 ignored
+cargo build -p keepclone-flutter:               ok
+regenerating moves nothing:                     0 (no vocabulary change)
+mobile fvm flutter analyze:                     no issues
+mobile fvm flutter test:                        302 passed
+fvm dart format:                                0 changed
+```
+
+**The fast path did not change in shape** — an operation naming the view
+the core holds still takes no transform — but `account_for` runs on it
+and now normalises two deltas of at most three steps, so `tool/measure`
+was re-run over the release library against the shared stack:
+`1178us`, `995us` and `1016us` median across three runs, against `989us`
+before the task. The spread between runs of the same binary is wider
+than the change.
