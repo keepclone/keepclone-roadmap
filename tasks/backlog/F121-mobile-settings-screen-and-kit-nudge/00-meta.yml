@@ -4,18 +4,20 @@ status: backlog
 epic: E11
 milestone: v2
 abstract: >-
-  mobile/ has no settings screen, and nothing keeps reminding a person who has not saved the recovery kit
+  mobile/ has no settings screen, no dark theme and no way to choose one, and nothing keeps reminding a person who has not saved the recovery kit
 components:
   - frontend
 depends_on:
   - F112
-impact: 6
+  - F130
+impact: 7
 confidence: 8
-ease: 5
-ICE: 240
+ease: 4
+ICE: 224
 evidence_confidence: 8
 consistency: 8
 created: 2026-09-21
+updated: 2026-09-22
 ai_confidence: 3
 ai_confidence_reason: >-
-  Filed from F112's split with its scope and seams named; not prepared, so the plan, the shared files and the gate are still to be written.
+  Filed from F112's split with its scope and seams named; not prepared, so the plan, the shared files and the gate are still to be written. Widened on 2026-09-22 by the theme mode and the dark palette (F111's device check 8), which reset the definition to three until prepared with the maintainer.

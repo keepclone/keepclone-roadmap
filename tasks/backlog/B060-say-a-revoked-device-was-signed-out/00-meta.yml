@@ -1,0 +1,21 @@
+id: B060
+title: "Tell a revoked device why it is back on the connect screen"
+status: backlog
+epic: E03
+milestone: v2
+abstract: >-
+  A device revoked from another one drops to the connect screen with no sentence saying why, so the person cannot tell a revoke from a crash or a lost account
+components:
+  - frontend
+depends_on:
+  - F131
+impact: 6
+confidence: 8
+ease: 8
+ICE: 384
+evidence_confidence: 10
+consistency: 8
+created: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  Seen on the device in F111's check 6. The wording and where it sits wait on the reasons F131 settles; whether the old client showed a sentence here was not confirmed at the line.

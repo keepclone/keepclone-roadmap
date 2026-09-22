@@ -1,0 +1,20 @@
+id: B064
+title: "Smooth four small edges on the connect and account screens"
+status: backlog
+epic: E03
+milestone: v2
+abstract: >-
+  Enter in the new-passphrase field closes the keyboard, the rename hint says Pixel 8 on any phone, Could not reach that server stays after the address is edited, and the plain-http caution wears a green open padlock that reads as safe
+components:
+  - frontend
+depends_on: []
+impact: 3
+confidence: 9
+ease: 9
+ICE: 243
+evidence_confidence: 10
+consistency: 8
+created: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  Each seen on the device and read at the line. The replacement hint and the caution's icon and colour are small wording and colour choices nobody has made; the maintainer picks a colour from a rendering.

@@ -1,0 +1,23 @@
+id: F131
+title: "Say why the account left this device"
+status: backlog
+epic: E03
+milestone: v2
+abstract: >-
+  PhaseChanged carries only the phase, so a shell dropped to NoAccount cannot tell a sign-out it asked for from a server that revoked or expired this device, and has nothing to say to the person
+components:
+  - frontend
+depends_on: []
+impact: 6
+confidence: 7
+ease: 6
+ICE: 252
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0003
+  - ADR-0038
+created: 2026-09-22
+ai_confidence: 2
+ai_confidence_reason: >-
+  The message was read at the line; which reasons the core can actually tell apart (revoked, expired past 90 days, signed out here) and whether they ride on PhaseChanged or a Notice were not checked against the sync crate or put to anyone.

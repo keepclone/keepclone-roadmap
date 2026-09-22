@@ -1,0 +1,20 @@
+id: B065
+title: "Record a split at an item's end where the core wrote it, so what follows is not pushed into the next item"
+status: backlog
+epic: E10
+milestone: v2
+abstract: >-
+  With checkboxes shown, a split at the end of an item writes its newline one position later than the operation says, the view log does not recognise it as its own, and every later operation named against the old view is anchored forward into the next item - so pasting "x\ny" at the end of Milk gives Milkx, an empty item and yNext
+components:
+  - frontend
+depends_on: []
+impact: 9
+confidence: 9
+ease: 7
+ICE: 567
+evidence_confidence: 9
+consistency: 7
+created: 2026-09-22
+ai_confidence: 4
+ai_confidence_reason: >-
+  F114's reviewer traced it through the three files and the lines were read here; the fix's direction (the record agrees with the write) is settled and cannot move the outcome. Not 5: it has not been reproduced in a core test yet, and which side moves - the record or the write - is left to the executor.

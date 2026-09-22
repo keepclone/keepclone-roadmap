@@ -1,0 +1,20 @@
+id: B061
+title: "Keep the passphrase and devices screens' buttons clear of the navigation bar"
+status: backlog
+epic: E03
+milestone: v2
+abstract: >-
+  The passphrase screen's Set passphrase button sits half under the navigation bar in portrait and cannot be scrolled clear, and in landscape the Devices screen's bottom button runs under the bar on the right
+components:
+  - frontend
+depends_on: []
+impact: 6
+confidence: 9
+ease: 8
+ICE: 432
+evidence_confidence: 10
+consistency: 8
+created: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  Seen on a Galaxy S23 with three-button navigation; the cause is presumed to be a missing safe-area inset and was not confirmed at the line.

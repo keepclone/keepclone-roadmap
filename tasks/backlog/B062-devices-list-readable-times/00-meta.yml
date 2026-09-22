@@ -1,0 +1,20 @@
+id: B062
+title: "Show when a device was last seen as a time a person reads"
+status: backlog
+epic: E03
+milestone: v2
+abstract: >-
+  The Devices screen shows Last seen and Created as the server's raw ISO timestamps with microseconds, where the old client said how long ago
+components:
+  - frontend
+depends_on: []
+impact: 4
+confidence: 9
+ease: 8
+ICE: 288
+evidence_confidence: 10
+consistency: 8
+created: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read at the line in both clients. The core hands the text over unparsed on purpose; whether a relative time or a date is wanted, and where the parse lives, is small and open.
