@@ -194,13 +194,13 @@ No APK was built and no phone is attached to this machine.
 | # | What to check | Steps | Result |
 |---|---|---|---|
 | 1 | `SecureStoreUnavailable` reaches the screen | Boot the phone and do not unlock it; run the app; type a server and an API key; tap `Connect this device` | |
-| 2 | Nothing typed enters the keyboard's dictionary | Set a passphrase of a nonsense word; open any other app; type its first three letters and read the suggestion strip | |
+| 2 | Nothing typed enters the keyboard's dictionary | Set a passphrase of a nonsense word; open any other app; type its first three letters and read the suggestion strip || Galaxy S23, Android 16, SwiftKey. Pass: SwiftKey showed its incognito mark on both fields; typing `vor`/`vorpa` in Brave offered no `vorpalquex` |
 | 3 | No password manager is offered the secrets | Install one; open the connect screen; tap the API key field, then the secret field; confirm neither offers to fill or to save | |
-| 4 | The Android 13+ clipboard preview | Account → Recovery kit → `Copy and close`; read what the system preview shows | |
-| 5 | The recents thumbnail and a screenshot | Reveal the kit; press Overview; take a screenshot. Both are allowed today (veto 12) — confirm that is wanted | |
-| 6 | The whole path against a stack of this branch | Create an account; save the kit; set a passphrase; enrol a second device with the recovery code, and a third with the passphrase; rename a device; revoke one; sign out; sign back in | |
-| 7 | A plain `http://` address on a real network | Type a non-local `http://` address: the caution appears; enrol past it and confirm it works | |
-| 8 | Font scale, landscape, both brightnesses | Raise the system font scale to its maximum and walk all five screens, rotated, in light and dark | |
+| 4 | The Android 13+ clipboard preview | Account → Recovery kit → `Copy and close`; read what the system preview shows || Partly: One UI shows only a `Kopiert.` toast, no preview; but the copy is not marked sensitive, and SwiftKey then offers the kit as a paste chip in any app |
+| 5 | The recents thumbnail and a screenshot | Reveal the kit; press Overview; take a screenshot. Both are allowed today (veto 12) — confirm that is wanted || As built: the recents thumbnail shows the kit readable, and a screenshot of it is allowed (not black) |
+| 6 | The whole path against a stack of this branch | Create an account; save the kit; set a passphrase; enrol a second device with the recovery code, and a third with the passphrase; rename a device; revoke one; sign out; sign back in || Partly: all steps work (join by code, rename, revoke, re-enrol by passphrase — the emulator, not a third phone — sign out, sign in); the revoked device lands on the connect screen with no word of why |
+| 7 | A plain `http://` address on a real network | Type a non-local `http://` address: the caution appears; enrol past it and confirm it works || Partly: the caution appears and the screen lets you test past it; enrolling past it on a real public address was not run |
+| 8 | Font scale, landscape, both brightnesses | Raise the system font scale to its maximum and walk all five screens, rotated, in light and dark || Fail: no dark theme (both modes identical); at 2.0 landscape the kit dialog overflows 372 px hiding the kit, the rename dialog overflows 78 px with the keyboard up, join-form labels truncate |
 | 9 | The account made but not joined | Create an account with the server reachable, then take the network down before the join lands (or point at a server that refuses the enrol): the screen says the account was made, `Join the account just created` finishes it, and the server has one account and not two | |
 | 10 | A `.local` address on a real network | Type the server's mDNS name over plain `http://`: no caution, and enrolment works | |
 
