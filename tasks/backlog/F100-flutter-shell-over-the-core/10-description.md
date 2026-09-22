@@ -145,7 +145,7 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 | 7 editor: the text body | F113 | no | done; six by-hand checks on a physical phone are open, in its 30-plan.md |
 | 7b core: an edit lands where it was typed when the field is older than the core | B041 | in full | done |
 | 8a core: the checklist's resolved view on the editor's `Note` | F122 | in full | done; text order differs from checklist order after a drag, and the shell may not derive it (found preparing F114, 2026-09-22) |
-| 8 editor: checklist mode | F114 | no | after F113, B041 and F122 |
+| 8 editor: checklist mode | F114 | no | after F113, B041, F122 and B065; B065 is the core's split at an item's end, recorded one position off (found reviewing F114, 2026-09-22) |
 | 9 sync surface and the copy notice, **and the timer that runs a pass** | F115 | no | done; before it the shell ran no pass after `Open`, so nothing synced while the app was open (found on a phone, 2026-09-22) |
 | 9b the copy review's third outcome: keep the copy, trash the note | F127 | no | after F115; the Dart client offered three outcomes and F115 shipped two (2026-09-22) |
 | 10 pictures: the core half | F104 | in full | done |
