@@ -442,3 +442,22 @@ the core task slips:
   one layer down, but it is serial with every other branch touching the
   generated halves
 ```
+
+---
+
+# Corrected at execution
+
+`40-log.md` says why; the rows above stand otherwise.
+
+```yaml
+Blocked on one core change:  F122 landed it as sketched — resolved
+V6, V7 — the caret:          Reply.edited carries `caret` for a return, a
+                             join and AppendItem; the rows follow it. V7
+                             stands for DeleteLine, which answers none
+V7 — the keyboard:           with no row left there is no field to hold
+                             it, and it drops
+V10 — composing:             the write-back is held while any row
+                             composes, not skipped for that row alone
+line_starts.dart:            over the body text, not Note
+"no sync pass while open":   stale since F115
+```
