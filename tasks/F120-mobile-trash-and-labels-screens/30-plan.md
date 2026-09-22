@@ -20,7 +20,7 @@ with a default**. Strike any line and the executor takes the other side.
 | V8 | **The labels screen has no select mode.** Ticking labels onto notes is `F118`'s tri-state sheet (its V6). This screen creates, renames, trashes, restores and purges, and nothing else. It is reached from the drawer's `Labels` (idle) and `Create new label` (the create row focused), the frontend's two entry points. | Port the frontend's three-mode screen, and collide with `F118` head-on. |
 | V9 | **A name is judged only by the core.** Every create and rename is sent; `LabelNameEmpty`, `LabelNameInUse` and `NoSuchLabel` each get a sentence written here. The list is drawn in the order `Labels` answered. A `CreateLabel` whose name matches a trashed label comes back as that label under its old id — the core's answer, not a case the screen detects. | Pre-empt a duplicate in Dart, which is the fold `core/doc/architecture/application-api.md` says must exist once. |
 | V10 | **Deleting a label does not send the list back to `Notes`** — `F118`'s open question, answered. A label stops existing either because this screen trashed it or because another device did; `F118`'s V12 already decided the second, and one behaviour for both beats two. The view goes empty and says `Nothing in <name>`. | The labels screen pops the ids it removed and the list swaps destination: one line in `notes_list_screen.dart` that cannot exist until `F118` has landed, so it is a lands-second rebase and not this task's. |
-| V11 | **`OpenNotesView` takes its filter at construction**, required, and `open(sort)`, `retry(sort)` keep their signatures. A trash screen's filter never changes for the life of the screen. | `F118`'s shape — a parameter of `open()`, because that screen swaps destinations. Whoever lands second keeps `F118`'s and moves the trash's filter to the open call. |
+| V11 | *Superseded at execution: F118 landed first with the filter on `open(sort, filter)`, so by this row's own rule the trash calls `open(sort, const ViewFilter.trash())` and `OpenNotesView` is not changed (`40-log.md`).* ~~**`OpenNotesView` takes its filter at construction**, required, and `open(sort)`, `retry(sort)` keep their signatures. A trash screen's filter never changes for the life of the screen.~~ | `F118`'s shape — a parameter of `open()`, because that screen swaps destinations. Whoever lands second keeps `F118`'s and moves the trash's filter to the open call. |
 | V12 | **No new pub dependency, no router, no cubit.** Both screens are `StatefulWidget`s over `CoreClient`; the labels screen re-reads `Labels` after every write rather than editing a local list — there is no `LabelsChanged` event, and a locally patched list is a second answer to a question the core already answers. | — |
 
 ---
@@ -75,7 +75,8 @@ the neighbours:
   - main.dart is not restructured and gains no push site: both screens
     are pushed from notes_list_screen.dart, under the pause the drawer's
     other destinations already use
-  - the drawer's Archive, Settings and Help & feedback tiles stay
+  - the drawer's Settings and Help & feedback tiles stay (Archive was
+    filled by F118 before execution)
     _NotBuiltYet, and the drawer is not re-laid out
   - frontend/ is read-only: nothing under it is edited and nothing
     imports from it
@@ -301,7 +302,9 @@ same constant. The height is exact by construction rather than by
 prediction, which is why `note_card_metrics.dart` does not change and
 the matrix does not move.
 
-**`Empty trash` is one loop over the ids the view answered**, written in
+*At execution `act_on_selection.dart` was on `main`, so `Empty trash`
+goes through its `actOnEach` rather than a loop of its own
+(`40-log.md`).* **`Empty trash` is one loop over the ids the view answered**, written in
 the trash screen — not a shared runner. `F118` is building
 `act_on_selection.dart` for the same shape in a file this task does not
 create, and one loop of a dozen lines is cheaper than a shared file two
@@ -354,8 +357,8 @@ new, mobile/lib/notes/labels/:
                                rename row, and the deleted-label row
   widgets/confirm_label_delete.dart  the two questions
 changed:
-  mobile/lib/notes/list/open_notes_view.dart   the filter, required on
-                               the constructor (V11)
+  mobile/lib/notes/list/open_notes_view.dart   not changed at
+                               execution (V11 superseded)
   mobile/lib/notes/list/notes_list_screen.dart  one argument at the
                                OpenNotesView it builds, and three
                                drawer callbacks that push under the
@@ -379,7 +382,7 @@ new tests, mobile/test/notes/:
   list/trash_screen_test.dart, list/trash_card_actions_test.dart,
   labels/labels_screen_test.dart
 changed tests:
-  mobile/test/notes/list/open_notes_view_test.dart (the filter),
+  mobile/test/notes/list/open_notes_view_test.dart (not changed),
   mobile/test/notes/list/notes_list_screen_test.dart (the drawer's
   three live tiles),
   mobile/test/auth/no_secret_is_rendered_test.dart (the walk grows)
@@ -391,7 +394,7 @@ changed tests:
 
 1. Establish the baseline: run every line of the gate and record what
    each answered.
-2. `OpenNotesView`'s filter on the constructor, with its test; the notes
+2. *Void at execution (V11 superseded).* `OpenNotesView`'s filter on the constructor, with its test; the notes
    list passes `ViewFilter.notes()` and nothing about it changes.
 3. The trash screen's shell: the view, the window line, one masonry over
    `NoteCard`, the empty state, the tap into the read-only editor.
