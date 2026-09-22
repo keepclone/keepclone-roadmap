@@ -146,3 +146,94 @@ readOnly: true in trash_screen.dart:        1
 _NotBuiltYet Trash|Labels|Create new label: 0
 keepclone_core imports under lib/notes:     0
 ```
+
+## Rebased onto main at f91e505 (F114 landed; B065 below it, core only)
+
+- One conflict, `mobile/doc/architecture.md`'s index: kept main's editor
+  row, this task's labels row and its longer notes-list row. Nothing
+  else conflicted.
+- What the trash's read-only push relies on is unchanged by F114:
+  `NoteEditorScreen`'s constructor is the same, and `readOnly` reaches
+  the checklist body — each box's tap is null and the body answers with
+  `Notes in Trash cannot be edited.`. The editor slice tests that on its
+  own screen; nothing drove it through the trash, so
+  trash_screen_test "a trashed checklist draws its boxes and refuses
+  them" does: one box ticked, a tap on the open one says the sentence
+  and sends nothing. Seen red with the trash pushing `readOnly: false`.
+- Gate after the rebase: analyze No issues found; test All tests passed!
+  (943, F114's included); format 0 changed (155 files); arch check 0
+  under mobile/; both `git diff main` lines 0 (against main now that it
+  is the base); fold/compare/sort 0; pinnedCount 0; readOnly: true 1;
+  the three _NotBuiltYet tiles 0; keepclone_core imports 0.
+
+## Review round 1 (accept with fixes), at 049e851
+
+Every item below was seen red before it passed: the three changed
+label expectations failed against the old code; every other fix and
+every guard was undone alone and its test file failed (the runner is a
+scratch script; its output is summarised here).
+
+1. **Empty trash read its ids before the question.** `DeleteForever` in
+   the core does not check that a note is trashed, so a note another
+   device restored while the question was up was destroyed on confirm.
+   The ids are now read from the view after the answer ("deletes what
+   the trash holds once the question is answered", red with the ids
+   read first: sent a, b, c). One card's delete now sends nothing and
+   says the note is no longer in the trash if the view no longer holds
+   it ("a note restored elsewhere while the question was up is not
+   deleted"). **The shell narrows the window to one command's time; the
+   core closes it** — a `DeleteForever` that refuses a note not in the
+   trash, which the lead files.
+2. **A renamed label kept its old title on the list.** Every `Labels`
+   read now retitles a label destination by id, and the list reads
+   `Labels` on return from the labels screen ("a label renamed there is
+   the title on return"; red with either half undone). B066 is this.
+3. **Screen-gone guards.** Every `mounted` check in both screens is now
+   driven by a test and was seen red alone (trash: window refused,
+   window read, busy reset, delete confirmed after, empty confirmed
+   after, `_say`; labels: read refused, read, busy reset, `_forget`,
+   create taken, rename taken, trash confirmed after, trash taken, purge
+   confirmed after, `_say`). A screen taken away under an open dialog is
+   driven by `NavigatorState.removeRoute` on the screen's route. Two
+   were removed, each with the reason in a comment: the trash's
+   `_redraw` (its listener is removed before the view is disposed) and
+   the create row's focus listener (it acts only on a gain of focus,
+   which a field out of the tree cannot have).
+4. **`_pushAndDrainOnReturn` had no `finally`.** The pause is now
+   `OpenNotesView.pausedDuring`, which every push, the trash's editor
+   push and the account route go through, and which resumes in a
+   `finally` and answers whether the route threw; the screen says so.
+   Tested in open_notes_view_test ("a route that throws still resumes
+   the view…"), and the existing account-route screen test now drives
+   the same method. A screen-level test through a throwing
+   `NavigatorObserver.didPush` was tried and dropped: an observer that
+   throws leaves the navigator's own debug lock set, so it tests Flutter
+   rather than this screen. B067 is this.
+5. **One send per tap.** Both screens hold a `_busy` flag, as the
+   account screen does: the handler returns early while one is out, and
+   the trash's card buttons, Empty trash and the label trash's buttons
+   are drawn off. The handler guard is what a second tap in the same
+   frame hits (tests tap twice before a pump); the drawn-off buttons
+   are asserted too. Each half was seen red alone.
+6. **The create row matches `frontend/`.** Read from
+   `frontend/lib/notes/presentation/labels/labels_screen.dart`:
+   `_submitCreate` cancels on an empty name (no sentence), shows
+   `"<name>" already exists` on a clash, and on success calls
+   `_cancelCreate` — clear, unfocus, row idle. That last part is what
+   the old client did, so it is matched as is: **the row does not stay
+   ready for another name after Enter; it closes.** The one difference:
+   the old client trimmed before its empty check, and this screen checks
+   only for an empty field, sending a name of spaces as typed so the
+   core's blank rule answers it (`A label needs a name.`), because a
+   trim here would be the name rule in Dart.
+
+The notes-list.md sentence on the card buttons now says what is drawn
+and why, per the maintainer's choice B (2026-09-22): a row beneath the
+card's coloured surface in its own cell, the old client having drawn
+them inside the colour, until the Keep UI is adopted.
+
+Gate: analyze No issues found; test All tests passed! (961); format 0
+changed (155 files); arch check 0 under mobile/; both `git diff main`
+lines 0; fold/compare/sort 0; `trim()` under labels 0; pinnedCount 0;
+readOnly: true 1; the three `_NotBuiltYet` tiles 0; keepclone_core
+imports 0.

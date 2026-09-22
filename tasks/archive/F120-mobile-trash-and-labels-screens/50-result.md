@@ -13,8 +13,10 @@ The trash is the list's own view under the Trash filter, with each
 card's restore and delete forever in a row packed beneath it; it states
 the account's window once and opens a note read-only. Empty trash is
 one DeleteForever per note, since the core has no command over the
-whole trash. The labels screen sends every write to the core and reads
-Labels again after it: no name is folded, trimmed or compared here.
+whole trash, over the notes still there once the question is answered:
+DeleteForever does not check that a note is trashed. The labels screen
+sends every write to the core and reads Labels again after it: no name
+is folded, trimmed or compared here.
 
 Closes F120
 ```
@@ -33,13 +35,15 @@ Where to look:
   line, `_TrashMasonry` (the packed height), `_emptyTrash` (through
   F118's `actOnEach`, paused and drained once).
 - `labels_screen.dart` — `_write` is the whole of "a write": send, say a
-  refusal, re-read `Labels` on success.
+  refusal, re-read `Labels` on success; `_once` is one send per tap.
+- `OpenNotesView.pausedDuring` — every push over the list and the trash
+  resumes in a `finally`.
 - `trash_screen_test.dart` "a trashed cell is exactly as tall" — the
   height claim over four arrangements.
 
-`main` moved during execution (F114 landed). The branch is cut from
-`aee658b` and merges onto the new `main` with one conflict in
-`mobile/doc/architecture.md`'s index table; keep both rows.
+The branch is rebased onto `main` at `f91e505` (F114, the editor's
+checklist); a trashed checklist opened from the trash draws its boxes
+and refuses them, and a test here says so.
 
 ## Changes
 
@@ -62,7 +66,10 @@ new, mobile/lib/notes/labels/ (a new slice, V1):
   widgets/confirm_label_delete.dart  trash, and delete forever
 changed:
   notes_list_screen.dart       three drawer callbacks, each pushed under
-                               the existing pause
+                               the pause; Labels re-read on return, and
+                               a label destination retitled by id
+  open_notes_view.dart         pausedDuring: pause, the route, resume in
+                               a finally
   widgets/notes_drawer.dart    Labels, Create new label and Trash are
                                live; Settings and Help stay not built
 docs:
@@ -74,7 +81,7 @@ docs:
   mobile/doc/slices/list/{meta.yml,list.md}      the edge to labels;
                                the file map
   mobile/doc/slices/README.md, mobile/doc/architecture.md  index rows
-tests, new: trash_screen_test (25), labels_screen_test (26)
+tests, new: trash_screen_test (33), labels_screen_test (34)
 tests, changed: notes_drawer_test (three tiles), notes_list_screen_test
   (the three pushes, the pause behind the trash),
   no_secret_is_rendered_test (the walk grows both screens; a labels
@@ -83,22 +90,21 @@ tests, changed: notes_drawer_test (three tiles), notes_list_screen_test
 
 Nothing under `core/`, `frontend/`, `mobile/lib/core/`,
 `mobile/test/support/`, `mobile/packages/`, `mobile/lib/notes/editor/`,
-`layout/`, `preview/` or `note_card.dart` is touched;
-`open_notes_view.dart` is unchanged; `pubspec.yaml` gains nothing.
+`layout/`, `preview/` or `note_card.dart` is touched; `pubspec.yaml`
+gains nothing.
 
 ## Tests
 
-`cd mobile && fvm flutter test` — **All tests passed! (846)**, from 788,
-with no core library. `fvm flutter analyze`: No issues found. `fvm dart
-format --set-exit-if-changed`: 0 changed. `cairn arch check`: nothing
-under `mobile/`. Every grep line answers what the plan says, the two
-`git diff main` lines measured against the branch point because `main`
-moved (`40-log.md`).
+`cd mobile && fvm flutter test` — **All tests passed! (961)** on the
+rebased branch (F114's included), with no core library. `fvm flutter
+analyze`: No issues found. `fvm dart format --set-exit-if-changed`: 0
+changed. `cairn arch check`: nothing under `mobile/`. Every grep line
+answers what the plan says.
 
 ### By hand, by the maintainer, on a physical Android phone
 
-The plan's seven checks stand. Check 1 also answers whether a row under
-each card's coloured surface reads as the buttons being "on the card".
+The plan's seven checks stand. The card buttons are a row beneath the
+card's coloured surface, the maintainer's choice B (2026-09-22).
 
 ## Documentation
 
@@ -108,11 +114,10 @@ trash section and one `trap:` binding `trash_screen.dart` and
 
 ## Follow-up
 
-- A label renamed on the labels screen while the list shows that label
-  keeps the old name in the list's title: `NotesDestination` holds the
-  name it was chosen under, and nothing refreshes `_showing`.
-- `_pushAndDrainOnReturn` resumes without a `finally`, unlike the
-  account route; a push that threw would leave the list paused.
+- **A core `DeleteForever` that refuses a note not in the trash.** The
+  shell reads the view after the question, which narrows the window a
+  restore elsewhere can slip through to one command's time; only the
+  core can close it.
 - Three copies of the same yes/no dialog (`confirm_trash.dart`,
   `confirm_delete_forever.dart`, `confirm_label_delete.dart`), two of
   `_Trouble`, and three of the tests' `_Withholding` core.
