@@ -27,7 +27,7 @@ consistency: 6
 derives_from:
   - ADR-0038
 created: 2026-09-20
-updated: 2026-09-22
+updated: 2026-09-23
 ai_confidence: 3
 ai_confidence_reason: >-
-  The maintainer settled on 2026-09-22 that frontend/ stays as a reference, and what freezing it touches was read from the tree; the defaults for the stack's web service, the pins, the crypto vectors and the records' binds are the lead's and open to his veto, and whether every frontend/doc page has a successor in mobile/ cannot be known until the units above have run.
+  The maintainer settled on 2026-09-22 that frontend/ stays as a reference, and on 2026-09-23 that ADR-0038 keeps only the target architecture - its "deleted" sentences and frontend/ binds removed, the frozen status living in README.md and the roadmap; what freezing it touches was read from the tree; the defaults for the stack's web service, the pins and the crypto vectors are the lead's and open to his veto, and whether every frontend/doc page has a successor in mobile/ cannot be known until the units above have run.

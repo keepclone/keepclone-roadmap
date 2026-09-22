@@ -61,19 +61,22 @@ carried over first:
   frontend/tool/golden_path_check.py is ported to mobile/tool/ and reads
   the core's SQLite file instead of drift's; the frozen copy stays
 records to correct:
-  ADR-0038  binds and built_note: the Flutter shell is built on Android,
-            and what remains is the DOM shell (F099) and iOS (F037);
-            and three sentences that say the Dart underside is deleted
-            - built_note "and the deletion of the Dart underside", r7
+  ADR-0038  a revision that removes claims, not one that rewords them
+            (see "How ADR-0038 treats frontend/" below): the three
+            sentences that say the Dart underside is deleted -
+            built_note "and the deletion of the Dart underside", r7
             "so its underside is deleted when the shell is re-plumbed",
             and The phones "the Dart domain, data, sync and crypto are
-            deleted when the shell is re-plumbed" - which become "not
-            carried into mobile/; frontend/ keeps them as a frozen
-            reference". The record carries preference claims (r1, r6),
-            so doc/adr/00-RULES.md sends the wording to the maintainer
+            deleted when the shell is re-plumbed" - go as transition
+            status, with no "frozen" wording in their place; binds
+            lose frontend/lib/**, frontend/doc/architecture.md and
+            frontend/Dockerfile, so the record binds mobile/ paths
+            only; built_note says the Flutter shell is built on
+            Android and names F099 and F037 as what remains
   the 2026-09-20 and 2026-09-16 design notes say frontend/ is deleted;
-            they are dated and not edited - the index in
-            doc/design-notes/00-RULES.md marks them outdated in part
+            they are dated thinking and not edited - an "outdated in
+            part" mark in the index in doc/design-notes/00-RULES.md at
+            most
   ADR-0006, ADR-0022, ADR-0031  already superseded; check what their
             binds name
   every other record whose binds name frontend/ (D013 does ADR-0032
@@ -93,10 +96,53 @@ the guard:
   answer, mobile/, and frontend/ can be dropped from it
 ```
 
+## How ADR-0038 treats frontend/
+
+**The maintainer ruled on 2026-09-23:** "the ADR should not describe how
+and when things are or were done, but rather what the decided target
+architecture is and why (and also the rejected alternatives). [...]
+maybe we should already remove it fully and keep the info that
+frontend/ is just a freezed historic reference implementation for the
+transition phase in README.md (and it might also be mentioned in the
+roadmap tasks). [...] Iterations of ADRs should not be induced by status
+updates of tasks and also should not record the history just for the
+sake of history, but the actual reasoning for the decisions and actual
+changes to the reasoning and decision making itself and new insights
+influencing these should be recorded."
+
+This replaces the earlier default of this task, that `ADR-0038` and the
+design notes get a revision saying "frozen instead of deleted". What
+follows from it:
+
+```yaml
+ADR-0038:
+  keeps:   the target architecture, its reasoning and the rejected
+           alternatives
+  removes: the three "deleted" sentences listed above - transition
+           status, not reasoning - and its frontend/ binds
+  kind:    a revision that removes claims; r7 keeps its argument (what
+           the Dart client knows about Keep is in the core's pages and
+           tests) and loses only the status clause after it
+  revisions_entry: none - the ruling says an iteration is not induced by
+           a task's status, and removing status is not a change to the
+           reasoning; no `## Revisions` line, no `revised` date
+  authority: doc/adr/00-RULES.md sends a record with preference claims
+           (r1, r6) to the maintainer; he has ruled, so the executor
+           makes this edit without asking again
+design notes: dated thinking, not edited; an "outdated in part" mark in
+  their index at most
+where "frozen" lives: README.md and the root CLAUDE.md's tree line say
+  frontend/ is a frozen historic reference implementation for the
+  transition; the roadmap (this task, F100) may say it too; no record
+  in doc/adr/ does
+```
+
 ## Defaults, open to the maintainer's veto
 
 The lead's defaults of 2026-09-22. Each is taken unless the maintainer
-says otherwise before this task is prepared.
+says otherwise before this task is prepared. The records' binds were one
+of them; the 2026-09-23 ruling settled it (mobile/ paths only) and it is
+no longer a default.
 
 | Question | Default | What a veto would mean |
 |---|---|---|
@@ -104,8 +150,7 @@ says otherwise before this task is prepared.
 | The toolbox and the pre-commit gates | every `cd frontend` row leaves `doc/toolbox.md`; the hook's `cairn arch check` covers what the registry names, so dropping the registry is what takes `frontend/` out of the gate | keeping a row keeps a Flutter 3.32 toolchain working for a tree nobody changes |
 | The crypto vectors | the committed vectors under `core/crates/keepclone-crypto/vectors/` stay and stop being regenerated from Dart; the core's tests read them as they do today | keeping the regeneration keeps `frontend/`'s test suite runnable, and with it the pin |
 | `toolchain.pins` | `frontend` leaves it, since nothing runs there once the rows above go; the guard then refuses `fvm` in `frontend/`, which is what frozen means | keeping it is only needed if a `frontend/` command stays in the toolbox |
-| The records' binds | a record binds `mobile/` paths and no `frontend/` path: a frozen tree is governed by nothing | binding both keeps `cairn context` answering in `frontend/`, for a tree nobody edits |
-| The wording | `frontend/CLAUDE.md` and the root `CLAUDE.md`'s tree say "read-only reference, not built, not tested, removed when the maintainer chooses" | — |
+| The wording | `README.md`, the root `CLAUDE.md`'s tree line and `frontend/CLAUDE.md` say "frozen historic reference for the transition, not built, not tested, removed when the maintainer chooses" | — |
 | `F100`'s wording | its goal and criteria say "`frontend/` is a frozen reference" where they said deleted (done 2026-09-22) | — |
 
 ## Open questions
@@ -149,11 +194,15 @@ checked one by one and hold.
   `doc/architecture/deployment.md`, the wasm check reads them from
   outside `frontend/`, and that page says `:9090` serves nothing until
   `F099`.
-- `ADR-0038`'s `binds` names no `frontend/` path, and its `built_note`
-  says the Flutter shell on Android is built and names `F099` and `F037`
-  as what remains.
+- `ADR-0038`'s `binds` names no `frontend/` path; none of its prose,
+  rationale or `built_note` says the Dart underside is deleted or that
+  `frontend/` is frozen, and no `## Revisions` line or `revised` date is
+  added for it; its `built_note` says the Flutter shell on Android is
+  built and names `F099` and `F037` as what remains. No record in
+  `doc/adr/` names `frontend/` as a reference.
 - The root `CLAUDE.md` and `README.md` describe `mobile/` as the client
-  and `frontend/` as a read-only reference, not built, not tested,
+  and `frontend/` as a frozen historic reference for the transition, not
+  built, not tested,
   removed when the maintainer chooses; `doc/areas.yml` no longer defines
   `client` as the Flutter client; every `doc/toolbox.md` row runs.
 - **`F100`'s acceptance criteria are gone through one by one in this
@@ -181,3 +230,5 @@ checked one by one and hold.
 - `ADR-0038`, `ADR-0037` (superseded), `doc/architecture/deployment.md`
 - The maintainer's decision of 2026-09-22 that `frontend/` stays as a
   reference, quoted under Context
+- The maintainer's ruling of 2026-09-23 on how `ADR-0038` treats
+  `frontend/`, quoted under *How ADR-0038 treats frontend/*
