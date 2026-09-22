@@ -11,7 +11,7 @@ decisions that govern the editor and the sync surface it is building.
 `cairn context <path>` is the first thing a session runs, and what it
 names is the `binds:` list of each record. Two client records were
 written before `mobile/` existed and still name only the tree `F117`
-deletes:
+freezes as a reference (not deleted — the maintainer, 2026-09-22):
 
 ```yaml
 doc/adr/0039-a-note-is-a-crdt-document-of-our-own.md:

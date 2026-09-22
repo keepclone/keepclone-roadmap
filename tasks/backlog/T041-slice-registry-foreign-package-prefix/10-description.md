@@ -33,8 +33,9 @@ slice rules it is about, nothing points from one to the other, and
 `cairn arch check` reports a clean tree while an untracked rule is being
 held up elsewhere.
 
-`F117` deletes `frontend/` and its registry, which is the moment the
-remaining registry's rules matter most.
+`F117` takes `frontend/`'s registry out of `cairn arch check` and
+freezes the tree as a reference, which is the moment the remaining
+registry's rules matter most.
 
 # Goal
 

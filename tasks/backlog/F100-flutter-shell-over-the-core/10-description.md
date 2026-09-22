@@ -4,8 +4,9 @@
 
 The umbrella of the phone shell's transition: a new Flutter tree in
 `mobile/` over the core through `flutter_rust_bridge`, the core's
-application API built once for both shells, the Dart underside deleted
-with `frontend/`; this page is the map the parts hang under.
+application API built once for both shells, the Dart underside left
+behind in `frontend/`, which is frozen as a reference; this page is the
+map the parts hang under.
 
 # Context
 
@@ -35,8 +36,9 @@ iOS cannot be built on the machine there is.
 - **A new tree.** The shell is developed in `mobile/` with a clean
   analyzer, a clean slice registry and tests on fakes from its first
   day; `frontend/` stays a read-only reference — screens and their
-  knowledge of Keep's phone UX are ported out of it — until the closing
-  unit deletes it. This settles F096's rename question.
+  knowledge of Keep's phone UX are ported out of it — and the closing
+  unit freezes it rather than deleting it (the maintainer, 2026-09-22).
+  This settles F096's rename question.
 - **Android closes this task.** There is no Mac yet. iOS is F037, last,
   and does not hold this task open.
 - **Three kinds of state, not two.** P001's test (drawing or reading
@@ -63,8 +65,8 @@ iOS cannot be built on the machine there is.
 
 Ported into `mobile/`: the screens' knowledge of Keep's phone UX, the
 theme, the lifecycle observers, the keychain and the pickers, the last
-three as ports the shell fills. Not ported, and deleted with
-`frontend/`: `notes/domain`, `notes/data`, `sync/`, `auth/domain`,
+three as ports the shell fills. Not ported, and left in `frontend/`:
+`notes/domain`, `notes/data`, `sync/`, `auth/domain`,
 `auth/data`, `core/crypto`, `core/network`, `database/`, drift, AppFlowy,
 and the state logic that is rule state (`EditorSession`, `NoteService`,
 the sync scheduler and status tracker). Presentation talks to a
@@ -73,6 +75,14 @@ widget tests fake that interface and stay fakes. The editor becomes one
 text field over the note's body while checkboxes are hidden, and one
 field per line while they are shown, as Keep's is (ADR-0039 r7, r12) —
 and U009 ran that on an Android keyboard and says it holds.
+
+**`frontend/` is frozen, not deleted (the maintainer, 2026-09-22).**
+"The frontend/ should not be deleted but remain as reference. I will
+eventually remove it in the future, but will still need it for my
+reference for the foreseeable future." This page said the closing unit
+deletes it. It now stays as a read-only reference — not built, not
+tested, bound by no record and read by nothing live — and is removed
+when the maintainer chooses; F117 is what freezes it.
 
 Flutter web and Flutter Linux are dropped as products (ADR-0038). U008
 measured what a `linux/` development runner buys — two and a half
@@ -116,7 +126,7 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
               settings       F114 editor:
                                checklist mode
  └───────────┴────────────────┼───────────────┴────────────────┘
-                     F117 close: frontend/ deleted, the docs, the
+                     F117 close: frontend/ frozen, the docs, the
                           registry, the golden path on Android
                               │
                      F037 iOS, after this task (needs macOS)
@@ -151,7 +161,7 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 | 10 pictures: the core half | F104 | in full | done |
 | 10 pictures: the wire half — per-picture delivery state, and the event that says a picture arrived | F125 | in full | after F104, before F116; absorbs T049 (2026-09-22) |
 | 10 pictures: the shell's half | F116 | no | after F110 and F125 |
-| 11 close | F117 | the golden-path scenario | last; needs 5-10, 6b-6e and 7b |
+| 11 close | F117 | the golden-path scenario | last; needs 5-10, 6b-6e and 7b; makes `mobile/` the client and freezes `frontend/` as a reference rather than deleting it (the maintainer, 2026-09-22) |
 | 12 iOS | F037 | no | after this task |
 
 **The account's lifecycle had no unit (found 2026-09-21, preparing
@@ -283,7 +293,8 @@ task's own page.
 An Android app built from `mobile/` runs over the core with no rule left
 in Dart, passes the golden path against a stack of this branch, and
 shows a second device's edits land live in an open editor; `frontend/`
-is gone.
+is a frozen reference that nothing outside it builds, tests or reads
+(the maintainer, 2026-09-22 — it was "gone" before).
 
 # Acceptance Criteria
 
@@ -315,7 +326,9 @@ The umbrella is done when its units are and these hold:
   without closing it — and the note this device has open reaches the
   other device too, which F108 is what makes true.
 - `mobile/`'s architecture page, `CLAUDE.md` and slice registry describe
-  a shell; `frontend/` is deleted; ADR-0038's `built_note` names the DOM
+  a shell; `frontend/` is a frozen reference — not built, not tested,
+  not in the compose stack or the slice registry — rather than deleted
+  (the maintainer, 2026-09-22); ADR-0038's `built_note` names the DOM
   shell (F099) and iOS (F037) as what remains.
 
 # Evidence

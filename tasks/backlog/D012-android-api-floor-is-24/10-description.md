@@ -4,7 +4,8 @@
 
 Nothing records which Android versions this app supports: the floor is
 API 24 because the Flutter tool enforces it, and the only writing that
-argues a floor is a comment in a tree `F117` deletes.
+argues a floor is a comment in a tree `F117` freezes, and the
+maintainer removes when he chooses.
 
 # Context
 
@@ -18,8 +19,9 @@ Android 6 is out.
 No ADR and no document names a product floor. The one place that argues
 for 23 is a comment in `frontend/android/app/build.gradle` saying that
 raising the floor "drops Android 6 devices, which is a product decision
-and not a toolchain one" — and `F117` deletes that tree. When it goes,
-the reasoning goes with it and only an unexplained `flutter.minSdkVersion`
+and not a toolchain one" — and `F117` freezes that tree as a reference
+the maintainer will remove (2026-09-22). When it goes, the reasoning goes
+with it and only an unexplained `flutter.minSdkVersion`
 is left.
 
 `mobile/doc/architecture/android-build.md` already has the heading "The
@@ -58,5 +60,6 @@ product fact of this kind is looked for, so that it outlives `frontend/`.
 - `mobile/doc/architecture/android-build.md`, "The Flutter tool
   rewrites a `minSdk` below 24 in this file"
 - `mobile/android/app/build.gradle.kts` — `minSdk = flutter.minSdkVersion`
-- `frontend/android/app/build.gradle` — the 23 comment, deleted by `F117`
+- `frontend/android/app/build.gradle` — the 23 comment, in the tree
+  `F117` freezes
 - `ADR-0010`, `doc/prototype.md` — the two candidate homes

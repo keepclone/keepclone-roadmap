@@ -41,7 +41,7 @@ what is true.
   uses, and an ordinary one- or two-line title looks exactly as it does
   now.
 - The comment in `mobile/` says what was found; `frontend/` is not
-  edited, since `F117` deletes it.
+  edited, since `F117` freezes it as a reference.
 - A widget test asserts the height of a card with a very long title.
 - `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean.
 

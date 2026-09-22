@@ -3,7 +3,7 @@
 # Abstract
 
 The only page describing the outbox gate documents five hold reasons
-where the core has three, and it sits in the tree `F117` deletes — so a
+where the core has three, and it sits in the tree `F117` freezes — so a
 shell reading it builds two reasons no screen can ever receive.
 
 # Context
@@ -51,4 +51,5 @@ will read them, and they are the reasons the core has.
 - `frontend/doc/architecture/outbox-gate.md:55-90`
 - `core/crates/keepclone-core/src/application/messages.rs:1130-1138`
 - `ADR-0028`, `ADR-0030`, `ADR-0040`
-- `F117` — which deletes the only page that describes the gate today
+- `F117` — which freezes the tree holding the only page that describes
+  the gate today; the maintainer removes it when he chooses
