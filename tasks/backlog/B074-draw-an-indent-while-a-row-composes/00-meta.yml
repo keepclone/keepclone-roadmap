@@ -1,0 +1,22 @@
+id: B074
+title: "Draw an indented row at its new level while the keyboard is composing"
+status: backlog
+epic: E10
+milestone: v2
+abstract: >-
+  In a note just created and typed into, indenting a checklist row does not redraw it nested until the note is closed and reopened, though the core took the Indent; the likely cause is that the level is drawn only from the note a reconcile reads, and the reconcile is held while any row composes, which SwiftKey keeps doing on the last word typed
+components:
+  - frontend
+depends_on: []
+impact: 6
+confidence: 7
+ease: 6
+ICE: 252
+evidence_confidence: 9
+consistency: 7
+derives_from:
+  - ADR-0038
+created: 2026-09-23
+ai_confidence: 2
+ai_confidence_reason: >-
+  The symptom is the maintainer's, seen once on a device; the mechanism is read from the code, not reproduced or instrumented, and the "new note" in the report may be incidental to "a row was just typed in". Whether the fix is a text-free redraw of the levels or shares B070's way of ending the hold is open.
