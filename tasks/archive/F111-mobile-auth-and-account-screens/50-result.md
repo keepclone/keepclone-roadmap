@@ -193,7 +193,7 @@ No APK was built and no phone is attached to this machine.
 
 | # | What to check | Steps | Result |
 |---|---|---|---|
-| 1 | `SecureStoreUnavailable` reaches the screen | Boot the phone and do not unlock it; run the app; type a server and an API key; tap `Connect this device` | |
+| 1 | `SecureStoreUnavailable` reaches the screen | Boot the phone and do not unlock it; run the app; type a server and an API key; tap `Connect this device` | not exercisable on the Galaxy S23 (Android 16, 2026-09-22): the phone asks for the SIM PIN and the pattern at boot, USB debugging is not up before that unlock, and Android does not start an app that is not direct-boot aware while user storage is locked — so no person reaches the app before the first unlock. The path stays covered by its widget test |
 | 2 | Nothing typed enters the keyboard's dictionary | Set a passphrase of a nonsense word; open any other app; type its first three letters and read the suggestion strip || Galaxy S23, Android 16, SwiftKey. Pass: SwiftKey showed its incognito mark on both fields; typing `vor`/`vorpa` in Brave offered no `vorpalquex` |
 | 3 | No password manager is offered the secrets | Install one; open the connect screen; tap the API key field, then the secret field; confirm neither offers to fill or to save | |
 | 4 | The Android 13+ clipboard preview | Account → Recovery kit → `Copy and close`; read what the system preview shows || Partly: One UI shows only a `Kopiert.` toast, no preview; but the copy is not marked sensitive, and SwiftKey then offers the kit as a paste chip in any app |
