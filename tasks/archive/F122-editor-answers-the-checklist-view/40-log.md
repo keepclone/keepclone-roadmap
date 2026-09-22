@@ -149,3 +149,13 @@ It also cannot be this change: `note_of` has exactly one caller,
 `read_note`, so no keystroke reaches the new code. `Reply::Edited`
 carries no `Note`. A per-note-read cost would show in a measurement
 `tool/measure` does not take.
+
+## Rebase onto 879bef4, 2026-09-22
+
+Rebased by sha onto main after F115 and the two ADR commits landed:
+clean. One seam: F115's `test/sync/status_fixture.dart` built a `Note`
+without the two new required rows, so six sync test files did not
+compile; both rows added as empty lists. Re-gate at the amended commit:
+format clean, analyze clean, 704 tests green, `cairn arch check` 0 for
+mobile, `cairn adr check` no findings; the Rust half re-run at 76b1545
+in the executor's worktree (same core tree as the amended commit).
