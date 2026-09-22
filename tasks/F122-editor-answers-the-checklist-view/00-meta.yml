@@ -1,0 +1,25 @@
+id: F122
+title: "Give the editor's answer the checklist's resolved view"
+status: ready
+epic: E10
+milestone: v2
+abstract: >-
+  The editor answers a note's body in text order alone, so a shell drawing checklist mode cannot tell which rows the unchecked section holds and which the checked one - and after one drag the text order is not the checklist's
+components:
+  - frontend
+depends_on:
+  - B041
+impact: 8
+confidence: 9
+ease: 6
+ICE: 432
+evidence_confidence: 10
+consistency: 9
+derives_from:
+  - ADR-0038
+  - ADR-0039
+created: 2026-09-22
+updated: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  The maintainer was absent, so every fork is closed with a default and listed as open to veto - the cap for a task with no user interaction is 3, and that alone is what holds it there. Everything else is grounded: the shape is three scalars and two fields, the only place they are filled is note_of, the whole Dart footprint is two test-support files, and the one thing no test pins today - Note's sections after a Drag - is the claim the plan requires. Ease moved 5 to 6 with the plan written: the change is small and its cost is the serial regeneration and the gate, not the code.

@@ -37,10 +37,11 @@ shell, which `mobile/doc/architecture/editor.md`'s "Where the rules are
 not" forbids by name.
 
 `F114` is blocked on this and must not make the change itself; `F099`
-needs the same answer for the web shell. The footprint is `B041`'s: the
-message, the committed generated halves, the five Dart files, the
-golden-path fixture and `FakeCoreClient`'s replay — `api.rs` gains zero
-lines, because a new message costs nothing there
+needs the same answer for the web shell. The footprint is `B041`'s
+shape, narrower: the message, the committed generated halves, the
+golden-path fixture and the two Dart test-support files that build a
+`Note` — and no line in `mobile/lib/`, which is `F114`'s. `api.rs` gains
+zero lines, because a new message costs nothing there
 (`core/doc/architecture/bindings.md`).
 
 `F114`'s preparation also found that no application-layer test checks
@@ -56,19 +57,26 @@ of its own.
 # Acceptance Criteria
 
 - `ChecklistRow { line: u32, parent: Option<u32>, context: bool }` in
-  `application/messages.rs`, and two `Vec<ChecklistRow>` on `Note` — the
-  unchecked section and the checked one, each in checklist order, each
-  row naming its line in text order.
+  `application/messages.rs`, and `unchecked_rows` and `checked_rows`,
+  both `Vec<ChecklistRow>`, on `Note` — the unchecked section and the
+  checked one, each in checklist order, each row naming its line in text
+  order.
 - Both are empty while `shows_checkboxes` is false, and filled from
-  `Checklist::of` in `note_of` while it is true.
-- `core/bindings/flutter/src/api.rs` gains no line; the committed
-  generated halves, the golden-path fixture and `FakeCoreClient`'s
-  replay carry the new field.
-- An application-layer test pins `Note`'s order after a `Drag`: the
+  `Checklist::of` in `note_of` while it is true. The conversion lives in
+  `application/editor.rs`: `messages.rs` imports no document type.
+- The answer is plain data — three scalars, no handle and no id — so the
+  web shell could consume it unchanged (`U010`, `F099`).
+- `core/bindings/flutter/src/api.rs` gains no line and no enum is added,
+  so the attribute stubs stay as they are; the committed generated
+  halves, the golden-path fixture and the Dart decoder that replays it
+  carry the new fields.
+- An application-layer test pins `Note`'s sections after a `Drag`: the
   checklist rows read in the new order while `lines` still reads in text
   order.
+- `mobile/lib/**` names neither field: this task answers, `F114` draws.
 - `cd core && cargo fmt --check`, `cargo clippy --all-targets -- -D
-  warnings` and `cargo test` are clean;
+  warnings` and `cargo test` are clean; regenerating the bindings moves
+  nothing and binds no type to two definitions;
   `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean.
 
 # Evidence
