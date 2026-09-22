@@ -6,6 +6,10 @@ The list pauses its view before any push and resumes it after, but the
 shared push helper resumes without a `finally`, so a push that
 throws leaves the list paused and silent for good.
 
+**Deprecated on 2026-09-22; absorbed by `F120`.** `F120` gives
+`_pushAndDrainOnReturn` its `finally` in its own review round, since it
+adds push sites to the helper.
+
 # Context
 
 ```yaml

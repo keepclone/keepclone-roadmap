@@ -26,7 +26,7 @@ _archiveSelection's doc comment:
 ```
 
 Neither is visible to the person today. The `finally` stays: it is what
-keeps the list live (`B067` gives the shared push helper the same).
+keeps the list live (`F120` gives the shared push helper the same).
 
 `mobile/doc/architecture/notes-list.md` makes no claim about the
 messenger; the wrong sentence is the comment only.

@@ -6,6 +6,11 @@ A label renamed on the labels screen while the notes list shows that
 label's view keeps the old name in the list's title, because the
 destination holds the name it was chosen under.
 
+**Deprecated on 2026-09-22; absorbed by `F120`.** Review found that
+this task is what makes a rename reachable from the list at all, so
+`F120` retitles the view in its own review round rather than shipping
+a screen whose rename leaves a stale title behind.
+
 # Context
 
 ```yaml
