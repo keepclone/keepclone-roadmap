@@ -1,0 +1,20 @@
+id: B067
+title: "Resume the notes list after a push throws"
+status: backlog
+epic: E11
+milestone: v2
+abstract: >-
+  The list pauses its view before any push and resumes it after, but the shared push helper resumes without a finally, so a push that throws leaves the list paused and silent for good
+components:
+  - frontend
+depends_on: []
+impact: 2
+confidence: 8
+ease: 9
+ICE: 144
+evidence_confidence: 7
+consistency: 8
+created: 2026-09-22
+ai_confidence: 4
+ai_confidence_reason: >-
+  One function read at the line; the fix and its test shape are the account route's, already in the same file. F120's log carries no fix for it.

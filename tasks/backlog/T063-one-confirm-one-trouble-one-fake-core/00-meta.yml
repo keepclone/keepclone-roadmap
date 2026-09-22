@@ -1,0 +1,21 @@
+id: T063
+title: "Keep one yes/no dialog, one trouble widget and one withholding fake core"
+status: backlog
+epic: E07
+milestone: v2
+abstract: >-
+  The notes list and its screens carry three copies of the same yes/no dialog, two private trouble widgets and, in the tests, three copies of the withholding fake core; one of each is what the next screen should find
+components:
+  - frontend
+depends_on:
+  - F120
+impact: 3
+confidence: 7
+ease: 6
+ICE: 126
+evidence_confidence: 9
+consistency: 8
+created: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  The copies are named in F120's result; F120's code is not in this checkout, so the files were not read at the line. Where each shared piece lives (a list widget folder, test/support from F110) is for preparation.

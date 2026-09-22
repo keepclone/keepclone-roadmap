@@ -1,0 +1,20 @@
+id: F132
+title: "Fold a dragged family to its head and scroll the note under a drag"
+status: backlog
+epic: E10
+milestone: v2
+abstract: >-
+  Dragging a checklist item with children lifts the whole block, and holding a drag near the screen edge does not scroll the note, so a long checklist cannot be reordered past what is on screen; the old client folded the family and auto-scrolled
+components:
+  - frontend
+depends_on: []
+impact: 5
+confidence: 7
+ease: 4
+ICE: 140
+evidence_confidence: 9
+consistency: 8
+created: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  Both gaps are named in F114's result and the old client's answers are read at the line (line_reorder_drag.dart, line_reorder_controller.dart). How the fold interacts with mobile/'s per-row fields and the gaps the core answers is for preparation.
