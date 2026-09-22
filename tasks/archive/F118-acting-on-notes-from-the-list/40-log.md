@@ -164,3 +164,77 @@ No gate line was refused by the toolchain guard. What the guard did
 refuse was a heredoc or a compound shell line in this isolated worktree
 ("too complex to verify that it stays inside the worktree"); plain single
 commands and the Edit tool went through.
+
+## Review: accepted with fixes
+
+The maintainer took the label gap as a follow-up (option A), so
+`Closes F118` stands. Six findings were fixed at `a296fd1`, each with a
+test seen red first against the unfixed line (or a mutation of it).
+
+- **The Undo notice never went away.** On this Flutter a `SnackBar`
+  with an action persists unless `persist: false` says otherwise, which
+  the frontend set on every snackbar and the port lost. `_say` sets it.
+  Test `the Undo notice goes by itself` (archive two, pump ten seconds):
+  red was `Expected: no matching candidates / Found 1 widget with text
+  "Undo"`.
+- **The trash question's tests could not see a trash sent early.**
+  Both now take `from` before the overflow is opened and require that
+  the only command until the answer is `TrashWindow`. Mutation — the
+  batch run moved before `confirmTrashNotes` — reddened both:
+  `is deeply equal to [Command.trashWindow()] / Actual:
+  (Command.trashWindow(), Command.trash(noteId: a), ...`.
+- **A reply landing after the screen went notified disposed
+  listenables.** `_run` and `_chooseSort` return when the screen is no
+  longer mounted after their await. Tests `a run whose screen went
+  meanwhile touches nothing` and `a sort stored after the screen went
+  re-opens nothing`, over a `_Withholding` core that holds the reply
+  until after the screen is replaced. Red: `A NotesSelection was used
+  after being disposed.` and `A OpenNotesView was used after being
+  disposed.`
+- **The account route had no `finally`.** With counted pauses a throw
+  there left the list paused for good. A thrown route is also no longer
+  an uncaught error: it says `Your account could not be opened. Try
+  again.` Test `an account route that throws leaves the view live`; red
+  was the uncaught `Bad state: the route would not open` and the
+  sentence missing.
+- **The height test measured the grid's slot.** It measures the card's
+  own `Material`. Mutation — a selected card one pixel shorter at the
+  bottom — reddened the rect: `Expected: Rect.fromLTRB(4.0, 60.0, 196.0,
+  132.0) / Actual: ... 131.0)` (beside the overflow it also raises).
+- **`SignedOut` and `AccountFull` sentences were untested.** Tests `a
+  run refused as signed out says so, not a count` and `a run refused as
+  account full says so, not a count`; with the two branches deleted both
+  found 0 widgets with their sentence.
+
+Two doc sentences in `notes-list.md` corrected: the undo's ids come
+from the `BatchOutcome`, after the write, and the height test measures
+the `Material`, not the slot.
+
+### Follow-ups the review named, not fixed here
+
+- The system back during a run clears the selection, and the run's
+  `holdOnly(refused)` then re-enters selection mode with the refused
+  notes.
+- A partly refused tap under the open colour sheet narrows the
+  selection to the refused notes, so the swatches tapped after it colour
+  only those.
+- A destination chosen before `_start` has read the settings opens under
+  the manual sort, and `_start`'s own open then returns early because a
+  view is already open — the device's sort is never applied.
+
+## The gate, at `a296fd1`
+
+```text
+cd mobile && fvm flutter analyze                     No issues found!
+cd mobile && fvm flutter test                        All tests passed! (788)
+cd mobile && fvm dart format --output=none
+            --set-exit-if-changed .                  134 files, 0 changed
+cairn arch check | grep "mobile/" | wc -l            0
+boundary diff                                        0
+list/layout, list/preview diff                       0
+grep -rln "\.pinned\b" mobile/lib/notes/list         1  (selection.dart)
+grep selected|selection  list/layout                 0
+grep "ViewFilter\." open_notes_view.dart             0
+grep sort/compareTo/case  the three files            0
+grep _NotBuiltYet drawer | grep -c Archive           0
+```

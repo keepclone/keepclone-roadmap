@@ -25,10 +25,15 @@ Closes F118
 
 ## Summary
 
-Status: **left `in-progress`**, not put up for review — acceptance
-criterion 5 (the label sheet over the selection) cannot be met without a
-core message; see `40-log.md`, "Escalated". Everything else is built,
-tested, and every load-bearing claim was seen red against a mutation.
+Acceptance criterion 5 (the label sheet over the selection) is open:
+it needs a core message, and the maintainer took it as a follow-up (see
+`40-log.md`, "Escalated"). Everything else is built and tested, and
+every load-bearing claim was seen red against a mutation.
+
+A reply that lands after the screen went touches neither the selection
+nor the view; the account route resumes the view in a `finally` and
+answers a thrown route with a sentence; the `Undo` notice dismisses
+itself (`persist: false`).
 
 Where to look:
 
@@ -100,11 +105,12 @@ Nothing under `core/`, `frontend/`, `mobile/lib/core/`,
 
 ## Tests
 
-`cd mobile && fvm flutter test` — **All tests passed! (782)**, from 704
+`cd mobile && fvm flutter test` — **All tests passed! (788)**, from 704
 at the branch point, with no core library present. `fvm flutter
 analyze`: No issues found. `fvm dart format --set-exit-if-changed`:
 0 changed. Every grep line of the gate answers what the plan says;
-`40-log.md` has the table and the ten mutations with their red output.
+`40-log.md` has the table and every mutation with its red output,
+including the review round's six.
 
 ### By hand, by the maintainer, on a physical Android phone
 
@@ -124,5 +130,12 @@ the destinations and the label gap; its two new `trap:` blocks bind
   command answering them per note), so the label sheet can seed its
   tri-state. Until then the batch bar offers no label control. This is
   what keeps criterion 5 open.
+- The system back during a run clears the selection, and the run's
+  hold of the refused notes then re-enters selection mode.
+- A partly refused tap under the open colour sheet narrows the
+  selection, so later swatches colour only the refused notes.
+- A destination chosen before the settings are read opens under the
+  manual sort, and the start's own open then does nothing: the device's
+  sort is never applied.
 - The `.pinned` gate now answers one file; `D015` (the toolbox row) is
   already on the board and should say "one file", not zero.
