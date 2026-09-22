@@ -61,13 +61,17 @@ new, mobile/lib/sync/:
                            InheritedNotifier that publishes it down
   sync_clock.dart          one Timer over Schedule's three instants, the
                            per-kind memory that stops an already-past
-                           instant spinning, the busy guard that stops
-                           two passes overlapping, and the
-                           AppLifecycleState mapping
+                           instant spinning, the one guard every pass
+                           goes through — due, coming back to the front
+                           or Sync now, one at a time and never beside
+                           each other — and the AppLifecycleState
+                           mapping
   sync_presence.dart       a ChangeNotifier holding the Status and the
                            unacknowledged notices; read on mount, the
-                           stream a refresh signal, and the local hide
-                           behind *Not now*
+                           stream a refresh signal, the local hide
+                           behind *Not now*, and the clock's pass as the
+                           port a surface asks one through. It notifies
+                           nothing once it has been disposed
   sync_words.dart          every sentence about sync: the cells of
                            ADR-0032 §4, the two impact sentences, the
                            set-aside reasons, the refusal sentences and
@@ -79,30 +83,47 @@ new, mobile/lib/sync/:
                            Sync now, and the set-aside section
   copy_review_screen.dart  opens and reads both notes, renders each as
                            read-only text, side by side above 600 px and
-                           stacked below, closes both on the way out
+                           stacked below, closes both on the way out.
+                           Only the core's NoSuchNote means gone: a note
+                           that answers it leaves the copy alone, a copy
+                           that answers it leaves the notice and the way
+                           to stop it coming back, and a core that will
+                           not answer says which of the two reads failed
+                           and offers nothing
   widgets/sync_status_action.dart  the AppBar port: glyph, colour,
                            badge, tooltip, semantics, and the pulse
   widgets/sync_banners.dart        the sliver port, three banners deep
   widgets/systemic_hold_banner.dart   worded from systemicRemedy alone
   widgets/update_required_banner.dart a banner and not a gate
   widgets/copy_notice_banner.dart     Review and Not now
-  widgets/set_aside_card.dart         the held and quarantined rows, and
-                           the retry where can_retry says one works
+  widgets/set_aside_card.dart         the held and quarantined rows, the
+                           retry where can_retry says one works, and the
+                           refusal where the list could not be read
 new, mobile/test/sync/:
-  sync_clock_test.dart          10  the timer, and the mapping
-  sync_running_test.dart        11  mount, the stream, the lifecycle,
-                                    and the open phase going away
+  sync_clock_test.dart          17  the timer, the one guard, what a
+                                    clock that stopped mid-action does,
+                                    and the mapping
+  sync_running_test.dart        14  mount, the stream, the lifecycle,
+                                    the pass that waits for the one in
+                                    flight, and the open phase going
+                                    away under a read
   sync_words_test.dart          19  the cell table and the sentences
   sync_status_action_test.dart  11  the glyphs, the colours, the badge,
                                     the name and the route
-  sync_screen_test.dart         13  the page and the set-aside section
+  sync_screen_test.dart         14  the page, the set-aside section and
+                                    a list the core would not give
   sync_banners_test.dart         8  which banner on which state
-  copy_notice_test.dart         10  the banner and the review
+  copy_notice_test.dart         13  the banner and the review, including
+                                    the two answers that are not "gone"
   fake_timers.dart                  a clock and a Timer a test moves
   status_fixture.dart               a Status, a held row, a quarantined
                                     row and a Note, with one cell moved
 changed:
   mobile/lib/main.dart          `_open()` wraps the list in SyncRunning
+  mobile/test/phase_route_test.dart
+                                one test over the real route: the open
+                                phase syncs with nothing tapped, which
+                                is what holds that wrap in place
   mobile/lib/notes/list/notes_list_screen.dart
                                 the two reserved SizedBox.shrink()s
                                 become `const SyncStatusAction()` and
@@ -127,24 +148,31 @@ and `mobile/pubspec.yaml` gains no entry.
 
 ## Tests
 
-`cd mobile && fvm flutter test` — **688 passing**, from 607 at the branch
-point: 81 new, and no core library present.
+`cd mobile && fvm flutter test` — **704 passing**, from 607 at the branch
+point: 97 new, and no core library present.
 
-Every load-bearing claim was proved able to fail. Thirteen mutations,
+Every load-bearing claim was proved able to fail. Twenty-eight mutations,
 each with its red output, are in `40-log.md`: the pass the timer sends
 and the re-ask that follows it, the three lifecycle states and the two
 that send nothing, the lifecycle command reaching the core at all, the
 status being read on mount rather than waited for, *Not now* and
 *Review*, the retry offered only where `can_retry` says so and the row
 leaving the list when it works, the `Trash` before the acknowledgement,
-and a refusal never reaching a screen as the core wrote it.
+and a refusal never reaching a screen as the core wrote it — and, from
+the review round, the wrap in `main.dart` itself, the guard that keeps
+two passes from overlapping, the two that stop a clock reporting or
+re-arming after it stopped, the presence that must not notify once it
+is disposed, and the three answers the copy review now tells apart; and,
+from the delta review, *Sync now* going through the clock's guard rather
+than past it, a waiter released when the clock stops under it, and the
+unreadable sentence naming the read that failed.
 
 ### The done gate
 
 ```sh
 cd mobile && fvm dart format .        # Formatted 118 files (0 changed)
 cd mobile && fvm flutter analyze      # No issues found!
-cd mobile && fvm flutter test         # All tests passed!  (688)
+cd mobile && fvm flutter test         # All tests passed!  (704)
 cairn adr check                       # no findings
 cairn arch check | grep -c "mobile/"  # 0  (the 10 findings are the
                                       #     core registry's, unchanged
@@ -175,10 +203,14 @@ moving a clock ninety days, and both are proved by widget test.
 ## Documentation
 
 `mobile/doc/architecture/sync.md` is new and is the whole of this scope:
-the clock, what the core answers about sync and what it does not,
-connectivity being fed nowhere, the copy and its two outcomes, the
-lifecycle mapping and what Android may never deliver, where each surface
-is hosted, and how the slice is tested. Four `trap:` blocks bind the code
+the clock and the one guard every pass goes through, what the core
+answers about sync and what it does not — including where the storage
+bar `ADR-0032`'s 2026-09-14 revision asks for is not drawn, and that
+`F123` is the task that would carry the figure — connectivity being fed nowhere, the copy with its two
+outcomes and the two answers that are not either of them, a list the
+core will not give, the lifecycle mapping and what Android may never
+deliver, where each surface is hosted and which single test holds the
+wrap in place, and how the slice is tested. Four `trap:` blocks bind the code
 they are about, and `cairn context` was run against that code to confirm
 each one is surfaced:
 
@@ -217,6 +249,12 @@ from there and nothing was imported.
   a warning would want. The client this replaces had an explicit
   `StatusColors.warning` token. Whether this app grows one belongs with
   the task that gives `mobile/` a colours file of its own.
+- **Nothing below `SyncRunning` can notice the wrap is missing.** Both
+  list ports answer an absent presence by drawing nothing, so the whole
+  of sync rests on one test of the composition root. That is written
+  down in `sync_running.dart` and on the page; an assertion instead
+  would make `test/notes/list/`'s thirteen tests stand up a sync world,
+  which is another slice's tests.
 - **The indicator's pulse has no test.** `ADR-0032` r4 asks for the
   activity to be gently animated and it is, but a repeating animation
   never lets `pumpAndSettle` return, so the tests pump fixed frames and
