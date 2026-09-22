@@ -119,3 +119,9 @@ in some row, in a note made this session as in one reopened.
 - `mobile/doc/architecture/editor.md:96` and `:517` — the traps the
   hold carries
 - B070 — the same hold, reached by a remote edit
+
+**Confirmed on the phone, 2026-09-23 (the maintainer):** with the second
+row indented and not drawn so, moving the caret to the first row makes
+the second row draw indented at once. Moving the caret is what ends
+SwiftKey's composition, so the held re-read runs the moment no row
+composes — the mechanism above, seen from the outside.
