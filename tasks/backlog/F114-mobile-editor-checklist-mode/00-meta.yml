@@ -8,17 +8,20 @@ abstract: >-
 components:
   - frontend
 depends_on:
+  - F112
   - F113
-impact: 8
+  - B041
+impact: 9
 confidence: 8
-ease: 3
-ICE: 192
+ease: 2
+ICE: 144
 evidence_confidence: 9
-consistency: 7
+consistency: 8
 derives_from:
-  - ADR-0007
+  - ADR-0038
   - ADR-0039
 created: 2026-09-20
+updated: 2026-09-22
 ai_confidence: 3
 ai_confidence_reason: >-
-  U009 measured the per-line half of the input layer and ADR-0007 and ADR-0039 settle what a checklist is; what hiding checkboxes does to a checked section's order, and whether a drag sends one rank move or many, are unanswered.
+  The maintainer was absent, so every fork is closed with a default and listed as open to veto - the cap for a task with no user interaction is 3, and that alone is what holds it there. Everything else is grounded: ADR-0039 and document.md answer all three questions this page carried, every checklist operation is already on the wire and in the committed bindings, and every gate line was run at 5acb828. What execution still waits on is outside this task - the editor's Note answer carries the body in text order and not the checklist's resolved view, so a small core change in F110's files has to land first, as a task the lead files between B041 and F114.
