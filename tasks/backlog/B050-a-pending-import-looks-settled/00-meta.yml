@@ -2,7 +2,7 @@ id: B050
 title: "Stop a pending import from looking like a settled one"
 status: backlog
 epic: E01
-milestone: v4
+milestone: v2
 abstract: >-
   merge_edit reads only applied from the import outcome and never the pending flag, so a local edit whose import is still waiting on a predecessor leaves pending_import stale - and the row then looks eligible for compaction and for a checkpoint
 components:

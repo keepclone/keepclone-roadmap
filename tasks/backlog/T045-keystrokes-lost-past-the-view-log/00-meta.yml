@@ -2,7 +2,7 @@ id: T045
 title: "Do not drop the keystrokes in flight when the view log has moved on"
 status: backlog
 epic: E02
-milestone: v4
+milestone: v2
 abstract: >-
   The view log keeps 64 entries, so a burst past that during an open composition refuses the edit outright and the shell repaints from the note - the characters in flight are neither applied nor resent
 components:

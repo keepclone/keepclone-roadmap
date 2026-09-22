@@ -147,8 +147,10 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 | 8a core: the checklist's resolved view on the editor's `Note` | F122 | in full | done; text order differs from checklist order after a drag, and the shell may not derive it (found preparing F114, 2026-09-22) |
 | 8 editor: checklist mode | F114 | no | after F113, B041 and F122 |
 | 9 sync surface and the copy notice, **and the timer that runs a pass** | F115 | no | done; before it the shell ran no pass after `Open`, so nothing synced while the app was open (found on a phone, 2026-09-22) |
+| 9b the copy review's third outcome: keep the copy, trash the note | F127 | no | after F115; the Dart client offered three outcomes and F115 shipped two (2026-09-22) |
 | 10 pictures: the core half | F104 | in full | done |
-| 10 pictures: the shell's half | F116 | no | after F110 |
+| 10 pictures: the wire half — per-picture delivery state, and the event that says a picture arrived | F125 | in full | after F104, before F116; absorbs T049 (2026-09-22) |
+| 10 pictures: the shell's half | F116 | no | after F110 and F125 |
 | 11 close | F117 | the golden-path scenario | last; needs 5-10, 6b-6e and 7b |
 | 12 iOS | F037 | no | after this task |
 
@@ -341,6 +343,19 @@ whether the web client could consume it unchanged. A shell unit works in
 without editing it. When a finding moves the map, change the map here
 first and the tasks after. Committing and accepting are the
 maintainer's.
+
+**What belongs in v2 (the maintainer, 2026-09-22).** v2 is the milestone
+that finishes the transition to the Rust core: the same feature set as
+the old Dart client in `frontend/`, mostly the same UI/UX — minor
+improvements allowed, no feature dropped — and the cleanup: ADRs
+matching the code and the code the ADRs, docs true, tidy-ups.
+Everything that was previously shipped in `frontend/`, including its
+docs and its tidy-ups, belongs in v2. What was v4 or later before the
+transition — search, link previews, drawing, audio, i18n, history,
+onboarding, QR, biometrics, Wi-Fi-only, account deletion — stays where
+it was. An agent on a transition task still does not fold adjacent
+findings in; it records them as tasks. The goal is a usable dev build
+soon, then v2 closes the transition before v3.
 
 **What can run in parallel.** F106 beside F107; F108 beside F109 and
 beside T024; then F110 alone; then F111, F112, F113, F115 and F116 all

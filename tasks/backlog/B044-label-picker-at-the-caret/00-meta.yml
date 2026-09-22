@@ -2,7 +2,7 @@ id: B044
 title: "Put the label picker at the caret, not under the note"
 status: backlog
 epic: E08
-milestone: v4
+milestone: v2
 abstract: >-
   Typing # opens the label picker as a card below the whole body field rather than beside the caret, so on a long note the matches are off screen while the person is still typing the name
 components:

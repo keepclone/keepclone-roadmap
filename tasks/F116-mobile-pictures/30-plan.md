@@ -8,15 +8,20 @@ to veto, and a veto on D1, D2, D5 or D10 moves an acceptance criterion.
 
 ## Open to veto
 
+**Edited 2026-09-22.** `F125` is now placed before this unit and carries
+both the per-picture delivery state and the arrival event, so D5 and D7
+are the shape that assumes it and the criterion D5 had removed is back
+in `10-description.md`.
+
 | # | Choice | Default | Why |
 |---|---|---|---|
 | D1 | Where the picture code lives | A **new `pictures` slice**, `mobile/lib/notes/pictures/`, reaching `core` and nothing else. `F112`'s `attachment_box_plan.dart` **moves into it** from `mobile/lib/notes/list/layout/`; `list` and `editor` both gain an edge to `pictures` | The editor's collage and the card's are the same packing, so the plan cannot stay inside `list` without `pictures → list → pictures`, which is a cycle. `mobile/doc/slices/editor/editor.md` already says the picture grid "is its own slice". The move is import lines only: the arithmetic, the numbers and `note_card_metrics_test.dart`'s exact height assertions do not change |
 | D2 | The picker | `image_picker: ^1.2.1` behind a `PicturePicker` port in the slice, one implementation naming the package. Gallery **and camera**, bounded copy at `maxWidth: 2560, maxHeight: 2560, imageQuality: 88` — `frontend`'s proven numbers | Android 13+'s Photo Picker needs no storage permission and the camera goes through the camera app's own intent, so **no `<uses-permission>` is added**. The bound has a second effect that is load-bearing: it re-encodes, which turns a gallery HEIC into something the core will sniff and bakes the camera's rotation into the pixels. A port, because `fvm flutter test` must pass with no platform channel answering |
 | D3 | The measurement | `ui.ImageDescriptor.encoded` over `ui.ImmutableBuffer.fromUint8List`, header only, both disposed in a `finally`. **No Dart-side sniffing**: the declared `mime` is `XFile.mimeType` as the picker gave it | The header read is what `frontend` shipped and it decodes no frame, so a picture never costs a bitmap on the way in. The core sniffs the type from the bytes and writes its own; the declared string is quoted back in a refusal and nowhere else, so re-implementing the magic-byte table here would be the rule written twice |
 | D4 | What a picture the decoder cannot read does | Refused before any command is sent, with *"That picture is in a format this app cannot show."* The core is never asked | `ImageDescriptor.encoded` throwing is the only thing this shell can know before the bridge. It is not a rule about what the account accepts — it is the decoder saying it has no frame |
-| D5 | The "not uploaded yet" mark | **Not drawn, and the criterion naming it is removed.** No badge, no overlay, no slot left for one | The core answers no per-picture delivery state and no `too_large` mark (`10-description.md`). Deriving "the server has it" in Dart is rule state in the shell. It is a core task, named in the report; the badge is a shell task after it |
+| D5 | The "not uploaded yet" / "too large" mark | **Drawn, per tile, from the delivery state `F125` puts on the wire.** The tile renders the state the attachment carries and the words the core supplies; no Dart code decides what the account holds, what it refused or how to say so | `F125` (with `U012` behind it) carries the per-blob state and the `too_large` mark out of the sync crate, so the answer is the core's and nothing is derived here. Marking the individual picture is what Keep does and what `frontend/` shipped (`F077`) |
 | D6 | What a tile shows while the bytes are not here | The reserved box, flat `colorScheme.surfaceContainerHighest`, **never a spinner**. `blobNotYetStored`, `pictureUnreadable` and any offline refusal keep it; `blobDeleted` and `blobAddressMismatch` draw `Icons.broken_image_outlined`, labelled *"This image cannot be displayed"*, logged severe | `frontend/doc/architecture/attachment-grid.md`'s table, unchanged. The box is the same size either way, which is what makes a card as tall before the bytes as after. A spinner would also make `pumpAndSettle` time out |
-| D7 | How a tile learns bytes arrived | `PictureArrivals`, a `ChangeNotifier` in the slice: it listens to `CoreEvent.statusChanged`, re-reads `Status.attachmentsNotOnDevice`, and ticks when the number changed. A tile that is drawing a placeholder or a broken glyph evicts its provider key and resolves again | No per-hash event exists and a transfer pass raises no `NoteChanged`. The count is the core's own answer, so the shell derives no rule — it only notices it moved. No timer here: `F115` sends the pass |
+| D7 | How a tile learns bytes arrived | **`F125`'s arrival event.** `PictureArrivals` listens for it on `CoreEvent`, and the tile whose hash arrived evicts its provider key and resolves again — that tile alone | A transfer pass now names what it landed, so the shell is told rather than inferring it from `Status.attachmentsNotOnDevice` moving, which redrew every picture on screen whenever any one arrived. The event reaches Dart through the same small change in `F110`'s files that `F125`'s message needs, which is the one exception to the `mobile/lib/core/**` boundary below. No timer here: `F115` sends the pass |
 | D8 | The decode | `BlobImage extends ImageProvider<String>`, key = the ciphertext hash, loading through `CoreEditor.attachmentBytes`. Flutter's own `ImageCache` then gives one decode per address across card, editor and viewer. **Evict before reloading** — the trap below | `frontend`'s design, and its reason is unchanged: the hash is over sealed bytes under a per-blob random key, so the key is safe, and there is no cache of this feature's own to keep correct |
 | D9 | How a widget reaches the core and the arrivals | `PictureSource`, an `InheritedWidget` in the slice carrying the `CoreClient` and one `PictureArrivals`, mounted by `NotesListScreen` and by `NoteEditorScreen` | `note_card.dart`'s constructor then does not change, which keeps `F112`'s card and its metrics untouched. `provider` is still not a dependency of this tree, and this is the same shape `F115` took for its status |
 | D10 | The viewer | Black `Scaffold`, `PageView` over the note's collage order at the tapped index, one `InteractiveViewer` per page (zoom; pan only above scale 1), an app-bar Delete that asks *"Delete this image?"* with Cancel/Delete, and it pops itself when the note has nothing left to look at. No share, no save | Keep's viewer swipes and zooms, so `frontend`'s "look and delete, and nothing else" is one behaviour short. `InteractiveViewer` is in the framework, so the zoom costs no dependency. Share and save are nobody's unit yet |
@@ -29,13 +34,15 @@ to veto, and a veto on D1, D2, D5 or D10 moves an acceptance criterion.
 
 Named files and symbols that must not move:
 
-- **`mobile/lib/core/**` is not edited.** Every message this unit sends
-  already exists typed: `CoreEditor.edit`, `CoreEditor.attachmentBytes`,
+- **`mobile/lib/core/**` is edited for `F125`'s event and nothing
+  else.** Every other message this unit sends already exists typed:
+  `CoreEditor.edit`, `CoreEditor.attachmentBytes`,
   `CoreSync.transferPass`, `CoreSync.status`. If a surface seems to need
-  a new one, that is a finding for the lead and a core task of its own —
-  not a line added here.
+  a further one, that is a finding for the lead and a core task of its
+  own — not a line added here.
 - **`core/`, `core/bindings/flutter/src/api.rs`, the generated halves
-  under `mobile/packages/keepclone_core/`,
+  under `mobile/packages/keepclone_core/` beyond what `F125` already
+  landed,
   `core/crates/keepclone-core/fixtures/golden-path.json` and
   `mobile/test/support/golden_path.dart` are not touched.** This unit
   adds no message, so none of them moves.
@@ -128,8 +135,9 @@ What has to be **proven by test** rather than by hand, because a device
 cannot produce it once the picker bounds the copy: both cap refusals
 (`pictureTooLarge`, `pictureTooManyPixels`), a picture the decoder
 cannot read, `blobNotYetStored` holding the placeholder, `blobDeleted`
-drawing the glyph, and a tick of `PictureArrivals` making a placeholder
-tile ask again.
+drawing the glyph, the "not uploaded yet" and "too large" marks over
+`F125`'s delivery states, and an arrival event making that one
+placeholder tile ask again while the tiles beside it do not.
 
 By hand, on a device against a stack of the branch, with `F115` on
 `main` so a transfer pass actually runs (`doc/toolbox.md`'s rows for the
@@ -203,7 +211,7 @@ CD  the slice, and what it draws for
    attachPictures(...)  the loop, and the one sentence
    AttachmentBoxPlan    moved from list/layout/, unchanged
    BlobImage            ImageProvider<String>, key = the hash
-   PictureArrivals      statusChanged -> attachmentsNotOnDevice moved
+   PictureArrivals      F125's arrival event -> the hash that landed
    PictureSource        InheritedWidget: the client, the arrivals
    AttachmentGrid       a Column of Rows over a plan
    AttachmentTile       one SizedBox: picture | placeholder | glyph
@@ -228,9 +236,10 @@ Shapes rejected on the way:
   same picture on the card, in the editor and in the viewer, and it
   re-fetches on every rebuild. The `ImageProvider` is what makes
   Flutter's own cache do that work.
-- **A per-hash arrivals stream in the shell.** It would have to be fed
-  by polling `attachmentBytes` for every placeholder on screen. The
-  status count is one number the core already publishes.
+- **Watching `Status.attachmentsNotOnDevice` for arrivals.** One count
+  for the whole account: it cannot say which tile it is about, so every
+  picture on screen redraws when any one lands, and the shell is
+  inferring a fact the core holds. `F125` raises the event instead.
 - **A `retry` control on a refused picture.** No command exists; see the
   report's findings.
 
@@ -244,7 +253,7 @@ New, `mobile/lib/notes/pictures/`:
 |---|---|
 | `attachment_box_plan.dart` | moved from `notes/list/layout/`, contents unchanged |
 | `blob_image.dart` | `BlobImage`, the `ImageProvider<String>`; and the predicate that says which refusal keeps the placeholder |
-| `picture_arrivals.dart` | the notifier over `statusChanged`, and the widget that evicts and re-keys on a tick |
+| `picture_arrivals.dart` | the notifier over `F125`'s arrival event, and the widget that evicts and re-keys the tile whose hash arrived |
 | `picture_source.dart` | the `InheritedWidget` carrying the client and the arrivals |
 | `attachment_grid.dart` | the `Column` of `Row`s over a plan; measures nothing |
 | `attachment_tile.dart` | one box, its three states, its semantics |
@@ -302,15 +311,15 @@ prose:
 Tests, `mobile/test/notes/pictures/` (plus the two list tests' import
 lines): the packing after the move, the tile's three states, the grid
 over a plan, the viewer's pager and its delete dialog, the attach loop's
-sentences, both cap refusals, and an arrivals tick making a placeholder
-ask again. All against `FakeCoreClient` and a fake `PicturePicker`.
+sentences, both cap refusals, the delivery marks, and an arrival event
+making one placeholder ask again and its neighbours not. All against `FakeCoreClient` and a fake `PicturePicker`.
 
 ---
 
 ## Task Checklist
 
-1. Start from a `main` that has `F112` merged. Establish the gate's
-   baseline before the first edit.
+1. Start from a `main` that has `F112` and `F125` merged. Establish the
+   gate's baseline before the first edit.
 2. `fvm flutter pub add image_picker`; write the comment beside it.
 3. Create the `pictures` slice directory, its `meta.yml` and its page;
    add the row to `mobile/doc/slices/README.md`. Move
@@ -322,8 +331,8 @@ ask again. All against `FakeCoreClient` and a fake `PicturePicker`.
    measurement through `ImageDescriptor`.
 5. `attachPictures(...)`: the loop, the per-picture `try`, the one
    sentence. No Flutter in the file.
-6. `BlobImage`, `PictureArrivals`, `PictureSource`.
-7. `AttachmentTile` and `AttachmentGrid`.
+6. `BlobImage`, `PictureArrivals` over `F125`'s event, `PictureSource`.
+7. `AttachmentTile`, its delivery mark, and `AttachmentGrid`.
 8. Fill `ReservedAttachmentBoxes` in `note_card.dart` and mount
    `PictureSource` in `NotesListScreen`. The card's metrics test must
    still pass untouched.
@@ -347,4 +356,4 @@ ask again. All against `FakeCoreClient` and a fake `PicturePicker`.
 | Decoded frames outgrow Flutter's `ImageCache` on a list of picture notes | A masonry scroll that re-decodes on every pass, and memory that climbs. The card's provider taking a `cacheWidth` would answer it, at the cost of a second decode per address — a follow-up, not this task |
 | The bound copy makes both cap refusals unreachable on a device | Already accepted: they are proven by widget test, and the gate says so |
 | An attach sent while the editor is reconciling | The `Edit` names a stale `view` and comes back `viewOutOfDate`. It reconciles like any other, and the picture is re-attached by the person, not silently retried |
-| `attachmentsNotOnDevice` moving for a reason other than an arrival | A tile asks again and gets the same refusal. Cheap, and the alternative is a poll |
+| `F125` lands its state and its event in a shape this slice did not assume | The tile's mark or its arrivals listener is written against a different field. Nothing starts before `F125` is on `main`, and D5 and D7 are re-read against what it shipped |

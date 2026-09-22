@@ -2,7 +2,7 @@ id: T042
 title: "Convert the core's i64 timestamps once on the Dart side"
 status: backlog
 epic: E04
-milestone: v4
+milestone: v2
 abstract: >-
   An i64 crosses frb as PlatformInt64 - an int on a phone, a BigInt on the web - so every screen reading last_synced_at or a Schedule timestamp would convert it again, each one a place to get it wrong
 components:

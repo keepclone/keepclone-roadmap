@@ -57,23 +57,26 @@ bounded copy is what a shell's picker asks the platform for.
 
 Three gaps, found while preparing this task. None is closed here; each
 is a core change and therefore its own task (`F100`'s rule: one message
-change at a time).
+change at a time). **Two of the three are `F125`, which now lands before
+this unit (2026-09-22)**: the per-picture delivery state and the event
+that says a picture arrived. The mark below is therefore drawn, and the
+criterion that names it is back under Acceptance Criteria.
 
 ```yaml
 no per-picture delivery state:
   nothing says which of a note's pictures the account already holds,
   and nothing carries the `too_large` mark a 413 wrote — not on
-  CardAttachment, not on Status. So the per-tile "not uploaded yet"
-  badge cannot be drawn without inventing the answer in Dart, and it
-  is out of this unit; the acceptance criterion that named it has gone
-  with it
+  CardAttachment, not on Status. F125 puts both on the wire, with
+  U012 behind it for what a refused picture is called; this unit draws
+  the mark and invents no answer in Dart
 no retry for a refused picture:
   Account::retry_refused_attachments is a facade method with no
   Command in front of it, so a 413 is permanent from a shell's side
 no signal that bytes arrived:
-  a transfer pass raises no NoteChanged and no per-hash event. What it
-  does move is Status.attachments_not_on_device, which is what this
-  unit watches instead
+  a transfer pass raises no NoteChanged and no per-hash event, so the
+  only thing that moves is the account-wide
+  Status.attachments_not_on_device. F125 raises the event, and this
+  unit redraws the tile it names rather than every tile on screen
 ```
 
 ## Decided: this shell measures, before it calls
@@ -122,8 +125,7 @@ where each is a default marked open to veto:
   megabyte, and `U007` measured 8 MB at ~30 ms each way.
 - **A picture on the account but not on this device**: the reserved box,
   flat, never a spinner. Asking for the bytes enqueues the download, and
-  a change in `Status.attachments_not_on_device` is what makes the tile
-  ask again.
+  `F125`'s arrival event is what makes that tile ask again.
 - **The camera**: in this unit. Keep has it, `image_picker` gives it,
   and on Android it needs no manifest permission.
 
@@ -146,6 +148,10 @@ core.
 - The grid matches `frontend/doc/architecture/attachment-grid.md`: Keep's
   row rule, the tile states, one decode per address, and eviction when a
   picture arrives.
+- **A tile says whether the account holds the picture yet, and whether
+  it was refused as too large**, from the delivery state `F125` puts on
+  each attachment and in the words the core supplies; no Dart code
+  derives either. The tile that arrives is the one that redraws.
 - A picture too large, or of a type the core refuses, says so in words a
   person can act on; the refusal comes from the core's typed variants,
   and no Dart code re-derives a cap, an address or a media type.
@@ -180,3 +186,6 @@ core.
   `frontend/lib/notes/presentation/attachments/`
 - `U007`'s `50-result.md` — the callback panic, and bytes across the
   bridge
+- `F125` — the per-picture delivery state and the arrival event this
+  unit draws from; `U012` — what a refused picture is called
+- `T048` — no retry for a refused picture; still open, and not this unit

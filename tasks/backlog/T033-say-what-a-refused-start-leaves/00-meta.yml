@@ -2,7 +2,7 @@ id: T033
 title: "Say what a refused Start leaves open, or close every session"
 status: backlog
 epic: E02
-milestone: v4
+milestone: v2
 abstract: >-
   Application::start drops every view and anchor, then aborts on the first editor session the engine refuses to close, so the sessions after it stay open with their anchors already gone and nothing says so
 components:

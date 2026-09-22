@@ -2,7 +2,7 @@ id: T035
 title: "Land a bootstrap that ends signed out where every sign-out lands"
 status: backlog
 epic: E03
-milestone: v4
+milestone: v2
 abstract: >-
   An Open whose bootstrap pass comes back SignedOut reports Phase::Open with a dead token until some later command lands the drop, and a sign-out whose secret removal fails answers SignedOut with no PhaseChanged behind it
 components:

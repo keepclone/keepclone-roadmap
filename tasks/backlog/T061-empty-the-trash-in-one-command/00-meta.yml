@@ -2,7 +2,7 @@ id: T061
 title: "Empty the trash in one command, not one per note"
 status: backlog
 epic: E09
-milestone: v4
+milestone: v2
 abstract: >-
   The core has no command over a set of notes, so emptying the trash and every batch action on the list is a loop in the shell - and what a half-finished batch means gets decided twice, once per shell
 components:

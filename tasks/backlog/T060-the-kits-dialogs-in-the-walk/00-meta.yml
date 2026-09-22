@@ -2,7 +2,7 @@ id: T060
 title: "Walk the kit's two dialogs in the no-secret test"
 status: backlog
 epic: E05
-milestone: v4
+milestone: v2
 abstract: >-
   Every scenario in the no-secret walk either says the kit is saved or refuses the settings read, so the two dialogs that could show a secret are never on screen while the walk is looking
 components:

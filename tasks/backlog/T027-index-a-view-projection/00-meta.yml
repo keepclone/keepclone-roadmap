@@ -2,7 +2,7 @@ id: T027
 title: "Give a projection an index so a view does not decode every note"
 status: backlog
 epic: E04
-milestone: v4
+milestone: v2
 abstract: >-
   F107's views build every card by reading every note whole, on every pass and every command, so a list costs a walk of the whole account
 components:

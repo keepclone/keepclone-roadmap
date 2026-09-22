@@ -1,5 +1,12 @@
 # Tell the shell when a picture has arrived
 
+**Deprecated 2026-09-22 — absorbed into `F125`.** The per-picture
+delivery state and the event that says it moved are one answer: a tile
+drawing "not here yet" needs both, and shipping the mark without the
+event would leave it refreshed by the poll this task exists to remove.
+`F125` carries every acceptance criterion below, and `F116`'s plan now
+takes the mark and the arrivals from it. Nothing here is dropped.
+
 # Abstract
 
 A transfer pass raises no `NoteChanged` and no per-hash event, so a

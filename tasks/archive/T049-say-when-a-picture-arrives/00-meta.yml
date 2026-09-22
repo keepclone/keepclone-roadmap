@@ -1,6 +1,6 @@
 id: T049
 title: "Tell the shell when a picture has arrived"
-status: backlog
+status: deprecated
 epic: E15
 milestone: v4
 abstract: >-
@@ -17,6 +17,7 @@ consistency: 8
 derives_from:
   - ADR-0038
 created: 2026-09-22
+updated: 2026-09-22
 ai_confidence: 3
 ai_confidence_reason: >-
-  The pass, what it emits and the counter a shell watches instead were read at the line. Whether the event names the hash or the note - and whether the reproject should raise NoteChanged for every open note - is open and decides how much of the shell's polling goes away.
+  Deprecated on 2026-09-22 into F125, which now carries the arrival event beside the per-picture delivery state: a tile that says "not here yet" and the event that says it arrived are one answer, and splitting them would have shipped a mark nothing refreshes. Nothing here is dropped - F125's acceptance criteria carry it.

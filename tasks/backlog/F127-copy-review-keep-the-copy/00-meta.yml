@@ -1,17 +1,24 @@
 id: F127
 title: "Offer the third outcome in the copy review: keep the copy"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2
+abstract: >-
+  The copy review in mobile/ offers Keep both and Delete the copy; the Dart client offered three, and the one missing is the outcome where the copy's text wins - so a person who came back after the horizon can keep both notes or throw their own edit away, and nothing else
+components:
+  - frontend
+depends_on:
+  - F115
+impact: 6
+confidence: 8
+ease: 6
+ICE: 288
+evidence_confidence: 9
+consistency: 5
+derives_from:
+  - ADR-0027
+  - ADR-0013
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Capped at 3: no maintainer answer on this task. The core was checked at the line - keep_as_copy still makes the copy a separate record and no Command writes one note's content onto another, so the reference's own mechanics stay unavailable - and ADR-0027 section 5 names keep-one in both directions, which is what makes the mirrored shape the likely answer. What is open is whether trashing the original is the shape the maintainer wants, and what the screen says about the copy's history once the original is purged.
