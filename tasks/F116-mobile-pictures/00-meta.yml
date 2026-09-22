@@ -1,0 +1,28 @@
+id: F116
+title: "Give mobile/ a note's pictures: picker, grid and viewer"
+status: ready
+epic: E11
+milestone: v2
+abstract: >-
+  F104 put a note's pictures in the core end to end and no shell can add one or show one: there is no picker, no grid, no viewer, and nothing measures a picked picture
+components:
+  - frontend
+depends_on:
+  - F110
+  - F112
+  - F115
+impact: 7
+confidence: 8
+ease: 4
+ICE: 224
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0014
+  - ADR-0034
+  - ADR-0038
+created: 2026-09-20
+updated: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded rather than settled, and capped at 3 because the maintainer was absent: the twelve choices in 30-plan.md are defaults marked open to veto, and a veto on D1 (a pictures slice, with F112's collage plan moved into it), D2 (image_picker, and the camera in this unit), D5 (no per-tile "not uploaded yet" mark) or D10 (the viewer swipes and zooms) moves an acceptance criterion. Everything else is closed from the code at 5acb828 - every message this unit sends already exists typed in core_editor.dart and core_sync.dart, so no api.rs change, no regeneration and no fixture move; the caps, the sniffing and the addressing stay in Rust; and the collage packing is F112's, unchanged by the move. D5 removed an acceptance criterion the core cannot support, which is the scope edit the cap is really about. Confirming those four makes it a 5.
