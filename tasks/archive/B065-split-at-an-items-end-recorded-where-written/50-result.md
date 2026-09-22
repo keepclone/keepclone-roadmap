@@ -26,7 +26,9 @@ A return at an item's end, checkboxes shown, is written one past its
 offset — the same text, since the character at the offset is the
 item's own `\n` — and was judged a mismatch, so it was counted as
 unseen and the shell's later offsets were pushed into the next item.
-The judge now accepts that second spelling for `SplitLine` only. The
+The judge now accepts that second spelling for `SplitLine` only, and
+for every `SplitLine` unconditionally — safe, because only the
+item's-end write lands a lone `\n` at `at + 1`. The
 record the kept entries are transformed against stays at the offset,
 which is what keeps another device's text at the start of the next
 item on that item. Where the document writes the `\n` is unchanged.
@@ -39,7 +41,7 @@ core/crates/keepclone-core/src/application/editor.rs:
   Editing::return_past_the_item builds it for SplitLine { at } as
   [Retain(at + 1), Insert(1)]; Written::matches accepts either
 core/crates/keepclone-core/tests/application_view.rs:
-  section "a return at an item's end": four tests
+  section "a return at an item's end": five tests
 core/doc/architecture/application-api.md:
   "An offset is counted in the view the operation names" — a
   paragraph: a return at an item's end is held to two positions, and
@@ -54,9 +56,13 @@ new, red on the baseline, green after:
   - text_typed_on_the_row_a_return_at_an_items_end_opened_lands_on_it
   - a_paste_with_a_line_break_at_an_items_end_makes_three_items
   - a_return_at_an_items_end_leaves_the_next_items_new_text_on_it
+green, pinning the other tie (text the other device put at the item's end):
+  - a_return_at_an_items_end_leaves_the_items_new_text_on_it
+the one that goes red if the view record moves to `at + 1`:
+  a_return_at_an_items_end_leaves_the_next_items_new_text_on_it
 cargo fmt --check:                          clean
 cargo clippy --all-targets -- -D warnings:  clean
-cargo test --no-fail-fast:                  all green (application_view 41)
+cargo test --no-fail-fast:                  all green (application_view 42)
 live (live_sync, live_convergence, live_account, live_session,
   live_attachments, -- --ignored, :8080):   5 + 17 + 6 + 2 + 3 passed
 boundary diff (keepclone-document, messages.rs, view_log.rs vs main): empty

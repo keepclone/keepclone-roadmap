@@ -1,6 +1,6 @@
 id: B065
 title: "Record a split at an item's end where the core wrote it, so what follows is not pushed into the next item"
-status: review
+status: done
 epic: E10
 milestone: v2
 abstract: >-

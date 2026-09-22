@@ -34,3 +34,8 @@ was empty.
 F114 is not on `main`, so the trap "A return at an item's end is not
 counted as the shell's own" in `mobile/doc/architecture/editor.md`
 stays on F114's branch; removing it is F114's rebase step.
+
+## Review
+
+- Added a fifth test at review, `a_return_at_an_items_end_leaves_the_items_new_text_on_it` (remote `Q` at the item's end: `MilkQ` / `y` / `Next`). It is green. Moving `written_by`'s `SplitLine` record to `at + 1` temporarily left it green and turned only `..._leaves_the_next_items_new_text_on_it` red, so the fourth test pins the view record, not this one.
+- Wording: the comment and the result now say the second spelling is offered for every return unconditionally, and why that is safe; the doc link text matches `document.md`'s heading "Where the new line is placed while checkboxes show".
