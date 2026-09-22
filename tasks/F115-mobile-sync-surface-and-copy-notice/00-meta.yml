@@ -1,0 +1,28 @@
+id: F115
+title: "Re-plumb the sync surface in mobile/, and give the copy notice a screen"
+status: ready
+epic: E01
+milestone: v2
+abstract: >-
+  mobile/ runs no sync pass at all while the app is open - nothing sends SyncPass after the account's Open, because no shell runs the timer F109's Schedule asks for - and there is no status, no held or quarantined rows, nothing feeding Lifecycle, and no screen anywhere for the copy a returning device keeps after the horizon
+components:
+  - frontend
+depends_on:
+  - F109
+  - F110
+  - F112
+impact: 9
+confidence: 8
+ease: 3
+ICE: 216
+evidence_confidence: 10
+consistency: 8
+derives_from:
+  - ADR-0032
+  - ADR-0027
+  - ADR-0038
+created: 2026-09-20
+updated: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded rather than settled, and capped at 3 because the maintainer was absent: the ten choices in 30-plan.md are defaults marked open to veto, and a veto on the copy notice's shape (D1), its two outcomes (D2) or where the timer lives (D5) moves an acceptance criterion. Everything else is closed from the code - every message this unit sends already exists typed in core_sync.dart so no api.rs change and no serial queue, the copy is an ordinary note ranked above every other, and the core answers no storage figure, no comparison reply and no adopt command, which is why the fork review's third outcome is not offered. Confirming D1, D2 and D5 makes it a 5.
