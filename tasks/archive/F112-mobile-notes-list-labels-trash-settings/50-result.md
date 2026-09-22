@@ -23,6 +23,11 @@ the masonry pack from heights and keeps the scroll extent exact. The
 prediction and the widget are two descriptions of one card, and the
 matrix test is what holds them together.
 
+The open phase is also the only host the recovery kit can be offered
+from, so it offers it once while the account has not saved it. It asks
+before it sends anything: RecoveryKit mints a live key on the server,
+and dismissing a dialog does not take that key back.
+
 Closes F112
 ```
 
@@ -40,6 +45,18 @@ the changed range with the window shape kept (D1-A), the masonry with one
 column as the toggle's other setting through the same code (D2-A), the
 recovery kit offered once per process from `PhaseRoute` (D3-A), and the
 list pausing while another route is on top (D4-B).
+
+**D3-A as built asks before it mints.** The option's wording is "send
+`RecoveryKit` and show the dialog", and taken literally it made a live
+server-side API key at every cold start of a phone whose kit was
+unsaved, whether or not anybody wanted one; review found it and the
+offer is now a question — `Show the kit` or `Not now` — with nothing
+sent until the answer is yes, and the question itself saying that a
+fresh key is made for the kit. How often to ask, which is what D3
+decided, is unchanged: once per process while the kit is unsaved, and a
+decline remembered nowhere but this process — a question dismissed
+without an answer decided nothing and is asked again. `40-log.md` has
+the reasoning and where each failure goes.
 
 ## Changes
 
@@ -71,7 +88,12 @@ new, mobile/lib/notes/list/:
                                 count's sentence
 new, mobile/lib/auth/:
   offer_recovery_kit.dart       the one-shot offer, where the secret
-                                crossing is
+                                crossing is: the question, then the
+                                mint only on Show the kit, then the
+                                existing kit dialog
+new, mobile/test/auth/:
+  offer_recovery_kit_test.dart  the offer's nine claims, over a host
+                                standing in for the composition root
 changed:
   mobile/lib/main.dart          Phase.open draws the list; the probe's
                                 two actions and its `said` line go, and
@@ -79,13 +101,18 @@ changed:
                                 that would not start; PhaseRoute gains
                                 the kit one-shot and the account push
                                 the drawer calls
-  mobile/test/phase_route_test.dart    the announced phase now looks for
+  mobile/test/phase_route_test.dart    the announced phase looks for
                                 the list's app bar; the account is
                                 reached through the drawer; one test
-                                added for the account's notes drawing
+                                for the account's notes drawing and one
+                                for the kit being offered from here
   mobile/test/auth/no_secret_is_rendered_test.dart   the open-phase walk
                                 is the list and its drawer, answered and
-                                refused
+                                refused, plus a view the core refuses so
+                                the list's own Failure sentence is inside
+                                the walk
+  mobile/test/notes/list/notes_list_screen_test.dart  the settings that
+                                would not read, and the retry after them
   mobile/doc/slices/list/{meta.yml,list.md}          new slice
   mobile/doc/slices/app/meta.yml     app -> list; the auth edge gains
                                 offer_recovery_kit and its `why` is
@@ -94,6 +121,9 @@ changed:
   mobile/doc/architecture.md         the index gains notes-list.md, and
                                 the shape drops the probe
   mobile/doc/architecture/notes-list.md   new, with three `trap:` blocks
+  mobile/doc/architecture/auth.md    the kit section names the second
+                                place the kit is reached from, and that
+                                the offer asks because the command mints
 ```
 
 Nothing under `core/`, `frontend/`, `mobile/lib/core/`,
@@ -102,9 +132,10 @@ is touched, and `mobile/pubspec.yaml` gains no entry.
 
 ## Tests
 
-`cd mobile && fvm flutter test` — **594 passing** on the tree rebased
-onto `B041`: 590 of them this task's, from 298 at the branch point, and
-four `B041`'s. No core library is present.
+`cd mobile && fvm flutter test` — **607 passing** on the tree rebased
+onto `5acb828`: 603 of them this task's, from 298 at the branch point,
+and four from the two fixes it was rebased over. No core library is
+present.
 
 ```yaml
 the view's lifecycle    test/notes/list/open_notes_view_test.dart   16
@@ -113,9 +144,18 @@ the prediction matrix   test/notes/list/note_card_metrics_test.dart 252
   at two column widths and three text scales, predicted = laid out,
   exactly
 the packing             test/notes/list/masonry_layout_test.dart     13
-the screen              test/notes/list/notes_list_screen_test.dart  11
-the shared walks        test/phase_route_test.dart (6),
-                        test/auth/no_secret_is_rendered_test.dart (11)
+the screen              test/notes/list/notes_list_screen_test.dart  13
+  two of them the trouble path: the settings that would not read, and
+  the notes drawn after a retry that answered
+the kit offer           test/auth/offer_recovery_kit_test.dart       9
+  asked once while unsaved; nothing minted before the yes; Show the kit
+  mints exactly one and shows the kit; Not now mints none and does not
+  come back; two draws while the settings read is in flight ask once
+  and mint once; a question dismissed without an answer is asked again;
+  a saved kit is never asked about; a refused settings read spends no
+  offer; a refused mint says so
+the shared walks        test/phase_route_test.dart (7),
+                        test/auth/no_secret_is_rendered_test.dart (12)
 ```
 
 Every claim of the view's lifecycle was proved able to fail: the
@@ -123,7 +163,10 @@ production line was broken, the red output recorded, and the line
 restored. `40-log.md` carries each mutation and the assertion it
 reddened. The same was done for the two masonry claims — a widget-side
 number drifting from the metric, and the sliver's extent not being the
-packed height — and for the scroll position surviving a shrink.
+packed height — for the scroll position surviving a shrink, and for
+every test added after review: the nine of the kit offer plus the
+phase-route one, the two of the trouble path, and the refusal sentence
+brought inside the no-secret walk.
 
 ```sh
 cd mobile && fvm flutter analyze                             # No issues found!
@@ -154,7 +197,9 @@ test or on the emulator.
 | 6 | Switch to dark mode with several coloured notes on screen | Card surfaces and their text are legible in both brightnesses | |
 | 7 | Tap the plus, type a few lines, come back | The new note's card is there and correct, and the list did not flicker | |
 | 8 | Tap the drawer's Trash, then its Account | Trash says it is not built yet; Account opens the account screen | |
-| 9 | Enrol a fresh account on a device that has never saved its kit | The recovery kit is offered once, and not again after it is saved | |
+| 9 | Enrol a fresh account on a device that has never saved its kit | The list is asked once whether to save the kit, and the question says a fresh key is made for it; `Show the kit` shows the kit, `Not now` closes it for this launch, and neither is asked again after the kit is saved | |
+| 9b | Under Account, Devices and keys, count the keys; force-stop and reopen the app twice, dismissing the offer each time | The key count has not moved: nothing is minted until `Show the kit`. Each dismissal took no decision, so the question is back on the next launch | |
+| 9c | With the question on screen, tap outside it or use the back gesture, then rotate the phone | The question is gone, and the next draw of the list asks it again; rotating with it on screen leaves one question, not two | |
 | 10 | Force-stop the app while the list is open, then reopen it | The list draws; nothing about a dropped view is shown | |
 
 ## Documentation
@@ -167,6 +212,13 @@ bind to the code they are about — the metrics memo being keyed by
 instance because the core's `Card` compares its lists by identity, the
 `Chip` outline and `_kChipHeight`, and the two index spaces. The index,
 the slice registry and its README name it.
+
+Its "Where the recovery kit is offered from" section carries why the
+offer is a question: the command mints, so an offer made by minting
+leaves a key behind, and it says where a refused settings read and a
+refused mint each go. `mobile/doc/architecture/auth.md`, which is where
+"showing the kit mints a key" already lived, names the open phase as the
+second place the kit is reached from and points at that section.
 
 `frontend/doc/` is untouched: it is the reference this was read from.
 
