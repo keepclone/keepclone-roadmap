@@ -38,9 +38,16 @@ are drawn).
 Two facts the plan did not have shaped it: the core already answers the
 caret on `Reply.edited` for a return, a join and `AppendItem`, so the
 focus follows the core rather than a Dart rule; and a return at the very
-end of an item is counted by the core as a change the shell did not
-make, which leaves a one-round-trip window (trap on `editor.md`,
-follow-up below).
+end of an item was recorded by the core one position off, which put a
+pasted line break's tail into the next item. That was core work, `B065`,
+which has landed; this branch is rebased onto it.
+
+A drag, a sideways release and a handle's semantic action name the view
+their rows were drawn from, so another device's edit drawn under a
+finger still down is refused and reconciled rather than moving the
+wrong row. This device's own return does not move the view, so while a
+return typed above has the rows out of step with the answer, no drag is
+lifted and no semantic move is sent until the answer redraws them.
 
 ## Changes
 
@@ -52,34 +59,41 @@ mobile/lib/notes/editor/:
                               the core answers, V7's anchor for the X
   checklist_fields.dart:      RowField and ChecklistFields — a controller
                               and a focus per row, re-keyed when a line
-                              break moves rows down, retired and disposed
-                              a change later
+                              break moves rows down, looked up by the line
+                              the answer named for drawing, retired and
+                              disposed a change later, and a retired field
+                              refused
   note_checklist_body.dart:   the rows in the answer's order, List item,
-                              the checked section and its fold, the drag
+                              the checked section and its fold (reset when
+                              it empties), the drag with the view it was
+                              lifted in, the handle's semantic actions
   note_editor_screen.dart:    chooses the body; the menu beside the title
                               and the hide dialog; the title's next key
                               goes to the first row
   drag/checklist_drag.dart:   the drag as a value — gap, own gaps, rows
-                              stepped aside, axis, one sideways step
+                              stepped aside, axis, the half-step snap —
+                              and the gaps Move up / Move down drop into
   drag/dragging_row.dart:     the lifted row's paint, and the handle that
-                              wins the pointer on touch, with Indent and
-                              Outdent as semantic actions
+                              wins the pointer on touch, with Move up,
+                              Move down, Indent and Outdent as semantic
+                              actions, each only where it can be taken
   input/line_starts.dart:     a line's start in units and scalars, and a
                               body offset placed on its line
   input/note_text.dart:       textOfLine and runsOfLine
   input/scalar_offsets.dart:  a comment that named F114 now names what
                               uses it
-  widgets/checklist_row.dart: a row (handle, box, field, X), the context
-                              row, List item
+  widgets/checklist_row.dart: a row (handle, box, field, X) with Keep's
+                              16dp handle gap and the ticked dim over box
+                              and words, the context row, List item
   widgets/checked_section.dart: the header, its count and chevron
   widgets/checklist_menu.dart:  the three entries, two absent until a tick
   widgets/delete_checked_items_dialog.dart: V1's three answers
   widgets/editor_bottom_bar.dart: the add sheet's Checkboxes row sends
                               ShowCheckboxes and is gone while boxes show
 mobile/test/notes/editor/:
-  note_checklist_body_test.dart: 42 widget tests over the screen
-  checklist_editor_test.dart:    8 over OpenNoteEditor's rows
-  drag/checklist_drag_test.dart: 18 over the drag value
+  note_checklist_body_test.dart: 52 widget tests over the screen
+  checklist_editor_test.dart:    12 over OpenNoteEditor's rows
+  drag/checklist_drag_test.dart: 22 over the drag value and the moves
   input/line_starts_test.dart:   10 over the line starts
   note_fixture.dart:             checklistOf, rowOf, checked/indented lines
 mobile/doc/:
@@ -92,7 +106,7 @@ mobile/doc/:
 
 ```text
 cd mobile && fvm flutter analyze                                   No issues found!
-cd mobile && fvm flutter test                                      All tests passed! (782; 704 at the branch point)
+cd mobile && fvm flutter test                                      All tests passed! (884 on `be89120`, F118's included; 704 at the first branch point)
 cd mobile && fvm dart format --output=none --set-exit-if-changed . Formatted 131 files (0 changed)
 cairn arch check 2>&1 | grep "mobile/" | wc -l                     0
 grep -rn "\.text = " mobile/lib/notes/editor | wc -l               0
@@ -103,7 +117,8 @@ git status --porcelain core mobile/packages frontend | wc -l       0
 ```
 
 Every claim in the plan's list has a test that was seen red against the
-line it guards — 29 mutations, each named with its test in `40-log.md`,
+line it guards — 29 mutations, and 18 more from the two review rounds, each
+named with its test in `40-log.md`,
 including the rows drawn in text order on a checklist whose order is
 not its text's. No Rust was built; `fvm flutter test` ran with no core
 library.
@@ -123,25 +138,20 @@ here. F115 has landed, so a second device is now possible too.
 
 Updated: `mobile/doc/architecture/editor.md` gained "Checklist mode"
 with traps for the key-read return and backspace, the row index that
-moves before the answer, the end-of-item return the core counts as
-unseen, the caret the core answers, the drag measuring the row, the
+moves before the answer, the gesture naming the view it began in (and
+waiting for the rows to be the answer's), the caret the
+core answers, the drag measuring the row, the
 retired row, and composition holding every row; its intro, the
 `automatic` reason and "Where the rules are not" now cover the rows.
-`mobile/doc/slices/editor/editor.md` and `meta.yml`, and the editor's row
-in `mobile/doc/architecture.md`, describe the two bodies. Left alone:
-`doc/toolbox.md` (no command added), `core/` docs (out of bounds — the
-end-of-item finding is a follow-up), `mobile/doc/slices/README.md` (no
+`mobile/doc/slices/editor/editor.md` and `meta.yml`, and the editor's
+rows in `mobile/doc/architecture.md` (the tree and the index of
+`editor.md`), describe the two bodies and checklist mode. Left alone:
+`doc/toolbox.md` (no command added), `core/` docs (out of bounds), `mobile/doc/slices/README.md` (no
 new slice, no new edge).
 
 ## Follow-up
 
 ```yaml
-core, the end-of-item return:
-  SplitLine at the very end of an item with the boxes shown writes its
-  \n one past `at`, and view_log.rs's `matches` compares positions, so
-  the split is counted as unseen. The shell has drawn it at `at`, so a
-  character typed in a row below the split before the read-back lands
-  one scalar late. One round trip wide; the core's to close.
 mobile, the # picker in a row:
   the label picker follows the body's one field only.
 mobile, a drag near the edge:
@@ -150,4 +160,10 @@ mobile, a drag near the edge:
 mobile, the last item cleared:
   the keyboard drops (V7 wanted it up); keeping it needs a field where
   List item stands.
+mobile, a dragged family:
+  the whole block lifts here; frontend/ folds it to its head row while
+  it is dragged.
+mobile, a nested row's last place:
+  no Move down (and no drop) puts a nested row after its last sibling —
+  the core's drag level rule offers no such gap; the sibling moves up.
 ```

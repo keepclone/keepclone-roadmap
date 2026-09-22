@@ -129,3 +129,105 @@ included").
   so a long checklist cannot be reordered past the screen.
 - mobile: clearing the last item drops the keyboard (V7 wanted it up);
   keeping it would need a field where `List item` stands.
+
+## Review round 1
+
+The review confirmed the end-of-item return as worse than logged: the
+split is recorded at `at` and written at `at + 1`, so every later
+operation naming the old view at or past `at + 1` lands in the next
+item — a paste of `x\ny` after `Milk` reads `Milkx` / empty / `yNext`
+every time. It is core work, `B065`, landing before this unit; the trap
+on `editor.md` now says so.
+
+What changed, and why each was needed:
+
+- **A drop names the view it was lifted in.** The line and gap are read
+  off the rows drawn at the lift; since F115 a remote edit can be drawn
+  under a finger that is still down, and the drop named the view shown
+  then, so the core would move whatever row stood there. A moved view is
+  now refused and reconciled. The handle's semantic actions name the
+  view their row was built from.
+- **A retired field sends nothing.** A field the answer dropped can keep
+  the focus for a frame; its value or key named a line that was now
+  another row's (after boxes hidden remotely, the one field's body
+  line). `ChecklistFields.holds` guards both paths.
+- **Rows are drawn by the line the answer named** (`RowField.
+  answeredLine`, `ChecklistFields.drawing`): after a return typed above,
+  the rows below were drawn with their neighbour's field for the frame
+  before the answer, and the last row not at all. Tick and X act on the
+  field's current line, which is what the core holds once the ops in
+  flight have landed.
+- **The fold resets when the section empties** (V5).
+- **Keep's handle**: indent offered only where there is a row above;
+  `Move up` / `Move down` actions, a family at a time, as `frontend/`;
+  the sideways release snaps at half a step; the ticked dim (0.65) is
+  over box and words; the handle-to-box gap is 16dp. A nested row is
+  offered no `Move down` past its last sibling — no gap places a row
+  last among nested siblings (`document.md`, the drag's level rule); the
+  sibling below can `Move up` instead.
+
+Seen red, each against its broken line (N1–N12, all red; N6 green at
+first because the fixture's retired line no longer existed in `_shown`,
+so the send threw before it happened — the fixture now hides the boxes
+remotely, which leaves line 2 a real line of the body):
+
+```text
+N1   drop names the view at drop     a drop after another device's edit names the view it was lifted in
+N2   _acceptRow bumps no generation  a late answer does not rewind a row over newer keystrokes
+N3   key split shifts no row         a return from the key moves every row below down one
+N3b  key split draws no newline      a return from the key moves every row below down one
+N4   key read while composing        a return while the row composes is left to the input method
+N5   remote edit takes the focus     a remote edit never raises the keyboard
+N6   retired field reports           a field the answer dropped sends nothing, typed or keyed
+N6b  retired field keys              a field the answer dropped sends nothing, typed or keyed
+N7   first row offers indent         the first row offers no indent and no move up
+N8   no Move up action               the actions are on the handle's semantics
+N8b  move down one row short         move down and move up are one Drag each
+N9   whole-step snap                 past half a step right asks to indent
+N10  ticked box not dimmed           a ticked row is dimmed, its box with its words
+N11  fold outlives its section       a section that empties opens unfolded next time
+N12  rows drawn by shifted index     a return keeps every row in its place until the answer
+```
+
+Gate after the round: analyze clean, 798 tests passed, format 0 changed,
+arch 0, greps 0/0/0/1/0.
+
+Follow-ups added:
+
+- mobile: a dragged family lifts as a whole block here; `frontend/`
+  folds it to its head row while it is dragged.
+- mobile: a nested row cannot be moved below its last sibling by `Move
+  down` (nor by a drag) — the core's drag level rule offers no such gap.
+
+## Rebase onto `be89120`, and review round 2
+
+Rebased onto `be89120` (B065 and F118 below it). The one conflict was
+the index row pair in `mobile/doc/architecture.md`: each side changed a
+different row, and both are kept.
+
+**The end-of-item trap is gone.** B065 made the core count a return at
+an item's end as the shell's own change, so the paste and text-path
+cases read back into the right item; a trap describing a defect that no
+longer exists would send the next reader after it.
+
+**A move is held while the rows are out of step with the answer.** The
+verifier's case: rows `milk`/`bread`/`eggs`, a return typed in `mi|lk`,
+reads held (any composing row holds them). The split is this device's
+own write, so the view stays current and nothing refuses the stale
+numbers; `Move up` on `eggs` sent `Drag { line: 2, gap: 1 }` and the core
+moved `bread`. Mapping the line and gap onto the shifted fields would
+need a row for the line the split made, which only the answer has, so
+the move is not taken until the answer redraws the rows
+(`ChecklistFields.inStep`), as a refused one is not (V9). This covers
+the lift of a finger drag and every semantic move on the handle.
+
+Seen red:
+
+```text
+N13  a move sent out of step       a move waits for the answer to a return typed above it
+N13b a lift out of step            a move waits for the answer to a return typed above it
+N14  sideways release, current view a sideways release after another device's edit names the view it was lifted in
+```
+
+Gate after the round: analyze clean, 884 tests passed (F118's included),
+format 0 changed of 147, arch 0, greps 0/0/0/1/0.
