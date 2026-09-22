@@ -1,17 +1,20 @@
 id: B051
 title: "Remove a label a note carries under a merged id"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E08
+milestone: v2
+abstract: >-
+  RemoveLabel writes the id it is given and alias resolution happens only when a view is projected, so taking off a label the note carries under a merged id leaves the old id behind and the label comes back at the next projection
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 8
+ease: 5
+ICE: 240
+evidence_confidence: 8
+consistency: 8
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The write path and the resolve-at-projection asymmetry were read at the line and F118's plan records the same risk. Nobody has reproduced it - a test that merges two labels and then removes one from a note carrying the loser is the first thing this task needs.

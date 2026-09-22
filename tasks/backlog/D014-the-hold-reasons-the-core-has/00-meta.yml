@@ -1,17 +1,22 @@
 id: D014
 title: "Write down the hold reasons the core actually has"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E06
+milestone: v4
+abstract: >-
+  The only page describing the outbox gate documents five hold reasons where the core has three, and it sits in the tree F117 deletes - so a shell reading it builds two reasons no screen can ever receive
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 9
+ease: 7
+ICE: 315
+evidence_confidence: 10
+consistency: 4
+derives_from:
+  - ADR-0028
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The five and the three were read at the line. Whether frozen-by-owning-domain should exist in the core at all is a real question this task must put rather than answer, and the answer decides whether the page or the code is what is wrong.

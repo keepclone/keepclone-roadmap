@@ -11,6 +11,7 @@ depends_on:
   - F112
   - F113
   - B041
+  - F122
 impact: 9
 confidence: 8
 ease: 2

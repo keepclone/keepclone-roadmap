@@ -1,17 +1,20 @@
 id: B056
 title: "Clamp a title that would grow the card without end"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E11
+milestone: v4
+abstract: >-
+  A card's title has no line bound and no ellipsis, so a two-thousand-character title draws a card as tall as it likes - and the comment saying that is what Keep does was carried over from frontend/ without being checked
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 8
+ease: 8
+ICE: 256
+evidence_confidence: 8
+consistency: 8
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Both cards and the identical comment were read at the line. What Keep actually does with a very long title has to be confirmed on a handset before a bound is chosen, which is the check this task starts with.

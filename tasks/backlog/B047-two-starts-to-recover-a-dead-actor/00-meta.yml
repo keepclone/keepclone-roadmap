@@ -1,17 +1,22 @@
 id: B047
 title: "Bring the core back in one call after its thread dies"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v4
+abstract: >-
+  The first start() after the actor thread has died answers Stopped and only empties the slot, so a shell has to call start() twice to get a working core - and no test drives that sequence
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 8
+ease: 6
+ICE: 240
+evidence_confidence: 10
+consistency: 7
+derives_from:
+  - ADR-0038
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  bindings.md states the two-call recovery outright and the test module was read at the line, so the gap is certain. Whether the answer is one call that respawns or a shell that is told to call twice is open, and it is a contract question rather than an implementation detail.

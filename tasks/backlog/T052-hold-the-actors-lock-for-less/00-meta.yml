@@ -1,17 +1,20 @@
 id: T052
 title: "Stop a hot restart blocking every command behind one lock"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v4
+abstract: >-
+  start() holds the process-wide actor lock across resubscribe's wait, and the actor answers that envelope only after the command it is already running - so a hot restart during a sync pass stalls every other command for the length of the pass
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 8
+ease: 6
+ICE: 192
+evidence_confidence: 9
+consistency: 8
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The guard, the wait and the FIFO mailbox were read at the line. Nobody has measured the stall on a device, and whether it is worth restructuring the slot or is simply a development-time cost is the judgement this task needs.

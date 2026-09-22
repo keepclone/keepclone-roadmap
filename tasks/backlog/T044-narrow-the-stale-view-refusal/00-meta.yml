@@ -1,17 +1,22 @@
 id: T044
 title: "Do not lose a tap to a change that moved no line"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E02
+milestone: v4
+abstract: >-
+  Every line-indexed operation is refused whenever anything at all landed since the view the shell drew, so a tick or a drag is lost to another device having changed only the note's title
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 6
+ease: 6
+ICE: 144
+evidence_confidence: 10
+consistency: 9
+derives_from:
+  - ADR-0039
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The rule and the refusal were read at the line and B041 accepted the coarseness deliberately. Whether it is worth narrowing at all is the open half - it needs a case seen in use, or a count from the golden path, rather than the argument that it is possible.

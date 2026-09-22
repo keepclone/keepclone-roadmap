@@ -1,17 +1,23 @@
 id: T053
 title: "Find out what a typed character really costs the account"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E15
+milestone: v4
+abstract: >-
+  A character typed in sequence adds 2.67 bytes to the stored note and one typed into scattered positions adds 9.23, against the roughly one byte run-length encoding was expected to cost - and every checkpoint carries that weight to the server
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 6
+ease: 4
+ICE: 144
+evidence_confidence: 10
+consistency: 9
+derives_from:
+  - ADR-0039
+  - ADR-0040
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The measurement is in the tree and reproducible, so the numbers are not in doubt. What is entirely open is whether anything can be done about them - it may be the encoding's honest cost - which is why this is an investigation rather than a change.

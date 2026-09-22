@@ -1,17 +1,20 @@
 id: B044
 title: "Put the label picker at the caret, not under the note"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E08
+milestone: v4
+abstract: >-
+  Typing # opens the label picker as a card below the whole body field rather than beside the caret, so on a long note the matches are off screen while the person is still typing the name
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 8
+ease: 5
+ICE: 200
+evidence_confidence: 9
+consistency: 8
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Both widgets were read at the line and the placement is unambiguous. What is open is the fallback when the caret sits near the bottom of the screen with the keyboard up - above the caret, or pinned over the keyboard - which wants a look on a handset.

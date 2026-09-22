@@ -1,17 +1,20 @@
 id: B054
 title: "Say when the list is shorter than the view says"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E11
+milestone: v4
+abstract: >-
+  When the window fetched and the cards held between them cannot cover a position, the splice stops there and returns a shorter list with nothing set and nothing scheduled, so the list can sit missing its tail until an unrelated change arrives
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 8
+ease: 6
+ICE: 240
+evidence_confidence: 9
+consistency: 8
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The break and its silence were read at the line, and the comment shows the short list was deliberate. What is missing is the follow-up - a refetch, or a signal - and which of the two is wanted is the open question.

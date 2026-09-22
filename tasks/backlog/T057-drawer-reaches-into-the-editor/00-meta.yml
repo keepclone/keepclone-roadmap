@@ -1,17 +1,22 @@
 id: T057
 title: "Draw the drawer's disabled tiles without reaching into the editor"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v4
+abstract: >-
+  The list slice's drawer imports a widget from under the editor's screen for its not-built-yet tiles, and the slice registry was widened to allow it - against the rule written one line below, that the port is the screen and nothing under it
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 10
+consistency: 6
+derives_from:
+  - ADR-0022
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The import, the via entry and the sentence it contradicts were read at the line. Where the widget belongs - a shared widget outside both slices, or a copy in each - is open and is what the task has to settle.

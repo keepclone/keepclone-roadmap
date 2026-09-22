@@ -1,17 +1,23 @@
 id: F122
 title: "Give the editor's answer the checklist's resolved view"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E10
+milestone: v2
+abstract: >-
+  The editor answers a note's body in text order alone, so a shell drawing checklist mode cannot tell which rows the unchecked section holds and which the checked one - and after one drag the text order is not the checklist's
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 8
+confidence: 9
+ease: 5
+ICE: 360
+evidence_confidence: 10
+consistency: 9
+derives_from:
+  - ADR-0038
+  - ADR-0039
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read at the line in F114's preparation - the message shape, where it is filled and the footprint are all named, and the document crate's own test proves a shell cannot derive it. The cap for a task with no user interaction is 3, and that alone is what holds it there.

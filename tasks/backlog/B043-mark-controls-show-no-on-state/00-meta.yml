@@ -1,17 +1,23 @@
 id: B043
 title: "Show the bold, italic and underline controls as on"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E02
+milestone: v4
+abstract: >-
+  The heading buttons light up when the caret is in a heading and B, I and U never do, because whether a mark is on under the caret is the editor session's own state and no message answers it
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 8
+ease: 4
+ICE: 192
+evidence_confidence: 10
+consistency: 8
+derives_from:
+  - ADR-0038
+  - ADR-0039
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The two sides were read at the line and the asymmetry with the heading buttons is plain. Open is where the answer rides - a field on the editor's Note answer beside the caret, or a command of its own - which decides whether this is one core change or two.

@@ -1,17 +1,22 @@
 id: T049
 title: "Tell the shell when a picture has arrived"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E15
+milestone: v4
+abstract: >-
+  A transfer pass raises no NoteChanged and no per-hash event, so a shell showing a placeholder tile learns that the picture landed only by watching an account-wide counter move
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 8
+ease: 6
+ICE: 240
+evidence_confidence: 10
+consistency: 8
+derives_from:
+  - ADR-0038
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The pass, what it emits and the counter a shell watches instead were read at the line. Whether the event names the hash or the note - and whether the reproject should raise NoteChanged for every open note - is open and decides how much of the shell's polling goes away.

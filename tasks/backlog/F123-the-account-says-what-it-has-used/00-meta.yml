@@ -1,17 +1,23 @@
 id: F123
 title: "Say how much of the account's room is used"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E15
+milestone: v4
+abstract: >-
+  No reply carries the account's bytes used, so a shell can say the account is full and never how close it is - the server answers the figure and nothing in the core asks for it
+components:
+  - frontend
+  - backend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 8
+ease: 5
+ICE: 240
+evidence_confidence: 10
+consistency: 8
+derives_from:
+  - ADR-0035
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The absence on Status, the comment that says so and the endpoint that already answers were read at the line. Open is when the core asks - every pass, or on demand - and whether a stale figure may be shown, which decides the shape of the reply.

@@ -1,17 +1,20 @@
 id: T047
 title: "Walk sync, trash and labels in the golden path too"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v4
+abstract: >-
+  The golden-path fixture holds ten steps of opening a view and typing a note, so the replaying fake throws UnimplementedError the moment a test drives a sync pass, a transfer or anything to do with trash or labels
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 8
+ease: 5
+ICE: 240
+evidence_confidence: 10
+consistency: 8
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The ten steps, the throw and the test that asserts the fixture were read at the line. Which walks are worth recording - and whether the fixture stays one file or becomes several - is open, and is a judgement about what the shells will actually want to replay.

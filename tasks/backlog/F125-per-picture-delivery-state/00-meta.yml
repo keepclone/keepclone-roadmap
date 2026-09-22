@@ -1,17 +1,24 @@
 id: F125
 title: "Say which of a note's pictures the account holds"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E15
+milestone: v4
+abstract: >-
+  CardAttachment carries hash, mime and size and nothing about delivery, and the too_large mark a 413 writes never leaves the sync crate - so no tile can say not uploaded yet or too large
+components:
+  - frontend
+depends_on:
+  - U012
+impact: 6
+confidence: 8
+ease: 4
+ICE: 192
+evidence_confidence: 10
+consistency: 8
+derives_from:
+  - ADR-0034
+  - ADR-0035
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The message, the mark and the column that carries it were read at the line. What the badge says is U012's decision and is not taken yet, which is the dependency; whether the state rides on CardAttachment or beside it is the smaller open question.

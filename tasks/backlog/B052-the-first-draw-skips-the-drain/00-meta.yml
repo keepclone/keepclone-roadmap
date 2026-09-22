@@ -1,17 +1,20 @@
 id: B052
 title: "Take the list's first draw through the same gate as the rest"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E11
+milestone: v4
+abstract: >-
+  open() listens for events and then draws directly instead of through _drain, so a change arriving during that first draw runs a second one beside it - double the count and window traffic, and two splices that can land out of order
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 8
+ease: 7
+ICE: 280
+evidence_confidence: 10
+consistency: 8
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The ordering, the flag and the second path were read at the line. Whether the out-of-order splice can actually corrupt the list or only waste the traffic has not been demonstrated, and a test that produces it is what this task should start with.

@@ -1,17 +1,22 @@
 id: T045
 title: "Do not drop the keystrokes in flight when the view log has moved on"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E02
+milestone: v4
+abstract: >-
+  The view log keeps 64 entries, so a burst past that during an open composition refuses the edit outright and the shell repaints from the note - the characters in flight are neither applied nor resent
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 6
+ease: 5
+ICE: 150
+evidence_confidence: 9
+consistency: 9
+derives_from:
+  - ADR-0039
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The bound, the prune and the refusal were read at the line. What is not settled is the answer - a larger bound, a composition-aware hold, or accepting the loss and saying so - and it wants a judgement about how a person should experience a burst of remote edits mid-word.

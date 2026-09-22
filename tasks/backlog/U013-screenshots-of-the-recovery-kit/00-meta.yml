@@ -1,17 +1,22 @@
 id: U013
 title: "Decide whether the recovery kit may be screenshotted"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E05
+milestone: v4
+abstract: >-
+  The revealed recovery kit can be screenshotted and shows in the Recents thumbnail, and nobody has decided whether that is wanted - F111's by-hand check 5 was never run and FLAG_SECURE is set nowhere
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 6
+ease: 6
+ICE: 180
+evidence_confidence: 10
+consistency: 9
+derives_from:
+  - ADR-0020
 created: 2026-09-22
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  What the code does was read at the line and the flag's effect on Android is known. The decision itself is the maintainer's and has not been taken, which is what this task is for.
