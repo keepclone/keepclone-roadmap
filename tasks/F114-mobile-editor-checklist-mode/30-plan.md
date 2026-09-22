@@ -40,8 +40,8 @@ the change:
           FakeCoreClient's replay
 verdict:  a task of its own, run alone, as B041 was — F100: "every later
           unit that needs a new message goes through a small change in
-          F110's files". F114 depends on it and must not make it. **The
-          lead files it and places it between B041 and F114.**
+          F110's files". F114 depends on it and must not make it. It is
+          **F122**, ready and placed between B041 and F114.
 ```
 
 If the lead folds it into F114 instead, the boundaries below change
@@ -275,8 +275,9 @@ already used by F113:
 the answer today:
   Note{view, title, lines[text order], shows_checkboxes, ...}
   Line{spans, heading, checked, indented}
-what the core task adds:
-  the unchecked rows and the checked rows, each {line, parent, context}
+what F122 adds:
+  Note.unchecked_rows and Note.checked_rows (Dart uncheckedRows /
+  checkedRows), each ChecklistRow{line, parent, context}
 what an offset means:
   every `at` counts Unicode scalars from the start of the BODY, so a row
   adds its line's start; every `line` and `gap` is an index, and a
