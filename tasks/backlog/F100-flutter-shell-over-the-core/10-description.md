@@ -161,7 +161,7 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 | 10 pictures: the core half | F104 | in full | done |
 | 10 pictures: the wire half — per-picture delivery state, and the event that says a picture arrived | F125 | in full | after F104, before F116; absorbs T049 (2026-09-22) |
 | 10 pictures: the shell's half | F116 | no | after F110 and F125 |
-| 11 close | F117 | the golden-path scenario | last; needs 5-10, 6b-6e, 7b and B070 (a remote edit held back while the keyboard composes, found on the phone 2026-09-23; it breaks the second-device criterion below); makes `mobile/` the client and freezes `frontend/` as a reference rather than deleting it (the maintainer, 2026-09-22) |
+| 11 close | F117 | the golden-path scenario | last; needs 5-10, 6b-6e, 7b and B070 (the open editor redraws nothing while the keyboard composes - a remote edit, an indent - found on the phone 2026-09-23; it breaks the second-device criterion below); makes `mobile/` the client and freezes `frontend/` as a reference rather than deleting it (the maintainer, 2026-09-22) |
 | 12 iOS | F037 | no | after this task |
 
 **The account's lifecycle had no unit (found 2026-09-21, preparing

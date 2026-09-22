@@ -8,6 +8,12 @@ the row nested, and so does the note once reopened — but the open
 editor does not redraw the row's level until something ends the
 keyboard's composition.
 
+**Deprecated on 2026-09-23; absorbed by `B070`.** The indent is held by
+the same re-read that holds a remote edit — the editor re-reads the
+note only when no row composes, and SwiftKey keeps the last word
+composing until the caret moves — so the maintainer folded the two into
+one task. `B070` carries this repro, the hypothesis and the criteria.
+
 # Context
 
 The maintainer's repro, 2026-09-23, build `d9e5509`, Galaxy S23,

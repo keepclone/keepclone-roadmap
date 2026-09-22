@@ -1,6 +1,6 @@
 id: B074
 title: "Draw an indented row at its new level while the keyboard is composing"
-status: backlog
+status: deprecated
 epic: E10
 milestone: v2
 abstract: >-
@@ -17,6 +17,7 @@ consistency: 7
 derives_from:
   - ADR-0038
 created: 2026-09-23
+updated: 2026-09-23
 ai_confidence: 3
 ai_confidence_reason: >-
   The symptom is the maintainer's, seen once on a device; the mechanism is read from the code, not reproduced or instrumented, and the "new note" in the report may be incidental to "a row was just typed in". Whether the fix is a text-free redraw of the levels or shares B070's way of ending the hold is open.

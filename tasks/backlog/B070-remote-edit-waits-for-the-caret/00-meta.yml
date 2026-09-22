@@ -1,22 +1,23 @@
 id: B070
-title: "Show a remote edit in the open editor while the keyboard is composing"
+title: "Redraw the open editor while the keyboard is composing: a remote edit, an indent"
 status: backlog
 epic: E02
 milestone: v2
 abstract: >-
-  With SwiftKey on a Galaxy S23, an edit made on another device reaches the phone's open editor only when the caret is moved, because the editor writes nothing while a composing range is open and SwiftKey keeps one open on the last word; F100's criterion that a second device's edit appears in the open editor fails
+  With SwiftKey on a Galaxy S23, the open editor redraws nothing until the caret moves, because it re-reads the note only when no row is composing and SwiftKey keeps the last word composing until the caret moves; an edit from another device (F100's second-device criterion) and a checklist row's new level after an indent both wait for a caret move or a reopen
 components:
   - frontend
 depends_on: []
 impact: 9
 confidence: 7
-ease: 4
-ICE: 252
+ease: 3
+ICE: 189
 evidence_confidence: 9
 consistency: 7
 derives_from:
   - ADR-0038
 created: 2026-09-23
+updated: 2026-09-23
 ai_confidence: 2
 ai_confidence_reason: >-
-  The symptom is the maintainer's, seen on a device; the cause is read from the code and F113's traps, not confirmed by instrumenting SwiftKey's composing range. How to land the change without disturbing the composition - around the region, or by ending it safely - is open, and each way has to survive the IME-restart trap.
+  Both symptoms are the maintainer's, seen on a device, and moving the caret drawing the held indent confirms the hold from the outside; SwiftKey's composing range is not instrumented. How to land a remote change without disturbing the composition - around the region, or by ending it safely - and whether an indent's level is drawn text-free or shares that way are open, and each has to survive the IME-restart trap.
