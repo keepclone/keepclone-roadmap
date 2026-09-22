@@ -137,15 +137,16 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 | 3 core: account lifecycle | F103 | in full | done |
 | 4 bridge, `core_client`, fakes, harness | F110 | the fixtures | done |
 | 5 auth and account screens | F111 | no | done; a by-hand list on a phone is open, in its 50-result.md |
-| 6a the notes list over a core view: cards, the masonry, sections, the drawer's shell | F112 | no | now |
+| 6a the notes list over a core view: cards, the masonry, sections, the drawer's shell | F112 | no | done |
 | 6b acting on notes from the list: selection, batch bar, sort, the drawer's filters | F118 | no | after F112 |
 | 6c manual ordering by dragging a card | F119 | no | after F118 |
 | 6d the trash screen and the labels screen | F120 | no | after F112, beside 6b |
 | 6e the settings screen and the standing kit nudge | F121 | no | after F112, beside 6b |
 | 7 editor: the text body | F113 | no | done; six by-hand checks on a physical phone are open, in its 30-plan.md |
 | 7b core: an edit lands where it was typed when the field is older than the core | B041 | in full | done |
-| 8 editor: checklist mode | F114 | no | after F113 and B041 |
-| 9 sync surface and the copy notice, **and the timer that runs a pass** | F115 | no | next: until it lands the shell runs no pass after `Open`, so nothing syncs while the app is open (found on a phone, 2026-09-22) |
+| 8a core: the checklist's resolved view on the editor's `Note` | F122 | in full | after B041; text order differs from checklist order after a drag, and the shell may not derive it (found preparing F114, 2026-09-22) |
+| 8 editor: checklist mode | F114 | no | after F113, B041 and F122 |
+| 9 sync surface and the copy notice, **and the timer that runs a pass** | F115 | no | at review; until it lands the shell runs no pass after `Open`, so nothing syncs while the app is open (found on a phone, 2026-09-22) |
 | 10 pictures: the core half | F104 | in full | done |
 | 10 pictures: the shell's half | F116 | no | after F110 |
 | 11 close | F117 | the golden-path scenario | last; needs 5-10, 6b-6e and 7b |
@@ -249,7 +250,8 @@ not in the record; r4's revision is about the cut.
 Each now belongs to the unit that answers it; they are repeated in that
 task's own page.
 
-- How much of the notes list's masonry (ADR-0031, superseded) is kept:
+- How much of the notes list's masonry (ADR-0031, rewritten for the
+  core on 2026-09-22) is kept:
   the packing over windows of a projection, fed in order, or a simpler
   grid. `note_card_metrics` measures a card from its preview runs and
   attachment plan, so the core's card has to carry both. **F107** shapes
@@ -321,7 +323,7 @@ The umbrella is done when its units are and these hold:
   `doc/design-notes/2026-09-20-the-same-slice-through-a-worker.md` (U010)
 - U007's, U008's, U009's and U010's `50-result.md`
 - ADR-0038 r3, r4, r5, r7; ADR-0039 r7, r12; ADR-0042; P001 r3;
-  ADR-0022 and ADR-0031 as superseded
+  ADR-0022 as superseded; ADR-0031 as rewritten on 2026-09-22
 - `doc/design-notes/2026-09-16-one-core-thin-shells.md`, forks 1 and 2
 - `frontend/doc/architecture.md` and `frontend/CLAUDE.md`, the tree this
   replaces
