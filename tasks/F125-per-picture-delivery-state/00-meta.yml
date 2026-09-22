@@ -1,6 +1,6 @@
 id: F125
 title: "Say which of a note's pictures the account holds"
-status: backlog
+status: ready
 epic: E15
 milestone: v2
 abstract: >-
@@ -16,11 +16,13 @@ ICE: 168
 evidence_confidence: 10
 consistency: 8
 derives_from:
+  - ADR-0014
+  - ADR-0032
   - ADR-0034
   - ADR-0035
   - ADR-0038
 created: 2026-09-22
-updated: 2026-09-22
+updated: 2026-09-23
 ai_confidence: 3
 ai_confidence_reason: >-
-  The message, the mark and the column that carries it were read at the line, and so was the transfer path that raises nothing. What the badge says is U012's decision and is not taken yet, which is the dependency; whether the state rides on CardAttachment or beside it, and whether the arrival event names the hash or the note, are the smaller open questions. Widened on 2026-09-22 to absorb T049, so the delivery state and the event that says it moved land together.
+  Prepared without the maintainer, which caps it at 3. Every fork is closed in 30-plan.md as a default open to veto (V1-V9), and each was read against the code at d9e5509. U012's question is answered from ADR-0032's 2026-09-14 revision, which already places a refused picture on the tile, in the viewer and on the sync screen, off the health axis. The one residual fork is V7: whether Status's list of too-large notes lands here or later. A veto on V1, V4 or V7 moves an acceptance criterion; confirming them makes it a 5.
