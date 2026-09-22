@@ -117,6 +117,26 @@ including the review round's six.
 The plan's seven checks stand as written; none can be seen in a widget
 test. No APK was built.
 
+Verdicts, the maintainer's, 2026-09-23 — build `d9e5509` on a Galaxy
+S23 (Android 16, SwiftKey), the emulator as the second device:
+
+```yaml
+1: pass
+2: pass
+3: pass — under "last edited" the recoloured notes reorder, which is
+   fine; under manual the list is stable
+4: pass
+5: partly — the titles are fine, but Trash is pushed on top of the
+   current screen instead of being a destination like Archive with the
+   drawer marking it current (`B071`);
+   and the drawer's "Labels" entry should be
+   a section title with an "Edit" text button, as the old client had
+   (`B072`)
+6: pass
+7: pass — the batch applies offline and syncs on reconnect, also after
+   the USB cable is unplugged and plugged back in
+```
+
 ## Documentation
 
 `mobile/doc/architecture/notes-list.md` carries the selection, a batch,

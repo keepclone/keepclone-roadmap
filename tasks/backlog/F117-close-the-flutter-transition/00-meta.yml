@@ -18,6 +18,7 @@ depends_on:
   - F120
   - F121
   - B041
+  - B070
 impact: 9
 confidence: 8
 ease: 5

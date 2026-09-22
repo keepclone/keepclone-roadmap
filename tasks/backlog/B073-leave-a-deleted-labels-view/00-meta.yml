@@ -1,0 +1,22 @@
+id: B073
+title: "Go back to the notes when the label on view is deleted"
+status: backlog
+epic: E08
+milestone: v2
+abstract: >-
+  With a label's view open, deleting that label on the labels screen and closing it leaves the list on the deleted label's empty view; the old client went back to the notes, and the maintainer overrides F118's V12 and F120's V10 to do the same
+components:
+  - frontend
+depends_on: []
+impact: 4
+confidence: 8
+ease: 8
+ICE: 256
+evidence_confidence: 10
+consistency: 7
+derives_from:
+  - ADR-0038
+created: 2026-09-23
+ai_confidence: 3
+ai_confidence_reason: >-
+  The seen case - deleted on this device's labels screen - is small, since the list already re-reads Labels on return; whether a label deleted on another device must also send the view home, with no LabelsChanged event to notice it, is open.

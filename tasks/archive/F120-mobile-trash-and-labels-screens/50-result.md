@@ -106,6 +106,21 @@ answers what the plan says.
 The plan's seven checks stand. The card buttons are a row beneath the
 card's coloured surface, the maintainer's choice B (2026-09-22).
 
+Verdicts, the maintainer's, 2026-09-23 — build `d9e5509` on a Galaxy
+S23 (Android 16, SwiftKey), the emulator as the second device:
+
+```yaml
+1: pass
+2: not run; accepted
+3: pass
+4: pass — on 5 notes, not a few dozen
+5: pass — the text can still be selected, to copy it
+6: pass, with one bug — with a label's view open, deleting that label
+   (to the trash or for good) on the labels screen and closing it leaves
+   the list on the deleted label's view instead of going home (`B073`)
+7: pass for the notes; the labels assumed
+```
+
 ## Documentation
 
 `mobile/doc/architecture/labels.md` is new; `notes-list.md` gains the

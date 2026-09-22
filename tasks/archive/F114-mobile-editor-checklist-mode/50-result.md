@@ -126,13 +126,15 @@ library.
 **By hand, for the maintainer, on a physical Android phone** — none ran
 here. F115 has landed, so a second device is now possible too.
 
+Run by the maintainer on 2026-09-23, build `d9e5509`.
+
 | # | Check | Handset / keyboard | Verdict |
 |---|---|---|---|
-| 1 | A composing region opens in a row field; typing through it leaves the row and the core in agreement. Read back by leaving and reopening | | |
-| 2 | A return at a row's end makes a new row, keyboard up; a backspace at a row's start joins it into the row above. Read back | | |
-| 3 | An emoji from the keyboard's picker round-trips in a row; one backspace removes one grapheme | | |
-| 4 | A drag reorders, a sideways drag nests one level, both still there after reopening | | |
-| 5 | Ticking sends the row to the checked section, unticking returns it; hiding answers the dialog and the text reads in the order on screen before the ticks | | |
+| 1 | A composing region opens in a row field; typing through it leaves the row and the core in agreement. Read back by leaving and reopening | Galaxy S23, Android 16 / SwiftKey | partly — SwiftKey's suggestions work and read back right, but no composing underline is drawn in a row (the title field shows one): `B042` |
+| 2 | A return at a row's end makes a new row, keyboard up; a backspace at a row's start joins it into the row above. Read back | Galaxy S23, Android 16 / SwiftKey | pass — return keeps the keyboard up, backspace joins |
+| 3 | An emoji from the keyboard's picker round-trips in a row; one backspace removes one grapheme | Galaxy S23, Android 16 / SwiftKey | pass |
+| 4 | A drag reorders, a sideways drag nests one level, both still there after reopening | Galaxy S23, Android 16 / SwiftKey | pass — reorder and nesting survive close and reopen |
+| 5 | Ticking sends the row to the checked section, unticking returns it; hiding answers the dialog and the text reads in the order on screen before the ticks | Galaxy S23, Android 16 / SwiftKey | pass — tick, untick, the hide dialog with Keep and Delete; no dialog when nothing is ticked |
 
 ## Documentation
 

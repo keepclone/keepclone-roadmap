@@ -1,0 +1,22 @@
+id: B071
+title: "Make the trash a drawer destination like the archive"
+status: backlog
+epic: E09
+milestone: v2
+abstract: >-
+  The drawer's Trash pushes a screen over whatever view is open, while Archive and each label replace the list's view and the drawer marks them current; Keep treats Trash as a destination like the others, and so should the phone
+components:
+  - frontend
+depends_on: []
+impact: 5
+confidence: 8
+ease: 5
+ICE: 200
+evidence_confidence: 10
+consistency: 8
+derives_from:
+  - ADR-0038
+created: 2026-09-23
+ai_confidence: 3
+ai_confidence_reason: >-
+  The wanted behaviour is the maintainer's verdict and Keep's drawer; how the trash's own pieces (the window line, Empty trash, the packed action rows, the read-only editor) fit under the list's one screen is not worked out, and back from the trash is an open question.
