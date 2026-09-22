@@ -145,7 +145,7 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 | 7 editor: the text body | F113 | no | done; six by-hand checks on a physical phone are open, in its 30-plan.md |
 | 7b core: an edit lands where it was typed when the field is older than the core | B041 | in full | done |
 | 8 editor: checklist mode | F114 | no | after F113 and B041 |
-| 9 sync surface and the copy notice | F115 | no | after F110 |
+| 9 sync surface and the copy notice, **and the timer that runs a pass** | F115 | no | next: until it lands the shell runs no pass after `Open`, so nothing syncs while the app is open (found on a phone, 2026-09-22) |
 | 10 pictures: the core half | F104 | in full | done |
 | 10 pictures: the shell's half | F116 | no | after F110 |
 | 11 close | F117 | the golden-path scenario | last; needs 5-10, 6b-6e and 7b |
