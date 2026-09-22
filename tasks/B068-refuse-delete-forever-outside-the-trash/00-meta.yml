@@ -1,0 +1,24 @@
+id: B068
+title: "Refuse to delete forever a note that is not in the trash"
+status: ready
+epic: E09
+milestone: v2
+abstract: >-
+  DeleteForever tombstones whatever note it names without checking that it is trashed, so an Empty trash or a Delete forever confirmed on one phone destroys a note another device restored meanwhile
+components:
+  - frontend
+depends_on: []
+impact: 8
+confidence: 8
+ease: 6
+ICE: 384
+evidence_confidence: 9
+consistency: 7
+derives_from:
+  - ADR-0038
+  - ADR-0013
+created: 2026-09-22
+updated: 2026-09-23
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded, and capped at 3 because the maintainer was absent and the Acceptance Criteria moved (the variant's name, NoSuchNote for a missing note, the shell mapping). The open question is closed from the code at d9e5509: the phone's actor runs one block_on'd dispatch(&mut self) at a time and a pull happens only inside SyncPass, so a synchronous check-then-tombstone in Application::delete_forever cannot be split by a pull and needs no shared transaction. Confirming the seven defaults under "Open to veto" in 30-plan.md (V1 name, V3 NoSuchNote, V4 shell in scope, V5 editor silent) makes it a 5. ease is 6 rather than 7 because the bindings regenerate and the shell, its fake and three doc pages move with the core.
