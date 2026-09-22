@@ -1,20 +1,21 @@
 id: F132
-title: "Fold a dragged family to its head and scroll the note under a drag"
+title: "Give the checklist drag the old client's feel: fold, solid feedback, animated gap, the X, no flicker, scrolling"
 status: backlog
 epic: E10
 milestone: v2
 abstract: >-
-  Dragging a checklist item with children lifts the whole block, and holding a drag near the screen edge does not scroll the note, so a long checklist cannot be reordered past what is on screen; the old client folded the family and auto-scrolled
+  The checklist drag in mobile/ carries a family as a tall block, draws the lifted row under the rows it passes with a shadow, jumps the gap open, shows the X where it should not, snaps the dropped row back for a round trip, and loses the pointer to the scroll view on a long note; the old client folded, overlaid, animated, held and auto-scrolled
 components:
   - frontend
 depends_on: []
-impact: 5
+impact: 7
 confidence: 7
-ease: 4
-ICE: 140
-evidence_confidence: 9
+ease: 2
+ICE: 98
+evidence_confidence: 10
 consistency: 8
 created: 2026-09-22
+updated: 2026-09-23
 ai_confidence: 3
 ai_confidence_reason: >-
-  Both gaps are named in F114's result and the old client's answers are read at the line (line_reorder_drag.dart, line_reorder_controller.dart). How the fold interacts with mobile/'s per-row fields and the gaps the core answers is for preparation.
+  Widened from two gaps to the seven findings the maintainer made on a handset on 2026-09-23; each is read at the line in frontend/ and mobile/ and the scroll bug's mechanism is confirmed by commit f7f0499. Open for preparation: fold as paint over per-row fields, what the held row draws when the answer differs from the drop (F133), and whether an overlay is what fixes the paint order.
