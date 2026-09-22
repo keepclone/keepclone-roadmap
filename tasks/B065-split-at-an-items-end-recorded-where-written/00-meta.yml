@@ -1,6 +1,6 @@
 id: B065
 title: "Record a split at an item's end where the core wrote it, so what follows is not pushed into the next item"
-status: backlog
+status: ready
 epic: E10
 milestone: v2
 abstract: >-
@@ -17,4 +17,6 @@ consistency: 7
 created: 2026-09-22
 ai_confidence: 4
 ai_confidence_reason: >-
-  F114's reviewer traced it through the three files and the lines were read here; the fix's direction (the record agrees with the write) is settled and cannot move the outcome. Not 5: it has not been reproduced in a core test yet, and which side moves - the record or the write - is left to the executor.
+  Reproduced in four core tests and the fix prototyped green; the plan's
+  forks (record not write; A1 in editor.rs; the view record stays at at)
+  are put to the maintainer as a veto table. Not 5 until they stand.

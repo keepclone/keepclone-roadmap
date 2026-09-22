@@ -56,14 +56,19 @@ that follows it in the same view lands on the new item.
 # Acceptance Criteria
 
 - The recorded write for `SplitLine { at }` agrees with what the
-  document wrote — the record moves to where the `\n` went, or the
-  write moves to `at` — and the split matches its own record.
+  document wrote, and the split matches its own record. The document
+  keeps writing the `\n` after the item's own (a line attribute lives
+  on its `\n`); the facade's record accepts that position
+  (`30-plan.md`, fork 1).
 - An application editor test pastes `x\ny` at the end of an item under
   one view and reads back three items: `Milkx`, `y`, `Next`.
 - A test types on the new row right after a split, under the same
   view, and the character lands on the new row.
 - A test that a split at an item's end matches its own record (no
   unseen change is absorbed for it).
+- A test that text another device put, unseen, at the start of the
+  next item stays on it when the person returns at the item's end and
+  types on the new row.
 - `cd core && cargo fmt --check`, `cargo clippy --all-targets -- -D
   warnings` and `cargo test` are clean; the live editor tests pass.
 - The shell-side trap in `mobile/doc/architecture/editor.md` is removed,
