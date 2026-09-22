@@ -1,0 +1,28 @@
+id: F120
+title: "Give mobile/ the trash screen and the labels screen"
+status: ready
+epic: E11
+milestone: v2
+abstract: >-
+  mobile/'s drawer says Trash, Labels and Create new label are not built yet, so a trashed note cannot be restored or deleted for good and a label cannot be made, renamed or removed
+components:
+  - frontend
+depends_on:
+  - F112
+  - F113
+impact: 7
+confidence: 8
+ease: 4
+ICE: 224
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - P001
+  - ADR-0038
+  - ADR-0013
+  - ADR-0018
+created: 2026-09-21
+updated: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded rather than settled, and capped at 3 because the maintainer was absent: the twelve choices in 30-plan.md are defaults marked open to veto, and a veto on V1 (the labels screen is its own slice), V2 (a trashed card's two actions are a fixed-height row the trash packs with, rather than F118's selection), V3 (Empty trash is n DeleteForever) or V5 (the window line is permanent, because DeviceSettings carries no dismissal) moves an acceptance criterion. Everything else is closed from the code at 344a02b: ViewFilter.trash() and all ten trash and label commands are already typed in mobile/lib/core, so no api.rs change, no regeneration and no fixture move is needed; the core refuses a colliding name and never merges one, and PurgeLabel is the one command that strips a label off notes; the core counts no fork descendants, so the frontend's history-cost sentence cannot be ported. Confirming those four makes it a 5. ease is 4 rather than 5 now that the work is two screens, a new slice and four doc pages; evidence_confidence is 9 because the drawer tiles say so on screen and F112's by-hand check 8 recorded it.
