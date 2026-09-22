@@ -4,8 +4,9 @@
 
 An `i64` crosses `flutter_rust_bridge` as `PlatformInt64` — a plain
 `int` on a phone, a `BigInt` on the web — so every screen reading
-`last_synced_at` or a `Schedule` timestamp would convert it again, each
-one a place to get it wrong.
+`last_synced_at` or a `Schedule` timestamp converts it again, each one
+a place to get it wrong — and three files in `mobile/lib/sync/` already
+read it raw.
 
 # Context
 
@@ -29,9 +30,24 @@ alternative is the conversion appearing in `F115`'s timer, `F115`'s
 status line and anything later that reads a timestamp, with a web build
 being where a missed one shows up.
 
-Nothing is wrong yet: `mobile/` has no Dart reading these fields. This
-is a rule to set before the first three call sites exist, not a defect
-to repair.
+The call sites now exist (`F115`, on `main` at f91e505), and each reads
+the bridge type raw. On Android, the one target `mobile/` builds, it is
+an `int`, so they compile and are correct; a web build would make each
+one a `BigInt` in an `int` slot:
+
+```yaml
+mobile/lib/sync/sync_clock.dart:175-177:
+  Schedule.nextPassAt, nextTransferAt, nextStatusChangeAt
+mobile/lib/sync/sync_screen.dart:188:
+  Schedule.nextPassAt into the next-pass line's `int? _at`
+mobile/lib/sync/sync_words.dart:53,77,219,246:
+  Status.lastSyncedAt, four reads
+```
+
+The rule this task was filed to set before the first call site is now a
+conversion to pull under these three files. Two more `PlatformInt64`
+fields cross (`updatedAt` on the editor's note, `QuarantinedRow.seq`)
+and nothing in `mobile/lib` reads them yet.
 
 # Goal
 
@@ -55,4 +71,4 @@ the shell chose.
 - `core/doc/architecture/application-api.md` — `Status.last_synced_at`
   and `Schedule`'s three timestamps
 - `ADR-0032` §7 — why they are absolute timestamps rather than durations
-- `F115` — the first unit that will read all four
+- `F115` — the unit that first read all four, in the three files above

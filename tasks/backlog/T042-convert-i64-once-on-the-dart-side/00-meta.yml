@@ -4,7 +4,7 @@ status: backlog
 epic: E04
 milestone: v2
 abstract: >-
-  An i64 crosses frb as PlatformInt64 - an int on a phone, a BigInt on the web - so every screen reading last_synced_at or a Schedule timestamp would convert it again, each one a place to get it wrong
+  An i64 crosses frb as PlatformInt64 - an int on a phone, a BigInt on the web - and sync_clock.dart, sync_screen.dart and sync_words.dart each read last_synced_at or a Schedule timestamp raw, each one a place a web build would get wrong
 components:
   - frontend
 depends_on:
@@ -18,6 +18,7 @@ consistency: 8
 derives_from:
   - ADR-0038
 created: 2026-09-21
+updated: 2026-09-22
 ai_confidence: 3
 ai_confidence_reason: >-
-  The frb type and the i64 fields on Status and Schedule are named from the core's page, but no Dart exists yet, so where in mobile/lib/core the conversion sits and what it hands on is unwritten.
+  The three files reading the bridge type raw were found by grep on main (f91e505) and read at the line. Where in mobile/lib/core the conversion sits and what type it hands on (DateTime or int millis) is still unwritten.

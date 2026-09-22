@@ -1,0 +1,22 @@
+id: B069
+title: "Stop the sync screen asking for the schedule once the account has closed"
+status: backlog
+epic: E01
+milestone: v2
+abstract: >-
+  The sync screen's next-pass line asks the core for its Schedule every second for as long as the route is up, and the route is a push that survives the home swap - so when the server signs this device out with the screen open, the screen stays over the connect screen and keeps asking a closed account, every refusal swallowed
+components:
+  - frontend
+depends_on: []
+impact: 4
+confidence: 8
+ease: 8
+ICE: 256
+evidence_confidence: 8
+consistency: 7
+derives_from:
+  - ADR-0038
+created: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  The timer, the push and the core's own move to NoAccount were read at the line on main; that the screen stays up after that move is inferred from the code (main.dart swaps home only, nothing pops) and was not watched on a device. Whether the fix is the line stopping, the screen closing itself, or the timer moving to the phase root is open.
