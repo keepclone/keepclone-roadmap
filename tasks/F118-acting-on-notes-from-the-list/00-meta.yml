@@ -1,0 +1,26 @@
+id: F118
+title: "Act on notes from the list: selection, the batch bar, the sort sheet and the drawer's filters"
+status: ready
+epic: E11
+milestone: v2
+abstract: >-
+  the list draws notes and cannot act on them: no selection, no batch bar, no sort sheet, and the drawer's Archive and label entries do not swap the view
+components:
+  - frontend
+depends_on:
+  - F112
+impact: 8
+confidence: 8
+ease: 4
+ICE: 256
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - P001
+  - ADR-0038
+  - ADR-0033
+created: 2026-09-21
+updated: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded rather than settled, and capped at 3 because the maintainer was absent: the fourteen choices in 30-plan.md are defaults marked open to veto, and a veto on V2 (pin reads Card.pinned so a mixed selection pins), V5 (trashing asks first, without the frontend's history sentence), V6 (the label picker is a sheet here rather than F120's screen) or V9 (one screen with four destinations, titled) moves an acceptance criterion. Everything else is closed from the code at 845e070: the core has no command over a set of ids and no partial-refusal reply, so a batch is n single-note commands the shell composes and no api.rs change, regeneration or fixture move is needed; a view's sort and filter are fixed at OpenView, so choosing either re-opens the view; and every command this unit sends is already typed in core_notes.dart, core_views.dart and core_sync.dart. Confirming those four makes it a 5.
