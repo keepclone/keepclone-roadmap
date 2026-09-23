@@ -41,8 +41,8 @@ the note); leaving it (a stray id on every device, against ADR-0018).
   "which of these ids end at a purge".
 - `core/crates/keepclone-core/src/account/notes.rs` — the strip after
   a rewind, in the same write.
-- `core/crates/keepclone-core/src/account/labels.rs` — a `pub(super)`
-  pass-through beside `carried_label_ids` (`labels_view` is private).
+- `core/crates/keepclone-document/tests/account_records.rs` — a unit
+  test of the purged-ids read.
 - `core/doc/architecture/application-api.md` — the purge paragraph.
 - `core/crates/keepclone-core/tests/application.rs` — the tests, beside
   B080's `an_edit_made_before_a_purge_…`.
