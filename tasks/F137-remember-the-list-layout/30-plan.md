@@ -95,7 +95,8 @@ cd mobile && fvm flutter analyze                      # no issues
 cd mobile && fvm flutter test                         # all green
 grep -n "not persisted" mobile/lib/notes/list/notes_list_screen.dart
                                                       # nothing
-grep -rn "setNoteLayout" mobile/lib | wc -l           # 2
+grep -rn "setNoteLayout" mobile/lib | wc -l           # 3: the method,
+                                   # the Command it sends, one caller
 grep -rn "_columnCount = _columnCount" mobile/lib     # nothing
 git diff --stat -- core frontend mobile/packages      # empty
 ```
