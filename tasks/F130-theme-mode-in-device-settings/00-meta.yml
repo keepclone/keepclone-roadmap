@@ -1,0 +1,23 @@
+id: F130
+title: "Keep this device's theme mode among its settings"
+status: ready
+epic: E14
+milestone: v2
+abstract: >-
+  DeviceSettings carries the note sort and nothing else, so neither the theme mode nor the list layout the old client remembered per device has a home, and F121 forbids a Dart-side store
+components:
+  - frontend
+depends_on: []
+impact: 5
+confidence: 8
+ease: 7
+ICE: 280
+evidence_confidence: 10
+consistency: 8
+derives_from:
+  - ADR-0038
+created: 2026-09-22
+updated: 2026-09-23
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded at d9e5509: Settings answers only while Open and a sign-out drops every table, so a theme in DeviceSettings is forgotten at sign-out and unknown before Open. The Goal moved to the list layout, with the theme left in the shell (F109's split, ADR-0038's platform glue) against F121's no-Dart-store criterion; the maintainer was not asked. Confirming #1 (C over A or B) and #2 (grid/list over a count) under Open to veto makes it a 5.
