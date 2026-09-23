@@ -1,17 +1,23 @@
 id: F140
 title: "Make the editor read-only when its note is trashed on another device"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E09
+milestone: v2
+abstract: >-
+  The mobile editor's readOnly is a parameter only the trash screen sets, so a note trashed on another device while open stays editable after the core re-reads it; the old client froze the editor in place from the note's own trashedAt
+components:
+  - frontend
+depends_on:
+  - F139
+impact: 6
+confidence: 8
+ease: 7
+ICE: 336
+evidence_confidence: 9
+consistency: 6
+derives_from:
+  - ADR-0013
 created: 2026-09-23
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in both editors and F139's criteria, but not put to the maintainer: what happens to a keystroke in flight when the trash lands, and whether the editor says anything, are open. Their answers make it a 4 or 5.

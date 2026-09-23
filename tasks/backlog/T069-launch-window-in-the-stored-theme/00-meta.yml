@@ -1,17 +1,20 @@
 id: T069
 title: "Paint the Android launch window in the stored theme mode"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E14
+milestone: v4
+abstract: >-
+  The Android launch window follows the phone's night mode, not the app's stored choice, so a dark choice on a light phone flashes a light window before the dark first frame; the old client had the same window
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 2
+confidence: 7
+ease: 6
+ICE: 84
+evidence_confidence: 9
+consistency: 8
 created: 2026-09-23
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the styles, the store and F121's recorded default #8; not put to the maintainer, and what happens below API 31 (leave it, or an AppCompat dependency) is open. That answer makes it a 4.
