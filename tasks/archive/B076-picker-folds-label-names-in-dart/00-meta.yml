@@ -1,6 +1,6 @@
 id: B076
 title: "Let the core say whether a typed # name is already a label"
-status: review
+status: done
 epic: E08
 milestone: v2
 abstract: >-

@@ -14,17 +14,17 @@ LabelNameInUse now carries the id of the label answering to the name,
 found by the document crate's fold. The picker offers Create for any
 token and compares no names; a create refused as in use puts the
 holder on the note, as the old client's idForName did. The token
-leaves the body only once the label is on, and every other refusal of
-a pick or a create, or no answer at all, is said in one sentence.
+leaves the body only once the label is on, and only where it still
+stands; every other refusal of a pick or a create, or no answer at
+all, is said in one sentence. A note trashed elsewhere while a create
+is out takes no label, as the lock takes no other write.
 
 Closes B076
 ```
 
-Committed as one commit on `b35575d`, branch
-`fix/B076-label-name-in-use-carries-the-id`. It merges into the
-current main (`19db648`, F140) without a conflict; the three files
-both sides changed (`editor.md`, `note_editor_screen.dart`,
-`open_note_editor.dart`) merge cleanly.
+Final: `fcc6aa4` on `314f82c`, branch `review/B076`, the reviewed
+squash of the executor's `311f4c8` (which was on `b35575d`). What the
+review added is in `40-log.md`, under "Review".
 
 ## Summary
 
@@ -70,13 +70,15 @@ mobile/lib/notes/editor/open_note_editor.dart:
 ```yaml
 cargo fmt --check:             clean
 cargo clippy -D warnings:      clean
-cargo test:                    998 passed (baseline 997), 39 ignored
+cargo test:                    998 passed (baseline 997), 39 ignored;
+                               1000 on 314f82c after the review
 regenerate again:              nothing moved (the diff before and after
                                regenerating is identical)
 collision check:               prints nothing
 fvm dart format .:             0 changed
 fvm flutter analyze:           No issues found
-fvm flutter test:              1186 passed (baseline 1179)
+fvm flutter test:              1186 passed (baseline 1179);
+                               1216 on 314f82c after the review
 grep "toLowerCase() ==" mobile/lib:            nothing
 grep named inline_label_picker.dart:           nothing
 ```
@@ -93,7 +95,10 @@ New or changed tests, each seen failing against the mutation in
   Straße's id with the token off and one CreateLabel; a SignedOut
   create said with the token kept and no AddLabel; no answer said; a
   NoSuchLabel pick said with the token kept; a pick taken; no sentence
-  renders a Failure's fields
+  renders a Failure's fields. The review added two (9 in all): a create
+  answered after another device trashed the note sends no AddLabel and
+  keeps the token; a token another device moved while a create was out
+  is left where it stands, and nothing else is deleted
 - three label tests gained the new `labelId` field, a change the
   analyzer forced and nothing more
 
