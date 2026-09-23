@@ -1,6 +1,6 @@
 id: B079
 title: "Delete the copy can put both notes in the trash"
-status: backlog
+status: ready
 epic: E01
 milestone: v2
 abstract: >-
@@ -11,8 +11,8 @@ depends_on:
   - F139
 impact: 6
 confidence: 8
-ease: 8
-ICE: 384
+ease: 7
+ICE: 336
 evidence_confidence: 8
 consistency: 6
 derives_from:
@@ -21,4 +21,4 @@ derives_from:
 created: 2026-09-23
 ai_confidence: 3
 ai_confidence_reason: >-
-  Grounded at the line at 72033c8; the fix (read F139's flag, offer only Keep both) is the lead's, but the sentence a trashed original gets, and whether a trashed copy takes the notice-alone path, are open and not put to the maintainer. Settling both makes it a 4 or 5.
+  Prepared at e9f2ba1 and grounded in the code, the old client (a trashed original was its copy-alone case) and ADR-0027's 2026-08-21 revision; the trashed-original sentence, the trashed-copy path and the re-read on remote changes are defaults (plan V1-V6) not yet put to the maintainer. A pass over that table makes it a 5.
