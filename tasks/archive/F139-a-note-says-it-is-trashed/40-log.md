@@ -44,6 +44,9 @@ WIP commit, which is the run above.
 | same | `picture_count: 1` always | count 1 vs 2 |
 | same | trashed filter made `is_trashed(..) \|\| true` | the trashed note listed |
 | application_sync `a_picture_refused_as_too_large_reads_too_large_and_leaves_health_alone` (:688, `before…is_empty()`) | the probe's early return answering every note with count 0 | panicked at :688 |
+| application_editor `an_edit_after_the_trash_leaves_the_stamp_at_the_trash` (review) | `standing.trashed_at.and(note.updated_at)` in `note_of` | left Some(1700000060), right Some(1700000000); the other four trash tests stayed green |
+| application_editor `a_note_trashed_again_answers_the_second_trash` (review) | `trash` in application/notes.rs stamping `MetaValue::Integer(1_700_000_000)` (the test clock's start, so every first-trash test stays green) | left Some(1700000000), right Some(1700000060); the only one red |
+| application_sync `the_too_large_count_leaves_a_delivered_picture_out` (review; limit 1000 bytes, a 9-byte picture stored, a 2008-byte one refused) | `count: listing.note.attachments.len()` in `refused_in` | count 2 vs 1; the other two too-large tests stayed green |
 
 The remote-trash event was green at once, as the plan allowed:
 `refresh_open_notes` needed no change.
@@ -57,14 +60,26 @@ list on `Status` (frb_generated.rs, frb_generated{,.io,.web}.dart,
 third_party/…/messages.dart). The first run installed the Flutter
 version through fvm (minutes).
 
-## Rebase onto c79ead4 (B090)
+## Rebases
 
-Rebased from d2fa348 onto c79ead4 at the coordinator's request, before
-review: no conflicts (B090 touched account.rs's `refresh_after`,
-labels.rs, notes.rs, the sync crate and a new application_purge.rs;
-none of this change's hunks). Generator twice: no collision, tree clean
-after each run. Gate: fmt, clippy clean; cargo test 75 binaries ok, 980
-passed; mobile format 0 changed, analyze clean, 1123 passed; bindings
+Rebased from d2fa348 onto c79ead4 (B090) before the first review, and
+onto eade356 (F137) after it; neither had conflicts, since B090 touched
+account.rs's `refresh_after`, labels.rs, notes.rs and the sync crate,
+and F137 only Dart files this change does not touch. Generator twice
+after each: no collision, tree clean.
+
+## Review: fix first
+
+The review found the code right and asked for three things, closed in
+the same single commit:
+- pin the stamp's value, not its presence — the two editor tests above;
+- pin that the count counts refused pictures only — the sync test above;
+- `notes_waiting_for_room`'s doc comment had landed on the new
+  `notes_with_pictures_too_large` in status.rs; it is back on its own
+  function and the new one has its own.
+
+Gate on eade356: fmt, clippy clean; cargo test 75 binaries ok, 983
+passed; mobile format 0 changed, analyze clean, 1131 passed; bindings
 package analyze clean.
 
 ## Guard

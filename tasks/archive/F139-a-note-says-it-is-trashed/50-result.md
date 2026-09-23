@@ -40,8 +40,10 @@ core:
   src/application.rs:           exports the entry type
   src/account/attachments.rs:   notes_with_refused_attachments answers
                                 RefusedPictures, live notes only
-  tests/application_editor.rs:  three trash tests
-  tests/application_sync.rs:    the trashed-and-live test; :689 as an entry
+  tests/application_editor.rs:  five trash tests: opened, restored, edited
+                                after the trash, trashed again, trashed elsewhere
+  tests/application_sync.rs:    the trashed-and-live test; a delivered
+                                picture left out of the count; :689 as an entry
   fixtures/golden-path.json:    "trashedAt": null on the note read
 bindings (generated only):
   core/bindings/flutter/src/frb_generated.rs
@@ -67,11 +69,11 @@ docs:
 ```yaml
 cargo fmt --check:                 clean
 cargo clippy --all-targets -D warnings: clean
-cargo test:                        75 binaries ok, 980 passed (on c79ead4)
+cargo test:                        75 binaries ok, 983 passed (on eade356)
 generator twice:                   no collision; status unchanged by run 2
 mobile fvm dart format .:          0 changed
 mobile fvm flutter analyze:        no issues
-mobile fvm flutter test:           1123 passed (baseline 1123)
+mobile fvm flutter test:           1131 passed (on eade356; this change adds no Dart test)
 keepclone_core analyze / format:   no issues / 0 changed
 ```
 
