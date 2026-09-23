@@ -205,3 +205,74 @@ cargo ndk (arm64-v8a, x86_64) build --release: pass
 flutter build apk --debug (arm64, x64): pass
 emulator-5554: installed over the review's data, which it opens
 ```
+
+## Fresh review, rebased onto 09c7c8f
+
+0750adb on e1a18cb became cfd1ad4 on 09c7c8f (B077, B086, F128, B082,
+F129, F131, F136, B089, F130, B090, F137, F139 in between). One file
+conflicted, `note_editor_screen_test.dart`, at two seams, both kept
+whole:
+
+```yaml
+seam 1: main's group "the label sheet over the open note" and this
+        task's group "another device's edit is drawn while the keyboard
+        composes" both landed after the # picker test; the label group
+        closed, then this one
+seam 2: _Note's answers: main's _made, _carried and _label (the label
+        sheet, with `labels` now mutable) beside this task's _resolved
+        (Command_ResolveCaret); both dispatch arms were already merged
+auto-merged, read: open_note_editor.dart, editor.md, architecture.md
+        — no main change touched the write paths or the hold's lines;
+        F139's trashed_at is not read by any of them
+```
+
+Gate after the rebase, before any review edit: format 0 of 178 changed,
+analyze clean, 1165 passed. After the review's edits: 0 of 178, clean,
+1168 passed; `.text = ` 0, `anyComposing` 0, the old heading 0.
+
+### Mutations, each run against the tests that pin it
+
+```yaml
+M1  the whole hold back in _reconcileWhenReady:     red, 7 (L1 x3, L2, L5 x3)
+M2  writeValue writes TextRange.empty:               red, 4 (L1 x3, L2)
+M3  _throughChange keeps the region on overlap:      red, 5 (L3)
+M4  the rows' part of the hold alone:                red, 3 (L4 and the
+                                                     two line-moved tests)
+M6  _joinsTheWord dropped:                           red, 4
+M6b the glue for insertions only:                    green before this
+    review; red, 2, once the two tests below were added
+M7  carriedRowRegion's line check dropped:           red, 4
+M8  the title's caret at the end:                    red, 1
+M9  the title's region cleared:                      red, 2
+M10 a row carried through its own text:              red, 2
+M11 a row skipped when only its region differs:      red, 2
+M12 every fallback caret left raw:                   red, 4
+```
+
+### What the review changed
+
+- **The glue rule's deletion half had no test.** The carry's doc and
+  this log say a deletion that joins a word onto the composed one
+  clears it, and M6b (glue for insertions only) left every test green.
+  Added: "a space deleted after the word joins the next word onto it",
+  "... before the word joins it onto the one before", and "edits on
+  both sides of the word clear it" (editor.md's third bullet, which had
+  none either).
+- `editor.md`: "Two rules come out of it" headed four bullets; and the
+  paragraph on why waiting is not an option read as the old
+  behaviour's history ("drew nothing") — now conditional.
+
+### The phone's step 2, diagnosed (not fixed here; its own bug)
+
+The core's anchor names the character **at** the caret: `anchor(at)`
+takes Loro's cursor on the character at `at` with `Side::Middle`
+(`keepclone-document/src/loro/document.rs:449-464`), and Loro's
+`get_relative_position` resolves an id to that character's index
+whatever the side. Every line ends in its `\n`, so `Wond` is `Wond\n`
+and the caret at 4 anchors the newline. The emulator's insert at the
+end of the text lands before that newline, and the anchor resolves
+after `REMOTE`. The shell's carry then saw letters glued to the word's
+end and cleared the region: SwiftKey restarted over `WondREMOTE`.
+
+The screen tests could not see it: the fake answers the anchor with
+the offset the test chose (`resolvesTo = 4`).

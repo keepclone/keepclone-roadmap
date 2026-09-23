@@ -1,6 +1,6 @@
 id: B070
 title: "Redraw the open editor while the keyboard is composing: a remote edit, an indent"
-status: review
+status: done
 epic: E02
 milestone: v2
 abstract: >-

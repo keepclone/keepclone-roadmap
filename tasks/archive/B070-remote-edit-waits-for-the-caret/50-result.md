@@ -2,8 +2,8 @@
 
 ## Commit
 
-Committed on `fix/B070-remote-edit-waits-for-the-caret` as one commit on
-d9e5509 (the lead's instruction for this run):
+`cfd1ad4` on `fix/B070-remote-edit-waits-for-the-caret`, one commit on
+09c7c8f (rebased by the fresh review; `40-log.md` names the seams):
 
 ```text
 fix(editor): draw the note while the keyboard holds a word open
@@ -15,8 +15,9 @@ waited for a tap.
 
 Every write carries the region where its characters still stand, which
 is the engine's own condition for not restarting the input method. A
-change to the word itself, or a row moved to another line, clears it:
-the keyboard loses its state for the word, never a character.
+change to the word itself, letters left touching it, or a row moved to
+another line clears it: the keyboard loses its state for the word,
+never a character.
 
 Closes B070
 ```
@@ -95,7 +96,7 @@ docs:
 ```yaml
 fvm dart format .:    0 changed
 fvm flutter analyze:  No issues found
-fvm flutter test:     995 passed (baseline 961)
+fvm flutter test:     1168 passed on 09c7c8f (995 on d9e5509, baseline 961)
 grep '\.text = ' mobile/lib/notes:           0
 grep anyComposing mobile/lib:                0
 grep -c "Composition holds every row" editor.md: 0
@@ -104,9 +105,10 @@ L1-L5 and the review's tests: each red first, under the mutation
 cairn arch check: the ten pre-existing core notices, nothing new
 ```
 
-**Open — the phone check, the lead's** (a Galaxy S23 with SwiftKey, a
-release APK of the change, the emulator as the second device; SwiftKey's
-suggestion strip is what shows a live composition, `B042`):
+**The phone check** (a Galaxy S23 with SwiftKey, a release APK of the
+change, the emulator as the second device; SwiftKey's suggestion strip
+is what shows a live composition, `B042`), run by the maintainer on
+2026-09-23; the results follow the steps:
 
 1. A plain note open on both. Phone: type `Wond`, stop, no space.
    Emulator: insert `REMOTE ` at the start. The phone shows it within
@@ -125,6 +127,27 @@ suggestion strip is what shows a live composition, `B042`):
    the strip. Expect no doubled letters: the word is the suggestion,
    once.
 
+```yaml
+1: pass
+2: >-
+  FAIL. The emulator inserted REMOTE at the note's end while the phone
+  composed `Wond|`. The phone showed `WondREMOTE|`, the caret after
+  REMOTE, SwiftKey suggesting "Wonder Mote" and "WondREMOTE". Expected
+  by the maintainer: `Wond|REMOTE`, still suggesting "Wonder". Not
+  fixed in B070; filed as its own bug (diagnosis in 40-log.md: the
+  core's anchor names the character at the caret)
+3: pass
+4: pass
+5: pass — the indent on the phone and the next row on the emulator,
+   both synced and drawn indented
+6: pass — matches Keep, `REMOTE Wond|` with Wond underlined
+7: skipped; risk accepted
+8: >-
+  pass — the suggestion tapped after `er` synced gives `Wonder |`;
+  tapped before it synced gives `Wonder er|` on both devices, an order
+  the step did not cover
+```
+
 ## Documentation
 
 `editor.md`'s two hold traps are rewritten to the rule, with trap
@@ -135,6 +158,11 @@ carried through the change; the generation guard's is unchanged. No ADR: the rul
 that `.text` is never assigned.
 
 ## Follow-up
+
+- Step 2's failure, as its own bug: the core's caret anchor takes the
+  character before the caret, so an insert at the caret stays after it;
+  the glue rule then decides whether letters landing at the caret's
+  side still clear the word (`40-log.md`).
 
 - Key checklist fields and row widgets by row identity rather than by
   line (V3's alternative), so a line added above a composing row keeps
