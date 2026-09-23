@@ -13,15 +13,18 @@ note long enough to scroll the scroll view took the pointer first.
 
 The row in the hand is now the row itself in the route's overlay, full
 width with a drop shadow; a family folds into its head in paint; the
-rows making room slide; the drag never draws an X; the drop is held
-in its gap until the next note is drawn; the handle asks for no slop
-and an edge auto-scroller moves the note under a held finger.
+rows making room slide; the drag never draws an X, and the caret's
+handles, which sit above the overlay, are hidden at the lift; the drop
+is held in its gap until the note read after the send is drawn, not
+one read before it reached the core; the handle asks for no slop and
+an edge auto-scroller moves the note under a held finger.
 
 Closes F132
 ```
 
-On branch `feat/F132-fold-and-scroll-a-checklist-drag`, one commit on
-19db648.
+Final: branch `review/F132`, one commit 5fa5788 (20bbc48 rebased onto 947ddda, no conflict; mobile gate re-run green) on 314f82c (the
+executor's e207693 rebased, the review's changes squashed in; see
+`40-log.md`, "Review").
 
 ## Summary
 
@@ -44,7 +47,10 @@ row; nothing sorts, ranks or predicts a landing, and the same one
              own column (only indent, handle, box and words move); no
              other row has one
 6 drop:      the drag's picture — the row in its gap, or one step in or
-             out — held until the first note drawn after the send
+             out — held until a note other than the editor's when the
+             send completes is drawn; a note read before the drop
+             reached the core does not let it go
+—  handles:  the caret's selection handles and menu hidden at the lift
 7 scroll:    the handle's recognizer asks for touchSlop 0; an
              EdgeDraggingAutoScroller (velocity 50) scrolls under a
              finger held past an edge, and the aim adds the scroll
@@ -102,7 +108,8 @@ doc/architecture/editor.md: the checklist block (drawn, the X, the
 ```text
 fvm dart format .     Formatted 178 files (0 changed)
 fvm flutter analyze   No issues found!
-fvm flutter test      +1226: All tests passed!   (baseline +1207)
+fvm flutter test      +1231: All tests passed!   (baseline +1207;
+                      review: 3 full runs before its changes, 2 after)
 grep EdgeDraggingAutoScroller mobile/lib/notes/editor/   one file (the body)
 grep notes/list mobile/lib/notes/editor/                  nothing
 git status -- frontend core …/list …/input open_note_editor checklist_fields
@@ -126,8 +133,10 @@ Not run: the phone. The phone check for the maintainer:
   and dark (the halo); rows slide; no X in a vertical drag; sideways the
   X stays put and only on the row that had it; dragging from a row in
   the middle of a long, scrolled note
-- the caret's selection handle (teardrop) over the row in the hand —
-  see Follow-up
+- the caret's selection handle (teardrop) gone at the lift, the caret
+  and keyboard still there; a tap into the text brings it back
+- with another device editing the note, a drop never drawn at its old
+  place before the answer
 
 ## Documentation
 
@@ -141,8 +150,12 @@ unchanged: no file was added.
 
 - Colour decision for the maintainer: the dark halo (onSurface at 35 %
   under elevation 6) is a default, rendered in the frames above.
-- The selection handle of a focused row is an overlay entry above the
-  route and paints over the row in the hand. Not fixed here.
+- A reconcile read that throws after the drop's send draws no note, so
+  the held picture stays (and nothing lifts) until the next note is
+  drawn. Seen on paper only.
+- A reconcile that read the note before the drop but draws it only
+  after the send completes (its caret resolve still pending) still
+  lets go early: a one-round-trip flicker, rare.
 - On a short note, the label chips below the body (the screen's) keep
   their place during a family's fold, so a band of the folded height
   opens above them until the release.
