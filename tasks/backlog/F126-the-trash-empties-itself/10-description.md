@@ -28,6 +28,11 @@ No unit owns it. Searching the core for a purge or a sweep finds label
 purging and the tombstone propagation that follows an explicit
 `DeleteForever` — nothing reads a note's age in the trash and acts.
 
+`DeleteForever` refuses a note that is not in the trash, with
+`NoteNotInTrash` (`B068`): the sweep deletes only what it reads as
+trashed within the same command, so a restore this device has pulled
+is never swept.
+
 The Dart client did, unattended, on every ordinary pass:
 `note_repository.dart:595-599` queries what was trashed before the
 cutoff, `note_service.dart:1455-1472` unions that with what a person
