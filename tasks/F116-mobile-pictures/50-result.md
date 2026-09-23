@@ -1,0 +1,155 @@
+# Result — F116
+
+## Commit
+
+```text
+feat(notes): give a note its pictures: the picker, the collage, the viewer
+
+F104 put pictures in the core end to end and no shell could add one or
+show one. A person now adds pictures from the gallery or the camera,
+sees them above the title and at the top of the card, opens one full
+screen to swipe, zoom and delete it, and each wears the mark the old
+client drew while the account does not hold it: not uploaded yet,
+waiting for space, too large to upload.
+
+The shell measures a picture with the platform decoder and hands the
+bytes over with their numbers; the caps, the type and the address stay
+in the core, and a refusal is said from its typed answer. A refusal
+that wrote nothing is answered, not reconciled. The collage's packing
+moves into a pictures slice the card and the editor share, and the
+sync presence is handed across every push, because a pushed route is
+not under SyncRunning.
+
+Closes F116
+```
+
+## Summary
+
+A new slice, `mobile/lib/notes/pictures/`, and three surfaces over it:
+
+- **The picker.** `PicturePicker` (port) and `DevicePicturePicker`, the
+  one file naming `image_picker`, asking for a bounded copy (2560 px,
+  quality 88). Each picture is measured by `measurePicture` — the
+  header through `ImageDescriptor`, no frame — and a picture the decoder
+  cannot read is refused before the core is asked. `attachPictures`
+  attaches a pick one by one and answers one sentence.
+- **The collage.** `AttachmentBoxPlan` moved from `list/layout/`
+  unchanged but for its import; `AttachmentGrid` draws it in the editor,
+  edge to edge above the title; the card's `ReservedAttachmentBoxes`
+  fills each reserved box with an `AttachmentTile`. A tile draws the
+  picture, a flat placeholder, or the broken glyph (`blobDeleted`,
+  `blobAddressMismatch`), and the delivery mark in its corner.
+  `BlobImage` keys Flutter's image cache on the hash; `PictureArrivals`
+  makes a tile named by `AttachmentsArrived` evict and load again.
+- **The viewer.** Full screen, pager in collage order, zoom, Delete
+  that asks, captions for "waiting for space" and "too large"; rebuilt
+  from the open editor, closing when nothing is left.
+
+Where to look first: `open_note_editor.dart` (`attachPicture`,
+`removeAttachment`, `_picture` — the only change to the editor's view
+state, beside `_operation`), `delivery_mark.dart` (the one join),
+`picture_arrivals.dart` (the eviction), and the push hand-over in
+`notes_list_screen.dart` and `note_pictures.dart`.
+
+## Changes
+
+```yaml
+mobile/pubspec.yaml, pubspec.lock:    image_picker ^1.2.3, with its reason
+lib/notes/pictures/attachment_box_plan.dart:   moved from list/layout/, import line only
+lib/notes/pictures/attachment_grid.dart:       the Column of Rows; picturesInCollageOrder
+lib/notes/pictures/attachment_tile.dart:       one box, its three states, its mark
+lib/notes/pictures/blob_image.dart:            the provider; drawsBroken, reportBroken
+lib/notes/pictures/picture_arrivals.dart:      AttachmentsArrived; RedrawnOnArrival
+lib/notes/pictures/picture_source.dart:        core, arrivals, presence
+lib/notes/pictures/delivery_mark.dart:         markOf, the badge, the caption, the words
+lib/notes/pictures/attachment_viewer.dart:     the viewer
+lib/notes/pictures/attach_pictures.dart:       the loop and the one sentence
+lib/notes/pictures/picking/:                   Picked, the port, the device picker, the measurement
+lib/notes/editor/note_pictures.dart:           NoteCollage, openPictureViewer, addPictures
+lib/notes/editor/note_editor_screen.dart:      takes presence and picker; mounts PictureSource;
+                                               collage above the title, padding moved below it;
+                                               the trash's tap skips the collage
+lib/notes/editor/open_note_editor.dart:        attachments, attachPicture, removeAttachment
+lib/notes/editor/widgets/editor_bottom_bar.dart: Take photo and Add image call back
+lib/notes/list/notes_list_screen.dart:         mounts PictureSource; hands the presence to the editor
+lib/notes/list/widgets/note_card.dart:         import; the reserved box's fill is the tile
+lib/notes/list/layout/note_card_metrics.dart:  import
+```
+
+Nothing under `mobile/lib/core/`, `core/`, `mobile/packages/`,
+`mobile/test/support/`, `mobile/android/` or `frontend/` changed, and
+none of F132's checklist body, row or drag files.
+
+## Tests
+
+- `fvm dart format .`: 0 changed on a second run. `fvm flutter
+  analyze`: no issues. `fvm flutter test`: 1266 passed (baseline 1207).
+  `cairn arch check`: exit 0, the baseline's 10 core notices and no
+  more.
+- The gate's greps: one `keepclone_core` import; one file naming
+  `image_picker`; no cap, magic bytes or `sha256`; the F112 slot comment
+  gone; no `F116` in `editor_bottom_bar.dart`; no `Timer` or
+  `transferPass` in the slice; `mobile/lib/core` unchanged;
+  `notesWithPicturesTooLarge` read nowhere under `lib/notes`.
+- 59 new tests: `test/notes/pictures/` (the loop and its sentences,
+  both caps, the measurement over a real PNG and over garbage, the
+  packing order, the grid's exact boxes, every tile state, the three
+  marks and too-large winning, an arrival naming two of three tiles, a
+  picture drawn from real bytes, the viewer's pager, zoom, delete and
+  captions), `test/notes/editor/note_pictures_test.dart` (Add image and
+  Take photo end to end, the declined camera, the decoder's refusal, both
+  caps without a reconcile, a session refusal that does reconcile, the
+  collage's place, delete through the viewer, the trashed note's viewer,
+  the waiting mark from a handed presence, and D14: a delivery-only
+  `NoteChanged { Remote }` under a composing region redraws the mark and
+  writes nothing to the platform) and
+  `test/notes/list/notes_list_pictures_test.dart` (the card's mark, a
+  `ViewChanged` moving it at the same size, the waiting mark on the
+  editor the list pushes). `note_card_metrics_test.dart` is untouched
+  and green. Each rule the tests pin was broken on its own first; the
+  list is in `40-log.md`.
+- **Not yet checked on a device.** The six by-hand checks of
+  `30-plan.md`, plus the three below, need a phone and a stack.
+
+By hand, still owed:
+
+| # | What must be shown |
+|---|---|
+| 1–6 | the plan's table: gallery, camera, second device, viewer, `[[4],[3,2,1]]`, the mark going mid-word under SwiftKey |
+| 7 | a portrait camera photo lays out portrait (the bound baked the rotation in) |
+| 8 | a HEIC from the gallery attaches (the bound re-encoded it) |
+| 9 | swipe and pinch do not fight in the viewer; a zoomed picture pans |
+
+## Documentation
+
+- New: `mobile/doc/architecture/pictures.md` (the surface and three
+  traps: the picker's bound, the failed load in the cache, the pushed
+  route outside `SyncRunning`), `mobile/doc/slices/pictures/` (page and
+  `meta.yml`).
+- Updated: `mobile/doc/architecture.md` (index row, tree, closing
+  paragraph), `mobile/doc/slices/README.md` (row),
+  `slices/editor/` and `slices/list/` (edges to `pictures` and `sync`,
+  pages), `architecture/editor.md` (the shape), `architecture/
+  notes-list.md` (what the card reserves and who fills it).
+- Left alone: `slices/app/app.md`'s "F111 through F116", which is about
+  the route history, and `frontend/`.
+
+## Follow-up
+
+For the lead, not filed:
+
+- **Undo after deleting a picture.** `RemoveAttachment` is an undoable
+  document edit in the core, while the account frees the blob in the
+  same call (`write_note_removing_blob`). The editor's Undo after a
+  viewer Delete puts the entry back, with bytes that may be gone. Keep's
+  delete has no undo. A core question.
+- `OpenNoteEditor._operation` (marks, headings, checklist) has the gap
+  `_picture` closes: a session refusal asks for a reconcile while the
+  operation is still counted in flight, so it waits for the next
+  keystroke.
+- The card's collage sits inside the card's 12 dp padding; Keep draws
+  it to the card's edges. Left as `F112` built it (Boundaries).
+- A card decodes each picture at full size; the plan's `cacheWidth`
+  risk stands.
+- Plan defects: the gate line `grep "the pictures to F116"` could not
+  fail at baseline, and `trash_screen.dart` does not exist (`40-log.md`).
