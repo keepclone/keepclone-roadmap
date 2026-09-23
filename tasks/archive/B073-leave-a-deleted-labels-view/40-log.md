@@ -55,5 +55,30 @@ four.
 - The test fake gained `TrashLabel` / `PurgeLabel` answers. "Elsewhere"
   is the account's labels changed directly, with no event raised, which
   is what the core does today.
-- The `Keep` claim ("Keep returns to Notes") is the plan's. It was not
-  re-checked on a device in this execution.
+
+## Review round (verdict: accept, with wording items)
+
+- The claim that Keep answers a merged or deleted label by going back
+  to Notes is dropped from `_kept`'s comment and notes-list.md. Nobody
+  checked it on a device, and Keep has no merges.
+- "As the old client did" is replaced, in `_readLabels`' comment and in
+  notes-list.md, by a reason that stands alone: the view would be empty
+  under a title that names nothing.
+- Merges are left as they are. labels.md gains one sentence naming the
+  known limit: `Labels` omits merged ids, so a merge sends the view
+  home as a purge does.
+
+## Rebase onto 2054129 (F119 and B072 landed)
+
+- One conflict, in `notes_list_screen_test.dart`. B072 renamed the
+  drawer's `Labels` tile to `Edit` and retitled "Edit lands on an idle
+  labels screen". Both sides are kept, and the three new tests open the
+  labels screen through `Edit`.
+- `_readLabels` / `_kept` merged without conflict beside F119's
+  masonry move.
+- M1 was repeated after the rebase. The same three tests turned red.
+- Gate:
+  - `fvm dart format .`: 171 files, 0 changed
+  - `fvm flutter analyze`: No issues found
+  - `fvm flutter test`: +1061, all passed
+  - the gate grep: no hits

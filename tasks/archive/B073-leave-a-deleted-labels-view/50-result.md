@@ -15,7 +15,7 @@ delete, when the drawer next opens.
 Closes B073
 ```
 
-Committed on the task branch as one commit on top of 2bf9507.
+Committed on the task branch as one commit on top of 2054129.
 
 ## Summary
 
@@ -51,7 +51,7 @@ drawer opening, and return from the labels screen. No name is compared.
 - Gate results:
   - `fvm dart format .`: 0 changed
   - `fvm flutter analyze`: No issues found
-  - `fvm flutter test`: +1002, all passed
+  - `fvm flutter test`: +1061, all passed
   - the gate grep: no hits
 - Not checked by hand on a device.
 
