@@ -2,8 +2,9 @@
 
 ## Commit
 
-On branch `fix/B087-refuse-edits-to-a-trashed-note`, one commit on
-`044e912`:
+On branch `review/B087`, `6a34cb1` (the executor's `65029f1` on
+`fix/B087-refuse-edits-to-a-trashed-note` with the review's two doc
+corrections, 40-log.md "Review"), one commit on `044e912`:
 
 ```text
 fix(notes): refuse an edit to a note that is in the trash
@@ -113,3 +114,7 @@ not run: fvm flutter test tool/measure (named only as a risk)
   write does. Harmless (a redraw), noted rather than special-cased.
 - V8's cost stands: a label or picture command raced by a pulled trash
   says its own "could not ... Try again." in the shell.
+- The review confirmed the restore-then-undo hole in the shipped app: a
+  Restore sent while the note is open (F140's snackbar) is an undo step,
+  so Undo trashes the note again and Redo is then refused. The fix is
+  in account/ (write TrashedAt outside undo); a task for the lead.
