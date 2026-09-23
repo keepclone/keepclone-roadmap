@@ -34,10 +34,15 @@ failure seen, the mutation reverted.
 4 a read that finds no usable mode answers system
   (test/settings/theme_mode_store_test.dart):
   ThemeModeStore.read catches only TimeoutException and answers light
-  for a failed entry -> red: "a failed read", "a read that throws",
-  "a keystore that never answers" ("nothing stored" and "an unknown
-  value" stay green: they go through the name lookup, not the
-  fallback).
+  both there and for a failed entry -> red: "a failed read", "a read
+  that throws", and "a keystore that never answers" (re-run after the
+  review, same result). That last case goes red only because this
+  mutation also turns the timeout's own answer to light. Under a
+  mutation that leaves the timeout answering system it stays green,
+  which is what the reviewer saw. "nothing stored" and "an unknown
+  value" stay green under either: they go through the name lookup,
+  not the fallback. The 1 s default itself is pinned by review test R5
+  below, not by this one.
 5 the kit row goes when the core answers saved after its tap
   (test/settings/settings_screen_test.dart):
   dropped `await _read()` after onRecoveryKit -> the row still found.
@@ -50,6 +55,35 @@ failure seen, the mutation reverted.
   `setSnapshotCadenceSeconds(seconds.clamp(5, 3600))` -> the sentence
   with both bounds not found.
 ```
+
+## Tests the review asked for, each seen red
+
+```yaml
+R1 an uncoloured note in light is not outlined
+  (test/notes/list/note_card_hairline_test.dart; with dark outlined and
+  a coloured dark note not outlined): NoteCard._side draws the hairline
+  for `fill == null` in both brightnesses -> the light case red.
+R2 a theme the keystore refused still re-themes, and says so
+  (test/settings/settings_screen_test.dart):
+  a) `if (!kept) return;` in place of the sentence -> red;
+  b) ThemeChoice.choose sets the value only when the write was kept ->
+     Brightness.light, red.
+R3 the kit row has no dismissal: it stands through a back and a re-open
+  (test/settings/settings_screen_test.dart): a `Not now` TextButton as
+  the row's trailing -> red.
+R4 Settings closes the drawer and asks for its screen, over Notes,
+  Archive and a label (test/notes/list/notes_drawer_test.dart; the loop
+  over the screen tiles, run from all three contexts): the tile is
+  `_NotBuiltYet` unless Notes is showing -> red over Archive and Work.
+R5 the first frame waits a second for the keystore, no more; a keystore
+  that never answers gives system after a second, under the widget
+  tester's fake clock (test/settings/theme_mode_store_test.dart):
+  default timeout 30 s -> both red.
+```
+
+`mobile/doc/architecture/settings.md`: the dark theme's trap heading is
+the claim ("An uncoloured note disappears into a dark ground"), and
+three sentences opening on a bare "It" name their subject.
 
 ## Where the work left the plan's letter
 

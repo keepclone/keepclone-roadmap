@@ -61,8 +61,13 @@ lib:
   notes/list/widgets/note_card.dart:    the dark-only hairline
 test:
   theme_mode_test.dart:          tests 1-3 over one fake keystore
-  settings/theme_mode_store_test.dart: test 4, write/read, a refused write
-  settings/settings_screen_test.dart:  tests 5-7, a failed read
+  settings/theme_mode_store_test.dart: test 4, the 1 s default, write/read,
+                                 a refused write
+  settings/settings_screen_test.dart:  tests 5-7, a failed read, a
+                                 refused theme write, no dismissal
+  notes/list/note_card_hairline_test.dart: the hairline in dark only
+  notes/list/notes_drawer_test.dart: the screen tiles, Settings among
+                                 them, from Notes, Archive and a label
   phase_route_test.dart, auth/no_secret_is_rendered_test.dart,
   notes/list/{notes_drawer,notes_list_screen,notes_list_selection}_test:
                                  construction sites; the no-secret walk
@@ -80,15 +85,18 @@ docs:
 fvm dart format .:                               0 changed
 fvm dart format --output=none --set-exit-if-changed .: exit 0
 fvm flutter analyze:                             No issues found
-fvm flutter test:                                +982, all passed (baseline +964)
+fvm flutter test:                                +998, all passed (baseline +964)
 cairn arch check | grep mobile/:                 nothing (10 unused, as main)
 grep _NotBuiltYet by Settings:                   0
 grep -rln flutter_secure_storage mobile/lib:     secure_store_adapter.dart only
 grep -rn shell.theme_mode mobile/lib | wc -l:    1
 ```
 
-Tests 1-7 were each seen red under the plan's mutation; `40-log.md`
-names the change and the failure.
+Tests 1-7 were each seen red under the plan's mutation, and so were
+the five the review added: the dark-only hairline, a refused theme
+write, the kit row having no dismissal, the Settings tile from every
+drawer context, and the 1 s default timeout. `40-log.md` names each
+change and its failure.
 
 **Open — the phone check, by hand on an Android phone (the lead's):**
 
