@@ -1,6 +1,6 @@
 id: F121
 title: "Give mobile/ the settings screen, and a standing nudge to save the recovery kit"
-status: backlog
+status: ready
 epic: E11
 milestone: v2
 abstract: >-
@@ -19,4 +19,4 @@ created: 2026-09-21
 updated: 2026-09-23
 ai_confidence: 4
 ai_confidence_reason: >-
-  The storage question the 2026-09-22 widening opened is settled with the maintainer (2026-09-23): the theme mode is the shell's, in flutter_secure_storage, read before runApp. Not yet prepared, so the plan, the shared files and the gate are unwritten, and the dark palette's fills are still picked from a rendering; preparation makes it a 5.
+  Prepared at 72033c8: the storage ruling (2026-09-23) holds against the code, the old screen's three rows are all answered, and the plan names its edges, gate and seven red-first tests. Eight defaults sit under "Open to veto" unconfirmed - the dark ground (A, the amber seed, with a dark-only hairline on an uncoloured note) from the rendering, and the launch window following the phone's mode (#8); the maintainer's verdict on those makes it a 5.

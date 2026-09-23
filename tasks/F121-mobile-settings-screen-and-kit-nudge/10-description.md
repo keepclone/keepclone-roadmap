@@ -7,6 +7,34 @@ Mobile/ has no settings screen, no dark theme and no way to choose one, and noth
 # Context
 
 Split from `F112` on 2026-09-21. Settings are typed all the way down in the core (`application-api.md`), in an account half and a device half: the trash window with `TrashDueUnder`'s warning, the snapshot cadence, `OutOfRange`. `F111` left the standing nudge for whoever draws the open phase: a row off `settings.account.recoveryKitSaved`, beside the one-shot offer `F112` makes once per process.
+`F112`'s plan (D4) placed it: a row on the settings screen, not a
+dialog, and a different affordance from the one-shot offer.
+
+## What the old screen had, and who answers it now
+
+The old client's settings screen (`F025`,
+`frontend/lib/settings/presentation/settings_screen.dart`) had three
+rows, and every one is still answered:
+
+```yaml
+Theme:             system / light / dark   -> the shell (decided below)
+Trash window:      7, 14 or 30 days        -> Settings.account.trashWindowDays,
+                                              SetTrashWindowDays, TrashDueUnder
+Version snapshots: 2, 5, 10 or 30 seconds  -> Settings.account
+                                              .snapshotCadenceSeconds,
+                                              SetSnapshotCadenceSeconds
+```
+
+The menus are the shell's; the bounds are the core's (`OutOfRange`,
+`application-api.md`, "A value is bounded, not drawn from a closed
+set"). The old client decided in Dart whether a new window was shorter
+before asking for the count; the core's `TrashDueUnder` already counts
+nothing for a window at least as long, so the shell asks every time and
+decides nothing. Nothing the old screen offered is left without an
+answer, so no core task comes out of it. The old client's other device
+preferences are elsewhere: the sort is the core's (`F109`), the column
+count is `F137`'s, and the trash banner's dismissal is gone by design
+(`mobile/lib/notes/list/trash_screen.dart`: Keep's is permanent).
 
 ## The theme mode joins this task (2026-09-22)
 
@@ -69,7 +97,13 @@ A person can change what the account and this device let them change, and is rem
 # Acceptance Criteria
 
 - The settings screen is widget-tested over `FakeCoreClient`; `OutOfRange` and the trash-window warning are the core's verdicts, drawn and not re-decided.
+- The screen offers the old screen's three rows, under section headers,
+  as Keep lays its settings out. A new trash window is written only
+  after `TrashDueUnder` has answered for it: a count above zero asks
+  first, zero writes at once, and no Dart code compares two windows.
 - The standing kit row shows while `recoveryKitSaved` is false and opens `F111`'s dialog; it needs no `notes -> auth` edge that the registry does not already allow.
+  It has no dismissal of its own: it goes when the core answers
+  `recoveryKitSaved` true, which the dialog's own save records.
 - No account-bound state and nothing revealing user data lives outside
   the core; the theme mode is the one device preference the shell keeps.
 - A Theme row chooses system, light or dark for this device, stored by
@@ -79,7 +113,10 @@ A person can change what the account and this device let them change, and is rem
   `runApp`; a sign-out keeps it and the sign-in screen paints it; system
   follows the phone's own mode. Widget-tested over a fake of that store.
 - The app has a dark theme: the screens, the dialogs and the note
-  colours' dark values, shown to the maintainer rendered.
+  colours' dark values, shown to the maintainer rendered. The ground it
+  is painted on is the one chosen from the rendering under the plan's
+  "Open to veto"; the note colours' dark values are
+  `note_palette.dart`'s and do not change.
 - The drawer's settings tile is filled. No new message crosses the
   bridge.
 - `cd mobile && fvm flutter analyze` is clean and `cd mobile && fvm flutter test`
