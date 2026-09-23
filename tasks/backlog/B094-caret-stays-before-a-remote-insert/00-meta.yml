@@ -4,7 +4,7 @@ status: backlog
 epic: E02
 milestone: v2
 abstract: >-
-  The core's caret anchor names the character at the caret, and at the end of a line that character is the line's newline; a remote insert at that spot lands before the newline, so the caret resolves after the inserted text and the shell clears the word the keyboard is composing. On the S23 with SwiftKey, `Wond|` plus a remote `REMOTE` at the line's end showed `WondREMOTE|` and suggested "Wonder Mote"; the maintainer expects `Wond|REMOTE` with "Wonder" still suggested
+  The core's caret anchor names the character at the caret, and at the end of a line that character is the line's newline; a remote insert at that spot lands before the newline, so the caret resolves after the inserted text and the shell clears the word the keyboard is composing. On the S23 with SwiftKey, `Wond|` plus a remote `REMOTE` at the line's end showed `WondREMOTE|` and suggested "Wonder Mote"; the maintainer chose `Wond|REMOTE` with "Wonder" still suggested, and accepts `Wonder er|` in B070 step 8's order
 components:
   - core
   - mobile
@@ -18,6 +18,6 @@ consistency: 7
 derives_from:
   - ADR-0038
 created: 2026-09-23
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Grounded in B070's step-2 diagnosis and the code at cfd1ad4 (document.rs:449-464, editor.rs:238-243, composing_region.dart). Capped at 3 by the open question in the description: the maintainer must choose between this result and B070's step 8 (`Wonder |` after remote `er`). Their answer makes it a 4; a prepared plan with its vetoes answered makes it a 5.
+  Grounded in B070's step-2 diagnosis and the code at cfd1ad4 (document.rs:449-464, editor.rs:238-243, composing_region.dart), and the maintainer chose A on 2026-09-23 (the caret stays before the remote insert, the region is kept, `Wonder er|` in step 8's order accepted). A prepared plan with its vetoes answered makes it a 5.

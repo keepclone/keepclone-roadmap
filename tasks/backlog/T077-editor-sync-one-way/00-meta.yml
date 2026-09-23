@@ -1,17 +1,20 @@
 id: T077
 title: "Let the editor and sync slices depend on each other one way only"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v2
+abstract: >-
+  In mobile/ the editor reaches sync (sync_presence.dart since F116, relative_time.dart since F141) and sync reaches the editor (note_editor_screen.dart, F135's "Open note"). The maintainer dislikes two-way dependencies, which are hard to test and reason about, unless removing one is very awkward. The task picks the cut and makes it; the default is that sync keeps its route and the editor stops reaching sync
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 7
+ease: 6
+ICE: 168
+evidence_confidence: 10
+consistency: 6
 created: 2026-09-23
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The edges are read from the registry and the code (slices' meta.yml, the imports), and the maintainer's rule is stated. The cut itself is open: which direction goes, and where the narrower port lives. Settling that with the maintainer in preparation makes it a 4 or 5.

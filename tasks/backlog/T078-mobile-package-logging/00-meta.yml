@@ -1,17 +1,20 @@
 id: T078
 title: "Log through package:logging in the mobile shell, as its rules say"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v2
+abstract: >-
+  mobile/CLAUDE.md says to log through package:logging with a named Logger per class and a root onRecord listener that puts the line in logcat; mobile/ has no such dependency, and F116's three log calls use dart:developer. Add package:logging as a direct dependency, set up the root listener, and move every dart:developer log call onto a named Logger, as the old client in frontend/ did
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 10
+consistency: 5
 created: 2026-09-23
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The rule, the gap and the three call sites are read in the code, and the maintainer asked for the dependency. One open question can change the result: what the root listener writes to so a line reaches logcat in a release build (dart:developer's log likely does not). Settling it in preparation makes it a 4.

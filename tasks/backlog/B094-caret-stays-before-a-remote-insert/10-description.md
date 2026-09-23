@@ -81,19 +81,20 @@ old first word, not the word being typed.
 A guard fixes it: a carried region that the caret does not touch is
 cleared.
 
-## Open question for the maintainer
+## Decided: the region is kept (2026-09-23)
 
-This fix conflicts with `B070`'s step 8. In step 8 the phone typed
-`Wond`, the emulator typed `er` straight onto the end of it, and the
-phone then accepted a suggestion:
+The fix changes the result of `B070`'s step 8. In step 8 the phone
+typed `Wond`, the emulator typed `er` straight onto the end of it, and
+the phone then accepted a suggestion:
 
-- today, with the suggestion tapped after `er` synced: `Wonder |`
-  (the glue rule cleared the region, so the keyboard started over);
+- before this fix, with the suggestion tapped after `er` synced:
+  `Wonder |` (the glue rule cleared the region, so the keyboard started
+  over);
 - after this fix, the region is kept when letters land at the caret's
   side, so the same order gives `Wonder er|` (the keyboard replaces
   `Wond` and leaves the remote `er` after it).
 
-The maintainer has to choose which of the two results they want:
+Two results were put to the maintainer:
 
 - A: `Wond|REMOTE`, "Wonder" still suggested (step 2 passes), and
   `Wonder er|` in step 8's order;
@@ -101,13 +102,15 @@ The maintainer has to choose which of the two results they want:
   `REMOTE` (the core half only) but the region cleared, so SwiftKey
   restarts over the joined text.
 
+The maintainer chose A. The caret stays before a remote insert exactly
+at it, and the word being typed keeps its suggestions. `Wonder er|` in
+step 8's order is accepted.
 Keep's own behaviour was not checked for either case.
 
 # Goal
 
 A remote insert at the caret leaves the caret before the inserted text,
-and, depending on the maintainer's answer, the word being typed keeps
-its suggestions.
+and the word being typed keeps its suggestions.
 
 # Acceptance Criteria
 
@@ -119,7 +122,7 @@ its suggestions.
 - Core: an anchor at 0 still resolves, and an anchor whose character
   was deleted still resolves to where it was
   (`an_anchor_on_a_deleted_character_resolves_to_where_it_was` passes).
-- Shell (per the maintainer's answer): remote letters landing at the
+- Shell: remote letters landing at the
   caret's side of the composing word keep the region; a change inside
   the word clears it. `composing_region_test.dart` covers both.
 - Shell: a carried region the caret does not touch is cleared. A test
@@ -129,8 +132,8 @@ its suggestions.
   state the new rule.
 - The core gates and the mobile gates in `CLAUDE.md` are clean.
 - Phone check: step 2 of `B070`'s phone check passes on the S23 with
-  SwiftKey (`Wond|REMOTE`, "Wonder" suggested), and step 8 gives the
-  result the maintainer chose.
+  SwiftKey (`Wond|REMOTE`, "Wonder" suggested), and step 8's order
+  gives `Wonder er|`.
 
 # Evidence
 
