@@ -73,3 +73,27 @@ The isolation guard refused python heredoc edits on the worktree, a
 `sed` on a path in a shell variable, `git -C ../../..` and `cd core &&
 cargo fmt && cd ..`; edits went through the Edit tool and single-path
 `sed`.
+
+## Fresh review at 0d53886 (2026-09-23, recorded by the lead at handover)
+
+Verdict: fix first, tests and one doc comment; the code is right as
+derived. The round the next lead sends to the executor (resume it by
+message; its worktree holds the branch), then rebase onto main by sha
+and accept:
+
+1. Pin the value of `trashed_at`, not its presence: trash, advance the
+   clock, edit, read `== Some(stamp)`; and trash, restore, advance,
+   trash again reads the second stamp. Mutations that must go red:
+   `standing.trashed_at.and(note.updated_at)` in `note_of`; `trash`
+   stamping a constant.
+2. Pin that the count counts refused pictures only: one note with a
+   small delivered picture and a large refused one reads count 1.
+   Mutation: count `attachments.len()` whenever any is refused.
+3. status.rs:156-158: the doc comment for `notes_waiting_for_room`
+   now sits on `notes_with_pictures_too_large`; move it back and give
+   the new function its own.
+
+Consumer plans: F135's description :16 and :75-76 still describe the
+old id list as context; F140's doc line numbers are stale (editor.md
+:569, notes-list.md :598, slices/editor.md :39); F141's "Deleted N
+ago" rests on item 1.
