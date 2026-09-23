@@ -20,8 +20,17 @@ moves into a pictures slice the card and the editor share, and the
 sync presence is handed across every push, because a pushed route is
 not under SyncRunning.
 
+A tile decodes at the width of its box, since a list of picture notes
+decoded at full size outgrows the image cache. A mark, a heading or a
+picture now runs the reconcile once answered: one refused, or another
+device's edit landing meanwhile, waited for the next keystroke.
+
 Closes F116
 ```
+
+Final: `76ed6dd` on `review/F116`, one commit on `3aaf64e` (the
+executor's `a310ce4` rebased, with the review's changes amended in, then
+rebased again over B076, B092, B093 and F132; `40-log.md`, "Review").
 
 ## Summary
 
@@ -83,7 +92,8 @@ none of F132's checklist body, row or drag files.
 ## Tests
 
 - `fvm dart format .`: 0 changed on a second run. `fvm flutter
-  analyze`: no issues. `fvm flutter test`: 1266 passed (baseline 1207).
+  analyze`: no issues. `fvm flutter test`: 1266 passed (baseline 1207); 1274 after
+  review; 1307 on `3aaf64e`.
   `cairn arch check`: exit 0, the baseline's 10 core notices and no
   more.
 - The gate's greps: one `keepclone_core` import; one file naming
@@ -116,14 +126,15 @@ By hand, still owed:
 | # | What must be shown |
 |---|---|
 | 1–6 | the plan's table: gallery, camera, second device, viewer, `[[4],[3,2,1]]`, the mark going mid-word under SwiftKey |
-| 7 | a portrait camera photo lays out portrait (the bound baked the rotation in) |
-| 8 | a HEIC from the gallery attaches (the bound re-encoded it) |
-| 9 | swipe and pinch do not fight in the viewer; a zoomed picture pans |
+| 7 | a portrait camera photo lays out portrait on both devices (the picker copies the rotation tag and the decoder applies it; pinned on the host engine, not yet on a phone) |
+| 8 | a HEIC from the gallery attaches (the bound re-encoded it as JPEG) |
+| 9 | swipe and pinch do not fight in the viewer; a zoomed picture pans; after deleting a zoomed picture the next one still swipes |
+| 10 | a list of many picture notes scrolls without the memory climbing (tiles decode at their box's width) |
 
 ## Documentation
 
 - New: `mobile/doc/architecture/pictures.md` (the surface and three
-  traps: the picker's bound, the failed load in the cache, the pushed
+  traps: a photo's shape is the decoder's answer (rewritten in review), the failed load in the cache, the pushed
   route outside `SyncRunning`), `mobile/doc/slices/pictures/` (page and
   `meta.yml`).
 - Updated: `mobile/doc/architecture.md` (index row, tree, closing
@@ -143,13 +154,19 @@ For the lead, not filed:
   same call (`write_note_removing_blob`). The editor's Undo after a
   viewer Delete puts the entry back, with bytes that may be gone. Keep's
   delete has no undo. A core question.
-- `OpenNoteEditor._operation` (marks, headings, checklist) has the gap
-  `_picture` closes: a session refusal asks for a reconcile while the
-  operation is still counted in flight, so it waits for the next
-  keystroke.
+- `OpenNoteEditor._operation`'s stalled reconcile: fixed in review, in
+  the mark and heading path (`_styled`) and in `_picture`'s success path.
 - The card's collage sits inside the card's 12 dp padding; Keep draws
   it to the card's edges. Left as `F112` built it (Boundaries).
-- A card decodes each picture at full size; the plan's `cacheWidth`
-  risk stands.
+- A card decoding each picture at full size: fixed in review
+  (`ResizeImage` at the box's width).
 - Plan defects: the gate line `grep "the pictures to F116"` could not
-  fail at baseline, and `trash_screen.dart` does not exist (`40-log.md`).
+  fail at baseline, and `trash_screen.dart` does not exist; both
+  corrected in `30-plan.md` in review.
+- `mobile/CLAUDE.md` says log through `package:logging`, which this tree
+  does not have; the slice logs with `dart:developer` (no dependency
+  was allowed). A rule and a tree that disagree.
+- A pick whose file cannot be read at all (`readAsBytes` throwing in
+  `DevicePicturePicker`) fails the whole pick as "could not be opened"
+  rather than that one picture; untestable without the plugin, and
+  rare.

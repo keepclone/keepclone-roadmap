@@ -172,8 +172,8 @@ grep -rniE "maxPixels|maxPlaintextBytes|0x89, 0x50|sha256" mobile/lib
 grep -rn "The slot \`F116\` fills" mobile/lib                      # nothing
 
 # the two picture rows of the add sheet do something now, so the
-# comment holding the slot has gone
-grep -n "the pictures to F116" \
+# comment holding the slot ("The pictures belong to F116") has gone
+grep -n "F116" \
   mobile/lib/notes/editor/widgets/editor_bottom_bar.dart           # nothing
 
 # the schedule is F115's, not this slice's
@@ -354,8 +354,7 @@ Changed:
 | `mobile/lib/notes/list/layout/attachment_box_plan.dart` | deleted by the move |
 | `mobile/lib/notes/list/layout/note_card_metrics.dart` | its import of the plan |
 | `mobile/lib/notes/list/widgets/note_card.dart` | its import, and `ReservedAttachmentBoxes`' fill becomes the tile |
-| `mobile/lib/notes/list/notes_list_screen.dart` | mounts `PictureSource` with the presence from `SyncPresenceScope.maybeOf`, and hands the presence to the `NoteEditorScreen` it pushes |
-| `mobile/lib/notes/list/trash_screen.dart` | the same hand-over to the editor it pushes |
+| `mobile/lib/notes/list/notes_list_screen.dart` | mounts `PictureSource` with the presence from `SyncPresenceScope.maybeOf`, and hands the presence to the `NoteEditorScreen` it pushes — from the notes and from the trash alike, which is `TrashView` drawn inside this screen and pushes through the same `_tapped` |
 | `mobile/lib/notes/editor/note_editor_screen.dart` | takes the presence (nullable) and mounts `PictureSource` with it; the grid above the title; the padding moves off the scroll view (D12); the add sheet's two picture rows are wired; the viewer is pushed on a tap |
 | `mobile/lib/notes/editor/widgets/editor_bottom_bar.dart` | *Take photo* and *Add image* call back instead of `sayItIsNotBuiltYet` |
 | `mobile/lib/notes/editor/open_note_editor.dart` | `attachPicture` and `removeAttachment`, beside `_operation`, returning the `Failure` rather than reconciling on it |
@@ -428,7 +427,7 @@ placeholders ask again and their neighbours not. All against `FakeCoreClient` an
 7. `DeliveryMark` and its words, `AttachmentTile`, and `AttachmentGrid`.
 8. Fill `ReservedAttachmentBoxes` in `note_card.dart` and mount
    `PictureSource` in `NotesListScreen`; hand the presence to the
-   editor the list and the trash push. The card's metrics test must
+   editor it pushes, from the notes and from the trash alike. The card's metrics test must
    still pass untouched.
 9. `AttachmentViewer`, its caption, and the presence handed to it.
 10. The editor: `attachPicture`/`removeAttachment` on `OpenNoteEditor`,
