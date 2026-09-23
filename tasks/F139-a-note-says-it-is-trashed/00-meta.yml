@@ -1,6 +1,6 @@
 id: F139
 title: "Say on a note whether it is in the trash"
-status: backlog
+status: ready
 epic: E01
 milestone: v2
 abstract: >-
@@ -10,14 +10,14 @@ components:
 depends_on: []
 impact: 6
 confidence: 9
-ease: 8
-ICE: 432
+ease: 7
+ICE: 378
 evidence_confidence: 9
 consistency: 7
 derives_from:
   - ADR-0013
   - ADR-0027
 created: 2026-09-23
-ai_confidence: 4
+ai_confidence: 3
 ai_confidence_reason: >-
-  Grounded at the line at 72033c8 and the shape named by F127's plan and the lead (a bool from Standing, as Label.trashed); not put to the maintainer, and the one choice left - a bool or the trashed_at seconds - cannot move the outcome for F127 or B079. The maintainer confirming the bool makes it a 5.
+  Prepared at 2054129 and grounded in the code: the field, the pinned remote-trash event, the golden fixture and five stale claims now in the criteria. The criteria changed in preparation and no question went to the maintainer; answering the plan's veto table (V1 bool or trashed_at seconds, V3 the editor's reaction as a follow-up, V4 rewording the stale claims here) makes it a 5.
