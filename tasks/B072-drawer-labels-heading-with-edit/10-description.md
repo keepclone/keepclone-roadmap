@@ -14,10 +14,13 @@ F120 made the drawer's "Labels" entry live but left it an entry.
 
 ```yaml
 frontend/lib/notes/presentation/notes_list/widgets/app_drawer.dart:
-  _LabelsHeader: "Labels" in titleSmall and a TextButton "Edit" on one
-  row; Edit closes the drawer and pushes LabelsScreen.edit()
+  :59      _LabelsHeader() sits between the divider and the label rows,
+           drawn whether or not there are labels
+  :130-159 _LabelsHeader: "Labels" in titleSmall and a TextButton "Edit"
+           on one row; Edit closes the drawer and pushes
+           LabelsScreen.edit()
 mobile/lib/notes/list/widgets/notes_drawer.dart:
-  "Labels" is a tile of its own
+  :140-144 "Labels" is a _ScreenTile below the label rows
 ```
 
 A regression against `frontend/`, so it is taken before F117.
@@ -30,10 +33,12 @@ changes.
 
 # Acceptance Criteria
 
-- The drawer shows "Labels" as a heading, not a selectable tile, with
-  an "Edit" text button on its line.
-- "Edit" closes the drawer and opens the labels screen; on return the
-  labels are read again, as today.
+- The drawer shows "Labels" as a heading above the label rows, not a
+  selectable tile, with an "Edit" text button on its line.
+- The heading shows with no labels, and when the labels could not be
+  read, as the old client's did.
+- "Edit" closes the drawer and opens the labels screen at rest; on
+  return the labels are read again, as today.
 - `notes_drawer_test.dart` drives the heading and its button.
 - `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean.
 
