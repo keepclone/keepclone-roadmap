@@ -1,0 +1,21 @@
+id: D017
+title: "Give the board a word for work in the phone shell"
+status: ready
+epic: E06
+milestone: v2
+abstract: >-
+  The store's schema offers backend, frontend and meta, so every unit of the phone shell records components frontend - the field cannot tell which of two client trees a task is about while both exist
+components:
+  - meta
+depends_on: []
+impact: 4
+confidence: 8
+ease: 8
+ICE: 256
+evidence_confidence: 10
+consistency: 6
+created: 2026-09-22
+updated: 2026-09-23
+ai_confidence: 4
+ai_confidence_reason: >-
+  The maintainer settled the vocabulary and the bulk migration (2026-09-24, relayed by the lead), and the plan was dry-run on a copy of the store at 1132b75. Three defaults were taken in preparation and are open to veto - epics migrate by the same rule, frontend/doc/architecture.md line 15 is left wrong because frontend/ is read-only, and core tasks get no word of their own; confirming them makes it a 5.
