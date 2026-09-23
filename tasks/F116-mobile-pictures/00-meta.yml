@@ -12,6 +12,7 @@ depends_on:
   - F112
   - F115
   - F125
+  - B070
 impact: 7
 confidence: 8
 ease: 4
@@ -20,10 +21,11 @@ evidence_confidence: 9
 consistency: 8
 derives_from:
   - ADR-0014
+  - ADR-0032
   - ADR-0034
   - ADR-0038
 created: 2026-09-20
-updated: 2026-09-22
+updated: 2026-09-23
 ai_confidence: 3
 ai_confidence_reason: >-
-  Grounded rather than settled, and capped at 3 because the maintainer was absent: the twelve choices in 30-plan.md are defaults marked open to veto, and a veto on D1 (a pictures slice, with F112's collage plan moved into it), D2 (image_picker, and the camera in this unit), D5 (no per-tile "not uploaded yet" mark) or D10 (the viewer swipes and zooms) moves an acceptance criterion. Everything else is closed from the code at 5acb828 - every message this unit sends already exists typed in core_editor.dart and core_sync.dart, so no api.rs change, no regeneration and no fixture move; the caps, the sniffing and the addressing stay in Rust; and the collage packing is F112's, unchanged by the move. Re-scored on 2026-09-22: F125 now lands the per-picture delivery state and the arrival event before this unit, so D5 draws the mark, D7 takes the event instead of the count, and the acceptance criterion D5 had removed is back. That criterion edit is the scope change the cap is about. Confirming those four makes it a 5.
+  Grounded rather than settled, and capped at 3 because the maintainer was absent: the defaults in 30-plan.md are open to veto, and a veto on D1 (a pictures slice, with F112's collage plan moved into it), D2 (image_picker, and the camera in this unit), D5 (the old client's marks and words), D10 (the viewer swipes and zooms) or D13 (waiting for space, with the sync presence handed across each push) moves an acceptance criterion. Re-read on 2026-09-23 against F125 at 5381ba7: the core supplies a typed Delivery and no words, so the strings are this unit's; one AttachmentsArrived per pass needs no mobile/lib/core edit; a moved mark arrives as ViewChanged or NoteChanged{Remote}, which in an editor under SwiftKey draws only with B070, now a dependency. Those criterion edits are the scope change the cap is about. Confirming D1, D2, D5, D10 and D13 makes it a 5.
