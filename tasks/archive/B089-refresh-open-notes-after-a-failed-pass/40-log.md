@@ -28,9 +28,10 @@ edit against the stale session failed `Internal` ("the delta builds on
 history from before this checkpoint") — the hazard itself, one step
 worse than a silently accepted old view.
 
-Three claims already hold before the fix and are seen red only under a
+Five claims already hold before the fix and are seen red only under a
 mutation: the reply stays `Refused`, a pull that applied nothing
-announces nothing, a refused pass enters no activity.
+announces nothing, a refused pass enters no activity, raises no notice,
+and leaves `last_attempt_failed` as it found it.
 
 ## Mutations (each applied alone, its test run, the file restored)
 
@@ -60,6 +61,14 @@ M6 re-mark in the next pass:
 M7 call record_pass on Err:
   mutation: pass Err arm calls record_pass(PassOutcome::Completed)
   red:      a_refused_pass_enters_no_activity
+M8 the Err arm raises notices:
+  mutation: pass Err arm raises pulled() extended by raise_notices()
+  red:      a_refused_pass_raises_no_notice_and_the_next_pass_does
+            (one NoticeRaised on the refused pass)
+M9 the Err arm sets last_outcome:
+  mutation: pass Err arm sets
+            last_outcome = Some(ServerUnavailable { status: 418 })
+  red:      a_refused_pass_leaves_the_last_attempt_as_it_found_it
 ```
 
 ## Decisions inside the plan
@@ -79,12 +88,27 @@ M7 call record_pass on Err:
 - The order assertion of `a_flush_announces_the_open_note_it_moved` is
   factored into `assert_the_pull_is_announced`, so the refused pass and
   the refused flush pin the same order (views, note, status, nothing
-  else — which also pins "no notices on a refused pass").
+  else). Its `only_moves` check does not pin "no notices on a refused
+  pass": no fixture it runs over has a copy in the ledger, so a notice
+  raised there would have nothing to raise. That default is pinned by
+  `a_refused_pass_raises_no_notice_and_the_next_pass_does` (M8).
 - The purge test asserts the closed note answers `NoteNotOpen` to a
   read: the application's `Note` refuses a note no session holds before
   it asks the store. "Closed" is the acceptance criterion's claim.
 - `bootstrap` goes through the same `refresh_after`; its one caller is
   enrolment, where no note is open, so no test drives it.
+
+## Review: two test gaps, two doc points
+
+The review accepted with four points, all closed in the one commit:
+M8 and M9 above pin the notices and restated-status defaults;
+`refresh_after`'s doc and "The events" said the next pass retries a
+failed refresh, which is false — `refresh_open_notes` takes the
+engine's resets before its loop, so a refresh that fails part-way loses
+the resets it did not reach, on either engine answer (50-result.md,
+Follow-up); and "A refusal moved nothing" (the projection section) is
+scoped to write commands, with `NoticeRaised` and "A record pass raises
+notices" saying "a completed pass".
 
 ## Rebase onto 9cb4bf5 (F131)
 
@@ -101,4 +125,16 @@ cargo fmt --check:        clean
 cargo clippy -D warnings: clean
 cargo test:               953 passed, 0 failed, 39 ignored
 generated-files status:   prints nothing (against 9cb4bf5)
+```
+
+## Rebase onto bace7f9 (F136)
+
+After the review points, the branch is one commit rebased onto bace7f9
+(F136, Dart only); no conflicts. The gate there, sources touched:
+
+```yaml
+cargo fmt --check:        clean
+cargo clippy -D warnings: clean
+cargo test:               955 passed, 0 failed, 39 ignored
+generated-files status:   prints nothing (against bace7f9)
 ```

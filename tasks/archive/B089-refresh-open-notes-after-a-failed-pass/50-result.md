@@ -45,10 +45,13 @@ binding or engine change.
   `assert_the_pull_is_announced`.
 - `core/crates/keepclone-core/tests/application_view.rs`:
   `a_note_a_refused_pass_reset_forgets_what_was_counted_against_it`.
-- `core/doc/architecture/application-api.md` "The events": the
-  `NoteChanged` entry includes refused passes and flushes; the flush
-  paragraph drops the refused-pass clause; a new paragraph says what a
-  pass or flush refused after its pull announces and why.
+- `core/doc/architecture/application-api.md`: in "The events", the
+  `NoteChanged` entry includes refused passes and flushes, `NoticeRaised`
+  and the order paragraph say "a completed pass", the flush paragraph
+  drops the refused-pass clause, and a new paragraph says what a pass or
+  flush refused after its pull announces, that the status is restated,
+  and that a failed refresh is not retried; in the projection section,
+  "a refusal moved nothing" is scoped to write commands.
 
 ## Tests
 
@@ -57,7 +60,7 @@ Done gate, shared target, sources touched first:
 ```yaml
 cargo fmt --check:        clean
 cargo clippy -D warnings: clean
-cargo test:               953 passed, 0 failed, 39 ignored (on 9cb4bf5)
+cargo test:               955 passed, 0 failed, 39 ignored (on bace7f9)
 generated-files status:   prints nothing
 ```
 
@@ -65,7 +68,9 @@ New or rewritten, each seen red (on the unchanged sources or under the
 mutation the log records): refused pass announces its pull in order and
 the note reads it; the reply is still `Refused`; a pull that applied
 nothing announces nothing; the next pass and the next flush do not
-announce it again; a refused pass enters no activity; a purged note is
+announce it again; a refused pass enters no activity, raises no notice
+(the next completed pass raises it) and leaves `last_attempt_failed` as
+the completed pass before it left it; a purged note is
 closed and announced once; a refused flush (Background, GoingAway)
 announces its pull in order; a refused pass's reset spends the old
 view. B086's `coming_back_to_the_foreground_announces_no_open_note` is
@@ -78,4 +83,9 @@ page ("open notes refreshed after a pass") needed no change.
 
 ## Follow-up
 
-None.
+- A limit this task shares with the `Ok` path and did not introduce:
+  `refresh_open_notes` takes the engine's reset records before its
+  loop, so a refresh that fails part-way (a storage or document error on
+  one open note) loses the resets of the notes after it. A reset note it
+  did not reach stays open on the discarded document, and the next
+  refresh does not know it was reset. The lead files it.

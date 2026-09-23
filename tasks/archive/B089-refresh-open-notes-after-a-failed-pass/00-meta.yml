@@ -1,6 +1,6 @@
 id: B089
 title: "Refresh the open notes even when a pass fails after its pull"
-status: review
+status: done
 epic: E02
 milestone: v2
 abstract: >-
