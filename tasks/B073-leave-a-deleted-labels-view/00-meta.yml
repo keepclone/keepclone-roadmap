@@ -1,6 +1,6 @@
 id: B073
 title: "Go back to the notes when the label on view is deleted"
-status: backlog
+status: ready
 epic: E08
 milestone: v2
 abstract: >-
@@ -19,4 +19,4 @@ derives_from:
 created: 2026-09-23
 ai_confidence: 3
 ai_confidence_reason: >-
-  The seen case - deleted on this device's labels screen - is small, since the list already re-reads Labels on return; whether a label deleted on another device must also send the view home, with no LabelsChanged event to notice it, is open.
+  Grounded in the code and the old client's _onLabels; the other-device default (home at the next Labels read, not live, since the core raises no labels event) is a scope call not yet put to the maintainer - their nod, or a LabelsChanged core task, raises it.
