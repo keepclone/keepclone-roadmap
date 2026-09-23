@@ -1,17 +1,21 @@
 id: B085
 title: "A drop beside an unranked note lands at the far end"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E11
+milestone: v2
+abstract: >-
+  rank_of answers None for a neighbour carrying no rank and rank_between reads None as no bound, while the manual view sorts unranked notes first, so a drop beside an unranked note lands in the middle of the ranked notes or at the far end instead of where it was aimed
+components:
+  - frontend
+depends_on:
+  - B077
+impact: 4
+confidence: 7
+ease: 6
+ICE: 168
+evidence_confidence: 8
+consistency: 7
 created: 2026-09-23
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  How an unranked note arises in practice is not established, and the answer (rank the unranked neighbours on the move, or treat them as below every rank) is not chosen; both settle in preparation.
