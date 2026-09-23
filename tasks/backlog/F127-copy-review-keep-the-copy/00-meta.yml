@@ -9,6 +9,7 @@ components:
   - frontend
 depends_on:
   - F115
+  - F139
 impact: 6
 confidence: 8
 ease: 7
@@ -21,4 +22,4 @@ derives_from:
 created: 2026-09-22
 ai_confidence: 3
 ai_confidence_reason: >-
-  Grounded at the line and the shape ruled (F100 unit 9b, 2026-09-22: keep the copy, trash the note), but three things wait on the maintainer: the ADR-0027 revision the outcome needs (its 2026-08-21 entry says the copy is always what goes, and the rationale is user-owned), the seven defaults under Open to veto, and the core task Note.trashed, which is unfiled and so is not yet in depends_on. A maintainer pass over the veto table and the filed id would raise it to 5.
+  Grounded at the line and the shape ruled (F100 unit 9b, 2026-09-22: keep the copy, trash the note), but two things wait on the maintainer: the ADR-0027 revision the outcome needs (its 2026-08-21 entry says the copy is always what goes, and the rationale is user-owned) and the seven defaults under Open to veto. Note.trashed_at is F139 (ready), now in depends_on. A maintainer pass over the veto table would raise it to 5.
