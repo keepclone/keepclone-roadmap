@@ -1,17 +1,23 @@
 id: B088
 title: "Keep an edit owed for a note purged elsewhere, as ADR-0013 says"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E01
+milestone: v2
+abstract: >-
+  A pulled tombstone forgets its record whole - the document, its due edit and its outbox rows - before the pass seals anything, so an edit this device still owed for a note purged on another device is gone without a word; ADR-0013 r4 says it comes back as a note of its own and the person is told
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 7
+confidence: 8
+ease: 5
+ICE: 280
+evidence_confidence: 9
+consistency: 4
+derives_from:
+  - ADR-0013
+  - ADR-0027
 created: 2026-09-23
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read at the line in apply.rs, store.rs, fork.rs and pass.rs at d9e1a58, and against frontend/lib; not put to the maintainer, and three questions stay open that move the result (where the fork happens, which cause the copy carries and so whether a message changes, and what a copy of a trashed note looks like). Answering them makes it a 4 or 5.
