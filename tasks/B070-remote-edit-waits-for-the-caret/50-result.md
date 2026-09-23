@@ -1,0 +1,124 @@
+# B070 — result
+
+## Commit
+
+Committed on `fix/B070-remote-edit-waits-for-the-caret` as one commit on
+d9e5509 (the lead's instruction for this run):
+
+```text
+fix(editor): draw the note while the keyboard holds a word open
+
+The editor wrote nothing into any field while one held a composing
+region, and SwiftKey keeps the last word composing until the caret
+moves, so another device's edit and a row's new level after an indent
+waited for a tap.
+
+Every write carries the region where its characters still stand, which
+is the engine's own condition for not restarting the input method. A
+change to the word itself, or a row moved to another line, clears it:
+the keyboard loses its state for the word, never a character.
+
+Closes B070
+```
+
+## Summary
+
+The hold is gone: the reconcile runs whether or not a field composes,
+and the re-ask after its awaits went with it (V5). What keeps the
+keyboard's word alive is the write itself: every value written carries
+the open region through the one change `diffTexts` finds — shifted when
+the change ends at or before it, kept when it starts at or after its
+end, cleared when it reaches into it (V1, V2). A checklist row's region
+is carried through the whole body and kept only on its own line, so a
+line added or removed above a composing row clears it (V3). The title
+carries its region and its caret the same way (V6). An indent needs
+nothing of its own: no row's text differs, no field is written, and the
+note is taken and drawn. No logging was added (V7).
+
+Where to look: `input/composing_region.dart` (the rule, pure),
+`NoteBodyController.writeValue` (every write path gets it),
+`OpenNoteEditor._writeRow` / `_writeTitle` / `_reconcileWhenReady`.
+
+Deviations, both in `40-log.md`: the plan's character backstop is not
+written, because an exact diff makes it unreachable (swept, fired 0
+times); the property is a unit test instead and L3's mutation is "keep
+the region on overlap". A row's fallback caret is mapped through the
+change as the title's is, so no write pushes a caret outside a shifted
+region.
+
+## Changes
+
+```yaml
+lib:
+  mobile/lib/notes/editor/input/composing_region.dart: >-
+    new; carriedRegion (a field's own change), carriedRowRegion (a row,
+    through the body, on its line), carriedOffset (a caret)
+  mobile/lib/notes/editor/note_body_controller.dart: >-
+    writeValue carries the region, or takes the row's from the caller
+  mobile/lib/notes/editor/open_note_editor.dart: >-
+    the hold and the re-ask removed; _writeRow carries the row's region
+    and caret and writes when either the text or the region differs;
+    _writeTitle carries region and caret; class doc states the rule
+  mobile/lib/notes/editor/checklist_fields.dart: anyComposing removed
+test:
+  mobile/test/notes/editor/input/composing_region_test.dart: >-
+    new; before/after/inside the word, rows through the body, the caret,
+    and an exhaustive sweep that a carried region names the same text
+  mobile/test/notes/editor/note_editor_screen_test.dart: L1, L2
+  mobile/test/notes/editor/checklist_editor_test.dart: L4 (restated)
+  mobile/test/notes/editor/note_checklist_body_test.dart: L5
+  mobile/test/notes/editor/open_note_editor_test.dart: the hold's tests
+    restated to the rule
+docs:
+  mobile/doc/architecture/editor.md: >-
+    "A write keeps the keyboard's composition where its characters
+    stand" and "A row's composition is carried through the body, on its
+    line" replace the two hold traps; the view section's premise follows
+  mobile/doc/architecture.md: the index row for editor.md
+```
+
+## Tests
+
+```yaml
+fvm dart format .:    0 changed
+fvm flutter analyze:  No issues found
+fvm flutter test:     985 passed (baseline 961)
+grep '\.text = ' mobile/lib/notes:           0
+grep anyComposing mobile/lib:                0
+grep -c "Composition holds every row" editor.md: 0
+L1-L5: each red first, under the mutation 40-log.md names
+cairn arch check: the ten pre-existing core notices, nothing new
+```
+
+**Open — the phone check, the lead's** (a Galaxy S23 with SwiftKey, a
+release APK of the change, the emulator as the second device; SwiftKey's
+suggestion strip is what shows a live composition, `B042`):
+
+1. A plain note open on both. Phone: type `Wond`, stop, no space.
+   Emulator: insert `REMOTE ` at the start. The phone shows it within
+   seconds and the strip still offers for `Wond`. Finish the word from
+   the strip; the note reads `REMOTE Wonder`.
+2. The same with the emulator's insert at the note's end.
+3. The emulator edits the word the phone is composing. The phone shows
+   the emulator's result, nothing typed is lost, and typing carries on.
+4. Checklist: the phone composes in row 3, the emulator edits row 1.
+5. The indent repro, then an outdent, a sideways drag: each at once.
+6. Reference: step 1 in Google Keep (a browser as the second device).
+   Does the edit land, and does the strip survive?
+7. If Gboard is on the phone: repeat steps 1 and 5.
+
+## Documentation
+
+`editor.md`'s two hold traps are rewritten to the rule, with trap
+blocks binding the editor, the controller and the new input file; the
+cost of a restart is stated as the keyboard's state for the word, not
+its characters. The generation guard's and the anchor's sections are
+unchanged. No ADR: the rule is the engine's, within F113's decision
+that `.text` is never assigned.
+
+## Follow-up
+
+- Key checklist fields and row widgets by row identity rather than by
+  line (V3's alternative), so a line added above a composing row keeps
+  its word. Needs a line identity from the core and touches the drag's
+  keys.
