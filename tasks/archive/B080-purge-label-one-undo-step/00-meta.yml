@@ -1,6 +1,6 @@
 id: B080
 title: "Purging a label takes one undo step per id on an open note"
-status: review
+status: done
 epic: E08
 milestone: v2
 abstract: >-

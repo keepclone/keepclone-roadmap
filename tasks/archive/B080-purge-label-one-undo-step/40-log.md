@@ -67,13 +67,35 @@ after two:       [""],    labels {home}, can_undo false
 ```
 
 The strip folds into no group: one undo takes the typing whole and
-brings back no id. But Loro's group ends at the outside-undo commit —
-typing on after it is a step of its own — while the session still held
-its typing step open. The plan's "end the typing step first if needed"
-is taken: `strip_labels` ends the typing step before it commits, so the
-session's idea of an open step never outlives Loro's (document.md trap
-"An undo group ends on an import"). What the person sees is the same
-either way; the session's state is what changes.
+brings back no id. The typing before and after the strip undo as two
+steps, but "sou" undid as one, not three: Loro 1.16 splits the step at
+a commit outside undo and keeps the group open (the reviewer's reading,
+confirmed below). So `strip_labels` does not end the typing step; an
+end-step call there was first added on a misreading (that Loro closed
+the group) and dropped in review as redundant: with it gone,
+`typing_on_after_a_strip_is_a_step_of_its_own` passes unchanged, and a
+strip that takes nothing off writes nothing and splits nothing.
+
+### Review round (accept, three low items)
+
+```yaml
+1 an unconditional end-step split the typing for a purge the open note
+  did not carry: the call is dropped (above), and the doc comment and
+  document.md's trap say what Loro does. Pinned by
+  a_strip_of_ids_the_note_does_not_carry_leaves_the_typing_one_step:
+  mutation `self.end_typing_step();` first in strip_labels: red, one
+  undo left ["tea"], not [""]
+2 V4 pinned (pending toggle and armed edit survive a strip):
+  a_toggle_pressed_before_a_strip_still_shapes_the_next_keystroke and
+  the_backspace_after_a_strip_still_takes_the_automatic_edit_back:
+  mutation `self.pending = None; self.armed = false;` in strip_labels:
+  both red ("assertion failed: bold_at(&session, 0)"; left ["•"],
+  right ["* "])
+3 application-api.md's 104-character line rewrapped
+```
+
+document.md's typing-step list lost the entry saying a strip ends the
+step, since it does not.
 
 ### Beyond the plan's file list
 
@@ -86,7 +108,8 @@ shares; a text merge either way.
 
 Main moved past 2054129 with B073 (Dart) and F125 (core). One conflict,
 the import list of `keepclone-core/tests/application.rs`: F125 added
-`Delivery`, this branch `Operation`; both kept. The branch is again one
-commit, on e9f2ba1. Gate rerun with sources touched: fmt clean, clippy
-clean, `cargo test` 896 passed and 0 failed, and the diff-stat of the
-generated files against e9f2ba1 prints nothing.
+`Delivery`, this branch `Operation`; both kept. After the review
+round the branch is again one commit, on e9f2ba1. Gate rerun with
+sources touched: fmt clean, clippy clean, `cargo test` 899 passed and
+0 failed, and the diff-stat of the generated files against e9f2ba1
+prints nothing.
