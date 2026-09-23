@@ -1,6 +1,6 @@
 id: F129
 title: "Offer the label sheet from the batch bar"
-status: backlog
+status: ready
 epic: E08
 milestone: v2
 abstract: >-
@@ -13,12 +13,12 @@ depends_on:
   - B051
 impact: 6
 confidence: 8
-ease: 6
-ICE: 288
+ease: 5
+ICE: 240
 evidence_confidence: 10
 consistency: 8
 created: 2026-09-22
 updated: 2026-09-23
 ai_confidence: 3
 ai_confidence_reason: >-
-  The read it seeds from is now settled by F128 and the page matches it; the create row from the old client widens the Goal and criteria, and no user was asked, so it stays at 3. Open: bottom sheet or full screen, how the create offer is decided without a Dart fold (B076), and whether each tap re-reads LabelsCarried.
+  Grounded in the code at 2bf9507, F128's plan and the old client's LabelsScreen.select, and capped at 3 because the maintainer was not asked and the criteria were sharpened to the defaults taken: a modal bottom sheet (V1), a LabelsCarried re-read per tap (V2), Create for any non-empty name with LabelNameInUse as a sentence (V3), the ids at open with refusals said inside the sheet (V4), no filter field (V5). Confirming V1-V5 under "Open to veto" in 30-plan.md makes it a 5.
