@@ -2,6 +2,9 @@
 
 ## Commit
 
+`19db648 (39d2695 rebased onto b35575d, no conflict; mobile gate re-run green)` on `review/F140`, one commit on cfd1ad4 (B070), rebased and
+amended by the fresh review (`40-log.md`, "Review"):
+
 ```text
 feat(editor): lock an open note in place when another device trashes it
 
@@ -15,6 +18,11 @@ keystroke. The fields lock and drop the keyboard, the trash's bar and
 sheet appear, and the move is said once, with a Restore that keeps the
 note open; a restore anywhere unlocks it. Nothing is taken before the
 first read, and a value that crosses the lock is written back.
+
+A word the keyboard holds open does not hold the lock back: at the
+lock every field is put back to the note with its region cleared. The
+fields stay locked until a read answers, so a first read that fails
+now says so, with Try again, rather than leave them empty and silent.
 
 Closes F140
 ```
@@ -88,33 +96,61 @@ the tree — is pinned by "a note this screen made raises the keyboard
 once read" (Flutter opens the connection post-frame when `readOnly`
 flips with the focus held); it goes red when the focus is not asked.
 
-By hand on a phone, not done here:
+After the review, on 19db648 (39d2695 rebased onto b35575d, no conflict; mobile gate re-run green) (rebased on B070):
 
-- trash the open note on a second device: the keyboard goes, the fields
-  lock, the sentence shows once; Restore in it keeps the editor open
-  and a tap raises the keyboard again
-- the same while a word is composing: the lock waits for the word to
-  close (pre-B070), and the characters typed meanwhile stay
-- open a trashed note from the trash: no flash of the live bar, no
-  keyboard, a tap says "Notes in Trash cannot be edited."
-- a new note still raises the keyboard on open
+```text
+fvm dart format .     Formatted 178 files (0 changed)
+fvm flutter analyze   No issues found!
+fvm flutter test      +1196: All tests passed!   (rebased, before review +1184)
+```
+
+The review ran the plan's mutations and its own (40-log.md, "Review"):
+two survived, "refresh takes the stamp" and "the flip keeps the strip
+open", and each now has a test that goes red under it.
+
+**The phone check** (a release APK of 19db648 (39d2695 rebased onto b35575d, no conflict; mobile gate re-run green) on the phone, SwiftKey;
+the emulator as the second device). The maintainer runs it:
+
+1. A plain note open on both. Emulator: trash it. Phone, keyboard up:
+   within seconds the keyboard goes, the fields lock, "This note was
+   moved to Trash." shows once, and More offers Restore and Delete
+   forever.
+2. Tap Restore in that snackbar: the editor stays open, the fields
+   edit again, the keyboard stays down until a tap.
+3. Phone: type `Wond`, stop, no space (SwiftKey's strip offers for it).
+   Emulator: trash the note. The lock lands without waiting for the
+   word; the word is no longer underlined; the note reads `Wond` on
+   both devices.
+4. Phone: keep typing fast while the emulator trashes the note. The
+   letters that synced before the lock stay; nothing typed after it
+   shows up in the field or on the emulator.
+5. Checklist: the phone composes in a row, the emulator trashes it:
+   as step 3, on the row.
+6. Emulator: restore the note while the phone shows it locked: it
+   edits again, silently.
+7. Open a trashed note from the trash: no flash of the live bar, no
+   keyboard; a tap says "Notes in Trash cannot be edited."; its
+   Restore keeps the note open; More's Restore leaves to the trash.
+8. A new note still raises the keyboard on open.
+9. Reference: step 1 in Google Keep (a browser as the second device):
+   does the open note lock in place, and does Keep say anything?
 
 ## Documentation
 
-Updated as above. The done-gate grep `grep -n "this.readOnly"
-mobile/lib/notes/editor/*.dart` still answers the three field widgets'
-own `required this.readOnly`, which were never in scope; see 40-log.md.
+Updated as above; the review rewrote the trap section's composition
+row and the stamp paragraph for B070. The mis-scoped done-gate line in
+`30-plan.md` now greps only the screen and `OpenNoteEditor`.
 
 ## Follow-up
 
-- The `this.readOnly` gate line is mis-scoped (preparation defect).
 - B087: once the core refuses edits to a trashed note, the in-flight
   case is covered by the existing refusal path; its tests should name
   `Failure.noteInTrash` where this task's use `Failure.internal`.
-- B070: when it lands, the lock no longer waits for a composition and
-  the carried region has to be dropped at the lock, as the plan says.
-- A failed first read leaves the fields locked and says nothing: the
-  screen never draws `OpenNoteEditor.trouble`.
+- A first read refused for good (`NoSuchNote`) loops the reconcile with
+  no yield (a probe hung); untouched by this task.
+- Trouble after the note is drawn is still drawn nowhere.
+- Before the first read the More sheet is the live one for a note
+  that may be in the trash; a sub-second window.
 - A second withholding fake (`_Gate`) now lives in the screen test,
   beside the checklist test's; T063 is the task about duplicates of this
   kind.

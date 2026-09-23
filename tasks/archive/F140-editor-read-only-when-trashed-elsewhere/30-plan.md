@@ -103,7 +103,9 @@ cd mobile && fvm dart format .        # nothing changed
 cd mobile && fvm flutter analyze      # no issues
 cd mobile && fvm flutter test         # all green
 grep -rn "readOnly:" mobile/lib/notes/list                      # nothing
-grep -n "this.readOnly" mobile/lib/notes/editor/*.dart          # nothing
+grep -nE "this\.readOnly|final bool readOnly" \
+  mobile/lib/notes/editor/note_editor_screen.dart \
+  mobile/lib/notes/editor/open_note_editor.dart  # nothing: neither takes one
 grep -n "trashedAt" mobile/lib/notes/editor/open_note_editor.dart  # the readings
 grep -rn "readOnly is a parameter\|opener's parameter" mobile/doc mobile/lib  # nothing
 ```

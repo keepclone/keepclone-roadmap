@@ -1,6 +1,6 @@
 id: F140
 title: "Make the editor read-only when its note is trashed on another device"
-status: review
+status: done
 epic: E09
 milestone: v2
 abstract: >-
