@@ -65,7 +65,7 @@ Decided here:
   deleted. That matches Keep's model (it is in the trash).
 - The shell maps the new variant in this branch, because it regenerates
   the bindings anyway: one card's Delete forever says "Restored on
-  another device — not deleted"; Empty trash skips the note silently
+  another device — not deleted."; Empty trash skips the note silently
   and deletes the rest.
 
 # Goal
@@ -93,7 +93,7 @@ moment the command runs.
   what a shell does with it) and in `core/doc/architecture/
   application-api.md`; the bindings are regenerated in the same change.
 - In `mobile/`, one card's Delete forever answered `NoteNotInTrash`
-  says "Restored on another device — not deleted"; an Empty trash with
+  says "Restored on another device — not deleted."; an Empty trash with
   such a note deletes the rest and says nothing about it. Both by widget
   test, and `mobile/doc/architecture/notes-list.md` states the core's
   refusal instead of its absence.

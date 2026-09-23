@@ -73,3 +73,31 @@ beside `NoteNotOpen`, mid-enum); no other type moved.
 - The command runner's isolation check refused `python3`/heredoc edits
   on `mobile/test` and a multi-line script into the scratchpad; those
   edits went through the editor instead. Not a plan change.
+
+## Review round (fresh review: accept, one test gap, two untested claims)
+
+```yaml
+- test: "Empty trash a note restored meanwhile is not counted beside one
+    gone elsewhere" (trash_screen_test.dart)
+  red_under: the reviewer's mutation — trash_screen.dart:204 passes the
+    unfiltered `outcome.refused` to `_sentenceForRefused`; 0 widgets
+    with "1 note was no longer in the trash."
+- test: a_note_trashed_again_after_a_restore_is_deleted_forever
+  red_under: inverted check (`trashed_at.is_some()`)
+- test: a_restore_pulled_from_another_device_is_refused_delete_forever
+  fixture: the existing TwoDevices (support/two_devices.rs), as
+    a_cleared_register_reaches_the_other_device uses it
+  red_under: the check dropped (`trashed_at.is_none() && false`)
+```
+
+The one-card sentence takes the full stop the screen's other sentences
+carry, "Restored on another device — not deleted.", and the
+description's Context and Acceptance Criteria say the same; the earlier
+deviation is withdrawn.
+
+A stale `keepclone-core` artifact in the shared target: with source
+identical to the commit, `deleting_forever_a_note_this_device_does_not_
+hold_is_refused` answered `Done` while the refusal tests passed — no
+version of this branch's `delete_forever` does that. Touching
+`application/notes.rs` rebuilt the crate and it passed. Cause not
+found; the gate below ran after a forced rebuild.
