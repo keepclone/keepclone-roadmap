@@ -6,7 +6,7 @@ epic: E01
 milestone: v1
 abstract: "An unreadable record is lost permanently, or wedges sync"
 components:
-  - frontend
+  - mobile
 depends_on:
   - T004
   - T015

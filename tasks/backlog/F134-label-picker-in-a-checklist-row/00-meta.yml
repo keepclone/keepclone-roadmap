@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Typing # in a checklist item offers no label picker; it follows only the body's one field, while the old client offered it wherever the caret was, checklist lines included
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 7

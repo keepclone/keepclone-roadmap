@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   A bare hostname parses with an empty host, so the connect screen calls it unusable and answers type an address - the one thing a person who typed their server's name has already done
 components:
-  - frontend
+  - mobile
 depends_on:
   - U011
 impact: 5

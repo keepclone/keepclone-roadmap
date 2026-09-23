@@ -6,7 +6,7 @@ epic: E12
 milestone: v1
 abstract: "Keep's twelve colours have nowhere to land"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 8

@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   U008's slice through wasm in a Web Worker with a bare page: types generated to TypeScript, events over postMessage, a fake Http; the check that what the phone shell shapes first is something a message can carry
 components:
-  - frontend
+  - mobile
 depends_on:
   - U008
 impact: 7

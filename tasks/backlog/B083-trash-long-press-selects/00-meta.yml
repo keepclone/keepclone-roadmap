@@ -6,7 +6,7 @@ milestone: v4
 abstract: >-
   In the trash nothing claims a long press on a card, so it ends as a tap and opens the note read-only; Keep selects the card there, with Restore and Delete forever over the selection
 components:
-  - frontend
+  - mobile
 depends_on:
   - B071
 impact: 4

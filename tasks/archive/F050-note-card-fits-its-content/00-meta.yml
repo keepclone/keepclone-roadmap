@@ -5,7 +5,7 @@ epic: E11
 milestone: v1
 abstract: "A card with wrapping labels overflows by 60px and carries two controls the editor already has"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F053
 impact: 6

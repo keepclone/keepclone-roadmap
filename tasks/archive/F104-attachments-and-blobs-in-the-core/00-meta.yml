@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   ADR-0014 and ADR-0034 in the core: a blob table, sealing and the content address, upload and download beside the pass, the note operations for attachments, the copies' re-sealing, and the Image port a shell fills
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 8
 confidence: 7

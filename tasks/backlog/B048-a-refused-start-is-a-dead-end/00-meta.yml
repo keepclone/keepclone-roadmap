@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   A database written by an earlier build makes start() refuse, and the screen that says so has no retry, no sign-out and no way to clear the device - force-quitting brings back the same screen
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 9

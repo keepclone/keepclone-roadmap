@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   mobile/ runs no sync pass at all while the app is open - nothing sends SyncPass after the account's Open, because no shell runs the timer F109's Schedule asks for - and there is no status, no held or quarantined rows, nothing feeding Lifecycle, and no screen anywhere for the copy a returning device keeps after the horizon
 components:
-  - frontend
+  - mobile
 depends_on:
   - F109
   - F110

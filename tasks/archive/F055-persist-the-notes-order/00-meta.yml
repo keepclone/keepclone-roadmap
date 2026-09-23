@@ -5,7 +5,7 @@ epic: E14
 milestone: v1
 abstract: "The list forgets its order, its direction and its column count"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F026
   - F059

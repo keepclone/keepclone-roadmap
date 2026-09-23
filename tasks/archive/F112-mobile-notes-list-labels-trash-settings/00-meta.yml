@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Phase.open still draws a probe; this replaces it with the notes list - cards, the masonry, the pinned and other sections - drawn from windows of a projection the core owns, with the editor and the account reachable from it
 components:
-  - frontend
+  - mobile
 depends_on:
   - F110
 impact: 9

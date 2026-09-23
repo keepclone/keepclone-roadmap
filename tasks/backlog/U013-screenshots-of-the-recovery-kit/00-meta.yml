@@ -6,7 +6,7 @@ milestone: v4
 abstract: >-
   The revealed recovery kit can be screenshotted and shows in the Recents thumbnail, and nobody has decided whether that is wanted - F111's by-hand check 5 was never run and FLAG_SECURE is set nowhere
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 6

@@ -6,7 +6,7 @@ epic: E01
 milestone: v1
 abstract: "A documented client-side guarantee is debug-only"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 9

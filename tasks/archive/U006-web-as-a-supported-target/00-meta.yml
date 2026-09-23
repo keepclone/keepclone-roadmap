@@ -6,7 +6,7 @@ epic: E04
 milestone: v5
 abstract: "Scaffolded, unlayouted, and without secure storage"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 4

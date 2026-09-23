@@ -6,7 +6,7 @@ milestone: v5
 abstract: >-
   SyncEngine::set_meta writes an unnamespaced key into the same meta table that holds peer_id, device_id, account_settings_id and server_base_url, so one caller-supplied string away is an engine-owned row overwritten
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 8

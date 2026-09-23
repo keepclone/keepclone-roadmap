@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The kit's copy button uses a plain Clipboard.setData, so SwiftKey offers the whole kit as a paste chip in any app afterwards and One UI's clipboard history keeps it
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 7

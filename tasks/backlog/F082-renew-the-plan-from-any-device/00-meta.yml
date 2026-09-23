@@ -5,7 +5,7 @@ epic: E03
 milestone: v5
 abstract: "Sign in to the plane once; every device can renew, and none can be linked"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F081
 impact: 5

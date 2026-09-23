@@ -8,7 +8,7 @@ abstract: >-
   valid on the server; tell the server on the way out, without ever
   blocking the sign-out
 components:
-  - frontend
+  - mobile
   - backend
 depends_on: []
 impact: 5

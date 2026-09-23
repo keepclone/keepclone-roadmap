@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   F103 put the whole path from a server address to an open account in the core and F110 bridged it and filled the keychain, and no screen drives it: mobile/ has no way in but a probe with the server address compiled into it
 components:
-  - frontend
+  - mobile
 depends_on:
   - F110
 impact: 8

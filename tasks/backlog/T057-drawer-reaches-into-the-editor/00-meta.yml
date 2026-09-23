@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The list slice's drawer imports a widget from under the editor's screen for its not-built-yet tiles, and the slice registry was widened to allow it - against the rule written one line below, that the port is the screen and nothing under it
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 3
 confidence: 8

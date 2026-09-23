@@ -5,7 +5,7 @@ epic: E02
 milestone: v2
 abstract: "A note can hold an image and nothing shows it"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F078
 impact: 8

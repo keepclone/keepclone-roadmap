@@ -5,7 +5,7 @@ epic: E02
 milestone: v2
 abstract: "A note is styled lines, not a document of block types"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F008
   - F010

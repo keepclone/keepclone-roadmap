@@ -6,7 +6,7 @@ epic: E01
 milestone: v1
 abstract: "The periodic flush has no owner, no guard and no log"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 8
 confidence: 9

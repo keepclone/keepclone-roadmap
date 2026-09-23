@@ -5,7 +5,7 @@ epic: E10
 milestone: v2
 abstract: "The scroll view wins the handle's drag once the note overflows"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 9

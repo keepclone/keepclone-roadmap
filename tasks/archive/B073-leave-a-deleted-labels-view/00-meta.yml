@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   With a label's view open, deleting that label on the labels screen and closing it leaves the list on the deleted label's empty view; the old client went back to the notes, and the maintainer overrides F118's V12 and F120's V10 to do the same
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 8

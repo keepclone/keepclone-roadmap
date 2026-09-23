@@ -7,7 +7,7 @@ milestone: v3
 abstract: "Decide the mapping before writing the importer"
 components:
   - backend
-  - frontend
+  - mobile
 depends_on: []
 impact: 8
 confidence: 7

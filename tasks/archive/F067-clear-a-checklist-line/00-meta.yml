@@ -7,7 +7,7 @@ abstract: "The focused line gets an X at the note's right edge that removes
   it and its children; a + row at the end of the unticked run puts one back,
   and is all a note cleared to nothing keeps"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 8

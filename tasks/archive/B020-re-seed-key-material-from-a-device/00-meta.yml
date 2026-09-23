@@ -5,7 +5,7 @@ epic: E05
 milestone: v2
 abstract: "Key material lost server-side, with the one device that could restore it having no way to"
 components:
-  - frontend
+  - mobile
   - backend
 depends_on:
   - B009

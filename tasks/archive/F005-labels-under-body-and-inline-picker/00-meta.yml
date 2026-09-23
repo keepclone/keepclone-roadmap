@@ -6,7 +6,7 @@ epic: E02
 milestone: v1
 abstract: "Labels are reachable only through an app-bar action"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F003
   - T011

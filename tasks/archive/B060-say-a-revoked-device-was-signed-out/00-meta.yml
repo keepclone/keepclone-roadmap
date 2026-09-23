@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   A device revoked from another one drops to the connect screen with no sentence saying why, so the person cannot tell a revoke from a crash or a lost account
 components:
-  - frontend
+  - mobile
 depends_on:
   - F131
 impact: 6

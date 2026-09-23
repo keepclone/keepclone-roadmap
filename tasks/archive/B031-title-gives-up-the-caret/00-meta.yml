@@ -7,7 +7,7 @@ abstract: "The title's field keeps focus after the body takes the note's
   caret, so it goes on painting a cursor it no longer owns and two carets
   are on screen at once"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 7

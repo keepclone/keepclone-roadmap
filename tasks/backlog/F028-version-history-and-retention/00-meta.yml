@@ -7,7 +7,7 @@ milestone: v4
 abstract: "Every retained snapshot is a version nobody can see"
 components:
   - backend
-  - frontend
+  - mobile
 depends_on:
   - F027
 impact: 6

@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The first start() after the actor thread has died answers Stopped and only empties the slot, so a shell has to call start() twice to get a working core - and no test drives that sequence
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 8

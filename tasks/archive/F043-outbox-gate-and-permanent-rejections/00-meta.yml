@@ -5,7 +5,7 @@ epic: E01
 milestone: v1
 abstract: "One permanently rejected snapshot wedges all outgoing sync"
 components:
-  - frontend
+  - mobile
   - backend
 depends_on:
   - B010

@@ -5,7 +5,7 @@ epic: E04
 milestone: v1
 abstract: "No mechanism exists to retire an incompatible client"
 components:
-  - frontend
+  - mobile
   - backend
 depends_on: []
 impact: 6

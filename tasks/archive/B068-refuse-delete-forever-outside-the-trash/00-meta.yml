@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   DeleteForever tombstones whatever note it names without checking that it is trashed, so an Empty trash or a Delete forever confirmed on one phone destroys a note another device restored meanwhile
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 8
 confidence: 8

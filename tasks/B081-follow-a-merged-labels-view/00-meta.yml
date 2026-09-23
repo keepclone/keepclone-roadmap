@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Labels omits merged ids, so when a sync merges the label on view into a same-named one the list reads it as gone and goes home, though ADR-0018 says an id always resolves and the core would still fill the view through the alias
 components:
-  - frontend
+  - mobile
 depends_on:
   - B087
 impact: 3

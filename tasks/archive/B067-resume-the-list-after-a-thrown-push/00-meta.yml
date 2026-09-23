@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The list pauses its view before any push and resumes it after, but the shared push helper resumes without a finally, so a push that throws leaves the list paused and silent for good
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 2
 confidence: 8

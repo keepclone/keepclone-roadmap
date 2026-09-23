@@ -6,7 +6,7 @@ epic: E12
 milestone: v3
 abstract: "Imported notes must not all look new"
 components:
-  - frontend
+  - mobile
 depends_on:
   - B004
   - U004

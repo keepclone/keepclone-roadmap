@@ -6,7 +6,7 @@ epic: E14
 milestone: v1
 abstract: "Three settings exist only as constructor defaults"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 6
 confidence: 8

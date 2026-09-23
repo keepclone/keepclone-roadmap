@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The facade hands out every note in full and notifies nobody of a change, so no shell can draw a list from it: there is no command vocabulary, no event, and no projection a screen can window
 components:
-  - frontend
+  - mobile
 depends_on:
   - F104
 impact: 10

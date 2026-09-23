@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The trash's second-tap test on Delete forever passes while either half of the guard is removed, because it taps only after a pumpAndSettle has drawn the buttons off; each half wants a test that fails without it
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 3
 confidence: 8

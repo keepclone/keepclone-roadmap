@@ -6,7 +6,7 @@ milestone: v4
 abstract: >-
   When the server signs a device out (revoked, or inactive), the core keeps the keyring and every record on purpose, so the device can rejoin without loss; the connect screen then offers only to join or create an account, so a person who wants the notes off that device has no way to remove them short of clearing the app's data
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 6

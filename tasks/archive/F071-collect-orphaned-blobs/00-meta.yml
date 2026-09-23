@@ -5,7 +5,7 @@ epic: E15
 milestone: v2
 abstract: "Without reclaim, an account that fills up can never get back under"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F068
   - F078

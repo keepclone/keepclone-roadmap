@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The notes list and its screens carry three copies of the same yes/no dialog, two private trouble widgets and, in the tests, three copies of the withholding fake core; one of each is what the next screen should find
 components:
-  - frontend
+  - mobile
 depends_on:
   - F120
 impact: 3

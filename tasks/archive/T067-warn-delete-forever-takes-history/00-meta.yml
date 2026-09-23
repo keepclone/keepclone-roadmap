@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   mobile/'s Delete forever and Empty trash dialogs say nothing about the copies that forked off a note, because the core counts no fork descendants; the old client warned (F061), and once a copy can outlive its trashed original (F127) the silence is the common case
 components:
-  - frontend
+  - mobile
 depends_on:
   - T056
 impact: 5

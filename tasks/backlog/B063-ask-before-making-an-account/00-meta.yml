@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Create a new account instead makes an account on the server on one tap, directly under the join button, and a mis-tap while the keyboard shifted the layout left an orphan account behind
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 7

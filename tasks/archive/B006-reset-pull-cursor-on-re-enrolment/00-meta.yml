@@ -6,7 +6,7 @@ epic: E03
 milestone: v1
 abstract: "A returning device keeps notes the account deleted"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 8

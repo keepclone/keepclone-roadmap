@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   ADR-0027's built_note still says no shell shows the core's copy notice yet, naming F099 and F100, while F115 shows it on mobile - a status sentence that was wrong the day F115 landed and that the record should never have carried
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 2
 confidence: 9

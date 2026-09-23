@@ -7,7 +7,7 @@ abstract: "A trashed or frozen note still takes a caret where it is tapped,
   and holds a selection in its title and another in its body at once, so it
   looks like a note that could be typed into"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 7

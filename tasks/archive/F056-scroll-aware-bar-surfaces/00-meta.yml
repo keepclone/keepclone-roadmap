@@ -5,7 +5,7 @@ epic: E02
 milestone: v1
 abstract: "Both bars paint a surface whether or not the note runs under them, and nothing says the formatting row continues past the close button"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F048
 impact: 4

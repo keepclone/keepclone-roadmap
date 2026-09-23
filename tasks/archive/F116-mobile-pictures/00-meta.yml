@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   F104 put a note's pictures in the core end to end and no shell can add one or show one: there is no picker, no grid, no viewer, and nothing measures a picked picture
 components:
-  - frontend
+  - mobile
 depends_on:
   - F110
   - F112

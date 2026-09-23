@@ -6,7 +6,7 @@ epic: E13
 milestone: v4
 abstract: "The more menu offers it"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F003
 impact: 5

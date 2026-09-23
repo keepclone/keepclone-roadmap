@@ -5,7 +5,7 @@ epic: E01
 milestone: v1
 abstract: "A checkmark shown while a sync is running is false information, and offline looks the same as sending"
 components:
-  - frontend
+  - mobile
 depends_on:
   - B018
 impact: 8

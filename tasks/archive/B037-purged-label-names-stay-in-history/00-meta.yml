@@ -7,7 +7,7 @@ abstract: >-
   An account record keeps its whole CRDT history, so a purged or renamed
   label's old name stays readable to the account forever
 components:
-  - frontend
+  - mobile
   - backend
 depends_on: []
 impact: 6

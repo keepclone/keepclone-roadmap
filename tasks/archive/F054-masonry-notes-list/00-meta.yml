@@ -5,7 +5,7 @@ epic: E11
 milestone: v1
 abstract: "Every card is 220 pixels tall whatever it holds"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F053
   - F050

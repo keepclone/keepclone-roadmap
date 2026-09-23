@@ -6,7 +6,7 @@ milestone: v2
 abstract: "A correct client can still overwrite a version it never saw"
 components:
   - backend
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 8

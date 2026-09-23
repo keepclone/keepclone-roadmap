@@ -5,7 +5,7 @@ epic: E15
 milestone: v4
 abstract: "A per-device setting that keeps the full copy off mobile data"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F086
 impact: 3

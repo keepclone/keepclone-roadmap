@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   One Rust workspace both shells will consume, proven on what F090 did not: SQLite compiled into the Rust wasm module, and the crypto through both bindings
 components:
-  - frontend
+  - mobile
   - meta
 depends_on: []
 impact: 10

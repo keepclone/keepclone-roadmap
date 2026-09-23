@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The old client painted the whole editor - body, app bar and strip - on the note's colour, as Keep does, and its Colour button opened the palette; mobile's editor reads no colour, draws a coloured note on the plain ground, and its Colour button says not built yet
 components:
-  - frontend
+  - mobile
 depends_on:
   - F132
 impact: 7

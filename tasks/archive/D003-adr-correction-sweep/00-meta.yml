@@ -7,7 +7,7 @@ milestone: v1
 abstract: "Four ADR statements no longer hold"
 components:
   - backend
-  - frontend
+  - mobile
 depends_on: []
 impact: 6
 confidence: 8

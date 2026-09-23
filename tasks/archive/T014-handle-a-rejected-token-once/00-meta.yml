@@ -5,7 +5,7 @@ epic: E03
 milestone: v1
 abstract: "Only the sync flush notices a revoked token"
 components:
-  - frontend
+  - mobile
 depends_on:
   - T002
 impact: 7

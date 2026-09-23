@@ -6,7 +6,7 @@ epic: E07
 milestone:
 abstract: "The same instance is provided twice"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 3
 confidence: 10

@@ -6,7 +6,7 @@ epic: E07
 milestone: v4
 abstract: "Three state patterns across five screens"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 5

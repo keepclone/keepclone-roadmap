@@ -5,7 +5,7 @@ epic: E10
 milestone: v2
 abstract: "A drop cannot aim inside a family, and never changes a level"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F009
   - F010

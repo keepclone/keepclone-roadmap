@@ -5,7 +5,7 @@ epic: E07
 milestone: v1
 abstract: "A startup sequence is buried in a private method in sync"
 components:
-  - frontend
+  - mobile
 depends_on:
   - T015
 impact: 6

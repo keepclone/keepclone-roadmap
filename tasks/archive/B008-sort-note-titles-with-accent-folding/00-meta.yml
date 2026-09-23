@@ -6,7 +6,7 @@ epic: E11
 milestone: v2
 abstract: "Ärzte files after Zoo"
 components:
-  - frontend
+  - mobile
 depends_on:
   - T011
 impact: 5

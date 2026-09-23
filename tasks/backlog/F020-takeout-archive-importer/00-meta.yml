@@ -6,7 +6,7 @@ epic: E12
 milestone: v3
 abstract: "Read the export, write notes, resume safely"
 components:
-  - frontend
+  - mobile
 depends_on:
   - U004
   - F014

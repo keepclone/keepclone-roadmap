@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   attachment_bytes maps every error through editor_failure with an empty note id, so the day that call can fail with a note-scoped error a shell is handed a failure naming a note that does not exist
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 3
 confidence: 8

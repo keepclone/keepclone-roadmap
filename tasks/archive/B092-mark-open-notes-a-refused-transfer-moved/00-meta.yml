@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   A transfer pass that errors after it has confirmed an upload or recorded a 413 drops the list of what it moved, so the open notes naming those pictures are never marked changed and their pictures' delivery reads stale in the editor, and on the cards, until a later pass completes
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 2
 confidence: 7

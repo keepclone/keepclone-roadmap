@@ -6,7 +6,7 @@ milestone: v2
 abstract: "Six tasks rest on decisions that live only in an archived task's description"
 components:
   - backend
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 9

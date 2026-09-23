@@ -5,7 +5,7 @@ epic: E07
 milestone: v1
 abstract: "Every trashed note's card reads and parses its own document while it builds"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F053
 impact: 3

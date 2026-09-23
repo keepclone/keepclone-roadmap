@@ -6,7 +6,7 @@ epic: E12
 milestone: v3
 abstract: "Tell the user exactly what did not come across"
 components:
-  - frontend
+  - mobile
 depends_on:
   - U004
   - F020

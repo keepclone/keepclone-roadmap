@@ -5,7 +5,7 @@ epic: E11
 milestone: v1
 abstract: "Pinned notes sort first and nothing says why they are there"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F054
 impact: 6

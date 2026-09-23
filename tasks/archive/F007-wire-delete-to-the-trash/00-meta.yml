@@ -6,7 +6,7 @@ epic: E09
 milestone: v1
 abstract: "Nothing in the UI can trash a note"
 components:
-  - frontend
+  - mobile
 depends_on:
   - B004
   - F003

@@ -6,7 +6,7 @@ epic: E01
 milestone: v1
 abstract: "Unsynced edits from a signed-out device resurrect deletions"
 components:
-  - frontend
+  - mobile
 depends_on:
   - B006
   - B010

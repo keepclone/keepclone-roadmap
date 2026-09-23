@@ -6,4 +6,4 @@ description: >
   what happens to it when the same note changes somewhere else.
 
 components:
-  - frontend
+  - mobile

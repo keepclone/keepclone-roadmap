@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   mobile/ has no settings screen, no dark theme and no way to choose one, and nothing keeps reminding a person who has not saved the recovery kit
 components:
-  - frontend
+  - mobile
 depends_on:
   - F112
 impact: 7

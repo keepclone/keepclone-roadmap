@@ -7,7 +7,7 @@ milestone: v1
 abstract: "The spec's only concrete example is wrong"
 components:
   - backend
-  - frontend
+  - mobile
 depends_on: []
 impact: 8
 confidence: 10

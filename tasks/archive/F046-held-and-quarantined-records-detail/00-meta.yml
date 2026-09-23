@@ -5,7 +5,7 @@ epic: E01
 milestone: v1
 abstract: "The icon says something is wrong; nothing says which record or offers the retry"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F001
 impact: 8

@@ -5,7 +5,7 @@ epic: E14
 milestone: v2
 abstract: "Icon-only buttons announce themselves as 'button' and nothing else"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 9

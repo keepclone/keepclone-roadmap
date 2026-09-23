@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The colour sheet stays open while each tap is applied, and a refusal (a note deleted or trashed on another device meanwhile) is said in a snackbar on the list's Scaffold, which is drawn under the modal sheet; the person does not see why a colour did not take
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 3
 confidence: 7

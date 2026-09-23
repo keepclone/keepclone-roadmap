@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   When the window fetched and the cards held between them cannot cover a position, the splice stops there and returns a shorter list with nothing set and nothing scheduled, so the list can sit missing its tail until an unrelated change arrives
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 8

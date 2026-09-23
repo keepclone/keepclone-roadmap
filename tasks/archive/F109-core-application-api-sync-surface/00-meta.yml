@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The core has passes but no schedule, a status no shell can switch on, settings by string key, and no way to say a record is held, quarantined or forked, so a sync surface is still rule state in Dart
 components:
-  - frontend
+  - mobile
 depends_on:
   - F107
 impact: 9

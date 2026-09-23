@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   A projection that fails is swallowed: reproject keeps the view's old cards, raises nothing, and ViewCount and ViewWindow keep answering from them, so a shell draws stale cards and is never told
 components:
-  - frontend
+  - mobile
 depends_on:
   - F109
 impact: 5

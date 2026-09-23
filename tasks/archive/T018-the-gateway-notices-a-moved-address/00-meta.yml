@@ -5,7 +5,7 @@ epic: E07
 milestone: v1
 abstract: "One feature names two others by kind to report a moved pointer"
 components:
-  - frontend
+  - mobile
 depends_on:
   - T017
 impact: 5

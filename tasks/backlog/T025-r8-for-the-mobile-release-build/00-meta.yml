@@ -6,7 +6,7 @@ milestone: v5
 abstract: >-
   mobile/'s release build ships unshrunk, and the one keep rule that makes shrinking survive the TLS path has been drafted but never run
 components:
-  - frontend
+  - mobile
 depends_on:
   - F106
 impact: 5

@@ -5,7 +5,7 @@ epic: E01
 milestone: v2
 abstract: "A blob the account cannot fetch must not be a reference it can pull"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F069
 impact: 8

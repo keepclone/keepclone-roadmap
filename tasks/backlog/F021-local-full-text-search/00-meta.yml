@@ -6,7 +6,7 @@ epic: E13
 milestone: v4
 abstract: "The search screen searches nothing"
 components:
-  - frontend
+  - mobile
 depends_on: []
 tags:
   - partially-built

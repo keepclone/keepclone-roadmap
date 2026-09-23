@@ -5,7 +5,7 @@ epic: E06
 milestone: v1
 abstract: "The vocabulary claims a derivation that runs the other way"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 8

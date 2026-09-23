@@ -5,7 +5,7 @@ epic: E02
 milestone: v1
 abstract: "Creating a note lands in an editor with nothing focused and no keyboard"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 9

@@ -6,7 +6,7 @@ epic: E01
 milestone: v2
 abstract: "A conflict copy exists but cannot be compared or resolved"
 components:
-  - frontend
+  - mobile
 depends_on:
   - U001
   - B010

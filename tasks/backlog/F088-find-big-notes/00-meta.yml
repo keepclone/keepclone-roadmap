@@ -5,7 +5,7 @@ epic: E15
 milestone: v4
 abstract: "What each note costs, and a way to give back its history"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F083
   - F084

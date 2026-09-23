@@ -6,7 +6,7 @@ epic: E07
 milestone:
 abstract: "The devices snapshot is built twice"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 10

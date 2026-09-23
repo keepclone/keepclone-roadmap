@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   At font scale 2.0 in landscape the recovery kit dialog overflows by 372 px and hides the kit, the rename dialog overflows by 78 px with the keyboard up, and the join form's labels are cut off
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 8

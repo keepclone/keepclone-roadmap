@@ -5,7 +5,7 @@ epic: E15
 milestone: v2
 abstract: "No dedupe, and a copied note seals its pictures again"
 components:
-  - frontend
+  - mobile
 depends_on:
   - B032
 impact: 6

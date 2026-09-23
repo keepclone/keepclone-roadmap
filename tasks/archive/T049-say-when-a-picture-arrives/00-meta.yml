@@ -6,7 +6,7 @@ milestone: v4
 abstract: >-
   A transfer pass raises no NoteChanged and no per-hash event, so a shell showing a placeholder tile learns that the picture landed only by watching an account-wide counter move
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 8

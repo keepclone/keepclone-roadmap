@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   On the notes list, the account route's catch turns anything thrown into one sentence with no log, though the push cannot throw for errors inside the account screen, so all it can hide is a bug; and the archive action's comment says the messenger is read before the write when it is looked up after
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 2
 confidence: 8

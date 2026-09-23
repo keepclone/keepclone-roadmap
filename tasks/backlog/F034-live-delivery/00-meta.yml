@@ -7,7 +7,7 @@ milestone: v5
 abstract: "Clients poll every five seconds"
 components:
   - backend
-  - frontend
+  - mobile
 depends_on:
   - B001
 impact: 7

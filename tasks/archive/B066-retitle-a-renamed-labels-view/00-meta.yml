@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   A label renamed on the labels screen while the notes list shows that label's view keeps the old name in the list's title, because the destination holds the name it was chosen under
 components:
-  - frontend
+  - mobile
 depends_on:
   - F120
 impact: 4

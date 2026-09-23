@@ -6,7 +6,7 @@ epic: E12
 milestone: v3
 abstract: "Link previews are note data, not chrome"
 components:
-  - frontend
+  - mobile
 depends_on:
   - U004
   - F057

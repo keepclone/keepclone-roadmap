@@ -5,7 +5,7 @@ epic: E07
 milestone: v1
 abstract: "Sync performs four domains' work, and the queue reads their tables"
 components:
-  - frontend
+  - mobile
 depends_on:
   - T004
   - T016

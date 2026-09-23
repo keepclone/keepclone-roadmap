@@ -5,7 +5,7 @@ epic: E04
 milestone: v2
 abstract: "Web compiles against dart:io today, so nothing runs in a browser at all"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 8
 confidence: 7

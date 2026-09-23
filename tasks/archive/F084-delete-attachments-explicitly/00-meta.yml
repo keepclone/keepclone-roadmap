@@ -5,7 +5,7 @@ epic: E15
 milestone: v2
 abstract: "Removing a picture deletes it; the sweep and its guards go"
 components:
-  - frontend
+  - mobile
   - backend
 depends_on:
   - F083

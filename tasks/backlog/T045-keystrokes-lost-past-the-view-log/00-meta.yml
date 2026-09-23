@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The view log keeps 64 entries, so a burst past that during an open composition refuses the edit outright and the shell repaints from the note - the characters in flight are neither applied nor resent
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 6

@@ -7,7 +7,7 @@ milestone: v4
 abstract: "Enrolment that beats typing a key"
 components:
   - backend
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 8

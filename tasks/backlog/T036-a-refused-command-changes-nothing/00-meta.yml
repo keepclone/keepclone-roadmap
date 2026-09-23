@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Only one out-of-phase test asserts that nothing moved on disk or in the SecureStore; the Enrol cases while Open and the NoAccount cases assert the Failure alone - and CreateAccount is accepted in the Open phase while the page's chart does not list it
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 8

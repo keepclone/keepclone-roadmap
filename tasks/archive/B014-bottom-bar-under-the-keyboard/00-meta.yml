@@ -5,7 +5,7 @@ epic: E02
 milestone: v1
 abstract: "The bar the editor is driven from is covered by the keyboard the moment typing starts"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 9

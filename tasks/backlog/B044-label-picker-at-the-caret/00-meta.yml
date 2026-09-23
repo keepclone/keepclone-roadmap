@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Typing # opens the label picker as a card below the whole body field rather than beside the caret, so on a long note the matches are off screen while the person is still typing the name
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 8

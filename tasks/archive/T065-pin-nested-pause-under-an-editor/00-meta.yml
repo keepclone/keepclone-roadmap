@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   No test says that OpenNotesView.pausedDuring, run under a pause already standing, leaves that pause standing when it resumes; a card tap during an Empty-trash run is exactly that case
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 3
 confidence: 7

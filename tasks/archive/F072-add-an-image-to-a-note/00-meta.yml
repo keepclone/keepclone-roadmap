@@ -5,7 +5,7 @@ epic: E02
 milestone: v2
 abstract: "Two of the add-to-note sheet's four placeholders"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F070
 impact: 8

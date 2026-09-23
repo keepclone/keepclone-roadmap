@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   A return on a line holding only a list marker deletes the marker and inserts no line, so the text field holds a line the core does not until the reconcile round trip lands and takes it away again
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 7

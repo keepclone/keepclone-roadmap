@@ -6,7 +6,7 @@ epic: E02
 milestone: v1
 abstract: "LateInitializationError when the editor is popped early"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 10

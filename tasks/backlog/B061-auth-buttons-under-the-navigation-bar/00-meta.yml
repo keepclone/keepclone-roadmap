@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The passphrase screen's Set passphrase button sits half under the navigation bar in portrait and cannot be scrolled clear, and in landscape the Devices screen's bottom button runs under the bar on the right
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 6
 confidence: 9

@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   A card's title has no line bound and no ellipsis, so a two-thousand-character title draws a card as tall as it likes - and the comment saying that is what Keep does was carried over from frontend/ without being checked
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 8

@@ -6,7 +6,7 @@ epic: E14
 milestone: v4
 abstract: "First run drops the user at an enrolment gate"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F002
 impact: 6

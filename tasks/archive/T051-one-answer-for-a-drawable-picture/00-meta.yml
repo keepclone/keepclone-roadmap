@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   attachment_of is written twice, in cards.rs and editor.rs, and the two spell the is-this-a-picture test differently - so the rule both functions exist to keep in one place is now in two
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 3
 confidence: 9

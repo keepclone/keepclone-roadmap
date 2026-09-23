@@ -6,7 +6,7 @@ epic: E06
 milestone: v1
 abstract: "The cited on-device check cannot run"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 6
 confidence: 6

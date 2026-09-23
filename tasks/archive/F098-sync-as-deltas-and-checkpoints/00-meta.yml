@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Over F101's engine, labels, settings and devices become Loro maps with their entry meaning and bootstrap, and notes sync as F097's document with a checkpoint rule, a ninety-day horizon, a checkpoint cut there and a copy for a device behind it
 components:
-  - frontend
+  - mobile
 depends_on:
   - F097
   - F101

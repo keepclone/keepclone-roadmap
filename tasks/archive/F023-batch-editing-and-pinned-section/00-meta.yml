@@ -6,7 +6,7 @@ epic: E14
 milestone: v1
 abstract: "Notes can only be acted on one at a time"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F014
   - F052

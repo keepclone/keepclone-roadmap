@@ -5,7 +5,7 @@ epic: E11
 milestone: v2
 abstract: "Colour five notes at once and they may swap places afterwards"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 3
 confidence: 9

@@ -5,7 +5,7 @@ epic: E11
 milestone: v2
 abstract: "A card shows its note's text with the note's own formatting stripped out of it"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F054
   - T020

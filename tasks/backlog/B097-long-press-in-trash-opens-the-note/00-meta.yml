@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   In the trash no gesture claims a long press, so it ends as a tap and opens the note in the read-only editor. Keep selects a trashed note on a long press; the old client (and F120) offered no selection in the trash
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 3
 confidence: 7

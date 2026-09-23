@@ -6,7 +6,7 @@ milestone: v5
 abstract: >-
   The JNI init and the verifier reqwest reads share a crate global, so two resolved majors of rustls-platform-verifier give a green build and a handshake failure on the phone, and nothing checks for it
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 7

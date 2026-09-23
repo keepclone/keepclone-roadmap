@@ -6,7 +6,7 @@ epic: E07
 milestone: v1
 abstract: "A dead constructor parameter, and an untested ordering primitive"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 9

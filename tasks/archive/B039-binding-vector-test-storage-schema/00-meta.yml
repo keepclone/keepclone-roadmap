@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   A documented toolbox command is red on main: the binding package's vector test pins the storage schema at 2, and storage has been at 5 since the later migrations landed
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 7

@@ -6,7 +6,7 @@ milestone: v2
 abstract: "With the caret in the title, the markup strip is still open and
   still formats the body behind it"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 6
 confidence: 9

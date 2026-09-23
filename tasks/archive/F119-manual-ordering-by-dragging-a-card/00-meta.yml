@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   the manual sort has no way to order anything: a card cannot be dragged to a new position
 components:
-  - frontend
+  - mobile
 depends_on:
   - F118
 impact: 5

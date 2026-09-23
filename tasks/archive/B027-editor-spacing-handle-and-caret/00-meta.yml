@@ -6,7 +6,7 @@ milestone: v2
 abstract: "Every number the editor lays a note out with was inherited rather
   than chosen; Keep's own figures are now measured"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 7

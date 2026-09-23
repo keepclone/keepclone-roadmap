@@ -5,7 +5,7 @@ epic: E02
 milestone: v4
 abstract: "A link opens on double-tap and shows nothing about itself"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F018
 impact: 6

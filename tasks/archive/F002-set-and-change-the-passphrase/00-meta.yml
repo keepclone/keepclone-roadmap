@@ -6,7 +6,7 @@ epic: E05
 milestone: v1
 abstract: "An account keeps the wrap it was born with"
 components:
-  - frontend
+  - mobile
 depends_on: []
 tags:
   - partially-built

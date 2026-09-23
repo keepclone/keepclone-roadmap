@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   mobile/'s drawer says Trash, Labels and Create new label are not built yet, so a trashed note cannot be restored or deleted for good and a label cannot be made, renamed or removed
 components:
-  - frontend
+  - mobile
 depends_on:
   - F112
   - F113

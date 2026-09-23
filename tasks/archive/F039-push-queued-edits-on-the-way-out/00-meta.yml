@@ -5,7 +5,7 @@ epic: E01
 milestone: v1
 abstract: "A note written just before closing waits for the next launch"
 components:
-  - frontend
+  - mobile
 depends_on:
   - T002
   - B002

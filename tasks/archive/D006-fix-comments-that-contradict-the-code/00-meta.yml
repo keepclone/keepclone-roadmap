@@ -7,7 +7,7 @@ milestone: v1
 abstract: "Comments contradict the code they sit on"
 components:
   - backend
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 9

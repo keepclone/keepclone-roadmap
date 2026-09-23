@@ -4,7 +4,7 @@ status: done
 epic: E01
 milestone: v2
 abstract: "A picture attached online and cut off mid-upload closes with no question"
-components: [frontend]
+components: [mobile]
 depends_on: [F091]
 impact: 4
 confidence: 6

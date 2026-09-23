@@ -6,7 +6,7 @@ epic: E09
 milestone: v1
 abstract: "Deleted notes are invisible until they purge"
 components:
-  - frontend
+  - mobile
 depends_on:
   - B004
   - F007

@@ -5,7 +5,7 @@ epic: E02
 milestone: v3
 abstract: "Keep exports voice memos, and an import that cannot play them lost them"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F070
 impact: 6

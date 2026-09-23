@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The check that no card's own pinned flag decides a section is a grep run by hand in one task's gate and recorded nowhere, so nothing tells the next reviewer to run it
 components:
-  - frontend
+  - mobile
 depends_on:
   - F118
 impact: 3

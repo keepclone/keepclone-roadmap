@@ -5,7 +5,7 @@ epic: E15
 milestone: v3
 abstract: "The sweep transfers O(account) every run to answer 'nothing to do'"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 6
 confidence: 7

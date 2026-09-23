@@ -7,7 +7,7 @@ milestone: v5
 abstract: "Designed in full, built not at all"
 components:
   - backend
-  - frontend
+  - mobile
 depends_on:
   - F002
 impact: 8

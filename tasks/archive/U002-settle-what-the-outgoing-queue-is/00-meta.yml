@@ -6,7 +6,7 @@ epic: E01
 milestone: v1
 abstract: "Unbounded local growth, contradicted invariant"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 6
 confidence: 9

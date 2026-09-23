@@ -5,7 +5,7 @@ epic: E01
 milestone: v1
 abstract: "A device that loses the connection goes on saying everything is synced for over two minutes"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 8

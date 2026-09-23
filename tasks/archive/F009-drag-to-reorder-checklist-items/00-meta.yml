@@ -6,7 +6,7 @@ epic: E10
 milestone: v2
 abstract: "Keep shows a drag handle per checkbox line"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F008
 impact: 7

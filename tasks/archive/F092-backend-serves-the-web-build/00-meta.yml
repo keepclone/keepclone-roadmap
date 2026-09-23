@@ -6,7 +6,7 @@ milestone: v2
 abstract: "A self-hosted install should be one URL, and a client on another origin needs CORS"
 components:
   - backend
-  - frontend
+  - mobile
 depends_on:
   - F090
 impact: 6

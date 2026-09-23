@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The collage chunks by three and puts the remainder first, so a card of seven pictures draws four where a card of six draws six - the two-row bound that was meant to make every card the same height makes it depend on the count
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 9

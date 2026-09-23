@@ -5,7 +5,7 @@ epic: E01
 milestone: v1
 abstract: "A payload from another app generation is decoded by guesswork"
 components:
-  - frontend
+  - mobile
 depends_on:
   - T015
   - B003

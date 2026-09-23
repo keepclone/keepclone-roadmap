@@ -6,7 +6,7 @@ epic: E10
 milestone: v2
 abstract: "Keep moves checked items and nests one level under a parent"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F008
   - F009

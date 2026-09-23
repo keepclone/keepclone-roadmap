@@ -5,7 +5,7 @@ epic: E01
 milestone: v5
 abstract: "Delivery of a queued edit still depends on the app being opened"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F039
 impact: 6

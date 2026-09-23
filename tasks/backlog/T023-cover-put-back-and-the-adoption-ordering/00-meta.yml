@@ -8,7 +8,7 @@ abstract: >-
   refuse and no test that drives it, and the adoption test beside it
   passes against the ordering it is meant to guard
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 8

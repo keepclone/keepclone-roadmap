@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   With checkboxes shown Keep's editor is one field per line, and none of it exists in mobile/: no checkbox, no indent, no drag reorder, no checked section and no checklist menu
 components:
-  - frontend
+  - mobile
 depends_on:
   - F112
   - F113

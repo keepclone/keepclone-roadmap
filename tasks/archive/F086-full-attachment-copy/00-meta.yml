@@ -5,7 +5,7 @@ epic: E15
 milestone: v2
 abstract: "Offline-first means the pictures too, not only what was scrolled to"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F085
 impact: 6

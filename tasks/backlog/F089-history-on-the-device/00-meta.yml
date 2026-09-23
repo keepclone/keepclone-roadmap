@@ -5,7 +5,7 @@ epic: E15
 milestone: v4
 abstract: "The versions the server holds, kept locally, fetched after everything else"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 5

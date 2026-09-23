@@ -7,7 +7,7 @@ milestone: v5
 abstract: "The blind server is trusted to be honest about order"
 components:
   - backend
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 3

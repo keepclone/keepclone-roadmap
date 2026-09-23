@@ -7,7 +7,7 @@ milestone: v5
 abstract: >-
   The shell F100 builds for Android, on iOS for the first time: the core as an .xcframework, the keychain behind the secure-storage port; cannot be executed until there is a macOS machine to build on
 components:
-  - frontend
+  - mobile
 depends_on:
   - F100
 impact: 4

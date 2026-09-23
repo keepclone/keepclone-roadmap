@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   No Flutter tree can build the core for a phone: mobile/ does not exist, no Android target is pinned, and the TLS route ADR-0042 decided is not in the tree
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 9
 confidence: 8

@@ -6,7 +6,7 @@ epic: E01
 milestone: v1
 abstract: "A killed app drops the debounced edit's queue row"
 components:
-  - frontend
+  - mobile
 depends_on:
   - U002
 impact: 9

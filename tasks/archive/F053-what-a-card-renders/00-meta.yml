@@ -5,7 +5,7 @@ epic: E11
 milestone: v1
 abstract: "Every card reads and parses its own note's document while it builds"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 6
 confidence: 9

@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   setNoteSort and setNoteLayout sit in the CoreSync extension though they are device settings, by accident; and the sentence the list says when a sort write is refused has no list-screen test
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 2
 confidence: 8

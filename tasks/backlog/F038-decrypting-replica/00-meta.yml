@@ -7,7 +7,7 @@ milestone: v5
 abstract: "A sanctioned way to read your own data server-side"
 components:
   - backend
-  - frontend
+  - mobile
 depends_on:
   - F021
 impact: 4

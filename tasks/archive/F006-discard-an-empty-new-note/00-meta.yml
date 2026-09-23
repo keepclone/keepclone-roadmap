@@ -6,7 +6,7 @@ epic: E02
 milestone: v1
 abstract: "Backing out of a new note leaves an empty one"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 8

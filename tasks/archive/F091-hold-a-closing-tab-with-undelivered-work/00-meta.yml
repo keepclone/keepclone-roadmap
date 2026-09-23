@@ -5,7 +5,7 @@ epic: E01
 milestone: v2
 abstract: "A tab closes with no exit grace, and the last edit waits for the next visit"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F090
 impact: 5

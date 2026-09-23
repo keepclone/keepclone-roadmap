@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   the list draws notes and cannot act on them: no selection, no batch bar, no sort sheet, and the drawer's Archive and label entries do not swap the view
 components:
-  - frontend
+  - mobile
 depends_on:
   - F112
 impact: 8

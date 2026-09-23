@@ -5,7 +5,7 @@ epic: E02
 milestone: v1
 abstract: "A tap that does not move the caret leaves the keyboard closed, and an empty note cannot get it back"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F047
 impact: 7

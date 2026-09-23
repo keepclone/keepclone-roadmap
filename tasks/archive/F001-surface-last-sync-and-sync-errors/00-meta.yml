@@ -6,7 +6,7 @@ epic: E01
 milestone: v1
 abstract: "Syncing fine and broken for a week look identical"
 components:
-  - frontend
+  - mobile
 depends_on:
   - T002
   - F039

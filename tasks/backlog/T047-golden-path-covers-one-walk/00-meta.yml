@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The golden-path fixture holds ten steps of opening a view and typing a note, so the replaying fake throws UnimplementedError the moment a test drives a sync pass, a transfer or anything to do with trash or labels - and its one note never shows checkboxes, so the Dart checklist-row decoder has only read empty arrays
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 6
 confidence: 8

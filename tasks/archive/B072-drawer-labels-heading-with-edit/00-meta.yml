@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The phone's drawer lists "Labels" as an entry of its own; the old client, like Keep, heads the label list with a "Labels" title and an "Edit" text button on the same line that opens the labels screen
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 3
 confidence: 9

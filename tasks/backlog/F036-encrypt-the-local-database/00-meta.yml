@@ -6,7 +6,7 @@ epic: E05
 milestone: v5
 abstract: "Notes are plaintext at rest on the device"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F031
 impact: 6

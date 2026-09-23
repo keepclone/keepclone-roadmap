@@ -6,7 +6,7 @@ milestone: v4
 abstract: >-
   Under the manual order a card can only be moved by dragging it; a checklist item's handle offers Move up and Move down to a screen reader, and a card offers nothing, so a person using TalkBack cannot reorder notes
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 7

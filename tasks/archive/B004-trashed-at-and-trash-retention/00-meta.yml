@@ -6,7 +6,7 @@ epic: E01
 milestone: v1
 abstract: "Retention is measured from the wrong clock"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 9

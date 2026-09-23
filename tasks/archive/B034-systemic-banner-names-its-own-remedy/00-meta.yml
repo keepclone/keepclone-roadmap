@@ -5,7 +5,7 @@ epic: E01
 milestone: v4
 abstract: "The systemic banner names the whole status's remedy, so a full account, a held note or staleness speaks for a held settings record"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 3
 confidence: 8

@@ -6,7 +6,7 @@ milestone: v2
 abstract: "A selection in the note body offers nothing and is drawn with
   nothing - no toolbar, and handles painted transparent at zero size"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 8
 confidence: 9

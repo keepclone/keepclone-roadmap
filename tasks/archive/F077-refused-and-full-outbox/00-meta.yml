@@ -5,7 +5,7 @@ epic: E01
 milestone: v2
 abstract: "A full account pauses what adds and says how to free space; a refused attachment says so on its tile"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F035
   - F084

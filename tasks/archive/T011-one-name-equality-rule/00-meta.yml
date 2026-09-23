@@ -6,7 +6,7 @@ epic: E08
 milestone: v1
 abstract: "Names sort by one rule and match by another"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 8

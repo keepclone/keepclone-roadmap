@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Every caret move mints an anchor in the core's editor session and there is no release command, so a long editing session accumulates one unreleased anchor per keystroke until the note is closed
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 8

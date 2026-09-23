@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The core reaches a plain http:// server from a release build and nobody has decided whether it should: ADR-0042 records the measurement and takes no position, so the enrolment screen has no rule to follow
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 6

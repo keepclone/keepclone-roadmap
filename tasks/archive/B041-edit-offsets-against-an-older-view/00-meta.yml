@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   an editor operation carries an offset counted in the text the shell shows, so a character typed while a remote edit has reached the core and not yet the field lands shifted; the core rebases the offset against the view the operation names
 components:
-  - frontend
+  - mobile
 depends_on:
   - F113
 impact: 7

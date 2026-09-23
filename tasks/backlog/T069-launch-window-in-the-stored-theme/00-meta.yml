@@ -6,7 +6,7 @@ milestone: v4
 abstract: >-
   The Android launch window follows the phone's night mode, not the app's stored choice, so a dark choice on a light phone flashes a light window before the dark first frame; the old client had the same window
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 2
 confidence: 7

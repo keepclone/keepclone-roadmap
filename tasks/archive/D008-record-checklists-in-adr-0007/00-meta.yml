@@ -6,7 +6,7 @@ epic: E10
 milestone: v2
 abstract: "The ADR states the model, not the mechanics"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F008
   - F009

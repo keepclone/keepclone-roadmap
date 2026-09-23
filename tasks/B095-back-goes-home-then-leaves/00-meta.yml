@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Every drawer destination (Archive, Trash since B071, each label) replaces what the one notes list shows, and back from any of them leaves the app, as the old client's did. The maintainer wants Keep's rule: back from any destination other than Notes goes to the Notes home screen, and only back from Notes leaves the app
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 8

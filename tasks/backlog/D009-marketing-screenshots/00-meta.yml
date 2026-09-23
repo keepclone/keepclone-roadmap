@@ -6,7 +6,7 @@ epic: E14
 milestone: v5
 abstract: "Show the app as it actually looks"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F023
   - F024

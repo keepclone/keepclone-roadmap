@@ -8,7 +8,7 @@ milestone: v1
 abstract: "The single backlog is not linked from where anyone starts"
 components:
   - backend
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 8

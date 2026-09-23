@@ -4,7 +4,7 @@ status: done
 epic: E04
 milestone: v2
 abstract: "A cold load of the web client fetches Roboto from Google, on a self-hosted install"
-components: [frontend]
+components: [mobile]
 depends_on: []
 impact: 4
 confidence: 8

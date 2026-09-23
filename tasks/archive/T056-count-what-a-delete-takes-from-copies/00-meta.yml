@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Under ADR-0040 a fork copy owns its text, its pictures and its history, so what a purge of its original takes from it is always nothing; record that where the next reader looks, pin it with core tests, and build no count
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 9

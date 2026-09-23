@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Every scenario in the no-secret walk either says the kit is saved or refuses the settings read, so the two dialogs that could show a secret are never on screen while the walk is looking
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 9

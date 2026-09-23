@@ -5,7 +5,7 @@ epic: E01
 milestone: v2
 abstract: "A note stops waiting for its bytes; transfers leave the record flush"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F084
 impact: 7

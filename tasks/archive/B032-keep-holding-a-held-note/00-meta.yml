@@ -5,7 +5,7 @@ epic: E01
 milestone: v2
 abstract: "A version arriving for a held note is applied, then reverted by the release"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 8

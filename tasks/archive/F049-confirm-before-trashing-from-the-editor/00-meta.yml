@@ -5,7 +5,7 @@ epic: E02
 milestone: v1
 abstract: "Delete in the editor's more menu trashes and closes the note with no question asked"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 9

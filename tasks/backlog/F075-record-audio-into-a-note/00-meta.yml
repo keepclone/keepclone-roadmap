@@ -5,7 +5,7 @@ epic: E02
 milestone: v4
 abstract: "The last of the add-to-note sheet's four placeholders"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F070
   - F073

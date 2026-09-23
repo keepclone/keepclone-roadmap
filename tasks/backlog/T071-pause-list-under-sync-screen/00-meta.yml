@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   SyncStatusAction pushes the sync screen without the list's pausedDuring, so the list's view keeps reprojecting under it, and once F135 opens an editor from the sync screen it reprojects on every keystroke; correct, only slower
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 3
 confidence: 8

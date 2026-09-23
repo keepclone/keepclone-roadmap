@@ -6,7 +6,7 @@ epic: E02
 milestone: v1
 abstract: "Session state forks from the database"
 components:
-  - frontend
+  - mobile
 depends_on:
   - U001
   - T016

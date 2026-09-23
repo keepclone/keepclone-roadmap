@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   PhaseChanged carries only the phase, so a shell dropped to NoAccount cannot tell a sign-out it asked for from a server that revoked or expired this device, and has nothing to say to the person
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 6
 confidence: 7

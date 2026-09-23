@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The umbrella of the phone shell's transition: a new Flutter tree in mobile/ over the core, the core's application API built once for both shells, frontend/ frozen as a reference; its description is the map the parts hang under
 components:
-  - frontend
+  - mobile
 depends_on:
   - F117
 impact: 10

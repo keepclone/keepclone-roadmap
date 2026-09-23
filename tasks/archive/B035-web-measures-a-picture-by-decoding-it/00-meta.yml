@@ -4,7 +4,7 @@ status: done
 epic: E11
 milestone: v2
 abstract: "A browser decodes a whole picture to learn its size, and a huge one kills the tab"
-components: [frontend]
+components: [mobile]
 depends_on: []
 impact: 4
 confidence: 7

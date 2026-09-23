@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   ADR-0039 and ADR-0032 bind frontend/ paths alone, so cairn adr for hands an agent working in mobile/ neither of the two decisions that govern the editor and the sync surface it is building
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 6
 confidence: 9

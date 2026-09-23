@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The label sheet over a selection is built and tested but the batch bar offers no label control, because nothing filled its coverage; once the core answers which labels a set of notes carries, wire it, with the old client's filter field and its offer to create a label on the spot
 components:
-  - frontend
+  - mobile
 depends_on:
   - F128
   - F118

@@ -5,7 +5,7 @@ epic: E02
 milestone: v5
 abstract: "A paste may carry formatting, never a block type"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F062
 impact: 4

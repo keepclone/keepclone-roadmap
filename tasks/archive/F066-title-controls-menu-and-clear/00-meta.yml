@@ -6,7 +6,7 @@ milestone: v2
 abstract: "The checkbox menu moves off the app bar to the title's top-right,
   and a clear button appears at the end of the title"
 components:
-  - frontend
+  - mobile
 depends_on:
   - B027
 impact: 6

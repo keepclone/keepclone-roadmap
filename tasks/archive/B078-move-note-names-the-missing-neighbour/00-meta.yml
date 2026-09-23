@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   refused() puts the moved note's id into Failure::NoSuchNote when a neighbour the drop named is gone, so a shell cannot tell "your note is gone" from "a neighbour moved away" and cannot recover the right way
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 3
 confidence: 8

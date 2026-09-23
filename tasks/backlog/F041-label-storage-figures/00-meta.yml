@@ -5,7 +5,7 @@ epic: E15
 milestone: v4
 abstract: "The one surface ADR-0016 names for storage figures has none"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F027
 impact: 3

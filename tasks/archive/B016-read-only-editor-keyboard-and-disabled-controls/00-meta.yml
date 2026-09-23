@@ -5,7 +5,7 @@ epic: E02
 milestone: v1
 abstract: "A read-only note raises the keyboard when its body is tapped, and its disabled controls say nothing at all"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 8

@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The guard that stops a device revoking itself trusts the server's `current` flag on the listing, although the core holds its own device_id and the listing already carries one to compare it against
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 8

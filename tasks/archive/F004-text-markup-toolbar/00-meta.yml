@@ -6,7 +6,7 @@ epic: E02
 milestone: v1
 abstract: "No way to format text from the UI"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F003
 impact: 9

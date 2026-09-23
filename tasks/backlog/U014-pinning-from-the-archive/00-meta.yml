@@ -6,7 +6,7 @@ milestone: v4
 abstract: >-
   Keep unarchives a note that is pinned from the archive and neither shell does, because pinned and archived are independent axes in the core - and nobody has decided which behaviour this app wants
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 7

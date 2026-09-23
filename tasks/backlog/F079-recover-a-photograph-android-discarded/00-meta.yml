@@ -5,7 +5,7 @@ epic: E02
 milestone: v4
 abstract: "A low-memory kill mid-capture loses the picture silently"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F072
 impact: 4

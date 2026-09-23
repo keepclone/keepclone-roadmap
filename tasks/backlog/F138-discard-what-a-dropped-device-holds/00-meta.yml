@@ -6,7 +6,7 @@ milestone: v4
 abstract: >-
   After the server refuses a device's token, its keyring and notes stay on it by design; the connect screen offers only to join again, and no screen reaches the SignOut the core already accepts in NoAccount, so a person cannot remove a dropped account's data without joining another
 components:
-  - frontend
+  - mobile
 depends_on:
   - F131
 impact: 4

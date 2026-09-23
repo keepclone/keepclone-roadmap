@@ -7,7 +7,7 @@ milestone: v1
 abstract: "auth and account form a package cycle, and sync writes device rows it does not own"
 components:
   - backend
-  - frontend
+  - mobile
 depends_on: []
 impact: 6
 confidence: 9

@@ -6,7 +6,7 @@ epic: E14
 milestone: v1
 abstract: "The rank machinery has no writer"
 components:
-  - frontend
+  - mobile
 depends_on:
   - T008
   - F023

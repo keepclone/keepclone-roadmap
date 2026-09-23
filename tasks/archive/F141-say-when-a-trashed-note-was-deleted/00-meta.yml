@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The old client headed a note's actions sheet "Edited X ago", and a trashed note's "Deleted X ago"; mobile's more sheet says neither, though Note's updated_at and F139's trashed_at carry the seconds
 components:
-  - frontend
+  - mobile
 depends_on:
   - F139
   - F140

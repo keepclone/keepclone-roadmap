@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Recovering from a dropped view empties the held cards before it knows the recovery will work, so a refusal on the redraw that follows leaves the notifier holding nothing and the list flashes to empty
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 8

@@ -6,7 +6,7 @@ epic: E10
 milestone: v2
 abstract: "The checkbox toggle Keep's users expect"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F004
 impact: 9

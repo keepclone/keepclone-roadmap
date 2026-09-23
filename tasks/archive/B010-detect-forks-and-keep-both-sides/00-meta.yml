@@ -5,7 +5,7 @@ epic: E01
 milestone: v1
 abstract: "A concurrent edit silently overwrites, and the pusher diverges"
 components:
-  - frontend
+  - mobile
   - backend
 depends_on:
   - T004

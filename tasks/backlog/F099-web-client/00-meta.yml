@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   A web page over the core in a worker: React, URLs, one editable body as the input layer, the grid laid out as Keep lays it out, installable
 components:
-  - frontend
+  - mobile
 depends_on:
   - F097
   - F098

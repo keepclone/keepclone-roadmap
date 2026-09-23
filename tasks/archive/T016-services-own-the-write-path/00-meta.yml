@@ -5,7 +5,7 @@ epic: E07
 milestone: v1
 abstract: "Business rules and the transaction rule live in the repositories"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 6
 confidence: 9

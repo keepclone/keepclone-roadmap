@@ -5,7 +5,7 @@ epic: E08
 milestone: v1
 abstract: "Labelling a note offers only labels that exist, and 'Create new label' opens a page that creates nothing"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 9

@@ -6,7 +6,7 @@ epic: E05
 milestone: v4
 abstract: "Lock the notes without signing the device out"
 components:
-  - frontend
+  - mobile
 depends_on:
   - B003
   - D006

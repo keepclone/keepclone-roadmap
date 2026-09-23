@@ -6,7 +6,7 @@ epic: E14
 milestone: v4
 abstract: "Every string is hardcoded English"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 8

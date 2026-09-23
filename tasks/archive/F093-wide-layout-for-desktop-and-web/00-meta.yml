@@ -5,7 +5,7 @@ epic: E14
 milestone: v4
 abstract: "Two columns of huge cards on a wide window is a phone layout stretched"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 6

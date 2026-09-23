@@ -5,7 +5,7 @@ epic: E11
 milestone: v2
 abstract: "Title runs A→Z and nothing offers Z→A"
 components:
-  - frontend
+  - mobile
 depends_on:
   - B008
 impact: 3

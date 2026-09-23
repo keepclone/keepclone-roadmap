@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The note editor is 7.6k lines of Dart over AppFlowy and a Dart EditorSession; mobile/ needs the same screen over the core's session, with one text field over the body and no editor package at all
 components:
-  - frontend
+  - mobile
 depends_on:
   - F108
   - F110

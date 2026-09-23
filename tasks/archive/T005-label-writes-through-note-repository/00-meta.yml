@@ -6,7 +6,7 @@ epic: E07
 milestone: v1
 abstract: "A side door around the note funnel"
 components:
-  - frontend
+  - mobile
 depends_on:
   - B004
   - T016

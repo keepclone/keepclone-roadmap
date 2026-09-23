@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   In the mobile editor a label chip and the more menu's Labels entry both say "not built yet", where the old client opened its label screen for the one note from each; the batch bar's label sheet over a set of one is that screen
 components:
-  - frontend
+  - mobile
 depends_on:
   - F128
   - F129

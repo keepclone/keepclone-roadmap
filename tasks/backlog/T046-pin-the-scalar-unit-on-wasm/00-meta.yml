@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Every application submodule is compiled out on wasm32, so the offset transform B041 rests on is never built or run for the browser and the claim that its unit is the Unicode scalar is argued from crate features alone
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 6
 confidence: 8

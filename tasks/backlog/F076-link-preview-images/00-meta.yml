@@ -5,7 +5,7 @@ epic: E02
 milestone: v4
 abstract: "Keep previews a pasted link; here the fetch would come from the user's own device"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F070
   - F063

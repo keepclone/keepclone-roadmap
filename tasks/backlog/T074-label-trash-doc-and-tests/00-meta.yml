@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Two gaps found preparing B075: renaming a trashed label, or creating one under a trashed label's name, brings the label back out of the trash, and no doc says so; and Trash or Restore of a label already deleted for good has no test
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 3
 confidence: 8

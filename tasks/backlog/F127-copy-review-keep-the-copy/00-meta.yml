@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The copy review in mobile/ offers Keep both and Delete the copy; the Dart client offered three, and the one missing is the outcome where the copy wins - so a person who came back after the horizon can keep both notes or throw their own edit away, and nothing else
 components:
-  - frontend
+  - mobile
 depends_on:
   - F115
   - F139

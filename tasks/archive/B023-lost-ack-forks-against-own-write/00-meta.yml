@@ -5,7 +5,7 @@ epic: E01
 milestone: v2
 abstract: "One lost push ack, and the device makes a conflict copy of its own text"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 6
 confidence: 9

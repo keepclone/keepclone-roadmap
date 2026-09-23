@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Card.labels and Note.labels carry label names and no command answers a note's label ids, so the list's label sheet cannot say which labels a selection has all, some or none of without comparing names in Dart
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 6
 confidence: 8

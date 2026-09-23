@@ -5,7 +5,7 @@ epic: E02
 milestone: v1
 abstract: "A newline in the body opens a gap wider than a line, and an empty body says nothing"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 6
 confidence: 8

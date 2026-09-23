@@ -5,7 +5,7 @@ epic: E09
 milestone: v2
 abstract: "Deleting a note silently deletes the past of every copy of it"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F013
 impact: 5

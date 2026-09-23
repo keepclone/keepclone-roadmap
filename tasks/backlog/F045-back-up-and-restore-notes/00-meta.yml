@@ -5,7 +5,7 @@ epic: E12
 milestone: v3
 abstract: "There is no copy of an account a user can hold"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 8
 confidence: 8

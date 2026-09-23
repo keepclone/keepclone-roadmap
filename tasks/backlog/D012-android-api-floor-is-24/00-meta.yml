@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Nothing records which Android versions this app supports: the floor is API 24 because the Flutter tool enforces it, and the only writing that argues a floor is a comment in a tree F117 freezes as a reference and the maintainer will remove
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 3
 confidence: 7

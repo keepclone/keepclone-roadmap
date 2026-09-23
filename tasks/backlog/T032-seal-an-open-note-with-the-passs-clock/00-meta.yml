@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   A pass reads the clock, then the open-note seal reads it again and writes the later of the two as the due date, so an open note can miss the very pass that brought it due
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 8

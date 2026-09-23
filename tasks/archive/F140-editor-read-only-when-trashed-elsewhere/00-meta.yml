@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The mobile editor's readOnly is a parameter only the trash screen sets, so a note trashed on another device while open stays editable after the core re-reads it; the old client froze the editor in place from the note's own trashedAt
 components:
-  - frontend
+  - mobile
 depends_on:
   - F139
 impact: 6

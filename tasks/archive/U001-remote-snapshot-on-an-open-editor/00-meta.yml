@@ -8,7 +8,7 @@ epic: E02
 milestone: v1
 abstract: "Remote edit silently lost under a live editor"
 components:
-  - frontend
+  - mobile
 depends_on:
   - B010
 impact: 9

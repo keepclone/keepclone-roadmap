@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The kit offer fires from build() on every rebuild in the open phase and is kept to one by two module-level booleans, so the double-offer race is guarded rather than removed
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 8

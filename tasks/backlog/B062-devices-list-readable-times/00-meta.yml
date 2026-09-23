@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The Devices screen shows Last seen and Created as the server's raw ISO timestamps with microseconds, where the old client said how long ago
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 9

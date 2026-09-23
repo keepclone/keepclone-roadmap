@@ -7,7 +7,7 @@ milestone:
 abstract: "Keep exports images, drawings and audio"
 components:
   - backend
-  - frontend
+  - mobile
 depends_on: []
 impact: 9
 confidence: 5

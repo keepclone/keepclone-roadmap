@@ -6,7 +6,7 @@ milestone: v2
 abstract: "The copy of a parent is drawn at full strength, so it reads as
   the liveliest line in the checked section"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 4
 confidence: 8

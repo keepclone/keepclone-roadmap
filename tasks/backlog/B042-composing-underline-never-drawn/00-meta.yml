@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   NoteBodyController.buildTextSpan ignores withComposing, so the region an IME is still composing is drawn like settled text on every keyboard - and checklist mode multiplies it by one field per row
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 7
 confidence: 9

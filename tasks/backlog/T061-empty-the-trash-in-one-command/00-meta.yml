@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The core has no command over a set of notes, so emptying the trash and every batch action on the list is a loop in the shell - and what a half-finished batch means gets decided twice, once per shell
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 5
 confidence: 7

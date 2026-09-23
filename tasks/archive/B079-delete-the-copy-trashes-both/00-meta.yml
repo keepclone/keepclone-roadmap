@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The copy review treats the original as gone only when the core answers NoSuchNote, but a note trashed on another device opens and reads as live, so the review still offers Delete the copy and choosing it leaves both the note and its copy in the trash
 components:
-  - frontend
+  - mobile
 depends_on:
   - F139
 impact: 6

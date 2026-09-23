@@ -7,7 +7,7 @@ abstract: "The app bar's actions touch the screen edge, every control on a
   coloured note stays grey, and the bars over it paint a band the note is
   not wearing"
 components:
-  - frontend
+  - mobile
 depends_on: []
 impact: 6
 confidence: 9

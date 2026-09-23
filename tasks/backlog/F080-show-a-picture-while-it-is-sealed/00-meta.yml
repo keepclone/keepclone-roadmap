@@ -5,7 +5,7 @@ epic: E02
 milestone: v4
 abstract: "Keep draws a picked picture at once; this draws it when the seal lands"
 components:
-  - frontend
+  - mobile
 depends_on:
   - F072
 impact: 6
