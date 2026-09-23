@@ -85,3 +85,76 @@ leave the subscription uncancelled            -> closed-review row red
 - The race (Risks): a counter; a read that finishes after a newer one
   started draws nothing. Not tested — the fake answers synchronously, so
   two reads cannot interleave without a new seam in the fake.
+
+## Review (fresh reviewer, branch `review/B079`)
+
+### Seams
+
+`4bb363d` rebased onto `cfd1ad4` (B070's editor composing carry) with no
+conflict: B070 touched `mobile/lib/notes/editor` and its tests, this
+touches `mobile/lib/sync` and `mobile/test/sync`; nothing shared.
+
+### Gate
+
+```text
+at 68955ac (executor's commit, rebased)
+fvm dart format .     Formatted 178 files (0 changed)
+fvm flutter analyze   No issues found!
+fvm flutter test      +1175: All tests passed!
+after the review fixes (bc5a78a)
+fvm dart format .     Formatted 178 files (0 changed)
+fvm flutter analyze   No issues found!
+fvm flutter test      +1178: All tests passed!
+```
+
+### Mutations (copy_notice_test.dart, final state, file restored after)
+
+```text
+M1  drop the note's trashedAt from _compared   -> trash row, remote-trash row red
+M2  copyAloneExplanation for a trashed note    -> same two red
+M3  _compared always null                      -> live row, remote-trash, race,
+                                                  +3 existing red
+M4  drop the copy's trashedAt test             -> both trashed-copy rows red
+M5  drop the subscription                      -> both remote rows (+ still-opening) red
+M6  match copyId only                          -> remote note-trash (+ still-opening) red
+M7  match noteId only                          -> remote copy-trash red
+M8  leave the subscription uncancelled         -> closed-review row red
+M9  any origin, not Remote only                -> all green (V4 is a choice, not
+                                                  a safety rule; see findings)
+M10 drop the read counter                      -> race row red (green before the
+                                                  seam was added)
+M11 Keep both always says "both"               -> copy-alone and trashed rows red
+M12 read on after the screen went              -> both close-mid-read rows red
+M13 open after the screen went, not closed     -> still-opening row red
+M14 no mounted check after the open            -> still-opening row red
+```
+
+### Changes
+
+- The race (Risks) now has a test. `_HeldReply`, local to the test file,
+  wraps `FakeCoreClient` and delivers one chosen reply only on release;
+  `test/support/` untouched. A note trashed then restored elsewhere,
+  with the first read's answer held, ends on the restored note (M10 red).
+- Defect: a read under way when the screen went leaked a note session.
+  `dispose` closes what `_opened` held when it ran; a re-read that
+  straddled it went on to open the note (or finished opening the copy)
+  and nothing closed it. B079's re-read made the window every remote
+  change, not only the first spinner. `_readNote` now closes a note
+  whose open finished after the screen went; `_read` does not start the
+  second read then. Two tests, each seen red first.
+- `keepBothExplanation` said "neither is marked any more", the old
+  client's wording for a card mark this shell never draws. Inside the
+  boundary (copy_words.dart, the outcome this task already re-worded
+  for the copy-alone case): now "Both stay as separate notes, and the
+  banner stops coming back.", matching `keepTheCopyExplanation`.
+- `mobile/doc/architecture/sync.md`: the re-read paragraph says what a
+  read still under way at close does.
+
+### Wording against the old client
+
+The old client's `_Dangling` (trashed or purged original) showed the
+copy alone and *Got it*; this keeps *Keep both* with a sentence (V5),
+and gives the trashed original its own true sentence (V2). *Keep mine*
+is not built (F127); `_Review`'s `compared != null` block is where it
+goes, beside *Delete the copy*, and the layout is a list of `_Outcome`s
+with room for a third.

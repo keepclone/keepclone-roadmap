@@ -2,6 +2,10 @@
 
 ## Commit
 
+`f7d96e7 (bc5a78a rebased onto fcec621, no seam)` on `review/B079`, one
+commit on `cfd1ad4` (the executor's `4bb363d`, rebased, with the
+review's fixes folded in).
+
 ```text
 fix(notes): never trash the copy of a note already in the trash
 
@@ -15,8 +19,10 @@ open went unseen.
 Only a note read and out of the trash is there to compare now; a
 trashed original leaves the copy alone with Keep both and a sentence
 saying where the note is, and a trashed copy leaves the notice alone.
-The review reads both again on a remote change to either. Where the
-copy stands alone, Keep both no longer promises two separate notes.
+The review reads both again on a remote change to either, and a read
+still under way when it closes closes what it opened. Keep both no
+longer promises two notes where the copy stands alone, nor a mark this
+app never draws.
 
 Closes B079
 ```
@@ -53,6 +59,7 @@ mobile/doc/architecture/sync.md: the table's trashed rows, when Delete
 fvm dart format .     0 changed
 fvm flutter analyze   No issues found!
 fvm flutter test      All tests passed (baseline 1131 + 7)
+after review          +1178 on cfd1ad4 (1175 + 3 review tests)
 ```
 
 Five new tests seen red before the screen changed; every mutation in
@@ -66,8 +73,8 @@ left for F127, which changes them.
 
 ## Follow-up
 
-- The race guard (a read overtaken by a newer one) has no test: the
-  fake answers synchronously.
+- The race guard has a test since the review (`_HeldReply` in the test
+  file); see `40-log.md`, Review.
 - F127 (*Keep mine*) goes in `_Review`'s `compared != null` block and
   should gain `depends_on: B079`, as the plan says; its "reads as
   trashed" criterion is covered here.
