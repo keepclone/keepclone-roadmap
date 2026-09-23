@@ -96,3 +96,14 @@ already puts deleting for good after the label trash.
 
 - A restore not yet pulled is still purged over (ADR-0013 r4's race);
   unchanged, as V7 says.
+
+## After review
+
+Final commit `b35575d` on `review/B075`: one commit on `cfd1ad4`, the
+executor's message unchanged. The review added one core test,
+`an_alias_of_a_label_deleted_forever_is_no_such_label`
+(`application_purge.rs`), pinning the alias-ending-at-a-purge case the
+description names; no production change. Gates on `b35575d`: core
+991 passed, 0 failed, 39 ignored, fmt and clippy clean; mobile 1169
+passed, analyze and format clean; regeneration changed nothing. The
+review's seams, mutations and gates are in `40-log.md`.
