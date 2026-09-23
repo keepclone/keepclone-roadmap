@@ -72,3 +72,31 @@ and the file restored (scratch script `F129-mutate.py`, not shipped).
 
 M13's first attempt did not compile (a `final` local assigned in the
 `catch`); the mutation was corrected to a non-final local and re-run.
+
+## Review: fix first (the coordinator's verdict)
+
+The code was right; one doc claim was false and four guards had no test
+pinning them.
+
+- **The selection claim was false.** `labels.md` and `notes-list.md`
+  said the sheet neither narrows nor clears the selection. In a label's
+  own view, taking that label off every note takes them out of the view,
+  and `_redraw`'s `keepOnly` empties the selection while the sheet is
+  still open. That behaviour is right (a note leaving the view leaves
+  the selection); both pages now say so.
+- **A second press on `Label` while the read was out opened a second
+  sheet.** The screen now holds `_labelling` across `openLabelSheet`.
+- The branch was rebased onto `b48d854` (B082, core only) and is still
+  one commit.
+
+New tests, each seen red (notes_list_label_test):
+
+| # | test | mutation | red |
+| --- | --- | --- | --- |
+| R2a | a tap under a filter applies the row tapped, not the one at its place in the whole answer | `apply(_labels[_drawn.indexOf(label)])` | no AddLabel(`l-ideas`); Work (All) removed instead |
+| R2b | after a refused tap the list is drawn again when the view changes | `_runForTheSheet` resumes only when nothing was refused | no ViewWindow after the ViewChanged |
+| R2c | after a tap the core did not answer the list is drawn again when the view changes | resume moved out of the `finally` | no ViewWindow after the ViewChanged |
+| R2d | the keyboard's submit while a tap is out sends nothing | `if (_busy) return;` dropped from `_send` | 2 CreateLabel, expected 1 |
+| R3 | a second press on Label while the read is out opens one sheet | `if (_labelling) return;` dropped | 2 LabelsCarried, expected 1 |
+
+The duplicated create sentences stay as they are (a tidy follow-up).

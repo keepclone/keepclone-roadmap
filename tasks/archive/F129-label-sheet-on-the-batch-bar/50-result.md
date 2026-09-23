@@ -79,7 +79,7 @@ registry:
 ```yaml
 fvm dart format .:     0 changed
 fvm flutter analyze:   No issues found
-fvm flutter test:      +1105, All tests passed (baseline +1078)
+fvm flutter test:      +1110, All tests passed (baseline +1078)
 cairn arch check:      identical to the baseline (10 unused-via
                        notices, none under mobile/)
 grep lines (plan):     all as expected; `toLowerCase` only in
@@ -87,7 +87,7 @@ grep lines (plan):     all as expected; `toLowerCase` only in
 ```
 
 Every load-bearing test in the plan's table was seen red against its
-mutation (`40-log.md`, M1–M14). Not run on a device.
+mutation (`40-log.md`, M1–M14 and R2a–R3). Not run on a device.
 
 ## Documentation
 
