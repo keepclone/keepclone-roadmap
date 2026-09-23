@@ -51,3 +51,53 @@ The status edit to `in-progress` in `00-meta.yml` was refused by the
 session's permission guard (a shared resource), and the lead's
 instruction was not to run a writing roady command, so `roady task
 review F135` was not run either: the status still reads `ready`.
+
+## Review
+
+Fresh reviewer, on `review/F135` cut from `d1d48d2`.
+
+### Gate
+
+- `fvm dart format .` 0 changed; `fvm flutter analyze` no issues;
+  `fvm flutter test` 1313 passed — at `d1d48d2`, and again after the
+  change below.
+- `cairn arch check`: the same 10 core-registry "unused" notices;
+  `sync -> editor` declared and used.
+- `grep -rln note_editor_screen.dart mobile/lib/sync`:
+  `set_aside_card.dart` only. No line over 80 characters.
+
+### Mutations
+
+Each on `set_aside_card.dart`, run on `test/sync/sync_screen_test.dart`,
+restored after.
+
+| # | Mutation | Red |
+|---|---|---|
+| T1 | itemCount draws at most one entry | T1, T3 |
+| T2 | empty rule tests held and quarantined only | T2 |
+| T3 | every card carries the first entry | T1, T3 |
+| T4 | entries copied once into a `late final` in the state | T4 |
+| order | cards drawn before the held and quarantined rows | "they follow the held and quarantined rows" |
+| refused | a refused rows read draws its sentence alone | "a list of rows the core will not give leaves them drawn" |
+| presence | `_open` hands the editor no presence | green at `d1d48d2`; T3 after the change |
+
+### Change
+
+- T3 now also checks that the pushed editor holds this screen's
+  presence (`identicalTo(world.presence)`), and is named for it.
+  Before, dropping `presence:` from `_open` left every test green, and
+  a picture "waiting for space" would have said nothing in an editor
+  opened from here.
+
+### Re-derived on paper, no defect
+
+- The cards come from `widget.notesWithPicturesTooLarge` on every
+  build; `SyncScreen` redraws on the presence, so a status without the
+  note drops the card, also while the editor is on top of it.
+- `nothingIsSetAside` needs a finished read, no trouble, and all three
+  lists empty; a refusal sentence heads the list and the cards still
+  draw under it (`_say` clears the rows, so none from an older read
+  survive under the sentence).
+- Title through `recordTitleFor(RecordKind.note, id)`; the sentence's
+  singular and plural are `frontend/`'s `tooLargeSentenceFor` verbatim.
+- The action is a text button; no icon-only control was added.

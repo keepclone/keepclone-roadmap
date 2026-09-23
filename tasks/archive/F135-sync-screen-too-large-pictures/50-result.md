@@ -2,6 +2,9 @@
 
 ## Commit
 
+`215b376` on `review/F135`, one commit on `76ed6dd`: the executor's
+`d1d48d2` plus the reviewer's presence check in T3 (40-log.md, Review).
+
 ```text
 feat(sync): say on the sync screen which notes hold a too-large picture
 
