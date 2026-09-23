@@ -76,3 +76,56 @@ Committed on the branch as `0ef8704` (the brief asked for one squashed
 commit); the pre-commit hook's `cairn arch check` reported no findings.
 The status is left at `in-progress`: this run was told to run no
 writing roady command, so `roady task review` is the lead's.
+
+## Review
+
+Fresh reviewer, branch `review/T073`: `0ef8704` rebased onto
+`46b3ce5` (only D017's doc line between), one commit `01449a9`, the
+executor's message unchanged. No defect fixed, so no code changed.
+
+Gate (on `01449a9`):
+
+```text
+fvm dart format .     Formatted 203 files (0 changed)
+fvm flutter analyze   No issues found!
+fvm flutter test      +1341: All tests passed!
+greps                 "? 0 : null": none; the shadow phrases: none,
+                      also with each doc's lines joined
+boundary diff --stat  46b3ce5..HEAD over editor, app_theme, list/drag,
+                      trash_view: empty
+```
+
+Mutations, each applied alone to `lib/`, the two test files run, then
+restored (script `T073r-mutations.sh` in the scratchpad):
+
+| mutation | red |
+| --- | --- |
+| coloured card back to `fill == null ? 0 : null` | coloured flat, light and dark |
+| uncoloured card at the in-hand elevation | uncoloured flat, selected flat; mid-drag, drop, cancel, held-card |
+| hairline dropped | uncoloured outlined, light and dark |
+| selected card at the in-hand elevation | selected flat, light and dark; held-card |
+| `_float` without `inHand` | the copy in the hand casts a shadow |
+| `colours.shadow` in both modes | dark halo |
+| elevation from `selected`, not `inHand` | selected flat, light and dark; held-card |
+| `release()` leaves the overlay entry | after the drop; cancel shadow; the existing cancel test |
+
+All eight red, the held-card test among them (M2, M4, M7).
+
+On paper: every `NoteCard` site (masonry :204 for notes, archive and
+labels; trash_view :216; `_float`) passes no `inHand` but `_float`, so
+elevation is 0 everywhere else whatever the fill or brightness;
+`selected` never reaches `_elevation`. The in-hand values equal
+`RowInHand`'s (6, `shadow` in light, `onSurface` at 0.35 in dark).
+They are stated twice on purpose: `list` and `editor` both reach only
+`core`, `pictures` and `sync` in common, none of which owns theme, and
+neither reaches `app` (`app_theme.dart`); a shared home is a new edge.
+`_side` is unchanged.
+
+Frames (`T073-frames/`): at rest every card is flat in both modes,
+Default set off by its hairline, colours by their fill, the selected
+card by its border. In hand, light: a clear soft shadow under the card,
+reads as lifted. In hand, dark: the halo is there as a faint lighter
+band along the lower edge, most visible where the card overlaps
+another; on the bare ground it is barely seen at phone size, and the
+gold selected border does most of the lifting. Readable, but faint;
+V3 stays the maintainer's call.

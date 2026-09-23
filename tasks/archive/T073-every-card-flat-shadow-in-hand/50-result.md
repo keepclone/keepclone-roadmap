@@ -15,6 +15,9 @@
 
 ## Commit
 
+`01449a9` on branch `review/T073`, on `46b3ce5` (reviewed; the
+message unchanged).
+
 ```text
 feat(notes): draw every card flat, and lift only the card in hand
 
