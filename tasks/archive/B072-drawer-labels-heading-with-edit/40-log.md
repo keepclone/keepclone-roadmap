@@ -33,6 +33,23 @@ The mutation "put the `_ScreenTile` back" is taken in the heading's
 place rather than beside it: beside it, two `Labels` texts make the
 position check throw, red for a reason the test does not claim.
 
+## Review round (accept, with items)
+
+Two tests added, each red under its mutation and reverted:
+
+| Mutation | Red |
+| --- | --- |
+| `_LabelsHeading`'s `Padding` wrapped in `InkWell(onTap: onEdit, ...)` | "tapping the Labels title opens nothing and leaves the drawer open" — only that one; the suite before it did not catch this |
+| `Semantics(header: true, ...)` dropped around the title | "the Labels title is a heading to a screen reader" — only that one |
+
+The class comment grounds the heading-with-no-labels on the old client
+(its `app_drawer.dart:59` drew it unconditionally) and no longer claims
+Keep does: nobody checked Keep. Rebased onto 2bf9507 (B051, core only;
+no conflict). After the rebase `flutter analyze` flagged
+`containsSemantics` as deprecated (`deprecated_member_use`, info); the
+test uses `isSemantics`, the partial matcher that replaces it, and was
+seen red again under the header mutation.
+
 ## Plan correction
 
 `test/auth/no_secret_is_rendered_test.dart:326` walks the drawer's
