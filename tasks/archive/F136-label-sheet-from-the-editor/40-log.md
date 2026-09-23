@@ -70,4 +70,40 @@ the one run; it removes the same path the test protects.
 
 A mutation script's revert tripped once on an empty anchor and left
 the menu mutation in place; the row was restored by hand, and the
-gate's full run after all seven is green.
+gate's full run after all seven is green. The same happened with the
+guard mutation below, restored by hand likewise.
+
+## Review: four low items, and the rebase onto 9cb4bf5
+
+The branch was rebased onto 9cb4bf5 (F131 landed: `lib/auth`,
+`main.dart`'s phase route); it applied cleanly, touching none of F131's
+files.
+
+- **The `#` picker re-reads on close, rather than only clearing.**
+  Clearing alone left a `#token` already under the caret without the
+  new label until the next keystroke, since only a body change loads
+  the picker's labels. `_rereadLabels` reads them at once.
+- **The editor slice page reflowed** to 80 columns; its line 5, a
+  link, predates this task and was left.
+
+```yaml
+- test: two taps before the read answers open one sheet
+  mutation: `if (_labelling) return;` dropped
+  red: "Expected: <1>; Actual: <2>" (LabelsCarried sent twice)
+- test: a refused tap is said inside the sheet, counted
+  mutation: `on CoreRefused` dropped from _sendEach
+  red: "Found 0 widgets with text 1 note could not be labelled.
+        Try again." (the sheet said the core was unreachable)
+- test: a label made in the sheet is offered by the # picker at once
+  mutation: on close, `_labelsOnFile = null` only
+  red: "Found 0 widgets with key [<'pick-made'>]"
+```
+
+That last test replaces the earlier picker test. The note starts as
+`milk #g` because the fake answers a fixed body: the sheet's AddLabel
+re-reads the note, which rewrote a body typed only into the field.
+The guard test calls the chip's `onPressed` twice in one frame, since
+a real second tap after a pump already lands on the sheet's barrier.
+
+Gate on 9cb4bf5: format 0 changed, analyze no issues, test +1123 all
+passed, `cairn arch check` the same 10 core notices, none in mobile/.

@@ -31,7 +31,8 @@ lib:
   mobile/lib/notes/editor/note_editor_screen.dart:
     _openLabels — guarded by _labelling, reads then opens the sheet
     over the one note with widget.core; a failed read is a snackbar on
-    the editor; on close drops _labelsOnFile. _sendEach — the run, one
+    the editor; on close re-reads the # picker's labels at once
+    (_rereadLabels). _sendEach — the run, one
     send per id, refusals collected. The chips' onTap and the bar's
     onLabels call it.
   mobile/lib/notes/editor/widgets/editor_bottom_bar.dart:
@@ -39,9 +40,9 @@ lib:
     stay not built; the trashed branch is unchanged (no Labels row)
 test:
   mobile/test/notes/editor/note_editor_screen_test.dart:
-    group "the label sheet over the open note", seven tests; the
+    group "the label sheet over the open note", nine tests; the
     fake answers LabelsCarried, AddLabel/RemoveLabel (raising a Local
-    NoteChanged as the core does) and CreateLabel
+    NoteChanged as the core does, or refusing) and CreateLabel
 docs:
   mobile/doc/architecture/editor.md: the remote reconcile counts a
     NoteChanged this editor did not send, another surface's included;
@@ -61,14 +62,14 @@ registry:
 ```yaml
 fvm dart format .:    0 changed
 fvm flutter analyze:  No issues found
-fvm flutter test:     +1117, All tests passed (baseline +1110)
-cairn arch check:     10 findings as the baseline, none in mobile/
+fvm flutter test:     +1123 on 9cb4bf5, All tests passed
+cairn arch check:     10 core notices as the baseline, none in mobile/
 grep label_sheet in list/widgets:            nothing
 grep list|editor imports in notes/labels:    nothing
 grep 'Labels' in editor_bottom_bar.dart:     one line, the Labels row
 ```
 
-Each of the seven load-bearing tests was seen red under its mutation
+Each of the nine load-bearing tests was seen red under its mutation
 (40-log.md). Not run on a device.
 
 ## Documentation
