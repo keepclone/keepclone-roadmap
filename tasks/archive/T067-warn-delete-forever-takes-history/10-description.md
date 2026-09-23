@@ -47,3 +47,7 @@ from the copies forked off it.
 # Evidence
 
 - the lines above, at `72033c8`; `F061` (done); `T056`; `F120` V4
+
+## Cancelled 2026-09-23
+
+The maintainer chose with T056 that a copy is an independent note: deleting the note it came from takes nothing from it, so there is no history to warn about.
