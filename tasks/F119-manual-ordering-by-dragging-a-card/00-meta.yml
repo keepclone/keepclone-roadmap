@@ -1,0 +1,22 @@
+id: F119
+title: "Order notes by hand: drag a card into a new position"
+status: ready
+epic: E11
+milestone: v2
+abstract: >-
+  the manual sort has no way to order anything: a card cannot be dragged to a new position
+components:
+  - frontend
+depends_on:
+  - F118
+impact: 5
+confidence: 7
+ease: 3
+ICE: 105
+evidence_confidence: 8
+consistency: 8
+created: 2026-09-21
+updated: 2026-09-23
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded, not settled; capped at 3 because the maintainer was not consulted. The core already answers the whole rule (MoveNote names neighbours by id, the manual view is pinned-first then rank) and the seam sends it, so this is Dart only with no bridge change. The eight defaults V1-V8 in 30-plan.md follow the old client (F026) and F132's feel and are open to veto: a veto on V2 (Notes view under Manual only), V3 (a drag never crosses the pinned boundary) or V7 (the dropped card held until the answer) moves an acceptance criterion. Confirming them, and the four-state picture, makes it a 5.
