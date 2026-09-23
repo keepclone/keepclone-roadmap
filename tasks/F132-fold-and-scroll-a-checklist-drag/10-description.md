@@ -44,9 +44,9 @@ number, with what `frontend/` did and what `mobile/` does now:
   mobile: translates the row in place inside the Column
     (dragging_row.dart:28) on a Material of elevation 3 in the theme's
     surface colour, not the note's (:31-35). The row is opaque; the
-    likely cause of "the others render over it" is paint order — a row
-    later in the Column paints after the lifted one, so dragging down
-    passes the row under them.
+    cause of "the others render over it" is paint order — a row later
+    in the Column paints after the lifted one, so dragging down passes
+    the row under them.
 3 animate the gap:
   seen: the rows open the gap where the drop would land, but jump
     rather than slide; the fold should animate too, and the rows below
@@ -96,7 +96,9 @@ number, with what `frontend/` did and what `mobile/` does now:
   mobile: the handle's ImmediateMultiDragGestureRecognizer keeps the
     default slop (dragging_row.dart:88-97), so it loses to the note's
     SingleChildScrollView (note_editor_screen.dart:266) — the same bug;
-    and there is no auto-scroller.
+    and there is no auto-scroller. `mobile/doc/architecture/editor.md`,
+    "A drag measures the row, not the field", claims the handle wins on
+    touch; it does not, and the claim goes with the fix.
 ```
 
 Keep does all of it: a dragged parent is one flat row over the others,
@@ -110,13 +112,13 @@ look like after the drop is the core's answer. Holding the dropped row
 where it was let go is drawing, not deciding: it is the shell showing
 its request until the answer replaces it.
 
-Open, for preparation: whether the fold is paint here too, given that
-`mobile/` draws a field per row (frontend/'s reason — a fold in layout
-shortens the note and a note scrolled to its end slides out from under
-the finger — still holds); what the dropped row is drawn as when the
-answer puts it somewhere other than the gap (a refused or reinterpreted
-drop, `F133`); and whether lifting the row out of the Column (an
-overlay, as frontend/ did) is what fixes 2.
+Settled in preparation, each open to the maintainer's veto (the plan's
+"Open to veto" section): the fold is paint, as in `frontend/`; the
+lifted row is the row itself, reparented into an overlay; an answer
+that puts the row elsewhere than the gap (`F133`, a refused view) is
+drawn at once, without a slide. Rows stay keyed by line: a drag moves
+no text, so a row's line is the same before and after its drop, and
+keying by identity is `T068`'s.
 
 # Goal
 
@@ -127,21 +129,24 @@ where it means something, no flicker on release, and a drag that works
 
 # Acceptance Criteria
 
-1. While a family is dragged, its children are folded into the head
-   row, so the row in the hand is the head alone; on release they show
-   again, under the head, where the core put them.
+1. While a family is dragged vertically, its children are folded into
+   the head row, so the row in the hand is the head alone and the gap
+   is the head's height; on release they show again, under the head,
+   where the core put them. The note's scroll extent does not change
+   during the drag.
 2. The row in the hand is solid — no row it passes shows through or
-   over it — on the note's own colour, and casts no shadow.
+   over it — on what the note is drawn on, and casts no shadow.
 3. The rows that make room for the drop slide to their new places
-   rather than jumping, and when a family folds for the drag the fold
-   itself animates and the rows below move up with it.
+   rather than jumping, and when a family folds for the drag the rows
+   below it slide up by the folded height.
 4. During a vertical drag no X is shown, on the dragged row or any
    other.
 5. During a sideways drag the dragged row's X is shown and stays where
-   it stood; only the row's content moves sideways.
-6. On release — a reorder or an indent — the dropped row stays where it
-   was let go until the core's answer arrives, and only then reconciles
-   to the answer; it never draws at its old place in between.
+   it stood; only the row's handle, box and words move sideways. No
+   other row shows an X.
+6. On release — a reorder or an indent — the dropped row is drawn in
+   the gap it was dropped on, at the level it was dropped at, until the
+   core's answer is drawn; it never draws at its old place in between.
 7. On a checklist taller than the screen, a vertical drag from the
    handle takes the pointer from the note's scroll view; held near the
    top or bottom edge it scrolls the note, the gap under the finger
@@ -149,7 +154,8 @@ where it means something, no flicker on release, and a drag that works
    one gesture on a handset.
 8. Widget tests for each of 1-7, seen red first; 6 against a fake
    whose answer is held back, 7 in a scroll view with more rows than
-   fit.
+   fit and the device's touch slop set below the framework default, as
+   Android's is.
 9. `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean,
    and the maintainer drives 1-7 on a handset.
 
@@ -171,3 +177,5 @@ where it means something, no flicker on release, and a drag that works
   scrolls
 - `mobile/lib/notes/editor/note_checklist_body.dart` and
   `mobile/lib/notes/editor/drag/` — the drag as it is
+- `F119` (review, `d91cd8d`) — the card drag on the notes list, whose
+  held order and settle this mirrors

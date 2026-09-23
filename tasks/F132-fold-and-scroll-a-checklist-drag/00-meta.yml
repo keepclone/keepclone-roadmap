@@ -1,21 +1,22 @@
 id: F132
 title: "Give the checklist drag the old client's feel: fold, solid feedback, animated gap, the X, no flicker, scrolling"
-status: backlog
+status: ready
 epic: E10
 milestone: v2
 abstract: >-
   The checklist drag in mobile/ carries a family as a tall block, draws the lifted row under the rows it passes with a shadow, jumps the gap open, shows the X where it should not, snaps the dropped row back for a round trip, and loses the pointer to the scroll view on a long note; the old client folded, overlaid, animated, held and auto-scrolled
 components:
   - frontend
-depends_on: []
+depends_on:
+  - B070
 impact: 7
 confidence: 7
 ease: 2
 ICE: 98
 evidence_confidence: 10
-consistency: 8
+consistency: 7
 created: 2026-09-22
 updated: 2026-09-23
 ai_confidence: 3
 ai_confidence_reason: >-
-  Widened from two gaps to the seven findings the maintainer made on a handset on 2026-09-23; each is read at the line in frontend/ and mobile/ and the scroll bug's mechanism is confirmed by commit f7f0499. Open for preparation: fold as paint over per-row fields, what the held row draws when the answer differs from the drop (F133), and whether an overlay is what fixes the paint order.
+  Prepared against 9890705, B070 and F119: the fold as paint, the row reparented into an overlay, the held drop and the scroll fix are settled as defaults with the old client's behaviour, and the plan's seven points plus the handle's start and the surface colour sit under "open to veto". No question was put to the maintainer in this session; their veto or assent on that table raises it to 5.
