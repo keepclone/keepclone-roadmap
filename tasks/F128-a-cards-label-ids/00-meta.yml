@@ -1,0 +1,24 @@
+id: F128
+title: "Answer which labels a note carries by id"
+status: ready
+epic: E08
+milestone: v2
+abstract: >-
+  Card.labels and Note.labels carry label names and no command answers a note's label ids, so the list's label sheet cannot say which labels a selection has all, some or none of without comparing names in Dart
+components:
+  - frontend
+depends_on: []
+impact: 6
+confidence: 8
+ease: 6
+ICE: 288
+evidence_confidence: 10
+consistency: 8
+derives_from:
+  - ADR-0038
+  - ADR-0031
+created: 2026-09-22
+updated: 2026-09-23
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the code at d9e5509 and the old client's labels_screen.dart, and capped at 3 because the maintainer was absent and the Goal and Acceptance Criteria moved to the shape chosen here: a read over a set of notes answering the tri-state (option C), against ids on Card (ADR-0031 forbids a field no shell draws) or a per-note read. Confirming V1 (the shape), V2 (the names), V4 (a missing note skipped) and V6 (the shell's enum swapped here) under "Open to veto" in 30-plan.md makes it a 5.
