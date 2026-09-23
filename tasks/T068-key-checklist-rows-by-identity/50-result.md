@@ -2,8 +2,10 @@
 
 ## Commit
 
-Branch `feat/T068-checklist-rows-keyed-by-identity`, one commit on
-eeb7e5d (697c7cd):
+Final: branch `review/T068`, one commit **044e912 (597f41c rebased onto 10e2b63, no conflict; both gates re-run green)** on 340f469 (the
+executor's 697c7cd on `feat/T068-checklist-rows-keyed-by-identity`,
+rebased without a conflict, the review's changes amended in; see
+`40-log.md`, "Review"):
 
 ```text
 feat(editor): keep a checklist row's field when lines move above it
@@ -17,9 +19,9 @@ The core now names every row: ChecklistRow.id is the line's key, or
 the key its newline would mint, unique per section and the same on
 every device, sent as 16 hex digits so a JavaScript shell reads it
 exactly. The shell keeps fields, row elements and the drag by it, and
-carries a row's composing region through the row's own text. A drag
-whose rows change under it ends as a cancel rather than painting one
-row's picture on another.
+carries a row's composing region through the row's own text. A drag,
+or a drop held for its answer, whose rows change under it is let go
+rather than painting one row's picture on another.
 
 Closes T068
 ```
@@ -104,9 +106,9 @@ On a phone (not run; no device in this session):
    top. The row keeps the keyboard, the suggestion and the caret.
 2. The same with an item above deleted on the other device, and with
    an undo on this device that brings a deleted row above back.
-3. A return in the middle of a row: the caret stays in the head row,
-   the tail is a new row below; typing continues without a keyboard
-   flicker in the rows below.
+3. A return in the middle of a row: the head keeps its row, the caret
+   moves to the tail, a new row below; typing continues without a
+   keyboard flicker in the rows below.
 4. Hold a row's handle, and while holding have the other device add
    an item above: the row drops back into the column, nothing moves,
    releasing sends nothing; a fresh drag works.
@@ -137,8 +139,19 @@ left alone: ADR-0039 (the id is a read of r20's key and changes no
 ## Follow-up
 
 - `Note.newline_keys` is read on every `note()`, card previews
-  included, which never use the ids: one cursor lookup per line. Not
-  measured; a long note's list read would show it.
-- A keyless line joined onto takes the id its surviving `\n` mints,
-  so that row's field is replaced on a join; keyed lines keep theirs.
-- The hex padding is not pinned by a test (every id seen is > 2^60).
+  included: measured by the review at ~0.23 ms per read of a 200-line
+  checklist on the host (release), a quarter of `note()`; left eager.
+- A join keeps the upper row's id (its key), so the focus moves from
+  the lower row's field, as it did with line keys; a keyless upper
+  line takes the lower `\n`'s id, which keeps the focused field.
+- The hex padding is pinned by the review (`row_id`'s unit tests).
+
+## Review
+
+Fresh review, 2026-09-23 (`40-log.md`, "Review"): gates green before
+and after (core 1036 passed; mobile +1334); bindings regenerate byte
+for byte; fifteen mutations, three of which survived the executor's
+suite and now have a test each. One defect fixed: a note read before
+the drop but drawn after the release, carrying a line added above,
+painted the held drop's picture on other rows; the rows are now
+compared for a held drop too. The padding is pinned.
