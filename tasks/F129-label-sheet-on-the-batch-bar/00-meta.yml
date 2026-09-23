@@ -4,7 +4,7 @@ status: ready
 epic: E08
 milestone: v2
 abstract: >-
-  The label sheet over a selection is built and tested but the batch bar offers no label control, because nothing filled its coverage; once the core answers which labels a set of notes carries, wire it, with the old client's offer to create a label on the spot
+  The label sheet over a selection is built and tested but the batch bar offers no label control, because nothing filled its coverage; once the core answers which labels a set of notes carries, wire it, with the old client's filter field and its offer to create a label on the spot
 components:
   - frontend
 depends_on:
@@ -13,12 +13,12 @@ depends_on:
   - B051
 impact: 6
 confidence: 8
-ease: 5
-ICE: 240
+ease: 4
+ICE: 192
 evidence_confidence: 10
 consistency: 8
 created: 2026-09-22
 updated: 2026-09-23
 ai_confidence: 3
 ai_confidence_reason: >-
-  Grounded in the code at 2bf9507, F128's plan and the old client's LabelsScreen.select, and capped at 3 because the maintainer was not asked and the criteria were sharpened to the defaults taken: a modal bottom sheet (V1), a LabelsCarried re-read per tap (V2), Create for any non-empty name with LabelNameInUse as a sentence (V3), the ids at open with refusals said inside the sheet (V4), no filter field (V5). Confirming V1-V5 under "Open to veto" in 30-plan.md makes it a 5.
+  Grounded in the code at 2bf9507 (line numbers refreshed at 870cd9f), F128's plan, F136's placement and the old client's LabelsScreen.select. The maintainer settled two things on 2026-09-23: a filter field as a display-only case-insensitive substring match (V5 flipped), and the sheet built in the labels slice from the start. Still capped at 3 because the Goal and criteria changed in this update and V1-V4, V6, V8 and V9 remain defaults nobody confirmed: a modal bottom sheet, a LabelsCarried re-read per tap, Create for any non-empty name with LabelNameInUse as a sentence, the ids at open with refusals said inside the sheet, a read before opening, the last marks kept on a failed re-read, the selection kept on close. Confirming those under "Open to veto" in 30-plan.md makes it a 5.
