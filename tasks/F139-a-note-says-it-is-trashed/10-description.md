@@ -32,6 +32,23 @@ bindings regenerate, so it runs alone**, after `F130` and before `B075`.
 `F127` and `B079` depend on it; `F127`'s plan names this shape and
 rejects an atomic `KeepTheCopy` command.
 
+**The sync screen's too-large list rides the same regeneration.**
+`F135`'s preparation found it needs, per note, how many of its pictures
+the account refused, and no trashed notes: the trash is read-only, and a
+restore brings the card back. The shell cannot read either itself — a
+`Note` read per id opens a session an open editor may share. The core
+knows both, so the lead folded the shape in here rather than regenerate
+twice:
+
+```yaml
+core/crates/keepclone-core/src/application/:
+  messages.rs:1043   Status.notes_with_pictures_too_large: Vec<String>,
+                     as F125 landed it
+  status.rs:107      filled from account.notes_with_refused_attachments
+account/attachments.rs:223-242: every note naming a refused hash, trashed
+                     ones included (notes() lists them), ids only
+```
+
 An editor holding a note that is trashed elsewhere hears `NoteChanged`,
 re-reads, and stays editable: `readOnly` is a parameter the trash screen
 sets. Making the editor react (the old client derived read-only from
@@ -41,7 +58,9 @@ core's half.
 # Goal
 
 A shell holding an open note knows from the note whether it is trashed,
-and is told when that changes on another device.
+and is told when that changes on another device. The status names
+each live note holding a picture too large for the account, with how
+many of its pictures that is.
 
 # Acceptance Criteria
 
@@ -56,6 +75,13 @@ and is told when that changes on another device.
 - `core/doc/architecture/application-api.md` names the field and the
   event; `fixtures/golden-path.json` carries it; bindings regenerated
   (`doc/toolbox.md`), with no bare-name collision.
+- `Status.notes_with_pictures_too_large` is a `Vec` of documented
+  entries `{ note_id: String, picture_count: u32 }`, in note-id order,
+  empty while there are none; a trashed note is left out. A core test
+  through `dispatch`, red first: a status with one trashed and one live
+  note each holding a refused picture (the live one two) lists only the
+  live note, with count 2. `application-api.md` and `attachments.md`
+  say the entry shape and why trashed notes are absent.
 - Every Dart `Note(` in `mobile/test` (five, in four files) gains the
   field. `mobile/lib` behaviour is unchanged; the five places saying
   `Note` has no trashed field (two comments in `mobile/lib/notes/editor`,
@@ -70,3 +96,5 @@ and is told when that changes on another device.
 - `frontend/lib/notes/presentation/note_editor/note_editor_screen.dart:393`
   - the old editor's read-only came from the note's own `trashedAt`
 - `ADR-0013` - the trash whose state this reports
+- `F135`'s `30-plan.md`, V2 and V3 - the entries and the trashed rule it
+  reads; `ADR-0032` - the list stays off the health axis
