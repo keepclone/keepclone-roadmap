@@ -41,7 +41,10 @@ mobile/doc/architecture/notes-list.md:~339:
 Row D in `T070`'s picture keeps the hairline on an uncoloured card and
 takes the shadow off every card. This task keeps the hairline as it is
 and keeps the selected border on the card in hand; both are open to the
-maintainer's veto.
+maintainer's veto. The card in hand takes the checklist row's lift
+from `F132` (`RowInHand`: elevation 6, a light halo in dark). The
+executor renders frames, light and dark, at rest and in hand, for the
+maintainer to judge before review (`30-plan.md`).
 
 # Goal
 
