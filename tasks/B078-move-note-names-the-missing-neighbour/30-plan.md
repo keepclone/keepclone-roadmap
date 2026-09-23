@@ -59,7 +59,9 @@ core/doc/architecture/application-api.md:  MoveNote paragraph (:134)
    Mutation: name `note_id` again.
 2. A gone next, likewise. Mutation: the probe skips `next`.
 3. The moved note gone, neighbours present, names the moved note.
-   Mutation: the fallback names `previous`.
+   Mutation: the probe leaves the moved note out and the fallback
+   names `previous` (a probe that blames a neighbour). The fallback
+   alone is unreachable here: the moved note is probed first.
 4. The moved note and a neighbour both gone name the moved note.
    Mutation: probe the neighbours first.
 

@@ -1,6 +1,6 @@
 id: B078
 title: "Name the missing neighbour, not the moved note, when MoveNote is refused"
-status: ready
+status: review
 epic: E11
 milestone: v2
 abstract: >-
