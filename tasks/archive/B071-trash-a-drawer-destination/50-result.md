@@ -79,7 +79,7 @@ main.
 ```yaml
 fvm dart format --set-exit-if-changed .: 0 changed
 fvm flutter analyze:                      No issues found
-fvm flutter test:                         All tests passed (1068, on e9f2ba1)
+fvm flutter test:                         All tests passed (1070, on e9f2ba1)
 grep onTrash|TrashScreen in lib, test:    nothing
 grep -c NotesDestination.trash drawer:    1
 cairn arch check:                         as on main (10 unused notices)

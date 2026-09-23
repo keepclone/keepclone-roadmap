@@ -67,6 +67,14 @@ Notes. After the rebase: format 0 changed, analyze clean, all 1068
 tests pass, both greps as the plan says, `cairn arch check` 10 unused
 notices as on main.
 
+## Review round 1: tests only
+
+Three tests were added (table below). With them: format 0 changed,
+analyze clean, all 1070 tests pass, both greps as the plan says, arch
+check as on main. The editor-open failure sentence under the trash is
+not pinned: nothing in the suite makes a push throw, and doing so is
+more than a one-line test.
+
 ## Red first
 
 Each mutation was applied by hand, the named test run and seen failing,
@@ -77,7 +85,9 @@ then reverted.
 | notes_list_screen_test "Trash shows in place, under the menu button, titled Trash, re-opened under the device's sort" | `_show` pushes `Scaffold(appBar: AppBar(title: Text('Trash')))` through `_pushAndDrainOnReturn` for the trash and returns | no `Open navigation menu` tooltip found |
 | notes_drawer_test "Trash is marked while the trash is showing" | the Trash tile back to `_ScreenTile(onTap: () => onDestination(NotesDestination.trash))` | `selected` false |
 | notes_list_screen_test "under Trash there is no plus and a long press selects nothing; Notes brings the plus back" | FAB gate `selecting \|\| _showing.isTrash` → `selecting` | `New note` found under Trash |
-| trash_view_test "a destination chosen during the run is left open and unpaused" | `TrashActions.emptyTrash` without its `finally { await _view.resume(); }` | `m` never drawn on Notes |
+| trash_view_test "a destination chosen during the run is left open and unpaused, even when part of the run was refused" | `TrashActions.emptyTrash` without its `finally { await _view.resume(); }`; and (review) the resume skipped when the trash was left and the run had refusals, `if (!_disposed \|\| outcome.isClean) await _view.resume();` | `m` never drawn on Notes, both times |
+| trash_view_test "a refusal that lands after the trash was left says nothing on the view chosen" (review) | `_tell` speaks after the trash was left: `_say(sentence)` without the `_disposed` check | a `SnackBar` on Notes |
+| trash_view_test "a selection made on Notes is gone in the trash and on the way back" (review) | `_redraw` skips `keepOnly` while the trash shows | `SelectionAppBar` found under Trash |
 | trash_view_test "under the manual sort a card held and moved lifts nothing, selects nothing and sends nothing" | `_body`'s trash branch only when `trash.busy`, and `_offersDrag` without the notes check, so the trash draws with the list's draggable sections | 2 widgets with text `a` (the lifted copy) |
 | trash_view_test "back from Trash leaves the screen" | `canPop: !selecting && !_showing.isTrash` | `NotesListScreen` still found; the Archive case stays green |
 
@@ -88,7 +98,7 @@ it lift.
 ## F120's claims, re-hosted
 
 All 33 test declarations of `trash_screen_test.dart` keep their names in
-`trash_view_test.dart` (36 declarations now, with the three new ones
+`trash_view_test.dart` (38 declarations now, with the five new ones
 above), driven through the drawer on `NotesListScreen` pushed over a
 host. Two changed what "leaving" means, since the trash is no longer a
 route: "is opened under the Trash filter and closed on leaving it"
