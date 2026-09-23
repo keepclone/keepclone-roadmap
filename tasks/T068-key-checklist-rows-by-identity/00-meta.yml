@@ -1,0 +1,25 @@
+id: T068
+title: "Key checklist rows by identity, not line"
+status: ready
+epic: E10
+milestone: v2
+abstract: >-
+  The checklist editor keys each row's field and widget by its line index, so a line added or removed above the focused row - another device's edit, an undo - hands that row's EditableText another controller, which restarts the keyboard and clears its composing region; ChecklistRow gains an id read from the line's key, or the key its newline would mint, and the shell keys fields, rows and the drag by it
+components:
+  - frontend
+depends_on:
+  - B070
+  - F132
+impact: 5
+confidence: 7
+ease: 4
+ICE: 140
+evidence_confidence: 7
+consistency: 6
+derives_from:
+  - ADR-0038
+  - ADR-0039
+created: 2026-09-23
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the document crate (Line.key survives an edit above, a return inside, a join, a drag and an undo; a fallback covers keyless and shared-key lines) and in B070's diff; the five defaults under "open to veto" (hex string on the wire, cancel the drag on changed rows, F132 first) were not put to the maintainer in this session. Their answers raise it to 5.
