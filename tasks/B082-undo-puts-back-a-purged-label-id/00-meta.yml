@@ -1,6 +1,6 @@
 id: B082
 title: "Undo can put a purged label's id back onto a note"
-status: ready
+status: review
 epic: E08
 milestone: v2
 abstract: >-

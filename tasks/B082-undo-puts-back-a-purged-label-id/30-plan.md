@@ -41,6 +41,9 @@ the note); leaving it (a stray id on every device, against ADR-0018).
   "which of these ids end at a purge".
 - `core/crates/keepclone-core/src/account/notes.rs` — the strip after
   a rewind, in the same write.
+- `core/crates/keepclone-core/src/account/labels.rs` — a `pub(super)`
+  pass-through beside `carried_label_ids` (`labels_view` is private).
+- `core/doc/architecture/application-api.md` — the purge paragraph.
 - `core/crates/keepclone-core/tests/application.rs` — the tests, beside
   B080's `an_edit_made_before_a_purge_…`.
 - `core/doc/architecture/document.md` — the own-write trap: undo across
@@ -49,11 +52,11 @@ the note); leaving it (a stray id on every device, against ADR-0018).
 
 ## Task Checklist
 
-- [ ] Baseline: status check; the three reproductions written, red.
-- [ ] `Labels`: the purged-ids read, alias chains included.
-- [ ] `edit_note`: strip after `Undo` / `Redo`, one write.
-- [ ] Guards: each red under its mutation, then green.
-- [ ] `document.md` trap updated, no narration; done gate.
+- [x] Baseline: status check; the three reproductions written, red.
+- [x] `Labels`: the purged-ids read, alias chains included.
+- [x] `edit_note`: strip after `Undo` / `Redo`, one write.
+- [x] Guards: each red under its mutation, then green.
+- [x] `document.md` trap updated, no narration; done gate.
 
 ## Load-bearing tests (mutation a reviewer repeats)
 
@@ -61,7 +64,7 @@ the note); leaving it (a stray id on every device, against ADR-0018).
 | --- | --- |
 | RemoveLabel, local purge, Undo: no id of the label on the stored note | drop the strip in `edit_note` |
 | same, purge pulled from another device | drop the strip in `edit_note` |
-| a Redo after that leaves none | strip on `Undo` only |
+| AddLabel, Undo, purge, Redo: no id on the stored note (a redo of the undone removal re-deletes and cannot fail; see log) | strip on `Undo` only |
 | a title edit before the removal is the next undo, and brings no id | commit the strip inside undo |
 | a live label's removal undoes, label back | strip every carried id |
 | an id the record does not know survives an undo | key the strip on `resolve(..).is_none()` |
