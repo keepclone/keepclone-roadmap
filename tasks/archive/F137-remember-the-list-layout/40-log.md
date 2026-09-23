@@ -42,6 +42,28 @@ Then each load-bearing mutation was applied to the finished
 | the layout chosen is the one the list opens in next | the toggle flips in `setState` and writes nothing (the toggle this task replaced) | `Expected: a value > <200.0> Actual: <200.0>` |
 | the layout a layout stored after the screen went touches nothing | the `if (!mounted) return;` after the write dropped | `setState() called after dispose()` |
 
+## Review round: four tests the first pass lacked
+
+The review's verdict was "fix first, tests only": four behaviours had
+no test that a mutation would fail. Added, each seen red against its
+mutation on the finished code (`F137-mutate2.py`), then restored:
+
+| test | mutation | red with |
+|---|---|---|
+| after a refused layout the toggle stores the next one | `_storingLayout = false` moved out of `finally` onto the success path | `Expected: <NoteLayout.list> Actual: <NoteLayout.grid>` |
+| the trash is drawn in the layout chosen under Notes | `TrashView(columnCount: 2)` | `Expected: a value > <200.0> Actual: <200.0>` |
+| the layout: a second tap while the layout is being stored sends nothing (`_Withholding`) | `if (_storingLayout) return;` dropped | `Expected: <1> Actual: <2>` |
+| a retried settings read opens in the layout it answers | the retry skips `noteLayout` (`if (!_couldNotStart)` around the read) | `Expected: a value > <200.0> Actual: <200.0>` |
+
+`notes-list.md` claimed the list "never opens in a default it then
+leaves". Before `Settings` answers, the app bar is already drawn and
+the toggle's icon is the default's; only the cards wait. The paragraph
+now says that, and that a retried read reads the layout again.
+
+Rebased onto c79ead4 (B090, core only; no conflict). Gate after the
+rebase: format 0 changed, analyze no issues, +1131 all passed; the
+greps as before (nothing, 3, nothing, empty).
+
 ## Decisions inside the plan
 
 - "the column toggle is the shell's and asks the core nothing" is

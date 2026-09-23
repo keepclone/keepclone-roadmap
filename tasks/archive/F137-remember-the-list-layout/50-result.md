@@ -16,7 +16,7 @@ Closes F137
 ```
 
 Committed on `feat/F137-remember-the-list-layout`, one commit on top of
-d2fa348.
+c79ead4.
 
 ## Summary
 
@@ -41,10 +41,13 @@ lib:
     doc; the "not persisted" comment gone
 test:
   mobile/test/notes/list/notes_list_screen_test.dart: _Account answers
-    a stored layout and stores SetNoteLayout (or refuses it); four
-    tests, one of them the inverted column-toggle test
+    a stored layout and stores SetNoteLayout (or refuses it); six
+    tests: opening, the inverted column-toggle test, a refusal, the
+    toggle working again after one, a reopen, the trash, a retried
+    settings read
   mobile/test/notes/list/notes_list_selection_test.dart: group
-    'the layout', a write landing after the screen went
+    'the layout': a second tap while a write is out, a write landing
+    after the screen went
   mobile/test/auth/no_secret_is_rendered_test.dart: SetNoteLayout
     refused; the refused-list walk taps the toggle and sees its sentence
 docs:
@@ -57,7 +60,7 @@ docs:
 ```yaml
 cd mobile && fvm dart format .:   176 files, 0 changed
 cd mobile && fvm flutter analyze: No issues found!
-cd mobile && fvm flutter test:    +1127, All tests passed!
+cd mobile && fvm flutter test:    +1131, All tests passed!
 grep "not persisted" notes_list_screen.dart:   nothing
 grep -rn setNoteLayout mobile/lib | wc -l:     3 (plan corrected, log)
 grep "_columnCount = _columnCount" mobile/lib: nothing
@@ -70,7 +73,8 @@ is in `40-log.md`. Nothing was run on a device.
 ## Documentation
 
 `notes-list.md` says what the toggle writes, when the list flips, what
-a refusal and a late answer do, and that no view is re-opened. The
+a refusal and a late answer do, that the toggle's icon is the
+default's until the settings answer, and that no view is re-opened. The
 trash section's "no sort and no column toggle" stays true and was left
 alone. `application-api.md` is F130's and was not touched.
 
