@@ -1,17 +1,20 @@
 id: B092
 title: "Mark the open notes a refused transfer pass moved"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E15
+milestone: v2
+abstract: >-
+  A transfer pass that errors after it has confirmed an upload or recorded a 413 drops the list of what it moved, so the open notes naming those pictures are never marked changed and their pictures' delivery reads stale in the editor, and on the cards, until a later pass completes
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 7
+ease: 6
+ICE: 126
+evidence_confidence: 8
+consistency: 7
 created: 2026-09-23
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the code at c8a1578 but not reproduced by a test and filed without the maintainer; how the moved list survives the error (engine carries it out, or the core re-reads the blob rows) is open. A failing test and that answer would raise it.
