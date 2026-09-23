@@ -1,17 +1,22 @@
 id: F136
 title: "Open the note's label sheet from the editor's chips and its more menu"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E08
+milestone: v2
+abstract: >-
+  In the mobile editor a label chip and the more menu's Labels entry both say "not built yet", where the old client opened its label screen for the one note from each; the batch bar's label sheet over a set of one is that screen
+components:
+  - frontend
+depends_on:
+  - F128
+  - F129
+impact: 5
+confidence: 8
+ease: 7
+ICE: 280
+evidence_confidence: 10
+consistency: 8
 created: 2026-09-23
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in mobile/ and frontend/ at d9e5509 and in F128's decided read; capped at 3 because no user was asked. Open: whether the editor's chips follow the sheet live or on its close, and whether one note gets the bottom sheet or a full screen — F129's preparation settles the second for both.
