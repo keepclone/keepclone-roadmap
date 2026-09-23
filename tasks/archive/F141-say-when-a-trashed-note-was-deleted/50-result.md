@@ -2,6 +2,10 @@
 
 ## Commit
 
+`340f469` on `review/F141` (on eeb7e5d, after F135 and F142), after
+review and a rebase from fb439ec on 76ed6dd; the executor's
+was 1e52721 on `feat/F141-edited-or-deleted-heading-in-the-more-sheet`.
+
 ```text
 feat(editor): say in the more sheet when the note was edited, or deleted
 
@@ -12,6 +16,10 @@ it has something to say about, in the sync screen's words: the
 relative-time function moves out of sync_words into a file of its own,
 which the editor reaches as a second port on its existing sync edge.
 A note never edited has no heading rather than "just now".
+
+The stamps are read from the core when the sheet opens: a keystroke
+re-reads nothing, so the note last drawn would date a note just typed
+into by its previous edit.
 
 Closes F141
 ```
@@ -24,6 +32,9 @@ Closes F141
   while the branch's stamp is null (never edited, or not read yet).
 - Worked out when the sheet opens, against an optional clock on
   `NoteEditorScreen` (`now`, as `SyncRunning`'s); not redrawn while up.
+- The stamps are read from the core as the sheet opens
+  (`OpenNoteEditor.readAgain`), not off the last note drawn, which a
+  keystroke does not refresh (review fix; `40-log.md`).
 - `relativeTime` and `_plural` moved unchanged to
   `mobile/lib/sync/relative_time.dart`; the sync sentences are the same.
 
@@ -32,10 +43,14 @@ Closes F141
 - `mobile/lib/sync/relative_time.dart`: the one relative-time function.
 - `mobile/lib/sync/sync_words.dart`: imports it; nothing else changed.
 - `mobile/lib/notes/editor/widgets/editor_bottom_bar.dart`: takes
-  `updatedAt`, `trashedAt` (seconds) and `now`; `_heading` picks the
-  stamp by `trashed`; `_SheetHeading` draws it.
+  `readStamps` (the two stamps, seconds, read as More is tapped) and
+  `now`; `_heading` picks the stamp by `trashed`; `_SheetHeading` draws
+  it.
 - `mobile/lib/notes/editor/note_editor_screen.dart`: the optional
-  clock; passes the last drawn note's two stamps to the bar.
+  clock; `_readStamps` over `OpenNoteEditor.readAgain`, falling back on
+  the last drawn note when the core refuses.
+- `mobile/lib/notes/editor/open_note_editor.dart`: `readAgain`, a read
+  that draws nothing.
 - `mobile/doc/slices/editor/meta.yml`: `relative_time.dart` added to the
   `sync` edge's `via`, with its reason.
 
@@ -47,7 +62,8 @@ Closes F141
   says when the note last moved": deleted 2 days ago (trashed 2 d 1 h);
   edited 3 hours ago with no "Deleted" (3 h 5 min); a trashed note says
   no "Edited"; a never-edited note has no heading; a note trashed
-  elsewhere while open says "Deleted". Clock at 2031, far from real now.
+  elsewhere while open says "Deleted"; a note typed into since it
+  opened was edited just now (review). Clock at 2031, far from real now.
 - `note_fixture.dart`: `updatedAt` on `noteSaying` / `noteOfLines`.
 - Each seen red — four by absence, the rest by mutation; the table is in
   `40-log.md`.
