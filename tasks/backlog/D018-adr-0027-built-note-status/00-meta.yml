@@ -1,17 +1,22 @@
 id: D018
 title: "Take the status sentence out of ADR-0027's built_note"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E06
+milestone: v2
+abstract: >-
+  ADR-0027's built_note still says no shell shows the core's copy notice yet, naming F099 and F100, while F115 shows it on mobile - a status sentence that was wrong the day F115 landed and that the record should never have carried
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 2
+confidence: 9
+ease: 10
+ICE: 180
+evidence_confidence: 10
+consistency: 6
+derives_from:
+  - ADR-0027
 created: 2026-09-23
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 4
+ai_confidence_reason: >-
+  The removal follows the maintainer's 2026-09-23 ruling (remove a status sentence, no Revisions entry, no revised date); what the remaining built_note names as unbuilt is left open. Settling that wording makes it a 5.

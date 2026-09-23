@@ -1,17 +1,24 @@
 id: T068
 title: "Key checklist rows by identity, not line"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E10
+milestone: v2
+abstract: >-
+  The checklist editor keys each row's field and widget by its line index, so a line added or removed above the focused row - a remote edit, a deleted item - hands that row's EditableText another row's text, which restarts the keyboard and clears its composing region; the core's ChecklistRow names no identity to key by
+components:
+  - frontend
+depends_on:
+  - B070
+impact: 5
+confidence: 6
+ease: 4
+ICE: 120
+evidence_confidence: 7
+consistency: 6
+derives_from:
+  - ADR-0038
+  - ADR-0007
 created: 2026-09-23
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded at the line and in B070's V3, which carved this case out; not observed on a device, and which identity the core exposes (the checklist key the document already mints, or another) and whether it survives a split and a merge are open. Settling the identity and a by-hand repro raises it to 4.
