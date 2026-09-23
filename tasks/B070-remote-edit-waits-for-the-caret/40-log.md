@@ -126,3 +126,65 @@ the note is being read holds the write" became "... is carried into the
 write" — the re-ask after the awaits went with V5, so the region opened
 mid-read is carried by the write instead. `checklist_editor_test`'s hold
 test is L4.
+
+## Review: fix first (the lead, relaying the reviewer)
+
+The reviewer broke five claims with no test going red (their M8-M12):
+the title's region and caret, the row carried through the body rather
+than its own text, a row rewritten when only its region differs, and the
+row's fallback caret. Each now has a test, driven through `_showRows` or
+`_show`, and each was seen red:
+
+```yaml
+_writeTitle puts the caret at the end:
+  - open_note_editor_test "the title carries its composition and its
+    caret / a remote edit after the composed word leaves both"
+_writeTitle always clears the region:
+  - the same group, "before ... shifts both" and "after ... leaves both"
+_writeRow carries through the row's own text (carriedRegion over
+  was.text -> text):
+  - checklist_editor_test "a line added above a composing row clears
+    its region, and no field keeps it"
+  - checklist_editor_test "a row whose text stays but whose line moved
+    is written, its region cleared"
+_writeRow skips a row whose text is unchanged (region ignored):
+  - the same two
+_caretCarried returns the raw caret:
+  - checklist_editor_test "a row written with no anchor keeps its caret
+    on its character", the title's "before" test, and both body tests
+    below
+the body's fallback caret left raw (the old clamp in _showBody):
+  - note_editor_screen_test "with no anchor to spend, the caret follows
+    the change and stays inside the shifted word" ("REMOTE Wond",
+    caret 11, region 7..11)
+  - open_note_editor_test "a remote edit arriving before the anchor does
+    carries the caret through the change" (restated from "... keeps the
+    raw offset": the caret is 12, not 8; editor.md's anchor section
+    follows)
+an adjacent insert treated as after the word (the _joinsTheWord check
+  dropped):
+  - composing_region_test "letters landing right after the word are part
+    of it" and "a letter landing right before the word is part of it"
+```
+
+**Rule added, the lead's, as V2's consequence and open to the
+maintainer's veto:** a change against either end of the composed word
+that leaves a letter touching it (anything but whitespace or
+punctuation) is a change to the word, and clears the region. `Wond` to
+`Wonder` or `xWond` clears; `Wond tail` keeps; `REMOTE Wond` keeps and
+shifts. Why: a region kept over `Wond` inside `Wonder` lets the
+keyboard's next suggestion replace `Wond` and leave `er` behind it,
+doubling letters. Written as "the character now touching the carried
+region, when the change touched that end", which covers a deletion that
+joins a word onto it as well as an insert. Two tests put `xyz` straight
+against the word and now read `xyz abc` / `xyz ab`, still a shift.
+
+The body's fallback caret, used when no anchor answered, is carried
+through the change like the rows' and the title's, so a write without
+an anchor never puts the caret outside a shifted region.
+
+`editor.md`: the row trap no longer promises a clear "whenever the two
+rows read the same" — a prefix/suffix diff can place a new identical
+line after the composing row, which then keeps its region, and nothing
+is lost either way. The main trap says two remote changes on both sides
+of the word clear it (one spanning change, reaching into the word).
