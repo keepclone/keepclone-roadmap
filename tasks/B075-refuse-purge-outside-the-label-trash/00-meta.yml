@@ -1,0 +1,25 @@
+id: B075
+title: "Refuse to delete forever a label that is not in the trash"
+status: ready
+epic: E08
+milestone: v2
+abstract: >-
+  PurgeLabel purges whatever label it resolves without checking that it is trashed, so a Delete forever confirmed on one phone takes a label another device restored meanwhile off every note, name and all
+components:
+  - frontend
+depends_on:
+  - B068
+impact: 6
+confidence: 8
+ease: 6
+ICE: 288
+evidence_confidence: 9
+consistency: 7
+derives_from:
+  - ADR-0018
+  - ADR-0038
+created: 2026-09-23
+updated: 2026-09-23
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded at 2bf9507 and capped at 3 because the maintainer was absent. The open question is closed from the code: Labels::resolve reads a purged id as nothing, so PurgeLabel of one already answers NoSuchLabel, and the task pins it rather than changing it. Confirming the defaults under "Open to veto" in 30-plan.md (V1 the name, V5 the re-read, V6 the sentence, V8 B080 kept apart) makes it a 5. ease is 6 rather than 7 because the bindings regenerate and the shell, its fake and two doc pages move with the core.
