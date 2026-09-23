@@ -223,6 +223,9 @@ cairn arch check                              # as P0's; nothing new
   insets hides it; the create test types into it on a small surface.
 - A run outliving the sheet (closed mid-tap): its re-read lands only
   while the sheet is mounted.
+- The read costs one document read per named note (`F128`'s
+  measurement: the same as opening a view), and the sheet re-reads it
+  after every tap and create — a large selection pays that per tap.
 - The run is list-shaped (`BatchOutcome`, the paused view): its type
   stays in `list`, and `labels` sees only the injected function type;
   a run leaking a list import into `labels` fails the grep above.
