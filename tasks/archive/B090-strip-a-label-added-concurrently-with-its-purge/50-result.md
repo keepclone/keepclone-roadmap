@@ -39,16 +39,18 @@ Where to look: `strip_purged_after_pull` and `sweep` in
 
 ```yaml
 core/crates/keepclone-sync/src/engine.rs:  received_records, take_received_records
-core/crates/keepclone-sync/src/pass.rs:    apply_page records each applied row's record id
+core/crates/keepclone-sync/src/pass.rs:    apply_page records each applied row's record id beside
+                                           the row count
 core/crates/keepclone-core/src/account.rs: the purged set read before each engine run;
-                                           refresh_after strips after a successful refresh
+                                           refresh_after strips after a successful refresh;
+                                           notes_read_after_pulls counts what the strip reads
 core/crates/keepclone-core/src/account/labels.rs:
   - strip_purged_after_pull, the sweep and its scope (Sweep, sweep)
   - strip_notes / note_edits, shared with purge_label (its writes unchanged)
   - purged_label_ids, label_ends_at_purge
   - four unit tests pinning the scope
 core/crates/keepclone-core/src/account/notes.rs: the add guard in set_note_label and edit_note
-core/crates/keepclone-core/tests/application_purge.rs: seven two-device tests
+core/crates/keepclone-core/tests/application_purge.rs: twelve two-device tests
 core/doc/architecture/document.md:        trap "A purge strips only the keys its device has seen";
                                           strip_labels' line names the pull strip
 core/doc/architecture/application-api.md: the pull strip and the add guard under Labels;
@@ -62,7 +64,7 @@ doc/adr/0018-records-on-the-wire.md:      Deleting a label, No cleanup-on-write 
 ```yaml
 cargo fmt --check:                           clean
 cargo clippy --all-targets -- -D warnings:   clean
-cargo test:                                  966 passed, 0 failed, 39 ignored (baseline 955)
+cargo test:                                  971 passed, 0 failed, 39 ignored (baseline 955)
 git status --porcelain core/bindings/flutter mobile/packages: nothing
 cairn adr check:                             no findings
 cairn context (labels.rs, pass.rs):          names the new trap
@@ -74,9 +76,11 @@ pass there and are pinned by their mutations. Every load-bearing test
 went red under its mutation (40-log.md has each mutation exactly). The
 plan's convergence mutation ("writes a note even when nothing was
 stripped") cannot fail the test, because the engine stores an unchanged
-document as no edit; the rewrite-on-read mutation does fail it. The
-no-decode claim is pinned by the scope unit tests and measured (the
-converged round read no note).
+document as no edit; the rewrite-on-read mutation does fail it. Five
+more tests pin the received-notes check alone, the strip's place after
+the refresh, the add guard's chain walk and the scope at the call site
+(through `notes_read_after_pulls`: the before-set and the drain of the
+received set each have a mutation that turns it red).
 
 ## Documentation
 

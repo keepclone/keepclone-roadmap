@@ -83,14 +83,42 @@ mutation per name, restores the file in `finally`).
 
 ## The sweep reads no note when no purge arrived and none was received
 
-Pinned and measured. Pinned: `sweep()` is a pure function, and four
-unit tests in `account/labels.rs` fix its answers (no purge at all →
-`Nothing`; purges unchanged → `Received`; a purge added, or the
-before-read failed → `Every`); `Received` with an empty set returns
-before the note-id walk. Measured: a temporary `eprintln!` of the
-received set and the notes read, in the convergence test, showed the
-last six passes (the converged extra round) as `received={}
-notes=[]` — no note decoded. The probe is removed.
+Pinned at the call site. No decode counter covered reads (the engine's
+`documents_decoded` counts write-path rebuilds only), so the account
+counts what the strip reads, `Account::notes_read_after_pulls` (public,
+as `documents_decoded` is), and
+`a_pass_reads_the_notes_it_received_and_then_none` compares it across
+two passes (below). `sweep()`'s four unit tests pin the scope function
+itself (no purge → `Nothing`; purges unchanged → `Received`; a purge
+added, or the before-read failed → `Every`). An earlier temporary probe
+in the convergence test agreed: the converged passes read no note.
+
+## Review: four branches survived, closed with tests
+
+The review found four branches no test pinned. Each now has a test,
+red under the mutation named:
+
+| Test | Mutation | Result |
+| --- | --- | --- |
+| `the_purger_strips_a_key_it_pulls_on_a_note_it_received` (the laptop pushes its key and passes no more; the phone's received-notes check is the only strip) | `Sweep::Received => Vec::new()` | red: the phone's note keeps "work" |
+| `a_key_pulled_onto_an_open_note_is_off_its_session_and_its_next_write` | `refresh_after` runs the strip, then `refresh_open_notes` | red: the session after the pass holds "work" |
+| `adding_an_alias_of_a_purged_label_writes_nothing` | `label_ends_at_purge` reads `entry(label_id) == Some(Purged)` | red: the alias written |
+| `a_pass_reads_the_notes_it_received_and_then_none` | the before-set dropped in `sync_pass` (`.filter(\|_\| false)`) | red: the receiving pass read 2 notes, not 1 |
+| same | `take_received_records` returns a clone (never drained) | red: the quiet pass read 1, not 0 |
+| same | `Sweep::Received => Vec::new()` | red: read 0, not 1 |
+
+`a_purge_no_note_carries_is_pulled_and_writes_nothing` pins the other
+half of the scope: the pull that brings a purge reads every note (2)
+and no row is sent after it.
+
+## `received` counts rows
+
+The first version of `apply_page` counted distinct records per page
+into `PassMoved::received`, whose doc says rows. The count is rows
+again, with the record set collected beside it, and `apply_page` says
+which tally is which. A row the quarantine held and `retry_quarantine`
+imports later is in neither; that residual is a known limit in the
+trap's table and in `take_received_records`' doc.
 
 ## Other notes
 
