@@ -1,6 +1,6 @@
 id: T068
 title: "Key checklist rows by identity, not line"
-status: review
+status: done
 epic: E10
 milestone: v2
 abstract: >-
