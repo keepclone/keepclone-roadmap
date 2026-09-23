@@ -1,6 +1,6 @@
 id: F142
 title: "Raise an event when the account's labels change"
-status: review
+status: done
 epic: E08
 milestone: v2
 abstract: >-

@@ -2,6 +2,9 @@
 
 ## Commit
 
+`eeb7e5d (44ec4da rebased onto 215b376, no conflict; both gates re-run green)` on `review/F142`, one commit on 3aaf64e (after review; the
+log's review section has what it added).
+
 ```text
 feat(labels): say when the account's labels change
 
@@ -70,12 +73,13 @@ Closes F142
 ## Tests
 
 - core: `cargo fmt --check` clean; `cargo clippy --all-targets -D
-  warnings` clean; `cargo test` 75 suites, 1016 passed (baseline 1008).
+  warnings` clean; `cargo test` 75 suites, 1016 passed (baseline 1008); after review, on
+  3aaf64e: 1025.
 - bindings: regenerated with `flutter_rust_bridge_codegen generate`; a
   second run leaves the tree unchanged; the collision check prints
   nothing; `labelsChanged` is in the generated Dart.
 - mobile: `dart format` 0 changed; `flutter analyze` no issues;
-  `flutter test` 1220 passed (baseline 1216).
+  `flutter test` 1220 passed (baseline 1216); after review: 1245.
 - Each new test was seen red against a named mutation (40-log.md).
   Not run: the Android build, the golden-path device check.
 
