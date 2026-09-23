@@ -1,0 +1,24 @@
+id: F143
+title: "Draw the editor on the note's colour"
+status: ready
+epic: E02
+milestone: v2
+abstract: >-
+  The old client painted the whole editor - body, app bar and strip - on the note's colour, as Keep does, and its Colour button opened the palette; mobile's editor reads no colour, draws a coloured note on the plain ground, and its Colour button says not built yet
+components:
+  - frontend
+depends_on:
+  - F132
+impact: 7
+confidence: 8
+ease: 4
+ICE: 224
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0033
+created: 2026-09-23
+updated: 2026-09-23
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in mobile/ at 5b6e62a, the old client's editor, ADR-0033 (which settles the surfaces: bars paint nothing, the control takes the one rung, no scoped Theme), the slice registry and F136's placement; capped at 3 because the maintainer was not asked. Defaults taken: a new colour slice (V1), ADR-0033's flat bars (V2), no hairline on Default (V3), sheets on the app's surface (V4), the markup toolbar untouched (V5), the sheet's tick not following a remote change (V6). Confirming V1-V6 from f143-editor-colours.png under "Open to veto" makes it a 5.
