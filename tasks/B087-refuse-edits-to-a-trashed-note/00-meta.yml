@@ -1,0 +1,25 @@
+id: B087
+title: "Refuse an edit to a note that is in the trash"
+status: ready
+epic: E09
+milestone: v2
+abstract: >-
+  The core runs any editor operation or list write on a note whether or not it is in the trash, so a shell racing a pulled trash writes into a trashed note and nothing refuses it, and a second Trash re-stamps a trashed note and restarts its window against ADR-0013; Keep offers no editing of a trashed note until it is restored
+components:
+  - frontend
+depends_on:
+  - F139
+  - F140
+impact: 5
+confidence: 7
+ease: 6
+ICE: 210
+evidence_confidence: 9
+consistency: 6
+derives_from:
+  - ADR-0013
+created: 2026-09-23
+updated: 2026-09-23
+ai_confidence: 3
+ai_confidence_reason: >-
+  Prepared at eeb7e5d against application.rs, editor.rs, notes.rs, F140's result, F141's finding, ADR-0013 r2026-08-11 and the old client's trash(); both earlier questions are closed (pictures, undo and redo refuse; F140's in-flight rule already drops a refused keystroke). Capped at 3 because the maintainer was away and the criteria moved: the command list, a second Trash as a no-op, MoveNote allowed. Confirming V1-V9 in 30-plan.md makes it a 5.
