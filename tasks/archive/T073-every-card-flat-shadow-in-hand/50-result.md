@@ -114,3 +114,10 @@ on `RowInHand` is unchanged: the row's lift did not move.
   both drags touches F132's file.
 - The plan's gate grep for "keeps the card's shadow" could not fail on
   settings.md (the phrase straddles a line break).
+
+## Device check, 2026-09-24, build 044e912
+
+Walked by the maintainer on a Galaxy S23.
+
+- Steps 1 to 5: pass.
+- V1 to V5 are confirmed by the maintainer.

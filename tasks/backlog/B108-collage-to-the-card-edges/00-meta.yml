@@ -1,17 +1,20 @@
 id: B108
 title: "Draw the card's collage to the card's edges, as Keep does"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E11
+milestone: v2
+abstract: >-
+  The card's picture collage sits inside the card's 12 dp padding, with a gap above it, while Keep draws it to the card's edges and the editor already does (F116 step 1 on build 044e912). The card's height prediction has to move with it
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 8
+ease: 6
+ICE: 192
+evidence_confidence: 10
+consistency: 8
 created: 2026-09-24
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The inset and the two places that describe the card are read; whether the side edges go full-bleed as well as the top is taken from Keep and not confirmed with the maintainer. Confirming it makes it a 4.

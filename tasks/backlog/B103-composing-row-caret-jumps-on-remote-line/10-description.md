@@ -2,10 +2,108 @@
 
 # Abstract
 
+In a checklist, while the phone's keyboard is composing a word in a
+row, another device adds or removes a line above that row. The row
+keeps its field (`T068`), but its caret moves: back by the length of
+an inserted line, or forward into the next row after a deleted one.
+This breaks the second-device experience that `F100` promises.
+
 # Context
+
+## What was seen
+
+Device check of 2026-09-24, build `044e912` (main with `T068`), Galaxy
+S23 with SwiftKey, and the emulator as the second device. `T068` steps
+1 and 2 failed.
+
+```yaml
+insert "asd" between lines 1 and 2, phone at "Wond|" in line 3:
+  phone caret: "|Wond"          # back by 4: "asd" plus its line break
+insert "a" instead:
+  phone caret: "Wo|nd"          # back by 2: "a" plus its line break
+delete line 2, phone at the end of line 3, with a line 4 below:
+  phone caret: line 4, "W|ond"  # forward by about the removed length
+caret moved by hand first, then placed at "Wond|", then the insert:
+  phone caret: "Wond|"          # correct
+```
+
+The caret moves by the size of the remote change, in the opposite
+direction. That is what happens when the row's caret keeps its old
+offset in the whole body while the row's start moves. The row's text
+does not change, so `_writeRow` keeps the row's own caret. The wrong
+offset has to come from the body-level caret that `_showRows` places
+afterwards (`_placeCaret`, from the resolved anchor).
+
+## Where it may come from
+
+The hand-placed caret works. So the fault is most likely in the path
+that carries a composing row's caret, not in the core's anchor itself:
+
+- `_acceptRow` (`mobile/lib/notes/editor/open_note_editor.dart`)
+  holds the caret after each keystroke with
+  `_holdCaret(start + next.selection.baseOffset)`. It sends `_view`,
+  which may be the view from before the keystroke's answer. A caret
+  move by hand holds the caret through another path.
+- `_showRows` and `_rowWithCaret`: which row the caret is put back in,
+  and whether an anchor minted before the remote change is resolved
+  in the right coordinates.
+- `B070`'s composing carry (`input/composing_region.dart`,
+  `carriedOffset`) and `T068`'s row identity
+  (`note_checklist_body.dart`).
+- The core's `HoldCaret` / `ResolveCaret` with a view that is behind
+  (`core/crates/keepclone-core/src/application/editor.rs`). This is
+  less likely, because the hand-placed case works, but it is not ruled
+  out.
+
+The task must say which of these it is. If the fault is in the core,
+the core half is in scope.
+
+## Related
+
+- `B094` (backlog): a remote insert exactly at the caret. The
+  maintainer decided A there. This task is about inserts and deletes
+  on other lines above the caret, so it is a separate fault. The fix
+  must not change `B094`'s decided behaviour.
+- `B042`: the composing underline is not drawn. That is separate.
+- The plain-text body (no checkboxes) was not checked for the same
+  fault. The task checks it too, because `_showBody` uses the same
+  anchor.
 
 # Goal
 
+A caret in a row where the keyboard is composing stays on the same
+character when another device adds or removes lines above it. The
+keyboard keeps its word.
+
 # Acceptance Criteria
 
+- The cause is named, and the task says whether it is in the shell or
+  the core.
+- The four cases above are pinned by tests that fail on today's code:
+  an insert of a short and a long line above the composing row, a
+  delete above with a row below, and the hand-placed case. Use the
+  editor's widget tests over the fake core, and a core test if the
+  core changes.
+- The same insert and delete above the caret in the plain-text body
+  keep the caret. A test pins this, or the log says why the body
+  cannot have the fault.
+- `B094`'s behaviour is unchanged.
+- T068 steps 1 and 2 pass on the phone with the emulator as the
+  second device.
+- `mobile/doc/architecture/` (the editor page) says how a composing
+  row's caret is carried, with a `trap:` block if the cause is
+  something a reader would write again.
+- The mobile gate in `CLAUDE.md` is clean, and the core gate if the
+  core changed.
+
 # Evidence
+
+- Device check of 2026-09-24 on build `044e912`,
+  `{keepclone}/screenshots/phone-checks-044e912.md`,
+  T068 steps 1 and 2, and the maintainer's report
+- `mobile/lib/notes/editor/open_note_editor.dart`: `_acceptRow`,
+  `_holdCaret`, `_resolvedCaret`, `_showRows`, `_writeRow`,
+  `_placeCaret`, `_rowWithCaret`
+- `mobile/lib/notes/editor/input/composing_region.dart`
+- `mobile/lib/notes/editor/note_checklist_body.dart`
+- `T068`, `B070` (archive); `B094` (backlog)

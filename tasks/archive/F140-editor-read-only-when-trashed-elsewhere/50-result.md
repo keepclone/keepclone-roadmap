@@ -154,3 +154,14 @@ row and the stamp paragraph for B070. The mis-scoped done-gate line in
 - A second withholding fake (`_Gate`) now lives in the screen test,
   beside the checklist test's; T063 is the task about duplicates of this
   kind.
+
+## Device check, 2026-09-24, build 044e912
+
+Walked by the maintainer on a Galaxy S23, with the emulator as the second device.
+
+- Step 1: pass. Trashing from the editor's more sheet asks nothing first; filed as B106.
+- Step 2: pass.
+- Steps 3 and 5: pass. The composing underline is not drawn; that is B042.
+- Step 4: pass.
+- Steps 6, 7 and 8: pass.
+- Step 9: pass. On Keep the open editor locks in place, says nothing and keeps the keyboard. The maintainer prefers the shell's behaviour.

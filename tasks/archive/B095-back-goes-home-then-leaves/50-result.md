@@ -85,3 +85,12 @@ Not checked on a phone. What to try there:
 
 None filed. B057's back edge (the batch run) has to keep this order
 when it lands on the same handler.
+
+## Device check, 2026-09-24, build 044e912
+
+Walked by the maintainer on a Galaxy S23.
+
+- Steps 1 to 4: pass.
+- Step 5: broken. Back with the drawer open on Notes closes the app; filed as B104.
+- Step 6: pass on Archive and Notes. A label view could not be tested because it showed no notes; filed as B102.
+- Step 7: skipped, and accepted.

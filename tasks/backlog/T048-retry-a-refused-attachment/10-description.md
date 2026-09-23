@@ -67,6 +67,17 @@ Today both numbers are 10 MiB, so the problem only shows when an
 administrator configures a smaller maximum: every picture between the
 two numbers is sealed, uploaded and refused.
 
+**The phone's picker shrinks a picture first.** On the device check of
+2026-09-24 (build `044e912`) an 11.17 MB gallery picture uploaded
+without a refusal: `DevicePicturePicker`
+(`mobile/lib/notes/pictures/picking/device_picture_picker.dart`) asks
+`image_picker` for a bounded size and quality, so the picture is under
+10 MiB before it reaches the core. A picture that reaches either limit
+from the phone is therefore rare, and `F135`'s check could not be
+walked. To test this task, or `F135`, on a device, run the server with
+`keepclone.attachment.max-blob-size` (`AttachmentProperties.maxBlobSize`)
+set below the size of a picked picture.
+
 The limit on the server counts the sealed blob (ciphertext and
 framing). The core's check counts the picture's bytes, so it compares
 against the server's number less the envelope, as it does today with

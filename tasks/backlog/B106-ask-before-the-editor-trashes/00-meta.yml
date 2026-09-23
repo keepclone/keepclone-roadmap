@@ -1,17 +1,20 @@
 id: B106
 title: "Ask before the editor's more sheet trashes a note"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E09
+milestone: v2
+abstract: >-
+  Delete in the editor's more sheet trashes the note and closes the editor without asking, although the old client asked (F049) and the list's batch trash already asks with the account's window (F140 step 1 on build 044e912)
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 9
+ease: 8
+ICE: 360
+evidence_confidence: 10
+consistency: 7
 created: 2026-09-24
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The words, the window and an existing dialog are all known; where the shared dialog lives (a slice edge) is left to preparation, and the maintainer has not seen this task. Settling the dialog's home makes it a 4.

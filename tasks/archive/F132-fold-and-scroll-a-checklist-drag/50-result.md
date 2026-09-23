@@ -161,3 +161,11 @@ unchanged: no file was added.
   opens above them until the release.
 - 00-meta.yml was left at `ready`: the review transition is the
   lead's (`roady task review F132`).
+
+## Device check, 2026-09-24, build 044e912
+
+Walked by the maintainer on a Galaxy S23, with the emulator as the second device.
+
+- Steps 1 to 4: pass.
+- Step 5: accepted without being seen.
+- The dark-mode halo is accepted for now.

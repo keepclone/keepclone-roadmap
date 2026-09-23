@@ -102,3 +102,7 @@ not touched.
 - The notes list is not paused under the sync screen, so an editor
   opened from it reprojects the list's view per keystroke (the plan's
   Risk; correct, slower).
+
+## Device check, 2026-09-24, build 044e912
+
+Not testable as walked. An 11.17 MB gallery picture uploaded without a refusal, because the picker (image_picker's maxWidth, maxHeight and imageQuality in DevicePicturePicker) shrinks the picture before it reaches the core's 10 MiB cap. The check needs a server with a lower limit: set keepclone.attachment.max-blob-size (backend AttachmentProperties.maxBlobSize) below the size of a picked picture. The same note is on T048.

@@ -127,3 +127,9 @@ masonry offers no drag and was not touched.
 - A screen reader has no way to reorder a card (the checklist has
   move-up/down actions on its handle; a card has none). Not in F119's
   criteria.
+
+## Device check, 2026-09-24, build 044e912
+
+Walked by the maintainer on a Galaxy S23, with the emulator as the second device.
+
+- Steps 1 to 4: pass.

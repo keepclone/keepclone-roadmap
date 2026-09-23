@@ -155,3 +155,11 @@ suite and now have a test each. One defect fixed: a note read before
 the drop but drawn after the release, carrying a line added above,
 painted the held drop's picture on other rows; the rows are now
 compared for a held drop too. The padding is pinned.
+
+## Device check, 2026-09-24, build 044e912
+
+Walked by the maintainer on a Galaxy S23 with SwiftKey, with the emulator as the second device.
+
+- Steps 1 and 2: broken. The row keeps its field, but its caret moves by the size of a line added or removed above; filed as B103.
+- Step 3: pass. A return in the middle of a row moves the caret to the tail; a backspace at the start joins the row back.
+- Steps 4, 5 and 6: pass.

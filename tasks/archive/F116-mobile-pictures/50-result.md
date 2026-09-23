@@ -170,3 +170,13 @@ For the lead, not filed:
   `DevicePicturePicker`) fails the whole pick as "could not be opened"
   rather than that one picture; untestable without the plugin, and
   rare.
+
+## Device check, 2026-09-24, build 044e912
+
+Walked by the maintainer on a Galaxy S23, with the emulator as the second device.
+
+- Step 1: pass. The card's collage sits inside the card's padding, where Keep draws it to the card's edges; filed as B108.
+- Steps 2 to 5: pass.
+- Step 6: pass. The tile shows the cloud icon, not the words "Not uploaded yet". The old client drew the same icon, with the words only as the accessibility label, so no task was filed for it. The sync screen says nothing about the picture waiting to go out; filed as B107.
+- Steps 7 to 9: pass.
+- Step 10: skipped, and accepted.

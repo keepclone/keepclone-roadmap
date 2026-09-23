@@ -1,17 +1,23 @@
 id: B102
 title: "Show the notes a label carries in its view, which comes up empty"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E08
+milestone: v2
+abstract: >-
+  A label view on the phone showed no notes although a note carried the label (device check 2026-09-24, build 044e912, B095 step 6). The cause is unknown: possibly a regression from F142, B076 or B090, or how the view filters by label id. It has to be reproduced, fixed and pinned
+components:
+  - core
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 8
+confidence: 7
+ease: 5
+ICE: 280
+evidence_confidence: 7
+consistency: 6
+derives_from:
+  - ADR-0018
 created: 2026-09-24
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the report and a read of the view filter and the list; the cause is unknown and may put the fix in the core, the shell or both. Reproducing it and naming the cause makes it a 4.
