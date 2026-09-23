@@ -1,6 +1,6 @@
 id: F135
 title: "Say on the sync screen which notes hold a too-large picture"
-status: backlog
+status: ready
 epic: E01
 milestone: v2
 abstract: >-
@@ -10,6 +10,8 @@ components:
 depends_on:
   - F125
   - F115
+  - F116
+  - F139
 impact: 5
 confidence: 8
 ease: 6
@@ -21,4 +23,4 @@ derives_from:
 created: 2026-09-23
 ai_confidence: 3
 ai_confidence_reason: >-
-  Grounded in ADR-0032, F125's V7 and the old client's card read at the line, but drafted without the maintainer, which caps it at 3. Two things could move it: whether opening a note from the sync screen fits mobile's slice ports as they stand, and a veto on F125's V7 that would move the Status field into this task.
+  Grounded in the code, the registry, F125 as landed and the old client read at the line, and the plan leaves no branch to the executor; but prepared without the maintainer, which caps it at 3. The six defaults under "Open to veto" answered would raise it; the core task V2 names is F139, now in depends_on.
