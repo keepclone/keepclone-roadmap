@@ -47,6 +47,24 @@ that pins test 3 is the probe that blames a neighbour: the moved note
 left out of the probe and `previous` as the fallback. `30-plan.md`
 says so now.
 
+## Review: the probe names only a note that is not there
+
+The review's one item: `first_missing` tested `is_err()`, so a read
+failing for a storage or decode reason named that note missing. The
+probe and `move_note`'s own check both go through `is_missing`
+(`NoSuchNote | RecordDeleted`); any other read error names nothing,
+and the fallback leaves the original refusal's id, the moved note's.
+
+Not pinned: no fake in reach makes `Account::note` fail for another
+reason. `TwoDevices::device()` opens the account over an in-memory
+`Storage` it owns, so no test can corrupt a stored record there. The
+remaining route is a corrupt record pulled from the fake server, which
+the engine may hold back before `read_note` ever sees it. Either way,
+pinning it would widen the test support past this task.
+
+Rebased onto 5b6e62a (T065, T066: Dart tests only); the gate reran
+green there.
+
 ## refused() stays one per file
 
 The id is chosen in `Application::move_note` and handed to the

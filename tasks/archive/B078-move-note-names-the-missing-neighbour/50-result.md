@@ -18,8 +18,10 @@ Closes B078
 
 `Application::move_note` keeps `Account::move_note` as it is (B077's)
 and, on a `NoSuchNote`/`RecordDeleted` refusal only, reads the moved
-note, `previous` and `next` in that order and names the first that
-does not read; the moved note when all read. The id goes through the
+note, `previous` and `next` in that order and names the first whose
+read answers `NoSuchNote`/`RecordDeleted`; the moved note when none
+does. A read failing for another reason names nothing (not pinned: no
+fake makes a read fail that way; 40-log.md). The id goes through the
 unchanged `done`/`refused`, so every other command maps as before and
 `refused()` in `application/notes.rs` and `application/editor.rs` are
 not made to differ. The probe needs no shared transaction on
