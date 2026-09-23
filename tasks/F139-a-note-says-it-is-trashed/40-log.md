@@ -1,0 +1,75 @@
+# Log — F139
+
+## Baseline (d2fa348, before the first edit)
+
+```yaml
+core:   cargo fmt --check clean; clippy -D warnings clean; cargo test all green
+mobile: flutter analyze no issues; flutter test 1123 passed
+greps:  trashed_at 0; fixture trashed 0; stale claims 4 hits (the fifth is
+        worded "`Note` carries no\n`trashed` field" across a line break, so
+        the regex misses it); picture_count 0; Vec<String> 1
+```
+
+The first baseline `cargo test` compiled after the first edit had landed
+mid-run; it was redone on a detached d2fa348 with the edits parked in a
+WIP commit, which is the run above.
+
+## Plan facts corrected
+
+- `test/notes/list/trash_screen_test.dart` is `trash_view_test.dart`
+  (literals at :180 and :212); `mobile/doc/architecture/editor.md`'s
+  claim is at :569, not :546.
+- The fixture key is `"trashedAt"` (serde camelCase, and the lead's V1
+  flip to `trashed_at`), so the gate's `grep -c '"trashed"'` reads 0 by
+  construction; the line that answers the claim is
+  `grep -c '"trashedAt"' fixtures/golden-path.json` → 1.
+- The lead's brief asked for a stub per new struct; the stubs file and
+  `tests/vocabulary_stubs.rs` are per enum only (no struct has one, e.g.
+  `CarriedLabel`), so `NoteWithPicturesTooLarge` needs none and has none.
+- The account query returns an account-side `RefusedPictures { note_id,
+  count: usize }` (it cannot name the application's message type);
+  status.rs maps it with `count()`. Not exported beyond `account`: status
+  never names it.
+
+## Load-bearing tests, each seen red
+
+| test | mutation | red output |
+| --- | --- | --- |
+| application_editor `a_trashed_note_opened_answers_when_it_was_trashed` | `trashed_at: None` in `note_of` | left None, right Some(1700000000) |
+| application_editor `a_restored_note_answers_that_it_is_not_in_the_trash` | `trashed_at: Some(0)` in `note_of` | left Some(0), right None |
+| application_editor `a_note_trashed_elsewhere_while_open_moves_and_says_it_is_trashed`, the read | `trashed_at: None` in `note_of` | left None, right Some(1700000000) — the event assertion before it passed |
+| same, the event | `self.changed_open_notes.insert(id)` under `imported.applied` in `refresh_open_notes` replaced by `let _ = id;` | left [], right [(id, Remote)] |
+| golden_path `the_golden_path_is_what_a_real_session_answers` | fixture without `"trashedAt"` | step 7 claims … the core answered `"trashedAt": null` |
+| application_sync `the_too_large_list_counts_live_pictures_and_leaves_the_trash_out` | status mapping the old id list with `picture_count: 1` (no filter, no count) | two entries, count 1 each |
+| same | `picture_count: 1` always | count 1 vs 2 |
+| same | trashed filter made `is_trashed(..) \|\| true` | the trashed note listed |
+| application_sync `a_picture_refused_as_too_large_reads_too_large_and_leaves_health_alone` (:688, `before…is_empty()`) | the probe's early return answering every note with count 0 | panicked at :688 |
+
+The remote-trash event was green at once, as the plan allowed:
+`refresh_open_notes` needed no change.
+
+## Generator
+
+Two runs; the collision perl line printed nothing; `git status
+--porcelain` was identical before and after the second run. The diff
+moved only `trashedAt` on `Note` and the `NoteWithPicturesTooLarge`
+list on `Status` (frb_generated.rs, frb_generated{,.io,.web}.dart,
+third_party/…/messages.dart). The first run installed the Flutter
+version through fvm (minutes).
+
+## Rebase onto c79ead4 (B090)
+
+Rebased from d2fa348 onto c79ead4 at the coordinator's request, before
+review: no conflicts (B090 touched account.rs's `refresh_after`,
+labels.rs, notes.rs, the sync crate and a new application_purge.rs;
+none of this change's hunks). Generator twice: no collision, tree clean
+after each run. Gate: fmt, clippy clean; cargo test 75 binaries ok, 980
+passed; mobile format 0 changed, analyze clean, 1123 passed; bindings
+package analyze clean.
+
+## Guard
+
+The isolation guard refused python heredoc edits on the worktree, a
+`sed` on a path in a shell variable, `git -C ../../..` and `cd core &&
+cargo fmt && cd ..`; edits went through the Edit tool and single-path
+`sed`.
