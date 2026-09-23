@@ -35,6 +35,9 @@ order and the move a drop names over one section's ids. The section
 the overlay, the re-pack with its 180 ms slide, the edge auto-scroll
 and the held order. The screen decides where a drag is offered, pauses
 on lift, sends `moveNote`, resumes in a `finally`, and says a refusal.
+A pointer cancel is a drop nowhere; no card lifts while an answer is
+out; the drop names the neighbours the person saw, kept only where the
+section still holds them (`moveAcross`).
 Where to look first: `masonry_section.dart` (`_lift`, `_aim`,
 `_dropped`, `_Slot`) and the two new traps in `notes-list.md`.
 
@@ -48,16 +51,20 @@ lib:
     the tail
   mobile/lib/notes/list/drag/card_drag.dart:
     new; CardDrag (from, target, grab, origin, start scroll; preview
-    order, moves, pointer in layout, moveIn) and CardMove (ids only)
+    order, moves, pointer in layout, moveIn, moveAcross) and CardMove
+    (ids only, appliedTo)
   mobile/lib/notes/list/drag/settling_card.dart:
     new; paint-only 180 ms easeOut slide from the old slot to the new
   mobile/lib/notes/list/drag/floating_card.dart:
     new; the copy in the hand on the overlay, pointer-transparent
   mobile/lib/notes/list/masonry_section.dart:
     new; the section moved out of the screen, and the drag's host;
-    findChildIndexCallback, Opacity(0) slot, keep-alive while dragged
+    findChildIndexCallback, Opacity(0) slot, keep-alive while dragged,
+    cancel as a drop nowhere, no lift while an answer is out, the drop
+    naming the neighbours seen that the section still holds
   mobile/lib/notes/list/widgets/note_card.dart:
-    onLongPressMoveUpdate / onLongPressEnd on the detector that selects
+    onLongPressMoveUpdate / onLongPressEnd / onLongPressCancel on the
+    detector that selects
   mobile/lib/notes/list/notes_list_screen.dart:
     _offersDrag (notes view, manual sort), _lifted (clear selection,
     pause), _dropped/_move (one moveNote, resume in finally, sentence)
@@ -65,11 +72,12 @@ lib:
     comment names the section as where the layout is built
 test:
   mobile/test/notes/list/masonry_layout_test.dart: insertionIndexAt, 7
-  mobile/test/notes/list/card_drag_test.dart: new, 11
-  mobile/test/notes/list/notes_list_drag_test.dart: new, 19 widget tests
+  mobile/test/notes/list/card_drag_test.dart: new, 17
+  mobile/test/notes/list/notes_list_drag_test.dart: new, 30 widget tests
 docs:
   mobile/doc/architecture/notes-list.md:
-    "Dragging a card" with the SC picture; traps "A drop's neighbours
+    "Dragging a card" with the SC picture (only e slides), the cancel
+    and the no-lift-while-answering rule; traps "A drop's neighbours
     come from the card's own section" and "The dragged card's element
     outlives every re-pack"; a sentence on "one recognizer"; the pause
     list; the sections trap binds masonry_section.dart
@@ -84,12 +92,12 @@ docs:
 gate:
   "cd mobile && fvm dart format .":   0 changed
   "cd mobile && fvm flutter analyze": No issues found
-  "cd mobile && fvm flutter test":    1001 passed on 72033c8 (998 before the rebase; 961 at baseline)
+  "cd mobile && fvm flutter test":    1052 passed on 2bf9507
   grep -rniw rank mobile/lib/notes:   nothing
   grep .pinned in mobile/lib/notes/list: selection.dart:75 only
   diff --stat on core, mobile/packages, mobile/lib/core, frontend: empty
 red_first: every load-bearing test seen red under the mutation the
-  log names (M1-M14)
+  log names (M1-M25)
 by_hand: not run here (no device); the list below is for the lead
 ```
 
