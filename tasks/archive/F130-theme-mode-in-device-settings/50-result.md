@@ -20,9 +20,10 @@ Closes F130
 
 `DeviceSettings` carries `note_layout: NoteLayout { Grid, List }`,
 default `Grid`; `Command::SetNoteLayout { layout }` answers `Done`,
-stores the layout as JSON in this device's `meta` under `note_layout`,
-moves no view and raises no event. A stored value that does not parse
-reads as `Grid`. The bindings are regenerated; `mobile/lib` is
+stores the layout as JSON in this device's `meta` under `note_layout`.
+It is answered beside the reads, off the write half, so it moves no
+view and raises no event even when time has moved something. A stored
+value that does not parse reads as `Grid`, and a sign-out clears it. The bindings are regenerated; `mobile/lib` is
 unchanged, and no shell reads the layout yet (F137).
 
 ## Changes
@@ -31,12 +32,15 @@ unchanged, and no shell reads the layout yet (F137).
 core/crates/keepclone-core/src/application/messages.rs:
   NoteLayout, DeviceSettings.note_layout, Command::SetNoteLayout
 core/crates/keepclone-core/src/application/settings.rs:
-  key, default, write and read; the sort and the layout share one
-  write helper and one read-with-fallback helper
+  typed DeviceSettingKey<T> constants for both keys, default, write and
+  read; the sort and the layout share one write helper and one
+  read-with-fallback helper
 core/crates/keepclone-core/src/application.rs:
-  re-export, write-half dispatch, moves_the_account
+  re-export; SetNoteLayout answered beside the reads
 core/crates/keepclone-core/tests/application_account.rs:
-  default and other-device assertions; three new tests
+  default and other-device assertions; four new tests
+core/crates/keepclone-core/tests/session.rs:
+  a layout does not outlive a sign-out
 core/bindings/flutter/src/third_party/.../application/messages.rs:
   the NoteLayout stub
 core/bindings/flutter/src/frb_generated.rs,
@@ -52,11 +56,11 @@ core/doc/architecture/application-api.md:
 ```yaml
 cargo fmt --check:                       clean
 cargo clippy --all-targets -D warnings:  clean
-cargo test:                              947 passed, 0 failed
+cargo test:                              960 passed, 0 failed
 generate, twice + collision filter:      prints nothing; status unchanged
 mobile fvm dart format .:                0 changed on the second pass
 mobile fvm flutter analyze:              no issues
-mobile fvm flutter test:                 +1114, all passed
+mobile fvm flutter test:                 +1123, all passed
 keepclone_core package analyze:          no issues
 noteLayout in generated Dart:            8
 git diff --stat -- mobile/lib:           empty
