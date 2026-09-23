@@ -9,7 +9,6 @@ components:
   - frontend
 depends_on:
   - F112
-  - F130
 impact: 7
 confidence: 8
 ease: 4
@@ -17,7 +16,7 @@ ICE: 224
 evidence_confidence: 8
 consistency: 8
 created: 2026-09-21
-updated: 2026-09-22
-ai_confidence: 3
+updated: 2026-09-23
+ai_confidence: 4
 ai_confidence_reason: >-
-  Filed from F112's split with its scope and seams named; not prepared, so the plan, the shared files and the gate are still to be written. Widened on 2026-09-22 by the theme mode and the dark palette (F111's device check 8), which reset the definition to three until prepared with the maintainer.
+  The storage question the 2026-09-22 widening opened is settled with the maintainer (2026-09-23): the theme mode is the shell's, in flutter_secure_storage, read before runApp. Not yet prepared, so the plan, the shared files and the gate are unwritten, and the dark palette's fills are still picked from a rendering; preparation makes it a 5.
