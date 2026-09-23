@@ -1,17 +1,21 @@
 id: T072
 title: "Mint newline keys in one pass when checkboxes are shown"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E10
+milestone: v2
+abstract: >-
+  Showing checkboxes mints each keyless line's key through newline_key, which reads the whole body to find that line's \n, and writes the key and the placement through set_line_attribute, which reads it again twice; a long note costs lines × characters, three times over
+components:
+  - frontend
+depends_on:
+  - T068
+impact: 3
+confidence: 5
+ease: 7
+ICE: 105
+evidence_confidence: 8
+consistency: 7
 created: 2026-09-23
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Read from the document crate at 628429a and T068's plan, not measured; the minting is one of three body reads per line, so whether this task batches the attribute writes too, or only the minting, is open. A timing on a long note and that answer make it a 4.
