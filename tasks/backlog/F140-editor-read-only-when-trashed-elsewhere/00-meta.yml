@@ -1,0 +1,17 @@
+id: F140
+title: "Make the editor read-only when its note is trashed on another device"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-23
+ai_confidence:
+ai_confidence_reason:
