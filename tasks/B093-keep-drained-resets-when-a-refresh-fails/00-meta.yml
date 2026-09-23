@@ -1,6 +1,6 @@
 id: B093
 title: "Keep a reset an open-note refresh drained when the refresh fails partway"
-status: ready
+status: review
 epic: E02
 milestone: v2
 abstract: >-
