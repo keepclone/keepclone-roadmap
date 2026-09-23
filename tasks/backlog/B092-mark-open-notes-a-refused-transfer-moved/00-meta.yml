@@ -8,13 +8,13 @@ abstract: >-
 components:
   - frontend
 depends_on: []
-impact: 3
+impact: 2
 confidence: 7
 ease: 6
-ICE: 126
-evidence_confidence: 8
+ICE: 84
+evidence_confidence: 7
 consistency: 7
 created: 2026-09-23
 ai_confidence: 3
 ai_confidence_reason: >-
-  Grounded in the code at c8a1578 but not reproduced by a test and filed without the maintainer; how the moved list survives the error (engine carries it out, or the core re-reads the blob rows) is open. A failing test and that answer would raise it.
+  Grounded in the code at eade356: the only wire Err mid-pass is a 507 whose storage read comes back unclassified (a 418 on a blob call is a no-op), and a download is followed by an Err only on a local fault. Prepared without the maintainer: the engine-held record, the events a refused transfer raises and the untested download claim are defaults under "open to veto"; the maintainer confirming that table would raise it to 5.

@@ -188,3 +188,20 @@ rows read the same" — a prefix/suffix diff can place a new identical
 line after the composing row, which then keeps its region, and nothing
 is lost either way. The main trap says two remote changes on both sides
 of the word clear it (one spanning change, reaching into the word).
+
+## Rebased onto e1a18cb for the phone check
+
+0298919 on d9e5509 became 0750adb on e1a18cb (B068, F121, B051, F119,
+B072, B073, F125, D018, B071, B080 and T065 in between); no conflicts.
+
+```yaml
+fvm dart format .:        0 of 174 files changed
+fvm flutter analyze:      No issues found
+fvm flutter test:         1106 passed
+'\.text = ' in lib/notes: 0
+anyComposing in lib:      0
+"Composition holds every row" in editor.md: 0
+cargo ndk (arm64-v8a, x86_64) build --release: pass
+flutter build apk --debug (arm64, x64): pass
+emulator-5554: installed over the review's data, which it opens
+```

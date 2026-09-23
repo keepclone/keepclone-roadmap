@@ -4,18 +4,18 @@ status: backlog
 epic: E02
 milestone: v2
 abstract: >-
-  refresh_open_notes drains the engine's reset records before its loop, so a storage or decode error on one open note drops the resets of every note not yet handled; the next refresh never re-opens such a note and its session keeps merging against a document the fork discarded. The fix keeps a reset until its note has been re-opened
+  refresh_open_notes drains the engine's reset records before its loop, so a storage or decode error on one open note drops the resets of every note not yet handled; the next refresh never re-opens such a note and its session keeps merging against a document the fork discarded. The fix refreshes every open note on its own and keeps the reset of one that failed until a refresh re-opens it
 components:
   - frontend
 depends_on:
   - B089
 impact: 4
-confidence: 7
-ease: 8
+confidence: 8
+ease: 7
 ICE: 224
-evidence_confidence: 7
-consistency: 8
+evidence_confidence: 8
+consistency: 7
 created: 2026-09-23
 ai_confidence: 3
 ai_confidence_reason: >-
-  The hole is read off the code at bace7f9 (take, then `?` inside the loop) and nothing tests it; no failing run reproduces it yet. The fix's shape (take per note, or put back on error) is left to preparation, and whether an Err mid-loop can be provoked in a test without a fault-injecting store is open.
+  Grounded in the code at eade356 and the shape is decided (walk every note, keep a failing note's reset in the account, close drops it, test support by flipping a record's type through a second SQLite connection), but no question was put to the maintainer: the defaults under "Open to veto" in 30-plan.md are unconfirmed. Their confirmation raises it.
