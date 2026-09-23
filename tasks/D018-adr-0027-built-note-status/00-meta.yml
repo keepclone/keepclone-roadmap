@@ -1,6 +1,6 @@
 id: D018
 title: "Take the status sentence out of ADR-0027's built_note"
-status: in-progress
+status: review
 epic: E06
 milestone: v2
 abstract: >-
