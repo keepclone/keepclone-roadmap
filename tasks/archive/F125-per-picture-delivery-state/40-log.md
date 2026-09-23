@@ -106,3 +106,57 @@ against 884 now. So `72033c8` holds 910, and the baseline run counted
 six tests that one of the other checkout's stale binaries carried. The
 final count below was taken with every `.rs` under `core/crates` and
 `core/bindings` touched first.
+
+## Review: fix first, tests only (2026-09-23)
+
+The review asked for two tests and two recorded gaps; no production
+code changed.
+
+| Test | Mutation | Red at |
+|---|---|---|
+| `a_picture_refused_as_too_large_reads_too_large_and_leaves_health_alone`, which now also asserts `ViewChanged` for the card and `NoteChanged { Remote }` for the open note (shared helper `assert_card_and_note_moved`) | only `self.mark_open_notes_naming(&outcome.refused)` removed from `Account::transfer_pass` | the `NoteChanged` assertion; every other test in the file stays green, so this is the one that catches it |
+| `a_picture_deleted_on_the_account_reads_delivered` (new; V2's "deleted on the account is Delivered") | `blobs::undelivered` selects `WHERE state = ?1 OR state = 'deleted_on_account'` | card: left `Owed`, right `Delivered` |
+
+**Cost claims no test can see.** The `EXISTS` guard in front of
+`notes_with_refused_attachments` and "the delivery lookup is read once
+per projection and once per `Note` answer" are claims about how often
+something runs. Nothing on these paths counts decodes or reads, so no
+test here observes either; the code is kept as it is and the plan's
+Risks rows now say so instead of promising a decode-count test. The
+same row said the pending-row read is indexed; `blobs` has no index on
+`state`, and the row says that too now.
+
+**Known gap, not fixed.** An upload the account answers deleted (410)
+moves that picture from `Owed` to `Delivered` and its card's diff
+raises `ViewChanged`, but `transfer_pass` marks open notes only for the
+uploaded and refused lists, so an editor holding the note gets no
+`NoteChanged`. The next pass brings the edit that removed the picture,
+whose own `NoteChanged` heals it. One sentence in `attachments.md`
+records it where the delivery states are described.
+
+**A check that proved nothing.** The first pass's measure run was
+backed by grepping the release `.so` for `AttachmentsArrived`, which
+hit 4 times. The vocabulary's names do not survive into the library;
+the hits were `TooLarge` inside names the core already had. The check
+used after the rebase is the SQL this branch adds (`WHERE state = ?1
+AND too_large = 1`, and `holds_refused`), present before and after the
+measure run. On one rebuild the library held none of it, because
+another checkout had just relinked it; that run was discarded.
+
+## Rebase onto `2054129`
+
+F121, F119 and B072 (Dart) and B051 (core, appending to
+`tests/application.rs`) landed after `72033c8`. The one commit
+rebased with no conflicts. The generator on touched sources left the
+tree clean.
+
+```yaml
+cargo fmt --check:                     clean
+cargo clippy --all-targets -D warnings: clean
+cargo test:                            891 passed, 0 failed, 39 ignored
+#[test] attributes:                    896 (2054129: 887; +9 here)
+codegen generate:                      git status clean
+mobile dart format / analyze / test:   0 changed / no issues / 1057 passed
+keepclone_core analyze / format:       no issues / 0 changed
+tool/measure (release, this branch's library, backend on :8080): 3 passed
+```

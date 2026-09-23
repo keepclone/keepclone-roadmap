@@ -162,8 +162,8 @@ not touched (V9).
 
 | Risk | What would show it |
 |---|---|
-| The lookup read per projection slows reprojection | `T040`'s measure, or `application_view` tests timing out. It is one indexed read of the pending rows, which are few, and never one per attachment |
-| The status's too-large list decodes every note on each `restate` | A slow keystroke path. The `EXISTS` guard is the answer, and a test with no refused row must decode nothing extra |
+| The lookup read per projection slows reprojection | `T040`'s measure, or `application_view` tests timing out. It is one read of the pending rows (the blob table has no index on `state`; the rows are few), and never one per attachment. "Once per projection" is a cost claim no test here can observe; it rests on the code |
+| The status's too-large list decodes every note on each `restate` | A slow keystroke path. The `EXISTS` guard is the answer. It is a cost claim no test here can observe (nothing counts decodes on this path), so it rests on the code and on `T040`'s measure, not on a test |
 | The card diff now changes on every upload, which means more `ViewChanged` | Intended: the card's mark moved. Still at most one per view per pass |
 | The regenerated Dart renames something outside this change | The second-run `wc -l` is not 0, or `flutter analyze` flags `lib/`. Stop and report; do not patch `mobile/lib` |
 | `T048` later clears marks and raises nothing | Out of scope. `T048`'s command must reproject and raise `changed_notes`; say so in its log when it runs |
