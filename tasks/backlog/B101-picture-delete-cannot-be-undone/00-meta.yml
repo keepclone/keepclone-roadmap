@@ -1,0 +1,17 @@
+id: B101
+title: "Take a picture's delete out of undo, and say so when it is confirmed"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-23
+ai_confidence:
+ai_confidence_reason:
