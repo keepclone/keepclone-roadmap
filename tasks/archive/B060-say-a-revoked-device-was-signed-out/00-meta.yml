@@ -1,6 +1,6 @@
 id: B060
 title: "Tell a revoked device why it is back on the connect screen"
-status: backlog
+status: done
 epic: E03
 milestone: v2
 abstract: >-
