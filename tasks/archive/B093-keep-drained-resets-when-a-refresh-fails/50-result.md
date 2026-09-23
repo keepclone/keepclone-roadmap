@@ -20,8 +20,9 @@ strip after it still runs only when the refresh succeeded.
 Closes B093
 ```
 
-Branch `fix/B093-keep-a-drained-reset-when-refresh-fails`, one commit on
-fcc6aa4.
+Branch `review/B093`, one commit on 947ddda:
+`3aaf64e (9591914 rebased onto 5fa5788, mobile-only commit between, no conflict)` (the executor's f5637ef,
+rebased and amended by the review; `40-log.md`, "Review").
 
 ## Summary
 
@@ -71,6 +72,8 @@ core/doc/architecture/sync.md:
   - `a_pass_whose_refresh_fails_answers_that_failure`
   - `a_reset_the_refresh_applied_is_not_applied_again`
   - `a_note_closed_while_its_reset_waits_opens_as_it_is_stored`
+  - `a_note_a_pull_reset_while_it_was_closed_opens_as_it_is_stored`
+    (the review's; red when the `retain` after the walk goes)
 
 ## Documentation
 
