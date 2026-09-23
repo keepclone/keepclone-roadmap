@@ -1,0 +1,23 @@
+id: B090
+title: "Strip a label added concurrently with its purge"
+status: ready
+epic: E08
+milestone: v2
+abstract: >-
+  An AddLabel, or an undo, on a device that has not pulled a label's purge writes a fresh key the purge's strip never saw, and nothing strips it after: keep_labels repairs only the labels record. Whichever device holds both re-strips after a pull, keyed on purged_among, which also covers an alias whose survivor was purged before the alias arrived
+components:
+  - frontend
+depends_on:
+  - B082
+impact: 3
+confidence: 6
+ease: 5
+ICE: 90
+evidence_confidence: 8
+consistency: 7
+derives_from:
+  - ADR-0018
+created: 2026-09-23
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded at c8a1578: the sweep after a receiving pass, the open-session path, the add guard and the alias case are traced in code, with six mutation-pinned tests. The shape (A over C), the sweep-all trigger and the ADR-0018 edit are defaults under "open to veto" and not yet put to the maintainer. Their acceptance raises it to 5.
