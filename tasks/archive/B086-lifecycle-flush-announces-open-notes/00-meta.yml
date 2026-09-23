@@ -1,6 +1,6 @@
 id: B086
 title: "A lifecycle flush announces its open-note news only at the next pass"
-status: review
+status: done
 epic: E02
 milestone: v2
 abstract: >-

@@ -46,6 +46,39 @@ a_flush_that_moved_no_open_note_announces_none: green by design (the
   red: the_pass_after_a_flush_does_not_announce_its_change_again
 ```
 
+## Review follow-up (verdict accept, two low items)
+
+```yaml
+- item: pin that Foreground raises no NoteChanged
+  test: coming_back_to_the_foreground_announces_no_open_note
+  fixture: an open note another device edited; a pass that pulls it and
+    is refused at its push (push answered 418 -> UnexpectedStatus),
+    so the edit is stored and never announced; then Foreground
+  asserts: events == [StatusChanged]
+  mutation asked for: Foreground drains the marks (changed_notes before
+    restate) -> GREEN, and cannot be red: no reachable path leaves a
+    mark pending at rest. Marks are set only after the engine answers
+    Ok (refresh_open_notes after sync_pass / flush_on_exit;
+    mark_open_notes_naming after transfer_pass), and every Ok path in
+    the application drains them in the same command. A refused pass
+    leaves the edit in storage ahead of the session, not a mark.
+  mutation that is red: Foreground runs `self.flush()` and returns
+    `self.flushed()` -> FAILED, events read [ViewChanged, NoteChanged,
+    StatusChanged]
+- item: application-api.md says a flush announces what is pending
+  wording: "every open note that moved since the last announcement:
+    what it pulled, and what an earlier refused pass pulled and never
+    announced"; a refused pass or transfer marks nothing, so the
+    "leftover marks" of the review's wording are stated as what they
+    are; ViewChanged line reads "per command, pass or flush"; a line
+    that Foreground runs no flush and announces no note
+  test backing it: a_flush_announces_what_a_refused_pass_left_unannounced
+    (same fixture, then Background -> one NoteChanged Remote); red
+    when the flush's changed_notes call is deleted
+gate after the squash: fmt clean, clippy clean, cargo test 74/74 ok,
+  generated-files status prints nothing, changed_notes count 2
+```
+
 ## Notes
 
 - A flush pulls only when the last pull is older than HORIZON less the

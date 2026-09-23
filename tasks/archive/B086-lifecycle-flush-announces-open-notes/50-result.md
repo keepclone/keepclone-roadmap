@@ -37,9 +37,15 @@ core/crates/keepclone-core/tests/application_view.rs:
   the fork-reset fixture split into an arrange and an assert helper;
   a flush variant beside the pass variant
 core/doc/architecture/application-api.md:
-  events yaml: NoteChanged is raised by a pass or a lifecycle flush;
-  a paragraph after "The order is fixed" on what a flush raises
+  events yaml: ViewChanged and NoteChanged name the flush; a paragraph
+  after "The order is fixed" on what a flush raises, that it announces
+  what an earlier refused pass pulled, and that Foreground announces
+  no note
 ```
+
+The sync tests also pin that `Foreground` raises only `StatusChanged`
+over an edit a refused pass left unannounced, and that a flush
+announces that edit.
 
 ## Tests
 
