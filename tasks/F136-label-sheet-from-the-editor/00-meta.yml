@@ -1,6 +1,6 @@
 id: F136
 title: "Open the note's label sheet from the editor's chips and its more menu"
-status: backlog
+status: ready
 epic: E08
 milestone: v2
 abstract: >-
@@ -12,11 +12,12 @@ depends_on:
   - F129
 impact: 5
 confidence: 8
-ease: 7
-ICE: 280
+ease: 6
+ICE: 240
 evidence_confidence: 10
 consistency: 8
 created: 2026-09-23
+updated: 2026-09-23
 ai_confidence: 3
 ai_confidence_reason: >-
-  Grounded in mobile/ and frontend/ at d9e5509 and in F128's decided read; capped at 3 because no user was asked. Open: whether the editor's chips follow the sheet live or on its close, and whether one note gets the bottom sheet or a full screen — F129's preparation settles the second for both.
+  Grounded in mobile/ at 3879219, the core's dispatch, the slice registry and F129's plan; capped at 3 because the maintainer was not asked. Defaults taken: the sheet moves into the labels slice (V1) after F129 lands (V2), the chips follow each tap live through the existing NoteChanged (V3), F129's bottom sheet on both surfaces (V4), the # picker's cache dropped on the sheet's close (V5). Confirming V1-V5 under "Open to veto" in 30-plan.md makes it a 5.

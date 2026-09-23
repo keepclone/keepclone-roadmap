@@ -19,6 +19,9 @@ frontend/lib/notes/presentation/labels/labels_screen.dart:11-31
   openLabelSelection(noteIds): one route for three surfaces — the
   editor's more menu, the chips under its body, the list's selection
   bar; the first two pass the one note they are open on
+  147: titled "Label note" over one; 335: an "Enter label name"
+  filter; 345-357: a create row, and Create "<name>" for a filter no
+  label answers to; a checkbox per label, ticked where the note has it
 frontend/lib/notes/presentation/note_editor/note_editor_screen.dart:593
   the chips' onOpenLabels -> openLabelSelection(noteIds: [noteId])
 frontend/lib/notes/presentation/note_editor/widgets/editor_bottom_bar.dart:398-399
@@ -41,15 +44,24 @@ Known:
   offer and the core's answer after a refusal. This task reuses that
   sheet for one note, so it follows `F129` and adds no second sheet.
 
-Open:
+## Decided in preparation (defaults, open to veto in `30-plan.md`)
 
-- The editor draws its chips from its own copy of the note
-  (`_editor.labels`). Whether they follow each tap while the sheet is
-  open, or catch up when it closes, is preparation's call; either way
-  they come from the core's answer, not from what the sheet ticked.
-- A bottom sheet (`F129`'s) or a full screen (the old client's
-  `LabelsScreen.select`) — one answer for both surfaces, settled in
-  `F129`'s preparation and followed here.
+- **The sheet moves into the `labels` slice.** `F129` builds it in
+  `lib/notes/list/`, and the list already reaches the editor; an
+  editor → list edge would be a cycle. `labels` reaches only the core,
+  and both the list and the editor reach it through the sheet, its
+  actions and the one function that reads and opens it — the old
+  client's `openLabelSelection`, one route for all three surfaces.
+- **The chips follow each tap live.** A write on a note an editor
+  holds open raises `NoteChanged` for it, and the editor re-reads on
+  every one it did not send itself, so the sheet's writes, sent over
+  the screen's `CoreClient` rather than the editor's, redraw the chips
+  from the core's answer. The editor's session code gains nothing.
+- **Both surfaces get `F129`'s modal bottom sheet**, titled
+  `Label note` over one note. Over one note the core answers only
+  `All` or `None`; the sheet draws what it is given.
+- **A label made in the sheet is offered by the `#` picker after it**:
+  the editor drops its cached list of labels when the sheet closes.
 
 # Goal
 
@@ -62,17 +74,26 @@ offered for creation.
 # Acceptance Criteria
 
 - Tapping a label chip and choosing Labels from the more menu both open
-  `F129`'s label sheet over the open note; neither says "not built
-  yet".
-- The sheet's marks come from `LabelsCarried` with the one note id; no
-  label name is compared in Dart.
+  `F129`'s label sheet over the open note, titled `Label note`; neither
+  says "not built yet". A read that fails opens nothing and says so on
+  the editor.
+- The sheet's marks come from `LabelsCarried` with exactly the one note
+  id; a tap sends one `AddLabel` or `RemoveLabel` for that note and no
+  other. No label name is compared in Dart.
 - After a label is added or removed from the sheet, the editor's chips
-  show the note's labels as the core answers them.
+  show the note's labels as the core answers them, while the sheet is
+  still open.
+- A label created from the sheet is offered by the `#` picker after.
 - A trashed note's chips and its more menu do not open the sheet: the
   chips are read-only there already, and the trashed menu has no Labels
   row.
-- `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean,
-  with a widget test driving each entry point.
+- The sheet, its actions and its open function live in
+  `lib/notes/labels/`, which imports nothing of the list or the editor;
+  the registry names the editor → labels edge, and `cairn arch check`
+  reports nothing new in `mobile/`.
+- `cd mobile && fvm dart format .`, `fvm flutter analyze` and
+  `fvm flutter test` are clean, with a widget test driving each entry
+  point.
 
 # Evidence
 
@@ -81,3 +102,8 @@ offered for creation.
 - `frontend/lib/notes/presentation/labels/labels_screen.dart`
   (`openLabelSelection`, `LabelsScreen.select`)
 - `F128`'s `10-description.md`, "Decided here"
+- `mobile/lib/notes/editor/open_note_editor.dart` (`_raised`, `_MineToo`),
+  `core/crates/keepclone-core/src/application.rs` (`dispatch`: a write
+  on a note an editor holds open raises its `NoteChanged`)
+- `mobile/doc/slices/*/meta.yml`: list → editor and list → labels;
+  editor and labels → core only
