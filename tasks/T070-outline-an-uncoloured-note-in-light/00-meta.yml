@@ -1,0 +1,20 @@
+id: T070
+title: "Outline an uncoloured note in light mode too"
+status: ready
+epic: E14
+milestone: v2
+abstract: >-
+  F121 outlines an uncoloured note in dark only; in light the card is #FCF2E5 on a #FFF8F2 ground and relies on the Card shadow, while Keep draws a hairline round a Default note in both modes, and no shadow
+components:
+  - frontend
+depends_on: []
+impact: 3
+confidence: 6
+ease: 8
+ICE: 144
+evidence_confidence: 7
+consistency: 8
+created: 2026-09-23
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in note_card.dart, app_theme.dart and the pinned SDK's light scheme; the plan takes row C of t070-light-hairline.png (#D0C5B4, shadow replaced on Default) as defaults the maintainer has not yet seen. Their veto or nod from the picture makes it a 5.
