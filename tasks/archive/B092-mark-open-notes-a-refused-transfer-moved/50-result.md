@@ -81,3 +81,11 @@ message change.
 
 - None filed. The download-then-`Err` claim stays untested by design
   (no storage-fault seam), as the plan's Risks say.
+
+## Review
+
+Reviewed on `review/B092`; no change. Final commit `947ddda`
+(`fix(sync): mark the open notes a refused transfer pass moved`), one
+commit on `314f82c`, identical to
+`fix/B092-mark-open-notes-a-refused-transfer-moved`. main has moved to
+`fcc6aa4` since; the commit applies to it without conflict.

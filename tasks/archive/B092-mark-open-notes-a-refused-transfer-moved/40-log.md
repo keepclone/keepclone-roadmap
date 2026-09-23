@@ -58,3 +58,58 @@ The plan holds; executed as written.
 | record filled only when the pass returns `Ok` | engine refused-after-upload, stored, refused |
 | `TransferFinished` answered on `Err` | every refused-transfer test |
 | `report` on `Err` | enters-no-activity |
+
+## Review (fresh reviewer, branch review/B092 at 349b5e6)
+
+### Gate
+
+Shared target, every source touched first: `fmt --check` clean,
+`clippy --all-targets -D warnings` clean, `cargo test` 1007 passed,
+0 failed, 39 ignored. Nothing changed under `core/bindings` or
+`mobile/` (314f82c..349b5e6).
+
+### Mutations (each applied alone, full `cargo test --no-fail-fast`,
+restored)
+
+| mutation | red |
+|---|---|
+| `?` back before the marks | stored, refused |
+| only `uploaded` marked on `Err` | refused |
+| every open note marked on `Err` | stored, refused, moved-nothing, no-re-announce |
+| clear at the start dropped | no-re-announce, asks-nothing-forgets, and two existing engine tests |
+| record emptied on `Err` (filled only on `Ok`) | engine refused-after-upload, stored, refused |
+| `TransferFinished` answered on `Err` | all five refused-transfer tests |
+| `report` called on `Err` | enters-no-activity |
+
+### Download then `Err`
+
+Not reachable over the wire: downloads are the pass's last step, a
+GET's every status maps to a `BlobExchange` variant, addresses are
+`is_address`-filtered before `blob_path`, and the transfer's only
+storage read (the one `answer_storage_reads_with` reaches) follows a
+507 in the upload step, so after a download only a local storage
+transaction can fail. No test added; the plan's Risk stands.
+
+### Re-derived
+
+Clear before `stopped()`; entries pushed after `confirm`,
+`mark_too_large` and `store_downloaded` commit; `TransferOutcome`
+copied from the record; the field carried through `with_policy`; the
+account marks from the record on either answer; the `Err` arm raises
+`transferred(downloaded)` and replies `Refused`, with no `report` and no
+`record_refusal`. Docs (application-api.md, attachments.md, sync.md)
+match the code.
+
+B091's rule and a refused transfer: consistent in letter, since
+`last_ending` is written only by the record pass and the flush and a
+transfer that ends `Ok` with a non-`Completed` outcome sets no ending
+either. The word "pass" is overloaded, though: the heading under "The
+status" says "a pass or flush", while the same page calls the transfer
+"a transfer pass"; only the new paragraph under "The events" says a
+transfer is not read. Left for the lead, rule unchanged.
+
+### Changes
+
+None. No defect found; the branch stays one commit, 349b5e6, on
+314f82c. main has since moved to fcc6aa4 (labels); a three-way
+merge-tree shows no conflict with it.
