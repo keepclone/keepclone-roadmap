@@ -1,0 +1,22 @@
+id: B077
+title: "Land a drop whose neighbours are out of order after the previous, and mint distinct ranks between equal twins"
+status: ready
+epic: E11
+milestone: v2
+abstract: >-
+  rank_between never compares its bounds, so MoveNote between neighbours whose ranks are out of order writes a rank that is not between them, and a drop between two notes that carry the same rank lands after both; the move lands after the previous, the twins are re-ranked, and no message changes
+components:
+  - frontend
+depends_on: []
+impact: 5
+confidence: 7
+ease: 5
+ICE: 175
+evidence_confidence: 9
+consistency: 7
+derives_from:
+  - ADR-0015
+created: 2026-09-23
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the code at e1a18cb, with the plan written, but not put to the maintainer. The defaults under "open to veto" (land after previous rather than a new Failure; re-rank twins account-wide; rank_between refuses unordered bounds; re-ranks through the open session) are recommendations. The maintainer reading them makes this a 5.
