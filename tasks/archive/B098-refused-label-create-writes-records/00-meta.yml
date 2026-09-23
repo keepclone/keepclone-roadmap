@@ -6,7 +6,7 @@ milestone:
 abstract: >-
   Filed from B076's preparation finding that a refused CreateLabel may still write the settings and labels records unchanged; checked at filing and found moot: the engine's merge_edit writes nothing for an edit that changes nothing
 components:
-  - mobile
+  - core
 depends_on: []
 impact: 1
 confidence: 1

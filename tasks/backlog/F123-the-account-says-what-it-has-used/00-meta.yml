@@ -6,7 +6,7 @@ milestone: v4
 abstract: >-
   No reply carries the account's bytes used, so a shell can say the account is full and never how close it is - the server answers the figure and nothing in the core asks for it
 components:
-  - mobile
+  - core
   - backend
 depends_on: []
 impact: 6

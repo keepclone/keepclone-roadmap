@@ -6,4 +6,5 @@ description: >
   ordered and presented before one is opened.
 
 components:
+  - core
   - mobile

@@ -6,6 +6,7 @@ milestone: v2
 abstract: >-
   The core raises no event for labels, so a view on a label deleted on another device goes home only at the next Labels read, when the drawer opens; a payload-free CoreEvent::LabelsChanged, raised when the label entries differ from what was last announced (a pass, or a label command here), lets the list go home the moment it is pulled
 components:
+  - core
   - mobile
 depends_on: []
 impact: 5

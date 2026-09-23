@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   F103 put everything between a server address and an open account in the facade and nothing turned it into commands, so the lifecycle has no message-shaped vocabulary, no state a shell routes on, and no binding that can reach a server through keepclone-core alone
 components:
-  - mobile
+  - core
 depends_on:
   - F103
   - F107

@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Everything between a server address and an open account, once, in the core: enrol, the keyring's creation, unlock into an account, sign-out, the passphrase, the recovery code, the device list, and the SecureStore port a shell fills
 components:
-  - mobile
+  - core
 depends_on: []
 impact: 9
 confidence: 8

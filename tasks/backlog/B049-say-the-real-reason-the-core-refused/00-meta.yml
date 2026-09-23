@@ -6,6 +6,7 @@ milestone: v2
 abstract: >-
   The refusal that names why the database could not be opened is delivered on the event stream and discarded there, so the shell falls back on the generic the core has not been started and nobody learns what was wrong
 components:
+  - core
   - mobile
 depends_on: []
 impact: 7

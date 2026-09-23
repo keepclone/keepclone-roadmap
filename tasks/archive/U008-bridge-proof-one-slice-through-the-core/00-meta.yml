@@ -6,6 +6,7 @@ milestone: v2
 abstract: >-
   A throwaway slice on the Linux host: a windowed list, an open note, typing, a second device's edit landing live, through flutter_rust_bridge with typed models, streams, a hand-written Dart interface, a fake, a cubit and one widget test; the write-up is the deliverable
 components:
+  - core
   - mobile
 depends_on: []
 impact: 9

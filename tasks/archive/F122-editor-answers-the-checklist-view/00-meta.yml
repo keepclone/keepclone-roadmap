@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The editor answers a note's body in text order alone, so a shell drawing checklist mode cannot tell which rows the unchecked section holds and which the checked one - and after one drag the text order is not the checklist's
 components:
-  - mobile
+  - core
 depends_on:
   - B041
 impact: 8

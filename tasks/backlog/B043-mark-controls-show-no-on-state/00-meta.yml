@@ -6,6 +6,7 @@ milestone: v2
 abstract: >-
   The heading buttons light up when the caret is in a heading and B, I and U never do, because whether a mark is on under the caret is the editor session's own state and no message answers it
 components:
+  - core
   - mobile
 depends_on: []
 impact: 6

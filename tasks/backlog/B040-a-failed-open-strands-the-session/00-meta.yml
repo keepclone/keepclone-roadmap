@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Open moves the Storage through a consuming transition, so a keychain that is briefly unavailable or a bootstrap error strands the session holding no database: every later command answers Internal while the phase still reads Enrolled, until the process restarts
 components:
-  - mobile
+  - core
 depends_on: []
 impact: 6
 confidence: 8

@@ -8,4 +8,6 @@ description: >
 
 components:
   - backend
+  - core
   - mobile
+  - web

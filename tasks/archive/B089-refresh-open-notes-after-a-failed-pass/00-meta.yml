@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   A pass or flush that pulls and then ends in an error (an unexpected status, an unreadable answer, a local fault) returns before refresh_open_notes runs, so an open editor keeps the note as it was before the pull while the stored record has moved; the fix refreshes and announces what the pull landed and still answers the refusal
 components:
-  - mobile
+  - core
 depends_on: []
 impact: 4
 confidence: 7

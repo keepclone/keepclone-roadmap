@@ -10,7 +10,7 @@ abstract: >-
   id as a required constructor parameter, and the transparency its durable
   pseudonym owes
 components:
-  - mobile
+  - core
 depends_on: []
 impact: 8
 confidence: 9

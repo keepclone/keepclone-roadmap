@@ -6,6 +6,7 @@ milestone: v2
 abstract: >-
   The Flutter binding exposes crypto and a storage handle only; nothing of the application API crosses it, and there is no Dart interface a screen can be written against or a test can fake
 components:
+  - core
   - mobile
 depends_on:
   - F103

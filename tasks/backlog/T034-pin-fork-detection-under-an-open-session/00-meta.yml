@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   F108 pinned "a pass leaves undo, anchors and fork detection intact" for undo and anchors only; no test resets or forks a note's record while an editor holds it open
 components:
-  - mobile
+  - core
 depends_on: []
 impact: 5
 confidence: 8

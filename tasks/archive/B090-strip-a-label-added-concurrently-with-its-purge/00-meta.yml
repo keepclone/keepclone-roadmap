@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   An AddLabel, or an undo, on a device that has not pulled a label's purge writes a fresh key the purge's strip never saw, and nothing strips it after: keep_labels repairs only the labels record. Whichever device holds both re-strips after a pull, keyed on purged_among, which also covers an alias whose survivor was purged before the alias arrived
 components:
-  - mobile
+  - core
 depends_on:
   - B082
 impact: 3

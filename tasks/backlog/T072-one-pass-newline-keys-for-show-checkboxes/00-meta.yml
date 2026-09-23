@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Showing checkboxes mints each keyless line's key through newline_key, which reads the whole body to find that line's \n, and writes the key and the placement through set_line_attribute, which reads it again twice; a long note costs lines × characters, three times over
 components:
-  - mobile
+  - core
 depends_on:
   - T068
 impact: 3

@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Application::start drops every view and anchor, then aborts on the first editor session the engine refuses to close, so the sessions after it stay open with their anchors already gone and nothing says so
 components:
-  - mobile
+  - core
 depends_on: []
 impact: 4
 confidence: 7

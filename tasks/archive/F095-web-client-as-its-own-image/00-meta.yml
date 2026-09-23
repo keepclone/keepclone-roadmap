@@ -4,7 +4,7 @@ status: done
 epic: E04
 milestone: v2
 abstract: "The backend builds and serves the client, so it knows a browser's files and a backend developer builds a Flutter SDK"
-components: [backend, mobile]
+components: [backend, web]
 depends_on: []
 impact: 7
 confidence: 8

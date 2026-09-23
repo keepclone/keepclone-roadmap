@@ -6,6 +6,7 @@ milestone: v2
 abstract: >-
   The document carries ForkedFrom and CopyCause and neither Card nor Note does, so a kept copy can only be explained by the one-time notice - once that is dismissed nothing on screen says what the note is
 components:
+  - core
   - mobile
 depends_on: []
 impact: 5

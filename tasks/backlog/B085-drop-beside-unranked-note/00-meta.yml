@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   rank_of answers None for a neighbour carrying no rank and rank_between reads None as no bound, while the manual view sorts unranked notes first, so a drop beside an unranked note lands in the middle of the ranked notes or at the far end instead of where it was aimed
 components:
-  - mobile
+  - core
 depends_on:
   - B077
 impact: 4

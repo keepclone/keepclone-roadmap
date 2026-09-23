@@ -7,4 +7,6 @@ description: >
   presents itself.
 
 components:
+  - core
   - mobile
+  - web

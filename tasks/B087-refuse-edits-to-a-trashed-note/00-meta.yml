@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The core runs any editor operation or list write on a note whether or not it is in the trash, so a shell racing a pulled trash writes into a trashed note and nothing refuses it, and a second Trash re-stamps a trashed note and restarts its window against ADR-0013; Keep offers no editing of a trashed note until it is restored
 components:
-  - mobile
+  - core
 depends_on:
   - F139
   - F140

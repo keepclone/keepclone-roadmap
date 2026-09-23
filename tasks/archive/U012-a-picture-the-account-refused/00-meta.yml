@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   A picture the server refused as too large is filtered out of what the account owes, so the status reads Healthy with nothing undelivered while the picture exists on one device only and no surface mentions it
 components:
-  - mobile
+  - core
 depends_on: []
 impact: 5
 confidence: 6

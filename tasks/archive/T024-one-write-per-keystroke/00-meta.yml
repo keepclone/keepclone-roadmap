@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   every editor operation commits its own durable transaction and rewrites the whole document into it, so one keystroke costs 14 ms on a real file system natively and 10-30 ms in a browser, and part of that cost grows with the length of the note
 components:
-  - mobile
+  - core
 depends_on: []
 impact: 9
 confidence: 9

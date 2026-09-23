@@ -300,21 +300,24 @@ task:
           description: >
             Which part of the system the work touches. One or more of
             the values under `allowed`.
+            `core` is the Rust core, the core/ tree: the document
+            model, the sync engine, the wire, the application API, and
+            the core's own docs and tests.
             `mobile` is the Flutter shell, the mobile/ tree. `web` is
             the web shell (F099 and its units). These two are the
-            defaults for client work.
+            defaults for shell work. A task with a core half and a
+            shell half carries both, `core` and the shell's value.
             `android` and `ios` are only for work specific to that
             platform; otherwise `mobile` is preferred over both.
-            `frontend` is for work that affects every shell at once. It
-            should be rare: use it only when a task is really more
-            general than one shell. The core, the core/ tree, has no
-            value of its own: a core task reaches every shell, so it
-            takes `frontend`.
+            `frontend` is the shells' UI layer across every shell,
+            Dart and web alike. It should be rare: use it only when a
+            task is really more general than one shell.
             `backend` is the sync server, the backend/ tree. `meta` is
             work on how the project is run: the board, the tooling, the
             checks.
           allowed:
             - backend
+            - core
             - frontend
             - mobile
             - android

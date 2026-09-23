@@ -7,4 +7,5 @@ description: >
   Keep's users expect from it.
 
 components:
+  - core
   - mobile

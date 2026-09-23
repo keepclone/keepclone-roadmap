@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   RemoveLabel writes the id it is given and alias resolution happens only when a view is projected, so taking off a label the note carries under a merged id leaves the old id behind and the label comes back at the next projection
 components:
-  - mobile
+  - core
 depends_on: []
 impact: 6
 confidence: 8

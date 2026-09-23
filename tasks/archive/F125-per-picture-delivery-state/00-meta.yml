@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   CardAttachment carries hash, mime and size and nothing about delivery, the too_large mark a 413 writes never leaves the sync crate, and a transfer pass names nothing it landed - so no tile can say not uploaded yet or too large, and none learns when that changed
 components:
-  - mobile
+  - core
 depends_on:
   - U012
 impact: 7

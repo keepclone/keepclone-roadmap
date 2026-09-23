@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The storage crate has one connection, so emptying the log at the end of a pass and resealing a forking pull's pictures both stand in front of the next keystroke - a frame or two every five seconds, and a third of a second on a multi-picture fork
 components:
-  - mobile
+  - core
 depends_on: []
 impact: 6
 confidence: 8

@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   A pulled tombstone forgets its record whole - the document, its due edit and its outbox rows - before the pass seals anything, so an edit this device still owed for a note purged on another device is gone without a word; ADR-0013 r4 says it comes back as a note of its own and the person is told
 components:
-  - mobile
+  - core
 depends_on: []
 impact: 7
 confidence: 8

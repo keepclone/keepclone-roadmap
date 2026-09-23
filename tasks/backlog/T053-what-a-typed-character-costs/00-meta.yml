@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   A character typed in sequence adds 2.67 bytes to the stored note and one typed into scattered positions adds 9.23, against the roughly one byte run-length encoding was expected to cost - and every checkpoint carries that weight to the server
 components:
-  - mobile
+  - core
 depends_on: []
 impact: 6
 confidence: 6

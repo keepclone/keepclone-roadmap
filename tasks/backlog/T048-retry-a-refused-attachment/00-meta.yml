@@ -7,7 +7,7 @@ abstract: >-
   The core refuses a picture against a fixed 10 MiB, and the server against its own configured maximum blob size, which GET /server/info does not publish; when the two disagree the picture is sealed, uploaded and refused with a 413 for good. The maintainer ruled that a 413 is permanent and needs no retry; instead the server publishes its maximum in /server/info, and the core refuses a picture against that number before sealing it, so a 413 only happens when the numbers change after the picture was sealed
 components:
   - backend
-  - mobile
+  - core
 depends_on:
   - F125
   - F139

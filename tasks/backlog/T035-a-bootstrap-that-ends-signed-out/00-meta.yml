@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   An Open whose bootstrap pass comes back SignedOut reports Phase::Open with a dead token until some later command lands the drop, and a sign-out whose secret removal fails answers SignedOut with no PhaseChanged behind it
 components:
-  - mobile
+  - core
 depends_on: []
 impact: 5
 confidence: 8

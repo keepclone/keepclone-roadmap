@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   DeviceSettings carries the note sort and nothing else, so the list layout the old client remembered per device has no home in the core; the theme mode is the shell's (F121)
 components:
-  - mobile
+  - core
 depends_on: []
 impact: 5
 confidence: 8

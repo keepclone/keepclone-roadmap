@@ -6,6 +6,7 @@ milestone: v2
 abstract: >-
   The core's caret anchor names the character at the caret, and at the end of a line that character is the line's newline; a remote insert at that spot lands before the newline, so the caret resolves after the inserted text and the shell clears the word the keyboard is composing. On the S23 with SwiftKey, `Wond|` plus a remote `REMOTE` at the line's end showed `WondREMOTE|` and suggested "Wonder Mote"; the maintainer expects `Wond|REMOTE` with "Wonder" still suggested
 components:
+  - core
   - mobile
 depends_on: []
 impact: 7

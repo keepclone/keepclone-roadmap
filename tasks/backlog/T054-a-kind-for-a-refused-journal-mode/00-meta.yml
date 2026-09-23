@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   A database that will not take a write-ahead log reaches a shell as the catch-all database error with the mode in its message, so nothing on the shell side can tell that one refusal apart and act on it
 components:
-  - mobile
+  - core
 depends_on: []
 impact: 4
 confidence: 7

@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   F107's views build every card by reading every note whole, on every pass and every command, so a list costs a walk of the whole account
 components:
-  - mobile
+  - core
 depends_on:
   - F107
 impact: 6

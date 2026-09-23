@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   last_outcome is written only when a pass or flush returns Ok, so a pass that ends in an error (an unexpected status, an unreadable response, a local fault after the pull) leaves last_attempt_failed reading the pass before it, and a device whose every pass is refused this way reports Healthy
 components:
-  - mobile
+  - core
 depends_on:
   - B089
 impact: 5

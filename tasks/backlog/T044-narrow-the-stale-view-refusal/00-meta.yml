@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   Every line-indexed operation is refused whenever anything at all landed since the view the shell drew, so a tick or a drag is lost to another device having changed only the note's title
 components:
-  - mobile
+  - core
 depends_on: []
 impact: 4
 confidence: 6

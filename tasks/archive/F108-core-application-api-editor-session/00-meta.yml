@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   The editor half of the core's application API does not exist as messages, and underneath it a note that is open is pushed by no pass, so nothing a person is currently writing reaches their other devices
 components:
-  - mobile
+  - core
 depends_on:
   - F107
 impact: 10

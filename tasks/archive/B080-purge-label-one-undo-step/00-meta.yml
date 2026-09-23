@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   purge_label takes a label off an open note one id at a time, each its own undo step, so after a label is deleted for good the note's undo spends a press per id bringing back ids that resolve to nothing - each press does nothing visible
 components:
-  - mobile
+  - core
 depends_on:
   - B051
 impact: 3

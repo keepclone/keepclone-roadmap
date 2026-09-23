@@ -7,4 +7,5 @@ description: >
   label be created from the two places that ask for one.
 
 components:
+  - core
   - mobile

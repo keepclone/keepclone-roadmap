@@ -6,6 +6,7 @@ milestone: v2
 abstract: >-
   The editor's # picker decides whether to offer Create by lower-casing names in Dart, a second fold beside the document crate's; for a name such as "strasse" with "Straße" on file it offers Create, the core refuses it as LabelNameInUse, and the refusal is dropped
 components:
+  - core
   - mobile
 depends_on:
   - F128

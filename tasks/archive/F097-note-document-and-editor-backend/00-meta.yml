@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   A note is a CRDT document of our own whose body is one text with per-line attributes; the core owns the model, every editing operation, undo and the format
 components:
-  - mobile
+  - core
 depends_on:
   - F096
 impact: 10

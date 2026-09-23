@@ -5,7 +5,7 @@ epic: E01
 milestone: v5
 abstract: "Ranks grow a character every fourth drag, and nothing shortens them"
 components:
-  - mobile
+  - core
 depends_on:
   - F026
 tags:

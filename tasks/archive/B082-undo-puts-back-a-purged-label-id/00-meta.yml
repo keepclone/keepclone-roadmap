@@ -6,7 +6,7 @@ milestone: v2
 abstract: >-
   If the person took a label off an open note and the label is later purged, undoing that step re-inserts the purged id: nothing is drawn, but the id syncs and undoes ADR-0018's strip. After every undo and redo the account strips ids that end at a purge, outside undo
 components:
-  - mobile
+  - core
 depends_on:
   - B080
 impact: 3

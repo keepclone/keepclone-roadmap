@@ -9,4 +9,5 @@ description: >
 
 components:
   - backend
+  - core
   - mobile

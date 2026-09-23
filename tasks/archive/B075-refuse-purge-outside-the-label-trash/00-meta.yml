@@ -6,6 +6,7 @@ milestone: v2
 abstract: >-
   PurgeLabel purges whatever label it resolves without checking that it is trashed, so a Delete forever confirmed on one phone takes a label another device restored meanwhile off every note, name and all
 components:
+  - core
   - mobile
 depends_on:
   - B068
