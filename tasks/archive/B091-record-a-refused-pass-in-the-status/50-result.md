@@ -17,8 +17,10 @@ message changes, and a refused pass still enters no activity.
 Closes B091
 ```
 
-Branch `fix/B091-record-a-refused-pass-in-the-status`, one commit on
-09c7c8f.
+Final: branch `review/B091`, one commit
+fcec621716d95069694a707aadf358e7ca2a84e7 on cfd1ad4 (the executor's
+ab8319c on `fix/B091-record-a-refused-pass-in-the-status`, rebased, with
+the review's fixes amended in; see the log's Review).
 
 ## Summary
 
@@ -77,4 +79,5 @@ true and was left alone (no message change allowed).
 
 None filed. `AccountError` variants that a pass returns as `Ok(outcome)`
 today (`ServerUnavailable` and the rest) are classed as server answers
-in `record_refusal` but reached by no test.
+in `record_refusal` and reached by no command; the review pinned their
+class in-crate (`sync::tests`).
