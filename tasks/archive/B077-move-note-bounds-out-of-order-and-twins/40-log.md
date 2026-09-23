@@ -10,7 +10,8 @@ cargo test:                                 903 passed, 0 failed, 74 binaries
 
 Branch cut from 628429a (main at execution), not e1a18cb: T066 and
 B078 landed since the plan. B078's `Application::move_note`,
-`first_missing` and `is_missing` are untouched.
+`first_missing` and `is_missing` are untouched. After review the one
+commit was rebased onto ccc4f46 (T070, Dart only).
 
 ## Deviations from the plan
 
@@ -64,6 +65,33 @@ Mutations on the finished code, each restored after:
 | `re_ranked_twins_keep_their_place_against_a_note_the_view_hides` | `manual_order` also skips archived notes (the view's bounds) | second twin after the unarchived note |
 | `a_drop_between_twins_two_devices_made_lands_between_them_on_both` | spread skipped, as above | Refused/Internal on the third drop |
 | `a_note_that_is_itself_a_twin_of_both_neighbours_lands_between_them` | `manual_order`'s `if id == moved_id` -> `if id == moved_id && false` | moved note after both twins |
+| `a_move_between_twins_of_a_note_deleted_for_good_leaves_the_twins_alone` | `move_after`'s `self.note(note_id)?;` removed | twins re-ranked to `["g", "u"]`, not `["n", "n"]` |
+| `a_move_of_a_note_deleted_for_good_between_ascending_neighbours_is_refused` | `write_rank_between`'s write -> `.or(Ok(()))` (the refusal swallowed) | `Done`; this test alone goes red |
+| the three `twins()` tests | `spread_tie` orders the tie by title, not id | red on 5 of 5 runs |
 
 The spread-skipped mutation also turns the self-twin and hidden-note
 tests red.
+
+## Review round
+
+- **Tie docs corrected.** `move_note`'s, `Command::MoveNote`'s and the
+  API page said a tie always re-ranks every twin; where `previous` is
+  the last twin by id only the moved note is written, and they now say
+  so.
+- **Two refusal tests added.** One pins the early read on the tie path.
+  The other covers the ordinary path, which B078's own test no longer
+  reaches: its neighbours are out of order, so it goes through the early
+  read. The first mutation tried for that one (dropping
+  `RecordDeleted` from `refused`'s missing arm) stayed green, since a
+  note deleted for good is answered `NoSuchNote` by `stored_note`, not
+  `RecordDeleted`. Making `stored_note` answer `Record` turned eight
+  tests red, too broad to pin this one.
+- **Title order made deterministic.** `twins()` prefixes the titles so
+  they sort against the ids, so a tie ordered by title fails every run.
+  The two-device test keeps random ids, so that mutation still catches
+  it only on some runs.
+- **Known limits recorded** in the result and on the API page: the
+  mid-spread claim is argued, not tested, since no storage fake fails
+  midway; and two devices dropping offline between the same twins with
+  different `previous` twins can leave one note a slot off after the
+  merge. Both devices converge on the same order. Neither is fixed.

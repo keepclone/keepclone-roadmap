@@ -27,7 +27,10 @@ instead of handing them on: it finds the note that follows `previous`
 in the account's `(rank, id)` order (the moved note left out). A tied
 successor means twins, and the tie is spread with the moved note after
 `previous`; otherwise the note takes a rank between `previous` and that
-successor. The scan runs only on this path. `rank_between` gained
+successor, so where `previous` is the last twin by id only the moved
+note is written. The moved note is read before anything is written,
+so a gone note between twins is refused with the twins untouched. The
+scan runs only on this path. `rank_between` gained
 `RankError::NotAscending { previous, next }`; an empty bound stays no
 bound. Look at `move_after`, `spread_tie` and `write_spread` in
 `account/notes.rs`.
@@ -63,8 +66,10 @@ core/crates/keepclone-core/src/account/notes.rs:
 core/crates/keepclone-core/src/application/messages.rs:
   Command::MoveNote's doc: an out-of-order pair and a tie answer Done
 core/crates/keepclone-core/tests/application.rs:
-  five MoveNote tests after B078's four, the two-device one on
-  TwoDevices; imports the fixture's sync
+  seven MoveNote tests after B078's four, the two-device one on
+  TwoDevices, two of them refusals of a note deleted for good (between
+  twins, and between ascending neighbours); twins() titles its notes
+  against their ids; imports the fixture's sync
 core/doc/architecture/application-api.md:
   "A MoveNote whose neighbours do not ascend lands after the previous"
 ```
@@ -74,7 +79,7 @@ core/doc/architecture/application-api.md:
 ```yaml
 cargo fmt --check:                          clean
 cargo clippy --all-targets -- -D warnings:  clean
-cargo test:                                 910 passed, 0 failed (903 + 7 new)
+cargo test:                                 912 passed, 0 failed (903 + 9 new)
 git status --porcelain -- core/bindings mobile:           empty
 grep "the caller breaks the tie" .../src/rank.rs:          empty
 ```
@@ -91,6 +96,18 @@ does not change.
   items and says nothing about ties or bound order, so the rule is not
   changed in substance. `core/doc/architecture/document.md` describes
   the checklist's ties and single-bound refusals, both unchanged.
+
+## Known limits
+
+- **The mid-spread answer above is argued, not tested.** Pinning it
+  needs a storage fake that fails after a given number of writes, and
+  none exists.
+- **Two offline drops between the same twins can land one slot off.**
+  If two devices each drop a note between the same twins, naming
+  different twins as `previous`, each device spreads the tie its own way
+  and the merged ranks can put one note a slot away from where it was
+  dropped. Both devices show the same order. Not fixed. The API page
+  says so in one sentence.
 
 ## Follow-up
 
