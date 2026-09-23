@@ -1,0 +1,20 @@
+id: B098
+title: "Write nothing when a new label's name is already taken"
+status: cancelled
+epic: E08
+milestone:
+abstract: >-
+  Filed from B076's preparation finding that a refused CreateLabel may still write the settings and labels records unchanged; checked at filing and found moot: the engine's merge_edit writes nothing for an edit that changes nothing
+components:
+  - frontend
+depends_on: []
+impact: 1
+confidence: 1
+ease: 10
+ICE: 10
+evidence_confidence: 1
+consistency: 9
+created: 2026-09-23
+ai_confidence: 4
+ai_confidence_reason: >-
+  Cancelled at filing after reading the code at cfd1ad4; the reason is in the description. Not a 5 because no test pins that a refused create leaves both records as they were.

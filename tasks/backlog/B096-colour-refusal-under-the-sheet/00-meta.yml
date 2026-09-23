@@ -1,17 +1,20 @@
 id: B096
 title: "Say a refused colour change where the person can see it"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E14
+milestone: v2
+abstract: >-
+  The colour sheet stays open while each tap is applied, and a refusal (a note deleted or trashed on another device meanwhile) is said in a snackbar on the list's Scaffold, which is drawn under the modal sheet; the person does not see why a colour did not take
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 7
+ease: 8
+ICE: 168
+evidence_confidence: 7
+consistency: 8
 created: 2026-09-23
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in the code at cfd1ad4 (the sheet is modal, the sentence goes to the list's ScaffoldMessenger), and the label sheet's own comment says a snackbar there is under the sheet; not seen on a device, and where the sentence goes instead (inside the sheet, or after it closes) is not decided. Seeing it on a device and choosing the place make it a 4.

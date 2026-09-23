@@ -15,7 +15,7 @@ today (9890705):
   widgets/checklist_row.dart: _Clear shows while the field has focus
   the send: _editor.drag/indent/outdent complete after the reply; the
     reconcile read follows and is drawn as a new `_editor.note`
-B070 (0298919): open_note_editor, checklist_fields, note_body_controller,
+B070 (done, cfd1ad4; reviewed as 0298919): open_note_editor, checklist_fields, note_body_controller,
   input/, plus note_checklist_body_test.dart and editor.md; not the
   body, drag/ or checklist_row. A sideways drop writes no field there.
 F119 (d91cd8d): mirrored, never imported — editor may reach core only
@@ -57,10 +57,10 @@ sideways (indent "food")           released past half a step: held
 | # | old client (`frontend/`) | Keep | default here |
 |---|---|---|---|
 | 1 fold | paint: children hidden in their slots, rows below drawn up; only once the axis is vertical | the parent carried alone | old client's |
-| 2 surface | OverlayPortal, the row itself, note colour, **shadow** | lifts solid (with a shadow) | overlay, the row itself, the scaffold's colour (the editor has no note colour yet), **no shadow** (finding 2) |
+| 2 surface | OverlayPortal, the row itself, note colour, **shadow** | lifts solid (with a shadow) | **vetoed 2026-09-23 (V2), now settled:** overlay, the row itself, on what the note is drawn on (the scaffold's colour until `F143`), **a drop shadow while dragged**, and **the full width of the screen**, so no side border or shadow edge shows |
 | 3 animation | 180 ms ease-out on every shift, fold included; children vanish at once; nothing animated back after a drop | the list parts smoothly | old client's, 180 ms as F119's |
 | 4 X, vertical | on the selection's line, carried along | not verified | none on any row (finding 4) |
-| 5 X, sideways | carried sideways with the row | not verified | on the dragged row whether or not it had the caret, still in its column; none elsewhere (finding 5) |
+| 5 X, sideways | carried sideways with the row | not verified | **vetoed 2026-09-23 (V5), now settled:** the drag never draws an X. The dragged row keeps the X it had when the drag began, in its column; a row with no X then stays without one; none elsewhere |
 | 6 release | its own document moved in the same frame | the drop settles, no jump | the drop's picture held until the answer is drawn; an answer elsewhere (F133, refused view) drawn at once, no slide |
 | 7 scroll | slop 0 on the handle; EdgeDraggingAutoScroller, velocity 50, re-aim per tick | auto-scroll at the edges | old client's; the row in the hand clamped to the note's viewport rather than drawn over the bars |
 | — start | immediate on the handle | reported as a long-press on the handle, not checked on a handset | immediate, as today and in the old client |
@@ -110,12 +110,13 @@ doc/architecture/editor.md: correct "The handle wins the pointer on
 
 ## Task checklist
 
-- [ ] 0. Branch from main once B070 is accepted (conflicts only in
-      `note_checklist_body_test.dart` and `editor.md`: keep B070's
-      hunks whole). Run the gate for a baseline.
+- [ ] 0. Branch from main (B070 is on main since cfd1ad4; re-read
+      `note_checklist_body_test.dart` and `editor.md` as B070 left
+      them). Run the gate for a baseline.
 - [ ] 1. Scroll (7): no-slop handle, edge auto-scroller, aim with scroll.
 - [ ] 2. Fold (1): children hidden in slots, rows below drawn up.
-- [ ] 3. Surface (2): overlay, flat, scaffold colour, clamped to viewport.
+- [ ] 3. Surface (2): overlay, a drop shadow, the full screen width,
+      scaffold colour, clamped to the viewport vertically.
 - [ ] 4. Animation (3): shifts and the fold at 180 ms ease-out.
 - [ ] 5. The X (4, 5).
 - [ ] 6. The held drop (6), reorder and sideways.
@@ -150,13 +151,16 @@ the handle wins on a note that scrolls, and the edge scrolls it:
 a family folds into its head while it is dragged:
   children unseen, rows below up by their height, extent unchanged.
   mutation: lift the carried rows with the head, as today
-the row in the hand paints over the rows it passes, flat:
-  mutation: translate it in place in the Column; separately, elevation 3
+the row in the hand paints over the rows it passes, with a shadow,
+  as wide as the screen:
+  mutation: translate it in place in the Column; separately, no
+  elevation; separately, the row's own width (inset by the padding)
 the rows that make room slide:
   mutation: zero duration
-no X in a vertical drag; in a sideways one the dragged row's X shows,
-  caret or not, in its column:
-  mutation: the X follows focus alone; separately, it rides the offset
+no X in a vertical drag; in a sideways one the dragged row keeps the X
+  it had at the lift, in its column, and a row without one gets none:
+  mutation: show the X on the dragged row whatever it had; separately,
+  it rides the offset
 the dropped row stays in its gap until the answer (reorder; indent):
   the gated fake holds the reply; no frame draws it at its old place.
   mutation: clear the drag on release
@@ -168,7 +172,6 @@ the dropped row stays in its gap until the answer (reorder; indent):
 cd mobile && fvm dart format .     # changes nothing
 cd mobile && fvm flutter analyze   # No issues found
 cd mobile && fvm flutter test      # all green
-grep -n "elevation" mobile/lib/notes/editor/drag/dragging_row.dart   # nothing
 grep -rn "EdgeDraggingAutoScroller" mobile/lib/notes/editor/         # one file
 grep -rn "notes/list" mobile/lib/notes/editor/                       # nothing
 git status --short -- frontend core mobile/lib/notes/list mobile/lib/notes/editor/input mobile/lib/notes/editor/open_note_editor.dart mobile/lib/notes/editor/checklist_fields.dart   # nothing

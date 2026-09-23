@@ -21,6 +21,12 @@ _Withholding:
   back, to test what lands after a screen moved on.
 ```
 
+Added 2026-09-23: the sentences for a refused label create
+(`LabelNameEmpty`, `LabelNameInUse`) are written twice, in
+`mobile/lib/notes/labels/label_sheet_actions.dart:144-145` and
+`mobile/lib/notes/labels/labels_screen.dart:197-199`; one copy belongs
+with the others this task shares.
+
 Nothing is wrong for the person; the cost is that a fourth screen
 copies one of these again, and a fix to one copy (a dialog's wording,
 the trouble widget's retry) misses the others. Shared test fakes belong

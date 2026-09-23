@@ -1,17 +1,21 @@
 id: B099
 title: "Let an odd answer to the storage read leave the transfer pass alone, as its doc says"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E15
+milestone: v2
+abstract: >-
+  read_storage's doc says a read that does not come back changes nothing, but an answer the HTTP layer does not classify turns into an Err that refuses the whole transfer pass; and no test can put a local storage fault in the middle of a pass to pin paths like this one
+components:
+  - frontend
+depends_on:
+  - B092
+impact: 3
+confidence: 6
+ease: 7
+ICE: 126
+evidence_confidence: 7
+consistency: 6
 created: 2026-09-23
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  From B092's preparation findings and a read of push.rs at cfd1ad4; which of the two is right (the doc or the code) is not settled, and the exact statuses that become an Err were taken from B092's description rather than checked here. Settling the intended behaviour makes it a 3; a test that reproduces the refusal makes it a 4.

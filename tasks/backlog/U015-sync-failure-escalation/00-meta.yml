@@ -1,17 +1,23 @@
 id: U015
 title: "Decide how far a sync failure that never ends is escalated"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2
+abstract: >-
+  Three points found preparing B091, all in ADR-0032's territory: a pass refused forever at its push never escalates past Blocked, a local fault that persists only ever says try again, and a restart forgets a failing streak (the old client too)
+components:
+  - frontend
+depends_on:
+  - B091
+impact: 4
+confidence: 5
+ease: 5
+ICE: 100
+evidence_confidence: 5
+consistency: 7
+derives_from:
+  - ADR-0032
 created: 2026-09-23
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 1
+ai_confidence_reason: >-
+  Unverified: taken from one line of B091's preparation findings, not checked in the code, and not compared with the old client for the first two points. Each point may need an ADR-0032 change, which is the maintainer's. Reading status.rs after B091 lands and the old client's escalation makes it a 2 or 3.

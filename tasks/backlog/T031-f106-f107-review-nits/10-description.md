@@ -128,6 +128,12 @@ Docs and code shapes:
       raises no `NoteChanged` for an open editor
 - [ ] a signed-out account's remedy reads `SyncNow`
 
+## From B078's preparation (2026-09-23)
+
+- [ ] `refused()` is written twice, in
+      `core/crates/keepclone-core/src/application/editor.rs` and
+      `application/notes.rs`; one is enough.
+
 ## Open question
 
 Whether the three behavioural entries belong in this pass or want tasks

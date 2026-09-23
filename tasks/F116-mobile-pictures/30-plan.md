@@ -21,6 +21,39 @@ needs no edit under `mobile/lib/core/`. D13 (waiting for space) and D14
 (the mark in an editor whose keyboard is composing) are new, and `B070`
 is a dependency because of D14.
 
+**Edited 2026-09-23 (evening)**, after `F125` landed (`e9f2ba1`) and
+`B070` landed (`cfd1ad4`). Re-checked on `main` at `cfd1ad4`; nothing
+in the defaults moves:
+
+```yaml
+the words:        the core supplies none. Delivery has three variants
+                  (Delivered, Owed, TooLarge) and no text; this unit
+                  writes "Not uploaded yet", "Not uploaded yet, waiting
+                  for space" and "Too large to upload" (D5)
+the event:        CoreEvent::AttachmentsArrived { hashes } landed as
+                  re-read at 5381ba7; BridgeCoreClient.events already
+                  streams it, so no mobile/lib/core change (D7)
+waiting for room: Delivery.owed joined with Status.accountState == full
+                  (D13). Status.notesWaitingForRoom is the sync screen's
+                  list and is not read here
+mid-typing:       a transfer pass now raises NoteChanged { Remote } on
+                  an open note right after a photo is attached (the
+                  upload moves it from Owed to Delivered), often while
+                  the person is still typing. D14 says how the editor
+                  takes it; the names it relies on are on main:
+                  OpenNoteEditor._reconcileWhenReady waits only for
+                  _inFlight == 0, _reconcileNow drops a read that
+                  _generation says typing overtook, and _showBody /
+                  _writeRow write a field only when its text or caret
+                  differs. A delivery-only change moves neither, so no
+                  field is written, the composing region is untouched
+                  and the grid redraws on _notify
+T048:             re-scoped: a too-large refusal is permanent and no
+                  retry exists; the core will refuse against the
+                  server's published limit. D5's caption ("Delete it
+                  from the note.") already fits
+```
+
 | # | Choice | Default | Why |
 |---|---|---|---|
 | D1 | Where the picture code lives | A **new `pictures` slice**, `mobile/lib/notes/pictures/`, reaching `core` and nothing else. `F112`'s `attachment_box_plan.dart` **moves into it** from `mobile/lib/notes/list/layout/`; `list` and `editor` both gain an edge to `pictures` | The editor's collage and the card's are the same packing, so the plan cannot stay inside `list` without `pictures → list → pictures`, which is a cycle. `mobile/doc/slices/editor/editor.md` already says the picture grid "is its own slice". The move is import lines only: the arithmetic, the numbers and `note_card_metrics_test.dart`'s exact height assertions do not change |
@@ -36,7 +69,7 @@ is a dependency because of D14.
 | D11 | A multi-pick | One `Operation.AttachPicture` per picture, each judged on its own inside its own `try`, and **one** sentence for the whole pick — the reason named only when every refusal was the same one | `frontend/lib/notes/presentation/note_editor/attach_pictures.dart`, which is 65 lines and has no Flutter in it. There is no batch attach in the core, and one refusal must not cost the others |
 | D12 | The editor's collage is full-bleed | The scroll view's `horizontal: 16` padding moves onto its other children, and the grid is drawn edge to edge above the title | That is where Keep draws it. Leaving the padding on the scroll view would inset the collage and make the editor and the card disagree about the same note |
 | D13 | "Waiting for space" | `Delivery.owed` **and** `SyncPresence.status?.accountState == AccountState.full`, joined in the tile and the viewer and nowhere else. The presence is the one `SyncRunning` publishes, read through `PictureSource`. The list mounts it from `SyncPresenceScope.maybeOf(context)`. **A pushed route is not under that scope**, because `SyncRunning` sits inside `MaterialApp.home` (`main.dart:196`). So the presence is handed across every push, as `SyncStatusAction` hands `SyncScreen` its own (`:65-67`): the list passes it to the `NoteEditorScreen` it pushes (from the list and from the trash), and the editor to the viewer. A null presence (a widget test with no account open) reads as not full | `F125`'s V3 puts no fourth variant on the wire and documents this join as the shell's (`application-api.md`), the way a card's marker slot joins account-level facts. So it is a composition of two core answers and not a rule re-derived. Reading the presence rather than calling `status()` per tile keeps one copy of the status on screen. Rejected: `SyncPresenceScope.maybeOf` from inside the editor or viewer, which answers null there and would silently never say "waiting". A veto drops the waiting label and caption and leaves `owed` alone |
-| D14 | The mark in an open editor, while the person types | **Lands after `B070`, and adds nothing to the reconcile.** An upload that finishes while the editor is open arrives as `NoteChanged { Remote }` with the text unchanged, often right after a photo was attached and the person went on typing. With `B070` the reconcile no longer waits for the composition to end: it still waits for every sent operation to be answered (`_inFlight == 0`) and discards a read the typing overtook (the generation), then `_show` takes the note, writes no field because neither text nor caret differs, and notifies, so the grid redraws in the first gap between keystrokes. On `main` without `B070`, `_reconcileWhenReady` returns while any field composes, and SwiftKey keeps the last word composing until the caret moves: the mark and a second device's picture would wait for a tap | The mark rides the note, and the note is what the reconcile draws, so there is nothing of this unit's to add. That is also why `OpenNoteEditor`'s reconcile stays untouched below. `B070` is at review, so this is an ordering and not a design risk |
+| D14 | The mark in an open editor, while the person types | **Lands after `B070`, and adds nothing to the reconcile.** An upload that finishes while the editor is open arrives as `NoteChanged { Remote }` with the text unchanged, often right after a photo was attached and the person went on typing. With `B070` the reconcile no longer waits for the composition to end: it still waits for every sent operation to be answered (`_inFlight == 0`) and discards a read the typing overtook (the generation), then `_show` takes the note, writes no field because neither text nor caret differs, and notifies, so the grid redraws in the first gap between keystrokes. On `main` without `B070`, `_reconcileWhenReady` returns while any field composes, and SwiftKey keeps the last word composing until the caret moves: the mark and a second device's picture would wait for a tap | The mark rides the note, and the note is what the reconcile draws, so there is nothing of this unit's to add. That is also why `OpenNoteEditor`'s reconcile stays untouched below. `B070` is on `main` (`cfd1ad4`): it writes around an open composing region, carrying it where its characters still stand, and a write that changes neither text nor caret is skipped, so the keyboard's word is never restarted by a delivery-only change |
 
 ---
 
@@ -417,6 +450,6 @@ placeholders ask again and their neighbours not. All against `FakeCoreClient` an
 | Decoded frames outgrow Flutter's `ImageCache` on a list of picture notes | A masonry scroll that re-decodes on every pass, and memory that climbs. The card's provider taking a `cacheWidth` would answer it, at the cost of a second decode per address — a follow-up, not this task |
 | The bound copy makes both cap refusals unreachable on a device | Already accepted: they are proven by widget test, and the gate says so |
 | An attach sent while the editor is reconciling | The `Edit` names a stale `view` and comes back `viewOutOfDate`. It reconciles like any other, and the picture is re-attached by the person, not silently retried |
-| `F125` changes shape in review after this re-read (2026-09-23, `5381ba7`) | The tile's mark or its arrivals listener is written against a different field. Nothing starts before `F125` is on `main`; if its merged `messages.rs` differs from `5381ba7` in `Delivery`, `CardAttachment.delivery` or `AttachmentsArrived`, D5 and D7 are re-read first |
-| `B070` is not on `main`, or is changed in review | Under SwiftKey the mark and a second device's picture wait for a caret move (D14). Nothing starts before `B070` is on `main`, and check 6 is what shows it on a device |
+| `F125` and `B070` landed (`e9f2ba1`, `cfd1ad4`) | Checked on 2026-09-23: `Delivery`, `CardAttachment.delivery` and `AttachmentsArrived` match the `5381ba7` re-read, and the reconcile names D14 relies on are on `main`. Re-check the line numbers at launch |
+| A remote insert at the caret while the person types (`B094`) | The caret can land after text another device inserted at it. Not this unit's: a delivery-only `NoteChanged` inserts no text |
 | A picture uploaded and then answered deleted (410) | The card drops the mark and the open editor keeps it until the next pass brings the removing edit. `F125`'s accepted gap, stated on `attachments.md`; not this unit's to close |

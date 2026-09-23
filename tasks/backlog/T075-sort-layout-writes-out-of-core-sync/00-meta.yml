@@ -1,17 +1,20 @@
 id: T075
 title: "Move the sort and layout writes out of CoreSync, and test the sort's refusal sentence"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v2
+abstract: >-
+  setNoteSort and setNoteLayout sit in the CoreSync extension though they are device settings, by accident; and the sentence the list says when a sort write is refused has no list-screen test
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 2
+confidence: 8
+ease: 9
+ICE: 144
+evidence_confidence: 8
+consistency: 6
 created: 2026-09-23
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Both points found preparing F137 and checked at cfd1ad4 (core_sync.dart:98-104; the callers at notes_list_screen.dart:533, :554). Which extension the two writes move to is left to preparation.

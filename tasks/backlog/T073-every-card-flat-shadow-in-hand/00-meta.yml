@@ -1,17 +1,22 @@
 id: T073
 title: "Draw every note card flat, and give only the card in hand a shadow"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E14
+milestone: v2
+abstract: >-
+  The maintainer vetoed T070 as landed (row C: a hairline in place of the shadow on an uncoloured card only, coloured cards keep theirs) and F119's V5 (the dragged card has no shadow). The rule now: every card in the list is flat, coloured or not, in both modes (T070's row D), and the one card being dragged under the manual order is the only one with a shadow
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 8
+ease: 8
+ICE: 256
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0033
 created: 2026-09-23
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 4
+ai_confidence_reason: >-
+  The maintainer's decision (row D, shadow on the card in hand) is settled; the files are named from T070's and F119's results and read at cfd1ad4. Two small points were not put to the maintainer: row D in T070's picture keeps the hairline on an uncoloured card, and the card in hand keeps the selected border it has today. Confirming both makes it a 5.

@@ -89,9 +89,10 @@ no per-picture delivery state:      answered by F125
   supplies the typed state and no sentence, so the words are this
   unit's (below). What a refused picture is called was U012's question;
   ADR-0032's 2026-09-14 revision answers it, and F125 recorded it
-no retry for a refused picture:     still open, T048
-  Account::retry_refused_attachments is a facade method with no
-  Command in front of it, so a 413 is permanent from a shell's side
+no retry for a refused picture:     by design (maintainer, 2026-09-23)
+  a 413 is permanent: the mark stays, F135 lists the note, and the
+  person removes or replaces the picture. T048 is re-scoped to refuse
+  a picture against the server's published limit before sealing it
 no signal that bytes arrived:       answered by F125
   one AttachmentsArrived{hashes} per pass, and a tile keyed on a hash
   among them asks again. A download moves no delivery, so nothing else
@@ -261,9 +262,10 @@ core.
   `F125`'s "Decided here"
 - `frontend/lib/notes/presentation/attachments/upload_badge.dart`,
   `attachment_viewer.dart`: the words
-- `B070` (branch `fix/B070-remote-edit-waits-for-the-caret`): the
-  reconcile that no longer waits for a composition to end
+- `B070` (on `main` at `cfd1ad4`): the reconcile that no longer waits
+  for a composition to end
 - `mobile/lib/main.dart:196` and `sync/widgets/sync_status_action.dart:
   65-67`: `SyncRunning` is inside `home`, so a pushed route is not under
   `SyncPresenceScope`
-- `T048` — no retry for a refused picture; still open, and not this unit
+- `T048` — re-scoped 2026-09-23: no retry; the core refuses against the
+  server's published limit. Not this unit

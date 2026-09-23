@@ -39,6 +39,10 @@ and what no test covers at the application layer is what a shell is told
 in either case — which label rows it reads back, and what a view holding
 those labels shows.
 
+**Added 2026-09-23 (`B075`):** `PurgeLabel` now refuses a label that is
+not in the trash (`LabelNotInTrash`), so a test here that purges a label
+must trash it first.
+
 # Goal
 
 The concurrent label cases are pinned where a shell meets them, not only

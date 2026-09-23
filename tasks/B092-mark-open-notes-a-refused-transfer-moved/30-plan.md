@@ -76,7 +76,7 @@ upload.
   keeps its `?`), `messages.rs`, `bindings/`, `mobile/`.
 - Unchanged: which statuses are `Ok` or `Err`; the Ok path's events and
   `report`; `mark_open_notes_naming`'s body; `retry_refused_blobs`
-  (T048, ready, edits it); 410 still marks no note.
+  (T048, back in the backlog, may remove it); 410 still marks no note.
 
 ## Definition of done
 
@@ -96,4 +96,5 @@ git status --porcelain core/bindings/flutter mobile/packages   # nothing
 
 - The download claim has no red test; a reviewer reads that the record
   is appended where `store_downloaded` commits, not at the return.
-- T048 edits `transfer.rs` too: whichever lands second rebases.
+- T048 (backlog, re-scoped) may remove the retry from `transfer.rs`:
+  whichever lands second rebases.

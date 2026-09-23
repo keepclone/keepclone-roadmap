@@ -5,7 +5,7 @@
 The checklist's drag in `mobile/` works — it lifts, aims and sends one
 `Drag`, `Indent` or `Outdent` — but it does not feel like the old
 client's or like Keep's: a family is carried as a tall block, the
-lifted row is drawn under the rows it passes and casts a shadow, the
+lifted row is drawn under the rows it passes, the
 gap jumps open, the X travels with the row or shows where it should
 not, the dropped row snaps back for a round trip before it lands, and
 on a note long enough to scroll the handle loses the pointer to the
@@ -112,6 +112,21 @@ look like after the drop is the core's answer. Holding the dropped row
 where it was let go is drawing, not deciding: it is the shell showing
 its request until the answer replaces it.
 
+## The maintainer's vetoes (2026-09-23)
+
+Two of the preparation's defaults were vetoed. They replace finding 2's
+"flat, no shadow" and the sideways half of finding 5:
+
+- **V2, the surface: feel like Keep.** The row in the hand has a drop
+  shadow while it is dragged. It spans the full width of the screen, so
+  no side border and no edge of its shadow shows at the left or right.
+- **V5, the X: never drawn by the drag.** Whether the row's clear
+  button (the X) shows is decided when the drag begins, and the drag
+  does not change it: if the X was drawn at that moment, it stays where
+  it is (it does not move sideways with the row); if it was not drawn,
+  it stays absent. The drag never adds an X to a row. Finding 4 (no X
+  on any other row during a vertical drag) is unchanged.
+
 Settled in preparation, each open to the maintainer's veto (the plan's
 "Open to veto" section): the fold is paint, as in `frontend/`; the
 lifted row is the row itself, reparented into an overlay; an answer
@@ -123,7 +138,7 @@ keying by identity is `T068`'s.
 # Goal
 
 Dragging a checklist item feels like Keep's and the old client's: one
-flat, solid row in the hand, the others parting smoothly, the X only
+solid row in the hand, full width and with a drop shadow, the others parting smoothly, the X only
 where it means something, no flicker on release, and a drag that works
 — and scrolls — on a checklist longer than the screen.
 
@@ -135,15 +150,18 @@ where it means something, no flicker on release, and a drag that works
    where the core put them. The note's scroll extent does not change
    during the drag.
 2. The row in the hand is solid — no row it passes shows through or
-   over it — on what the note is drawn on, and casts no shadow.
+   over it — on what the note is drawn on, and casts a drop shadow
+   while it is dragged. It spans the full width of the screen, so no
+   side border or edge of its shadow is visible at either side.
 3. The rows that make room for the drop slide to their new places
    rather than jumping, and when a family folds for the drag the rows
    below it slide up by the folded height.
 4. During a vertical drag no X is shown, on the dragged row or any
    other.
-5. During a sideways drag the dragged row's X is shown and stays where
-   it stood; only the row's handle, box and words move sideways. No
-   other row shows an X.
+5. During a sideways drag the dragged row shows its X only if the X was
+   drawn when the drag began, and then it stays where it stood; only
+   the row's handle, box and words move sideways. A row with no X at
+   the start of the drag gets none. No other row shows an X.
 6. On release — a reorder or an indent — the dropped row is drawn in
    the gap it was dropped on, at the level it was dropped at, until the
    core's answer is drawn; it never draws at its old place in between.

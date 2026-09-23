@@ -1,17 +1,22 @@
 id: F145
 title: "Let a device the server signed out remove the notes it still holds"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E03
+milestone: v4
+abstract: >-
+  When the server signs a device out (revoked, or inactive), the core keeps the keyring and every record on purpose, so the device can rejoin without loss; the connect screen then offers only to join or create an account, so a person who wants the notes off that device has no way to remove them short of clearing the app's data
+components:
+  - frontend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 6
+ease: 7
+ICE: 168
+evidence_confidence: 7
+consistency: 8
+derives_from:
+  - ADR-0003
 created: 2026-09-23
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  From one line of F131's preparation findings, checked at cfd1ad4: the core allows SignOut in any phase (session.rs:153-160) and the connect screen offers no such button (connect_screen.dart:317-343). The old client also kept the data on purpose and offered no removal, so this is new work; whether Keep offers it and whether the maintainer wants it are open.

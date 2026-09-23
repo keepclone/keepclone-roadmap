@@ -4,7 +4,7 @@ status: ready
 epic: E10
 milestone: v2
 abstract: >-
-  The checklist drag in mobile/ carries a family as a tall block, draws the lifted row under the rows it passes with a shadow, jumps the gap open, shows the X where it should not, snaps the dropped row back for a round trip, and loses the pointer to the scroll view on a long note; the old client folded, overlaid, animated, held and auto-scrolled
+  The checklist drag in mobile/ carries a family as a tall block, draws the lifted row under the rows it passes, jumps the gap open, shows the X where it should not, snaps the dropped row back for a round trip, and loses the pointer to the scroll view on a long note; the old client folded, overlaid, animated, held and auto-scrolled. The maintainer's vetoes: the row in the hand has a drop shadow and spans the screen's full width, and the drag never draws an X a row did not have
 components:
   - frontend
 depends_on:
@@ -17,6 +17,6 @@ evidence_confidence: 10
 consistency: 7
 created: 2026-09-22
 updated: 2026-09-23
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Prepared against 9890705, B070 and F119: the fold as paint, the row reparented into an overlay, the held drop and the scroll fix are settled as defaults with the old client's behaviour, and the plan's seven points plus the handle's start and the surface colour sit under "open to veto". No question was put to the maintainer in this session; their veto or assent on that table raises it to 5.
+  Prepared against 9890705, B070 and F119, and the maintainer answered the veto table through the lead on 2026-09-23: V2 (a drop shadow, full screen width) and V5 (the drag never draws an X) are applied to criteria 2 and 5 and to the plan; the other defaults stand. Not a 5 because the reading of V5 for a vertical drag (criterion 4 unchanged: no X on any row) is the board keeper's and was not confirmed, and the plan's line references predate B070's merge at cfd1ad4.
