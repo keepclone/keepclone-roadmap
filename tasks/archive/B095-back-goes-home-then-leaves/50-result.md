@@ -2,6 +2,10 @@
 
 ## Commit
 
+`10e2b63 (8ef7748 rebased onto 01449a9, no conflict; mobile gate re-run green)` on `review/B095`, on
+46b3ce5 (the executor's cc24aa6 rebased, with the review's changes
+squashed in; 40-log.md, Review).
+
 ```text
 fix(notes): send back from trash, archive or a label to notes first
 
@@ -33,8 +37,9 @@ mobile/lib/notes/list/notes_list_screen.dart:
   !selecting && showing Notes; _stepBack takes the first step that
   applies (drawer, selection, Notes)
 mobile/test/notes/list/notes_list_back_test.dart (new):
-  nine tests through tester.binding.handlePopRoute(), over a host
-  route, on a hand-written fake core
+  ten tests through tester.binding.handlePopRoute(), over a host
+  route, on a hand-written fake core (the tenth, the editor over
+  Archive closing onto Archive, added in review)
 mobile/test/notes/list/trash_view_test.dart:
   the two "back from Archive/Trash leaves the screen" tests removed;
   the host's comment says what it is still for
@@ -50,11 +55,11 @@ mobile/doc/architecture/notes-list.md:
 ```yaml
 fvm dart format .: changes no file
 fvm flutter analyze: No issues found
-fvm flutter test: all green (1338; 1331 before, +9 new, -2 removed)
+fvm flutter test: all green (1339; 1331 before, +10 new, -2 removed)
 new tests red first: six of nine against 340f469; the Notes, the
   Notes-drawer and "twice from Archive" claims hold today (40-log.md)
 mutations: M1-M5 each caught (40-log.md)
-greps: 9 testWidgets; the three "returns nothing" lines return nothing
+greps: 10 testWidgets; the three "returns nothing" lines return nothing
 cairn context notes_list_screen.dart: lists the new trap
 cairn arch check: 10 notices, all in core/ slice registries, none new
 ```
