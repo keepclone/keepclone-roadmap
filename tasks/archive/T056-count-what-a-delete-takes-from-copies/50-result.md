@@ -2,8 +2,9 @@
 
 ## Commit
 
-Branch `test/T056-count-what-a-delete-takes-from-copies`, one commit on
-fcec621:
+Branch `review/T056`, one commit
+`314f82c (14542ff rebased onto 19db648, no conflict)` on b35575d (the executor's
+baa4cde, rebased and reviewed; see the review in `40-log.md`):
 
 ```text
 doc(adr): say that deleting a note takes nothing from its copies
@@ -63,10 +64,12 @@ mobile/doc/architecture/sync.md: the same sentence
 
 ```yaml
 core:   cargo fmt --check clean; clippy --all-targets -D warnings clean;
-        cargo test 991 passed, 0 failed, 39 ignored (baseline 989)
-mutations: both fail their test, see 40-log.md; reverted
+        cargo test 991 passed, 0 failed, 39 ignored (baseline 989);
+        on b35575d after review: 999 passed, 0 failed, 39 ignored
+mutations: both fail their test, see 40-log.md; reverted; repeated
+        by the reviewer
 mobile: dart format 0 changed; flutter analyze no issues;
-        flutter test all 1168 passed
+        flutter test all 1168 passed; after review on b35575d, 1179
 checks: grep "counts no fork descendants" mobile/ -> nothing;
         ADR-0027 names T056; cairn context on the dialog lists the trap;
         cairn adr check no findings; cairn arch check 10 "unused"
@@ -84,6 +87,5 @@ revision (the new revision carries the change), the dated design notes,
 - T067 (warn before Delete forever) is cancelled by this decision:
   there is nothing to warn about. Its status is the lead's to change.
 - F127's description cites ADR-0027 r4 as standing; r4 is removed.
-- The plan's Boundaries refer to a finding about "the tombstone that
-  drops an owed edit" that the plan never states; it is not recorded
-  anywhere this task could find.
+- The tombstone that drops an owed edit is `B088`; the plan's
+  Boundaries now name it.

@@ -78,7 +78,8 @@ mobile/doc/architecture/notes-list.md:591-592                  sentence
 - `frontend/` is read-only; the design notes are dated and not edited.
 - ADR-0027 §4's prose is not reworded; the revision carries the change.
 - T067 and F127 are not edited here; the result names them.
-- The tombstone that drops an owed edit (finding below) is not fixed.
+- The tombstone that drops an owed edit (`B088`: an owed edit for a note
+  purged elsewhere is lost with the record row) is not fixed.
 
 ## Definition of done
 

@@ -1,6 +1,6 @@
 id: T056
 title: "Say that deleting a note takes nothing from the copies that forked off it"
-status: review
+status: done
 epic: E09
 milestone: v2
 abstract: >-
