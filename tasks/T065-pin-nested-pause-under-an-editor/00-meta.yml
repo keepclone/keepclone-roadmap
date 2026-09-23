@@ -1,6 +1,6 @@
 id: T065
 title: "Pin that an editor opened from the trash during Empty trash keeps the run's pause"
-status: backlog
+status: review
 epic: E11
 milestone: v2
 abstract: >-
