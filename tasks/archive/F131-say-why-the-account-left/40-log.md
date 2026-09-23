@@ -84,3 +84,28 @@ exercised here.
   the second run moved nothing: `git status --porcelain` and the hash of
   the working diff were identical before and after it, and the
   collision line printed nothing.
+
+## Review round 1 (verdict: fix first — tests and wording, no code)
+
+Rebased onto c8a1578 (B082 in the core, F129 in the shell) with no
+conflicts, and squashed back to one commit.
+
+| # | new test | mutation | red |
+| --- | --- | --- | --- |
+| R1 | `a_join_that_fails_after_the_drop_keeps_the_cause` (Enrol offline from `NoAccount{SignedOut}`) | the `enrolled` Err arm only (session.rs:319): `(refused(..), Vec::new())` → `let events = self.moved_to(Phase::NoAccount { cause: None }); (refused(..), events)` | that test alone |
+| R3 | `a_bound_database_with_neither_entry_carries_no_cause` (a backup restored without keystore secrets) | `phase_holding`: `(bound && keyring)` → `(bound && !token)` | that test alone |
+| S2 | `a device that joined again and then signed out is told nothing` (`NoAccount{SignedOut}` → `Enrolled` → `NoAccount{None}`) | `PhaseRoute` keeps the first cause it saw: a `_firstCause` field and `cause: _firstCause ??= cause` | that test alone |
+
+A first try at R1 with a pattern `sed` hit all three identical Err arms
+(`enrolled`, `open`, `sign_out`); it was reverted before running and
+redone on line 319 alone.
+
+Wording: the claim that only the server's drop leaves "bound, keyring,
+no token" was false — a join cut off in `Enrolment::bind` between
+`hold` removing the token and the token being written leaves it too.
+`NoAccountCause::SignedOut`'s doc, `phase_holding`'s,
+`application-api.md` and `account.md` now say the state reads as signed
+out wherever it is found, and name that case. `auth.md` says the
+sentence lasts until the person joins again: the connect screen offers
+no sign-out. The doc change reached the generated `messages.dart`
+(comment only); a second generator run moved nothing.

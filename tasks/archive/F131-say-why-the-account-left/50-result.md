@@ -10,11 +10,12 @@ one, or signed out after 90 idle days, landed on the connect screen
 with no word of why, and a shell could only have guessed.
 
 Phase::NoAccount carries a cause, read off what the device holds: a
-bound database and a keyring with no token is what the server's drop
-leaves and nothing else does, so a restart settles the same cause the
-drop announced. An own sign-out and a fresh install carry none. The
-connect screen says the device was signed out and its notes are still
-here; the core names the cause and never words it.
+bound database with its keyring held and its token gone is what the
+server's drop leaves, and that state reads as signed out wherever it
+is found, so a restart settles the same cause the drop announced. An
+own sign-out and a fresh install carry none. The connect screen says
+the device was signed out and its notes are still here; the core
+names the cause and never words it.
 
 Closes F131, Closes B060
 ```
@@ -71,16 +72,16 @@ docs:
 ```yaml
 cd core && cargo fmt --check:                     clean
 cd core && cargo clippy --all-targets -D warnings: clean
-cd core && cargo test:                            935 passed, 0 failed (930 before)
+cd core && cargo test:                            944 passed, 0 failed (on c8a1578)
 generate, then generate | collision line:         prints nothing; second
                                                   run moved nothing
 cd mobile && fvm dart format .:                   0 changed
 cd mobile && fvm flutter analyze:                 No issues found
-cd mobile && fvm flutter test:                    1081 passed (1078 before)
+cd mobile && fvm flutter test:                    1114 passed (on c8a1578)
 packages/keepclone_core && fvm flutter analyze:   No issues found
 grep NoAccountCause in generated Dart:            37
 grep "Phase has no payload" core/doc:             nothing
-fixtures diff against 43350c6:                    nothing
+fixtures diff against c8a1578:                    nothing
 ```
 
 Load-bearing tests, each seen red under its mutation (40-log.md has
@@ -88,7 +89,10 @@ the exact edits): the pass drop, the transfer drop and the bootstrap
 path (M1); the restart after the drop (M2); the fresh install and the
 restart after an own sign-out (M3); a sign-out after the drop (M4); the
 serde form (M5); the sentence after a live drop and at a settled
-`signedOut`, and its absence for `None` (W1, W2).
+`signedOut`, and its absence for `None` (W1, W2); a failed join after
+the drop keeping its cause (R1); a bound database with neither entry
+carrying none (R3); no sentence once a device that joined again signs
+out (S2).
 
 Not run: `live_sync`/`live_session` (not in the gate), the measure root
 (needs the host library), and no device check. F111's by-hand check 6
