@@ -25,8 +25,9 @@ F130 (30-plan #2, #3): NoteLayout { Grid, List }, default Grid,
 The old client remembered the view controls per device (F055,
 `frontend/lib/settings/domain/device_preferences_service.dart`). The
 Google Keep app also keeps the grid/list choice on the device across
-launches. F121 rules out a Dart-side store, so the core's setting is
-the only home.
+launches. The theme mode is the shell's; account-bound state such as
+the layout is the core's (F121, decided with the maintainer on
+2026-09-23), so the core's setting is the layout's home.
 
 # Goal
 

@@ -4,8 +4,9 @@
 
 `DeviceSettings` carries the note sort and nothing else. The old client
 also remembered two other choices per device, the theme mode and the
-notes list's layout, and the new shell has nowhere to keep either one:
-`mobile/` has no preference store, and `F121` forbids adding one.
+notes list's layout. The theme mode is the shell's (`F121`, decided
+with the maintainer on 2026-09-23); the layout is account-bound state
+and has no home in the core yet.
 
 # Context
 
@@ -35,9 +36,10 @@ Keep's own grid/list toggle is also remembered per device.
 `F109` put the note sort in the core because it feeds a projection. It
 left the theme mode and the column count in the shell
 (`core/doc/architecture/application-api.md`, "Settings, typed all the
-way down"). `F121` later required that no preference be kept in Dart.
-These two records disagree, and this task resolves that for both
-preferences.
+way down"). The maintainer confirmed that split on 2026-09-23: a shell
+may keep state bound to the device and revealing no user data, and
+account-bound state stays in the core. This task gives the layout its
+home there.
 
 ## Decided here, pending the maintainer
 
@@ -51,8 +53,8 @@ preferences.
   unreadable on the welcome and sign-in screens, and would be unknown
   on a cold start until the account opens. That makes it platform glue,
   in the sense ADR-0038 gives "the theme", and it stays in the shell.
-  `F121` keeps it with that criterion reworded. The alternatives are in
-  `30-plan.md`, "Open to veto" #1.
+  `F121` keeps it in flutter_secure_storage. The alternatives that were
+  weighed are in `30-plan.md`, "Open to veto" #1.
 
 # Goal
 
@@ -85,5 +87,5 @@ same way it reads and writes the sort.
 - `F109`'s `10-description.md`, "per-device preferences"
 - `frontend/lib/settings/domain/device_preferences_service.dart`
 - `core/doc/architecture/account.md`: a sign-out drops every table
-- `F121`: "Per-device preferences that the core holds are read from
-  it; none is kept in a Dart-side store"
+- `F121`, "Decided with the maintainer (2026-09-23)": the theme mode
+  is the one device preference the shell keeps
