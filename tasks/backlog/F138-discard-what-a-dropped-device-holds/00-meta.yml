@@ -1,17 +1,23 @@
 id: F138
 title: "Let a device the server dropped discard what it still holds"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E03
+milestone: v4
+abstract: >-
+  After the server refuses a device's token, its keyring and notes stay on it by design; the connect screen offers only to join again, and no screen reaches the SignOut the core already accepts in NoAccount, so a person cannot remove a dropped account's data without joining another
+components:
+  - frontend
+depends_on:
+  - F131
+impact: 4
+confidence: 6
+ease: 7
+ICE: 168
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0038
 created: 2026-09-23
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Grounded in the core and mobile/ at d9e5509, but the shape is inferred: whether to warn about unsynced work the device can no longer send, and whether the core must count it in NoAccount, are open and unasked. Answering both makes it a 3-4.
