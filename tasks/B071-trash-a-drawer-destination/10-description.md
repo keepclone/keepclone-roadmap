@@ -24,7 +24,7 @@ F120:     TrashScreen is its own OpenNotesView under ViewFilter.trash(),
           pushed from notes_list_screen.dart under pausedDuring
 frontend/: the old client pushed TrashScreen too
           (frontend/lib/notes/presentation/notes_list/widgets/
-          app_drawer.dart, the Trash tile, selected: false)
+          app_drawer.dart:93-103, the Trash tile, selected: false)
 Keep:     the drawer's Trash is a destination; it is highlighted while
           the trash is showing and the menu button stays
 ```
@@ -32,15 +32,12 @@ Keep:     the drawer's Trash is a destination; it is highlighted while
 So this is not a regression against `frontend/`; it is the reference's
 behaviour, and the maintainer takes it before F117.
 
-Open questions:
-
-- Where the trash's own parts live when it is a destination: the
-  window line, `Empty trash`, the card action rows
-  (`trash_card_actions.dart`), no FAB, no selection bar, read-only open.
-- What back does from the trash — go to Notes, as from Archive, or leave
-  the app, as from Notes.
-- Whether `TrashScreen` becomes a body inside `NotesListScreen` or the
-  destination switch learns to swap bodies.
+Settled in preparation, open to the maintainer's veto (the plan's
+table): the trash is `NotesDestination.trash` on the list's one screen
+and its one `OpenNotesView`; the window line, the action rows,
+`Empty trash` and the read-only open move with it; under it there is
+no plus and no selection; back from the trash does what back from
+Archive does.
 
 # Goal
 
@@ -51,11 +48,15 @@ trash action F120 built still works.
 # Acceptance Criteria
 
 - Choosing Trash shows the trash in place of the current view, with the
-  drawer's menu button, not a back arrow.
+  drawer's menu button, not a back arrow, and the title `Trash`.
 - The drawer marks Trash while it is showing, and Notes, Archive or a
   label when those are.
-- Restore, Delete forever, Empty trash, the window line and the
-  read-only editor behave as F120's tests say.
+- Under Trash there is no plus and a long press selects nothing; a tap
+  opens the note read-only.
+- Restore, Delete forever, Empty trash (in the bar's overflow) and the
+  window line behave as F120's tests say; each of those claims still
+  has a test, now driven through the destination.
+- Back from the trash does what back from Archive does.
 - Widget tests drive the drawer to Trash and back to Notes.
 - `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean.
 

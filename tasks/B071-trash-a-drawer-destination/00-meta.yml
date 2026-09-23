@@ -1,6 +1,6 @@
 id: B071
 title: "Make the trash a drawer destination like the archive"
-status: backlog
+status: ready
 epic: E09
 milestone: v2
 abstract: >-
@@ -10,8 +10,8 @@ components:
 depends_on: []
 impact: 5
 confidence: 8
-ease: 5
-ICE: 200
+ease: 4
+ICE: 160
 evidence_confidence: 10
 consistency: 8
 derives_from:
@@ -19,4 +19,4 @@ derives_from:
 created: 2026-09-23
 ai_confidence: 3
 ai_confidence_reason: >-
-  The wanted behaviour is the maintainer's verdict and Keep's drawer; how the trash's own pieces (the window line, Empty trash, the packed action rows, the read-only editor) fit under the list's one screen is not worked out, and back from the trash is an open question.
+  Grounded in the code, F118 V9 and F120's trash; the plan's defaults (TrashActions lifted into the list, F120's bar, no selection, back as from Archive) were not put to the maintainer, and the back fork could widen the scope to every destination - the maintainer's nod on the veto table raises it.
