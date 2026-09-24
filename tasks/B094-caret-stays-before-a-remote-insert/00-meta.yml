@@ -1,6 +1,6 @@
 id: B094
 title: "A remote insert exactly at the caret pushes the caret and the typed word's suggestions behind the inserted text"
-status: ready
+status: review
 epic: E02
 milestone: v2
 abstract: >-
