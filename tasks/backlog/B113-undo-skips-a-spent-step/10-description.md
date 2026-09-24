@@ -40,6 +40,13 @@ core, at f14ed83:
     answers changed" - the accepted B080 behaviour this task retires
 ```
 
+`B112` (placed before this task) takes the attach out of undo, by
+the maintainer's decision of 2026-09-24. After it there is no attach
+step to be spent, so the picture path no longer reaches a dead press
+and `B112` pins that; the label path is what this task alone covers,
+and the loop still guards any spent step a later write outside undo
+leaves behind.
+
 B101 accepted the dead press as its plan's first Risk and left it to
 the maintainer (its `50-result.md`, "one deviation from the plan's
 analysis"). Keep's Undo never costs a press that shows nothing.
@@ -67,8 +74,8 @@ and the edit below a spent step is taken back by the first press.
 # Acceptance Criteria
 
 - Type, attach, delete the picture, Undo once: the typing is taken
-  back (a core test through the application API; B101's first core
-  test asserting the dead press is changed to say so).
+  back (a core test through the application API). `B112` lands this
+  one; if it has, the test stands and this criterion is met by it.
 - A step that only restored a since-purged label is skipped the same
   way, and the step below it is taken by the same press.
 - A spent step with nothing below answers unchanged, and `can_undo`

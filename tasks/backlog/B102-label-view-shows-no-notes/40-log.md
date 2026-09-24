@@ -17,3 +17,15 @@ notes to a label view (`views.rs` `admits`), as the old client did:
 not a regression. Branch A of the plan applies, and it is a product
 decision (what Keep shows in a label view) with a message change, so
 the task is held at backlog for the maintainer's answer.
+
+## 2026-09-24 — the maintainer's answer (task-update, before execution)
+
+The maintainer decided Branch A with titled sections: a label's view
+shows archived notes, under an `Archive` heading below `Pinned` and
+`Others`. V1 and V3 stand, V2's default and V4 are vetoed. The
+description and the plan were rewritten for it; Branches B and C are
+dropped. Reading `mobile/lib/notes/list/` showed the Pinned section's
+end is the core's `pinned_count`, never a scan of `Card.pinned`
+(`open_notes_view.dart`, `application-api.md` "Filters and orders"),
+so the plan counts the Archive section in the core as well (D1) and
+keeps the scan as the alternative.

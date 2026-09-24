@@ -1,11 +1,13 @@
-# Show the notes a label carries in its view, which comes up empty
+# Show a label's archived notes in its view, under an Archive section
 
 # Abstract
 
 On the phone, a label's view showed no notes although a note carried
 that label. The maintainer tagged a note, opened the label from the
 drawer, and the view was empty. It was seen on build `044e912`
-(2026-09-24, B095 step 6). The cause is not known yet.
+(2026-09-24, B095 step 6). The note was archived, and a label view
+leaves archived notes out. The maintainer decided that a label's
+view shows them, in an `Archive` section, as Keep does.
 
 # Context
 
@@ -15,16 +17,27 @@ The device check of 2026-09-24 walked a debug build of main at
 `044e912` on a Galaxy S23. For `B095` step 6 the maintainer put a label
 on a note, opened that label from the drawer, and the view was empty.
 Because of that, step 6 could not be checked on a label view (it
-passed on Archive and Notes). How the label was put on the note (the
-label sheet, a chip, or a typed `#name`) is not recorded. The first
-step is to reproduce it and write down the steps that do.
+passed on Archive and Notes).
 
 ## What should happen
 
 A label's view shows every note not in the trash that carries the
 label under its own id or under an id that resolves to it
-(`ADR-0018`). Today the core also leaves archived notes out; whether
-it should is V1 in `30-plan.md`. The core decides this in `project`
+(`ADR-0018`), **archived notes included**, as Keep's label view does.
+The maintainer decided this on 2026-09-24, and the shape with it:
+three titled sections, as Keep draws them.
+
+```text
+Pinned     live notes carrying the label, pinned
+Others     live notes carrying the label, not pinned
+Archive    archived notes carrying the label, under the two
+```
+
+A selection there can take archived notes back out of the archive:
+the batch bar offers `Unarchive` for archived cards and `Archive` for
+live ones.
+
+The core decides which notes a view holds in `project`
 (`core/crates/keepclone-core/src/application.rs`): it resolves the
 filter's id and every carried id against one read of the labels, and
 `views::carries` keeps a note whose carried id resolves to the same
@@ -33,27 +46,35 @@ survivor. The shell opens the view with
 answer (`mobile/lib/notes/list/notes_destination.dart`,
 `notes_list_screen.dart` `_show`).
 
-## Where it may come from
+## The cause
 
-Preparation read each candidate and drove the core through `dispatch`
-with throwaway tests. `30-plan.md` has the ranked list and the
-evidence.
+Reproduced on the emulator with the build the maintainer walked
+(`40-log.md`, `screenshots/B102-reproduction-044e912.md`): the view is
+empty exactly when the labelled note is archived, whichever came
+first; every path on a live note shows the note. The label filter
+admits only live, unarchived notes (`views.rs` `admits`), which is the
+code's design and was the old client's too (`frontend/`,
+`notes_list_cubit.dart`): a gap against Keep, not a regression. B095
+step 6 was walked on Archive first, and the Archive's selection bar
+offers `Label`, which is how the note carrying the label was an
+archived one.
 
-- **An archived note (leading).** The label filter admits only live,
-  unarchived notes (`views.rs` `admits`). Step 6 was walked on
-  Archive first, and the Archive's selection bar offers `Label`, so
-  the note labelled may well have been an archived one. Keep's label
-  view is believed to show archived notes too; that is not verified.
-  The old client left them out as well, so this is a gap against
-  Keep and not a regression.
-- `B076` (`#` on an existing name), `B090` (the strip on pull) and a
-  merge (`B081`): the core's label view holds the note in each case
-  tried, on one device and on two. `B081`'s defect sends a view home.
-  It does not leave it empty.
-- `F142` (`_heard`, `_readLabels`, `_kept`, `_covered`) and
-  `OpenNotesView`: no path found that leaves a freshly opened view
-  undrawn. `open()` draws without going through the pause.
-- Something only the device's data holds: the reproduction decides.
+The other candidates preparation read and probed (`B076`'s `#` over an
+existing name, `B090`'s strip on pull, a merge as in `B081`, `F142`'s
+deferred reads, `OpenNotesView`) keep the note in the view in every
+case tried; `30-plan.md` keeps that table.
+
+## What the decision costs
+
+- **A message change.** `Card` gains `archived`, so the batch bar can
+  tell an archived card from a live one; without it the bar in a label
+  view offers `Archive` on an archived card and writes nothing. Where
+  the Archive section starts is the core's answer, as where Pinned
+  ends is (`30-plan.md`, D1). The bindings regenerate, so the task
+  runs alone in the runs-alone slot.
+- **Pin and archive meet.** A note both pinned and archived (possible
+  today; `U014` owns pin versus archive) stands in the Archive
+  section of a label view, not in Pinned.
 
 ## Priority
 
@@ -63,24 +84,32 @@ and it blocks B095 step 6 on a label.
 
 # Goal
 
-A note that carries a label shows in that label's view, and a test
-pins the path that broke.
+A label's view shows every note carrying the label, the archived ones
+in an `Archive` section under `Pinned` and `Others`, and a selection
+there can archive the live notes and unarchive the archived ones.
 
 # Acceptance Criteria
 
-- The fault is reproduced on the emulator against main, and the steps
-  are written down in the log.
-- The cause is named, and the task says whether it is in the core, the
-  shell, or both.
-- The fix makes the note show in the label's view. If the note was
-  archived, the label view shows archived notes that carry the label,
-  and a selection of them there can be taken out of the archive
-  (`30-plan.md`, V1 to V4, open to veto).
-- A test pins the cause (a core test in
-  `keepclone-core/tests/`, a widget test over the fake core, or
-  both), and it is seen red against the code before the fix.
-- The doc page that owns the cause says what was wrong, in a `trap:`
-  block where a reader would otherwise write the same code again.
+- An archived note carrying a label is in that label's view, after
+  every live note, under an `Archive` heading; a trashed one is not.
+  The Notes and Archive views hold what they held.
+- The label view draws up to three titled sections, `Pinned`,
+  `Others`, `Archive`, and a section with no cards draws no heading
+  (`30-plan.md`, D2, open to veto). A pinned archived note stands in
+  `Archive`.
+- Every card says whether its note is archived (`Card.archived`), in
+  every view.
+- In a label view the batch bar offers `Unarchive` for a selection of
+  archived cards and `Archive` for live ones; a mixed selection offers
+  both, each acting on the cards it applies to (D3, open to veto).
+  Taking `Unarchive` leaves the notes in the label view, moved to
+  `Others`. Notes and Archive offer what they offered.
+- A core test pins the admission and the order, and a widget test
+  over the fake core pins the sections and the bar; each is seen red
+  against the code before the fix.
+- `core/doc/architecture/application-api.md`, "Filters and orders",
+  states the `Label` row as it now is and carries a `trap:` block: a
+  label view is not the notes filter narrowed by a label.
 - B095 step 6 is walked on a label view and passes.
 - The core and mobile gates in `CLAUDE.md` are clean.
 
@@ -95,4 +124,9 @@ pins the path that broke.
   `carries`
 - `mobile/lib/notes/list/notes_list_screen.dart`, `_heard`,
   `_readLabels`, `_kept`, `_covered`, `_show`
-- `F142`, `B076`, `B090` (archive), `B081` (ready)
+- The reproduction: `40-log.md` and
+  `{keepclone}/screenshots/B102-reproduction-044e912.md`
+- The maintainer's decision of 2026-09-24: archived notes in a
+  label's view, in a titled `Archive` section under `Pinned` and
+  `Others`
+- `F142`, `B076`, `B090`, `B081` (all done)

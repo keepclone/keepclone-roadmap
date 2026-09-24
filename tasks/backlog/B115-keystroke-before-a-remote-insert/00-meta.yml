@@ -4,18 +4,18 @@ status: backlog
 epic: E02
 milestone: v2
 abstract: >-
-  After B094 the held caret stays before a remote insert at the caret, but an operation the shell computed against a view older than that insert still lands after it (the view log's tie, Anchoring::Forward and the entry going first in rebase), so a keystroke typed in the one-keystroke window before the reconcile splits the word: `Wond|` plus a remote `REMOTE` plus `e` reads `WondREMOTEe`
+  After B094 the held caret stays before a remote insert at the caret, but an operation the shell computed against a view older than that insert still lands after it (the view log's tie, Anchoring::Forward and the entry going first in rebase), so a keystroke typed in the one-keystroke window before the reconcile splits the word: `Wond|` plus a remote `REMOTE` plus `e` reads `WondREMOTEe`. The maintainer decided to fix it: insertion points take B094's caret rule, and both halves of the rebase take the same tie
 components:
   - core
 depends_on:
   - B094
 impact: 3
-confidence: 5
-ease: 5
-ICE: 75
+confidence: 7
+ease: 4
+ICE: 84
 evidence_confidence: 7
 consistency: 7
 created: 2026-09-24
-ai_confidence: 2
+ai_confidence: 4
 ai_confidence_reason: >-
-  Taken from B094's D3 and read in view_log.rs at f14ed83; not reproduced on a device or in a test, and whether to flip the tie at all (it reopens the rebase's composition proof) is the maintainer's call. A red core test and that call make it a 3 or 4.
+  The maintainer chose the fix and its rule (B094's caret rule, both halves of the rebase taking one tie); grounded in view_log.rs, editor.rs held_offset and application-api.md at e6a87a6. Not reproduced by a red test, and how the per-tie answer reaches rebase is the plan's to settle; a prepared plan and the red test make it a 5.

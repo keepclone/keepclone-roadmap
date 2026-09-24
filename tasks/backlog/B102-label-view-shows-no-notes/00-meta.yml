@@ -1,23 +1,23 @@
 id: B102
-title: "Show the notes a label carries in its view, which comes up empty"
+title: "Show a label's archived notes in its view, under an Archive section"
 status: backlog
 epic: E08
 milestone: v2
 abstract: >-
-  A label view on the phone showed no notes although a note carried the label (device check 2026-09-24, build 044e912, B095 step 6). The cause is unknown: possibly a regression from F142, B076 or B090, or how the view filters by label id. It has to be reproduced, fixed and pinned
+  A label view on the phone showed no notes although a note carried the label (device check 2026-09-24, build 044e912, B095 step 6): the note was archived, and the label filter admits only unarchived notes. Reproduced. The maintainer decided a label's view shows archived notes too, Keep's way, under an Archive section below Pinned and Others; Card gains archived and Counted archived_count (a message change, runs-alone slot), and the batch bar offers Unarchive for archived cards there
 components:
   - core
   - mobile
 depends_on: []
 impact: 8
-confidence: 7
-ease: 4
-ICE: 224
-evidence_confidence: 7
+confidence: 8
+ease: 3
+ICE: 192
+evidence_confidence: 10
 consistency: 6
 derives_from:
   - ADR-0018
 created: 2026-09-24
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Grounded in a read of every candidate path and throwaway core tests that rule out B076, B090 and a merge. The leading cause (an archived note, left out by the label filter by design) is not reproduced yet, Keep's behaviour for archived notes in a label view is unverified, and V1 to V5 are defaults nobody has answered. The reproduction and the maintainer's answer on V1 make it a 4 or 5.
+  The cause is reproduced and the maintainer settled the product shape (archived notes in a titled Archive section, Card.archived, V4 vetoed). Four defaults remain open to veto: D1 counts the Archive section in the core (Counted.archived_count) rather than the brief's scan of Card.archived, which application-api.md rules out for Pinned; D2 the headings; D3 a mixed selection offering both actions; D4 a pinned archived note standing in Archive. The maintainer's word on D1 to D4 makes it a 5.

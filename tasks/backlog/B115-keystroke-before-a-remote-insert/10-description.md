@@ -29,7 +29,7 @@ core, at f14ed83 (keepclone-core/src/application/view_log.rs):
 core docs:
   core/doc/architecture/application-api.md:750-756 "The tie is
     answered the same way in both directions"
-B094 (in progress):
+B094 (done, e511e93):
   10-description.md D3_operation_tie_stays: the window is one
     keystroke (the reconcile runs in the first gap between two
     answered keystrokes), and flipping the tie reopens the rebase's
@@ -46,44 +46,85 @@ The cost of changing it is the proof, not convergence.
 Keep shows no remote caret and was not checked for this; nor was the
 old client.
 
-## Open question: whether to change the tie
+## Decision: the operation goes first
+
+The maintainer decided on 2026-09-24 to fix it rather than document
+the window (the former shape B; A, "leave it", is not taken). An
+insertion point computed against a view older than a remote insert at
+the same offset lands **before** that insert, by the rule `B094` gave
+the held caret (`Application::held_offset`, `application-api.md` "A
+held caret ties the other way"):
 
 ```yaml
-A_leave_it:
-  what: document the window beside B094's caret rule; nothing moves
-  for:  one keystroke, only while another device types at the caret
-  cost: the split word stays possible, and the caret and the keystroke
-        disagree about which side of the remote text they are on
-B_the_operation_goes_first:
-  what: an insertion point computed against an older view lands before
-        a remote insert at its offset, agreeing with B094's held caret;
-        both halves of the transform flip together, so they still
-        compose
-  for:  the caret and the text the person types agree
-  cost: the rebase's composition argument and its tests are redone;
-        Anchoring's doc and application-api.md's tie paragraph change
+the_rule, as B094 states it for the caret:
+  default:        before the remote insert (Anchoring::Backward)
+  a_line_start:   after it, where "before" is a line's start in the
+                  document (a return on the item above leaves a
+                  row-start keystroke on its row)
+which_operations: >-
+  the insertion points - InsertText, SplitLine, TitleInsert (the title
+  has no line start, so it is always before). DeleteForward and every
+  range keep their mapping: a forward delete placed before the remote
+  text would delete a character nobody saw, which Anchoring exists to
+  prevent
 ```
+
+**Both halves of the transform still compose.** `ViewLog::rebase` is
+Jupiter's other half (B094's `30-plan.md`, the view log; `D3`): after
+an operation is applied, every kept entry is transformed against it
+and it against every entry, and today the entry wins the tie in both
+calls (`transform(entry, op, Left)`, `transform(op, entry, Right)`),
+which is the same answer `rebase_operation`'s `Forward` gives. Once
+the operation goes first, both calls must say so, and with the
+line-start exception the answer is per tie, not fixed: the tie
+`rebase_operation` decided for an operation is the one `rebase` uses
+for it, or an operation carried from one unseen entry to the next
+sits an insertion off and the entry after it is read against a
+position nothing stands at. The composition argument, the comment on
+`rebase` and `application-api.md`'s tie paragraph are redone for it.
+
+The tie decides only where this device's own insert is placed; Loro
+merges it by identity, so either answer converges across devices.
 
 # Goal
 
 A keystroke typed against a view older than a remote insert at the
-caret lands where the caret is drawn, or the window is documented as
-accepted, by the maintainer's choice.
+caret lands where the caret is drawn: before the remote text, except
+on a line's start, as `B094` places the caret.
 
 # Acceptance Criteria
 
 - A core test through the application API types at `Wond|`, absorbs a
-  remote `REMOTE` at 4, then sends `e` against the older view, and
-  asserts the chosen text.
-- If B: every existing rebase test holds, and a test pins that the two
-  halves of the transform still compose across two unseen entries.
-- `view_log.rs`'s tie comment and `application-api.md` state the rule.
+  remote `REMOTE` at 4, then sends `e` against the older view: the
+  text reads `WondeREMOTE` and the caret stands after the `e`. Seen
+  red on today's code.
+- A core test for `B094`'s line-start case (its D1, a row-start caret
+  and a return on the item above): a keystroke sent against the older
+  view lands where `held_offset` puts the caret, on its own row.
+- A core test for the title: `TitleInsert` against an older view at a
+  remote title insert's offset lands before it.
+- A test pins that the two halves compose: two operations named
+  against one older view, across two unseen entries with inserts at
+  the operations' offsets, land where the caret is drawn and the view
+  log's entries read against the text as it now stands (a third
+  operation lands right).
+- `DeleteForward` and range operations map as they did; every existing
+  rebase and view-log test holds, or its change is the rule's and is
+  named in the log.
+- `view_log.rs`'s `Anchoring` doc and `rebase` comment, and
+  `application-api.md`'s paragraphs "The tie is answered the same way
+  in both directions" and "A held caret ties the other way" state the
+  one rule for the caret and the keystroke.
 - `cd core && cargo fmt --check`, `cargo clippy --all-targets -- -D
-  warnings` and `cargo test` clean.
+  warnings` and `cargo test` clean. No message change.
 
 # Evidence
 
 - B094's `10-description.md` (D3) and `30-plan.md` (Risks)
 - `core/crates/keepclone-core/src/application/view_log.rs:28-39,
   107-130, 217-265`
-- `core/doc/architecture/application-api.md:750-756`
+- `core/doc/architecture/application-api.md:752-767` (the tie, and
+  the held caret's)
+- `core/crates/keepclone-core/src/application/editor.rs` `held_offset`
+- The maintainer's decision of 2026-09-24: fix it, the operation goes
+  first
