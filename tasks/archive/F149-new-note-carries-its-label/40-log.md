@@ -66,15 +66,6 @@ label from the last label view visited
   T5 Notes and Archive: Actual: (Command.addLabel(noteId: made-1, labelId: l-work)) Which: is not empty
 ```
 
-## What the fake cannot see
-
-A variant the plan rejects (`unawaited_label`: push, then send the
-label without awaiting the push) passes T1-T6. The fake answers
-synchronously and the editor's `OpenNote` goes out a frame after the
-push, so `AddLabel` is still sent first. The await is held by the doc
-comment on `_writeANewNote` and the new trap in notes-list.md, which
-says so; T1 carries the named mutation (label after the push).
-
 ## Deviations from the plan
 
 - T6 runs four cases, not one: the counted sentence, signed out, full,
@@ -107,6 +98,54 @@ git diff --stat main -- core mobile/packages mobile/lib/notes/editor
   mobile/test/support frontend     (nothing)
 grep -n "before its editor opens" notes-list.md
   685:### A new note's label goes on before its editor opens
+```
+
+## Review round 2
+
+Two things the reviewer found, both fixed and amended into the one
+commit (tip `742f8bd`):
+
+- **Nothing pinned the await.** With
+  `unawaited(_labelTheNewNote(...))` all ten tests stayed green: the
+  fake answers synchronously. In production this is not harmless:
+  each `dispatch` is an frb call on the worker pool and posts to the
+  actor's mailbox from its own thread (`core/bindings/flutter/src/
+  actor.rs`, `dispatch`), so an unawaited `AddLabel` and the editor's
+  `OpenNote` can land in either order. The reviewer's test goes in as
+  written: a `_Holding` `CoreClient` wrapper holds `AddLabel`'s answer
+  on a `Completer`, and the test is "opens no editor while the label is
+  still being put on". Imports were reordered (`dart:async` first).
+  Under the unawaited mutation (reverted):
+  `Expected: a List<Command> that: is not a value that: contains
+  <Command.openNote(noteId: made-1)>`; green at the tip. The trap's
+  closing sentences, which said the fake could not catch this, now
+  give the reason and name the test.
+- **The fake's Notes filter was wrong.** It kept a labelled note out
+  of Notes (`!_labelled`); the core (`views.rs`) admits every live
+  unarchived note, labelled or not. Now `=> true`, and the comment
+  says so.
+
+main moved to `6103f86` (core and `pictures.md` only, disjoint from
+this change) during the round. So the boundary-diff line against
+`main` lists that commit's core files, reversed. Against the base
+`468176d` it is empty. The branch was not rebased.
+
+```text
+cd mobile && fvm dart format .     Formatted 212 files (0 changed)
+                                   (the first run reformatted the taken-
+                                   over test file; the second changed none)
+cd mobile && fvm flutter analyze   No issues found! (ran in 16.1s)
+cd mobile && fvm flutter test      02:08 +1458: All tests passed!
+                                   (1447 + 11 new); the new file alone
+                                   after the format: 00:11 +11: All
+                                   tests passed!
+cairn arch check                   10 findings (unused), as the baseline
+grep -n labelId notes_destination.dart     41, 45, 46 (and 20)
+grep -n "addLabel\|could not be labelled" notes_list_screen.dart
+                                   346, 358
+git diff --stat 468176d -- core mobile/packages mobile/lib/notes/editor
+  mobile/test/support frontend     (nothing)
+grep -n "before its editor opens" notes-list.md   685
 ```
 
 ## Emulator
