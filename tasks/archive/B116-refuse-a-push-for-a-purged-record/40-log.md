@@ -180,3 +180,61 @@ git diff --stat -- core/…/application core/bindings mobile   empty
 cairn adr check                                     no findings
 cairn arch check                                    10 findings (unused), the baseline's count
 ```
+
+## Round 2 (review)
+
+Rebased onto `0cddf6b` (F149, mobile only), no conflict. The review asked
+for four things, all done and amended into the one commit.
+
+1. **The fake's refusal order was pinned by no core test.** Added
+   `a_deleted_note_on_a_full_account_is_refused_as_deleted` (notes.rs):
+   both notes typed, `purge_before_next_push(&id)`, `set_limit_bytes(Some(0))`,
+   `settle()`. It asserts one `account_full` and one `record_deleted`, 3
+   pulls, one `DeletedElsewhere` notice, nothing held, only `other`
+   queued. Red with the fake's room check moved before the tombstone
+   check:
+
+   ```text
+   thread 'a_deleted_note_on_a_full_account_is_refused_as_deleted' panicked at crates/keepclone-sync/tests/notes.rs:825:5:
+   assertion `left == right` failed
+     left: ["account_full", "account_full"]
+    right: ["account_full", "record_deleted"]
+   ```
+
+   The first version compared the refusals in order and failed once in
+   the full suite, with `left: ["record_deleted", "account_full"]`: the
+   fake records refusals in outbox order, and that follows the two
+   random note ids. The test sorts them now; 8 repeated runs green, and
+   the mutation above still turns it red. The mutation was reverted
+   (`git status` shows the fake unchanged).
+2. ADR-0028 gains `depends_on: [ADR-0013]`; no reverse edge. `cairn adr
+   graph ADR-0028` lists it under `depends_on`.
+3. ADR-0028 §3: "is neither, either", rewrapped. `doc/toolbox.md`: the
+   `live_convergence` paragraph rewrapped; no added line in `doc/` is
+   over 80 characters.
+4. The two entries state the reasoning as it stands. ADR-0013: "The
+   server refuses a push…". ADR-0027: the entry's title line reads
+   "refused, against the 2026-08-21 entry's reason for leaving tombstones
+   out", and the body says that reason "rested on no copy being made
+   there"; with ADR-0013's copy "refusing is what brings the edit back".
+   No "now" is left in either entry.
+
+```text
+cd core && cargo fmt --check                          clean (exit 0)
+cd core && cargo clippy --all-targets -- -D warnings  clean (exit 0)
+cd core && cargo test                                 1159 passed, 0 failed, 43 ignored
+cairn adr check                                       no findings
+git diff --stat -- backend                            empty (backend gate not rerun, as asked)
+git diff --stat 0cddf6b -- core/…/application core/bindings mobile   empty
+```
+
+Rebased again onto `c8c60b3` (B107), no conflict, tip `3716f4d`:
+
+```text
+cd core && cargo fmt --check                          clean (exit 0)
+cd core && cargo clippy --all-targets -- -D warnings  clean (exit 0)
+cd core && cargo test                                 1172 passed, 0 failed, 43 ignored
+cairn adr check                                       no findings
+git diff --stat c8c60b3 -- core/…/application core/bindings mobile frontend   empty
+```
+

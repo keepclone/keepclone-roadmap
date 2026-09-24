@@ -61,16 +61,22 @@ docs:  doc/architecture/wire-contract.md, sync-loop.md, deletion.md,
        backend/doc/architecture/api.md, backend/doc/slices/sync/sync.md,
        core/doc/architecture/sync.md (step 10, the tombstone trap's end,
        a new trap binding push.rs, the live tests), doc/toolbox.md
-adr:   ADR-0027, ADR-0028 (entry, plus a §3 paragraph), ADR-0013 (entry,
-       binds gains push.rs); revised: 2026-09-25 on all three
+adr:   ADR-0027, ADR-0028 (entry, a §3 paragraph, depends_on ADR-0013),
+       ADR-0013 (entry, binds gains push.rs); revised: 2026-09-25 on all
+       three
 ```
+
+Branch `fix/B116-refuse-a-push-for-a-purged-record`, one commit
+`3716f4d` on base `c8c60b3`.
 
 ## Tests
 
 ```yaml
-backend: ./gradlew test -> 205 tests, 0 failures (baseline 200)
+backend: ./gradlew test -> 205 tests, 0 failures (baseline 200); no
+         Kotlin changed in review round 2, so not rerun there
 core:    cargo fmt --check clean; clippy --all-targets -D warnings clean;
-         cargo test 1158 passed, 0 failed, 43 ignored (baseline 1151/0/42)
+         cargo test 1172 passed, 0 failed, 43 ignored on c8c60b3
+         (baseline 1151/0/42 on 6103f86; main gained tests since)
 red_first: every pinning test, quoted in 40-log.md; the plan's mutation
          table was run and each mutation turned a test red
 by_hand: see below
@@ -98,8 +104,10 @@ red is not observed; its fake-server twins are.
 
 ## Documentation
 
-Updated as listed under Changes. The drafted ADR entries went in word for
-word, dated 2026-09-25. Left alone: the Dart client's docs (`frontend/` is
+Updated as listed under Changes. The ADR entries are the drafted texts,
+dated 2026-09-25, with review's wording in ADR-0013 and ADR-0027: each
+states the reasoning as it stands, and ADR-0027's names the 2026-08-21
+entry's reason as the one set aside. Left alone: the Dart client's docs (`frontend/` is
 the read-only reference), and ADR-0027's 2026-08-21 entry, which the new
 entry answers rather than rewrites.
 
@@ -111,7 +119,8 @@ entry answers rather than rewrites.
   as veto #6 describes ("§3 gains a third neither"); the revision entry
   is the drafted text.
 - The fake's single per-row fault loop was split into shape and behind
-  checks so the tombstone sits between them, as on the backend.
+  checks so the tombstone sits between them, as on the backend. Its order
+  is pinned by `a_deleted_note_on_a_full_account_is_refused_as_deleted`.
 
 ## Findings to file
 
@@ -123,6 +132,10 @@ entry answers rather than rewrites.
 - The settings record's derived id is reachable by `delete_record`, which
   re-creates it under a tombstoned id; the new hold bounds it but the
   record stays held until the tombstone is collected.
+- `tombstonedRecordIds` binds one parameter per record id (`in
+  (:recordIds)`), so a push with more than about 65k distinct records
+  exceeds the JDBC bind limit. It follows the existing `records:fetch`
+  pattern; `= any(:array)` would remove the limit.
 
 ## Follow-up
 
