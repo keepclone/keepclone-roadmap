@@ -1,6 +1,6 @@
 id: B104
 title: "Close the drawer on back in Notes instead of leaving the app"
-status: backlog
+status: ready
 epic: E14
 milestone: v2
 abstract: >-
@@ -17,4 +17,8 @@ consistency: 7
 created: 2026-09-24
 ai_confidence: 3
 ai_confidence_reason: >-
-  Cause and fix are grounded in the code and the platform's back contract, and the lead named the fix; no maintainer interaction on this task. Confirming the fix on the phone in preparation makes it a 4.
+  Cause confirmed in preparation by reading Flutter 3.41.9 and a
+  throwaway probe of the platform message; the plan's defaults V1-V4
+  await the maintainer's veto, and no maintainer interaction on this
+  task caps it at 3. A reading of the vetoes, and the fix confirmed on
+  the phone, make it a 4-5.
