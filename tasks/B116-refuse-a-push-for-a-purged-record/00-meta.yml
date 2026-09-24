@@ -1,6 +1,6 @@
 id: B116
 title: "Refuse a push for a purged note, so the edit comes back as a copy"
-status: backlog
+status: ready
 epic: E01
 milestone: v2
 abstract: >-
@@ -11,16 +11,17 @@ components:
 depends_on:
   - B088
 impact: 6
-confidence: 7
+confidence: 8
 ease: 5
-ICE: 210
-evidence_confidence: 8
-consistency: 5
+ICE: 240
+evidence_confidence: 9
+consistency: 6
 derives_from:
   - ADR-0013
   - ADR-0027
+  - ADR-0028
   - ADR-0040
 created: 2026-09-24
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Read in SyncService.push, push.rs and the exit flush at f14ed83, and named in B088's plan; ADR-0027's 2026-08-21 revision declined exactly this refusal, for a reason B088 removes, so reversing it is the maintainer's decision, and what the other devices do with a row already stored is open. Both answered make it a 4 or 5.
+  Grounded at d04fe2b on both sides (SyncService.refusedRecords, push.rs Refusals, pass.rs, B088's copy counting held and queued rows alike), and the maintainer approved reversing ADR-0027's 2026-08-21 decline on 2026-09-24; the code name, the same-pass pull, the hold of a record the pull does not end, the live file and one task rather than two are defaults in the plan's veto table, not yet confirmed. Confirmed at ready makes it a 5.
