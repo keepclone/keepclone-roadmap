@@ -4,14 +4,15 @@ status: backlog
 epic: E01
 milestone: v2
 abstract: >-
-  A pulled tombstone forgets its record whole - the document, its due edit and its outbox rows - before the pass seals anything, so an edit this device still owed for a note purged on another device is gone without a word; ADR-0013 r4 says it comes back as a note of its own and the person is told
+  A pulled tombstone forgets its record whole - the document, its due edit and its outbox rows - before the pass seals anything, so an edit this device still owed for a note purged on another device is gone without a word; ADR-0013 r4 says it comes back as a note of its own and the person is told. The core copies it on arrival with a new NoticeCause (a message change, core slot alone) and the shell words that cause
 components:
   - core
+  - mobile
 depends_on: []
 impact: 7
 confidence: 8
-ease: 5
-ICE: 280
+ease: 4
+ICE: 224
 evidence_confidence: 9
 consistency: 4
 derives_from:
@@ -20,4 +21,4 @@ derives_from:
 created: 2026-09-23
 ai_confidence: 3
 ai_confidence_reason: >-
-  Read at the line in apply.rs, store.rs, fork.rs and pass.rs at d9e1a58, and against frontend/lib; not put to the maintainer, and three questions stay open that move the result (where the fork happens, which cause the copy carries and so whether a message changes, and what a copy of a trashed note looks like). Answering them makes it a 4 or 5.
+  Prepared at d02135f against apply.rs, store.rs, fork.rs, pass.rs, rows.rs, messages.rs, the mobile copy review and frontend/lib; the seam, the cause and the shell phase are settled defaults, but rule 1 (no copy for a note held in this device's trash) widens ADR-0013's user-owned rule and the copy's history (state alone, per ADR-0013's body) has not been put to the maintainer. Their word makes it a 5.
