@@ -1,17 +1,21 @@
 id: B122
-title: "Create one note per press of the list's +, however fast it is tapped"
+title: "Open one new note when the list's + is tapped twice in quick succession"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E11
+milestone: v2
+abstract: >-
+  _writeANewNote has no in-flight guard, unlike _labelling and _storingLayout beside it, so a second tap on + before the first editor is pushed creates a second note and pushes a second editor; F149 adds an awaited AddLabel to the same path and widens the window. Found by reading, not reproduced
+components:
+  - mobile
+depends_on:
+  - F149
+impact: 4
+confidence: 8
+ease: 9
+ICE: 288
+evidence_confidence: 6
+consistency: 7
 created: 2026-09-24
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in notes_list_screen.dart at 1e2fb38 and in F149's plan, but not reproduced on a device and not put to the maintainer; how long the guard holds (to the push, or to the editor's return) is left to preparation.

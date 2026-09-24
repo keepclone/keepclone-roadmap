@@ -1,17 +1,21 @@
 id: B123
 title: "Close the copy review, and drop its banner, when its notice is already gone"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2
+abstract: >-
+  When a copy's notice is already gone (answered on another path, or the copy deleted for good) the review says 'This copy has already been dealt with.' and stays open, every button refusing again; the banner keeps the notice too, because SyncPresence.acknowledge throws before it re-reads the notices. Shipped behaviour that F127 keeps
+components:
+  - mobile
+depends_on:
+  - F127
+impact: 4
+confidence: 7
+ease: 8
+ICE: 224
+evidence_confidence: 8
+consistency: 6
 created: 2026-09-24
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in copy_review_screen.dart, sync_presence.dart and the shipped test at 1e2fb38, and in F127's V11; the fix shape (re-read, close, drop the banner) is a suggestion not yet put to the maintainer, and whether the sentence is still said on the way out is open.

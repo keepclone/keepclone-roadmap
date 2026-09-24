@@ -38,8 +38,11 @@ The picture is not lost outright - the note is in the trash for the
 retention window - but the person made it on purpose and it vanishes
 from the list with a sentence saying it was empty.
 
-`F149` changes the same `leave()` (a label from the view is not
-content either); the two do not depend on each other.
+`F149` (a label from the view is not content either) does not touch
+`leave()`: it already ignores labels - `open_note_editor.dart:244`
+asks only `justCreated && _shown.isEmpty && _shownTitle.isEmpty`, and
+the `labels` getter at `:178` is read only by the chips - so the two
+tasks share no code and do not depend on each other.
 
 ## Open question
 
