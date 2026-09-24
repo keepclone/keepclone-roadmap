@@ -1,6 +1,6 @@
 id: T078
 title: "Log through package:logging in the mobile shell, as its rules say"
-status: ready
+status: review
 epic: E07
 milestone: v2
 abstract: >-
