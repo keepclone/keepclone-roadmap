@@ -4,7 +4,7 @@ status: backlog
 epic: E01
 milestone: v2
 abstract: >-
-  While a picture is owed and its tile shows the mark, the sync screen says 'Nothing is waiting to go out.', because the sentence counts only queued rows and the core's Status has no count of owed pictures (F116 step 6 on build 044e912). The old client had the same gap
+  While a picture is owed and its tile shows the mark, the sync screen says 'Nothing is waiting to go out.', because the sentence counts only queued rows and the core's Status has no count of owed pictures (F116 step 6 on build 044e912). The core gains Status.attachments_owed (revising ADR-0032's 'a bool and not a count') and the screen says it on a line of its own; one task, core then shell, in the runs-alone slot
 components:
   - core
   - mobile
@@ -20,4 +20,4 @@ derives_from:
 created: 2026-09-24
 ai_confidence: 3
 ai_confidence_reason: >-
-  The gap is confirmed in both clients' code and the core's Status; the sentence's words are open and the maintainer has not seen them. Choosing the words makes it a 4.
+  Prepared at 2b14a55 and grounded in the code, the old client and ADR-0032; the plan leaves no branch to the executor, but no question went to the maintainer, and the task revises ADR-0032 r2026-09-16 (count, not bool), which is the maintainer's to settle. Answering the plan's veto table (V1 above all) makes it a 5.
