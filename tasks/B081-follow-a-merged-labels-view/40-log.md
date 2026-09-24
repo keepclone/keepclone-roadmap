@@ -105,3 +105,48 @@ cairn arch check   10 notices, all core `may_depend_on ... no import`,
                    the same ones main shows; none new
 grep "known limit" mobile/doc/architecture/labels.md   nothing
 ```
+
+## Review round 1
+
+The review accepted with one medium finding, now folded in: the list
+only retitled a view on a merged-away id and left the core's view open
+on the alias. `project` resolves the alias only while the merge stands.
+A last-writer-wins rename written on the alias (B076's split) makes it
+Active again, and the view would then show that label's notes under
+the survivor's title. `_readLabels` now re-opens the view under the
+survivor's id through `_show` when `_kept` answers a destination whose
+filter differs from the one on view. That costs one scroll reset per
+merge, and merges are rare (ADR-0018). Nothing is said, and a trashed
+survivor still sends the view home. This reverses V3's default at the
+reviewer's request.
+
+The widget test is renamed "a label merged elsewhere re-opens its view
+on the survivor, under its name and mark" and now expects one more
+`OpenView`, carrying `l-0`. Against the retitle-only code:
+
+```text
+Expected: <3>
+Actual: <2>
+Which: is not equal
+a label merged elsewhere re-opens its view on the survivor, under its name and mark [E]
+```
+
+application-api.md (the shell holds the survivor's id; a view on an
+alias is re-opened under it) and the merged-view paragraph in
+notes-list.md say the same now. The branch was rebased onto 41bbf91
+with `git rebase --onto 41bbf91 6a34cb1`, cleanly.
+
+## Done gate, review round 1 (d3bf3fb, on 41bbf91)
+
+```text
+cd core && cargo fmt --check                              exit 0
+cd core && cargo clippy --all-targets -- -D warnings      exit 0
+  Finished `dev` profile [unoptimized + debuginfo] target(s) in 23.16s
+cd core && cargo test          1060 passed, 0 failed, 39 ignored
+flutter_rust_bridge_codegen generate: checksums of the three generated
+  files unchanged; collision line printed nothing
+cd mobile && fvm dart format .    Formatted 206 files (0 changed)
+cd mobile && fvm flutter analyze  No issues found!
+cd mobile && fvm flutter test     02:25 +1388: All tests passed!
+cairn arch check   the same 10 core `may_depend_on` notices; none new
+```
