@@ -1,6 +1,6 @@
 id: B100
 title: "Count a refused picture transfer as a failed attempt in the sync status"
-status: ready
+status: review
 epic: E01
 milestone: v2
 abstract: >-
