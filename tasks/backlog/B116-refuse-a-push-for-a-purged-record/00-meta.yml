@@ -1,17 +1,26 @@
 id: B116
 title: "Refuse a push for a purged note, so the edit comes back as a copy"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2
+abstract: >-
+  The server stores a push for a record it holds a tombstone for, so an edit pushed after another device purged the note (the purge landing between this device's pull and push, or an exit flush that pushes without pulling) is acked, never owed again, and lost when the tombstone arrives - B088's copy never sees it - while every other device imports the row into a blank note it cannot read
+components:
+  - backend
+  - core
+depends_on:
+  - B088
+impact: 6
+confidence: 7
+ease: 5
+ICE: 210
+evidence_confidence: 8
+consistency: 5
+derives_from:
+  - ADR-0013
+  - ADR-0027
+  - ADR-0040
 created: 2026-09-24
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in SyncService.push, push.rs and the exit flush at f14ed83, and named in B088's plan; ADR-0027's 2026-08-21 revision declined exactly this refusal, for a reason B088 removes, so reversing it is the maintainer's decision, and what the other devices do with a row already stored is open. Both answered make it a 4 or 5.

@@ -134,6 +134,16 @@ Docs and code shapes:
       `core/crates/keepclone-core/src/application/editor.rs` and
       `application/notes.rs`; one is enough.
 
+## From B100's review (2026-09-24)
+
+- [ ] `core/crates/keepclone-core/src/application/messages.rs:1153`,
+      the doc comment on `Status::is_offline` — "Derived from the
+      pass…" — leaves out the transfer pass, which feeds it since
+      `B100`. The comment is copied into the generated Dart, so the fix
+      regenerates the bindings: it rides whichever runs-alone message
+      change comes first (`B088`, `B107`), and is ticked here if that
+      task carries it.
+
 ## Open question
 
 Whether the three behavioural entries belong in this pass or want tasks

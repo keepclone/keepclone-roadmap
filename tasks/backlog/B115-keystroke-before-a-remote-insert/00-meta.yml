@@ -1,17 +1,21 @@
 id: B115
 title: "Keep a keystroke typed against an older view before a remote insert at its offset"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E02
+milestone: v2
+abstract: >-
+  After B094 the held caret stays before a remote insert at the caret, but an operation the shell computed against a view older than that insert still lands after it (the view log's tie, Anchoring::Forward and the entry going first in rebase), so a keystroke typed in the one-keystroke window before the reconcile splits the word: `Wond|` plus a remote `REMOTE` plus `e` reads `WondREMOTEe`
+components:
+  - core
+depends_on:
+  - B094
+impact: 3
+confidence: 5
+ease: 5
+ICE: 75
+evidence_confidence: 7
+consistency: 7
 created: 2026-09-24
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Taken from B094's D3 and read in view_log.rs at f14ed83; not reproduced on a device or in a test, and whether to flip the tie at all (it reopens the rebase's composition proof) is the maintainer's call. A red core test and that call make it a 3 or 4.

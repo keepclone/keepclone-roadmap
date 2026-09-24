@@ -1,17 +1,21 @@
 id: B114
 title: "Let Sync now run the transfer pass too, as the old client's did"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E01
+milestone: v2
+abstract: >-
+  Sync now sends the record pass only, so since B100 made a refused transfer a failed attempt, the SyncNow remedy's own button leaves a transfer-only failure Blocked until the transfer's timer fires, and an Unreachable transfer's Offline stands after a tap that reached the server. The old client's Sync now started a transfer pass beside its flush
+components:
+  - mobile
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 8
+ease: 7
+ICE: 280
+evidence_confidence: 9
+consistency: 6
 created: 2026-09-24
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in sync_clock.dart, sync_screen.dart and the old client's syncNow at f14ed83, and named in B100's result; whether the return to the front runs the transfer too is a shell choice not yet put to the maintainer. Its answer makes it a 4.
