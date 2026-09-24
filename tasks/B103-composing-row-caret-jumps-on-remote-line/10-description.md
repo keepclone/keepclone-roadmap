@@ -32,31 +32,27 @@ direction. That is what happens when the row's caret keeps its old
 offset in the whole body while the row's start moves. The row's text
 does not change, so `_writeRow` keeps the row's own caret. The wrong
 offset has to come from the body-level caret that `_showRows` places
-afterwards (`_placeCaret`, from the resolved anchor).
+afterwards (`_placeCaret`).
 
-## Where it may come from
+## The cause (found in preparation)
 
-The hand-placed caret works. So the fault is most likely in the path
-that carries a composing row's caret, not in the core's anchor itself:
+It is the shell's, not the core's anchor. `30-plan.md` has the
+derivation; in short:
 
-- `_acceptRow` (`mobile/lib/notes/editor/open_note_editor.dart`)
-  holds the caret after each keystroke with
-  `_holdCaret(start + next.selection.baseOffset)`. It sends `_view`,
-  which may be the view from before the keystroke's answer. A caret
-  move by hand holds the caret through another path.
-- `_showRows` and `_rowWithCaret`: which row the caret is put back in,
-  and whether an anchor minted before the remote change is resolved
-  in the right coordinates.
-- `B070`'s composing carry (`input/composing_region.dart`,
-  `carriedOffset`) and `T068`'s row identity
-  (`note_checklist_body.dart`).
-- The core's `HoldCaret` / `ResolveCaret` with a view that is behind
-  (`core/crates/keepclone-core/src/application/editor.rs`). This is
-  less likely, because the hand-placed case works, but it is not ruled
-  out.
+- The core answers a caret to **every** `InsertText` and delete
+  (`caret = at + len`), not only to the operations that decide it.
+- While the rows are drawn, `_answered` keeps any answered caret in
+  `_answeredCaret`, and nothing spends it until the next reconcile.
+- Another device's edit is that next reconcile. It prefers the
+  answered caret to the anchor and draws it as the caret an operation
+  decided (`caretAnswered`, which also takes the focus). That caret
+  counts the body from before the remote change, so it lands short by
+  an insert above and past the row's end by a delete above.
+- A caret moved by hand ends on `CaretMoved`, whose answer carries no
+  caret. The anchor is used, and it is right.
 
-The task must say which of these it is. If the fault is in the core,
-the core half is in scope.
+Composing is incidental: a plain typed character leaves the same
+caret. The plain-text body does not keep an answered caret at all.
 
 ## Related
 
@@ -79,17 +75,19 @@ keyboard keeps its word.
 
 - The cause is named, and the task says whether it is in the shell or
   the core.
-- The four cases above are pinned by tests that fail on today's code:
-  an insert of a short and a long line above the composing row, a
-  delete above with a row below, and the hand-placed case. Use the
-  editor's widget tests over the fake core, and a core test if the
-  core changes.
+- The four cases above are pinned by widget tests over the fake core,
+  answering a caret to a typed character as the core does. The three
+  that fail on the phone fail on today's code: an insert of a short
+  and a long line above the composing row, and a delete above with a
+  row below, where the row below must not take the focus. The
+  hand-placed case passes before and after.
 - The same insert and delete above the caret in the plain-text body
   keep the caret. A test pins this, or the log says why the body
   cannot have the fault.
 - `B094`'s behaviour is unchanged.
 - T068 steps 1 and 2 pass on the phone with the emulator as the
-  second device.
+  second device. The maintainer checks this later; `50-result.md`
+  carries the steps.
 - `mobile/doc/architecture/` (the editor page) says how a composing
   row's caret is carried, with a `trap:` block if the cause is
   something a reader would write again.
