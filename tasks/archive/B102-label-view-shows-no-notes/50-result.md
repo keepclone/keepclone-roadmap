@@ -2,8 +2,8 @@
 
 ## Commit
 
-Committed on `fix/B102-label-view-shows-no-notes` as `651ae66`, on
-`1e2fb38`:
+Committed on `fix/B102-label-view-shows-no-notes` as `468176d`, on
+`d04fe2b`:
 
 ```text
 fix(labels): show a label's archived notes in its view, under Archive
@@ -57,18 +57,24 @@ core/crates/keepclone-core/src/application/messages.rs:
 core/crates/keepclone-core/src/application/cards.rs: card_of fills archived
 core/crates/keepclone-core/src/application.rs: view_count answers the count
 core/crates/keepclone-core/tests/application.rs:
-  four pinning tests (admission and order under all seven sorts, the
-  counts per view, the pinned archived note, Card.archived per view);
+  six pinning tests (admission and order under all seven sorts, the
+  counts per view, the pinned archived note beside a live one and
+  alone, a pin not leading inside Archive under the title sort,
+  Card.archived per view);
   existing Counted literals and the card field list gain the field
 core/crates/keepclone-core/fixtures/golden-path.json: archived, archivedCount
 bindings (generated, both halves): frb_generated.rs, frb_generated.dart,
   messages.dart, messages.freezed.dart
 mobile/lib/notes/list/open_notes_view.dart:
-  archivedCount from Counted, reset with pinnedCount, clamped so it
-  never reaches the pinned slice
+  keeps where Archive starts in the core's whole count (count less
+  archivedCount), reset with pinnedCount; archivedCount clamps that
+  start between the pinned end and the held list's end, so a list
+  held short of the count draws no Archive rather than a wrong one
 mobile/lib/notes/list/notes_list_screen.dart:
   _NotesScrollView draws three slices, each its own MasonrySection
-  and ValueKey, headings per D2; the selection bar gets onArchive /
+  and ValueKey, headings per D2 (no empty Others between Pinned and
+  Archive; Notes heads Others exactly as on main); the selection bar
+  gets onArchive /
   onUnarchive from _changedBy; _archiveSelection takes the ids and the
   value, and its undo reverses only what applied
 mobile/lib/notes/list/selection.dart: selectedChangedBy
@@ -78,8 +84,9 @@ mobile/lib/notes/list/widgets/selection_app_bar.dart:
   each drawn only when offered
 mobile/test/notes/list/notes_list_selection_test.dart:
   the fake admits archived notes to a label view, last, and counts
-  them; group "a label view" (8 tests); _overflow taps the menu row
-mobile/test/notes/list/open_notes_view_test.dart: 2 archivedCount tests
+  them; group "a label view" (10 tests); _overflow taps the menu row
+mobile/test/notes/list/open_notes_view_test.dart:
+  3 archivedCount tests, one over a list held short of the count
 mobile/test/notes/list/selection_app_bar_test.dart: new API, both offered
 mobile/test/** (others): archived: / archivedCount: added, nothing else
 core/doc/architecture/application-api.md, mobile/doc/architecture/notes-list.md
@@ -87,18 +94,22 @@ core/doc/architecture/application-api.md, mobile/doc/architecture/notes-list.md
 
 ## Tests
 
-- Every pinning test seen red before the fix; outputs in `40-log.md`.
-- Gate at `651ae66`: `cargo fmt --check` clean; clippy clean;
-  `cargo test` 1139 passed (baseline 1135); `fvm dart format .` 0
-  changed; `fvm flutter analyze` no issues; `fvm flutter test` 1428
-  passed (baseline 1417); codegen run twice, nothing moved; collision
-  check silent; the doc grep prints nothing.
-- Emulator, debug APK of `651ae66` (frames in
+- Every pinning test seen red, either against the code before its fix
+  or under the mutation it pins; outputs in `40-log.md`.
+- Gate at `468176d`: `cargo fmt --check` clean; clippy clean;
+  `cargo test` 1141 passed (baseline 1135); `fvm dart format .` 0
+  changed; `fvm flutter analyze` no issues; `fvm flutter test` 1447
+  passed (the baseline was 1417, before the rebase added F127's
+  tests); codegen run twice, nothing moved; collision check silent;
+  the doc grep prints nothing.
+- Emulator, debug APK of `651ae66`, the round-1 build (frames in
   `screenshots/B102-651ae66/`): the `ug` label view draws the three
   archived notes that carry `ug` under `Archive`, below `Others`; an
   archived card selected there is offered `Unarchive` and `Delete`
   only. B095 step 6 on that label view passes: back clears the
-  selection, back again shows Notes.
+  selection, back again shows Notes. Round 2's changes (the `Others`
+  heading rule, the short-list clamp) are pinned by tests; the next
+  APK batch from main carries them to a device.
 - Phone steps for the maintainer: none. Nothing here depends on the
   physical device; the emulator walk covers both device checks.
 
@@ -110,9 +121,11 @@ core/doc/architecture/application-api.md, mobile/doc/architecture/notes-list.md
   trap "A label view is not the notes filter narrowed by a label"
   (binds `views.rs`, `messages.rs`, `notes_list_screen.dart`,
   `selection.dart`).
-- `mobile/doc/architecture/notes-list.md`: the third section and its
-  headings under "Two sections, two index spaces"; the batch bar's
-  archive offers in a label view and the undo's ids.
+- `mobile/doc/architecture/notes-list.md`: the trap heading is now "A
+  section per masonry, an index space per section", with the third
+  section, the heading rule, and why Archive's start is kept as a
+  position; the batch bar's archive offers in a label view and the
+  undo's ids.
 - No ADR revised: `cairn adr for` names ADR-0013, 0015, 0038; none
   speaks to what a label view admits, and ADR-0018 is the wire's
   records.
@@ -133,6 +146,12 @@ core/doc/architecture/application-api.md, mobile/doc/architecture/notes-list.md
   action; worth checking whether the list should clear it here.
 - `doc/toolbox.md` has no row for a debug APK build, which the device
   protocol builds.
+- (reviewer) Notes on main already draws an empty `Others` heading
+  under `Pinned` when every note is pinned. This task kept that as it
+  is.
+- (reviewer) Pinning an archived card in a label view writes the pin
+  with no visible change: the card stays in `Archive` (D4). That is
+  U014's question, pin versus archive.
 
 ## Follow-up
 

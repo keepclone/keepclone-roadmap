@@ -167,3 +167,87 @@ Built with the toolbox's `cargo ndk` row (main checkout's target) and
 
 Afterwards `keepclone-e6a87a6-debug.apk` was reinstalled on the
 emulator.
+
+## 2026-09-25 — review round 2 (tip 468176d, base d04fe2b)
+
+Rebased onto d04fe2b (F127) with `git rebase d04fe2b`: no conflict.
+F127 touched `doc/adr/0027`, `mobile/doc/architecture/sync.md`,
+`mobile/lib/core/core_sync.dart`, `mobile/lib/sync/*` and
+`mobile/test/sync/copy_notice_test.dart`; none of this task's files.
+It carries no message change, so the bindings did not move.
+
+The reviewer's four points, each fixed as the lead specified:
+
+- **F1**, an empty `Others` heading over a label view holding pinned and
+  archived notes only. `headsOthers` is now `others.isNotEmpty ?
+  (pinned.isNotEmpty || archived.isNotEmpty) : (pinned.isNotEmpty &&
+  archived.isEmpty)`, so Notes still heads an empty Others under Pinned
+  alone, as on main.
+- **F2**, D4 was not pinned where Pinned would be the leading run. Two
+  core tests added.
+- **F3**, a list held short of the count put live cards under Archive.
+  `OpenNotesView` now keeps `_archiveStart = count - archivedCount`
+  and `archivedCount` answers `cards.length - clamp(start, pinnedCount,
+  cards.length)`. The getter keeps its name and meaning (how many held
+  cards stand in Archive), so the screen did not change.
+- **F4**, the trap heading in `notes-list.md` became "A section per
+  masonry, an index space per section". Nothing linked to the old
+  anchor. The heading paragraph was rewritten to state the rule, and a
+  paragraph says why the start is kept rather than a count from the end.
+
+### Seen red
+
+F2, under the reviewer's mutation (`!in_the_archive_section` dropped
+from `leads`); the two tests pass on the unmutated code:
+
+```text
+a_label_view_holding_only_a_pinned_archived_note_counts_it_archived FAILED
+  left: Counted { count: 1, pinned_count: 1, archived_count: 1 }
+  right: Counted { count: 1, pinned_count: 0, archived_count: 1 }
+a_pin_does_not_lead_inside_a_label_views_archive_section FAILED
+  left: [second, first]   right: [first, second]
+test result: FAILED. 90 passed; 2 failed
+```
+
+F1 and F3, against the round-1 code:
+
+```text
+open_notes_view_test: a list held short of the count draws no Archive
+  rather than a wrong one [E]   Expected: <0>  Actual: <3>
+notes_list_selection_test: a label view with pinned and archived notes
+  and no others draws no Others [E]
+  Expected: no matching candidates
+  Actual: Found 1 widget with text "Others"
+```
+
+The second F1 test (every note archived: only `Archive`, no empty
+sentence) passes on the round-1 code, whose rule already left it
+right. It is red under the reviewer's mutation `headsOthers =
+pinned.isNotEmpty || archived.isNotEmpty`, which is what it pins:
+
+```text
+a label view with pinned and archived notes and no others draws no
+  Others [E]   Found 1 widget with text "Others"
+a label view with every note archived draws only Archive, not the
+  empty sentence [E]   Found 1 widget with text "Others"
++8 -2: Some tests failed.
+```
+
+### Done gate (tip 468176d)
+
+```text
+cd core && cargo fmt --check                          clean
+cd core && cargo clippy --all-targets -- -D warnings  Finished, no warnings
+cd core && cargo test                                 1141 passed, 0 failed
+cd mobile && fvm dart format .                        211 files (0 changed)
+cd mobile && fvm flutter analyze                      No issues found!
+cd mobile && fvm flutter test                         +1447: All tests passed!
+flutter_rust_bridge_codegen generate (x2)             0 files moved
+collision check                                       printed nothing
+grep -n "Notes, and carrying the label" core/doc/architecture/application-api.md
+                                                      printed nothing
+```
+
+(Mobile's count includes F127's tests from the rebase.) No second
+emulator walk: the round-2 changes are pinned by tests, and the lead
+covers them with the next APK batch from main.
