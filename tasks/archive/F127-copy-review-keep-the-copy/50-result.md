@@ -29,8 +29,10 @@ Closes F127
   its `dispose` closes both. No Dart writes one note onto another, and
   nothing trashes `notice.noteId`.
 - After a keep-one the page beneath says "Copy moved to trash" with
-  *Undo* = `Restore{copy_id}`; a refused Undo is said. After *Keep
-  both* it says "Both notes kept", no Undo (V4, V5, V9).
+  *Undo* = `Restore{copy_id}` (`persist: false`, so it times out like
+  the list's); a refused Undo is said. After *Keep both* it says "Both
+  notes kept", no Undo (V4, V5, V9). An outcome that lands after the
+  person pressed back is still said on the page beneath.
 - A *Keep the copy* refusal naming either note (`NoSuchNote`,
   `NoteInTrash`) re-reads both notes and redraws the copy-alone or
   notice-alone case with no snackbar (V10); any other refusal, including
@@ -56,7 +58,7 @@ mobile/lib/sync/copy_review_screen.dart:
                                     top-level function over the seam and the copy id; class
                                     and _onEvent docs say three outcomes and their own writes
 mobile/test/sync/copy_notice_test.dart:
-                                    group "the three outcomes" (13 tests); guards on the old
+                                    group "the three outcomes" (16 tests); guards on the old
                                     tests extended to Keep the copy; _World answers
                                     KeepCopyContent and Restore; pumpReview pushes over a page
 mobile/doc/architecture/sync.md:    three outcomes, the snackbars and undo, the refusal
@@ -85,7 +87,8 @@ doc/adr/0027-fork-detection-and-resolution.md:
 
 ## Tests
 
-- `cd mobile && fvm flutter test`: 1430 passed (baseline 1417 + 13).
+- `cd mobile && fvm flutter test`: `01:24 +1433: All tests passed!`
+  (baseline 1417 + 16).
 - `fvm flutter analyze`: no issues. `fvm dart format .`: 0 changed.
 - Every load-bearing claim was seen red before the screen change, and
   again under the plan's named mutation on the finished screen
@@ -121,6 +124,11 @@ not this one — `D013` points client decisions at the shell), and
 
 ## Findings to file
 
+- **A refusal after the person left the review is not said.** Both
+  refusal branches of `_finish` still return on `!mounted`, so back
+  pressed while an outcome is on its way, followed by a refusal, says
+  nothing. The success path now speaks on the page beneath; the
+  refusal paths were left as they were (not in review round 2's ask).
 - **`NoSuchNotice` leaves a stale review** (V11): every outcome says
   "This copy has already been dealt with." and stays, offering buttons
   that will all be refused the same way. F147 suggested closing on it.

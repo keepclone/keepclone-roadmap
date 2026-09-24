@@ -143,3 +143,61 @@ cairn arch check | grep -c "mobile/"                                0
 ```
 
 `git diff --stat`: the plan's seven files and no other.
+
+## Review round 2
+
+The reviewer verified round 1 and found one defect and three small
+issues, plus one optional nit; all five were fixed and amended into the
+one commit.
+
+- **The keep-one snackbar never dismissed.** A `SnackBar` with an action
+  defaults to `persist: true`; the old client and this shell's list set
+  `persist: false` on exactly these. `_sayCopyTrashed` now does, with
+  the list's reason. New test "what Keep the copy says goes away on its
+  own" (pumps 30 s), red before the fix:
+  `00:05 +30 -1: the three outcomes what Keep the copy says goes away on its own [E]`
+- **The `NoSuchNote` re-read arm was untested.** New test "a note
+  deleted for good before Keep the copy lands leaves the copy alone,
+  with nothing said over it". Green on the round-1 code (the arm was
+  there); red with the arm dropped from `_namesEitherNote`:
+  `00:06 +37 -3: the three outcomes a note deleted for good before Keep the copy lands leaves the copy alone, with nothing said over it [E]`
+- **Back during a keep-one in flight landed it silently.** `_finish`
+  returned on `!mounted` before both the pop and `afterwards`; now only
+  the pop is guarded, and the messenger read before the await speaks.
+  Driven from the fake with `_HeldReply` holding `KeepCopyContent`,
+  popping the route, then releasing. New test "a review left while Keep
+  the copy is on its way still says what it did", red before the fix:
+  `00:05 +30 -2: the three outcomes a review left while Keep the copy is on its way still says what it did [E]`
+  The refusal paths still return on `!mounted`: a refusal after the
+  person left is not said. Not asked for; left as it was.
+- **`copy_words.dart` comments:** the keep-one comment now says the
+  copy can be restored and that the note keeps the copy's content
+  after *Keep the copy*. `copyOfTrashedNoteExplanation`'s comment
+  names *Keep the note* and *Keep the copy* instead of "deleting the
+  copy".
+- **ADR-0027 nit:** the last sentence of the entry's middle paragraph
+  now says re-raising the notice would need a second record of the
+  decision, the second write the 2026-08-21 derived marking avoided,
+  instead of "the stored flag that revision declined". Nothing else in
+  the record was touched. `cairn adr check`: no findings.
+- `mobile/doc/architecture/sync.md` gained the two behaviours: the
+  undo does not persist, and an outcome that lands after back is still
+  said (doc only, written while the final suite ran).
+
+### Gate, round 2
+
+```text
+cd mobile && fvm dart format .      Formatted 211 files (0 changed)
+cd mobile && fvm flutter analyze    No issues found! (ran in 8.8s)
+cd mobile && fvm flutter test       01:24 +1433: All tests passed!
+                                    (baseline 1417 + 16 new)
+grep -c "Command.keepCopyContent" mobile/lib/core/core_sync.dart   1
+grep -rln "keepCopyContent(" mobile/lib
+  copy_review_screen.dart, core_sync.dart, sync_presence.dart
+grep -n "trash(widget.notice.noteId" .../copy_review_screen.dart    (nothing)
+grep -rn "no third outcome\|and not three" mobile/lib/sync/         (nothing)
+grep -n "an adopt command" mobile/doc/architecture/sync.md          (nothing)
+grep -c "F127" doc/adr/0027-fork-detection-and-resolution.md        1
+cairn adr check                                                     no findings
+cairn arch check | grep -c "mobile/"                                0
+```
