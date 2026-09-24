@@ -78,17 +78,18 @@ duplicating_relativeTime: >
 ## Files to Modify
 
 ```yaml
-mobile/lib/sync/sync_presence.dart: implements ValueListenable<Status?>; `value`
+mobile/lib/core/status_presence.dart: new; the port, `Listenable` plus `Status? get status`
+mobile/lib/sync/sync_presence.dart: implements StatusPresence; `status` gains @override
 mobile/lib/notes/editor/note_editor_screen.dart: presence type; drop the sync import
 mobile/lib/notes/editor/note_pictures.dart: presence type; drop the sync import
 mobile/lib/notes/editor/widgets/editor_bottom_bar.dart: import the moved file
 mobile/lib/notes/pictures/picture_source.dart: presence type; drop the sync import
-mobile/lib/notes/pictures/delivery_mark.dart: read `.value`
 mobile/lib/sync/relative_time.dart: moves to mobile/lib/notes/editor/relative_time.dart
 mobile/lib/sync/sync_words.dart: import the moved file
 mobile/test/sync/relative_time_test.dart: moves to mobile/test/notes/editor/; import only
-mobile/doc/slices/editor/meta.yml: drop the sync edge
-mobile/doc/slices/pictures/meta.yml: drop the sync edge
+mobile/doc/slices/editor/meta.yml: drop the sync edge; the core edge's `why` names the port
+mobile/doc/slices/pictures/meta.yml: drop the sync edge; the core edge's `why` names the port
+mobile/doc/slices/core/core.md: a row names the port
 mobile/doc/slices/sync/meta.yml: editor edge gains relative_time.dart; `why` rewritten
 mobile/doc/slices/editor/editor.md: tree gains relative_time.dart; edges paragraph
 mobile/doc/slices/pictures/pictures.md: PictureSource row; edges paragraph
@@ -102,12 +103,13 @@ mobile/doc/architecture/sync.md: the set-aside section, where it names the edge
 
 `notes_list_screen.dart`, `set_aside_card.dart`, `list/meta.yml` and
 every other test file need no change: a `SyncPresence` is still what
-they hand in, and it is a `ValueListenable<Status?>`.
+they hand in, and it is a `StatusPresence`. `delivery_mark.dart`
+needs no change either: it reads `.status` off `PictureSource`.
 
 ## Task Checklist
 
 1. Baseline: `cairn arch check` and the mobile gate, recorded.
-2. `SyncPresence` implements the port.
+2. The port in `lib/core/`; `SyncPresence` implements it.
 3. The editor, `note_pictures.dart`, `PictureSource` and
    `delivery_mark.dart` take and read the port; their sync imports go.
 4. `relative_time.dart` and its test move; the two importers follow.
@@ -129,7 +131,7 @@ they hand in, and it is a `ValueListenable<Status?>`.
 - **`markOf` stays the one place** "owed" is joined with "account
   full"; nothing upstream derives a bool for it.
 - **`SyncPresence` keeps its whole surface** (`status`, `notices`,
-  `hide`, `acknowledge`, `read*`); the port adds `value` and removes
+  `hide`, `acknowledge`, `read*`); the port adds nothing to it and removes
   nothing.
 - **`notes_list_screen.dart`'s `_presence`** stays a non-depending
   lookup (`getInheritedWidgetOfExactType`); the rebuild test in
@@ -179,12 +181,10 @@ pages.
 
 ## Risks
 
-- **`ValueListenable`'s implied contract.** The presence also notifies
-  when notices move, so a listener can be told with `value` unchanged.
-  `delivery_mark.dart`'s `ListenableBuilder` already rebuilds on those
-  today; nothing new. A consumer found relying on "notified means
-  changed" is the veto alternative's case — report it rather than work
-  around it.
+- **What a notification promises.** The presence also notifies when
+  notices move, so a listener can be woken with `status` unchanged; the
+  port's doc says so. `delivery_mark.dart`'s `ListenableBuilder` already
+  rebuilds on those today; nothing new.
 - **A page still naming `lib/sync/relative_time.dart`, or the presence
   as sync's type in the editor's or the pictures' pages.**
   `grep -rn "relative_time\|sync_presence" mobile/doc` after the edit

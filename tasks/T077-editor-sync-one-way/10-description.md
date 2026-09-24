@@ -78,15 +78,16 @@ core's `Status`, not anything of the sync screen's.
 
 ### Under B, two placements (defaults, open to veto)
 
-- **The port is Flutter's `ValueListenable<Status?>`.** `SyncPresence`
-  implements it (`value` is its `status`); the editor, `PictureSource`
-  and the viewer take that type; `Status` is the core's, reached
-  through `lib/core/` already. No new file, no new slice. Alternative:
-  a named interface in `mobile/lib/core/` (`Listenable` plus
-  `Status? get status`), one file and a line on `core`'s page, which
-  says "notifies when the status may have moved" exactly where
-  `ValueListenable` implies "when the value changed" and the presence
-  also notifies on notices.
+- **The port is a named interface in `mobile/lib/core/`,
+  `StatusPresence`** (`Listenable` plus `Status? get status`; the lead's
+  flip of 2026-09-24): `SyncPresence` implements it; the editor,
+  `PictureSource` and the viewer take that type; `Status` is the core's,
+  reached through `lib/core/` already. One file and a row on `core`'s
+  page, which says a notification means the status may have moved,
+  where `ValueListenable<Status?>` would imply "when the value changed"
+  while the presence also notifies on notices. Alternative: Flutter's
+  `ValueListenable<Status?>` with `value` answering `status`, no new
+  file.
 - **`relative_time.dart` moves into the editor**
   (`mobile/lib/notes/editor/relative_time.dart`), and `sync_words.dart`
   reaches it over the `sync -> editor` edge — the precedent is
