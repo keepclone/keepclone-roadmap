@@ -1,6 +1,6 @@
 id: B112
 title: "Keep an undone attach from losing a picture's only bytes"
-status: backlog
+status: ready
 epic: E11
 milestone: v2
 abstract: >-
@@ -11,13 +11,13 @@ depends_on:
   - B101
 impact: 6
 confidence: 8
-ease: 6
-ICE: 288
-evidence_confidence: 7
+ease: 7
+ICE: 336
+evidence_confidence: 8
 consistency: 5
 derives_from:
   - ADR-0014
 created: 2026-09-24
 ai_confidence: 4
 ai_confidence_reason: >-
-  The maintainer chose the shape (attach outside undo) and B101 landed the pattern it copies; grounded in session.rs and blobs.rs at e6a87a6. Not yet reproduced by a red test; the red tests in execution, or preparation writing the plan, make it a 5.
+  Shape decided by the maintainer and planned on B101's landed pattern, traced end to end at d04fe2b (attach, undo write, free_unnamed, redo); no message or shell change. Preparation corrected one criterion (a B101 test pinning the dead press flips rather than staying green) and took five defaults (plan's veto table); the maintainer's read of both, with no veto, makes it a 5.

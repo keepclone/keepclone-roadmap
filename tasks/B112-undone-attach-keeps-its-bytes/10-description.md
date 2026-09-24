@@ -25,31 +25,34 @@ confirmed (uploaded):
 # Context
 
 ```yaml
-core, at 6718c10:
+core, at d04fe2b:
   keepclone-sync/src/blobs.rs:
-    free_unnamed (379-394): forgets every row that no note names,
+    free_unnamed (380-394): forgets every row that no note names,
       except a Pending row with an owed delete ("or there was never
       one to send, because no note ever named the address")
-    queue_delete (319-331): the owed delete; idempotent
-    addresses_notes_name (397-412): reads the stored note records,
+    queue_delete (320): the owed delete; idempotent
+    addresses_notes_name (398-412): reads the stored note records,
       i.e. what the open session last sealed
-  keepclone-sync/src/transfer.rs:146: the pass frees first, then uploads
-    what the notes name (upload_owed(&named)) - an unnamed pending row
-    is never uploaded
-  keepclone-document/src/session.rs:495-507: Session::undo / redo -
+  keepclone-sync/src/transfer.rs:151-157: the pass frees first, then
+    uploads what the notes name (upload_owed(&named)) - an unnamed
+    pending row is never uploaded
+  keepclone-document/src/session.rs:476-481: add_attachment goes
+    through run, one ordinary commit, so one undo step
+  keepclone-document/src/session.rs:538-550: Session::undo / redo -
     document undo, keep_ticked_items_whole; nothing about blobs
-  keepclone-core/src/application/editor.rs:197-216: undo/redo ->
-    account.edit_note(NoteOperation::Undo|Redo); no blob bookkeeping
-  keepclone-core/src/account/attachments.rs: attach_picture writes via
-    engine.write_note_with_blob; remove_attachment via
+  keepclone-core/src/account/notes.rs:351-376: edit_note(Undo|Redo)
+    stores the rewind with engine.write_note; no blob bookkeeping
+  keepclone-core/src/account/attachments.rs:84-141: attach_picture
+    writes via engine.write_note_with_blob; remove_attachment via
     write_note_removing_blob, which queues the delete
 ```
 
 `B101` (done) took a picture's *removal* out of undo and leaves
 blobs.rs and the attach's undo step untouched on purpose (its
-Boundaries and Risks name this finding). Its preparation read Loro
+Boundaries and Risks name this finding). Its execution measured Loro
 1.16's undo transform: after a removal outside undo, the attach's undo
-writes nothing and is skipped. So after `B101`, the path left is the
+writes the removal again and answers changed: a dead press, and the
+next press takes the step below. So after `B101`, the path left is the
 one described here — Undo straight after an attach, with no delete in
 between. This task depends on `B101` because the shapes below are
 judged against the undo behaviour it landed.
@@ -103,11 +106,14 @@ bytes are gone, or leaves bytes on the account with no delete owed.
   frees them). Seen red on today's code.
 - Core test: type, attach, delete the picture from the viewer, then
   Undo: the first press takes the typing (no dead press, which
-  `B101` recorded as its follow-up).
-- `B101`'s tests stay green.
+  `B101` recorded as its follow-up). `B101`'s test that pinned the
+  dead press (`undo_after_a_picture_delete_never_brings_it_back_and_
+  reaches_the_typing`) flips to this; seen red on today's code.
+- Every other `B101` test stays green, unchanged.
 - `core/doc/architecture/document.md` (the rule list, the operation
   table's attach row, the trap "A write the session makes on its own
-  has to be kept out of undo") and `attachments.md` say that neither
+  has to be kept out of undo"), `application-api.md` ("attach is an
+  Operation and remove is too") and `attachments.md` say that neither
   adding nor removing a picture is an undo step, and why; ADR-0014 §5
   holds as written.
 - The core gate in `CLAUDE.md` is clean.
@@ -128,3 +134,7 @@ bytes are gone, or leaves bytes on the account with no delete owed.
   undo step; a wrong one is deleted by hand
 - `core/crates/keepclone-document/src/session.rs` `add_attachment`
   (through `run`) and `remove_attachment` (`commit_outside_undo`)
+- The old client never made an attach an undo step: its pictures came
+  from the note service's attachment watch, outside the editor's undo
+  manager (`frontend/lib/notes/domain/editor_session.dart`, `canUndo`
+  and `attachImage`)
