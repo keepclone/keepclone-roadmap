@@ -144,6 +144,22 @@ Docs and code shapes:
       change comes first (`B088`, `B107`), and is ticked here if that
       task carries it.
 
+## From B116's preparation (2026-09-24)
+
+- [ ] `core/crates/keepclone-core/src/account.rs:263-269`
+      `Account::delete_record` takes any record id, the settings
+      record's included - and that id is derived
+      (`account.rs:181` `settings_id`), so a deleted settings record
+      could never be written again while its tombstone lives (after
+      `B116`, every push of it is refused). Only a test deletes the
+      settings record (`tests/live_sync.rs:157-158`); the other
+      callers delete notes (`tests/application.rs:1209` and the rest),
+      and the
+      application's one caller, `delete_forever`
+      (`application/notes.rs:159-170`), reads the id as a note first.
+      Narrow it to notes, or say in its doc why it stays open. Low;
+      `B116`'s plan names it as a risk it bounds, not fixes.
+
 ## Open question
 
 Whether the three behavioural entries belong in this pass or want tasks
@@ -187,3 +203,5 @@ why it stands.
 - `mobile/doc/architecture/android-build.md` — the page the Gradle file
   is documented on
 - `ADR-0001` — why the failure string must stay ids-only
+- `B116`'s `30-plan.md`, Risks ("A tombstone this device already
+  pulled") — the settings record through `Account::delete_record`

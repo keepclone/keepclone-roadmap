@@ -1,17 +1,20 @@
 id: B127
 title: "Draw no Others heading under Pinned when every note is pinned"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E11
+milestone: v2
+abstract: >-
+  With every note in a view pinned and none archived, the list draws Pinned, its cards, and an Others heading over an empty section - a heading over nothing, which the old client never drew (it headed Others only when others existed) and the list's own header rule says it avoids; the doc describes the empty heading as intended and no test pins either behaviour
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 8
+ease: 9
+ICE: 216
+evidence_confidence: 9
+consistency: 6
 created: 2026-09-25
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The rule, the doc sentence that records it, the old client's rule and the missing test were read at 0cddf6b; Keep's own drawing is unverified, and the reason the empty heading was kept (if there was one beyond matching main) is not recorded anywhere found. Keep observed, or the maintainer's word, raises it.

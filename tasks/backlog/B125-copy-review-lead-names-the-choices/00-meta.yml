@@ -1,17 +1,20 @@
 id: B125
 title: "Say in the copy review's lead what the person is choosing between"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E01
+milestone: v2
+abstract: >-
+  The old client's comparison lead ended in the choice - 'Keep the one you want, or keep both as separate notes.' - and mobile's copyReviewLead says only why the copy exists, so the screen explains the cause and leaves the reader to find the question in the buttons; the lead is also drawn over the copy standing alone, where only Keep both is offered and a sentence naming a keep-one would be wrong
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 7
+ease: 9
+ICE: 189
+evidence_confidence: 8
+consistency: 7
 created: 2026-09-25
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Both sentences and where each is drawn were read at 0cddf6b; the words are copy, not settled, and whether the alone case gets its own ending or none is a default not put to the maintainer. Wording confirmed raises it.

@@ -1,17 +1,20 @@
 id: D021
 title: "Give the debug APK a toolbox row, and the bindings check a spelling a worktree runs"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E06
+milestone: v2
+abstract: >-
+  The device walk every shell task ends in builds a debug APK, and doc/toolbox.md has no row for it - only the release build, whose row says the release is the one that proves anything - so the guard refuses the spelling the protocol uses; and the bindings-regeneration row's done check ends in `git -C ../../.. status`, which the worktree guard refuses in an agent's worktree, as several executors have reported
+components:
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 8
+ease: 9
+ICE: 288
+evidence_confidence: 9
+consistency: 5
 created: 2026-09-25
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Both rows were read at 0cddf6b and the refusals are in the friction inbox; whether a debug build belongs in the toolbox at all, given the release row's claim, is the maintainer's call and was not put to them. Answered, it is a 4.

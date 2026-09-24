@@ -2,10 +2,70 @@
 
 # Abstract
 
+The old client's review opened with the cause and the choice together:
+"...so both were kept. Keep the one you want, or keep both as separate
+notes." Mobile's lead says why the copy exists and stops. The three
+buttons below each carry an explanation, so nothing is missing for a
+reader who gets that far - but the first sentence on the screen no
+longer says what the screen is asking.
+
 # Context
+
+Found in `F127`'s review, 2026-09-24. `F115` built the screen and is
+done; this is a gap against the old client, so it is v2. `F127` (Keep
+the copy, the third outcome) has landed, so the lead has three
+outcomes to name.
+
+```yaml
+mobile, at 0cddf6b:
+  lib/sync/copy_words.dart:44-54 copyReviewLead(cause):
+    horizon: '... It was kept as a separate note rather than thrown
+      away.'
+    deletedElsewhere: '... They were kept as a new note rather than
+      thrown away.'
+    neither names the choice
+  lib/sync/copy_review_screen.dart:396-399: the lead is drawn over
+    every _Review, including the copy alone (account null or in the
+    trash, 380-386), where only Keep both is offered (420-435)
+  lib/sync/copy_words.dart:122-145: the three labels and their
+    explanations, and keepBothAloneExplanation for the alone case
+frontend (read-only reference):
+  lib/notes/presentation/conflict_review/note_copy_text.dart:63-66
+    comparisonLead: 'This note was edited in two places before the two
+    devices saw each other's version, so both were kept. Keep the one
+    you want, or keep both as separate notes.'
+  lib/notes/presentation/conflict_review/conflict_review_screen.dart:
+    141-148 drawn only where both versions are present
+```
+
+Google Keep has no copy review to compare against (unverified: Keep
+is not known to surface a sync conflict as a screen at all), so the
+reference is the old client.
+
+## Open questions
+
+- The ending's words, per cause, now that there are three outcomes
+  (the old sentence names two).
+- The alone case: no ending, or one naming the single way out.
 
 # Goal
 
+The review's first sentence says what the person is being asked to
+decide, where there is a decision; the copy alone is not told of
+choices it is not offered.
+
 # Acceptance Criteria
 
+- With both versions drawn, the lead for each cause ends in the choice
+  among the outcomes the screen offers.
+- With the copy alone, the lead names no keep-one.
+- A widget test pins both, by the words in `copy_words.dart`.
+- `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean.
+
 # Evidence
+
+- Source: `F127`'s review, 2026-09-24.
+- `mobile/lib/sync/copy_words.dart:44-54` (at 0cddf6b)
+- `mobile/lib/sync/copy_review_screen.dart:380-435`
+- `frontend/lib/notes/presentation/conflict_review/note_copy_text.dart:63-66`
+- `frontend/lib/notes/presentation/conflict_review/conflict_review_screen.dart:141-148`
