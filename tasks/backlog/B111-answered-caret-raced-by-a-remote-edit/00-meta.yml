@@ -1,0 +1,17 @@
+id: B111
+title: "Carry a return's or join's caret across a remote edit that lands before the reconcile"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-24
+ai_confidence:
+ai_confidence_reason:
