@@ -1,0 +1,23 @@
+id: B100
+title: "Count a refused picture transfer as a failed attempt in the sync status"
+status: ready
+epic: E01
+milestone: v2
+abstract: >-
+  The sync status reads only the record pass and the flush (B091's `last_ending`), so a transfer pass that fails leaves health Healthy while its pictures stay Owed. The maintainer: a person with a photo that never uploads should not see a green status. The transfer gets an ending of its own, read with an "or" beside the record pass's; a failed outcome, an error, or an upload refused with a status no blob answer reads counts, and a 413 or a full account does not. This changes a rule ADR-0032's 2026-09-14 revision states
+components:
+  - core
+depends_on: []
+impact: 6
+confidence: 7
+ease: 5
+ICE: 210
+evidence_confidence: 9
+consistency: 7
+derives_from:
+  - ADR-0032
+created: 2026-09-23
+updated: 2026-09-24
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the code (sync.rs, status.rs, keepclone-sync transfer.rs) and the docs, with a plan that leaves no branch to the executor, but prepared while the maintainer was away: the defaults in 30-plan.md's "Open to veto" (what counts, two slots read with "or", offline per slot, the 400 upload counted, the ADR wording) widened the criteria and are unconfirmed. The maintainer's yes, or a veto folded in, makes it a 5.
