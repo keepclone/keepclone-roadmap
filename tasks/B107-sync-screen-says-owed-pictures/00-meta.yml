@@ -1,0 +1,23 @@
+id: B107
+title: "Say on the sync screen that pictures are waiting to go out"
+status: ready
+epic: E01
+milestone: v2
+abstract: >-
+  While a picture is owed and its tile shows the mark, the sync screen says 'Nothing is waiting to go out.', because the sentence reads only queued rows and the core's Status names no note with an owed picture (F116 step 6 on build 044e912). The core gains Status.notes_with_pictures_owed, note ids and no count (ADR-0032 unchanged), and the sync screen lists those notes under 'Pictures waiting to go out', each with 'Open note'; one task, core then shell, in the runs-alone slot
+components:
+  - core
+  - mobile
+depends_on: []
+impact: 4
+confidence: 7
+ease: 6
+ICE: 168
+evidence_confidence: 9
+consistency: 6
+derives_from:
+  - ADR-0032
+created: 2026-09-24
+ai_confidence: 4
+ai_confidence_reason: >-
+  Re-prepared at e6a87a6 on the maintainer's answer (no count; list the notes) and grounded in F135's code, the blob schema and B109's trap; the plan leaves no branch to the executor. Its new defaults are unasked: trashed notes listed (V3, where F135 leaves them out), a section of its own (V4), and a second note walk while a picture is owed (V2, a cost left to T040). Accepting the veto table makes it a 5.
