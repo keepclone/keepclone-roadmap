@@ -1,6 +1,6 @@
 id: B106
 title: "Ask before the editor's more sheet trashes a note"
-status: backlog
+status: ready
 epic: E09
 milestone: v2
 abstract: >-
@@ -17,4 +17,4 @@ consistency: 7
 created: 2026-09-24
 ai_confidence: 3
 ai_confidence_reason: >-
-  The words, the window and an existing dialog are all known; where the shared dialog lives (a slice edge) is left to preparation, and the maintainer has not seen this task. Settling the dialog's home makes it a 4.
+  Prepared without the maintainer: the fork (ask first vs Keep's no dialog), the dialog's home (moved into the editor slice, reached by the list's existing edge) and staying put when the note is trashed elsewhere while the question is up are defaults open to veto, and the criteria changed in this pass. The maintainer's nod on those three makes it a 5.

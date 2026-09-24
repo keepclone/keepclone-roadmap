@@ -30,26 +30,32 @@ asks:
 >
 > [Cancel] [Delete]
 
-`N` is the account's trash window, not a fixed 7. Keep itself trashes
-without asking and offers Undo. The maintainer chose to ask, because
-the note leaves every device and the Undo snackbar is gone in a few
-seconds.
+`N` is the account's trash window, not a fixed 7.
+
+## What Keep does, and why this asks anyway
+
+Keep's editor Delete moves the note to the trash at once, closes the
+note and offers Undo in a snackbar on the list. It asks nothing. The
+maintainer chose to ask (`F049`), because the note leaves every device
+and the Undo snackbar is gone in a few seconds. A feature the old
+client had is kept. Keep's way stays the alternative, open to veto
+(`30-plan.md`, the fork).
 
 ## What the new shell already has
 
 The list asks the same question before a batch trash:
 `confirmTrashNotes` in `mobile/lib/notes/list/widgets/confirm_trash.dart`
-reads the window through `TrashWindow` and asks the singular question
-for one note. The editor slice may not depend on the list slice
-(`mobile/doc/slices/editor/meta.yml`). So the preparer decides where
-the dialog lives: moved to a place both slices may reach, or a second
-caller through a new edge. The words stay the same in both places.
+takes the window `TrashWindow` answered and asks the singular question
+for one note. The list may reach the editor slice, and the editor may
+not reach the list (`mobile/doc/slices/editor/meta.yml`). So the
+function moves into the editor slice and the list reaches it through
+the edge it already has. The words do not change.
 
-## Open question (for preparation)
+## Out of scope: the Undo after the editor trashes
 
-The old client also showed an Undo snackbar after the editor trashed a
-note. Whether the new shell shows one after the editor closes is not
-checked here. If it does not, that is a separate finding.
+The old client also offered Undo after the editor trashed a note. The
+new shell does not: the editor pops and the list says nothing. That is
+a separate finding, not this task.
 
 # Goal
 
@@ -60,15 +66,18 @@ account's own window, before the note goes to the trash.
 
 - Delete in the more sheet opens "Delete note?" with the list's body
   sentence, where N is the window `TrashWindow` answers.
-- Cancel, or tapping outside the dialog, leaves the note as it was
-  and the editor open.
-- Delete trashes the note and closes the editor, as today.
-- One function holds the dialog for the list and the editor, and
-  `cairn arch check` is clean with the slice edge it needs.
-- A widget test checks that confirming trashes and cancelling does
-  not. It fails on today's code.
-- `mobile/doc/architecture/` (the editor page) says the editor asks
-  before it trashes.
+- Cancel, or tapping outside the dialog, sends no `Trash` and leaves
+  the editor open.
+- Delete sends one `Trash` and closes the editor, as today.
+- A window that cannot be read asks nothing and sends nothing, and
+  says the list's sentence, "The trash could not be read. Try again."
+- A trashed note's more sheet (Restore, Delete forever) is unchanged.
+- `confirmTrashNotes` is one function in the editor slice, called by
+  the list and the editor. `cairn arch check` reports no error.
+- Widget tests cover the first four criteria. Each fails on today's
+  code.
+- The editor page, `mobile/doc/architecture/editor.md`, says the more
+  sheet's Delete asks first, and why.
 - The mobile gate in `CLAUDE.md` is clean.
 
 # Evidence
@@ -79,6 +88,7 @@ account's own window, before the note goes to the trash.
 - `mobile/lib/notes/editor/note_editor_screen.dart`, `onDelete` and
   `_trash`
 - `mobile/lib/notes/list/widgets/confirm_trash.dart`,
-  `confirmTrashNotes`
+  `confirmTrashNotes`; `mobile/lib/notes/list/notes_list_screen.dart`,
+  `_trashSelection`
 - `F049` (archive) and
   `frontend/lib/notes/presentation/trash/widgets/trash_confirmations.dart`
