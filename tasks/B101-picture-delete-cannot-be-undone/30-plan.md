@@ -44,6 +44,11 @@ map_delta.rs transform):
   and only what was written is pushed to redo. So the attach can
   neither be undone nor redone back onto the note. To be proven by
   the tests below, not assumed.
+  corrected in execution (40-log.md): undo.rs transforms with
+  left_prior = true, which keeps the key. The attach's undo writes
+  the removal again and counts as executed: a dead press (changed,
+  nothing shown), and the next press takes the step below. Its redo
+  recomputes empty and is skipped. The entry never comes back.
 a delete pulled from another device:
   an import, never an undo step; the same transform drops the local
   attach's undo. Expected green today; pinned as a guard.
