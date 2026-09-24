@@ -75,6 +75,19 @@ status half is `T040`'s (what `restate()` costs per writing command).
 B109 removes what grows within a session, not what grows with the
 account.
 
+**The store's snapshot export still grows a little.** Each keystroke
+writes the open note's whole snapshot back, and a snapshot of a grown
+history costs more to encode: about 0.13 µs a keystroke in release on
+the one-note setup (914 to 1132 µs over 1,600 keystrokes, 1.24x), with
+no ceiling until the note is closed and compacted. Recorded, not
+fixed; the plan's boundaries leave the store's import and export as
+they are.
+
+**A note reopened without compaction keeps its growth.** Closing and
+reopening a note inside the compaction horizon reads the grown
+history again (arm C: 0.8 µs a keystroke, the Note read 205 to
+412 µs). Its own task.
+
 **The pass stalls the core for 21–35 ms**, and the first keystroke
 after it takes 11–18 ms, every 5 s while a note is open (arm B, H6).
 That is felt lag of a different kind, with its own measurement; it is
@@ -108,8 +121,10 @@ per keystroke is recorded here and left to `T027` and `T040`.
   tests cover, and in a note held open across a keystroke, a pass and
   a transfer (a test).
 - A test in the ordinary `cargo test` run fails if, on the one-note
-  setup (arm A0), the keystroke cost around the 1,600th is more than
-  twice the first; it is seen red against 75276d5.
+  setup (arm A0), the picture count's cost after the 1,600th keystroke
+  is more than twice the first's (the count carried about nine tenths
+  of the slope; the edit's own ratio is printed beside it); it is seen
+  red against e511e93, the main it branched from.
 - No message changes: `application/messages.rs` and the bindings are
   untouched.
 - `core/doc/architecture/application-api.md`, at the status, says what

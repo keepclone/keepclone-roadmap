@@ -168,3 +168,153 @@ A guard built on arm A0 would catch the slope.
 H1's Loro split was taken on `Session<LoroDocument>` plus a stand-in
 kept copy and a raw SQLite row, not inside `merge_edit`. `merge_edit`'s
 private steps cannot be timed from a test.
+
+## 2026-09-24 — execution
+
+Branch `fix/B109-keystroke-cost-grows-in-a-session`, cut from main at
+e511e93 (the plan says 75276d5; main had moved two commits, neither in
+the status path). Host: i7-9750H, load average 2-3 during every timed
+run below.
+
+### Baseline (e511e93)
+
+```yaml
+cargo fmt --check:                          clean
+cargo clippy --all-targets -- -D warnings:  clean
+cargo test:                                 1093 passed, 0 failed, 39 ignored
+```
+
+### The guard: where it runs, and a correction to the plan (V3)
+
+The plan's first choice, the facade on A0 in debug, is too slow and not
+red: 44 s, ratio 1.97 at e511e93. Its own fallback, the account level
+(`edit_note` plus `attachments_not_on_device` per keystroke), is red at
+e511e93 (3.56, 21 s) but **cannot go green**: after the fix it reads
+1.93-2.04 over four runs. Split apart, the count is flat (75 -> 83 us)
+and `Account::edit_note` alone doubles in debug (2671 -> 5372 us, 2.0),
+where release gives it 1.42. That is the store's whole-snapshot export,
+which the Boundaries leave standing, and a debug Loro exports slower
+than a release one by more than it decodes.
+
+So the guard times the **count** after each keystroke on A0's note at
+the account level, in memory, and keeps k = 2; it prints the edit's
+ratio beside it and does not assert on it. k is not lowered or raised;
+what the guard measures narrowed from "the keystroke" to "the per
+command derivation that grew". Flagged in the result for the
+maintainer's veto.
+
+```yaml
+the guard, debug (the_count_a_keystroke_runs_costs_the_same_late_in_a_session):
+  at e511e93 (fix reverted by checkout, then restored):
+    the count 2332 -> 11400 us, ratio 4.89   RED
+    the edit  2692 ->  5396 us, ratio 2.00   (printed)
+    20.0 s
+  with the fix:
+    the count 75 -> 76 us, ratio 1.02-1.10   green
+    the edit  2671 -> 5372 us, ratio 1.98-2.01
+    8.1 s
+```
+
+### Correctness
+
+- `application_sync.rs`, a note held open counted across a keystroke,
+  a pass and a transfer (the pull brings another device's picture into
+  the open note): [1, 1, 1, 0, 0]. Green before and after, and green
+  with the byte compare mutated out: through the application a pull
+  into an open note refreshes the session and the next write heals a
+  stale copy, and the account-level variant of the same test did not
+  catch the mutation either, so it was dropped.
+- `keepclone-sync/tests/attachments.rs`, a pull into a note held open
+  counted before its next edit: the engine alone, where nothing writes
+  the session back after the pull. With `note_describing` comparing the
+  id only it fails `(0, 1)` against `(1, 1)`; with the byte compare it
+  passes. That is the test that pins the kept copy's rule for the new
+  reader.
+
+### The measurement after the fix (release, load 2.0-2.2)
+
+Facade, Edit median in us, window 50:
+
+| arm | N=0 | 400 | 800 | 1200 | 1600 | slope us/ks | 1600/0 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A0 fresh, the one note only | 914 | 969 | 1024 | 1065 | 1132 | 0.133 | 1.24 |
+| A fresh | 5691 | 5729 | 5696 | 5710 | 5752 | 0.026 | 1.01 |
+| B pass every 400 | 5585 | 5712 | 5848 | 5930 | 5845 | 0.185 | 1.05 |
+| C close+reopen every 400 | 5778 | 5993 | 6329 | 6708 | 7017 | 0.798 | 1.21 |
+| D shallow start | 5152 | 5096 | 5148 | 5263 | 5327 | 0.129 | 1.03 |
+| E insert/delete pairs | 5712 | 5855 | 5798 | 5859 | 6072 | 0.181 | 1.06 |
+| F no HoldCaret | 6106 | 5925 | 6038 | 6011 | 6060 | -0.001 | 0.99 |
+| G no view open | 2674 | 2762 | 3009 | 2760 | 2765 | 0.045 | 1.03 |
+
+Beside the Edit, arm A: `Command::Status` 2052 -> 1988 (slope -0.05),
+Note read 202 -> 197, HoldCaret 4.4 -> 4.6.
+
+Account level, fresh: `edit_note` 423 -> 599 (0.110, 1.42);
+`attachments_not_on_device` 1953 -> 1827 (-0.073, 0.94); shallow:
+`edit_note` 497 -> 772 (0.163), count 1462 -> 1421 (-0.030). The Loro
+split is unchanged (it does not go through the count): export_local
+0.107-0.133 us/ks, the decode of the row 1.72-1.75 us/ks.
+
+A0's residual slope, 0.133 us/ks, is the export's 0.11-0.16: under the
+plan's 0.5, and what the plan predicted (ratio near 1.2).
+
+**Two findings the run shows, outside this task's claim:**
+
+- Arm C still grows, 0.8 us/ks, and its Note read too (205 -> 412 us,
+  0.128 us/ks): a reopen decodes the grown row into a new session, and
+  the session's reads then walk that history. A note closed and
+  reopened without a compaction in between keeps the cost. Not the
+  slope of one open session; a candidate task.
+- Arm B: a pass took 17.6, 20.0, 22.3, 25.0 ms, growing with the
+  session, and the first Edit after one 10-13 ms. That is H6, filed
+  apart by the plan.
+
+### Deviations
+
+- The guard times the count, not the whole keystroke (above).
+- The measurement file differs from the scratch copy only where clippy
+  asked (a caret computed from the index rather than counted) and in
+  `arrange_at`, which lets the guard run in memory.
+- The facade test named in the plan's Files (`tests/attachments.rs` in
+  the core) went to `application_sync.rs`, beside the test that already
+  counts a picture another device added, because it needs two devices
+  and the status.
+
+### The done gate (after the docs, on the final tree)
+
+```yaml
+cargo fmt --check:                          clean
+cargo clippy --all-targets -- -D warnings:  clean
+cargo test:          1096 passed, 0 failed, 42 ignored (baseline 1093 / 39)
+release measurement: ran; the tables above
+grep toolbox row:    doc/toolbox.md:303, :328
+grep kept in blobs.rs: not_on_device takes `kept: &KeptDocuments` (:527),
+                     addresses_named_reading_kept reads note_describing (:549)
+git diff --stat e511e93 -- mobile frontend core/bindings messages.rs
+  keepclone-storage: empty
+cairn context core/crates/keepclone-sync/src/blobs.rs: lists "The count
+  of pictures not on this device reads the open note from the kept copy"
+```
+
+T043's description got the measured HoldCaret figure (the store,
+uncommitted: `roady task review` commits only this task's directory).
+
+## 2026-09-24 — Review round 1
+
+- Nothing pinned "every other row is decoded". Added
+  `a_closed_note_is_counted_beside_a_note_held_open`
+  (`keepclone-sync/tests/attachments.rs`). The open note's copy is in
+  the slot, and a closed note from another device names a picture this
+  device (downloading on demand) lacks, so the count must be 1. The
+  mutation that skips every row the copy does not describe makes it
+  fail `left: 0, right: 1`. Restored, it passes.
+- Reflowed the trap paragraph in `application-api.md` (a stray break at
+  "different term:").
+- The follow-up items in `50-result.md` are unchanged. The lead files
+  arm C and fixes the description's production limits.
+
+```yaml
+cargo fmt --check:                          clean
+cargo clippy --all-targets -- -D warnings:  clean
+cargo test --no-fail-fast:  1097 passed, 0 failed, 42 ignored
+```
