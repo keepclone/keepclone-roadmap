@@ -27,6 +27,30 @@ Added 2026-09-23: the sentences for a refused label create
 `mobile/lib/notes/labels/labels_screen.dart:197-199`; one copy belongs
 with the others this task shares.
 
+Added 2026-09-24, from `B106`'s and `B101`'s preparation: two more
+copies, and the question moved.
+
+```yaml
+confirm_trash.dart:
+  now mobile/lib/notes/editor/widgets/confirm_trash.dart (B106), called
+  by the list and the editor
+the editor's delete forever:
+  mobile/lib/notes/editor/note_editor_screen.dart _confirmDeleteForever
+  (709-731), an inline AlertDialog - title "Delete forever?" only,
+  Keep / Delete - where the list asks confirmDeleteForever: the same
+  title, "This note is deleted from every device, with its history.
+  This cannot be undone.", Cancel / Delete forever
+the picture viewer:
+  mobile/lib/notes/pictures/attachment_viewer.dart _confirmDeletion
+  (149-167), "Delete this image?", Cancel / Delete. B101 adds "This
+  cannot be undone." to it and introduces no shared widget, naming
+  this task
+```
+
+The editor's and the list's delete forever are one act on one note and
+should ask one question; the default is the list's words, which say
+what is lost. That is the one call site whose words change.
+
 Nothing is wrong for the person; the cost is that a fourth screen
 copies one of these again, and a fix to one copy (a dialog's wording,
 the trouble widget's retry) misses the others. Shared test fakes belong
@@ -42,8 +66,11 @@ wherever the copies were.
 
 # Acceptance Criteria
 
-- The three confirm dialogs are one widget taking its sentence and its
-  action's name; each call site says the same thing as before.
+- The confirm dialogs (trash, delete forever, empty trash, label
+  delete, the editor's delete forever, the picture viewer's) are one
+  widget taking its sentence and its action's name; each call site says
+  the same thing as before, except the editor's delete forever, which
+  asks the list's question.
 - One trouble widget serves both screens.
 - One withholding fake core in `mobile/test/support/`, used by the
   three tests; no test changes what it asserts.

@@ -1,17 +1,22 @@
 id: B110
 title: "Draw a picture's placeholder and broken tile on the note's colour"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E11
+milestone: v2
+abstract: >-
+  A picture that has not arrived, or can never draw, fills its tile with the scheme's surfaceContainerHighest, which is a grey block on a note drawn on its colour since F143 - in the editor's grid and on the list's card alike; the tile should wear the note's control surface, as the editor's other controls do
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 8
+ease: 8
+ICE: 320
+evidence_confidence: 9
+consistency: 7
+derives_from:
+  - ADR-0033
 created: 2026-09-24
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in attachment_tile.dart, note_palette.dart, the two callers and the slice registry at 6718c10; capped at 3 because the maintainer was not asked, and the port (a fill handed in, or a pictures-to-colour edge) is a default open to veto. Confirming it from a rendered picture makes it a 4 or 5.

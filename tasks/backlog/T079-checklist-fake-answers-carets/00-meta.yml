@@ -1,17 +1,20 @@
 id: T079
 title: "Let the checklist tests' fake core answer a caret to every insert and delete, as the core does"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v2
+abstract: >-
+  The editor tests' fake cores answer no caret to an edit unless a test says so, while the real core answers one to every insert and delete; a test that types and then reconciles therefore cannot see the class of fault B103 fixed, and only a test that knows to opt in does
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 7
+ease: 6
+ICE: 126
+evidence_confidence: 8
+consistency: 7
 created: 2026-09-24
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the three editor test fakes and the core's editor at 6718c10; not put to the maintainer, and how many of the existing tests assume a null caret (82 _Checklist constructions in one file) is unknown until the default is flipped. Flipping it and counting makes it a 4.

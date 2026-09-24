@@ -1,17 +1,24 @@
 id: B111
 title: "Carry a return's or join's caret across a remote edit that lands before the reconcile"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E10
+milestone: v2
+abstract: >-
+  In a checklist, a return, a join or a row value with a line break keeps the caret the core answered as a raw offset until the reconcile reads the note; another device's edit that lands in between moves the text under it, and the caret is drawn in the old coordinates, off by the size of that edit
+components:
+  - core
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 6
+ease: 4
+ICE: 96
+evidence_confidence: 6
+consistency: 6
+derives_from:
+  - ADR-0038
+  - ADR-0039
 created: 2026-09-24
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Derived from open_note_editor.dart and the core's hold_caret/view log at 6718c10 and B103's analysis; not reproduced (the window is milliseconds), and the fork between an anchor in the reply and an anchor the shell holds against its view is open. A reproduction and the maintainer's pick make it a 4.

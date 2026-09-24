@@ -1,17 +1,23 @@
 id: B112
 title: "Keep an undone attach from losing a picture's only bytes"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E11
+milestone: v2
+abstract: >-
+  Undoing the attach of a picture takes its entry off the note without queuing the blob's delete; the next transfer pass's free_unnamed then forgets a still-pending blob - the only copy of its bytes - because no note names it and no delete is owed, and a Redo puts back an address with no bytes anywhere. An uploaded one is left on the account as an orphan nothing will delete
+components:
+  - core
+depends_on:
+  - B101
+impact: 6
+confidence: 6
+ease: 5
+ICE: 180
+evidence_confidence: 7
+consistency: 5
+derives_from:
+  - ADR-0014
 created: 2026-09-24
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Derived from blobs.rs (free_unnamed, queue_delete), the transfer pass and the session's undo at 6718c10, and from B101's preparation; not reproduced by a test, and which of three shapes fixes it is the maintainer's fork. A red test and the maintainer's pick make it a 4 or 5.
