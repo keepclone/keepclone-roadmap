@@ -1,0 +1,17 @@
+id: B117
+title: "Stop a sync pass stalling the note being typed in every five seconds"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-24
+ai_confidence:
+ai_confidence_reason:
