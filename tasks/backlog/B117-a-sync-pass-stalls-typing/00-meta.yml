@@ -1,17 +1,21 @@
 id: B117
 title: "Stop a sync pass stalling the note being typed in every five seconds"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E02
+milestone: v2
+abstract: >-
+  While a note is open a sync pass and a transfer pass run every five seconds, and each walk decodes every note row, the open note's grown one included, whether or not that note changed; B109 measured the pass at 21-35 ms and the keystroke after it at 11-18 ms against 6-9 ms, a hitch under the fingers on every tick that Keep never shows
+components:
+  - core
+depends_on:
+  - B109
+impact: 6
+confidence: 6
+ease: 5
+ICE: 180
+evidence_confidence: 8
+consistency: 7
 created: 2026-09-24
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Filed from B109's measurement and a read of the code without the maintainer: the stall is measured but not split by stage, the first keystroke's extra cost is unexplained, and what the transfer walks read instead (shared walk, address index, byte-keyed cache) and the target figure are open. Answering them raises it.
