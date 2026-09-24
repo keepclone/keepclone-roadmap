@@ -30,6 +30,23 @@ document's metadata.
 explaining itself wherever it is met, rather than only in the moment it
 was made.
 
+Added 2026-09-24, from `B088`'s result: a copy now has a second cause.
+
+```yaml
+core: NoticeCause::DeletedElsewhere beside Horizon
+  (application/messages.rs, mapped from copy_cause: deleted_elsewhere
+  in application/rows.rs); keepclone-sync fork.rs deleted_elsewhere
+  writes the same ForkedFrom / CopyCause marks, but ForkedFrom names a
+  note that is no longer in the account
+mobile/lib/sync/copy_words.dart: copyNoticeSentence, copyReviewLead
+  and copySubheading already say each cause in its own words
+```
+
+What a card and the editor show is said per cause as well: a horizon
+copy points at a note that is still there, a deleted-elsewhere copy at
+none, so "what it was a copy of" cannot be a link to the other note in
+that case.
+
 # Goal
 
 A note that is a copy says so where it is seen, and says what it was a

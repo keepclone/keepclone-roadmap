@@ -1,17 +1,20 @@
 id: B120
 title: "Keep a new note holding only a picture when its editor closes"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E02
+milestone: v2
+abstract: >-
+  The shell's discard on close asks only whether the title and body are empty, so a new note given a picture and no words is trashed as 'Empty note discarded'; the old client counted a picture as content (holdsContent), and Keep keeps a picture-only note
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 9
+ease: 8
+ICE: 432
+evidence_confidence: 9
+consistency: 7
 created: 2026-09-24
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in leave() at 1e2fb38 and in frontend's holdsContent, a rule the old client shipped, but not put to the maintainer; not walked on a device, and whether the discard reads the note from the core at close (as frontend did) or from the editor's last draw is an implementation choice left to preparation.
