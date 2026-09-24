@@ -196,3 +196,109 @@ from the Flutter SDK's material fonts, and wrote PNGs to
 `{keepclone}/screenshots/B107-df94f9b`:
 `01-offline-two-notes.png`, `02-account-full-two-notes.png`,
 `03-offline-two-notes-dark.png`.
+
+## Round 2 (review of `df94f9b`)
+
+Rebased onto `0cddf6b` (F149, B112 landed): no conflict, the bindings
+did not move. Amended into the one commit, now `c8c60b3`.
+
+### F1: one entry per note, not per picture
+
+New test `a_second_owed_picture_on_a_listed_note_changes_nothing_on_the_status`
+(a second `AttachPicture`, `png_numbered(7)`, on a listed note: no
+`StatusChanged`, list still `[note_id]`). Red under the mutation that
+lists the id once per owed picture (`flat_map` + `repeat_n`), and only
+this test was red:
+
+```text
+test a_second_owed_picture_on_a_listed_note_changes_nothing_on_the_status ... FAILED
+  panicked at crates/keepclone-core/tests/application_sync.rs:896:5:
+  left: 1
+ right: 0
+test result: FAILED. 13 passed; 1 failed; …
+```
+
+### F2: the open note is read from its session
+
+The reviewer's test, taken over into `tests/attachments.rs` as
+`an_open_notes_owed_picture_is_listed_from_its_session_not_its_row`,
+with the account-on-a-file and break-the-row steps shared with the
+no-decode test (`account_on_file`, `break_stored_note`). Red under the
+mutation walking `engine.record_ids(Note)` + `stored_note(id)`:
+
+```text
+test an_open_notes_owed_picture_is_listed_from_its_session_not_its_row ... FAILED
+  panicked at crates/keepclone-core/tests/attachments.rs:338:21:
+  called `Result::unwrap()` on an `Err` value: Record("a local record
+  could not be read or exported: the bytes are neither a delta nor a
+  checkpoint of a note")
+```
+
+### F3: "waiting for space"
+
+The lead's call. The full-account card line is now "Not uploaded yet,
+waiting for space.", the tile's own words (`delivery_mark.dart:30`).
+Tests changed first and seen red:
+
+```text
+… a note with a picture owed says what its tile says, … [E]
+  Expected: 'Not uploaded yet, waiting for space.'
+  Actual: 'Not uploaded yet, waiting for room.'
+… on a full account the card says it waits for space, as the tile does [E]
+  Found 0 widgets with text "Not uploaded yet, waiting for space."
+```
+
+Then `sync_words.dart` and the section in `mobile/doc/architecture/sync.md`.
+V5's "room" default no longer holds.
+
+### F4: the two extra core tests
+
+- `a_note_with_an_owed_and_a_too_large_picture_is_in_both_lists`. Red
+  under a mutation that leaves out notes also naming a refused picture:
+  `left: [] right: ["d9f8…"]` at application_sync.rs:920.
+- **The second one could not be built as asked.** One picture named by
+  two notes cannot be arranged. Every attach seals afresh
+  (`the_same_bytes_attached_twice_are_two_addresses`), and a fork's copy
+  names a picture sealed afresh too. I tried it: a note whose attach
+  went out as an edit but not as bytes, forked behind the horizon. The
+  note and its copy were listed with two different hashes (`b0b6…` and
+  `4c87…`), and a "first note per address wins" mutation stayed green.
+  So the test is
+  `a_fork_copy_and_its_note_are_both_listed_and_one_transfer_clears_both`:
+  both listed, one transfer takes both off. `checkpoint_on` in
+  `tests/support/two_devices.rs` became `pub` for it. Red under a
+  `.take(1)` mutation: `left: 1 right: 2` at application_sync.rs:959.
+  (That same mutation run also turned the existing second-note test
+  red.)
+
+After each mutation the implementation was restored. `git diff` of
+`src/` against the commit was empty before the gate.
+
+### Done gate, round 2 (at `c8c60b3`, base `0cddf6b`)
+
+All 69 test sources under `core/crates/*/tests/`, plus the edited core
+sources, were touched first.
+
+```text
+cargo fmt --check                          fmt=0
+cargo clippy --all-targets -- -D warnings  Finished `dev` profile …, no warning
+cargo test                                 78 "ok" lines, 1164 passed; no
+                                           FAILED / panicked line
+codegen, twice                             porcelain count 0 after each
+collision line                             printed nothing
+fvm dart format .                          Formatted 214 files (0 changed)
+fvm flutter analyze                        No issues found!
+fvm flutter test                           +1469: All tests passed!
+cairn arch check                           10 findings (unused), as at base
+grep -c "pub notes_with_pictures_owed…"    1
+grep … application_sync.rs                 784, 853, 920, 1030
+grep … application-api.md                  917 (counts), 996
+grep "Pictures waiting to go out"          sync_words.dart:81
+grep notesWithPicturesOwed sync_status_action.dart   nothing
+git diff --stat 0cddf6b -- ADR-0032 keepclone-sync frontend   empty
+```
+
+Frames rendered again at the new tip, the same way (a throwaway widget
+test, deleted):
+`{keepclone}/screenshots/B107-c8c60b3`. `02` now reads
+"waiting for space". The `B107-df94f9b` frames are out of date.
