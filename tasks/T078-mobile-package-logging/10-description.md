@@ -15,13 +15,14 @@ logger; keep the rule.
 
 - `mobile/pubspec.yaml` has no `logging`; `mobile/pubspec.lock` holds
   `logging 1.3.0` only as a transitive dependency.
-- Three files log through `dart:developer`, all from `F116`:
+- Three files log through `dart:developer`, all from `F116`, at four
+  points:
   - `mobile/lib/notes/pictures/attach_pictures.dart` (`attachPictures`,
     a failed attach)
   - `mobile/lib/notes/pictures/blob_image.dart` (`BlobImage`, a failed
     read)
   - `mobile/lib/notes/editor/note_pictures.dart` (`_log`, a failed
-    delete)
+    delete and a failed pick)
 - No root listener exists, and `mobile/lib/` has no `print`.
 - `F116`'s result named the gap ("A rule and a tree that disagree"),
   and `T031`'s list of nits carries the same line ("mobile/CLAUDE.md
@@ -43,18 +44,25 @@ root listener that decides where every line goes, for one small
 pure-Dart package from the Dart team that `mobile/` already pulls in
 transitively (no new code in the build, one more direct pin to keep).
 
-## Open questions (for preparation)
+## Where a line goes on Android (settled in preparation)
 
-- Where the root listener writes. The rule says the line lands in
-  `logcat`. `dart:developer`'s `log`, which the old client forwarded
-  to, reaches DevTools and the IDE; as far as this filing knows it
-  does not reach `logcat` in a release build. The preparer checks what reaches `logcat` on the device
-  (for example `debugPrint`, or the listener writing to both) and
-  whether that squares with "never use `print`" (the rule is about
-  call sites, and the one listener is the exception it implies).
-- Where the setup lives: `mobile/lib/main.dart` calls it before
-  `runApp`; the function itself goes where the slice registry allows
-  (`app` owns `mobile/lib/*.dart`).
+- `dart:developer`'s `log` posts to the VM service's Logging stream:
+  DevTools and the IDE see it, `logcat` and `flutter logs` do not, and
+  a release build has no service to post to. Today's three calls are
+  invisible on a phone.
+- Dart's `print` is the engine's `Logger_PrintString`
+  (`sky_engine/lib/ui/natives.dart`), which on Android writes to
+  `logcat` under the tag `flutter`, in debug and release alike.
+  `debugPrint` goes through it, throttled, and is not what the
+  `avoid_print` lint flags. So the one root listener writes with
+  `debugPrint`; "never use `print`" stays a rule about call sites.
+- The rule's clause "which is also where the Rust side's own messages
+  land" is not true today: the core writes nothing to `logcat`; only
+  `MainActivity.kt` does, under the tag `keepclone`.
+- The listener's setup is the `app` slice's (it owns
+  `mobile/lib/*.dart`); `main()` calls it before anything else.
+  `package:logging` is outside every slice registry, so
+  `cairn arch check` has nothing to declare.
 
 # Goal
 
@@ -64,17 +72,22 @@ goes through a named `Logger`.
 
 # Acceptance Criteria
 
-- `mobile/pubspec.yaml` lists `logging` as a direct dependency.
-- `grep -rn "dart:developer" mobile/lib` finds nothing, or only the
-  root listener if preparation chooses to forward to it.
-- The three call sites above log through a named `Logger` at a level
-  matching today's (`level: 1000` is `SEVERE`), with the error and the
-  stack trace.
-- The root listener is set up once, before `runApp`, and a line from
-  it reaches `logcat` on the device (checked by hand, recorded in the
-  log).
-- The Logging section of `mobile/CLAUDE.md` still holds and names
-  where the listener lives.
+- `mobile/pubspec.yaml` lists `logging` as a direct dependency,
+  resolved at `1.3.0`.
+- `grep -rn "dart:developer" mobile/lib` finds nothing.
+- The four log points above (`note_pictures.dart` logs from two)
+  go through a named `Logger` at `SEVERE`, with the error and the
+  stack trace, and a test sees each slice's record arrive at
+  `Logger.root`.
+- The root listener is set up once, before `runApp`; it writes a
+  record's level, logger name, message, error and stack trace, and a
+  test proves it. A line from it is seen in `adb logcat -s flutter`
+  on a device or emulator (checked by hand, recorded in the log).
+- No log call writes note content, a label, a key, a recovery phrase
+  or a token.
+- The Logging section of `mobile/CLAUDE.md` names where the listener
+  lives, where its lines land, and how loggers are named; it no
+  longer says the core's messages land in `logcat`.
 - The mobile gates in `CLAUDE.md` are clean.
 
 # Evidence
@@ -85,3 +98,5 @@ goes through a named `Logger`.
 - `T031`'s `10-description.md`, "style and docs"
 - `frontend/pubspec.yaml`, `frontend/lib/core/logging/app_logger.dart`
 - The maintainer's decision of 2026-09-23
+- `sky_engine/lib/ui/natives.dart` in the pinned Flutter (`_print`),
+  `mobile/android/app/src/main/kotlin/dev/keepclone/keepclone/MainActivity.kt`

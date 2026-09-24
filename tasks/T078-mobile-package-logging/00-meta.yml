@@ -1,6 +1,6 @@
 id: T078
 title: "Log through package:logging in the mobile shell, as its rules say"
-status: backlog
+status: ready
 epic: E07
 milestone: v2
 abstract: >-
@@ -17,4 +17,4 @@ consistency: 5
 created: 2026-09-23
 ai_confidence: 3
 ai_confidence_reason: >-
-  The rule, the gap and the three call sites are read in the code, and the maintainer asked for the dependency. One open question can change the result: what the root listener writes to so a line reaches logcat in a release build (dart:developer's log likely does not). Settling it in preparation makes it a 4.
+  Grounded in the code and the pinned engine: the four log points, the path a line takes to logcat (debugPrint, not developer.log) and the resolved version are read, and the rule's false claim about the core is named. Capped at 3: the listener's release behaviour, the level threshold, per-class logger names and the startup line are defaults the maintainer has not yet seen, and the logcat line is unverified on a device. The maintainer confirming or vetoing those defaults makes it a 5.
