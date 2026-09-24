@@ -97,7 +97,14 @@ on a line's start, as `B094` places the caret.
 - A core test through the application API types at `Wond|`, absorbs a
   remote `REMOTE` at 4, then sends `e` against the older view: the
   text reads `WondeREMOTE` and the caret stands after the `e`. Seen
-  red on today's code.
+  red on today's code, and run in both peer orders.
+- The reverse race: the other device, with its own view log, absorbs
+  this device's `e` and sends `REMOTE` at the same offset against its
+  older view; both devices read `WondREMOTEe` (the device that places
+  second keeps its text at its caret). Both peer orders.
+- A return at the tie ties like a keystroke (`SplitLine`, the plan's
+  V1): `Wond|` + `REMOTE` + a return reads `Wond\nREMOTE`, the
+  answer's caret at 5.
 - A core test for `B094`'s line-start case (its D1, a row-start caret
   and a return on the item above): a keystroke sent against the older
   view lands where `held_offset` puts the caret, on its own row.
@@ -110,7 +117,11 @@ on a line's start, as `B094` places the caret.
   operation lands right).
 - `DeleteForward` and range operations map as they did; every existing
   rebase and view-log test holds, or its change is the rule's and is
-  named in the log.
+  named in the log. The ones the rule flips are known (the plan's
+  Tests): row 3, the second operation through two unseen changes, the
+  delete beginning where the other device inserted, and the property
+  test's model. Row 13 (the note's start), row 22 (the automatic
+  marker) and every `B094` test stay green.
 - `view_log.rs`'s `Anchoring` doc and `rebase` comment, and
   `application-api.md`'s paragraphs "The tie is answered the same way
   in both directions" and "A held caret ties the other way" state the
@@ -121,9 +132,9 @@ on a line's start, as `B094` places the caret.
 # Evidence
 
 - B094's `10-description.md` (D3) and `30-plan.md` (Risks)
-- `core/crates/keepclone-core/src/application/view_log.rs:28-39,
-  107-130, 217-265`
-- `core/doc/architecture/application-api.md:752-767` (the tie, and
+- `core/crates/keepclone-core/src/application/view_log.rs:28-40,
+  116-130, 218-272` (at d04fe2b)
+- `core/doc/architecture/application-api.md:758-773` (the tie, and
   the held caret's)
 - `core/crates/keepclone-core/src/application/editor.rs` `held_offset`
 - The maintainer's decision of 2026-09-24: fix it, the operation goes
