@@ -35,8 +35,32 @@ So this is a change toward Keep, not toward the old client.
   prediction change. If the two descriptions disagree, cards overlap
   on screen.
 - The card's rounded corners have to clip the pictures at the top.
-- The gap between the collage and the title (`attachmentGridGap`) and
-  the padding of the rows below it stay as they are.
+  Today the `Card` clips nothing (`clipBehavior` unset, so `Clip.none`).
+- The card's border is painted over its child (`borderOnForeground`,
+  `Card`'s default), so the hairline of an uncoloured note and the
+  selection's border lie over the picture rather than beside it.
+- The rows below the collage keep the card's 12 dp padding.
+
+## What Keep does, and what the shell does, in numbers
+
+Keep draws the collage flush with the card's top and side edges (0 dp),
+the card's rounded corners clipping it, and the text below at the
+card's own padding. An uncoloured card's hairline lies over the
+picture.
+
+The shell today, measured at a 180 dp column (a 360 dp phone, two
+columns; the card is 172 dp wide inside its 4 dp margin):
+
+```yaml
+collage:        12 dp in from the card's top, left and right; 148 dp wide
+title:          8 dp below the collage (attachmentGridGap)
+one 4:3 photo:  148 x 111 dp; the card 199 dp tall with its margin
+three 4:3:      48 x 36 dp each; the card 124 dp
+```
+
+After this task, by the same arithmetic: the collage 172 dp wide at the
+card's top, the title 12 dp below it; one 4:3 photo 172 x 129 dp and
+the card 209 dp (+10); three, 56 x 42 dp each and the card 122 dp (-2).
 
 # Goal
 
@@ -47,7 +71,13 @@ height prediction still matches the drawn card.
 # Acceptance Criteria
 
 - The collage starts at the card's top edge and spans its full width.
-  The title, preview and label strip keep their 12 dp padding.
+  The title, preview and label strip keep their 12 dp padding; the
+  title sits the card's 12 dp below the collage (was 8 dp), which is
+  where the editor's title sits below its own (`NoteCollage.gap`).
+  Open to veto.
+- The hairline of an uncoloured card and the selection's border are
+  drawn over the picture, and the rounded corners clip it, in light
+  and dark; the maintainer judges this from rendered frames.
 - The top corners of the collage follow the card's corner radius.
 - `note_card_metrics.dart` packs the collage at the new width and
   predicts the new height. `note_card_metrics_test.dart` and a widget
@@ -68,3 +98,6 @@ height prediction still matches the drawn card.
 - `mobile/lib/notes/list/layout/note_card_metrics.dart`
 - `F116`'s `50-result.md` (Follow-up) and `30-plan.md` (D12);
   `F112` (archive)
+- The numbers above: `NoteCard` laid out at a 180 dp column by a
+  throwaway widget test on `9b01edf`, with one and with three
+  1000 x 750 pictures
