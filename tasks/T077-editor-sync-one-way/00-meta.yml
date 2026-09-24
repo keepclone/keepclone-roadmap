@@ -1,0 +1,20 @@
+id: T077
+title: "Let the editor and sync slices depend on each other one way only"
+status: ready
+epic: E07
+milestone: v2
+abstract: >-
+  In mobile/ the editor reaches sync (sync_presence.dart since F116, relative_time.dart since F141), the pictures reach sync_presence.dart, and sync reaches the editor (note_editor_screen.dart, F135's "Open note"). The maintainer dislikes two-way dependencies unless removing one is very awkward. Prepared direction: sync -> editor stays as a route; the editor and the pictures read the Status through ValueListenable<Status?>, which SyncPresence implements, and relative_time.dart moves into the editor. No behaviour change
+components:
+  - mobile
+depends_on: []
+impact: 4
+confidence: 7
+ease: 7
+ICE: 196
+evidence_confidence: 10
+consistency: 6
+created: 2026-09-23
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the registry, the imports and the tests; the direction follows the maintainer's statement of 2026-09-23. Not yet put to the maintainer in this preparation: the direction (B) and the two placements (the port as Flutter's ValueListenable<Status?>, relative_time.dart in the editor). Their approval makes it a 5.
