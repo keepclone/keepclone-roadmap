@@ -1,6 +1,6 @@
 id: F149
 title: "Give a note created in a label's view that label from the start"
-status: backlog
+status: ready
 epic: E08
 milestone: v2
 abstract: >-
@@ -11,11 +11,11 @@ depends_on:
   - B102
 impact: 5
 confidence: 8
-ease: 7
-ICE: 280
+ease: 8
+ICE: 320
 evidence_confidence: 8
 consistency: 8
 created: 2026-09-24
 ai_confidence: 4
 ai_confidence_reason: >-
-  Asked for by the maintainer with Keep's behaviour stated; grounded in the FAB path, CreateNote, create_note closing the note, AddLabel as a list write and leave()'s discard at e6a87a6. The refusal between the two commands is a default open to veto; the maintainer's word on it makes it a 5.
+  Product answers of 2026-09-24 in (chip on the empty note, discard with the toast, B120 apart); grounded at 1e2fb38, including why AddLabel must precede OpenNote (an open note's list write is an undo step). The refusal handling, its sentence and where it is said are defaults in 30-plan.md's veto table; the maintainer's word on V1-V3 makes it a 5.

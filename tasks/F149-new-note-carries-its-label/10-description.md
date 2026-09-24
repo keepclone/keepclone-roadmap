@@ -24,7 +24,7 @@ discarded`.
 ## What the code does today
 
 ```yaml
-mobile, at e6a87a6:
+mobile, at 1e2fb38:
   notes_list_screen.dart:
     the FAB (768-774): shown in every view but Trash and while
       selecting; onPressed: _writeANewNote
@@ -39,17 +39,24 @@ mobile, at e6a87a6:
     justCreated && _shown.isEmpty && _shownTitle.isEmpty, by
     core.trash - labels are not read, so a labelled empty note is
     already discarded
-  editor/note_editor_screen.dart _leave (187-201): the snackbar
+  editor/note_editor_screen.dart _leave (188-202): the snackbar
     'Empty note discarded'
   editor/widgets/note_label_chips.dart: the chips, from the note's
     labels
-core, at e6a87a6:
+core, at 1e2fb38:
   messages.rs Command::CreateNote: no fields
   application/notes.rs create_note: creates, then closes the note
     ("whether an editor exists is the shell's to decide"); the shell
     sends OpenNote next
   application.rs AddLabel -> set_label -> Account::set_note_label: a
-    list command; "None of them needs the note open"
+    list command; "None of them needs the note open". On an OPEN note
+    it goes through the session and is an undo step
+    (tests/application_editor.rs pinning_an_open_note_is_an_undo_step);
+    on a closed one it writes the stored record, and OpenNote starts a
+    new Session with an empty stack (account/notes.rs open_note,
+    open_session). So AddLabel must reach the core before OpenNote.
+    A purged label id is a silent Done that writes nothing; no label id
+    is refused as unknown
 frontend (the old client): createNote() took no label either, so this
   is a gap against Keep and not something the old client shipped;
   its discard said 'Empty note discarded' (notes_list_screen.dart:107)
@@ -84,12 +91,15 @@ core_field:             not taken
 
 ## Open to veto
 
-- **The label is refused between the two commands** (the label was
-  trashed or merged on another device a moment before, the account is
-  full, signed out): the editor still opens on the bare note, and the
-  list says the label could not be put on it, in the wording its
-  label sheet uses for the same refusal. The alternative is to trash
-  the new note and open nothing.
+- **The label is refused between the two commands** (signed out or
+  the account full in the moment between them, or the core gone; a
+  label trashed or merged elsewhere is not refused - the core writes
+  a trashed or aliased id and answers a purged one `Done`): the
+  editor still opens on the bare note, and the list says so in the
+  label sheet's sentences for one note - `1 note could not be
+  labelled. Try again.`, its signed-out and account-full sentences,
+  and the core-gone one for a throw. The alternative is to trash the
+  new note and open nothing.
 - Only a label's view attaches anything. Notes and Archive create a
   bare note as today (what `+` does in Archive is not this task's).
 
@@ -115,16 +125,20 @@ empty discards it with `Empty note discarded`.
   does not make it content.
 - A note written in and closed stays, carries the label, and is in
   the label's view on return.
-- Undo in the editor never takes the label off.
+- Undo in the editor never takes the label off: `AddLabel` is sent
+  before the editor's `OpenNote`, while no session holds the note.
 - In Notes and Archive, `+` creates a bare note as before.
 - A refused `addLabel` opens the editor on the bare note and the list
-  says the label could not be put on (open to veto above).
+  says it in the label sheet's sentence (open to veto above).
 - Widget tests over the fake core drive the FAB in a label's view
   (the label is sent after the create and before the editor opens;
   the chip shows; back on the empty note discards with the snackbar)
-  and in Notes (no label sent); each is seen red first.
+  and in Notes (no label sent); each is seen red first - on main, or,
+  for the two that already hold there (the discard, Notes), under the
+  mutation `30-plan.md` names.
 - `mobile/doc/architecture/notes-list.md` says what `+` does in a
-  label's view, and why the label goes in a second command.
+  label's view, why the label goes in a second command, and why that
+  command goes before the editor opens.
 - The mobile gate in `CLAUDE.md` is clean.
 
 # Evidence
