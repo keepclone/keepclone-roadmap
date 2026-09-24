@@ -11,6 +11,8 @@ components:
 depends_on:
   - F115
   - F139
+  - B079
+  - F147
 impact: 6
 confidence: 8
 ease: 7

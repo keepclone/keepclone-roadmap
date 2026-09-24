@@ -1,17 +1,25 @@
 id: F147
 title: "Let the core write a copy's content onto the note it was copied from"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E01
+milestone: v2
+abstract: >-
+  The copy review's third outcome, the old client's Keep mine, writes the copy's content onto the note it was copied from and puts the copy in the trash; no core command writes one note's content onto another, and every write is an Operation on one note, so F127 cannot be built from the commands the core has
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 7
+ease: 4
+ICE: 168
+evidence_confidence: 9
+consistency: 6
+derives_from:
+  - ADR-0027
+  - ADR-0013
+  - ADR-0014
+  - ADR-0040
 created: 2026-09-24
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded at 6a34cb1 in notes.rs, account/notes.rs (apply_to_note), fork.rs and the old client's keepMineOf, on the maintainer's 2026-09-23 decision (F127 = option A). Four forks under Open questions (how the body is written, the command's shape, the pictures only the note had, the notice) could move the shape; answering them in preparation makes it a 4 or 5.
