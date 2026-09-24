@@ -1,6 +1,6 @@
 id: B101
 title: "Take a picture's delete out of undo, and say so when it is confirmed"
-status: review
+status: done
 epic: E11
 milestone: v2
 abstract: >-
