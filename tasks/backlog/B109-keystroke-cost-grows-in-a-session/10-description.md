@@ -24,60 +24,92 @@ keystroke, round 0..4, without the check:  1.21 2.34 3.51 5.04 5.71 ms
                                            1.28 2.44 3.59 4.76 6.19 ms
 ```
 
-The check was in the noise. The growth was the same in both arms.
+The check was in the noise. The growth was the same in both arms. The
+maintainer's walk of build 044e912 on the phone showed the same
+slowdown over a long session.
+
+## What the phone rules out
+
+On the phone a sync pass runs every five seconds while a note is open.
+So a cost that a pass resets cannot grow over 1,600 keystrokes there.
+The pass empties SQLite's write-ahead log and seals the open note. It
+does not compact the open note (`compact.rs`), so the history the note
+holds keeps growing until the note is closed.
 
 ## Candidates for the cause
 
-Not examined yet:
+What one keystroke does today (`30-plan.md` has the full path):
 
-- The document write: `T024` stopped writing the whole document on
-  every operation. Something in the write may still grow with the
-  session (Loro's pending changes, or what is exported per write).
-- The undo history of the open session.
-- The editor's view log. It is bounded at 64 unseen changes
-  (`application/view_log.rs`, `KEPT`), so it is an unlikely cause.
-- Caret anchors: every caret move mints one, and none is released
-  until the note closes (`T043`). The scratch test may not have held
-  carets; the phone does on every keystroke, so the real cost may be
-  higher.
-- The fresh view read before each keystroke, if its cost grows.
+- The store: `merge_edit` imports the keystroke into the engine's copy
+  of the note, then writes the **whole** document back to
+  `sync_records.document` (`to_local`, a full Loro snapshot). No
+  per-keystroke log row exists. The row keeps every change since the
+  note's last compaction. On a document already cut once (a pulled
+  checkpoint, or a compacted note), Loro's snapshot export and its
+  text diff both go back over the history since the cut.
+- The row's bytes: the row is read once more by the store, again by
+  `reproject` (`records_of_type`) and again by `restate`
+  (`records_owing`). All three read the `document` column.
+- The note's length: each keystroke reads the whole body several
+  times. The body grows by one character a keystroke.
+- Session state: the undo stack has no cap (Loro's default), and there
+  is the text-change sink. The view log is capped at 64 entries.
+- Caret anchors (`T043`): one is kept per keystroke until the note
+  closes. They sit in a `BTreeMap`, and a keystroke never walks it, so
+  they cost memory rather than time. Held carets are still one arm of
+  the measurement.
 
 ## Related tasks
 
-- `T043` (backlog): unreleased caret anchors, one per keystroke. It is
-  one possible cause, not the same finding: it has no measurement.
-- `T040` (backlog): what `restate()` costs per writing command. It
-  measures a fixed cost per command at 1,000 and 10,000 notes, not a
-  cost that grows within a session.
-- `T053` (backlog): what a typed character adds to the stored note in
-  bytes. It is about storage size, not time.
+- `T043` (backlog): unreleased caret anchors. It is one candidate. It
+  has no measurement.
+- `T040` (backlog): what `restate()` and the reprojection cost for
+  each command at 1,000 and 10,000 notes. That is a fixed cost for
+  each command. It does not grow within a session.
+- `T053` (backlog): how many bytes a typed character adds to the
+  stored note (2.67 typed in sequence). It is about size, not time.
+- `T072` (backlog) and `T068`: what reading the checklist and its
+  newline keys costs. That cost grows with the note's length, not
+  with the session.
 
 None of them covers a per-keystroke time that grows with the session.
 
 # Goal
 
 A keystroke costs about the same at the end of a long session as at
-its start, or the task records why part of the growth is fixed and
-how large it is.
+its start. If part of the growth cannot be removed, the task records
+why and how large it is.
 
 # Acceptance Criteria
 
 - A measurement test like `B087`'s is kept (ignored by default, with a
-  row in `doc/toolbox.md`), so the growth can be measured again.
+  row in `doc/toolbox.md`), so the growth can be measured again. It
+  separates the candidates above, and it covers a note that starts out
+  cut (shallow) as well as a fresh one.
 - The cause is named, with the figure for each part.
 - A fix is made if the cause allows it, and the measurement shows the
   per-keystroke cost no longer grows with the session, or grows less,
   with the figures.
+- A test in the ordinary `cargo test` run fails if the 1,600th
+  keystroke of a session costs more than twice the first.
 - If the cause is `T043`'s anchors, `T043` is updated or closed by
-  this task, and the report says which.
-- `core/doc/architecture/` (the editor or document page) says what a
-  keystroke costs over a session.
+  this task, and the result says which.
+- No message changes: `application/messages.rs` and the bindings are
+  untouched.
+- The architecture page for the cause, under `core/doc/architecture/`,
+  says what a keystroke costs over a session. It gets a `trap:` block
+  if the cause is something a reader could write again.
 - The core gate in `CLAUDE.md` is clean.
 
 # Evidence
 
 - `B087`'s `40-log.md`, "Measurement (scratch test, release, not
   kept)"
-- `core/crates/keepclone-core/src/application/editor.rs`
-- `core/crates/keepclone-core/src/application/view_log.rs`
-- `T043`, `T040`, `T053` (backlog); `T024` (archive)
+- The maintainer's walk of build 044e912 on the phone
+- `core/crates/keepclone-sync/src/engine.rs` (`merge_edit`, the kept
+  copy) and `core/crates/keepclone-sync/src/records.rs` (`to_local`)
+- `core/crates/keepclone-sync/src/compact.rs`: an open note is never
+  compacted
+- `core/crates/keepclone-core/src/application.rs` (`write_and_follow`)
+  and `application/editor.rs`
+- `T043`, `T040`, `T053`, `T072` (backlog); `T024`, `T068` (archive)

@@ -4,17 +4,17 @@ status: backlog
 epic: E02
 milestone: v2
 abstract: >-
-  In one open note a keystroke costs about 2.9 µs more for every keystroke typed before it in the session: 1.3 ms at the start and about 6 ms after 1,600 (B087's review, release build). The cause is unknown; T043's unreleased anchors are one candidate, and T040 and T053 measure other costs
+  In one open note a keystroke costs about 2.9 µs more for every keystroke typed before it in the session: 1.3 ms at the start and about 6 ms after 1,600 (B087's review, release build; the phone shows it too). A pass every 5 s does not reset it; the prime suspect is the store re-exporting the whole Loro document, whose history an open note never sheds
 components:
   - core
 depends_on: []
 impact: 6
 confidence: 6
-ease: 4
-ICE: 144
-evidence_confidence: 7
+ease: 3
+ICE: 108
+evidence_confidence: 8
 consistency: 7
 created: 2026-09-24
-ai_confidence: 2
+ai_confidence: 3
 ai_confidence_reason: >-
-  Drafted from one scratch measurement (two runs per arm) with the cause unknown; nobody has checked it on the phone. Finding the cause makes it a 3 or 4.
+  Prepared from the code and Loro 1.16's source without the maintainer: the cause is still unmeasured (the ranked suspicion is Loro walking the retained history on each store), and V1-V6, the V2 journal above all, await the maintainer's veto. Answering them raises it to 4; the measurement naming the cause, to 5.
