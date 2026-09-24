@@ -1,6 +1,6 @@
 id: B103
 title: "Keep a composing row's caret on its character when another device adds or removes a line above"
-status: ready
+status: review
 epic: E10
 milestone: v2
 abstract: >-
