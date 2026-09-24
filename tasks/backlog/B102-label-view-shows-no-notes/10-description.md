@@ -21,9 +21,10 @@ step is to reproduce it and write down the steps that do.
 
 ## What should happen
 
-A label's view shows every live, unarchived note that carries the
+A label's view shows every note not in the trash that carries the
 label under its own id or under an id that resolves to it
-(`ADR-0018`). The core decides this in `project`
+(`ADR-0018`). Today the core also leaves archived notes out; whether
+it should is V1 in `30-plan.md`. The core decides this in `project`
 (`core/crates/keepclone-core/src/application.rs`): it resolves the
 filter's id and every carried id against one read of the labels, and
 `views::carries` keeps a note whose carried id resolves to the same
@@ -34,24 +35,25 @@ answer (`mobile/lib/notes/list/notes_destination.dart`,
 
 ## Where it may come from
 
-These are candidates, not findings. Several label changes landed on
-2026-09-23 and 2026-09-24:
+Preparation read each candidate and drove the core through `dispatch`
+with throwaway tests. `30-plan.md` has the ranked list and the
+evidence.
 
-- `F142` (`LabelsChanged`): the list reads the labels again on the
-  event, and `_kept` may replace the destination. The list's
-  `_covered` counter holds the event back while a route is on top.
-  A view left paused, or replaced without reopening, would draw
-  nothing.
-- `B076`: a `#` create that names an existing label ends on that
-  label. If the note ends up carrying an id that is not the one the
-  drawer lists, or one that resolves to nothing, the filter drops it.
-- `B090`: the strip on pull takes off an id added at the same time
-  as its purge. A strip that takes off a live label would empty the
-  view.
-- `B081` (ready, not landed): the drawer omits merged ids. If the
-  view filters on an id that is not the survivor, nothing matches.
-- The filter itself: label id against alias, or `admits` leaving out
-  an archived note (the label view shows only unarchived notes).
+- **An archived note (leading).** The label filter admits only live,
+  unarchived notes (`views.rs` `admits`). Step 6 was walked on
+  Archive first, and the Archive's selection bar offers `Label`, so
+  the note labelled may well have been an archived one. Keep's label
+  view is believed to show archived notes too; that is not verified.
+  The old client left them out as well, so this is a gap against
+  Keep and not a regression.
+- `B076` (`#` on an existing name), `B090` (the strip on pull) and a
+  merge (`B081`): the core's label view holds the note in each case
+  tried, on one device and on two. `B081`'s defect sends a view home.
+  It does not leave it empty.
+- `F142` (`_heard`, `_readLabels`, `_kept`, `_covered`) and
+  `OpenNotesView`: no path found that leaves a freshly opened view
+  undrawn. `open()` draws without going through the pause.
+- Something only the device's data holds: the reproduction decides.
 
 ## Priority
 
@@ -70,13 +72,15 @@ pins the path that broke.
   are written down in the log.
 - The cause is named, and the task says whether it is in the core, the
   shell, or both.
-- The fix makes the note show in the label's view.
+- The fix makes the note show in the label's view. If the note was
+  archived, the label view shows archived notes that carry the label,
+  and a selection of them there can be taken out of the archive
+  (`30-plan.md`, V1 to V4, open to veto).
 - A test pins the cause (a core test in
   `keepclone-core/tests/`, a widget test over the fake core, or
   both), and it is seen red against the code before the fix.
-- If the cause is one of the tasks named above, its doc page says what
-  was wrong (a `trap:` block where a reader would otherwise write the
-  same code again).
+- The doc page that owns the cause says what was wrong, in a `trap:`
+  block where a reader would otherwise write the same code again.
 - B095 step 6 is walked on a label view and passes.
 - The core and mobile gates in `CLAUDE.md` are clean.
 
