@@ -1,6 +1,6 @@
 id: T077
 title: "Let the editor and sync slices depend on each other one way only"
-status: review
+status: done
 epic: E07
 milestone: v2
 abstract: >-
