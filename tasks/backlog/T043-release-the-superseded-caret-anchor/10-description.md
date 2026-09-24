@@ -24,9 +24,13 @@ caret survive another device's edit (`document.md` D14). The shell only
 ever needs the newest one; every earlier one is dead the moment it is
 replaced, and the session holds them all until `CloseNote`.
 
-Nothing is wrong on screen today. What is unknown is what a long
-session costs — no measurement exists, and `T040` is the sibling
-question for `restate()`.
+Nothing is wrong on screen today. What a long session costs has since
+been measured (`B109`, 2026-09-24, release, one 200-line note, 1,650
+keystrokes): a `HoldCaret` costs 3–5 µs at the start of the session and
+the same after 1,600 anchors, and a session typed without any
+`HoldCaret` grows as fast as one typed with them. The anchors cost no
+measurable time; what they retain in memory is still unmeasured, and
+`T040` is the sibling question for `restate()`.
 
 # Goal
 

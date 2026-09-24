@@ -1,17 +1,24 @@
 id: B118
-title: "Stop a note typing slower each day it is edited again"
+title: "Stop a reopened note typing slower for every edit it still holds"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E02
+milestone: v2
+abstract: >-
+  A note closed and opened again inside the ninety-day horizon decodes its whole kept history into the new session, and that session then pays for it on every keystroke and every read: B109's arm C grows 0.8 µs a keystroke and its Note read 205 -> 412 µs over 1,600 keystrokes, so a note edited on many days gets slower to type in, which Keep never does
+components:
+  - core
+depends_on:
+  - B109
+impact: 6
+confidence: 5
+ease: 4
+ICE: 120
+evidence_confidence: 8
+consistency: 7
+derives_from:
+  - ADR-0040
+  - ADR-0016
 created: 2026-09-24
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Filed from B109's measurement and a read of the code without the maintainer: the growth is measured on one arm under load and not split by step, and which shape removes it (a reopened session built without the history, a cheaper read over it, or neither because it is Loro's per-change cost) and the target figure are open. Splitting the arm and answering those raises it.
