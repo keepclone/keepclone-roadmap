@@ -1,7 +1,7 @@
 # Plan — F147
 
-**Decision 1 needs the maintainer's word before execution.** This plan
-is written for the recommended option (c), the line diff; the rows
+**Decision 1 is settled: the maintainer chose (c), the line diff, on
+2026-09-24.** This plan is written for it; the rows
 marked *(1)* are the ones that change under (a) or (b). Decisions 2-4
 are defaults open to veto (`10-description.md`).
 

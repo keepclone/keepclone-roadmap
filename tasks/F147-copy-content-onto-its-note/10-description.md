@@ -157,11 +157,10 @@ events:
 
 ## Decisions (preparation, 2026-09-24)
 
-Each is a default open to the maintainer's veto, except decision 1,
-which needs the maintainer's word before execution.
+Each is a default open to the maintainer's veto; decision 1 was
+taken by the maintainer on 2026-09-24: (c), the line diff.
 
-**1. How B's body and title are written: the maintainer's word is
-needed.**
+**1. How B's body and title are written: (c), the line diff.**
 
 | | Option | For | Against |
 |---|---|---|---|

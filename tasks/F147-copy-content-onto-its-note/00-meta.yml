@@ -1,6 +1,6 @@
 id: F147
 title: "Let the core write a copy's content onto the note it was copied from"
-status: backlog
+status: ready
 epic: E01
 milestone: v2
 abstract: >-
