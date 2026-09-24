@@ -1,0 +1,17 @@
+id: B113
+title: "Skip a spent undo step, so one Undo press always takes something back"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-24
+ai_confidence:
+ai_confidence_reason:
