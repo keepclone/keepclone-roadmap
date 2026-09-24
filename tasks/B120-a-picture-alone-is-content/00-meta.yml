@@ -1,0 +1,20 @@
+id: B120
+title: "Keep a new note holding only a picture when its editor closes"
+status: ready
+epic: E02
+milestone: v2
+abstract: >-
+  The shell's discard on close asks only whether the title and body are empty, so a new note given a picture and no words is trashed as 'Empty note discarded'; ADR-0034 and the old client (holdsContent) count a picture as content, and Keep keeps a picture-only note
+components:
+  - mobile
+depends_on: []
+impact: 6
+confidence: 9
+ease: 7
+ICE: 378
+evidence_confidence: 10
+consistency: 6
+created: 2026-09-24
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in leave() and _picture() at 0cddf6b, ADR-0034:175-180 and frontend's holdsContent, with the read-after-the-picture-in-flight shape chosen over the last draw because frb does not order unawaited dispatches; capped at 3 because the defaults in the plan's veto table have not been put to the maintainer - their acceptance raises it to 5.
