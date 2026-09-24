@@ -1,6 +1,6 @@
 id: B112
 title: "Keep an undone attach from losing a picture's only bytes"
-status: review
+status: done
 epic: E11
 milestone: v2
 abstract: >-

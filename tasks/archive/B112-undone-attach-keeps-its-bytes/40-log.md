@@ -121,3 +121,27 @@ git diff --stat -- core/bindings mobile/lib mobile/packages \
 Friction: filed as `task-execute-B112.md` in the friction store (two
 checks the plan wrote could not fail; the commit instruction against
 `CLAUDE.md`'s `commit: never`).
+
+## Round 2 (review)
+
+Rebased onto 468176d (B102 landed): no conflict, and the branch touches
+no generated file. Review finding L1: the session tests' module comment
+still counted three writes outside undo; it now names four, the
+picture's attach among them. Amended into the one commit.
+
+```text
+cd core && cargo fmt --check                          exit 0, clean
+cd core && cargo clippy --all-targets -- -D warnings    exit 0, clean
+  (Checking keepclone-document … keepclone-wasm; Finished)
+cd core && cargo test   passed 1151, failed 0, ignored 42 (78 binaries)
+git diff --stat 468176d -- core/bindings mobile/lib mobile/packages \
+  core/crates/keepclone-sync                              empty
+```
+
+The first `cargo test` of this round failed two `keepclone-crypto`
+argon2id tests: `…/agent-a28e8cc19c31cf26a/core/crates/keepclone-crypto/
+vectors/argon2id.json: No such file or directory`. That was a test
+binary another worktree had built into the shared target, with that
+worktree's manifest path baked in, not this change. With every test
+source touched, the rerun above is green. The count is 1151 against
+round 1's 1145 because B102's tests came in with the rebase.

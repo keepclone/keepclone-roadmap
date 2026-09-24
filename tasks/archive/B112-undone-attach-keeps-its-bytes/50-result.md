@@ -19,6 +19,9 @@ an attach step a removal spent goes with it.
 Closes B112
 ```
 
+Committed on `fix/B112-undone-attach-keeps-its-bytes`: tip 6103f86,
+base 468176d.
+
 ## Summary
 
 `Session::add_attachment` takes `Session::remove_attachment`'s shape:
@@ -46,7 +49,8 @@ core/crates/keepclone-document/src/session.rs:
 core/crates/keepclone-core/src/account/attachments.rs:
   attach_picture's doc comment: the attach is no undo step, and why
 core/crates/keepclone-document/tests/session.rs:
-  "a picture's attach": T4-T8 and a toggle test
+  "a picture's attach": T4-T8 and a toggle test; the module comment
+  names the four writes outside undo
 core/crates/keepclone-core/tests/application_editor.rs:
   "a picture's attach is no undo step": T1-T3, T9; B101's dead-press
   test flipped and renamed the_first_undo_after_a_picture_delete_
@@ -86,8 +90,9 @@ unchanged and green: the other four B101 application tests and its
 gate (40-log.md quotes each line):
   cargo fmt --check: clean
   cargo clippy --all-targets -- -D warnings: clean
-  cargo test: passed 1145, failed 0, ignored 42 (baseline 1135 + 10
-    new; the FLIP is a rewrite, not an addition)
+  cargo test on 468176d + this change: passed 1151, failed 0,
+    ignored 42 (10 of them new here; the FLIP is a rewrite, not an
+    addition)
   greps and the diff stat over bindings, mobile/lib, mobile/packages,
     keepclone-sync: as the plan expects
 ```
