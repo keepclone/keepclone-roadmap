@@ -1,6 +1,6 @@
 id: B088
 title: "Keep an edit owed for a note purged elsewhere, as ADR-0013 says"
-status: ready
+status: review
 epic: E01
 milestone: v2
 abstract: >-
