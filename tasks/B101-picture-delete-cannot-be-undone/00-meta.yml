@@ -1,6 +1,6 @@
 id: B101
 title: "Take a picture's delete out of undo, and say so when it is confirmed"
-status: backlog
+status: ready
 epic: E11
 milestone: v2
 abstract: >-
@@ -12,13 +12,13 @@ depends_on:
   - F116
 impact: 6
 confidence: 8
-ease: 6
-ICE: 288
+ease: 7
+ICE: 336
 evidence_confidence: 9
 consistency: 7
 derives_from:
   - ADR-0014
 created: 2026-09-23
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  The maintainer settled the behaviour (no undo, the dialog says so) and the code path is read (attachments.rs remove_attachment, engine.rs write_note_removing_blob, attachment_viewer.dart). Capped at 3 by the open question of how the removal leaves the undo history (outside undo as B080, or a cleared history) and the dialog's exact words. Answering both in preparation makes it a 4 or 5.
+  The maintainer settled the behaviour (no undo, the dialog says so, 2026-09-23); preparation read the write path, what undo restores and Loro 1.16's undo transform, and took the two remaining forks as defaults open to veto (outside undo in Session::remove_attachment; "This cannot be undone."). The maintainer confirming those two makes it a 5.
