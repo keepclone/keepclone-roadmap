@@ -50,10 +50,13 @@ with `write_trash_stamp` committing through `commit()` rather than
 (`a_stamp_the_note_already_holds_writes_nothing`,
 `trashing_and_restoring_leave_nothing_to_undo`,
 `a_pin_made_before_a_trash_undoes_without_touching_the_stamp`).
-`typing_before_a_trash_and_restore_is_still_the_next_undo` stays green
-under that mutation: typing and the two stamp commits land inside
-Loro's merge interval and fold into one step, which undoes to the same
-state. The core test with the pulled trash is the one that pins it.
+`typing_before_a_trash_and_restore_is_still_the_next_undo` stayed green
+under that mutation: the typing group the session opens
+(`begin_undo_group`) was still open, and the two stamp commits folded
+into it as one step, which undoes to the same state. (Loro's change
+merge interval is 0, `loro/document.rs`, and plays no part.) Review
+round 1 closes the group with `caret_moved()` first, so the test now
+pins it.
 
 ## Plan
 
@@ -73,7 +76,7 @@ cargo fmt --check                               exit 0
 cargo clippy --all-targets -- -D warnings       exit 0
 cargo test --no-fail-fast                       exit 0; passed 1055,
                                                 failed 0, ignored 39
-                                                (1046 + 9 new)
+                                                (1046 + 9 new; round 1 below)
 grep -n "write_trash_stamp" .../account/notes.rs
   217:            } => session.write_trash_stamp(value).map(|wrote| {
 grep -n "takes that one and trashes" .../application-api.md
@@ -82,3 +85,50 @@ git diff --stat 6a34cb1 -- core/bindings mobile empty
 ```
 
 The four behaviour tests above are green after the fix.
+
+## Review round 1
+
+Approved with fixes; rebased onto 2b14a55 (B103, B104, F143, mobile
+only) and folded into the one commit.
+
+- `application-api.md`: the MoveNote paragraph reflowed (line 155 was
+  91 columns); "still" dropped from "Trash and Restore go through the
+  session".
+- `account/notes.rs`: `apply_to_note`'s comment no longer says every
+  register is a step right before naming the exception; `on_session`
+  builds `Edit { changed: wrote, ..Edit::default() }` as `stepped` does.
+- `typing_before_a_trash_and_restore_is_still_the_next_undo` calls
+  `caret_moved()` after the typing, so the group is closed and a stamp
+  committed as a step would stand above it. The explanation above is
+  corrected.
+- New guard `a_pending_write_before_the_stamp_stays_an_undo_step`: a pin
+  set on the document and not committed, then the stamp; the pin stays
+  an undo step and Undo leaves the stamp.
+
+Mutations, `cargo test -p keepclone-document --test session`:
+
+```text
+A  commit() for commit_outside_undo():
+   FAILED a_pin_made_before_a_trash_undoes_without_touching_the_stamp
+   FAILED a_pending_write_before_the_stamp_stays_an_undo_step
+   FAILED a_stamp_the_note_already_holds_writes_nothing
+   FAILED trashing_and_restoring_leave_nothing_to_undo
+   FAILED typing_before_a_trash_and_restore_is_still_the_next_undo
+   test result: FAILED. 23 passed; 5 failed
+B  the pending commit() dropped:
+   FAILED a_pending_write_before_the_stamp_stays_an_undo_step
+   panicked at tests/session.rs:459:5: the pending pin went out of undo
+   test result: FAILED. 27 passed; 1 failed
+fix: test result: ok. 28 passed; 0 failed
+```
+
+Gate on the rebased tip:
+
+```text
+cargo fmt --check                               exit 0
+cargo clippy --all-targets -- -D warnings       exit 0
+cargo test --no-fail-fast                       exit 0; passed 1056,
+                                                failed 0, ignored 39
+grep "takes that one and trashes" application-api.md   nothing
+git diff --stat 2b14a55 -- core/bindings mobile        empty
+```

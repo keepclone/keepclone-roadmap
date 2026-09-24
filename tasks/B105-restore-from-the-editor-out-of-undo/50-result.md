@@ -16,7 +16,7 @@ Closes B105
 ```
 
 Committed on `fix/B105-restore-from-the-editor-out-of-undo` as one
-commit over 6a34cb1.
+commit over 2b14a55.
 
 ## Summary
 
@@ -37,25 +37,27 @@ rank stay undo steps. No message changed.
 - `keepclone-core/src/account/notes.rs`: `on_session` routes `TrashedAt`
   there; doc comments on `set_note_meta` and `apply_to_note`
 - `keepclone-core/tests/application_editor.rs`: five behaviour tests
-- `keepclone-document/tests/session.rs`: four tests of the method
+- `keepclone-document/tests/session.rs`: five tests of the method,
+  one a guard that a pending write is committed before the stamp
 
 ## Tests
 
-- Core gate: fmt, clippy clean; `cargo test` 1055 passed, 0 failed,
-  39 ignored (baseline 1046 + 9)
+- Core gate: fmt, clippy clean; `cargo test` 1056 passed, 0 failed,
+  39 ignored (1046 before the change, + 10)
 - Red before, green after: restored-from-trash has nothing to undo;
   trash sent open then restore has nothing to undo; "milk" then Trash
   sent here then Restore: Undo "" / Redo "milk", live; the same with the
   trash pulled from another device. Output in `40-log.md`
 - Guard: pinning an open note is still an undo step
-- Session tests red-checked by mutation (three of four; the log says
-  why the fourth cannot be)
+- Session tests red-checked by mutation: all five fail when the stamp
+  is committed as a step; the pending-write guard fails when the
+  pending commit is dropped
 
 ## Documentation
 
 - `core/doc/architecture/application-api.md`: the trash section's undo
   sentence; the exception under "A list command on an open note is an
-  undo step"; the MoveNote "like any register" sentence
+  undo step"; the MoveNote "like any register" sentence, reflowed
 - `core/doc/architecture/document.md`: the rule list (three writes
   outside undo), the operation table, and a paragraph in the trap
   "A write the session makes on its own has to be kept out of undo"
