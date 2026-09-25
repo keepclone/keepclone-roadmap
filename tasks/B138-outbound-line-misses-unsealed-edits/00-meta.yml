@@ -1,0 +1,24 @@
+id: B138
+title: "Say what is waiting to go out while a note is being written offline"
+status: ready
+epic: E01
+milestone: v2.0
+abstract: >-
+  Offline, the text typed into a note is in no outbox row: a pass seals only after its pull (pass.rs:112, :120-121), and a pass that cannot reach the server ends at the pull. The sync screen's outbound line reads only the queued rows and the owed pictures (sync_words.dart:71-76), so it says "Nothing is waiting to go out." or, with a picture owed, nothing at all. The core's has_undelivered_work already says the edit is owed; the line reads it and says "Changes made here have not reached the server yet." with no count. Shell only, plus a core test pinning the flag after an offline pass; no message change, no pass change. Seen on the emulator with wifi and data off
+components:
+  - mobile
+  - core
+depends_on: []
+impact: 5
+confidence: 7
+ease: 7
+ICE: 245
+evidence_confidence: 9
+consistency: 6
+derives_from:
+  - ADR-0016
+  - ADR-0032
+created: 2026-09-25
+ai_confidence: 3
+ai_confidence_reason: >-
+  Mechanism verified in the code at 63f37ef and the emulator's missing line explained (a picture was owed). Prepared without the maintainer: three defaults stand open to veto (the line reads has_undelivered_work with no count; it speaks when only a picture is owed, reversing B107's V6; the badge and headline stay on queued). His acceptance of them raises it to 5.
