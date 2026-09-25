@@ -32,8 +32,10 @@ drops it). Four changes, all readers of what exists:
 1. **The refresh skips an open note nothing reached**:
    `SyncEngine::kept_note_is_current` answers whether the row is stored,
    not tombstoned, byte for byte the kept copy's, and the copy at the
-   session's version; the account adds "no reset waits". Yes reads,
-   imports and writes nothing, and the copy stays in the slot.
+   session's version — compared as version vectors
+   (`keepclone_document::same_version`), never as bytes; the account adds
+   "no reset waits". Yes reads, imports and writes nothing, and the copy
+   stays in the slot.
 2. **A seal that does not cut reads the kept copy in place**
    (`Sealer::export_of`), only from `seal_owed`; a cutting seal, the fold
    and the re-seal decode the row.
@@ -52,7 +54,16 @@ every note-row decode in `keepclone-sync` goes through
 (deviation below) and `seal.rs`'s split of `seal_as` into `export_of` and
 `cut_of`.
 
-### Deviation from the plan
+### Deviations from the plan
+
+**`keepclone-document` gains `same_version`** (outside the plan's file
+list). A version's bytes follow the order its peers arrived in, so the
+session and the copy of a note several devices wrote hold the same
+version under other bytes; a byte compare decoded such a note three
+times on every tick. The comparison belongs where the encoding is
+known. Pinned at the document (eight fixed peers, forward against
+reversed) and at the account (2-8 other devices, 0 decodes a tick), both
+red under the byte compare.
 
 The skip also requires the copy's version to equal the session's. By
 bytes alone it has a hole: a pull writes the open note, the refresh
@@ -71,6 +82,9 @@ the pull path as a parameter.
 ## Changes
 
 ```yaml
+core/crates/keepclone-document/src/loro/version.rs:
+  same_version: two versions compared as vectors (exported in lib.rs;
+  Document::version's doc names it)
 core/crates/keepclone-sync/src/engine.rs:
   NoteRowDecodes (the one counting decode), SyncEngine::note_rows_decoded,
   kept_note_is_current, KeptDocuments::describing; merge_edit and read
@@ -95,7 +109,10 @@ tests:
   keepclone-core/tests/application_sync.rs   T1, T3
   keepclone-core/tests/account_sync.rs       T4 (pull after a keystroke,
                                              failed refresh then keystroke,
-                                             local delete unsent), T5a
+                                             local delete unsent), T5a,
+                                             many devices, 0 decodes a tick
+  keepclone-document/tests/sync_surface.rs   versions equal whatever the
+                                             peers' order; one edit behind
   keepclone-core/tests/keystroke_over_a_session.rs
                                              T7 guard, the tick measurement
   keepclone-core/tests/support/unreadable_note.rs
@@ -109,32 +126,30 @@ docs:
 
 ## Tests
 
-The plan's definition of done, run on the branch:
+The plan's definition of done, run on the branch (base 03ba6f2):
 
 ```yaml
 cd core && cargo fmt --check:                          clean (exit 0)
 cd core && cargo clippy --all-targets -- -D warnings:  clean
-cd core && cargo test:  see GATE_TEST below
-release measurement (the toolbox row):                  see 40-log.md,
-  before and after; target met at N = 20
+cd core && cargo test:  78 suites, 1187 passed, 0 failed, 44 ignored
+release row:  4 passed. Ticks 1-5 -> 44-48 at N = 20: in memory (no
+  WAL) the stall 9.5 -> 9.4 ms, first Edit 1.0x a steady one; on a
+  file 21.5 -> 21.6 ms, first Edit 1.6x. Target met at N = 20.
 grep -n "fn note_rows_decoded" ...:
   core/crates/keepclone-core/src/account.rs:354
   core/crates/keepclone-sync/src/engine.rs:640
 git diff --stat c8c60b3 -- messages.rs core/bindings keepclone-storage
-  mobile frontend:  not empty — it lists B120's mobile commit (f39b230),
-  which is on main before this branch; against the branch point f39b230
-  the same diff is empty
+  mobile frontend:  not empty — B120's and B119's files, on main before
+  this branch; against the branch point 03ba6f2 the same diff is empty
 cairn context core/crates/keepclone-core/src/account/notes.rs:
   lists "A tick reads the open note from the kept copy"
 ```
 
-```yaml
-cargo test:   78 suites, 1183 passed, 0 failed, 44 ignored
-              (baseline 1172 / 43: eleven new tests, one new measurement)
-release row:  4 passed; the tick at N = 20 in memory 9.7 -> 10.1 ms,
-              on a file 20.9 -> 22.7 ms (the dedicated run; the gate
-              run's early window hit a load burst, 40-log.md)
-```
+**At N = 1 on a file two bounds are missed**, and neither is this
+task's: the first keystroke after a tick is 3.6-5.1x a steady one (bound
+2x), and the steady keystroke drifts 1.17-1.19 late/early. Both are the
+first write after the pass's TRUNCATE checkpoint paying the log restart
+(~4 ms) against a 1.2 ms keystroke — T055's; in memory it is 1.0x.
 
 Tests T1-T7 were each seen red at the baseline or under their
 mutations; every mutation and its output is in `40-log.md`. T7 (the
@@ -152,8 +167,9 @@ every five seconds. Host numbers do not carry to the phone; the shape
   reads "A seal never reads the live session" (the copy is the row's
   document, not the session's); new trap "A tick reads the open note
   from the kept copy", binding the refresh, the seal, the transfer walk,
-  the engine and the application's transfer, with the version rule and
-  the premise the skip rests on.
+  the engine, the application's transfer and `same_version`, with what
+  the skip rests on: the copy is exactly the decode of the bytes it is
+  keyed to, and versions are compared as versions.
 - `core/doc/architecture/sync.md`: the kept copy's readers, and the
   non-cutting seal that writes the row back unchanged.
 - `core/doc/architecture/attachments.md`: the free's trap now says the
@@ -169,7 +185,15 @@ every five seconds. Host numbers do not carry to the phone; the shape
 
 - **T055's term stands in the way on a file**: the file arm's stall is
   ~10 ms over the memory arm (the pass's `wal_checkpoint(TRUNCATE)` and
-  the log restart the first write after it pays).
+  the log restart the first write after it pays); at N = 1 it breaks the
+  2x first-keystroke bound (3.6-5.1x).
+- **Comparing versions by their encoded bytes is a general trap**: a
+  version's encoding follows the order its peers arrived in. This task
+  adds `keepclone_document::same_version`. The one other byte compare in
+  `src/` is `keepclone-sync/src/records.rs` `rebuild_on_cut`
+  (`SyncSurface::version(&record) != at_cut`: the same document before
+  and after a replay; a false "wrote" there would owe an unneeded cut).
+  Worth a check, and perhaps making the raw bytes harder to compare.
 - **The closed notes' 6N decodes a tick** (the pass's reprojection and
   count, the transfer's walk and count, the keystroke's two): T027's.
 - **`merge_edit`'s early return drops the kept copy** on any write that
@@ -186,6 +210,8 @@ every five seconds. Host numbers do not carry to the phone; the shape
 
 ### Notes
 
-- **B119 is in review and `cairn context` lists it on the same files**
-  (`account/notes.rs`, `engine.rs`, the transfer); whichever lands
-  second may have a merge to resolve around `refresh_open_note`.
+- The branch is rebased onto b29e8dd (B119) and then 03ba6f2 (B130); no
+  conflict. Tip 26eabe0, one commit.
+- The "no reset waits" condition of the skip is a guard no test can turn
+  red (a reset rewrites the row, which the byte and version checks
+  already refuse); `40-log.md` says so.

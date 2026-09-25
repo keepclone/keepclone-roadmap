@@ -311,3 +311,105 @@ git diff --stat c8c60b3 -- messages.rs bindings storage mobile frontend:
 cairn context account/notes.rs: lists "A tick reads the open note from
   the kept copy"
 ```
+
+## 2026-09-25 — review round 2
+
+Rebased onto b29e8dd (B119 landed) without conflict; the branch is one
+commit again after the amend.
+
+### The version was compared by its bytes (MAJOR, the reviewer's)
+
+`kept_note_is_current` compared `version()` bytes. A version is Loro's
+`oplog_vv().encode()`, a hash map encoded in its entry order, and that
+order follows the order the peers arrived in: the session and the kept
+copy of a note several devices wrote hold the same version under
+different bytes. The skip then refused (safe) and the tick decoded the
+open row three times, on every tick, for as long as the note stayed
+open — exactly the cost the task removes, on exactly the notes shared
+across devices.
+
+Fixed with `keepclone_document::same_version(one, other)`, beside
+`peers_in_version` in `loro/version.rs`: decodes both and compares the
+vectors (order-insensitive). A free function rather than a `Document`
+method, like `peers_in_version`, so no trait and no test fake changes.
+`Document::version`'s doc now names it.
+
+**Deviation: `keepclone-document` is outside the plan's file list.**
+Justified: the comparison belongs where the encoding is known, and a
+sync-crate compare would have to decode Loro's `VersionVector` itself,
+which the document crate keeps opaque on purpose.
+
+Tests, taken over from the reviewer's scratch versions:
+
+```yaml
+keepclone-document/tests/sync_surface.rs:
+  a_version_stands_equal_whatever_order_its_peers_arrived_in
+    eight fixed peers typed once each, imported forward and reversed
+  a_version_one_edit_behind_is_not_the_same_version
+keepclone-core/tests/account_sync.rs:
+  a_tick_decodes_an_open_note_many_devices_wrote_not_at_all
+    2, 4, 8, 8, 8, 8 other devices write the open note; two ticks
+    after a first each decode 0 rows
+mutation (same_version also requiring equal bytes = 0086406's compare):
+  the document test red; the account test red in 3 runs of 3
+  ("2 other devices  left: [3, 3]", twice; "8 other devices  left:
+  [3, 3]" once)
+```
+
+Other byte compares of a version (for the finding): the source has one
+more, `records.rs` `rebuild_on_cut`: `SyncSurface::version(&record) !=
+at_cut`, the same document before and after a replay; a false "wrote"
+there would owe a cut that was not needed. No others in `src/`.
+
+### The waiting reset (MINOR)
+
+`nothing_reached` refuses a note with a reset waiting before it asks
+the engine. No test can turn that red: a reset rewrote the row from the
+account's checkpoint, so the row's bytes are not the copy's and the
+engine refuses anyway. Kept as a guard; the plan's rule is that the log
+says why rather than a test that cannot fail. Said in the doc comment
+too.
+
+### Docs (MINOR)
+
+- `application-api.md`: the tick trap's paragraph on writers ("anything
+  that writes ... breaks the skip's premise", and its list of writers)
+  replaced by what the skip rests on: the copy is exactly the decode of
+  the bytes it is keyed to, and versions are compared as versions. The
+  trap now also binds `keepclone-document/src/loro/version.rs`. Line
+  851's 81 characters rewrapped.
+- `attachments.md`: the free trap's broken rewrap fixed.
+- `nothing_reached` and `kept_note_is_current` doc comments: the same
+  claim, restated as the two facts.
+
+### The N = 1 arm misses two bounds (MINOR, reporting)
+
+Round 1 reported only the N = 1 stall. On a file at N = 1 the first
+keystroke after a tick is 3.6-5.1x a steady one (bound: 2x), and the
+steady keystroke itself drifts 1.17-1.19 late/early (round 1: 1.17;
+the reviewer saw 1.23, first keystroke 1.42). Both are T055's: the
+first write after the pass's `wal_checkpoint(TRUNCATE)` pays the log
+restart (~4 ms), which against a 1.2 ms keystroke is a large multiple;
+in memory (no WAL) the first keystroke is 1.0x. The target was set at
+N = 20, where it holds; at N = 1 T055's term is what stands in the way.
+
+### The gate, round 2 (on b29e8dd + the change)
+
+```yaml
+cd core && cargo fmt --check:                          clean (exit 0)
+cd core && cargo clippy --all-targets -- -D warnings:  clean
+cd core && cargo test:  78 suites, 1187 passed, 0 failed, 44 ignored
+the release row (whole file, --ignored), load 9.0 -> 3.4: 4 passed,
+  114.7 s. Ticks 1-5 -> 44-48, ms:
+    N=1 file:    stall 13.9 -> 13.6; first Edit 4.2x -> 3.6x steady;
+                 6 rows decoded a tick
+    N=20 file:   SyncPass 13.9 -> 14.0, TransferPass 4.0 -> 4.0,
+                 stall 21.5 -> 21.6, first Edit 1.6x; 120 rows
+    N=20 memory: stall 9.5 -> 9.4, first Edit 1.0x; 120 rows
+grep fn note_rows_decoded:  engine.rs:640, account.rs:354
+git diff --stat c8c60b3 -- messages.rs bindings storage mobile frontend:
+  8 files — B120's and B119's files, both on main before this branch;
+  the same against b29e8dd: empty
+cairn context account/notes.rs: lists "A tick reads the open note from
+  the kept copy"
+```

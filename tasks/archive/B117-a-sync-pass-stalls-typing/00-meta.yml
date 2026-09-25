@@ -1,6 +1,6 @@
 id: B117
 title: "Stop a sync pass stalling the note being typed in every five seconds"
-status: review
+status: done
 epic: E02
 milestone: v2
 abstract: >-
