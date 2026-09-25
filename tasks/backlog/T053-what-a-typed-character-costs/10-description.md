@@ -29,6 +29,10 @@ it says. Nothing yet says whether that is a fixed cost of the CRDT, a
 compaction that is not being run, or a horizon that is not reaching
 far enough.
 
+This task is about bytes. The time a keystroke's snapshot export takes,
+which `B118`'s plan pointed here as "the store's snapshot export
+residual", is `T085`'s (2026-09-25).
+
 # Goal
 
 It is known what the growth is made of, and whether anything reduces it.

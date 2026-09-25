@@ -54,6 +54,16 @@ per command:    CreateNote's rank above every note (rank); a move onto a
 The label strips and compaction are not readers: they are writers that
 must decode what they edit. The notice and label passes read no note.
 
+**Two per-command readers also decode the open note.** `B117`'s
+execution (2026-09-25, `50-result.md`, Findings) left
+`write_note_removing_blob` and `write_copy_onto_note` walking every
+note with `blobs::addresses_notes_name`, which decodes the open row
+as well (`keepclone-sync/src/engine.rs:732-761, 773-804` at 26eabe0; the walks at :752 and :796).
+They are the plan's R8 and R9. They are rare commands and not part of
+a tick, but the plan's walk ("the open note from the kept copy or a
+decode") should read the kept copy for them too, as `not_on_device`
+already does.
+
 ## Settled in preparation (the maintainer's veto stands)
 
 - **The index is a device-local table the database invalidates.**
@@ -105,6 +115,10 @@ B117  the open note's decodes in a tick and the transfer's extra walks;
 B118  a reopened note's session; another decode site (for editing)
 T055  the checkpoint and the first write after it
 T040  restate's cost: answered by this task's measurement if merged
+T086  the trash check building the open note's whole Note per keystroke
+T084  every from_local decoding its change store twice (reaches_cut);
+      this task lowers the number of from_locals, not their cost
+B136  a write that changes nothing dropping the open note's kept copy
 ```
 
 # Goal
@@ -121,6 +135,9 @@ events, and the status the same figures.
   run, and failing at the base.
 - A sync pass and a transfer pass that move nothing decode no note row
   once the index is filled; counted, and failing at the base.
+- `RemoveAttachment` and `KeepCopyContent` on an open note decode
+  neither the open row (they read the kept copy) nor the closed notes
+  (they read the index), once the index is filled. This is counted.
 - A sync pass that lands a remote edit of a closed note is reflected in
   the next window and in the picture count, with a test that fails if
   the index is only maintained by local commands.

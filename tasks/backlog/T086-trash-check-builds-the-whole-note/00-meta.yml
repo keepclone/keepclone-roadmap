@@ -1,17 +1,22 @@
 id: T086
 title: "Read the trash stamp before a keystroke without building the open note's whole Note"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E02
+milestone: v2
+abstract: >-
+  Before every Edit, Undo, Redo and meta or label write, the application asks whether the note is in the trash by building the whole Note (title, every line, labels, pictures, every meta key) and reading one register off it; on an open note that is B109's Note read, about 200 µs on a 200-line note, against a 1.2-1.6 ms steady keystroke. The document answers one meta key on its own
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 7
+ease: 8
+ICE: 280
+evidence_confidence: 8
+consistency: 8
+derives_from:
+  - ADR-0013
 created: 2026-09-25
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The call chain is read at the line at 26eabe0 and the Note read's cost is B109's measurement; the check's share of a real keystroke on a phone is not measured, and it was filed without the maintainer. A before/after figure raises it.

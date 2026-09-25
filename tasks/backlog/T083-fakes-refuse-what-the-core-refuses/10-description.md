@@ -55,6 +55,24 @@ core/crates/keepclone-core/tests/application_editor.rs:208-219
   closed note, where it is the helper that answers 0 after a refusal
 ```
 
+## A fake that answers out of order (B130, 2026-09-25)
+
+Since `B130`, the real `BridgeCoreClient` hands the core one command
+at a time. Each command is sent only once the previous one has
+answered (`mobile/lib/core/bridge_core_client.dart:88-99`), so replies
+come back in the order the commands were sent. The editor test's fake
+can produce an order the real client never does. `_Holding.send`
+(`mobile/test/notes/editor/open_note_editor_test.dart:1651-1660`, at
+26eabe0) holds back the reply of every command its predicate names and
+answers every other command at once. So `withholds((command) =>
+command is Command_Note)` (for example `:58`, `:351`, `:460`) holds a
+read while the edits sent after it are answered. `B130`'s execution
+and review found this. Those tests still pass, but they exercise an
+order that no longer happens. This is the same fault as the rest of
+this task: a fake that answers what the client cannot. So the rule
+widens: a fake refuses what the core refuses, and answers in the order
+the client answers.
+
 ## Neighbours
 
 `T079` (the checklist fakes' carets) and `T080` (the back test's
@@ -80,6 +98,10 @@ does with a refusal.
   the editor its tests push opens.
 - `current_view`'s comment says the helper answers 0 on a refusal,
   and why that is what a test arranging a refusal wants.
+- `open_note_editor_test.dart`'s `_Holding` answers in send order: a
+  held reply also holds every reply sent after it, as the real client
+  does. Each test that relied on the old order either states what it
+  tests in the new order, or is removed and the log says why.
 - A test that turns red is a finding filed, not a test bent to pass.
 - The mobile and core gates are clean.
 
@@ -94,3 +116,6 @@ does with a refusal.
   `mobile/test/notes/list/notes_list_screen_test.dart:70-116`
 - `core/crates/keepclone-core/tests/application_editor.rs:208-219`
 - `T079`, `T080`, `T063`: neighbours
+- `B130`'s execution and review, 2026-09-25: the fake's order;
+  `mobile/lib/core/bridge_core_client.dart:88-99`,
+  `mobile/test/notes/editor/open_note_editor_test.dart:1625-1663`

@@ -73,7 +73,13 @@ Docs and code shapes:
       covering "the `Image` port", which `F108` removed
 - [ ] `application-api.md` and the doc comment on
       `Account::take_changed_open_notes` say a read of a note the pass
-      deleted answers `NoSuchNote`; the code answers `NoteNotOpen`
+      deleted answers `NoSuchNote`; the code answers `NoteNotOpen`.
+      `B119`'s review (2026-09-25) re-read it at 26eabe0. The page is
+      now right (`application-api.md:1700-1702`: a read or an edit
+      answers `NoteNotOpen`, and the `OpenNote` a shell sends to
+      recover answers `NoSuchNote`). The doc comment is still wrong
+      (`core/crates/keepclone-core/src/account/notes.rs:525-530`,
+      "answers [`AccountError::NoSuchNote`] to a read").
 - [ ] `application/editor.rs:362` — the `_ => NoteOperation::CaretMoved`
       catch-all defeats exhaustiveness, so a new operation compiles into
       a caret move
@@ -160,6 +166,20 @@ Docs and code shapes:
       Narrow it to notes, or say in its doc why it stays open. Low;
       `B116`'s plan names it as a risk it bounds, not fixes.
 
+## From B117's review (2026-09-25)
+
+- [ ] `core/crates/keepclone-sync/src/records.rs:107-109`
+      `rebuild_on_cut` compares two versions by their encoded bytes
+      (`SyncSurface::version(&record) != at_cut`). A version's encoding
+      follows the order its peers arrived in, so equal versions can
+      encode differently; `B117` added
+      `keepclone_document::same_version`
+      (`keepclone-document/src/loro/version.rs:35`) for that reason.
+      Here the document is the same before and after the replay, so
+      the review judged it harmless: a false "wrote" would only owe a
+      cut that was not needed. Use `same_version` there anyway, for
+      consistency, so no byte comparison of versions is left in `src/`.
+
 ## Open question
 
 Whether the three behavioural entries belong in this pass or want tasks
@@ -205,3 +225,7 @@ why it stands.
 - `ADR-0001` — why the failure string must stay ids-only
 - `B116`'s `30-plan.md`, Risks ("A tombstone this device already
   pulled") — the settings record through `Account::delete_record`
+- `B117`'s `50-result.md`, Findings ("Comparing versions by their
+  encoded bytes is a general trap") — `rebuild_on_cut`
+- `B119`'s review (2026-09-25) — the `take_changed_open_notes` doc
+  comment, re-read at 26eabe0

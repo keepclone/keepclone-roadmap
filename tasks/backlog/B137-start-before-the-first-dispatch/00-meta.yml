@@ -1,17 +1,23 @@
 id: B137
 title: "Serve start() before the first command, so a re-subscribe raises nothing into the sink it drops"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v2
+abstract: >-
+  The shell calls start() and then sends Command.start, but both are separate jobs on frb's worker pool and B130's queue orders dispatches only; on a re-subscribe (a hot restart, an activity recreated over a live process) Command.start can take the ACTOR lock first and announce the status and every unacknowledged notice into the sink start() is about to drop, so the new shell never hears them; on a cold start the same race answers NotStarted. A one-worker frb handler in the binding (B130's option d) would close it
+components:
+  - core
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 6
+ease: 5
+ICE: 150
+evidence_confidence: 7
+consistency: 7
+derives_from:
+  - ADR-0038
 created: 2026-09-25
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  The two pool jobs, the lock and the dropped sink are read at the line at 26eabe0 and bindings.md already states the gap; the race was not reproduced, and the fix is a choice (option d, or start() awaited ahead of the queue, or a re-announce) that B130 left to the maintainer. His choice and a reproduction on a re-subscribe raise it.

@@ -1,23 +1,24 @@
 id: B131
-title: "Keep a picture whose attach was sent when back closes the note before it lands"
+title: "Say an attach refused after back left the note over the screen underneath"
 status: backlog
 epic: E02
 milestone: v2
 abstract: >-
-  Back pressed while an AttachPicture is out sends CloseNote at once for any note but a wordless new one; each dispatch runs on frb's worker pool, so CloseNote can reach the core first, the attach is refused NoteNotOpen, and the sentence about it is skipped because the screen is gone. The picture is lost with nothing said, and a photo from the camera exists nowhere else. B120 waits for picture operations in flight only on a wordless new note; this is every other note
+  Back pressed while an AttachPicture is out closes the editor; if the core then refuses the attach (the note trashed or purged by a pass, the picture over a limit), the sentence is skipped because the screen is gone, and the picture is lost with nothing said. The race this task was filed for, CloseNote overtaking the attach, is closed by B130's in-order client; the unheard refusal is what remains, and it may fold into B132
 components:
   - mobile
 depends_on:
   - B130
-impact: 6
+impact: 3
 confidence: 7
 ease: 7
-ICE: 294
-evidence_confidence: 5
+ICE: 147
+evidence_confidence: 7
 consistency: 5
 derives_from:
   - ADR-0034
 created: 2026-09-25
+updated: 2026-09-25
 ai_confidence: 2
 ai_confidence_reason: >-
-  The paths are read at the line at f39b230 but the race is inferred from B130's unproven premise and was not reproduced; if B130 proves the dispatches ordered, this task is moot. B130's answer and a reproduction make it a 3; the fix shape (wait on every leave, or re-send) put to the maintainer makes it higher.
+  Re-scoped without the maintainer after B130: the race half is closed by reading the client's queue at 26eabe0, and the dropped sentence is read at the line, but no refusal after leaving was reproduced, and whether this folds into B132 is open. The lead's fold decision and a reproduction make it a 3.

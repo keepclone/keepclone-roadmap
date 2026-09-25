@@ -34,6 +34,11 @@ row whose kept document is waiting on a predecessor can be compacted
 and can be checkpointed. A checkpoint that claims state the document
 has not merged is how a change other devices already hold is lost.
 
+`B136` (2026-09-25) is about the same line from the other side: when the
+import applies nothing, the early return also drops the kept copy.
+Keeping the copy is safe only when nothing is left pending, which is
+the fact this task establishes.
+
 `T024` introduced the kept copy and noted the flag was not carried with
 it.
 

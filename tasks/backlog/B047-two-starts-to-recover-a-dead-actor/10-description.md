@@ -32,6 +32,14 @@ Untested by design was the right call for `F110`, whose gate was the
 seam itself. It is not a state to leave standing: nothing fails if the
 recovery changes shape.
 
+Since `B130` (2026-09-25, `50-result.md`, Findings), the queue in
+`BridgeCoreClient` (`mobile/lib/core/bridge_core_client.dart:88-99`)
+sends a command only after the previous one has answered. A dead actor
+answers every call `Stopped` (its answer channels drop), so the queue
+moves on. A hung actor holds every later command in Dart, as the
+mailbox did before. `B137` is the same slot's ordering of `start()`
+against the first command.
+
 # Goal
 
 A shell that meets a dead core recovers by doing the obvious thing

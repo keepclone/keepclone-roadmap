@@ -40,7 +40,9 @@ expected moment, not a fault, so the severe log misreports it too.
 `B131` is the neighbouring race: a picture already *sent* when back is
 pressed. This one is about pictures not sent yet. They may want one
 answer (a leave that waits for the whole pick answers both), which is
-why they are placed together.
+why they are placed together. After `B130` (2026-09-25), `B131`'s race
+is closed by the client's order, and what is left of it is a refusal
+said over nothing. Whether it folds into this task is open on `B131`.
 
 ## Open questions
 

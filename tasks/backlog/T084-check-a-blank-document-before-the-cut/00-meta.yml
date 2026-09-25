@@ -1,17 +1,22 @@
 id: T084
 title: "Ask whether the document is blank before decoding a row's change store to find its cut"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E02
+milestone: v2
+abstract: >-
+  horizon::reaches_cut asks Loro for the blob's metadata, which decodes the whole change store into a throwaway document, and only then checks whether the importing document is blank, the one case that needs no answer; every from_local (every note-row decode: a reopen, a read, a seal, a pull, an index miss) imports into a blank document, so each decodes its row's change store twice. Checking for a blank document first is a reorder; what it saves is unmeasured
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 5
+ease: 8
+ICE: 200
+evidence_confidence: 8
+consistency: 8
+derives_from:
+  - ADR-0040
 created: 2026-09-25
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The order is read at the line at 26eabe0 and in loro-internal 1.16.0, so the double decode is certain; its share of a from_local is unmeasured (the change store is imported lazily, so it may be small), and whether skipping the metadata also skips a checksum check doc.import would not repeat is not established. A measurement of the share, filed without the maintainer, would raise it.

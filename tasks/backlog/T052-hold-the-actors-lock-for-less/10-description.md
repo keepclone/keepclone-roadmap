@@ -33,6 +33,17 @@ command takes, rather than for the resubscribe.
 cost — but the same path is the shell's way back after the core is
 stopped, and nothing measures it.
 
+Since `B130` (2026-09-25, `50-result.md`, Findings), the queue in
+`BridgeCoreClient` (`mobile/lib/core/bridge_core_client.dart:88-99`)
+sends a command only after the previous one has answered. A dead actor
+answers every call `Stopped` (its answer channels drop), so the queue
+moves on. A hung actor holds every later command in Dart, as the
+mailbox did before. The queue does not cover `start()`, so the case
+this task is about (a `start()` holding the lock while a dispatch
+waits on it) is unchanged. `B137` orders `start()` against the first
+command, and whichever of the two is prepared second re-reads the
+other.
+
 # Goal
 
 A resubscribe waits on the actor without holding the door shut behind

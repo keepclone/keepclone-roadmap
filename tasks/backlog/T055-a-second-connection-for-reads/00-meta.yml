@@ -4,7 +4,7 @@ status: backlog
 epic: E07
 milestone: v2
 abstract: >-
-  The storage crate has one connection, so emptying the log at the end of a pass and resealing a forking pull's pictures both stand in front of the next keystroke - a frame or two every five seconds, and a third of a second on a multi-picture fork
+  The storage crate has one connection, so emptying the log at the end of a pass and resealing a forking pull's pictures both stand in front of the next keystroke - a frame or two every five seconds, and a third of a second on a multi-picture fork. B117 measured the checkpoint at 7.5 ms (N=20) and 13-21 ms (N=100), and the first write after it paying the log's restart (~3.5-4 ms flat), which makes the first keystroke after a tick 3.6-5.1x a steady one at N=1 on a file
 components:
   - core
 depends_on: []
@@ -17,6 +17,7 @@ consistency: 9
 derives_from:
   - ADR-0016
 created: 2026-09-22
+updated: 2026-09-25
 ai_confidence: 3
 ai_confidence_reason: >-
-  Both costs are measured and in the tree, and attachments.md already names the fix. What a second connection means for the wasm build, where the OPFS pool runs under exclusive locking, is not established and is the thing that could change the answer.
+  Both costs are measured and in the tree, and attachments.md already names the fix. What a second connection means for the wasm build, where the OPFS pool runs under exclusive locking, is not established and is the thing that could change the answer. The log's restart that B117 measured is a write-side cost a read connection does not move, and its answer is open.

@@ -17,6 +17,7 @@ consistency: 7
 derives_from:
   - ADR-0038
 created: 2026-09-22
+updated: 2026-09-25
 ai_confidence: 3
 ai_confidence_reason: >-
   bindings.md states the two-call recovery outright and the test module was read at the line, so the gap is certain. Whether the answer is one call that respawns or a shell that is told to call twice is open, and it is a contract question rather than an implementation detail.
