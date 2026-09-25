@@ -5,8 +5,9 @@
 An editor left open on a note that another device deleted for good
 never lets go of it. The pass that pulls the tombstone drops the
 note's session and raises `NoteChanged`; the editor reads the note,
-the core answers `NoSuchNote`, and the refusal path queues the same
-read again, without end. The person sees a screen that refuses every
+the core answers `NoteNotOpen`, the editor reopens it, `OpenNote`
+answers `NoSuchNote`, and the refusal path queues the same read again,
+without end. The person sees a screen that refuses every
 keystroke, says nothing, and never points at the copy `B088` kept of
 what they had written. Keystrokes queued behind that pass are refused
 too, so the copy holds the text only up to the pull.
@@ -149,8 +150,8 @@ into it is lost without a word.
   screen made.
 - A core test in `application_rows.rs`'s pattern pins what the shell
   reads: a pass that purges an open note raises `NoteChanged` for it,
-  and afterwards `Note` and `OpenNote` answer `NoSuchNote` and `Edit`
-  answers `NoteNotOpen`.
+  and afterwards `Note` and `Edit` answer `NoteNotOpen`, and `OpenNote`
+  answers `NoSuchNote`.
 - The mobile gate and the core gate in the plan are clean.
 
 # Evidence

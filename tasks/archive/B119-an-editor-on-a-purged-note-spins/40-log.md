@@ -162,3 +162,84 @@ together with the notice list already answering the copy — the order
 `application.rs` raises them in a pass. For (c) the keystroke is sent
 after the purge with its answer held, the pass's events raised, then
 the answer released: the order the bridge delivers them.
+
+## Round 2 (review of 301bbea)
+
+### Double pop (HIGH, the reviewer's)
+
+`_leave`, `_trash` and `_confirmDeleteForever` await the core and then
+pop if `mounted`. The route stays mounted through its exit animation,
+so when the reopen's `NoSuchNote` lands while one of them awaits a
+`CloseNote` queued behind it, `_closeOnceGone` pops the editor and the
+awaited pop then pops the list. Two tests in
+`note_purged_elsewhere_test.dart` hold `OpenNote` and `CloseNote` and
+answer them oldest first, a frame apart. `_Withholding` now holds by a
+predicate and releases oldest first. Red before the fix:
+
+```text
+back pressed while the reopen is out leaves the list standing [E]
+  Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "write a note": []>
+a trash confirmed while the reopen is out leaves the list standing [E]
+  Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "write a note": []>
+```
+
+(The trash test first failed on a missing `TrashWindow` answer in the
+world's fake, which put up "The trash could not be read" in place of
+the question. The fake now answers 30 days. The red above comes after
+that.) Fix: `if (!mounted || _closingGone) return;` in `_leave`, and
+`mounted && !_closingGone` before the pops in `_trash` and
+`_confirmDeleteForever`; both tests green. Restore reaches the pop
+through `_leave(restoring: true)`, so the same guard covers it. Delete
+forever has no race test of its own (the reviewer asked for back and
+trash). The nit: `_trash` returns `if (!mounted || _editor.gone)` after
+`trashWindow()`.
+
+### Low tests, both pinned
+
+```text
+_refusedAnAct = false removed from _show:
+  an edit refused and then drawn over is not something lost [E]
+    Expected: false  Actual: <true>
+the refresh() guard removed:
+  a repaint or a read for the more sheet asks nothing once gone [E]
+    Expected: <5>  Actual: <6>
+the readAgain() guard removed: the same test, Expected: <5> Actual: <6>
+```
+
+The refresh and readAgain guards are pinned by a test, not described
+as holding by construction: nothing but the guard stops them sending a
+read.
+
+### Docs and store
+
+- `core/doc/architecture/application-api.md`: a purged open note now
+  answers `NoteNotOpen` to a read or an edit, and `NoSuchNote` to the
+  reopen, as the core test pins. The gate line "git diff --stat
+  f39b230 -- core: only tests/application_rows.rs" now shows this doc
+  too, by the lead's instruction.
+- `mobile/doc/architecture/editor.md`: a paragraph saying why the other
+  ways out check the closing flag before they pop.
+- 10-description.md: the Abstract's sequence and AC 7 corrected to "Note
+  and Edit answer NoteNotOpen, OpenNote answers NoSuchNote" (the lead's
+  ruling). The status was not touched.
+
+### Gate, round 2
+
+```yaml
+cd mobile && fvm dart format .: "Formatted 215 files (0 changed)"
+cd mobile && fvm flutter analyze: "No issues found!"
+cd mobile && fvm flutter test: "+1499: All tests passed!"
+cd core && cargo fmt --check: exit 0
+cd core && cargo clippy --all-targets -- -D warnings: "Finished", no warning
+cd core && cargo test: exit 0; 78 suites, 1173 passed, 0 failed, 43 ignored
+cairn arch check: "10 findings (unused)", the baseline's notices
+git diff --stat f39b230 -- core: tests/application_rows.rs (58),
+  doc/architecture/application-api.md (7)
+git diff --stat f39b230 -- core src, keepclone-sync, bindings,
+  mobile/packages, frontend: empty
+grep import sync/ in lib/notes/editor: nothing
+grep Failure_NoSuchNote: open_note_editor.dart:912
+grep "deleted forever": say_why_disabled.dart:91-92
+```

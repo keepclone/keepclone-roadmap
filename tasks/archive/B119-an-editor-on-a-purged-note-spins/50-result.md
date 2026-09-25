@@ -27,11 +27,13 @@ another device looped for as long as the screen was open. It is now a
 state of the editor — `gone`, reached only by `NoSuchNote` naming its
 own note — which stops every ask, and the screen closes on it. No core
 source, message or bindings change: the core already reports a purge
-under an open editor as `NoteChanged` followed by refusals, and one
-core test now pins that pair.
+under an open editor as `NoteChanged` followed by refusals (`Note` and
+`Edit` answer `NoteNotOpen`, the reopen answers `NoSuchNote`), and one
+core test now pins that sequence.
 
 Where to look: `_afterRefusal`'s new arm and `_goneForGood`
-(`open_note_editor.dart`), and `_closeOnceGone` (`note_editor_screen.dart`).
+(`open_note_editor.dart`), `_closeOnceGone` and the `_closingGone`
+guards on the other ways out (`note_editor_screen.dart`).
 
 ## Changes
 
@@ -50,30 +52,41 @@ mobile/lib/notes/editor/note_editor_screen.dart:
     navigator and route first, leaves through leave(), pops every route
     above its own and then its own, says the sentence on the app's
     messenger over what is underneath
+  _leave, _trash, _confirmDeleteForever: no pop of their own once the
+    gone close has started (the route is still mounted during its exit
+    animation, and a second pop would take the list); _trash also asks
+    nothing once gone after reading the trash window
 mobile/lib/notes/editor/widgets/say_why_disabled.dart:
-  sayItWasDeletedForever and deletedForeverSentence: "This note was
-  deleted forever." and, with an act lost, "... What you typed last
-  could not be kept."
+  sayItWasDeletedForever (with the private _deletedForeverSentence):
+  "This note was deleted forever." and, with an act lost, "... What you
+  typed last could not be kept."
 mobile/test/notes/editor/open_note_editor_test.dart:
   _Core gains purge(): OpenNote refused NoSuchNote (bounded to 20
   answers, then the loop ends as trouble), Note/Edit/HoldCaret refused
-  NoteNotOpen, as the core answers. Seven tests in "a note gone from the
+  NoteNotOpen, as the core answers. Nine tests in "a note gone from the
   account ends the asking": the pass, a keystroke behind it, a caret
-  move behind it, the first read, a repaint, a new note, another note's
-  NoSuchNote
+  move behind it, the first read, a repaint, a new note, an edit refused
+  and drawn over (no clause), refresh/readAgain asking nothing once
+  gone, another note's NoSuchNote
 mobile/test/notes/editor/note_purged_elsewhere_test.dart (new):
   the list under SyncRunning + SyncBanners with the editor pushed over
-  it, one fake: the close onto the list with the sentence and the copy's
-  banner leading to CopyReviewScreen; no copy, no banner; the label
-  sheet closing with the editor, nothing sent; the clause both ways; a
-  new note not discarded; a first read closing the same way
+  it, one fake whose answers can be held and released oldest first: the
+  close onto the list with the sentence and the copy's banner leading to
+  CopyReviewScreen; no copy, no banner; the label sheet closing with the
+  editor, nothing sent; the clause both ways; a new note not discarded;
+  back and a confirmed trash while the reopen is out, the list still
+  standing; a first read closing the same way
 core/crates/keepclone-core/tests/application_rows.rs:
   an_editor_open_on_a_note_purged_elsewhere_is_told_it_moved_then_refused:
   after the purging pass, NoteChanged(Remote) for the note; Note and Edit
   answer NoteNotOpen, OpenNote answers NoSuchNote, CloseNote answers Done
+core/doc/architecture/application-api.md:
+  the purged open note's refusals as the core gives them (NoteNotOpen to
+  a read or an edit, NoSuchNote to the reopen)
 mobile/doc/architecture/editor.md:
   new section "A note gone from the account closes the editor" with its
-  trap (binds open_note_editor.dart and note_editor_screen.dart);
+  trap (binds open_note_editor.dart and note_editor_screen.dart), and
+  why the other ways out check the closing flag before popping;
   "Command.start closes every editor session" names NoSuchNote as the
   one refusal that ends the screen; "A session is closed by leaving"
   lists the gone note among the ways out
@@ -84,22 +97,24 @@ mobile/doc/slices/editor/editor.md:
 ## Tests
 
 ```yaml
-cd mobile && fvm dart format .: 1 file changed (the new tests), then clean
+cd mobile && fvm dart format .: clean (0 changed)
 cd mobile && fvm flutter analyze: "No issues found!"
-cd mobile && fvm flutter test: "+1495: All tests passed!" (baseline 1481, +14)
+cd mobile && fvm flutter test: "+1499: All tests passed!" (baseline 1481, +18)
 cd core && cargo fmt --check: clean
 cd core && cargo clippy --all-targets -- -D warnings: clean
 cd core && cargo test: 78 suites ok, 1173 passed, 0 failed, 43 ignored
   (baseline 1172, +1)
 cairn arch check: exit 0, the baseline's 10 notices, nothing new
-git diff --stat f39b230 -- core: only tests/application_rows.rs (56+, 2-)
+git diff --stat f39b230 -- core: tests/application_rows.rs and
+  doc/architecture/application-api.md (the doc by the review's ruling)
 git diff --stat f39b230 -- core/crates/keepclone-core/src
   core/crates/keepclone-sync core/bindings mobile/packages frontend: empty
 grep import sync/ in mobile/lib/notes/editor: nothing
 grep Failure_NoSuchNote in open_note_editor.dart: the new arm
 grep "deleted forever" in say_why_disabled.dart: the sentence, both forms
-red_first: every pinning test seen failing under the plan's mutations,
-  quoted in 40-log.md; a regression fails on the fakes' bound, not a hang
+red_first: every pinning test seen failing under a mutation, quoted in
+  40-log.md (round 2 adds the double-pop pair and the two low tests); a
+  regression of the arm fails on the fakes' bound, not a hang
 device: not run — the emulator has no second client to purge from
 ```
 
@@ -133,14 +148,17 @@ in the docs.
 ```yaml
 premise: a read after the purging pass answers NoteNotOpen, not
   NoSuchNote; NoSuchNote comes from the reopen the NoteNotOpen asks for.
-  The core test pins what the core does (AC 7's "Note answers
-  NoSuchNote" is the one clause it differs from); the fix is unchanged
+  The core test pins what the core does; the Abstract and AC 7 of
+  10-description.md were corrected to match (the lead's ruling); the fix
+  is unchanged
 screen_tests: all in the new note_purged_elsewhere_test.dart, none in
   note_editor_screen_test.dart (one purging fake rather than two)
 two_mutations: "send nothing on the gone path" and "let leave() report
   the discard" do not fail as the plan expected, because dispose's own
   leave() still sends the CloseNote and the gone path reads no discard;
   log has the detail
+core_doc: application-api.md corrected, so git diff -- core shows a doc
+  beside the test
 ```
 
 ## Findings to file
@@ -156,8 +174,12 @@ set_aside_card_editor_closes_onto_the_sync_screen: an editor opened
   the sentence lands there, the way to the copy is the list's
 rescue_of_queued_keystrokes: what was typed while the purging pass ran
   is in neither note; the sentence says so and nothing keeps it
+take_changed_open_notes_doc: the doc comment on take_changed_open_notes
+  (core account/notes.rs:494-498) says a purged note "answers NoSuchNote
+  to a read"; it answers NoteNotOpen (the session was dropped), and
+  NoSuchNote only to the reopen. Core src, outside this task's boundary
 ```
 
 ## Follow-up
 
-The three findings above. Nothing else this uncovered.
+The four findings above. Nothing else this uncovered.
