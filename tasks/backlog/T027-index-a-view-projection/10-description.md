@@ -64,6 +64,37 @@ a tick, but the plan's walk ("the open note from the kept copy or a
 decode") should read the kept copy for them too, as `not_on_device`
 already does.
 
+## Decided by the maintainer, 2026-09-26
+
+The veto below was put to the maintainer and answered; where this list
+and the one below differ, this list holds.
+
+```yaml
+option:      A - the table invalidated by SQLite triggers on
+             sync_records, filled by readers (the plan's candidate (i))
+versioning:  everything stays V1. No migration versioning of the index
+             and no format stamp for an entry: nothing has shipped, and
+             where an entry's shape changes, emptying the index and
+             letting one full walk refill it is acceptable. The plan's
+             format stamp, its golden form (X5) and X6's "entry of
+             another format" half go
+T040:        folded in. Its measurement is this task's (restate at
+             N = 1,000 and 10,000, nothing owed and one picture owed);
+             its acceptance criteria that still matter are copied below.
+             T040's own record says so
+same_file:   the index tables live in the SAME database file as
+             sync_records, as a step of keepclone-storage's migrations,
+             never a side file, so SQLCipher covers them when it is
+             built. The local database is plaintext today and SQLCipher
+             is intended, not built (doc/security.md, "On the device");
+             the index is derived plaintext and must not outlive or
+             escape that cover
+ADR-0016:    r5's claim is rephrased to "App-lifecycle triggers cannot be
+             trusted ...", so it cannot be read against a SQLite trigger.
+             NO Revisions entry: the reasoning does not change, only the
+             word that made it ambiguous (the maintainer's rule)
+```
+
 ## Settled in preparation (the maintainer's veto stands)
 
 - **The index is a device-local table the database invalidates.**
@@ -80,9 +111,9 @@ already does.
 - **An entry holds the whole `Note` the document answers, and the
   addresses it names.** The projection keeps building cards from a
   `Note` exactly as today; the sync crate's walks read address rows and
-  no JSON. An entry is a pure function of its row's bytes. A format
-  stamp and a checked-in golden form keep an entry of an older shape
-  from being read as the new one.
+  no JSON. An entry is a pure function of its row's bytes. (A format
+  stamp and a golden form were proposed here; the maintainer's
+  "everything stays V1" above drops them.)
 - **A note a shell holds open is never read from the index or written
   into it**: its session answers the account and the kept copy the
   engine, as today.
@@ -94,11 +125,17 @@ already does.
   trusted") is about lifecycle triggers a killed process never fires,
   while a SQLite trigger runs inside the transaction that writes the
   row and is lost only together with it. The rule goes to
-  `core/doc/architecture/storage.md` as a trap.
-- **T040 is answered here** if the maintainer merges it: its
-  measurement (restate at 1,000 and 10,000 notes, nothing owed and a
-  picture owed) is taken by this task's harness and written on the
-  status section.
+  `core/doc/architecture/storage.md` as a trap. The claim's wording is
+  made unambiguous without a revision (above).
+- **T040 is answered here**, merged by the maintainer on 2026-09-26:
+  its measurement (restate at 1,000 and 10,000 notes, nothing owed and
+  a picture owed) is taken by this task's harness and written on the
+  status section. What T040 carried that still matters: the figure and
+  its method on the page the status is specified on, the owed walk's
+  share as its own number, and `B107`'s V2 fold (the owed walk folded
+  into `attachments_not_on_device`'s walk, halving the walks while a
+  picture is owed) made only if the figure after this index asks for
+  it.
 
 ## Why v2, before F117
 
@@ -114,7 +151,7 @@ B117  the open note's decodes in a tick and the transfer's extra walks;
       lands first (note_rows_decoded, the one transfer walk)
 B118  a reopened note's session; another decode site (for editing)
 T055  the checkpoint and the first write after it
-T040  restate's cost: answered by this task's measurement if merged
+T040  restate's cost: folded in here (2026-09-26)
 T086  the trash check building the open note's whole Note per keystroke
 T084  every from_local decoding its change store twice (reaches_cut);
       this task lowers the number of from_locals, not their cost
@@ -154,10 +191,16 @@ events, and the status the same figures.
   its row answers — a test per writer, and a dropped trigger turns one
   red.
 - An empty index answers the same cards and fills itself: the second
-  projection decodes nothing. So does an entry of another format or one
-  that does not parse.
+  projection decodes nothing. So does an entry that does not parse.
 - A deleted note leaves no entry behind: its plaintext goes with its
   row, under the same `secure_delete` and checkpoint window.
+- The index tables are created by a step of
+  `keepclone-storage/src/migrations.rs` in the same database file as
+  `sync_records`, and `storage.md` says why (SQLCipher, when built,
+  covers the file and so the index; `doc/security.md`, "On the device").
+- ADR-0016 r5's claim reads "App-lifecycle triggers cannot be trusted
+  ..." with the rest of the sentence as it is, and the record gains no
+  Revisions entry.
 - `F107`'s application tests pass unchanged: the same orders,
   tie-breaks, `ViewChanged` ranges and `origin`.
 - Measured in release, before and after on the same base: a steady
@@ -168,6 +211,11 @@ events, and the status the same figures.
   (16.7 ms); a tick at N = 100, the checkpoint left out, under a frame.
   The 10,000 figure is written down; over a frame, the log files the
   finding and does not fold in a fix.
+- From T040: the restate figure at 1,000 and 10,000 gives the owed
+  walk's share as its own number, and the figure with its method is
+  written on the page the status is specified on, so the next person
+  compares rather than re-measures. `B107`'s V2 fold is made only if
+  that figure asks for it, and the log says which.
 - `core/doc/architecture/storage.md` says what the index holds, who
   invalidates it and who fills it, with a `trap:`; `application-api.md`
   carries the figures ("What a reprojection costs", and the status
@@ -190,3 +238,10 @@ events, and the status the same figures.
 - The `names_of` finding from `F107`'s review was fixed by 43350c6
   (`resolve_all`, one read of the labels record per projection); it is
   not this task's.
+- The maintainer's decisions of 2026-09-26 (option A, everything V1,
+  T040 folded in, the same file, ADR-0016's wording without a
+  revision; the order B144, D022, B143, then this task, then F150), with
+  the design note `doc/design-notes/2026-09-26-sync-off-the-command-path.md`
+  ("Settled with the maintainer, 2026-09-26")
+- `T040`'s `10-description.md` (the criteria copied above);
+  `doc/security.md`, "On the device"; ADR-0016 r5

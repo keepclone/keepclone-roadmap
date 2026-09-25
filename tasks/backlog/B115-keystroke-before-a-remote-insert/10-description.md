@@ -62,11 +62,31 @@ the_rule, as B094 states it for the caret:
                   document (a return on the item above leaves a
                   row-start keystroke on its row)
 which_operations: >-
-  the insertion points - InsertText, SplitLine, TitleInsert (the title
-  has no line start, so it is always before). DeleteForward and every
-  range keep their mapping: a forward delete placed before the remote
-  text would delete a character nobody saw, which Anchoring exists to
-  prevent
+  the insertion points that type text - InsertText, TitleInsert (the
+  title has no line start, so it is always before). SplitLine keeps
+  Forward (the decision below). DeleteForward and every range keep
+  their mapping: a forward delete placed before the remote text would
+  delete a character nobody saw, which Anchoring exists to prevent
+```
+
+## Decision: a return keeps Forward, Keep's way
+
+Preparation defaulted a return to the keystroke's rule (the plan's V1:
+`Wond|` + `REMOTE` + a return reads `Wond\n|REMOTE`; a checklist return
+at `milk|` after the other device appended ` 2L` reads `milk` / ` 2L`).
+The maintainer chose the alternative on 2026-09-26: **`SplitLine` keeps
+`Forward`**. The other device's appended text stays on its item and the
+new row is empty, which is how Keep behaves: Keep's list items are
+separate texts, and a return at an item's end makes a new item after it
+whatever another device appended.
+
+```yaml
+Wond| + REMOTE at 4, return at 4:        WondREMOTE\n|
+milk| + " 2L" appended, return at 4:     "milk 2L" / ""   (new row empty)
+cost: a second rule beside the keystroke's, which is one match arm in
+  rebase_operation (SplitLine maps Forward, and passes Forward to the
+  rebase); a paste the shell sends as InsertText and SplitLine pieces
+  is placed by two rules at its line break
 ```
 
 **Both halves of the transform still compose.** `ViewLog::rebase` is
@@ -90,7 +110,8 @@ merges it by identity, so either answer converges across devices.
 
 A keystroke typed against a view older than a remote insert at the
 caret lands where the caret is drawn: before the remote text, except
-on a line's start, as `B094` places the caret.
+on a line's start, as `B094` places the caret. A return at that tie
+stays after the remote text, so the new row is empty, as in Keep.
 
 # Acceptance Criteria
 
@@ -102,9 +123,12 @@ on a line's start, as `B094` places the caret.
   this device's `e` and sends `REMOTE` at the same offset against its
   older view; both devices read `WondREMOTEe` (the device that places
   second keeps its text at its caret). Both peer orders.
-- A return at the tie ties like a keystroke (`SplitLine`, the plan's
-  V1): `Wond|` + `REMOTE` + a return reads `Wond\nREMOTE`, the
-  answer's caret at 5.
+- A return at the tie keeps `Forward` (`SplitLine`, the maintainer's
+  V1 decision of 2026-09-26): `Wond|` + `REMOTE` + a return reads
+  `WondREMOTE\n`, the answer's caret at 11; a checklist return at
+  `milk|` after the other device appended ` 2L` reads `milk 2L` and an
+  empty row. A mutation flipping `SplitLine`'s arm to the keystroke's
+  tie turns it red.
 - A core test for `B094`'s line-start case (its D1, a row-start caret
   and a return on the item above): a keystroke sent against the older
   view lands where `held_offset` puts the caret, on its own row.
@@ -125,7 +149,8 @@ on a line's start, as `B094` places the caret.
 - `view_log.rs`'s `Anchoring` doc and `rebase` comment, and
   `application-api.md`'s paragraphs "The tie is answered the same way
   in both directions" and "A held caret ties the other way" state the
-  one rule for the caret and the keystroke.
+  one rule for the caret and the keystroke, and why a return keeps
+  `Forward`.
 - `cd core && cargo fmt --check`, `cargo clippy --all-targets -- -D
   warnings` and `cargo test` clean. No message change.
 
@@ -139,3 +164,5 @@ on a line's start, as `B094` places the caret.
 - `core/crates/keepclone-core/src/application/editor.rs` `held_offset`
 - The maintainer's decision of 2026-09-24: fix it, the operation goes
   first
+- The maintainer's decision of 2026-09-26 (V1): a return keeps
+  `Forward`, Keep's way

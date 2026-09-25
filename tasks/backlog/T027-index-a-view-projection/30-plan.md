@@ -5,6 +5,13 @@ transfer walk, its skip of the refresh). Read at f39b230, nothing run;
 line numbers are f39b230's and move with B117. The figures are B109's
 and B117's.
 
+The maintainer's decisions of 2026-09-26 (the description, "Decided by
+the maintainer") hold over this plan where they differ: no format stamp
+and no golden form (X5 and X6's format half are dropped below); the
+tables in the same file as `sync_records`; ADR-0016 r5's wording made
+"App-lifecycle triggers" with no Revisions entry; T040's measurement
+and criteria are this task's.
+
 ## Analysis
 
 ### Every reader that decodes every closed note
@@ -92,7 +99,7 @@ tables and three triggers. The SQL lives there, like every other step's.
 `keepclone-sync` gives the columns their meaning, in a new module.
 
 ```yaml
-note_index:            record_id PRIMARY KEY, format INTEGER NOT NULL,
+note_index:            record_id PRIMARY KEY,
                        updated_at INTEGER (the Note's; NULL before the
                        first edit), note TEXT NOT NULL (the Note as JSON)
 note_index_addresses:  record_id, address; PRIMARY KEY (record_id,
@@ -120,8 +127,8 @@ row's own bytes, inside the transaction that read them:
 - or, in the engine, derive the addresses from the kept copy while the
   copy describes the row byte for byte (B109's rule).
 
-An entry whose `format` is not the build's, or whose JSON does not
-parse, counts as a miss and is overwritten. A row that fails to decode
+An entry whose JSON does not parse counts as a miss and is
+overwritten. A row that fails to decode
 fails its reader exactly as it does today, and no entry is written.
 
 **The open note.** A record in the engine's `open_records` is never
@@ -154,12 +161,15 @@ R3, R4, R6, R7, R11 and R12 read the first shape (R11 inside fork's
 transaction) and keep their own filters. R6 and R7 stop going through
 `record_ids`. A hit reads no `document` column.
 
-**The format stamp.** A constant beside the module. A test serializes a
-fixed `Note` with every field set and compares it with a checked-in
-string. That test fails when `Note`'s shape or its encoding changes,
-and its message says to bump the constant and the string together. A
-missing `Option` field deserializes as `None`, and the golden test is
-what keeps that from reading an old entry as a new one.
+**No format stamp** (the maintainer, 2026-09-26: everything stays V1).
+Nothing has shipped; where `Note`'s shape changes before release, the
+change empties the index and one full walk refills it. The table has
+no `format` column.
+
+**The same file.** Step 0006 creates the tables in the database file
+`sync_records` lives in, so SQLCipher covers them when it is built
+(`doc/security.md`, "On the device"). `storage.md` says so beside the
+trap.
 
 **A dependency.** `serde` (derive) goes into `keepclone-document` for
 `Note` and the types inside it: `Line`, `RichText` and its spans and
@@ -214,8 +224,8 @@ core/crates/keepclone-storage/tests/storage.rs:   clearing the account
   data leaves the index empty with its triggers working
 core/crates/keepclone-document/Cargo.toml, src/model.rs:  serde derives
   on Note and the types inside it
-core/crates/keepclone-sync/src/<the index module> (new):  the entry, its
-  format, the fill, the three walks
+core/crates/keepclone-sync/src/<the index module> (new):  the entry,
+  the fill, the three walks
 core/crates/keepclone-sync/src/lib.rs:     the module; what the engine
   exposes of it
 core/crates/keepclone-sync/src/blobs.rs:   R2, R5 (B117's one walk), R10
@@ -247,6 +257,8 @@ core/doc/architecture/application-api.md: "What a reprojection costs"
 core/doc/architecture/attachments.md: the free's walk reads the index
   inside its transaction (one line)
 doc/toolbox.md: the measurement row, if the command changes
+doc/adr/0016-snapshot-cadence-and-retention.md: r5's claim begins
+  "App-lifecycle triggers cannot be trusted"; no Revisions entry
 ```
 
 ## Task Checklist
@@ -259,7 +271,7 @@ doc/toolbox.md: the measurement row, if the command changes
    with the decode counts the Analysis predicts.
 4. Migration step 0006, with the storage claims (X1). A migrated file
    and a cleared one both have the tables and the triggers.
-5. The serde derives, and the golden form of a `Note` (X5).
+5. The serde derives.
 6. The index module: the fill and the three walks, with X4, X6 and X7.
 7. The readers, in this order: R1 and R12 (through `notes()`), R3 and
    R4, R2, R5, R8 to R10, R6, R7, R11. The tests stay green after each.
@@ -329,12 +341,10 @@ X4  a Note built to use every field (a title, marks, headings, a
     address, and a note never edited) comes back from the index equal
     to its decode, and its card is equal in every filter and sort.
     Mutation: the fill dropping a field (red)
-X5  the golden form: a fixed Note serializes to the checked-in string
-    for the current format. Mutation: a field added to Note (red, and
-    its message names the constant)
-X6  an entry of another format, and one whose JSON does not parse, is
-    answered by a decode and rewritten; no reader errs. Mutation: the
-    format check dropped (red)
+X5  dropped (2026-09-26: no format stamp, no golden form)
+X6  an entry whose JSON does not parse is answered by a decode and
+    rewritten; no reader errs. Mutation: the parse failure propagated
+    instead of treated as a miss (red)
 X7  an empty index (a file migrated from step 5, and one after
     clear_account_data) answers the same cards as a decode would, and
     the second projection decodes nothing. Mutation: the fill not
@@ -441,9 +451,9 @@ the log names the term that stands in the way.
   The insert trigger closes that gap, and X1 is what proves each case,
   against the real `save_record`.
 - **An entry of an old shape read as the new one.** Serde reads a
-  missing `Option` field as `None`. X5's golden form is the rail. A
-  change to `Note` that the golden fixture does not exercise could get
-  past it, so X5's fixture sets every field and the test says so.
+  missing `Option` field as `None`. Accepted by the maintainer
+  (2026-09-26, everything V1): before release a change to `Note`'s shape
+  empties the index, and one full walk refills it.
 - **The per-note constant only moves.** A hit costs a small SELECT and a
   JSON parse, where a miss cost a Loro decode. If JSON parsing
   dominates at 1,000, the entry's shape is the lever, not the design.

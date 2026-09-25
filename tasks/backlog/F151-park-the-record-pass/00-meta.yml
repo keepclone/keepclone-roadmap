@@ -1,17 +1,27 @@
 id: F151
 title: "Park the record pass at the network, and refresh an open note in its page's step"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2
+abstract: >-
+  A record pass holds the core across every pull and push, so everything drawn from an answer waits for it, the activity is only reported after it ends, and the open note is refreshed after the whole pass; the invariants that make that safe (DeleteForever's stamp read, MoveNote, the fork reset window) are argued from the hold rather than from one transaction
+components:
+  - core
+  - mobile
+depends_on:
+  - F150
+impact: 9
+confidence: 7
+ease: 2
+ICE: 126
+evidence_confidence: 9
+consistency: 5
+derives_from:
+  - ADR-0038
+  - ADR-0032
+  - ADR-0040
+  - ADR-0013
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The shape is the maintainer's (2026-09-26), but the borrow-at-await discipline is left open as the implementation choice, and re-founding each invariant on one transaction is a restructuring of account.rs and notes.rs whose extent only F150's result will show; preparation after F150 with the maintainer would raise it.

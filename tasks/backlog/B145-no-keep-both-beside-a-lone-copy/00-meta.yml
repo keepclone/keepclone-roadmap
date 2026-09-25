@@ -1,17 +1,21 @@
 id: B145
 title: "Offer no Keep both on a copy whose note was deleted elsewhere"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2
+abstract: >-
+  Where a note was deleted for good on another device, the copy review ("The kept copy") shows the copy alone, because only the copy exists, yet its one button still says Keep both; the old client offered Got it there, which only stops the app saying it again
+components:
+  - mobile
+depends_on:
+  - F127
+impact: 4
+confidence: 8
+ease: 9
+ICE: 288
+evidence_confidence: 9
+consistency: 7
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Seen by the maintainer on the phone and grounded in the screen and the old client's words, but the label to use and whether the trashed-original case (also copy-alone, also Keep both today, B079's V5) changes with it are not yet put to the maintainer.

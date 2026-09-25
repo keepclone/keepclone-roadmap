@@ -1,17 +1,28 @@
 id: F150
 title: "Park the transfer pass at the network, and serve commands meanwhile"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2
+abstract: >-
+  The actor runs each command to its end with block_on, so a transfer pass uploading a picture holds every command the person sends (a return's row, a pin, an undo, opening a note) for the whole upload; the actor has to become an async loop that parks the pass at the network and serves the ordered commands meanwhile
+components:
+  - core
+  - mobile
+depends_on:
+  - B144
+  - D022
+  - T027
+impact: 9
+confidence: 7
+ease: 3
+ICE: 189
+evidence_confidence: 9
+consistency: 5
+derives_from:
+  - ADR-0038
+  - ADR-0032
+  - ADR-0021
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 4
+ai_confidence_reason: >-
+  Structure B, Accepted + PassFinished, status as the truth, one transfer in flight and cancellation are the maintainer's decisions of 2026-09-26; how the borrow is kept off each await (RefCell discipline or a state machine) is still open in the design note, and preparation settling it with the maintainer would make it a 5.

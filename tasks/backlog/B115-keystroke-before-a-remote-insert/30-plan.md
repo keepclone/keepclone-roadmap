@@ -83,7 +83,7 @@ transform's and not a peer tie-break that happened to agree.
 the operation, which names the older view. "d04fe2b" is today.
 
 ```yaml
-# insertion points (InsertText, SplitLine, TitleInsert)
+# insertion points (InsertText, TitleInsert; SplitLine keeps Forward, V1)
 split word  Wond| + REMOTE at 4, e:        d04fe2b WondREMOTEe   B115 WondeREMOTE
 mid-word    Wo|nd + X at 2, e:             d04fe2b WoXend        B115 WoeXnd
 two inserts Wond| + AA at 4, BB at 4, e:   d04fe2b WondBBAAe     B115 WondeBBAA
@@ -91,9 +91,9 @@ two inserts Wond| + AA at 4, BB at 4, e:   d04fe2b WondBBAAe     B115 WondeBBAA
 remote return at the caret
             Wond| + \n at 4, e:            d04fe2b Wond\ne\n     B115 Wonde\n\n
                                            (e no longer jumps to the other device's line)
-a return typed at the tie (V1)
-            Wond| + REMOTE, SplitLine 4:   d04fe2b WondREMOTE\n| B115 Wond\n|REMOTE
-            checklist milk| + " 2L":       d04fe2b "milk 2L",""  B115 "milk"," 2L"
+a return typed at the tie (V1, decided 2026-09-26: Forward, Keep's way)
+            Wond| + REMOTE, SplitLine 4:   both WondREMOTE\n|
+            checklist milk| + " 2L":       both "milk 2L",""  (new row empty)
 D1 row start, a checklist return above
             milk\n|tea + \n at 5, e:       both milk\n\netea (e on tea's row)
             the same with oats\n at 5:     both milk\noats\netea
@@ -142,8 +142,8 @@ both typed before either imported:         Loro's peer order, no view log;
 Keep: not checked, and cannot be: Keep shows no remote caret, and its
 window (if any) is not observable by hand. Keep's list items are
 separate texts, so a return at an item's end there makes a new item
-after the item whatever another device appended to it — the reason V1
-below is a real fork.
+after the item whatever another device appended to it — which is why
+the maintainer decided V1 (below) for Forward on 2026-09-26.
 
 ## Implementation Strategy
 
@@ -156,10 +156,12 @@ below is a real fork.
    plus one `map_offset`. Where `before == after` the answer is
    `Backward` (as `held_offset` answers today); either is consistent,
    as long as the map and the rebase read the same one.
-2. **The insertion arms take it.** `rebase_operation` maps `InsertText`,
-   `SplitLine` and `TitleInsert` with the tie the caller decided;
-   every other arm keeps its anchoring (`Backspace` Backward,
-   `DeleteForward` Forward, ranges through `map_range` and `over`).
+2. **The typed insertion arms take it.** `rebase_operation` maps
+   `InsertText` and `TitleInsert` with the tie the caller decided;
+   `SplitLine` keeps `Forward` and passes `Forward` to the rebase (V1,
+   the second rule, one match arm); every other arm keeps its anchoring
+   (`Backspace` Backward, `DeleteForward` Forward, ranges through
+   `map_range` and `over`).
    The decision runs only when the view is not current: the ordinary
    keystroke still costs one comparison and no document read.
 3. **Both halves of the rebase read the same tie.** `ViewLog::rebase`
@@ -201,8 +203,9 @@ a message field for the tie: nothing a shell could choose
 
 ```yaml
 core/crates/keepclone-core/src/application/view_log.rs:
-  Anchoring's doc (one rule for an insertion point and a held caret;
-  Forward left to DeleteForward and a range's start); rebase takes the
+  Anchoring's doc (one rule for a typed insertion and a held caret;
+  Forward left to a return, DeleteForward and a range's start, and why
+  a return keeps it: Keep's items); rebase takes the
   tie, its comment redone; rebase_operation's insertion arms take the
   caller's tie; First's doc; the unit test's doc (613-616) and a
   sibling pinning the op-first pair
@@ -261,11 +264,13 @@ title:
   claim: Shop + XX at 4 + ! at 4 reads Shop!XX
   red on d04fe2b: yes
   mutation: TitleInsert's arm back to Forward
-a return at the tie (V1 as defaulted):
-  claim: Wond + REMOTE at 4 + SplitLine 4 reads Wond\nREMOTE, and the
-         answer's caret is 5
-  red on d04fe2b: yes
-  mutation: SplitLine's arm back to Forward
+a return at the tie (V1, decided 2026-09-26):
+  claim: Wond + REMOTE at 4 + SplitLine 4 reads WondREMOTE\n, and the
+         answer's caret is 11; a checklist milk + " 2L" appended at 4 +
+         SplitLine 4 reads "milk 2L" and an empty row
+  red on d04fe2b: no - must stay green
+  mutation: SplitLine's arm given the keystroke's tie (reads Wond\nREMOTE
+            and "milk" / " 2L")
 DeleteForward and backspace at the tie:
   claim: the table's two rows
   red on d04fe2b: no
@@ -306,10 +311,11 @@ stays green, and must: row 13 (the note's start), row 22 (the marker),
 ## Documentation
 
 - `application-api.md`: the two paragraphs at 758-773 become one rule
-  — an insertion point and a held caret computed against an older view
+  — a typed insertion and a held caret computed against an older view
   go before text another device put exactly there, except on a line's
-  start, and both halves of the rebase read the tie the mapping chose —
-  with the paste cost named. Under the existing trap "An offset is
+  start; a return goes after it, so the new row is empty as in Keep;
+  both halves of the rebase read the tie the mapping chose — with the
+  paste cost named. Under the existing trap "An offset is
   counted in the view the operation names", a new heading stating the
   claim, e.g. **"An insertion's tie is decided once, and both halves
   of the rebase read it"**, with a `trap:` block binding
@@ -378,16 +384,19 @@ recorded in `40-log.md`. No phone or emulator check gates it (Risks).
 ## Open to veto (defaults taken in preparation)
 
 ```yaml
-V1_return_takes_the_rule:
-  default: SplitLine ties like a keystroke, as the maintainer's
-    decision lists it - Wond| + REMOTE + return reads Wond\n|REMOTE, and
-    a checklist return at milk| after the other device appended " 2L"
-    reads "milk" / " 2L"
-  why: one rule for every insertion; a paste mixing InsertText and
-    SplitLine is not split by a rule change between its pieces
-  alternative: SplitLine keeps Forward - the appended text stays on its
-    item and the new row is empty, as Keep's separate items behave;
-    costs a second rule and splits a paste at its line break instead
+V1_a_return_keeps_Forward:
+  decided: by the maintainer on 2026-09-26, the alternative - SplitLine
+    keeps Forward: Wond| + REMOTE + return reads WondREMOTE\n|, and a
+    checklist return at milk| after the other device appended " 2L"
+    reads "milk 2L" / "" - the appended text stays on its item and the
+    new row is empty, as Keep's separate items behave
+  cost: a second rule, one match arm (SplitLine maps Forward and hands
+    Forward to the rebase); a paste the shell sends as InsertText and
+    SplitLine pieces is placed by two rules at its line break. If the
+    property test's operations include SplitLine, its model places a
+    return after the remote text, as today
+  was_the_default: SplitLine tying like a keystroke (Wond\n|REMOTE;
+    "milk" / " 2L"), for one rule over every insertion
 V2_the_rule_verbatim:
   default: B094's rule exactly (after only where `before` is a line's
     start in the document)
@@ -437,6 +446,6 @@ impact: 3        # unchanged: a one-keystroke window, now also the reverse race
 confidence: 7    # unchanged
 ease: 4          # unchanged: two files of core and four test flips
 ICE: 84
-ai_confidence: 3 # V1 and V2 grew the acceptance criteria and are not yet
-                 # put to the maintainer; unvetoed, it is a 5
+ai_confidence: 4 # V1 decided by the maintainer 2026-09-26 (a return keeps
+                 # Forward); V2 is not yet put; unvetoed, it is a 5
 ```

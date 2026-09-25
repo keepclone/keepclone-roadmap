@@ -1,5 +1,16 @@
 # Measure what restate() costs per writing command
 
+> **Folded into T027** by the maintainer on 2026-09-26. T027's harness
+> takes this measurement (restate at N = 1,000 and 10,000, nothing owed
+> and one picture owed), and the acceptance criteria below that still
+> matter (the figure and its method on the status page, the owed walk's
+> share as its own number, `B107`'s V2 fold only if the figure asks)
+> are copied into T027's. Nothing is left to do here; the status is the
+> maintainer's to set. The text below is kept as the record of what
+> was asked, including the reason it was once kept apart ("folding them
+> together would hide which one paid"), which T027's before-and-after
+> on one base answers.
+
 # Abstract
 
 Every writing command ends in `restate()`, which is about six reads of

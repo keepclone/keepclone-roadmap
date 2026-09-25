@@ -4,7 +4,7 @@ status: backlog
 epic: E02
 milestone: v2
 abstract: >-
-  After B094 the held caret stays before a remote insert at the caret, but an operation the shell computed against a view older than that insert still lands after it (the view log's tie, Anchoring::Forward and the entry going first in rebase), so a keystroke typed in the one-keystroke window before the reconcile splits the word: `Wond|` plus a remote `REMOTE` plus `e` reads `WondREMOTEe`. The maintainer decided to fix it: insertion points take B094's caret rule, and both halves of the rebase take the same tie
+  After B094 the held caret stays before a remote insert at the caret, but an operation the shell computed against a view older than that insert still lands after it (the view log's tie, Anchoring::Forward and the entry going first in rebase), so a keystroke typed in the one-keystroke window before the reconcile splits the word: `Wond|` plus a remote `REMOTE` plus `e` reads `WondREMOTEe`. The maintainer decided to fix it: a typed insertion takes B094's caret rule, a return keeps Forward as Keep does, and both halves of the rebase take the same tie
 components:
   - core
 depends_on:
@@ -16,6 +16,7 @@ ICE: 84
 evidence_confidence: 7
 consistency: 7
 created: 2026-09-24
-ai_confidence: 3
+updated: 2026-09-26
+ai_confidence: 4
 ai_confidence_reason: >-
-  Prepared 2026-09-25 against d04fe2b: the maintainer's rule is derived case by case (the plan's table), the per-operation tie is carried from the mapping to both halves of the rebase, and the refined line-start rule is rejected on evidence (it turns the automatic list marker red). The acceptance criteria grew by the reverse race, the return at the tie (V1, SplitLine takes the rule) and the named test flips; V1 and V2 (the rule verbatim, with its paste cost) are defaults not yet put to the maintainer. Unvetoed, it is a 5.
+  Prepared 2026-09-25 against d04fe2b; the maintainer decided V1 on 2026-09-26 (a return keeps Forward, Keep's way: the new row is empty and the other device's text stays on its item), and the acceptance criteria and the plan's tests follow it. V2 (B094's rule verbatim, with its paste cost) is still a default not put to the maintainer; unvetoed, it is a 5.

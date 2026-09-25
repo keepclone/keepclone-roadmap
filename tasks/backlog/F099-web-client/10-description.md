@@ -115,6 +115,12 @@ the whole document on every operation. A shell sending one command per
 keystroke drops frames, and no work on the boundary changes it. `T024`
 fixes it and this task depends on it.
 
+**Its first unit is Phase 3 of the sync redesign** (the maintainer's
+decisions of 2026-09-26; `doc/design-notes/2026-09-26-sync-off-the-command-path.md`):
+the worker's mailbox takes the same lane rule as the phone's actor
+(F150, F151), I/O-class commands parked and every other command served
+meanwhile.
+
 # Goal
 
 A person can open the web client in a browser, enrol, unlock, write and
