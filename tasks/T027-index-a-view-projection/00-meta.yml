@@ -1,6 +1,6 @@
 id: T027
 title: "Give a projection an index so a view does not decode every note"
-status: backlog
+status: ready
 epic: E04
 milestone: v2.0
 abstract: >-
@@ -10,6 +10,7 @@ components:
 depends_on:
   - F107
   - B117
+  - B143
 impact: 8
 confidence: 7
 ease: 3
@@ -22,4 +23,4 @@ created: 2026-09-21
 updated: 2026-09-26
 ai_confidence: 4
 ai_confidence_reason: >-
-  The maintainer answered the veto on 2026-09-26 (option A, everything V1 with no format stamp, T040 folded in, the same database file, ADR-0016 r5 reworded without a revision), which grew the acceptance criteria; the whole-Note entry with serde and the frame targets were not objected to but not named in the answer. The maintainer reading the adjusted plan would make it a 5.
+  The maintainer answered the veto on 2026-09-26 (option A, everything V1 with no format stamp, T040 folded in, the same database file, ADR-0016 r5 reworded without a revision) and the plan was re-grounded at b4eb290 against B117, B118, T086, T084 and B143's migration 0006 (this task is 0007); five implementation defaults (V1-V5 in the plan: step number, serde derives, compaction's one decode, a failed fill, trigger scope) are open to veto and not yet read by the maintainer. The maintainer reading them would make it a 5.

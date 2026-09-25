@@ -36,7 +36,8 @@ between two keystrokes in another one.
 ## The readers
 
 Every path that decodes every held note to learn a few fields of it.
-The plan's Analysis has each with its file and line at f39b230; in
+The plan's Analysis has each with its file and line at b4eb290
+(re-read 2026-09-26, after B117, B118, T086 and T084 landed); in
 short:
 
 ```yaml
@@ -58,7 +59,8 @@ must decode what they edit. The notice and label passes read no note.
 execution (2026-09-25, `50-result.md`, Findings) left
 `write_note_removing_blob` and `write_copy_onto_note` walking every
 note with `blobs::addresses_notes_name`, which decodes the open row
-as well (`keepclone-sync/src/engine.rs:732-761, 773-804` at 26eabe0; the walks at :752 and :796).
+as well (`keepclone-sync/src/engine.rs:760-787, 801-832` at b4eb290;
+the walks at :780 and :824).
 They are the plan's R8 and R9. They are rare commands and not part of
 a tick, but the plan's walk ("the open note from the kept copy or a
 decode") should read the kept copy for them too, as `not_on_device`
@@ -147,15 +149,21 @@ work.
 ## Where the neighbours stop
 
 ```yaml
-B117  the open note's decodes in a tick and the transfer's extra walks;
-      lands first (note_rows_decoded, the one transfer walk)
-B118  a reopened note's session; another decode site (for editing)
+B117  done (26eabe0): the open note's decodes in a tick, one transfer
+      walk (blobs::notes_naming inside the free), note_rows_decoded
+B118  done (2b7ba28): a reopened note's session, for_editing
+T086  done (1856b1a): the trash check reads one register
+      (Account::note_meta) and builds no Note
+T084  done (22b9660): from_local decodes its change store once; this
+      task lowers the number of from_locals, not their cost
+B144  lands before (the maintainer's order): request timeouts and a
+      transfer budget in transfer.rs and http/native.rs; no schema
+B143  lands before: migration 0006 (sync_waiting) and pending_import
+      dropped; this task's step is therefore 0007
 T055  the checkpoint and the first write after it
-T040  restate's cost: folded in here (2026-09-26)
-T086  the trash check building the open note's whole Note per keystroke
-T084  every from_local decoding its change store twice (reaches_cut);
-      this task lowers the number of from_locals, not their cost
+T040  restate's cost: folded in here (2026-09-26), cancelled
 B136  a write that changes nothing dropping the open note's kept copy
+F150  after this task: parks the transfer pass at the network
 ```
 
 Added 2026-09-25, from `B118`'s execution (`50-result.md`, Follow-up):
