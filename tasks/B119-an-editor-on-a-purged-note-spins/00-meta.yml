@@ -1,6 +1,6 @@
 id: B119
 title: "Stop an editor open on a note purged elsewhere asking for it forever, and point it at the copy"
-status: ready
+status: review
 epic: E01
 milestone: v2
 abstract: >-
