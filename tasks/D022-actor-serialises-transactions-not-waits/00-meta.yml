@@ -1,6 +1,6 @@
 id: D022
 title: "Record that the actor serialises storage transactions, not network waits"
-status: ready
+status: review
 epic: E01
 milestone: v2.0
 abstract: >-
