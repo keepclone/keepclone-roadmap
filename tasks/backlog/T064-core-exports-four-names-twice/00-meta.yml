@@ -2,7 +2,7 @@ id: T064
 title: "Give the core's document and message types distinct bare names"
 status: backlog
 epic: E07
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The core's crate root re-exports the document's Note, Line, Heading and Mark while the message vocabulary declares four different types of the same names, and flutter_rust_bridge keys types by bare name and picks one at random on a tie - the HeldRow trap again, unchecked for these four
 components:

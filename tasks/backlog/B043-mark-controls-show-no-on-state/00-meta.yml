@@ -2,7 +2,7 @@ id: B043
 title: "Show the bold, italic and underline controls as on"
 status: backlog
 epic: E02
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The heading buttons light up when the caret is in a heading and B, I and U never do, because whether a mark is on under the caret is the editor session's own state and no message answers it
 components:

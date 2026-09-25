@@ -2,7 +2,7 @@ id: T075
 title: "Move the sort and layout writes out of CoreSync, and test the sort's refusal sentence"
 status: backlog
 epic: E07
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   setNoteSort and setNoteLayout sit in the CoreSync extension though they are device settings, by accident; and the sentence the list says when a sort write is refused has no list-screen test
 components:

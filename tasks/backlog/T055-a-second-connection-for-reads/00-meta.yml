@@ -2,7 +2,7 @@ id: T055
 title: "Take the checkpoint off the thread a keystroke waits on"
 status: backlog
 epic: E07
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The storage crate has one connection, so emptying the log at the end of a pass and resealing a forking pull's pictures both stand in front of the next keystroke - a frame or two every five seconds, and a third of a second on a multi-picture fork. B117 measured the checkpoint at 7.5 ms (N=20) and 13-21 ms (N=100), and the first write after it paying the log's restart (~3.5-4 ms flat), which makes the first keystroke after a tick 3.6-5.1x a steady one at N=1 on a file
 components:

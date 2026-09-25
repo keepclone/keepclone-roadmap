@@ -2,7 +2,7 @@ id: F148
 title: "Offer Undo on the list after the editor trashes a note"
 status: backlog
 epic: E09
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   When the editor's more sheet trashes a note, the editor closes and the list says nothing; the old client said "Note moved to trash" with an Undo over the list (F049), and Keep offers the same Undo in a snackbar, so a trash from the editor is the one trash in this shell with no way back from where the person lands
 components:

@@ -2,7 +2,7 @@ id: B052
 title: "Take the list's first draw through the same gate as the rest"
 status: backlog
 epic: E11
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   open() listens for events and then draws directly instead of through _drain, so a change arriving during that first draw runs a second one beside it - double the count and window traffic, and two splices that can land out of order
 components:

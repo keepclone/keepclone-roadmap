@@ -2,7 +2,7 @@ id: T080
 title: "Let the list's back test fake admit a labelled note to Notes, as the core does"
 status: backlog
 epic: E07
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   notes_list_back_test.dart's _Keep fake keeps a labelled note out of Notes, where the core's admits puts every live unarchived note in Notes whatever it carries; the back tests pass against a core that does not exist, and a test telling Notes from a label's view by the labelled note would pass for the wrong reason
 components:

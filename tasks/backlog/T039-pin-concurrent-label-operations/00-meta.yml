@@ -2,7 +2,7 @@ id: T039
 title: "Pin concurrent label operations at the application layer"
 status: backlog
 epic: E08
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The application layer's one label test settles between every operation, so the cases where a name can actually be lost across devices - rename against trash, purge against a rename elsewhere - are pinned in no application test
 components:

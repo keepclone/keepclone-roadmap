@@ -2,7 +2,7 @@ id: D013
 title: "Point the client decisions at the shell that implements them"
 status: backlog
 epic: E06
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   ADR-0039 and ADR-0032 bind frontend/ paths alone, so cairn adr for hands an agent working in mobile/ neither of the two decisions that govern the editor and the sync surface it is building
 components:

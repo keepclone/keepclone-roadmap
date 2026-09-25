@@ -2,7 +2,7 @@ id: B125
 title: "Say in the copy review's lead what the person is choosing between"
 status: backlog
 epic: E01
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The old client's comparison lead ended in the choice - 'Keep the one you want, or keep both as separate notes.' - and mobile's copyReviewLead says only why the copy exists, so the screen explains the cause and leaves the reader to find the question in the buttons; the lead is also drawn over the copy standing alone, where only Keep both is offered and a sentence naming a keep-one would be wrong
 components:

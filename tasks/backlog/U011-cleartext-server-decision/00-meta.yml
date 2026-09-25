@@ -2,7 +2,7 @@ id: U011
 title: "Decide whether the app offers a cleartext http:// server"
 status: backlog
 epic: E04
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The core reaches a plain http:// server from a release build and nobody has decided whether it should: ADR-0042 records the measurement and takes no position, so the enrolment screen has no rule to follow
 components:

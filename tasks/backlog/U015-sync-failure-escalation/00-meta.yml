@@ -2,7 +2,7 @@ id: U015
 title: "Decide how far a sync failure that never ends is escalated"
 status: backlog
 epic: E01
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   Three points found preparing B091, all in ADR-0032's territory: a pass refused forever at its push never escalates past Blocked, a local fault that persists only ever says try again, and a restart forgets a failing streak (the old client too)
 components:

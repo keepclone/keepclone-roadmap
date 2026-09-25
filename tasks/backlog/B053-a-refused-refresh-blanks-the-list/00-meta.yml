@@ -2,7 +2,7 @@ id: B053
 title: "Keep the notes on screen when a refresh is refused"
 status: backlog
 epic: E11
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   Recovering from a dropped view empties the held cards before it knows the recovery will work, so a refusal on the redraw that follows leaves the notifier holding nothing and the list flashes to empty
 components:

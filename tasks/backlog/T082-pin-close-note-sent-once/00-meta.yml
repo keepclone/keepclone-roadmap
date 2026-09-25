@@ -2,7 +2,7 @@ id: T082
 title: "Pin that the editor sends CloseNote once, whatever ends it twice"
 status: backlog
 epic: E07
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   OpenNoteEditor._closeSession sends CloseNote only once, behind its _sessionClosed flag, and nothing tests the flag: B120's second review deleted it and test/notes/editor/ stayed green. It is what stops a second CloseNote when trash or delete forever follows leave(), or when trash is tapped twice (_leaving sets _left but never checks it). A test that ends the editor twice and counts one CloseNote pins it
 components:

@@ -2,7 +2,7 @@ id: B139
 title: "Keep a label or colour sheet left open over the editor's lock from writing, and say why"
 status: backlog
 epic: E02
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   B133 locks the editor when the core stops reading its note, but a sheet already open over it stays up. The label sheet writes over the screen's own client, not the session's (note_editor_screen.dart:438-443), so it passes the lock: refused under NoAccount (the sheet says so), carried out under an Internal fault on a note the editor no longer reads. The colour sheet's pick is refused by _changed (open_note_editor.dart:1665) and dropped without a word by onChosen (note_editor_screen.dart:721), and the lock's own snackbar landed under the modal sheet
 components:

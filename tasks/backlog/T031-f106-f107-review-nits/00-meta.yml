@@ -2,7 +2,7 @@ id: T031
 title: "Tidy what the core application-API reviews noted"
 status: backlog
 epic: E07
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The F106, F107, F108, T026 and F109 reviews each left a list of small wrongs — over-long lines, a drifted diagram, comments narrating history nothing has shipped to justify, docs describing behaviour the code does not have, and code shapes that are misleading rather than broken
 components:

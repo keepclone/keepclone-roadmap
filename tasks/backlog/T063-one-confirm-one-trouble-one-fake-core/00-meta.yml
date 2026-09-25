@@ -2,7 +2,7 @@ id: T063
 title: "Keep one yes/no dialog, one trouble widget and one withholding fake core"
 status: backlog
 epic: E07
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The notes list and its screens carry three copies of the same yes/no dialog, two private trouble widgets and, in the tests, three copies of the withholding fake core; one of each is what the next screen should find
 components:

@@ -2,7 +2,7 @@ id: F133
 title: "Let a nested item be moved after its last sibling"
 status: backlog
 epic: E10
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   A nested checklist item cannot be dragged or moved down to after its last sibling: the core's drag takes the level of the row below the gap, so that gap flattens it, and the sibling below has to be moved up instead
 components:

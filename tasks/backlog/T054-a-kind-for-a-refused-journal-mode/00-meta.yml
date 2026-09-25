@@ -2,7 +2,7 @@ id: T054
 title: "Give a refused journal mode a kind of its own"
 status: backlog
 epic: E07
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   A database that will not take a write-ahead log reaches a shell as the catch-all database error with the mode in its message, so nothing on the shell side can tell that one refusal apart and act on it
 components:

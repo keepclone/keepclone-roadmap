@@ -2,7 +2,7 @@ id: T081
 title: "Let the fake server purge nothing where nothing was stored, as the backend does"
 status: backlog
 epic: E07
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The core tests' fake server writes a tombstone for every purge, while the backend writes none when no version was stored; once B116's refusal of a push for a tombstoned record exists, the fake refuses a push the backend would store, and a core test built on a purge of nothing would assert a refusal the real server never gives
 components:

@@ -2,7 +2,7 @@ id: B047
 title: "Bring the core back in one call after its thread dies"
 status: backlog
 epic: E07
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The first start() after the actor thread has died answers Stopped and only empties the slot, so a shell has to call start() twice to get a working core - and no test drives that sequence
 components:

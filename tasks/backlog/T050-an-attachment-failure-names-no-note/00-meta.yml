@@ -2,7 +2,7 @@ id: T050
 title: "Stop an attachment failure carrying an empty note id"
 status: backlog
 epic: E07
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   attachment_bytes maps every error through editor_failure with an empty note id, so the day that call can fail with a note-scoped error a shell is handed a failure naming a note that does not exist
 components:

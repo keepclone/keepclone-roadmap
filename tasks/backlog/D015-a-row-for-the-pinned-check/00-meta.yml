@@ -2,7 +2,7 @@ id: D015
 title: "Give the pinned-sections check a row in the toolbox"
 status: backlog
 epic: E06
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The check that no card's own pinned flag decides a section is a grep run by hand in one task's gate and recorded nowhere, so nothing tells the next reviewer to run it
 components:

@@ -2,7 +2,7 @@ id: T036
 title: "Pin that a refused command changes nothing, in every phase"
 status: backlog
 epic: E03
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   Only one out-of-phase test asserts that nothing moved on disk or in the SecureStore; the Enrol cases while Open and the NoAccount cases assert the Failure alone - and CreateAccount is accepted in the Open phase while the page's chart does not list it
 components:

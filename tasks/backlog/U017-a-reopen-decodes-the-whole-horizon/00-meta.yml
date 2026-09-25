@@ -2,7 +2,7 @@ id: U017
 title: "Decide whether a note's row gets a second stored form, so a reopen stops decoding every change the horizon holds"
 status: backlog
 epic: E15
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   Opening a note decodes its row, and the row holds every change inside the ninety-day horizon, so the reopen costs about 1.74 µs for every keystroke it holds on the host (likely 3-5x on a phone): a note typed into every day for three months opens noticeably slower than a fresh one, which Keep never shows. B118 bounds the reopen but cannot remove the term; only a second stored form beside the row (the state alone, or the editing form) would, and that is a storage decision
 components:

@@ -2,7 +2,7 @@ id: T046
 title: "Pin the editor's offset unit on the target the browser builds"
 status: backlog
 epic: E07
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   Every application submodule is compiled out on wasm32, so the offset transform B041 rests on is never built or run for the browser and the claim that its unit is the Unicode scalar is argued from crate features alone
 components:

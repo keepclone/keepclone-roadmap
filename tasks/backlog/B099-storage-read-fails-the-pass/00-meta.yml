@@ -2,7 +2,7 @@ id: B099
 title: "Let an odd answer to the storage read leave the transfer pass alone, as its doc says"
 status: backlog
 epic: E15
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   read_storage's doc says a read that does not come back changes nothing, but an answer the HTTP layer does not classify turns into an Err that refuses the whole transfer pass; and no test can put a local storage fault in the middle of a pass to pin paths like this one
 components:

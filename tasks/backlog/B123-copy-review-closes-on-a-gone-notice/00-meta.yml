@@ -2,7 +2,7 @@ id: B123
 title: "Close the copy review, and drop its banner, when its notice is already gone"
 status: backlog
 epic: E01
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   When a copy's notice is already gone (answered on another path, or the copy deleted for good) the review says 'This copy has already been dealt with.' and stays open, every button refusing again; the banner keeps the notice too, because SyncPresence.acknowledge throws before it re-reads the notices. Shipped behaviour that F127 keeps
 components:

@@ -2,7 +2,7 @@ id: T079
 title: "Let the checklist tests' fake core answer a caret to every insert and delete, as the core does"
 status: backlog
 epic: E07
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The editor tests' fake cores answer no caret to an edit unless a test says so, while the real core answers one to every insert and delete; a test that types and then reconciles therefore cannot see the class of fault B103 fixed, and only a test that knows to opt in does
 components:

@@ -2,7 +2,7 @@ id: B059
 title: "Mark the copied recovery kit as sensitive"
 status: backlog
 epic: E05
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The kit's copy button uses a plain Clipboard.setData, so SwiftKey offers the whole kit as a paste chip in any app afterwards and One UI's clipboard history keeps it
 components:

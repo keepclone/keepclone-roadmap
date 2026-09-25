@@ -2,7 +2,7 @@ id: T076
 title: "Give each checkout its own cargo target"
 status: backlog
 epic: E04
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The checkouts share one CARGO_TARGET_DIR, and a build in one checkout has been served another checkout's compiled crates, so a test run can pass or fail on code that is not in the tree under test
 components:

@@ -2,7 +2,7 @@ id: D014
 title: "Write down the hold reasons the core actually has"
 status: backlog
 epic: E06
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The only page describing the outbox gate documents five hold reasons where the core has three, and it sits in the tree F117 freezes - so a shell reading it builds two reasons no screen can ever receive
 components:

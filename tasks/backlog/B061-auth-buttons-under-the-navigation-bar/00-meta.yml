@@ -2,7 +2,7 @@ id: B061
 title: "Keep the passphrase and devices screens' buttons clear of the navigation bar"
 status: backlog
 epic: E03
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The passphrase screen's Set passphrase button sits half under the navigation bar in portrait and cannot be scrolled clear, and in landscape the Devices screen's bottom button runs under the bar on the right
 components:

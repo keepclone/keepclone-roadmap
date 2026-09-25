@@ -2,7 +2,7 @@ id: B140
 title: "Say why the editor's Delete does nothing before the note has been read"
 status: backlog
 epic: E02
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The editor's More button is live before the first read answers, and under _CouldNotOpen when that read failed with trouble rather than a refusal (note_editor_screen.dart:546-549, editor_bottom_bar.dart:147-152). Its Delete asks the trash question with the account's window, and on a yes returns without a word because the editor takes no edits yet (_trash, :769-793, the `!_editor.acceptsEdits` return at :787). Pre-existing at 26eabe0
 components:

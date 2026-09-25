@@ -2,7 +2,7 @@ id: T038
 title: "Compare this device's own id when refusing to revoke it"
 status: backlog
 epic: E03
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The guard that stops a device revoking itself trusts the server's `current` flag on the listing, although the core holds its own device_id and the listing already carries one to compare it against
 components:

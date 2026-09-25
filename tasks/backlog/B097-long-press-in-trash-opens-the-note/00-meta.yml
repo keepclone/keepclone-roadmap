@@ -2,7 +2,7 @@ id: B097
 title: "Stop a long press on a card in the trash opening the note"
 status: backlog
 epic: E09
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   In the trash no gesture claims a long press, so it ends as a tap and opens the note in the read-only editor. Keep selects a trashed note on a long press; the old client (and F120) offered no selection in the trash
 components:

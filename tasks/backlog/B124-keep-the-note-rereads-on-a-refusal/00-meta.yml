@@ -2,7 +2,7 @@ id: B124
 title: "Read the copy review again when Keep the note is refused over a note that moved"
 status: backlog
 epic: E01
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   The copy review's Keep the note answers a refusal naming a note with the refusal sentence over a comparison drawn before the note moved, where Keep the copy reads both notes again; the note moving to the trash is not refused at all (Trash on the copy answers Done and both notes end in the trash); the catch-all sentence stands where NoteInTrash has none; and a refusal landing after back is dropped unsaid
 components:

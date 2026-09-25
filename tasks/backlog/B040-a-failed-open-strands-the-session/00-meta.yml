@@ -2,7 +2,7 @@ id: B040
 title: "Recover the session when Open fails part-way"
 status: backlog
 epic: E03
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   Open moves the Storage through a consuming transition, so a keychain that is briefly unavailable or a bootstrap error strands the session holding no database: every later command answers Internal while the phase still reads Enrolled, until the process restarts
 components:

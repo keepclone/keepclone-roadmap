@@ -2,7 +2,7 @@ id: T071
 title: "Pause the list's view under the sync screen and any route pushed over it"
 status: backlog
 epic: E07
-milestone: v2.0
+milestone: v2.1
 abstract: >-
   SyncStatusAction pushes the sync screen without the list's pausedDuring, so the list's view keeps reprojecting under it, and once F135 opens an editor from the sync screen it reprojects on every keystroke; correct, only slower
 components:
