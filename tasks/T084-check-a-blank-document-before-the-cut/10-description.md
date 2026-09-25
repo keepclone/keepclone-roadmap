@@ -57,18 +57,31 @@ may not be worth a change of its own.
   how a session is opened (`for_editing`). It lands first. This task
   is re-read against the import path `B118` leaves.
 
-## Open questions
+## Answered in preparation
 
-- `decode_import_blob_meta(bytes, true)` verifies the checksum. Does
-  `LoroDoc::import` verify it too? If it does not, skipping the
-  metadata on a blank document also skips that check. A malformed row
-  would then fail inside `import` rather than at `reaches_cut`, and it
-  must still come out as `DocumentError::MalformedBytes`
-  (`document.rs:623, 631`).
-- A delta imported into a document that is not blank (every keystroke's
-  merge into the kept copy) also decodes its updates twice, through
-  `decode_updates_blob_meta`. A delta is small. Is it worth a check
-  on the mode before the metadata?
+- **`LoroDoc::import` repeats every check the metadata makes.** It
+  parses the header with the checksum (`loro.rs:614`), decodes the same
+  change store with the same per-block checksums or the same updates,
+  and refuses the same outdated modes; a failed snapshot import resets
+  a blank document to empty (`fast_snapshot.rs:250-254`). So a
+  malformed row still comes out as `MalformedBytes` from `import`, and
+  the document stays blank. What changes is `reaches_cut`'s own answer
+  for a blank document and unreadable bytes: `None` today, `Some(true)`
+  after. That `None` is the throwaway decode, so no reorder that skips
+  the decode keeps it.
+- **Loro exposes the mode and start frontiers only through
+  `decode_import_blob_meta`** (`loro/src/lib.rs:202`). For updates it
+  parses every change (`fast_snapshot.rs:569-612`), not lazily.
+- **A delta into a document that is not blank keeps its metadata
+  read.** Checking the mode first would mean reading Loro's header by
+  hand. It is a finding (the plan's Findings), not this task: it
+  matters for B118's second import of a compacted row, not for a
+  keystroke's delta.
+- **`MapRecord` has the same order** (`map_record.rs:266-274`,
+  `cuts_where_this_record_starts`), and gets the same reorder.
+- **B118's `for_editing` imports a full row's updates into a blank
+  document**, so it pays the doubled parse of every change today, and
+  the reorder removes that too.
 
 # Goal
 
@@ -77,16 +90,20 @@ not blank is still refused a checkpoint whose cut it does not reach.
 
 # Acceptance Criteria
 
-- The share of `from_local` spent in the metadata decode is measured on
-  the host before the change, for a fresh note and for one holding
-  1,600 keystrokes. The figure is in the log.
-- `reaches_cut` answers a blank document without decoding the blob,
-  and a test pins that a document that is not blank still gets
-  `BehindCut` for a shallow snapshot whose start it does not hold.
-- A malformed row still decodes to `DocumentError::MalformedBytes`,
-  pinned by a test.
-- The measurement is re-run after the change.
-- The core gate in `core/CLAUDE.md` is clean.
+- `from_local` of the 200-line note and B118's reopen are measured in
+  release before the change, fresh and compacted, from 0 to 1,600
+  keystrokes, and again after it. Both runs are in the log.
+- `reaches_cut` and `cuts_where_this_record_starts` answer a blank
+  document without reading the blob, pinned by a test that is red if
+  the metadata is read first.
+- `Document::import`, `from_local` and `from_checkpoint` answer the same
+  in every row of the plan's case table: blank, compacted, full
+  history, a root exactly at the cut, behind the cut, and unreadable
+  bytes. A document that is not blank still gets `BehindCut` for a
+  shallow snapshot whose start it does not hold. A malformed row still
+  gives `DocumentError::MalformedBytes` and leaves a blank document
+  blank.
+- No message change; the core gate in `core/CLAUDE.md` is clean.
 
 # Evidence
 

@@ -1,22 +1,23 @@
 id: T084
 title: "Ask whether the document is blank before decoding a row's change store to find its cut"
-status: backlog
+status: ready
 epic: E02
 milestone: v2
 abstract: >-
   horizon::reaches_cut asks Loro for the blob's metadata, which decodes the whole change store into a throwaway document, and only then checks whether the importing document is blank, the one case that needs no answer; every from_local (every note-row decode: a reopen, a read, a seal, a pull, an index miss) imports into a blank document, so each decodes its row's change store twice. Checking for a blank document first is a reorder; what it saves is unmeasured
 components:
   - core
-depends_on: []
+depends_on:
+  - B118
 impact: 5
-confidence: 5
+confidence: 6
 ease: 8
-ICE: 200
-evidence_confidence: 8
+ICE: 240
+evidence_confidence: 9
 consistency: 8
 derives_from:
   - ADR-0040
 created: 2026-09-25
 ai_confidence: 3
 ai_confidence_reason: >-
-  The order is read at the line at 26eabe0 and in loro-internal 1.16.0, so the double decode is certain; its share of a from_local is unmeasured (the change store is imported lazily, so it may be small), and whether skipping the metadata also skips a checksum check doc.import would not repeat is not established. A measurement of the share, filed without the maintainer, would raise it.
+  Grounded in the code at 26eabe0, B118's f92ec12 and loro 1.16.0: LoroDoc::import repeats every check the metadata makes, so the reorder keeps Document::import's answer in every row of the case table. Prepared without the maintainer, though: reaches_cut's own answer changes for a blank document given unreadable bytes (None to Some(true)); MapRecord's twin is in scope; the pin is the crate's first #[cfg(test)] unit test; the reorder lands whatever the measured share; the non-blank updates read is left as a finding. All taken under veto. The maintainer's answers would raise it.
