@@ -269,3 +269,115 @@ The compacted reopen is dearer than before at N = 0 (3474 against
 lazy decode of a short history, and grow more slowly. Memory was not
 measured; the kept copy and the session each hold a parsed history of
 one note.
+
+## Review round 2
+
+Rebased onto 4c15ab2 (B133, mobile only): no conflict.
+
+### A correction to step 1: imports fragment in any form
+
+F2 as asked ("merge N edits into an open record, assert the copy's
+pieces small") cannot pass: the kept copy held 301 pieces after 300
+merged keystrokes, decoded twice, taken in for editing once. **Loro
+keeps every imported delta as a piece of its own whatever form the
+document holds**; only a document that typed its text, or took its
+whole history in by one import, holds a run as one piece. Step 1's
+split did not show it because its marks (N = 400, 800, ...) fall on the
+reopens, so the kept copy was read just after it had been rebuilt.
+
+What that changes:
+
+- The session is unaffected: it types, and it is opened for editing.
+- The kept copy still grows a piece per keystroke within a session.
+  Opened for editing, it starts each session from few pieces, so the
+  row carries the pieces of the current session only instead of every
+  session's; that is the halved `kept.export_local` slope step 1
+  measured (0.109 -> 0.053 with a rebuild every 400), and it is what
+  keeps the next reopen's decode short. Arm A's residual (the copy's
+  export, 0.097 µs/ks with no reopen) is this within-session growth:
+  T085's term, not this task's.
+- The trap, `for_editing`'s and `held_as`'s docs and `sync.md` said the
+  fragmentation belonged to the snapshot-decoded form; they now say
+  what is true.
+
+### The findings
+
+```yaml
+F1 account/notes.rs #[cfg(test)]
+   a_note_opened_over_a_row_written_keystroke_by_keystroke_holds_few_pieces:
+   300 writes while the note is closed (a fragmented row, as a pass's
+   imports leave it), open, the session's pieces <= 20 and its note the
+   stored one. Mutation, open_session back to the lazy decode: red,
+   "the session holds 301 pieces"
+F2 engine.rs tests
+   the_copy_of_a_note_opened_over_a_fragmented_row_holds_few_pieces:
+   the row fragmented while closed, open, one keystroke, the copy's
+   pieces <= 20. Mutation, held_as a no-op: red, "302 pieces".
+   the_copy_grows_a_piece_a_keystroke_within_a_session pins the
+   correction above (> 300 pieces in the copy, <= 20 in the typed note)
+F3 checklist_row(true) ticks line 3 on day 60, inside the horizon, so
+   the compacted row imports twice. Mutation, the undo manager
+   installed between the two imports (and not after): both T6 tests red
+F4 merge_edit decodes as before and calls held_as only after the
+   applied check, and only on a document it decoded (decoded_here);
+   take, keep and the early return unchanged. Counted:
+   KeptDocuments::opened_for_editing, and
+   a_write_that_applies_nothing_builds_no_editing_form. Mutation,
+   held_as back before the import: red (left 1, right 0)
+F5 taken off, not documented: for_editing takes the watch off the
+   decoded document before the checkout and puts it on the document it
+   answers; the sink is shared as before.
+   a_watched_compacted_note_opened_for_editing_reports_only_what_follows.
+   Mutation, the watch left on: red, the checkout reported as
+   [Retain(5), Delete(310)]
+```
+
+### The gate, round 2
+
+`cargo fmt --check`: clean. `cargo clippy --all-targets -- -D
+warnings`: `Finished`, no warning. `cargo test`: all green; against the
+branch point's baseline:
+
+```text
+keepclone-core lib         16 -> 17   (F1)
+account_sync               19 -> 20   (T3)
+keystroke_over_a_session   2 passed, 4 ignored -> 2 passed, 6 ignored
+reopened_for_editing       new, 8     (T2, T4-T6, F5)
+keepclone-sync lib         4 -> 7     (F2 x2, F4)
+every other binary         unchanged
+```
+
+```text
+grep -n for_editing account/notes.rs   581: self.hold_session(note_id, stored.for_editing()?);
+git diff --stat 4c15ab2 -- messages.rs bindings keepclone-storage mobile frontend   (empty)
+git diff --stat 4c15ab2 -- horizon.rs compact.rs document.rs                        (empty)
+grep -rn compact_change_store core/crates                                            (nothing)
+cairn context loro/document.rs   lists "A note reopened for editing takes its history in as updates"
+```
+
+The release row, once (load 5.9 at the start, 2.8 at the end; arm A
+5462 -> 5607, within 3% of round 1's run 3):
+
+```text
+facade            Edit slope  ratio  Note read      close+open us
+A fresh           0.113       1.03   202 -> 197     -
+C reopen/400      0.015       1.00   203 -> 205     1228 1518 1687 1837
+D shallow start   0.123       1.04   294 -> 285     -
+H shallow+reopen  0.084       1.03   293 -> 296     4136 3885 4472 5195
+G no view         0.031       1.03   206 -> 196     -
+account           edit_note          note           close+open us
+fresh             0.114 1.48         123 -> 121     -
+fresh, reopen     0.062 1.27         122 -> 122     1191 1421 1579 1787
+shallow           0.150 1.52         213 -> 206     -
+shallow, reopen   0.098 1.35         217 -> 215     3365 3810 4500 5121
+first edit after reopen, fresh:   1548 1792 2010 2179
+first edit after reopen, shallow: 3682 4278 5075 5595
+T1 (release): never closed 667 us, reopened 609 us, ratio 0.91
+tick: 6 rows (N = 1), 120 (N = 20) decoded per tick, early and late
+```
+
+Against the target, this run: C 0.015 <= 0.2, 1.00 <= 1.06, Note read
+1.01 <= 1.1; H 0.084, 1.03, 1.01: both met. Reopen at N = 1200: C 1687
+(2568 before), H 4472 (3491 before, 1.28x), both within S4's 2x. The
+Loro split repeats round 1's figures (session edit 0.292 -> 0.001
+µs/ks, lines 0.090 -> 0.000).
