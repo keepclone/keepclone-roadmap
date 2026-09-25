@@ -1,0 +1,21 @@
+id: B117
+title: "Stop a sync pass stalling the note being typed in every five seconds"
+status: ready
+epic: E02
+milestone: v2
+abstract: >-
+  While a note is open a sync pass and a transfer pass run every five seconds and between them decode the open note's grown row eight times and every other note seven times, whether or not anything changed; measured at 20 notes, the tick stalls typing 32 ms early in a session and 53 ms after 1,500 keystrokes against a 6 ms keystroke, a hitch Keep never shows
+components:
+  - core
+depends_on:
+  - B109
+impact: 6
+confidence: 7
+ease: 6
+ICE: 252
+evidence_confidence: 9
+consistency: 6
+created: 2026-09-24
+ai_confidence: 3
+ai_confidence_reason: >-
+  Measured by stage and the candidate prototyped (40-log.md), but prepared by a subagent without the maintainer: the split against T027/T040, the transfer's one walk, the conditional reproject, the new decode figure, the guard's rule and the target are settled only as proposals under the maintainer's veto. His answers raise it.
