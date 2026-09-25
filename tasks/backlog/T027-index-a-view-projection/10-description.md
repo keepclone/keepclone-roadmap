@@ -2,64 +2,167 @@
 
 # Abstract
 
-`F107`'s views build every card by reading every note whole, on every
-pass and every command, so a list costs a walk of the whole account.
+Every keystroke decodes every closed note at least twice: once for each
+open view's reprojection and once for the status's count of pictures not
+on the device, and a third time while a picture waits to go up. A sync
+tick does it four times, even after `B117`. Measured on the host in
+release: a steady keystroke costs 1.2-1.4 ms with one note, 5.6-6.7 ms
+with 20 and 24-27 ms with 100, and the difference is that decode, about
+0.12 ms a note a walk. A device-local index of what each note says,
+derived from the plaintext the device already holds, invalidated by the
+database and filled by whoever reads, takes it away.
 
 # Context
 
-`F107` builds the list side over `Account::notes()`, which answers every
-note in the account whole. A view reprojects from that on every pass and
-after every command — and a `ViewChanged` range is computed by diffing
-the cards the view last answered against its new ones, which needs the
-new ones first.
+## The finding
 
-That is the right baseline: it is correct, it has no cache to invalidate,
-and the cut it proves is the vocabulary, not the cost. At ten thousand
-notes it is a decrypt-and-decode of the account for a keystroke-adjacent
-command.
+`B109` found the constant ("every keystroke decodes every note twice",
+with 20 other notes). `B117`'s preparation split the tick by stage at
+N = 1, 20 and 100 (its `40-log.md`, "2026-09-25 — measurement"):
 
-`core/doc/architecture/application-api.md` — the page `F107` creates —
-names where an index belongs. This task fills that place, behind the
-command vocabulary, so nothing about the API a shell sees changes.
+```yaml
+host, release, ms          N = 1     N = 20    N = 100
+steady Edit                1.2-1.6   5.6-6.7   24-27    (2N decodes)
+tick after B117, of which
+  closed-note decodes      0         ~9        ~40      (4N decodes)
+first Edit after a tick    4.9-5.0   9.5-10.6  28
+```
 
-## Open questions
+Every figure that grows with N is `LoroDocument::from_local` over a
+closed note's row, whose cost follows the changes the row holds and not
+its bytes. Nothing a projection or a count reads of a note changes
+between two keystrokes in another one.
 
-- What the index holds: the card as projected, or the few fields the
-  sorts and filters order by, with the card built for a window only.
-- What keeps it honest across a sync pass that lands records the local
-  write funnel never saw.
+## The readers
+
+Every path that decodes every held note to learn a few fields of it.
+The plan's Analysis has each with its file and line at f39b230; in
+short:
+
+```yaml
+per keystroke:  every open view's projection (card fields); the picture
+                count (addresses); the owed and the refused lists while
+                a picture waits or was refused (addresses, trashed_at)
+per tick:       the same, and the transfer's walk (addresses,
+                updated_at; one walk after B117)
+per command:    CreateNote's rank above every note (rank); a move onto a
+                tied rank (rank); removing a picture, keeping a copy and
+                deleting a note (addresses); the trash window's warning
+                (trashed_at); a fork's copy (rank)
+```
+
+The label strips and compaction are not readers: they are writers that
+must decode what they edit. The notice and label passes read no note.
+
+## Settled in preparation (the maintainer's veto stands)
+
+- **The index is a device-local table the database invalidates.**
+  Triggers on `sync_records`, in the same migration step, remove a
+  note's entry when its row is inserted, when its `document` changes
+  and when it is deleted — inside the writing transaction. A reader
+  that finds no entry decodes the row once and writes it. No Rust
+  writer maintains the index, so a writer forgetting to is impossible
+  rather than tested against, and what any write costs is one later
+  decode: the stance the engine's kept copy already takes (`sync.md`,
+  "An open record's document is kept decoded between keystrokes").
+  Rejected: writers maintaining it, an in-memory cache, a second column
+  on `sync_records` (the plan says why).
+- **An entry holds the whole `Note` the document answers, and the
+  addresses it names.** The projection keeps building cards from a
+  `Note` exactly as today; the sync crate's walks read address rows and
+  no JSON. An entry is a pure function of its row's bytes. A format
+  stamp and a checked-in golden form keep an entry of an older shape
+  from being read as the new one.
+- **A note a shell holds open is never read from the index or written
+  into it**: its session answers the account and the kept copy the
+  engine, as today.
+- **No message changes.** `Card`, `Counted`, `ViewChanged` and `origin`
+  stay as they are; the index sits below `Account::notes()`, where
+  `application-api.md` ("What a reprojection costs") placed it.
+- **No ADR revision.** ADR-0016 decides cadence and durability, and an
+  index is neither an edit nor a schedule; its r5 ("triggers cannot be
+  trusted") is about lifecycle triggers a killed process never fires,
+  while a SQLite trigger runs inside the transaction that writes the
+  row and is lost only together with it. The rule goes to
+  `core/doc/architecture/storage.md` as a trap.
+- **T040 is answered here** if the maintainer merges it: its
+  measurement (restate at 1,000 and 10,000 notes, nothing owed and a
+  picture owed) is taken by this task's harness and written on the
+  status section.
+
+## Why v2, before F117
+
+The phone shell drives this at typing speed. A keystroke that costs
+25 ms at 100 notes is a limit the shipped app has now, and the
+maintainer's rule is that a known production limit is fixed in the
+work.
+
+## Where the neighbours stop
+
+```yaml
+B117  the open note's decodes in a tick and the transfer's extra walks;
+      lands first (note_rows_decoded, the one transfer walk)
+B118  a reopened note's session; another decode site (for editing)
+T055  the checkpoint and the first write after it
+T040  restate's cost: answered by this task's measurement if merged
+```
 
 # Goal
 
-A view answers a window and a count without decoding the notes outside
-it, and the order and the events it reports stay exactly what `F107`
-pinned.
+A steady keystroke and a tick that moves nothing decode no closed note,
+and a view answers the same cards, in the same order, with the same
+events, and the status the same figures.
 
 # Acceptance Criteria
 
-- The cost of a reprojection at 10 000 notes is measured before and
-  after, and both numbers are written down.
-- `F107`'s application tests pass unchanged: the same orders, the same
-  tie-breaks, the same `ViewChanged` ranges, the same `origin`.
-- A sync pass that lands a remote record is reflected in the next
-  window, with a test that fails if the index is only maintained by
-  local commands.
-- `core/doc/architecture/application-api.md` describes what the index
-  holds and what maintains it; `cd core && cargo fmt --check`,
-  `cargo clippy --all-targets -- -D warnings` and `cargo test` clean.
+- A steady keystroke into an open note, with closed notes, the notes
+  list and a label's view open and one picture owed, decodes no note row
+  — counted by `B117`'s `note_rows_decoded` in the ordinary `cargo test`
+  run, and failing at the base.
+- A sync pass and a transfer pass that move nothing decode no note row
+  once the index is filled; counted, and failing at the base.
+- A sync pass that lands a remote edit of a closed note is reflected in
+  the next window and in the picture count, with a test that fails if
+  the index is only maintained by local commands.
+- After every writer the plan lists (local edit, create, picture attach
+  and remove, copy kept, pull, tombstone, local delete, fork reset, fork
+  copy, compaction, label strip), every entry equals what a decode of
+  its row answers — a test per writer, and a dropped trigger turns one
+  red.
+- An empty index answers the same cards and fills itself: the second
+  projection decodes nothing. So does an entry of another format or one
+  that does not parse.
+- A deleted note leaves no entry behind: its plaintext goes with its
+  row, under the same `secure_delete` and checkpoint window.
+- `F107`'s application tests pass unchanged: the same orders,
+  tie-breaks, `ViewChanged` ranges and `origin`.
+- Measured in release, before and after on the same base: a steady
+  keystroke and a tick at N = 1, 20 and 100; a reprojection and a
+  restate at N = 1,000 and 10,000, with nothing owed and with one
+  picture owed. Targets: a steady keystroke at N = 100 at most twice the
+  N = 1 figure of the same run, and at N = 1,000 under a frame
+  (16.7 ms); a tick at N = 100, the checkpoint left out, under a frame.
+  The 10,000 figure is written down; over a frame, the log files the
+  finding and does not fold in a fix.
+- `core/doc/architecture/storage.md` says what the index holds, who
+  invalidates it and who fills it, with a `trap:`; `application-api.md`
+  carries the figures ("What a reprojection costs", and the status
+  section).
+- No message change; the core gate in `core/CLAUDE.md` is clean, and
+  the browser check still reaches the schema's version.
 
 # Evidence
 
-- `F107`'s `10-description.md` — `notes()` answering every note whole,
-  the windowed view, and the diff that computes a `ViewChanged` range
-- `core/crates/keepclone-core/src/account.rs` — the account the walk
-  goes through
-- `core/doc/architecture/application-api.md`, once `F107` has written it
-
-## Found by F107's review
-
-`names_of` in `core/crates/keepclone-core/src/application.rs` calls
-`Account::resolve_label` once per carried label per note, which re-reads
-the settings and labels records each time and defeats the map its own
-comment says is resolved once per projection; it also drops a resolve
-error silently. Folding the name into that map belongs with the index.
+- `B109`'s `40-log.md` ("The constant is T040's, and it is large here")
+  and `50-result.md`
+- `B117`'s `40-log.md`, the stage split at N = 1, 20, 100, and its plan
+  ("Rejected on the way": a card cache is T027's)
+- `core/crates/keepclone-core/src/application.rs` `project`,
+  `account/notes.rs` `notes`, `keepclone-sync/src/blobs.rs` (every
+  walk), `keepclone-sync/src/store.rs` `save_record` and
+  `forget_record` — the two functions every note row write goes through
+- `core/doc/architecture/application-api.md`, "What a reprojection
+  costs" and the kept copy's count trap
+- The `names_of` finding from `F107`'s review was fixed by 43350c6
+  (`resolve_all`, one read of the labels record per projection); it is
+  not this task's.

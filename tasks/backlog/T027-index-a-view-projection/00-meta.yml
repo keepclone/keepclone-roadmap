@@ -4,20 +4,21 @@ status: backlog
 epic: E04
 milestone: v2
 abstract: >-
-  F107's views build every card by reading every note whole, on every pass and every command, so a list costs a walk of the whole account
+  Every keystroke decodes every closed note two to four times (each open view's projection, the picture count, the owed list) and a tick four times after B117: 5.6-6.7 ms a keystroke at 20 notes, 24-27 ms at 100; a device-local index the database invalidates and readers fill takes the decode away
 components:
   - core
 depends_on:
   - F107
-impact: 6
+  - B117
+impact: 8
 confidence: 7
-ease: 4
+ease: 3
 ICE: 168
-evidence_confidence: 7
+evidence_confidence: 9
 consistency: 8
 derives_from:
   - ADR-0038
 created: 2026-09-21
-ai_confidence: 2
+ai_confidence: 3
 ai_confidence_reason: >-
-  Drafted against F107's description rather than code, because the projection and the page naming the index do not exist yet; what the index holds and what maintains it are both open, and the cost is reasoned rather than measured.
+  Grounded in the code at f39b230 and in B109's and B117's measurements, but prepared without the maintainer: the trigger-invalidated table, the whole-Note entry with serde in keepclone-document, T040's merge, the targets (N=1,000 under a frame, 10,000 recorded only) and no ADR revision are taken under veto; the maintainer's answers would raise it to 5.
