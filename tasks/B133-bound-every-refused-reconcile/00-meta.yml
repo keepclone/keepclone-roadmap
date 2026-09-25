@@ -1,6 +1,6 @@
 id: B133
 title: "Stop an editor re-reading its note without end on any refusal a read cannot cure"
-status: ready
+status: review
 epic: E02
 milestone: v2
 abstract: >-
