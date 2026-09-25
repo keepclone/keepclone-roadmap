@@ -1,17 +1,20 @@
 id: T088
 title: "Keep the shared host's load from failing the plain cargo test gate"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v2
+abstract: >-
+  Two wall-clock ratio guards in keystroke_over_a_session.rs run in every cargo test and fail it when the shared host is loaded (the tick guard at load 11 and 16), so an executor's done gate goes red for a reason that is not the change; ignore them into the measurement row as B118's reopen guard already is, with a deterministic pin carrying each claim, or loosen them
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 8
+ease: 8
+ICE: 256
+evidence_confidence: 9
+consistency: 8
 created: 2026-09-25
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The failures are logged in T084's and T086's executions, so the problem is certain; the choice between ignoring and loosening is the maintainer's and is not made, and whether each guard's claim already has a deterministic pin is not yet checked. Both answered would raise it.
