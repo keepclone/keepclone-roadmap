@@ -1,6 +1,6 @@
 id: T084
 title: "Ask whether the document is blank before decoding a row's change store to find its cut"
-status: ready
+status: review
 epic: E02
 milestone: v2
 abstract: >-
