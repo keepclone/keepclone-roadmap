@@ -1,0 +1,17 @@
+id: U017
+title: "Decide whether a note's row gets a second stored form, so a reopen stops decoding every change the horizon holds"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-25
+ai_confidence:
+ai_confidence_reason:
