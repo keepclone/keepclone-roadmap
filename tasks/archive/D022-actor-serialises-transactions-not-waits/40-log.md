@@ -66,7 +66,7 @@ Risks named this case "the trap keeps the rule and drops the reason"):
   position (ADR-0040) rest on it" becomes "what a pass keeps between
   its steps rests on it". The draft's claim (the guard is the pass's,
   not the owner's) stays; only its false reason is swapped out.
-  ADR-0040 is still linked in the prose, from `## Cost accepted`.
+  (Review round 1 corrected the echo half of this; see below.)
 
 ## Two lines kept intact in the diff
 
@@ -96,3 +96,77 @@ grep -c the rule in quotes: 1
 pre-commit hook: adr check "no findings" twice; arch check the ten
   unused notices
 ```
+
+## Review round 1 (on c8aa4b5): the echo does rest on one pass
+
+The step 6 reading of the echo checked only one order: the other pass's
+pull lands before the ack. The reverse order breaks the echo:
+
+```yaml
+1: pass B reads the cursor c (pass.rs:243) and awaits its page (:244)
+2: pass A's ack reads first_seq == c + 1, steps the cursor to last
+   without extending own_sequences, and retires the outbox rows
+   (push.rs:172-187)
+3: B's page, asked for from c, carries A's rows. They are not in
+   own_sequences (apply.rs:99) and have no outbox row (apply.rs:102),
+   so they go through open_and_import as foreign work (apply.rs:106-125)
+   and are counted in received and received_records (pass.rs:315-327)
+```
+
+The comment at push.rs:184-185, "Contiguous with the cursor: nothing
+interleaved", states the assumption. The dead end was checking
+interleavings where the other pull commits first. A pull that has been
+sent but has not landed is invisible to a cursor read inside a
+transaction.
+
+Changes made on the reviewer's findings:
+
+```yaml
+trap: the echo is restored as a reason. The two bookkeeping reasons
+  stay. The false sentence "what depends on that is its bookkeeping,
+  not its reads of the cursor" is replaced. A new sentence says
+  own_sequences, received_records and pulled_to_end (read by the
+  transfer pass) are engine state that any second pass shares. The
+  pulled_through_seq drop stays.
+ADR-0038 section, last sentence of paragraph 3: "the ack's echo and
+  what a pass keeps between its steps rest on it"
+ADR-0038 section, paragraph 2: network-bound commands are parked and
+  answered outside the ordered lane; only a pass answers accepted and
+  reports its end as an event. No API shape is claimed for Devices,
+  RevokeDevice or AttachmentBytes
+Revisions entry: no past tense about the code. It withdraws the
+  reading, the hold is the shape of one async fn over &mut self, and
+  each guarantee stands on one transaction instead. It is one line
+  shorter than before
+r9: "already" dropped; pass.rs and push.rs cited in the claim, since
+  the schema's evidence field is one path and it keeps the design note
+ADR-0040: the new ADR section does not link it. It ties to ADR-0040
+  through the trap only; the Cost accepted link predates this task
+```
+
+Amended into one commit, with `Closes D022` on the tip.
+
+## Done gate, at 63f37ef
+
+```yaml
+cairn adr check: "no findings"
+cairn arch check: "10 findings (unused)"; nothing else once the ten
+  unused notices are filtered out
+cairn context pass.rs push.rs: the new trap listed on both (2 hits)
+cairn context core/crates/keepclone-core/src/application/sync.rs:
+  "The activity is reported after the pass, not during it"
+cairn adr graph ADR-0038: refines 0009/0010/0020/0021, supersedes
+  0022/0037, derives_from P001, depends_on - (the baseline's)
+git diff --stat b4eb290: "2 files changed, 182 insertions(+), 2 deletions(-)"
+added lines, now|used to|no longer|anymore: nothing
+removed lines other than revised: and built_note's line 20: nothing
+added lines, a task id: nothing
+grep -c the rule in quotes: 2 (the section and the Revisions entry)
+added lines, ran|held|were|was: three hits, none about the code
+  ("were sent", "was accepted", "was taken to guarantee")
+pre-commit hook: adr check "no findings" twice; arch check the ten
+  unused notices
+```
+
+## Lead, before accept
+- The lead amended the tip in agent1 (4f6c347 -> 63f37ef): the Revisions sentence "The hold is the shape of one async fn" became "the shape a pass takes when written as one async fn over &mut self" so it outlives F151; r9 line rewrapped to 80 columns. `cairn adr check`: no findings; `cairn arch check`: the baseline 10 unused notices.
