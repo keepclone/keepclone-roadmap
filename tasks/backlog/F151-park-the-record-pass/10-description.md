@@ -37,6 +37,12 @@ invariants re-founded on one transaction (the report's guarantee 1, and
   DeleteForever: the stamp read and the tombstone in one transaction; no
                  pulled restore lands inside it
   MoveNote:      its neighbour read in the transaction that writes
+  PurgeLabel:    the trashed-label read and the purge in one transaction
+                 (labels.rs:189-191 argues from delete_forever's "one
+                 command at a time"; application-api.md:224-232)
+  KeepCopyContent: the two notes' reads and the copy in one transaction
+                 (rows.rs:122-123: "one command runs at a time, so none
+                 comes")
   fork_reset:    the session re-opened IN the step, or a keystroke merges
                  pre-fork history into the reset row
   tombstone:     the session dropped in the step; the copy (B088) taken
@@ -51,11 +57,35 @@ events_per_step:
   pages come in. ADR-0032 r4 ("entered at once") becomes true in the
   core; the trap "The activity is reported after the pass, not during
   it" (core/doc/architecture/application-api.md) is DELETED here, which
-  D022 deferred to this task
+  D022 deferred to this task, and with it the doc comment on
+  activity_of (core/.../application/status.rs:197-202) that repeats it
 coalescing:
   a SyncPass while one is parked is coalesced (PassInFlight): one record
-  pass in flight per device, which the cursor echo and ADR-0040 r12 rest
-  on (D022's trap)
+  pass in flight per device. The trap D022 landed ("One record pass is
+  in flight per device, and the engine does not refuse a second",
+  core/doc/architecture/sync.md) names what rests on it, and the guard
+  covers each:
+    ack_echo: record_ack's contiguity test (push.rs:184-187) reads
+      "nothing interleaved" from a cursor that cannot see a pull
+      already sent from it; the ack steps the cursor and retires the
+      rows, and the in-flight page then re-imports this device's own
+      rows as foreign work (apply.rs:99-125)
+    retire_from_the_batch: record_ack retires from the batch it sent,
+      not from the outbox, so a delta a concurrent pull retired counts
+      twice toward the checkpoint rule; B146 fixes that at the source,
+      and this guard is what keeps it harmless until then
+    pass_moved: cleared at each pass's top
+    engine_state: own_sequences, received_records and pulled_to_end
+      (read by transfer.rs:319) exist once on the engine, shared by any
+      second pass
+  not_guarded: the checkpoint's pulled_through_seq, which seal.rs
+    stamps in the export's own transaction (D022 found it needs none,
+    so ADR-0040 does not rest on this guard)
+first_sync_pages:
+  a first sync pulls every page under one hold today; B144 bounds each
+  page, not the number of pages. Parking the pass at each page is where
+  that count stops holding the core: a first sync's pages yield to the
+  person's commands between them
 reply:
   SyncPass answers Accepted; PassFinished carries the outcome as F150
   built for the transfer; the shell's clock and "Sync now" read status
@@ -102,12 +132,19 @@ transaction rather than on the pass holding the core.
   it does not push pre-fork history); a tombstone drops the session and
   the copy holds every keystroke committed before the page. Each
   tested with the held harness.
-- `DeleteForever` and `MoveNote` hold under a pull landing between two
-  commands: tested, and their doc paragraphs argue from one transaction.
+- `DeleteForever`, `MoveNote`, `PurgeLabel` and `KeepCopyContent` hold
+  under a pull landing between two commands: tested, and their doc
+  paragraphs and comments argue from one transaction.
 - `StatusChanged` and `NoteChanged` arrive per step; a test sees the
   downloading activity before `PassFinished`. The ADR-0032 trap is gone
-  from `application-api.md`, and `cairn context` no longer lists it.
-- A `SyncPass` while one is parked is coalesced; `Background`,
+  from `application-api.md`, `cairn context` no longer lists it, and
+  `activity_of`'s doc comment no longer repeats it.
+- A first sync of many pages answers a command dispatched between two
+  of its pages (held harness).
+- A `SyncPass` while one is parked is coalesced, and a test shows each
+  of the four things the sync.md trap names (the ack's echo, the retire
+  from the batch, `pass_moved`, the engine-level state) intact with a
+  second `SyncPass` dispatched while the first is parked; `Background`,
   `GoingAway` and sign-out cancel a parked pull between pages and run
   their own flush.
 - `Devices`, `RevokeDevice` and `AttachmentBytes` are parked the same
@@ -130,4 +167,12 @@ transaction rather than on the pass holding the core.
   shape it is"; "The activity is reported after the pass, not during it";
   "A tick reads the open note from the kept copy"
 - `U016`, `B088`, `B117`, `B119`; `D022` (the founding rule and the
-  deferred trap deletion); `F150` (the loop, the harness, the reply)
+  deferred trap deletion; its `50-result.md` Follow-up names the four
+  things the guard protects); `F150` (the loop, the harness, the reply)
+- `core/doc/architecture/sync.md` "One record pass is in flight per
+  device, and the engine does not refuse a second" (landed at 63f37ef);
+  `push.rs:172-187` (`record_ack`), `apply.rs:99-125`, `transfer.rs:319`
+- `core/crates/keepclone-core/src/application/labels.rs:189-191`,
+  `rows.rs:122-123`, `status.rs:197-202`
+- `B144`'s preparation (2026-09-26): each page bounded, the page count
+  not; `B146` (the retire from the batch)

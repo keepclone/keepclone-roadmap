@@ -24,4 +24,4 @@ derives_from:
 created: 2026-09-26
 ai_confidence: 3
 ai_confidence_reason: >-
-  The shape is the maintainer's (2026-09-26), but the borrow-at-await discipline is left open as the implementation choice, and re-founding each invariant on one transaction is a restructuring of account.rs and notes.rs whose extent only F150's result will show; preparation after F150 with the maintainer would raise it.
+  The shape is the maintainer's (2026-09-26), but the borrow-at-await discipline is left open as the implementation choice, and re-founding each invariant on one transaction is a restructuring of account.rs, notes.rs, labels.rs and rows.rs whose extent only F150's result will show; the 2026-09-26 widening (PurgeLabel, KeepCopyContent, the four things the one-pass guard covers, the first sync's page count) came from D022's and B144's hand-backs, not from the maintainer; preparation after F150 with the maintainer would raise it.

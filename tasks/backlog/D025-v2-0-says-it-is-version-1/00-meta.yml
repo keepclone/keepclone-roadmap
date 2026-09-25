@@ -1,17 +1,20 @@
 id: D025
 title: "Say in the v2.0 milestone that it is version 1, the transition closed"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E06
+milestone: v2.1
+abstract: >-
+  The v2.0 milestone's title and goal in the store still read "the note model catches up with Keep's", while v2.0 is now version 1 of the app with the transition closed and v2.1's goal is written against that; rewrite the title and goal (store-only), and rename the directory if roady allows
+components:
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 2
+confidence: 9
+ease: 10
+ICE: 180
+evidence_confidence: 10
+consistency: 3
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The mismatch is read in the store; the wording is the maintainer's and was not put to them, and whether the directory can be renamed is unchecked. A wording from the maintainer makes it a 5.

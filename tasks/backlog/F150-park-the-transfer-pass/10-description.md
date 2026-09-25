@@ -66,6 +66,16 @@ command queued in the isolate behind a pass. The clock keeps one action
 per kind in flight and re-arms after the status read that shows the
 transfer ended.
 
+**A slow link never uploads a large picture.** B144 bounds each of the
+transfer pass's network phases so a pass cannot hold the core for ever;
+an upload's phase gets 2 minutes. A 10 MiB picture on a link under
+about 85 kB/s never finishes inside that, and since it is always the
+oldest pending picture, every pass spends its 2 minutes on it and
+nothing behind it goes up. The old client had the same limit. The fix
+is a limit that grows with the bytes being sent, and it belongs here:
+while the pass holds the core, a long limit is a long freeze; once the
+pass is parked, a long limit costs the person nothing.
+
 **The guard is a test harness.** A borrow held across an await is a
 runtime panic ("already borrowed") when a command lands, and the
 ordinary suite never dispatches during a fake server's wait. A
@@ -104,6 +114,11 @@ reaches the shell as an event it confirms by reading the status.
 - `Background`, `GoingAway` and sign-out cancel a parked transfer: its
   completed steps stay, the rest is owed, the exit flush runs; sign-out
   cancels before it clears. Each tested.
+- An upload's time limit grows with its bytes: a test over a fake
+  server that accepts at a slow rate (a 10 MiB picture at under
+  85 kB/s) sees the upload finish, and the picture behind it go up in
+  the same or the next pass. The limit's rule is written where B144
+  wrote the fixed one.
 - The shell: `BridgeCoreClient` serves the ordered lane in send order
   with no command behind a transfer; the sync clock and "Sync now"
   resolve on the next status read, not on the event. Widget or unit
@@ -125,6 +140,8 @@ reaches the shell as an event it confirms by reading the status.
   (`PassFinished` as a reply today)
 - `mobile/lib/core/bridge_core_client.dart`, `mobile/lib/sync/sync_clock.dart`
 - `B130` (the ordered queue), `B033` (sign-out racing a pass)
+- `B144`'s `30-plan.md` Risks (`slow_link_upload`, 2026-09-26): the
+  2-minute upload phase, 10 MiB at about 85 kB/s
 - Depends on: `B144` (a parked pass without a bound holds the guard for
   ever), `D022` (the founding rule first), `T027` (the maintainer's
   order: the index before the parking)

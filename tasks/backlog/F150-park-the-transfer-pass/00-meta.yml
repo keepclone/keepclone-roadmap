@@ -23,6 +23,6 @@ derives_from:
   - ADR-0032
   - ADR-0021
 created: 2026-09-26
-ai_confidence: 4
+ai_confidence: 3
 ai_confidence_reason: >-
-  Structure B, Accepted + PassFinished, status as the truth, one transfer in flight and cancellation are the maintainer's decisions of 2026-09-26; how the borrow is kept off each await (RefCell discipline or a state machine) is still open in the design note, and preparation settling it with the maintainer would make it a 5.
+  Structure B, Accepted + PassFinished, status as the truth, one transfer in flight and cancellation are the maintainer's decisions of 2026-09-26; the upload limit that grows with the bytes was added on 2026-09-26 from B144's preparation without the maintainer, which caps it at 3; how the borrow is kept off each await (RefCell discipline or a state machine) is still open in the design note, and preparation settling both with the maintainer would make it a 5.
