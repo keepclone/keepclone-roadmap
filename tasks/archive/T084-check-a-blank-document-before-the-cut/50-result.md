@@ -3,7 +3,8 @@
 ## Commit
 
 Committed on `fix/T084-check-a-blank-document-before-the-cut` as
-741f5a3, on base 2b7ba28:
+22b9660, on base 1856b1a (main after T086; rebased from 2b7ba28, no
+conflict):
 
 ```text
 fix(sync): read a stored row once, not twice to find its cut
@@ -36,6 +37,12 @@ in every row of the plan's case table, at the base and after (T2).
 `reaches_cut`'s own answer changes only for unreadable bytes on a blank
 document, `None` to `Some(true)`; Loro's import then refuses them and
 the crate answers `MalformedBytes`, with the document still blank.
+The tested unreadable rows (garbage, a flipped byte, a truncation) are
+all refused at Loro's envelope (magic bytes, xxh32 checksum) before any
+decode. Loro's reset of a blank document after a decode that fails
+inside a valid envelope (`fast_snapshot.rs:250-254`) is read from the
+source only; no test reaches it, since forging the checksum is not
+worth a dependency.
 
 ## Changes
 
@@ -92,6 +99,12 @@ grep -rn decode_import_blob_meta core/crates: horizon.rs and
 git diff --stat 2b7ba28 -- <the untouched paths>: empty
 cairn context horizon.rs: lists "Loro's blob metadata is a decode of
   the blob"
+after the review's rebase onto 1856b1a and the two doc fixes:
+  cargo fmt --check: clean
+  cargo test -p keepclone-document: 421 passed, 0 failed, 0 ignored
+  cairn context horizon.rs: both traps listed ("Loro parks a
+    checkpoint cut after missing history as pending", "Loro's blob
+    metadata is a decode of the blob")
 ```
 
 No device step: nothing a shell sees changes but time.
@@ -107,8 +120,9 @@ the metadata's share was timed by a scratch probe not kept.
 
 - **A blank document holding only a parked delta parks a checkpoint
   too** (row 5): Loro will not open a snapshot into it, and our version
-  reads it as blank, so the cut check does not catch it either. Pinned
-  as it answers at the base; whether a sync path can import a delta
-  into a blank document before its checkpoint is unexamined. A finding.
+  reads it as blank, so the cut check does not catch it either. A
+  defect, filed as B143 ("Keep a note whole on a device that reads a
+  surviving delta before its checkpoint"); the test and the trap say it
+  is pinned as it answers today and that B143 fixes it.
 - The non-blank updates read (B118's second import of a compacted row,
   the kept copy's keystroke deltas) stays; T087 holds it.

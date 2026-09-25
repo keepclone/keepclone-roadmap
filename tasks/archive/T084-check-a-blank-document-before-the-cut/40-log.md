@@ -163,3 +163,27 @@ and the full suite rerun passed: 1213 passed, 0 failed, 46 ignored (the
 base's 1200 plus 4 unit tests and 9 integration tests). A tidy of two
 tests' arrange lines after that rerun was followed by fmt, clippy and
 the `sync_surface` binary again, all clean.
+
+## Review (the lead's findings, applied)
+
+- Rebased onto 1856b1a (T086 landed, keepclone-core only): no
+  conflict. New tip 22b9660, the one commit amended.
+- **F1, corrected:** "still blank" in rows 4 and M2 above does not
+  exercise Loro's reset. All three unreadable rows (garbage, a flipped
+  byte, a truncation) are refused by `parse_header_and_body`, garbage
+  on the magic bytes and the other two on the xxh32 envelope checksum,
+  before any decode. The reset after a decode that fails inside a
+  valid envelope (`fast_snapshot.rs:250-254`) is read from the source,
+  and no test reaches it: forging xxh32 is not worth a dependency. The
+  trap now says so.
+- **F2:** row 5 is a defect, filed by the lead as B143 ("Keep a note
+  whole on a device that reads a surviving delta before its
+  checkpoint", depends on T084; its fix flips the assertion). The
+  test's comment and the trap's "'Blank' is an empty version…"
+  paragraph say it is pinned as it answers today and that B143 fixes
+  it. No code change.
+- After: `cargo fmt --check` clean; `cargo test -p keepclone-document`
+  421 passed, 0 failed, 0 ignored (16 binaries); `cairn context
+  horizon.rs` lists both traps, "Loro parks a checkpoint cut after
+  missing history as pending" and "Loro's blob metadata is a decode of
+  the blob".
