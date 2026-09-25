@@ -1,6 +1,6 @@
 id: B118
 title: "Stop a reopened note typing slower for every edit it still holds"
-status: backlog
+status: ready
 epic: E02
 milestone: v2
 abstract: >-
@@ -9,6 +9,7 @@ components:
   - core
 depends_on:
   - B109
+  - B117
 impact: 6
 confidence: 5
 ease: 4
@@ -18,7 +19,8 @@ consistency: 7
 derives_from:
   - ADR-0040
   - ADR-0016
+  - ADR-0039
 created: 2026-09-24
 ai_confidence: 3
 ai_confidence_reason: >-
-  Filed from B109's measurement and a read of the code without the maintainer: the growth is measured on one arm under load and not split by step, and which shape removes it (a reopened session built without the history, a cheaper read over it, or neither because it is Loro's per-change cost) and the target figure are open. Splitting the arm and answering those raises it.
+  Prepared by a subagent without the maintainer, from reading the code and loro 1.16 and from B109's arms, with nothing run. Arms A and C hold the same history, and only C grows, which points to the form the history is held in. But no step is split yet, and the candidate is unmeasured: how much it costs at open, and whether a compacted row can be opened with its shallow root intact. Stop rules cover both. The target, the reopen's bound, the kept-copy rule and the guard are proposals under the maintainer's veto. His answers, and a first measurement that confirms the named step, raise it.

@@ -88,56 +88,80 @@ must not:
 ## Where the neighbours stop
 
 ```yaml
-B109  (in-progress) the slope of one open session; its ignored test
+B109  (done) the slope of one open session; its ignored test
       keystroke_over_a_session.rs, arm C, is this task's harness
 B117  the sync pass stalling typing every five seconds (time per tick,
-      not per keystroke)
+      not per keystroke); lands first: it changes engine.rs's decodes
+      (note_rows_decoded) and the same harness file
 T053  what a typed character costs in bytes; the same root, the
       history kept to the horizon, measured as size, not time
 T027, T040  the per-note constant of a keystroke, flat over a session
 ```
 
-## Open questions
+## What preparation settled (under the maintainer's veto)
 
-- **Which step grows.** Arm C's 0.8 µs/ks is not split: the Note read
-  explains 0.13 of it, and the store's snapshot export (0.11-0.16,
-  B109) is in arm A too. Where the rest sits in a reopened session's
-  keystroke — the session's insert, the kept copy, the undo manager,
-  the text-change watch — is what the first measurement has to answer.
-- **Why a read grows only after a reopen.** A session built by local
-  typing reads flat; one built by importing the same history does
-  not. Whether that is how Loro loads a snapshot's state (built from
-  the history on first touch) or something of ours over the imported
-  document is not established.
-- **Which shape.** Candidates, none examined: a session opened from a
-  snapshot cut at the frontier, falling back to the full row when an
-  import needs history the session lacks; the reads a session answers
-  from a projection it keeps rather than from the document; or neither,
-  if the per-change cost is Loro's own, which would make this a finding
-  to record and not a fix.
-- **The target.** What "never slower across days" means as a figure:
-  a reopened session's slope and Note read within a band of arm A's,
-  and a reopen whose cost does not grow with the history held.
+- **Not the amount of history: the form it is held in.** At N = 1600
+  arms A and C hold the same changes and the same text; A is flat and
+  C grows. What differs is how the history got into the session. A
+  row opened into a blank document takes Loro's snapshot fast path
+  (`loro.rs:643-650`), which leaves the changes as encoded blocks in a
+  key-value store, the DAG unparsed and the container state decoded
+  lazily (`fast_snapshot.rs:164-276`). Typing on this device never
+  creates that form. So the cost grows with the history held in the
+  snapshot-decoded form. Which lazy structure a keystroke and a read
+  touch is the first measurement's to name. The text's length costs
+  both arms the same (the reads walk the text), and the body grows 18%.
+- **Not the undo manager, and not a diff per edit.** The undo manager
+  does O(1) per commit, its stack is capped and a reopen empties it
+  (`undo.rs:538-596`). The kept copy imports each keystroke's delta
+  on Loro's linear path, and B109 measured that import as flat.
+- **The shape: open the note for editing, not for reading.** The
+  session holds the full row, as today. Its changes are taken in as
+  updates, which Loro parses and applies the way it does local typing,
+  instead of through the snapshot fast path. Every other reader keeps
+  the lazy decode. Rejected: a session cut at the frontier (a shallow
+  Loro document refuses every delta whose dependencies predate its
+  root, `loro_dag.rs:796-835`, so a straggler inside the horizon
+  would reset the editor); a cut at close (`compact.rs` already cuts
+  at the horizon, and arm C's history is all inside it); Loro's
+  `compact_change_store` (it moves a document towards the encoded
+  form, `loro/src/lib.rs:1266-1270`, the opposite direction); and
+  accepting the cost (the first measurement decides that, by a stop
+  rule).
+- **The reopen stays linear in the history held.** Decoding the row
+  costs about 1.74 µs per keystroke the row holds (B109). Only a
+  second stored form could remove that, which is beyond this task and
+  filed as a finding. The task only sees that the reopen does not get
+  worse than a bound.
+- **The target**, against arm A in the same run: arm C's Edit slope is
+  at most 0.2 µs/ks and its 1600/0 ratio at most 1.06; its Note read's
+  1600/0 is at most 1.1. The same holds for a note compacted past the
+  horizon and then reopened every 400 keystrokes. The reopen, and the
+  first Edit after it, are at most 2x today's at N = 1200.
 
 # Goal
 
 A note edited across many sessions inside the horizon types and reads
-as fast in its last session as in its first, and opens without a cost
-that grows with what the last ninety days typed into it.
+as fast in its last session as in its first. Opening it costs one
+decode of what the horizon holds, and no more.
 
 # Acceptance Criteria
 
-- B109's measurement, arm C, splits a reopened session's keystroke by
-  step, and the task names the step that grows before it changes one.
-- After the fix, arm C's Edit slope and its Note read are within the
-  band of arm A's in the same run (the figure is set in preparation),
-  and the reopen's own cost is measured and does not grow with the
-  keystrokes held.
-- A guard in the style of B109's fails at e511e93 plus B109, on a note
-  closed and reopened with history inside the horizon, and passes after.
-- A reopened note still imports another device's change inside the
-  horizon and merges it (no `BehindCut`, no copy), still undoes within
-  its session, and still writes every operation before it answers.
+- B109's measurement, arm C, splits a reopened session's keystroke and
+  read by step. Before changing any step, the task names the one that
+  grows in the snapshot-decoded form and stays flat in the form typing
+  leaves.
+- After the fix, arm C and the compacted-then-reopened arm meet the
+  target above, against arm A in the same run. The reopen and the
+  first Edit after it are measured, and each is within its bound.
+- A guard in the style of B109's fails at the branch point on a note
+  closed and reopened with history inside the horizon, and passes
+  after.
+- A reopened note still does four things. It imports another device's
+  change written against a version from before the reopen, inside the
+  horizon, and merges it: no `BehindCut`, no `BehindCheckpoint`, no
+  copy, no reset. It undoes within its session. It writes every
+  operation before it answers. A compacted note keeps its shallow root.
 - If the growth is Loro's own and no shape removes it, the finding and
   its figures go into `core/doc/architecture/` as a trap on the reopen,
   and the task says so instead.
