@@ -2,7 +2,7 @@ id: D012
 title: "Record that the Android floor is API 24"
 status: backlog
 epic: E06
-milestone: v2
+milestone: v2.0
 abstract: >-
   Nothing records which Android versions this app supports: the floor is API 24 because the Flutter tool enforces it, and the only writing that argues a floor is a comment in a tree F117 freezes as a reference and the maintainer will remove
 components:

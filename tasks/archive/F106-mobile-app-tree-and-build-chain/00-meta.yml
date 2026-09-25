@@ -2,7 +2,7 @@ id: F106
 title: "Stand up the mobile app tree and its Android build chain"
 status: done
 epic: E04
-milestone: v2
+milestone: v2.0
 abstract: >-
   No Flutter tree can build the core for a phone: mobile/ does not exist, no Android target is pinned, and the TLS route ADR-0042 decided is not in the tree
 components:

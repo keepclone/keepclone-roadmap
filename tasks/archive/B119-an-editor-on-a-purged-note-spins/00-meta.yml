@@ -2,7 +2,7 @@ id: B119
 title: "Stop an editor open on a note purged elsewhere asking for it forever, and point it at the copy"
 status: done
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   An editor left open on a note deleted for good on another device asks the core for it without end: the refresh drops the session, the read answers NoSuchNote, and _afterRefusal re-queues the reconcile, pinning a core at 100% CPU; the screen refuses typing, says nothing and never points at the copy B088 kept. Keystrokes queued behind that pass are refused NoteNotOpen, so the copy holds text only up to the pass. Settled by default: the editor stops on NoSuchNote, closes to the screen underneath with one sentence (and a second clause when an edit was refused), and the list's banner leads to the copy; no core source or message change
 components:

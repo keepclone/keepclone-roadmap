@@ -2,7 +2,7 @@ id: F099
 title: "Build the web client over the core"
 status: backlog
 epic: E14
-milestone: v2
+milestone: v2.0
 abstract: >-
   A web page over the core in a worker: React, URLs, one editable body as the input layer, the grid laid out as Keep lays it out, installable
 components:

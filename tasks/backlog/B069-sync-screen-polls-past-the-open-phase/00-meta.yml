@@ -2,7 +2,7 @@ id: B069
 title: "Stop the sync screen asking for the schedule once the account has closed"
 status: backlog
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   The sync screen's next-pass line asks the core for its Schedule every second for as long as the route is up, and the route is a push that survives the home swap - so when the server signs this device out with the screen open, the screen stays over the connect screen and keeps asking a closed account, every refusal swallowed
 components:

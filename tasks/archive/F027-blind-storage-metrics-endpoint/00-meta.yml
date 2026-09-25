@@ -3,7 +3,7 @@ legacy_id: R60
 title: "Blind storage-metrics endpoint"
 status: done
 epic: E15
-milestone: v2
+milestone: v2.0
 abstract: "Nobody can see what history costs"
 components:
   - backend

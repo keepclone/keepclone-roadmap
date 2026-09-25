@@ -2,7 +2,7 @@ id: T065
 title: "Pin that an editor opened from the trash during Empty trash keeps the run's pause"
 status: done
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   No test says that OpenNotesView.pausedDuring, run under a pause already standing, leaves that pause standing when it resumes; a card tap during an Empty-trash run is exactly that case
 components:

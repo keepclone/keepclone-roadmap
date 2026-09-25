@@ -2,7 +2,7 @@ id: B068
 title: "Refuse to delete forever a note that is not in the trash"
 status: done
 epic: E09
-milestone: v2
+milestone: v2.0
 abstract: >-
   DeleteForever tombstones whatever note it names without checking that it is trashed, so an Empty trash or a Delete forever confirmed on one phone destroys a note another device restored meanwhile
 components:

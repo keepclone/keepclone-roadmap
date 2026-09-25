@@ -2,7 +2,7 @@ id: B022
 title: "Let the server refuse a push that raced another device"
 status: done
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: "A correct client can still overwrite a version it never saw"
 components:
   - backend

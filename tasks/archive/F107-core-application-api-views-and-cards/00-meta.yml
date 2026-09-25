@@ -2,7 +2,7 @@ id: F107
 title: "Give the core an application API: the vocabulary and the list side"
 status: done
 epic: E04
-milestone: v2
+milestone: v2.0
 abstract: >-
   The facade hands out every note in full and notifies nobody of a change, so no shell can draw a list from it: there is no command vocabulary, no event, and no projection a screen can window
 components:

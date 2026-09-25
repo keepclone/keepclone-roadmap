@@ -2,7 +2,7 @@ id: F151
 title: "Park the record pass at the network, and refresh an open note in its page's step"
 status: backlog
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   A record pass holds the core across every pull and push, so everything drawn from an answer waits for it, the activity is only reported after it ends, and the open note is refreshed after the whole pass; the invariants that make that safe (DeleteForever's stamp read, MoveNote, the fork reset window) are argued from the hold rather than from one transaction
 components:

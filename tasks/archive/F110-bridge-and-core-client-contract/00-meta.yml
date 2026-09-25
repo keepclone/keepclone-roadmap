@@ -2,7 +2,7 @@ id: F110
 title: "Bridge the application API and hand the shell a core_client it can fake"
 status: done
 epic: E04
-milestone: v2
+milestone: v2.0
 abstract: >-
   The Flutter binding exposes crypto and a storage handle only; nothing of the application API crosses it, and there is no Dart interface a screen can be written against or a test can fake
 components:

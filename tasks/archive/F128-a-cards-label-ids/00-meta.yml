@@ -2,7 +2,7 @@ id: F128
 title: "Answer which labels a note carries by id"
 status: done
 epic: E08
-milestone: v2
+milestone: v2.0
 abstract: >-
   Card.labels and Note.labels carry label names and no command answers a note's label ids, so the list's label sheet cannot say which labels a selection has all, some or none of without comparing names in Dart
 components:

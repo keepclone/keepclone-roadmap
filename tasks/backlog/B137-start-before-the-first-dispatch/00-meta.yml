@@ -2,7 +2,7 @@ id: B137
 title: "Serve start() before the first command, so a re-subscribe raises nothing into the sink it drops"
 status: backlog
 epic: E07
-milestone: v2
+milestone: v2.0
 abstract: >-
   The shell calls start() and then sends Command.start, but both are separate jobs on frb's worker pool and B130's queue orders dispatches only; on a re-subscribe (a hot restart, an activity recreated over a live process) Command.start can take the ACTOR lock first and announce the status and every unacknowledged notice into the sink start() is about to drop, so the new shell never hears them; on a cold start the same race answers NotStarted. A one-worker frb handler in the binding (B130's option d) would close it
 components:

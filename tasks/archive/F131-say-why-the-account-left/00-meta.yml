@@ -2,7 +2,7 @@ id: F131
 title: "Say why the account left this device"
 status: done
 epic: E03
-milestone: v2
+milestone: v2.0
 abstract: >-
   PhaseChanged carries only the phase, so a shell dropped to NoAccount cannot tell a sign-out it asked for from a server that revoked or expired this device, and has nothing to say to the person
 components:

@@ -3,7 +3,7 @@ legacy_id: R36
 title: "Drag to reorder checklist items"
 status: done
 epic: E10
-milestone: v2
+milestone: v2.0
 abstract: "Keep shows a drag handle per checkbox line"
 components:
   - mobile

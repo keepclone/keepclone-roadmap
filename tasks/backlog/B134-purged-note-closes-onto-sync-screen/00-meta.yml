@@ -2,7 +2,7 @@ id: B134
 title: "Lead to the copy from the sync screen when an editor opened there finds its note purged"
 status: backlog
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   B119 closes an editor whose note was deleted for good elsewhere and leaves the way to the kept copy to the list's banner. An editor opened from the sync screen — the set-aside card's or B107's owed-pictures card's "Open note" — closes onto the sync screen instead, where no copy banner is drawn: the sentence lands there and the copy is one back press and a banner away, which nothing says
 components:

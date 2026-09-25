@@ -2,7 +2,7 @@ id: B138
 title: "Say what is waiting to go out while a note is being written offline"
 status: backlog
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   Offline, the text typed into an open note is in no outbox row: a pass seals an open note's edits only after its pull (pass.rs:112, :120), and a pass that cannot reach the server ends at the pull. The sync screen's outbound line reads only the queued rows and the owed pictures (sync_words.dart:71-76), so it says "Nothing is waiting to go out." or, with a picture owed, nothing at all, although the core's has_undelivered_work already counts the unsealed edit. Seen on the emulator with wifi and data off
 components:

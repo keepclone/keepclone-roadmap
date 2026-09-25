@@ -2,7 +2,7 @@ id: T026
 title: "Give the core an application API: the account's lifecycle"
 status: done
 epic: E03
-milestone: v2
+milestone: v2.0
 abstract: >-
   F103 put everything between a server address and an open account in the facade and nothing turned it into commands, so the lifecycle has no message-shaped vocabulary, no state a shell routes on, and no binding that can reach a server through keepclone-core alone
 components:

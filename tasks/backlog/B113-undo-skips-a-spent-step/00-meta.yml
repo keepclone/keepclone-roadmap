@@ -2,7 +2,7 @@ id: B113
 title: "Skip a spent undo step, so one Undo press always takes something back"
 status: backlog
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   An undo step whose change is already gone still answers changed: after a picture's delete (B101) the attach step's undo deletes a key that is no longer there, and after a label purge (B080) the restored id is stripped again. The press shows nothing, syncs a no-op delta, and the edit below takes a second press; Keep never shows a dead Undo
 components:

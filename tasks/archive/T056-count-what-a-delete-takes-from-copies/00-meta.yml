@@ -2,7 +2,7 @@ id: T056
 title: "Say that deleting a note takes nothing from the copies that forked off it"
 status: done
 epic: E09
-milestone: v2
+milestone: v2.0
 abstract: >-
   Under ADR-0040 a fork copy owns its text, its pictures and its history, so what a purge of its original takes from it is always nothing; record that where the next reader looks, pin it with core tests, and build no count
 components:

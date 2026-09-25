@@ -2,7 +2,7 @@ id: F144
 title: "Let Sync now read the account's storage once while the account is full"
 status: backlog
 epic: E15
-milestone: v2
+milestone: v2.0
 abstract: >-
   While the account is full the core reads storage only every READ_WHILE_FULL_EVERY_MILLIS (60 s) and no shell command brings that forward, so a Sync now tap after freeing space can do nothing for up to a minute; the old client's Sync now tried once
 components:

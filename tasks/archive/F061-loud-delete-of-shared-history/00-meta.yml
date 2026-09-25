@@ -2,7 +2,7 @@ id: F061
 title: "Say what deleting a note takes from the copies that forked off it"
 status: done
 epic: E09
-milestone: v2
+milestone: v2.0
 abstract: "Deleting a note silently deletes the past of every copy of it"
 components:
   - mobile

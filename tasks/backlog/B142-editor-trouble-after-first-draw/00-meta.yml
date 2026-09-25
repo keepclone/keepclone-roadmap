@@ -2,7 +2,7 @@ id: B142
 title: "Say it when the editor meets trouble after the note is drawn"
 status: backlog
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   After the first draw, a failure that is not a refusal (CoreUnavailable, CoreAnsweredOtherwise) from a reconcile or a write goes to the editor's _trouble (open_note_editor.dart:731-733, :956-963), and the screen reads _trouble only before the first draw (note_editor_screen.dart:493-494). The editor keeps accepting keystrokes that may not be reaching the core and says nothing. It does not loop
 components:

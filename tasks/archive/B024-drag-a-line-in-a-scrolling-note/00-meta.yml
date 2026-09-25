@@ -2,7 +2,7 @@ id: B024
 title: "Drag a line in a note long enough to scroll"
 status: done
 epic: E10
-milestone: v2
+milestone: v2.0
 abstract: "The scroll view wins the handle's drag once the note overflows"
 components:
   - mobile

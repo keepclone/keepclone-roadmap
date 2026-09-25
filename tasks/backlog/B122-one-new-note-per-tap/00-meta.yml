@@ -2,7 +2,7 @@ id: B122
 title: "Open one new note when the list's + is tapped twice in quick succession"
 status: backlog
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   _writeANewNote has no in-flight guard, unlike _labelling and _storingLayout beside it, so a second tap on + before the first editor is pushed creates a second note and pushes a second editor; F149 adds an awaited AddLabel to the same path and widens the window. Found by reading, not reproduced
 components:

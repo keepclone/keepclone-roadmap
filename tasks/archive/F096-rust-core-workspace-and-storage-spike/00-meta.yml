@@ -2,7 +2,7 @@ id: F096
 title: "Stand up the Rust core: crypto first, SQLite natively and in a browser worker"
 status: done
 epic: E04
-milestone: v2
+milestone: v2.0
 abstract: >-
   One Rust workspace both shells will consume, proven on what F090 did not: SQLite compiled into the Rust wasm module, and the crypto through both bindings
 components:

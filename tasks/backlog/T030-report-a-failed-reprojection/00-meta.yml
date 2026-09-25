@@ -2,7 +2,7 @@ id: T030
 title: "Tell the shell when a view could not be re-projected"
 status: backlog
 epic: E04
-milestone: v2
+milestone: v2.0
 abstract: >-
   A projection that fails is swallowed: reproject keeps the view's old cards, raises nothing, and ViewCount and ViewWindow keep answering from them, so a shell draws stale cards and is never told
 components:

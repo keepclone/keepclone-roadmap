@@ -2,7 +2,7 @@ id: D022
 title: "Record that the actor serialises storage transactions, not network waits"
 status: backlog
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   ADR-0038's serially served API was read as "one command at a time, network waits included", and that reading was then relied on (DeleteForever, MoveNote, the activity trap); no record says the actor serialises storage transactions and holds nothing across a network wait, so nothing stops the next guarantee being argued from the hold
 components:

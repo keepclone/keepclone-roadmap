@@ -2,7 +2,7 @@ id: B104
 title: "Close the drawer on back in Notes instead of leaving the app"
 status: done
 epic: E14
-milestone: v2
+milestone: v2.0
 abstract: >-
   Back with the drawer open on Notes closes the app instead of the drawer (B095 step 5 on build 044e912). While canPop is true, predictive back goes to Android and never reaches Flutter's drawer entry; the widget test passes because handlePopRoute takes another path
 components:

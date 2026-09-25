@@ -2,7 +2,7 @@ id: B031
 title: "Take the caret out of the title when the body takes it back"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: "The title's field keeps focus after the body takes the note's
   caret, so it goes on painting a cursor it no longer owns and two carets
   are on screen at once"

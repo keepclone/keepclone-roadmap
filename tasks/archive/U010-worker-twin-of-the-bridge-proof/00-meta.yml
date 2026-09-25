@@ -2,7 +2,7 @@ id: U010
 title: "Drive the same slice through a Web Worker, to prove the core's API is message-shaped"
 status: done
 epic: E14
-milestone: v2
+milestone: v2.0
 abstract: >-
   U008's slice through wasm in a Web Worker with a bare page: types generated to TypeScript, events over postMessage, a fake Http; the check that what the phone shell shapes first is something a message can carry
 components:

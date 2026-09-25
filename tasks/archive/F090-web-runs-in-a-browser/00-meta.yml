@@ -2,7 +2,7 @@ id: F090
 title: "Run the app in a browser, with its storage in the origin"
 status: done
 epic: E04
-milestone: v2
+milestone: v2.0
 abstract: "Web compiles against dart:io today, so nothing runs in a browser at all"
 components:
   - mobile

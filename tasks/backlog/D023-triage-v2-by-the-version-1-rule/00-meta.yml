@@ -2,7 +2,7 @@ id: D023
 title: "Triage the v2 board by the version-1 rule"
 status: backlog
 epic: E06
-milestone: v2
+milestone: v2.0
 abstract: >-
   v2 lists about a hundred and twenty open tasks and every one of them reads as standing between here and version 1, so `roady roadmap status` does not read as the release path; nothing has sorted what a person using version 1 daily would actually meet from what can follow it
 components:

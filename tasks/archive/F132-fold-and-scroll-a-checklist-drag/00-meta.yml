@@ -2,7 +2,7 @@ id: F132
 title: "Give the checklist drag the old client's feel: fold, solid feedback, animated gap, the X, no flicker, scrolling"
 status: done
 epic: E10
-milestone: v2
+milestone: v2.0
 abstract: >-
   The checklist drag in mobile/ carries a family as a tall block, draws the lifted row under the rows it passes, jumps the gap open, shows the X where it should not, snaps the dropped row back for a round trip, and loses the pointer to the scroll view on a long note; the old client folded, overlaid, animated, held and auto-scrolled. The maintainer's vetoes: the row in the hand has a drop shadow and spans the screen's full width, and the drag never draws an X a row did not have
 components:

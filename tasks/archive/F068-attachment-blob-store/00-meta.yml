@@ -2,7 +2,7 @@ id: F068
 title: "Store an account's attachments as content-addressed blobs"
 status: done
 epic: E15
-milestone: v2
+milestone: v2.0
 abstract: "ADR-0014's table and endpoints, and nothing stores a byte"
 components:
   - backend

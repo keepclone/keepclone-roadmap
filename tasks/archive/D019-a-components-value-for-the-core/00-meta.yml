@@ -2,7 +2,7 @@ id: D019
 title: "Give the board a word for the core, and sort the shell's tasks from the core's"
 status: done
 epic: E06
-milestone: v2
+milestone: v2.0
 abstract: >-
   The board has no value for the core, and D017 wrote mobile on every task that said frontend, so a core task, a shell task and a task of both read the same on the board
 components:

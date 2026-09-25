@@ -2,7 +2,7 @@ id: B127
 title: "Draw no Others heading under Pinned when every note is pinned"
 status: backlog
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   With every note in a view pinned and none archived, the list draws Pinned, its cards, and an Others heading over an empty section - a heading over nothing, which the old client never drew (it headed Others only when others existed) and the list's own header rule says it avoids; the doc describes the empty heading as intended and no test pins either behaviour
 components:

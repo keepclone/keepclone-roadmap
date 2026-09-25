@@ -2,7 +2,7 @@ id: B067
 title: "Resume the notes list after a push throws"
 status: deprecated
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   The list pauses its view before any push and resumes it after, but the shared push helper resumes without a finally, so a push that throws leaves the list paused and silent for good
 components:

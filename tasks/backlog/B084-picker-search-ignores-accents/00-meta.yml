@@ -2,7 +2,7 @@ id: B084
 title: "Let the # picker's search ignore accents as the old client did"
 status: backlog
 epic: E08
-milestone: v2
+milestone: v2.0
 abstract: >-
   The editor's # picker filters labels by lower-cased substring only, so typing #zurich does not list "Zürich"; the old client's picker folded accents and ß through name_order
 components:

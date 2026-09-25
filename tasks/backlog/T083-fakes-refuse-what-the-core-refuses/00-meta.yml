@@ -2,7 +2,7 @@ id: T083
 title: "Let the test fakes refuse a read of a closed note, as the core does"
 status: backlog
 epic: E07
-milestone: v2
+milestone: v2.0
 abstract: >-
   The core answers no Note read of a note no session holds (NoteNotOpen); B120 made two editor fakes refuse a read once CloseNote was sent, because a fake that answers any read hid a bug. The rest still answer it: note_editor_screen_test's _Note, the shared FakeCoreClient (Done for anything), the other screens' editor-opening fakes, and notes_list_screen_test's fake answers Note with Done, so its editor never opens at all. In the core's own tests, application_editor.rs's current_view helper folds any refusal into view 0 and its comment reads as if a closed note answers. Every such test passes against a core that does not exist. Since B130 the editor test's _Holding fake can also hold one command's reply and answer the ones sent after it, an order the real client no longer produces
 components:

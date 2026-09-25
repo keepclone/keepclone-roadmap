@@ -2,7 +2,7 @@ id: B144
 title: "Bound how long a sync pass can hold the core"
 status: backlog
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   A sync pass holds the core across every network wait, and nothing bounds the wait: NativeHttp builds reqwest with no timeout (a dead link about 30 s, a server that accepts and never answers holds it without end, 75 s and more measured on the host), and a transfer pass uploads every owed picture, up to 10 MiB each, in one pass; every command the person sends waits behind it
 components:

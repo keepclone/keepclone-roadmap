@@ -2,7 +2,7 @@ id: B112
 title: "Keep an undone attach from losing a picture's only bytes"
 status: done
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   Undoing the attach of a picture takes its entry off the note without queuing the blob's delete; the next transfer pass's free_unnamed then forgets a still-pending blob - the only copy of its bytes - and a Redo names an address with no bytes anywhere; an uploaded one is left on the account as an orphan. The maintainer decided the attach is no undo step, committed outside undo as B101 made the removal; a wrong picture is deleted by hand
 components:

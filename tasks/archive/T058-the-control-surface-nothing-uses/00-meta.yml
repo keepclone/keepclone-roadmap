@@ -2,7 +2,7 @@ id: T058
 title: "Use the control surface a coloured note needs, or drop it"
 status: done
 epic: E07
-milestone: v2
+milestone: v2.0
 abstract: >-
   controlSurfaceOf computes the fill a control wears on a coloured note, nothing calls it, and the contrast ceiling its comment claims is asserted by no test
 components:

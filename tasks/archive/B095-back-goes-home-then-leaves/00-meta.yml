@@ -2,7 +2,7 @@ id: B095
 title: "Back from Trash, Archive or a label goes to the notes home, and back from home leaves the app"
 status: done
 epic: E14
-milestone: v2
+milestone: v2.0
 abstract: >-
   Every drawer destination (Archive, Trash since B071, each label) replaces what the one notes list shows, and back from any of them leaves the app, as the old client's did. The maintainer wants Keep's rule: back from any destination other than Notes goes to the Notes home screen, and only back from Notes leaves the app
 components:

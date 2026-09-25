@@ -2,7 +2,7 @@ id: F130
 title: "Keep this device's note layout among its settings"
 status: done
 epic: E14
-milestone: v2
+milestone: v2.0
 abstract: >-
   DeviceSettings carries the note sort and nothing else, so the list layout the old client remembered per device has no home in the core; the theme mode is the shell's (F121)
 components:

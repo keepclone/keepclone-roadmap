@@ -2,7 +2,7 @@ id: F103
 title: "Give the core the account's lifecycle: enrol, unlock, passphrase, recovery, devices"
 status: done
 epic: E03
-milestone: v2
+milestone: v2.0
 abstract: >-
   Everything between a server address and an open account, once, in the core: enrol, the keyring's creation, unlock into an account, sign-out, the passphrase, the recovery code, the device list, and the SecureStore port a shell fills
 components:

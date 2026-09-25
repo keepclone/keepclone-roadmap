@@ -2,7 +2,7 @@ id: F136
 title: "Open the note's label sheet from the editor's chips and its more menu"
 status: done
 epic: E08
-milestone: v2
+milestone: v2.0
 abstract: >-
   In the mobile editor a label chip and the more menu's Labels entry both say "not built yet", where the old client opened its label screen for the one note from each; the batch bar's label sheet over a set of one is that screen
 components:

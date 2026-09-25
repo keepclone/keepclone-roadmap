@@ -2,7 +2,7 @@ id: B029
 title: "Answer a selection in the note the way the platform does"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: "A selection in the note body offers nothing and is drawn with
   nothing - no toolbar, and handles painted transparent at zero size"
 components:

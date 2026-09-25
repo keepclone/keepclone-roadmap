@@ -2,7 +2,7 @@ id: T040
 title: "Measure what restate() costs per writing command"
 status: cancelled
 epic: E04
-milestone: v2
+milestone: v2.0
 abstract: >-
   Folded into T027 by the maintainer on 2026-09-26; nothing left here. Every writing command ends in restate(), which reads the ledger, the outbox and the account and, since B107, walks every note while a picture is owed (about 4 ms a keystroke in a debug build, B107's review); nothing has measured what it costs on a release build before a phone shell drives it at typing speed
 components:

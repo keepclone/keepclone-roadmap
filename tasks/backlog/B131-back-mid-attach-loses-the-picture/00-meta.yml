@@ -2,7 +2,7 @@ id: B131
 title: "Say an attach refused after back left the note over the screen underneath"
 status: backlog
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   Back pressed while an AttachPicture is out closes the editor; if the core then refuses the attach (the note trashed or purged by a pass, the picture over a limit), the sentence is skipped because the screen is gone, and the picture is lost with nothing said. The race this task was filed for, CloseNote overtaking the attach, is closed by B130's in-order client; the unheard refusal is what remains, and it may fold into B132
 components:

@@ -2,7 +2,7 @@ id: T070
 title: "Outline an uncoloured note in light mode too"
 status: done
 epic: E14
-milestone: v2
+milestone: v2.0
 abstract: >-
   F121 outlines an uncoloured note in dark only; in light the card is #FCF2E5 on a #FFF8F2 ground and relies on the Card shadow, while Keep draws a hairline round a Default note in both modes, and no shadow
 components:

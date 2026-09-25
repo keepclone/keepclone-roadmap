@@ -2,7 +2,7 @@ id: F101
 title: "Sync every record as encrypted deltas and checkpoints from the core"
 status: done
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   The core gains the sync engine and the server its wire for it: every record's rows are padded, encrypted deltas and checkpoints, pulled as the newest checkpoint and its tail, compacted behind a covered position, no compare-and-swap; proven live with the settings record
 components:

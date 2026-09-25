@@ -2,7 +2,7 @@ id: B143
 title: "Keep a note whole on a device that reads a surviving delta before its checkpoint"
 status: backlog
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   A delta another device pushed between a writer's pull and its checkpoint survives with a lower seq than the checkpoint, so a device that has never held the note reads it first; its dependencies were pruned, the core parks it in a blank document, the checkpoint that follows is then parked too, and the note stays empty with nothing that retries
 components:

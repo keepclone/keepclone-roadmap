@@ -2,7 +2,7 @@ id: B117
 title: "Stop a sync pass stalling the note being typed in every five seconds"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   While a note is open a sync pass and a transfer pass run every five seconds and between them decode the open note's grown row eight times and every other note seven times, whether or not anything changed; measured at 20 notes, the tick stalls typing 32 ms early in a session and 53 ms after 1,500 keystrokes against a 6 ms keystroke, a hitch Keep never shows
 components:

@@ -2,7 +2,7 @@ id: B073
 title: "Go back to the notes when the label on view is deleted"
 status: done
 epic: E08
-milestone: v2
+milestone: v2.0
 abstract: >-
   With a label's view open, deleting that label on the labels screen and closing it leaves the list on the deleted label's empty view; the old client went back to the notes, and the maintainer overrides F118's V12 and F120's V10 to do the same
 components:

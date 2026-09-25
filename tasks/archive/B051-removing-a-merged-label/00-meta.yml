@@ -2,7 +2,7 @@ id: B051
 title: "Remove a label a note carries under a merged id"
 status: done
 epic: E08
-milestone: v2
+milestone: v2.0
 abstract: >-
   RemoveLabel writes the id it is given and alias resolution happens only when a view is projected, so taking off a label the note carries under a merged id leaves the old id behind and the label comes back at the next projection
 components:

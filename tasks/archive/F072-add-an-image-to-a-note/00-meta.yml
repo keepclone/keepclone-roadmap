@@ -2,7 +2,7 @@ id: F072
 title: "Add an image to a note, from the camera or the gallery"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: "Two of the add-to-note sheet's four placeholders"
 components:
   - mobile

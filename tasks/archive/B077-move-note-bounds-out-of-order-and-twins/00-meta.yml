@@ -2,7 +2,7 @@ id: B077
 title: "Land a drop whose neighbours are out of order after the previous, and mint distinct ranks between equal twins"
 status: done
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   rank_between never compares its bounds, so MoveNote between neighbours whose ranks are out of order writes a rank that is not between them, and a drop between two notes that carry the same rank lands after both; the move lands after the previous, the twins are re-ranked, and no message changes
 components:

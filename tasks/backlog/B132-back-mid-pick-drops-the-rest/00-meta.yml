@@ -2,7 +2,7 @@ id: B132
 title: "Say what became of the pictures of a pick that back left unattached"
 status: backlog
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   A pick of several pictures is attached one after another; back pressed part-way closes the editor, and every picture not yet sent reaches a closed editor whose _picture throws StateError. attach_pictures logs each as severe and counts it as couldNotAttach, and the sentence is dropped because the screen is gone: the rest of the pick is silently not on the note, and the log calls an expected moment a fault. What the person sees is undecided — the pick finishes onto the note, or the screen underneath says how many did not go on
 components:

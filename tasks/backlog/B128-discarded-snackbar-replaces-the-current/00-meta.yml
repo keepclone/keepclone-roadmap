@@ -2,7 +2,7 @@ id: B128
 title: "Say Empty note discarded at once, not after the editor's last snackbar"
 status: backlog
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   The editor's leave shows 'Empty note discarded' with a bare showSnackBar, so it queues behind whatever snackbar is current instead of replacing it, as every other sentence in the editor and the list does; after a note made in a label's view whose label was refused, the refusal is on screen and the discard is said seconds later, on the list, after the person has moved on
 components:

@@ -2,7 +2,7 @@ id: B012
 title: "Give every icon-only control an accessibility label"
 status: done
 epic: E14
-milestone: v2
+milestone: v2.0
 abstract: "Icon-only buttons announce themselves as 'button' and nothing else"
 components:
   - mobile

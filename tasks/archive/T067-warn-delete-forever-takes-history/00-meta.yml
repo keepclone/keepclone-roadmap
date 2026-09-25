@@ -2,7 +2,7 @@ id: T067
 title: "Warn before Delete forever that a note's history goes with it"
 status: cancelled
 epic: E09
-milestone: v2
+milestone: v2.0
 abstract: >-
   mobile/'s Delete forever and Empty trash dialogs say nothing about the copies that forked off a note, because the core counts no fork descendants; the old client warned (F061), and once a copy can outlive its trashed original (F127) the silence is the common case
 components:

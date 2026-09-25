@@ -2,7 +2,7 @@ id: F134
 title: "Offer the # label picker inside a checklist row"
 status: backlog
 epic: E08
-milestone: v2
+milestone: v2.0
 abstract: >-
   Typing # in a checklist item offers no label picker; it follows only the body's one field, while the old client offered it wherever the caret was, checklist lines included
 components:

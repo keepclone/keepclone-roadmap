@@ -2,7 +2,7 @@ id: F114
 title: "Build the editor's checklist mode in mobile/"
 status: done
 epic: E10
-milestone: v2
+milestone: v2.0
 abstract: >-
   With checkboxes shown Keep's editor is one field per line, and none of it exists in mobile/: no checkbox, no indent, no drag reorder, no checked section and no checklist menu
 components:

@@ -2,7 +2,7 @@ id: T066
 title: "Pin each half of the trash's Delete-forever second-tap guard on its own"
 status: done
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   The trash's second-tap test on Delete forever passes while either half of the guard is removed, because it taps only after a pumpAndSettle has drawn the buttons off; each half wants a test that fails without it
 components:

@@ -2,7 +2,7 @@ id: B032
 title: "Keep holding a note that already holds a version, so an older one never wins"
 status: done
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: "A version arriving for a held note is applied, then reverted by the release"
 components:
   - mobile

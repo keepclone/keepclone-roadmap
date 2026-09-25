@@ -3,7 +3,7 @@ legacy_id: R38
 title: "Record the checklist implementation in ADR-0007"
 status: done
 epic: E10
-milestone: v2
+milestone: v2.0
 abstract: "The ADR states the model, not the mechanics"
 components:
   - mobile

@@ -2,7 +2,7 @@ id: T027
 title: "Give a projection an index so a view does not decode every note"
 status: backlog
 epic: E04
-milestone: v2
+milestone: v2.0
 abstract: >-
   Every keystroke decodes every closed note two to four times (each open view's projection, the picture count, the owed list) and a tick four times after B117: 5.6-6.7 ms a keystroke at 20 notes, 24-27 ms at 100; a device-local index the database invalidates and readers fill takes the decode away
 components:

@@ -2,7 +2,7 @@ id: B105
 title: "Keep a Restore sent from the open editor out of its undo"
 status: done
 epic: E09
-milestone: v2
+milestone: v2.0
 abstract: >-
   A Restore sent while the note is open goes through the session's apply_to_note, which records it as an undo step, so Undo puts the note back in the trash and Redo is then refused NoteInTrash (B087's review). The trash stamp should be written outside undo, as the label strip is
 components:

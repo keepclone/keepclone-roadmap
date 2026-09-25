@@ -2,7 +2,7 @@ id: F070
 title: "Draw a note's attachments, in the editor and on the card"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: "A note can hold an image and nothing shows it"
 components:
   - mobile

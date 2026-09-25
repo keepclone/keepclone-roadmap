@@ -2,7 +2,7 @@ id: T062
 title: "Stop the account route's catch hiding a bug, and fix the archive comment"
 status: backlog
 epic: E07
-milestone: v2
+milestone: v2.0
 abstract: >-
   On the notes list, the account route's catch turns anything thrown into one sentence with no log, though the push cannot throw for errors inside the account screen, so all it can hide is a bug; and the archive action's comment says the messenger is read before the write when it is looked up after
 components:

@@ -2,7 +2,7 @@ id: B070
 title: "Redraw the open editor while the keyboard is composing: a remote edit, an indent"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   With SwiftKey on a Galaxy S23, the open editor redraws nothing until the caret moves, because it re-reads the note only when no field is composing and SwiftKey keeps the last word composing until the caret moves; an edit from another device (F100's second-device criterion) and a checklist row's new level after an indent both wait. The fix writes around an open composing region, carrying it where its characters still stand, which is the engine's own condition for not restarting the IME
 components:

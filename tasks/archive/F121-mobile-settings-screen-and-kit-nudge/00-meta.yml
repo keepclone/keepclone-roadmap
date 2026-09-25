@@ -2,7 +2,7 @@ id: F121
 title: "Give mobile/ the settings screen, and a standing nudge to save the recovery kit"
 status: done
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   mobile/ has no settings screen, no dark theme and no way to choose one, and nothing keeps reminding a person who has not saved the recovery kit
 components:

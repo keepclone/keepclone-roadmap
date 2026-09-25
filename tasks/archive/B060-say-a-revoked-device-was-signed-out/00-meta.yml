@@ -2,7 +2,7 @@ id: B060
 title: "Tell a revoked device why it is back on the connect screen"
 status: done
 epic: E03
-milestone: v2
+milestone: v2.0
 abstract: >-
   A device revoked from another one drops to the connect screen with no sentence saying why, so the person cannot tell a revoke from a crash or a lost account
 components:

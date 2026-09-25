@@ -2,7 +2,7 @@ id: F150
 title: "Park the transfer pass at the network, and serve commands meanwhile"
 status: backlog
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   The actor runs each command to its end with block_on, so a transfer pass uploading a picture holds every command the person sends (a return's row, a pin, an undo, opening a note) for the whole upload; the actor has to become an async loop that parks the pass at the network and serves the ordered commands meanwhile
 components:

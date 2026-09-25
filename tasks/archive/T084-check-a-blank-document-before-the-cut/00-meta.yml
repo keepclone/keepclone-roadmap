@@ -2,7 +2,7 @@ id: T084
 title: "Ask whether the document is blank before decoding a row's change store to find its cut"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   horizon::reaches_cut asks Loro for the blob's metadata, which decodes the whole change store into a throwaway document, and only then checks whether the importing document is blank, the one case that needs no answer; every from_local (every note-row decode: a reopen, a read, a seal, a pull, an index miss) imports into a blank document, so each decodes its row's change store twice. Checking for a blank document first is a reorder; what it saves is unmeasured
 components:

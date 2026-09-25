@@ -2,7 +2,7 @@ id: B072
 title: "Head the drawer's labels with a title and an Edit button"
 status: done
 epic: E08
-milestone: v2
+milestone: v2.0
 abstract: >-
   The phone's drawer lists "Labels" as an entry of its own; the old client, like Keep, heads the label list with a "Labels" title and an "Edit" text button on the same line that opens the labels screen
 components:

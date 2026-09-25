@@ -2,7 +2,7 @@ id: F135
 title: "Say on the sync screen which notes hold a too-large picture"
 status: done
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   mobile/'s sync screen lists held and quarantined rows and says nothing of a note holding a picture the server refused as too large, though ADR-0032 says the sync screen is one of the three places that refusal is said and the old client had a card per note for it
 components:

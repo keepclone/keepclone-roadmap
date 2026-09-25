@@ -2,7 +2,7 @@ id: B037
 title: "Let deleting a label for good remove its name from the account's history"
 status: done
 epic: E08
-milestone: v2
+milestone: v2.0
 abstract: >-
   An account record keeps its whole CRDT history, so a purged or renamed
   label's old name stays readable to the account forever

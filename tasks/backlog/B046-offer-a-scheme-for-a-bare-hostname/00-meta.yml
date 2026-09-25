@@ -2,7 +2,7 @@ id: B046
 title: "Offer a scheme instead of refusing a bare hostname"
 status: backlog
 epic: E03
-milestone: v2
+milestone: v2.0
 abstract: >-
   A bare hostname parses with an empty host, so the connect screen calls it unusable and answers type an address - the one thing a person who typed their server's name has already done
 components:

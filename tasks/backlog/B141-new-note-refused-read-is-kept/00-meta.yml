@@ -2,7 +2,7 @@ id: B141
 title: "Discard a new note left empty whose first read was refused"
 status: backlog
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   A note created from the list whose first read the core refuses (B133's lock before the first draw) is kept on back instead of discarded: leave() asks _holdsNoPicture, whose read is refused as well and answers false, "keep it" (open_note_editor.dart:304-321, :343-357). The note took no input, since the fields refuse it until a read answers, so an empty card is left in the list. The same at 26eabe0
 components:

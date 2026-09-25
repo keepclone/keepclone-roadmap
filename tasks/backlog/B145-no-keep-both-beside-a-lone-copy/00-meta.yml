@@ -2,7 +2,7 @@ id: B145
 title: "Offer no Keep both on a copy whose note was deleted elsewhere"
 status: backlog
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   Where a note was deleted for good on another device, the copy review ("The kept copy") shows the copy alone, because only the copy exists, yet its one button still says Keep both; the old client offered Got it there, which only stops the app saying it again
 components:

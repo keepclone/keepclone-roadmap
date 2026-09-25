@@ -2,7 +2,7 @@ id: U008
 title: "Drive one slice of the app through the bridge, and write down how working there feels"
 status: done
 epic: E04
-milestone: v2
+milestone: v2.0
 abstract: >-
   A throwaway slice on the Linux host: a windowed list, an open note, typing, a second device's edit landing live, through flutter_rust_bridge with typed models, streams, a hand-written Dart interface, a fake, a cubit and one widget test; the write-up is the deliverable
 components:

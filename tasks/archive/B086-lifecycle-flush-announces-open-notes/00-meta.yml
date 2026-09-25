@@ -2,7 +2,7 @@ id: B086
 title: "A lifecycle flush announces its open-note news only at the next pass"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   A lifecycle flush refreshes open notes but shell_lifecycle raises only views and status, so NoteChanged for what the flush pulled waits for the next pass, an open editor stays stale until then, and a note the flush reset keeps its old view numbers answerable
 components:

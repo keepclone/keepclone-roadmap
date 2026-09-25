@@ -2,7 +2,7 @@ id: B074
 title: "Draw an indented row at its new level while the keyboard is composing"
 status: deprecated
 epic: E10
-milestone: v2
+milestone: v2.0
 abstract: >-
   In a note just created and typed into, indenting a checklist row does not redraw it nested until the note is closed and reopened, though the core took the Indent; the likely cause is that the level is drawn only from the note a reconcile reads, and the reconcile is held while any row composes, which SwiftKey keeps doing on the last word typed
 components:

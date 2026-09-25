@@ -2,7 +2,7 @@ id: B116
 title: "Refuse a push for a purged note, so the edit comes back as a copy"
 status: done
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   The server stores a push for a record it holds a tombstone for, so an edit pushed after another device purged the note (the purge landing between this device's pull and push, or an exit flush that pushes without pulling) is acked, never owed again, and lost when the tombstone arrives - B088's copy never sees it - while every other device imports the row into a blank note it cannot read
 components:

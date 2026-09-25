@@ -2,7 +2,7 @@ id: F108
 title: "Give the core an application API: the editor session, and seal an open note"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   The editor half of the core's application API does not exist as messages, and underneath it a note that is open is pushed by no pass, so nothing a person is currently writing reaches their other devices
 components:

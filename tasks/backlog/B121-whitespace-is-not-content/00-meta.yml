@@ -2,7 +2,7 @@ id: B121
 title: "Discard a new note holding only spaces or newlines, as the old client did"
 status: backlog
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   The shell's discard on close asks isEmpty of the shown title and body, so a new note holding only spaces or newlines survives as a blank card; the old client trimmed both halves before judging a note empty (holdsContent), and Keep is believed, unverified, to discard a blank note
 components:

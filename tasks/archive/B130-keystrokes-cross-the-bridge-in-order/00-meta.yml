@@ -2,7 +2,7 @@ id: B130
 title: "Prove that two unawaited edits reach the core in the order they were sent, or make them"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   The editor sends every keystroke's Edit unawaited and computes the next one's offsets as if the core had applied the last. Read from frb 2.13's sources, that order is not guaranteed: the Dart side queues each call in order, but frb's default pool runs two calls at once on two workers and either can post to the actor first, and the replies race the same way. Every body keystroke sends an edit and a HoldCaret in one Dart turn, so the race is on every keystroke. BridgeCoreClient hands a command to the bindings only once the previous one has answered — no message change, no core change — with a unit test that fails without it, a 1000-edit burst over the real library, and the docs that deny or misexplain the order corrected
 components:

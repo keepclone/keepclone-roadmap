@@ -2,7 +2,7 @@ id: B080
 title: "Purging a label takes one undo step per id on an open note"
 status: done
 epic: E08
-milestone: v2
+milestone: v2.0
 abstract: >-
   purge_label takes a label off an open note one id at a time, each its own undo step, so after a label is deleted for good the note's undo spends a press per id bringing back ids that resolve to nothing - each press does nothing visible
 components:

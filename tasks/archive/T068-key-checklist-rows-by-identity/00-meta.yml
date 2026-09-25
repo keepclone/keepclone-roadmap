@@ -2,7 +2,7 @@ id: T068
 title: "Key checklist rows by identity, not line"
 status: done
 epic: E10
-milestone: v2
+milestone: v2.0
 abstract: >-
   The checklist editor keys each row's field and widget by its line index, so a line added or removed above the focused row - another device's edit, an undo - hands that row's EditableText another controller, which restarts the keyboard and clears its composing region; ChecklistRow gains an id read from the line's key, or the key its newline would mint, and the shell keys fields, rows and the drag by it
 components:

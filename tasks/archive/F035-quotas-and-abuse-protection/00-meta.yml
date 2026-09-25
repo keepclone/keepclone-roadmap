@@ -3,7 +3,7 @@ legacy_id: R69
 title: "Bound an account's storage, and refuse against it"
 status: done
 epic: E04
-milestone: v2
+milestone: v2.0
 abstract: "The figure exists; nothing refuses on the strength of it"
 components:
   - backend

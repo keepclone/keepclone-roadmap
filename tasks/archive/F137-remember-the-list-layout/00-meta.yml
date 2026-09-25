@@ -2,7 +2,7 @@ id: F137
 title: "Remember the notes list's layout on this device through the core's setting"
 status: done
 epic: E14
-milestone: v2
+milestone: v2.0
 abstract: >-
   The list's grid/list toggle lives in a field the screen forgets, so every launch opens on two columns; once F130 gives DeviceSettings a note_layout, the list reads it on open and writes it on toggle
 components:

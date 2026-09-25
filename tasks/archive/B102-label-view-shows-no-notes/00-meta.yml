@@ -2,7 +2,7 @@ id: B102
 title: "Show a label's archived notes in its view, under an Archive section"
 status: done
 epic: E08
-milestone: v2
+milestone: v2.0
 abstract: >-
   A label view on the phone showed no notes although a note carried the label (device check 2026-09-24, build 044e912, B095 step 6): the note was archived, and the label filter admits only unarchived notes. Reproduced. The maintainer decided a label's view shows archived notes too, Keep's way, under an Archive section below Pinned and Others; Card gains archived and Counted archived_count (a message change, runs-alone slot), and the batch bar offers Unarchive for archived cards there
 components:

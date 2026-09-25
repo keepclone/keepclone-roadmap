@@ -2,7 +2,7 @@ id: F147
 title: "Let the core write a copy's content onto the note it was copied from"
 status: done
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   The copy review's third outcome, the old client's Keep mine, writes the copy's content onto the note it was copied from and puts the copy in the trash; no core command writes one note's content onto another, and every write is an Operation on one note, so F127 cannot be built from the commands the core has
 components:

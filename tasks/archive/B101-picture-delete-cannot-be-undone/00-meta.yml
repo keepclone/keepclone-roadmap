@@ -2,7 +2,7 @@ id: B101
 title: "Take a picture's delete out of undo, and say so when it is confirmed"
 status: done
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   RemoveAttachment is an undoable document edit, but the same call frees the picture's bytes (write_note_removing_blob), so Undo after a delete puts the entry back with bytes that may be gone. The maintainer: no undo for a picture delete, as in Keep, and the viewer's confirm dialog says it cannot be undone. The core takes the removal out of the undo history; the shell changes the dialog
 components:

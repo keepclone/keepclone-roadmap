@@ -2,7 +2,7 @@ id: T051
 title: "Answer what a drawable picture is in one place"
 status: done
 epic: E07
-milestone: v2
+milestone: v2.0
 abstract: >-
   attachment_of is written twice, in cards.rs and editor.rs, and the two spell the is-this-a-picture test differently - so the rule both functions exist to keep in one place is now in two
 components:

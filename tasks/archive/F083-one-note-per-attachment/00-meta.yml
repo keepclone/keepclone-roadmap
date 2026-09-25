@@ -2,7 +2,7 @@ id: F083
 title: "Give every attachment one note, and a copy its own attachments"
 status: done
 epic: E15
-milestone: v2
+milestone: v2.0
 abstract: "No dedupe, and a copied note seals its pictures again"
 components:
   - mobile

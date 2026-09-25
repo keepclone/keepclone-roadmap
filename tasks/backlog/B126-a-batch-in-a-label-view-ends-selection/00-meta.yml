@@ -2,7 +2,7 @@ id: B126
 title: "End selection mode after a batch in a label's view, where the notes stay"
 status: backlog
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   The list ends selection mode only by pruning the selection to the cards the view still holds, so an Archive or Unarchive in a label's view - whose notes stay in the view, under Archive or Others - leaves every selected card selected after the batch; Keep leaves selection mode after a batch action (unverified for Keep's label view)
 components:

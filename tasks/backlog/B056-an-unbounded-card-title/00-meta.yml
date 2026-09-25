@@ -2,7 +2,7 @@ id: B056
 title: "Clamp a title that would grow the card without end"
 status: backlog
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   A card's title has no line bound and no ellipsis, so a two-thousand-character title draws a card as tall as it likes - and the comment saying that is what Keep does was carried over from frontend/ without being checked
 components:

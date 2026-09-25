@@ -3,7 +3,7 @@ legacy_id: R41
 title: "Review conflict copies"
 status: done
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: "A conflict copy exists but cannot be compared or resolved"
 components:
   - mobile

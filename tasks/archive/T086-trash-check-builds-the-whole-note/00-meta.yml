@@ -2,7 +2,7 @@ id: T086
 title: "Read the trash stamp before a keystroke without building the open note's whole Note"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   Before every Edit, Undo, Redo and meta or label write, the application asks whether the note is in the trash by building the whole Note (title, every line, labels, pictures, every meta key) and reading one register off it; on an open note that is the account's note read, about 100 µs (B109's 200 µs was the facade's) on a 200-line note, against a 1.2-1.6 ms steady keystroke. The document answers one meta key on its own
 components:

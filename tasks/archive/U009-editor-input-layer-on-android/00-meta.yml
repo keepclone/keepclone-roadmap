@@ -2,7 +2,7 @@ id: U009
 title: "Prove one text field over the core's body on an Android keyboard"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   ADR-0039 r12 on a real soft keyboard: one TextField over the core's session under composition and autocorrect, a remote edit landing mid-composition, and a field per line with checkboxes shown; out comes a go or a revision of r12
 components:

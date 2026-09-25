@@ -2,7 +2,7 @@ id: B065
 title: "Record a split at an item's end where the core wrote it, so what follows is not pushed into the next item"
 status: done
 epic: E10
-milestone: v2
+milestone: v2.0
 abstract: >-
   With checkboxes shown, a split at the end of an item writes its newline one position later than the operation says, the view log does not recognise it as its own, and every later operation named against the old view is anchored forward into the next item - so pasting "x\ny" at the end of Milk gives Milkx, an empty item and yNext
 components:

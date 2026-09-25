@@ -2,7 +2,7 @@ id: F117
 title: "Close the transition: make mobile/ the client and freeze frontend/ as a reference"
 status: backlog
 epic: E04
-milestone: v2
+milestone: v2.0
 abstract: >-
   Two client trees cannot both be the client: mobile/ becomes it, and frontend/ stays as a frozen reference - not built, not tested, not bound by a record, read by nothing live - so that removing it later, when the maintainer chooses, is one git rm
 components:

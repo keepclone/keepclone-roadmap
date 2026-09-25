@@ -2,7 +2,7 @@ id: T032
 title: "Seal an open note with the pass's own clock reading"
 status: backlog
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   A pass reads the clock, then the open-note seal reads it again and writes the later of the two as the due date, so an open note can miss the very pass that brought it due
 components:

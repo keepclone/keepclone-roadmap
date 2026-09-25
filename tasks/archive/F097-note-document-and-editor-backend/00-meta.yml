@@ -2,7 +2,7 @@ id: F097
 title: "Give the core the note document and its editor"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   A note is a CRDT document of our own whose body is one text with per-line attributes; the core owns the model, every editing operation, undo and the format
 components:

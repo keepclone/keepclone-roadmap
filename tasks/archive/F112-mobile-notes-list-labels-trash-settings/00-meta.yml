@@ -2,7 +2,7 @@ id: F112
 title: "Draw the notes list in mobile/, over windows of a core view"
 status: done
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   Phase.open still draws a probe; this replaces it with the notes list - cards, the masonry, the pinned and other sections - drawn from windows of a projection the core owns, with the editor and the account reachable from it
 components:

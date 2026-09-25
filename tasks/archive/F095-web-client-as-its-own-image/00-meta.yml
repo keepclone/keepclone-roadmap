@@ -2,7 +2,7 @@ id: F095
 title: "Ship the web client as its own image beside the backend"
 status: done
 epic: E04
-milestone: v2
+milestone: v2.0
 abstract: "The backend builds and serves the client, so it knows a browser's files and a backend developer builds a Flutter SDK"
 components: [backend, web]
 depends_on: []

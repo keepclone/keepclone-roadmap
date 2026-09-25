@@ -2,7 +2,7 @@ id: F149
 title: "Give a note created in a label's view that label from the start"
 status: done
 epic: E08
-milestone: v2
+milestone: v2.0
 abstract: >-
   In Keep a note created from a label's page carries that label from the start, its chip showing on the empty note, and closing it empty still discards it. Here + creates a bare note in every view. In a label's view the shell sends AddLabel right after CreateNote and before the editor opens (no message change); the discard already ignores labels and says 'Empty note discarded'
 components:

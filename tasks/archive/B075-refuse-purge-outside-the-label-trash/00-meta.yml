@@ -2,7 +2,7 @@ id: B075
 title: "Refuse to delete forever a label that is not in the trash"
 status: done
 epic: E08
-milestone: v2
+milestone: v2.0
 abstract: >-
   PurgeLabel purges whatever label it resolves without checking that it is trashed, so a Delete forever confirmed on one phone takes a label another device restored meanwhile off every note, name and all
 components:

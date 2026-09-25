@@ -2,7 +2,7 @@ id: B129
 title: "Keep a paste or a replaced word whole at a remote insert, where its own line break makes the line start"
 status: backlog
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   Under B115's rule an insertion at a remote insert's offset goes after the remote text only where its point is a line's start; a paste holding a line break, or a word replaced from its first letter at a line's start, sent against an older view makes that line start itself, so its second half lands after the remote text (Wonda\nREMOTEb); the refined rule that would fix it breaks the automatic list marker, so a fix needs the core to tell a line start this device's own in-flight operation created from one the document already had
 components:

@@ -2,7 +2,7 @@ id: F092
 title: "Serve the web build from the backend"
 status: done
 epic: E04
-milestone: v2
+milestone: v2.0
 abstract: "A self-hosted install should be one URL, and a client on another origin needs CORS"
 components:
   - backend

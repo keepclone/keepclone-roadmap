@@ -2,7 +2,7 @@ id: B109
 title: "Stop a keystroke costing more the longer its note stays open"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   In one open note a keystroke costs about 2 µs more for every keystroke typed before it in the session (1.1-1.4 ms at the start, 4.1-4.7 ms after 1,600). Measured cause: after every writing command the status counts the pictures not on this device by decoding every note row, and the open note's row keeps its whole history until it is closed and compacted. The fix reads the open note from the engine's kept copy; the per-note constant stays T027's and T040's
 components:

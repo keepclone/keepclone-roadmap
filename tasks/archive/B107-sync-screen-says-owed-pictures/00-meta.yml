@@ -2,7 +2,7 @@ id: B107
 title: "Say on the sync screen that pictures are waiting to go out"
 status: done
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   While a picture is owed and its tile shows the mark, the sync screen says 'Nothing is waiting to go out.', because the sentence reads only queued rows and the core's Status names no note with an owed picture (F116 step 6 on build 044e912). The core gains Status.notes_with_pictures_owed, note ids and no count (ADR-0032 unchanged), and the sync screen lists those notes under 'Pictures waiting to go out', each with 'Open note'; one task, core then shell, in the runs-alone slot
 components:

@@ -2,7 +2,7 @@ id: F116
 title: "Give mobile/ a note's pictures: picker, grid and viewer"
 status: done
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   F104 put a note's pictures in the core end to end and no shell can add one or show one: there is no picker, no grid, no viewer, and nothing measures a picked picture
 components:

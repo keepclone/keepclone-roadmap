@@ -2,7 +2,7 @@ id: D017
 title: "Give the board a word for work in the phone shell"
 status: done
 epic: E06
-milestone: v2
+milestone: v2.0
 abstract: >-
   The store's schema offers backend, frontend and meta, so every unit of the phone shell records components frontend - the field cannot tell which of two client trees a task is about while both exist
 components:

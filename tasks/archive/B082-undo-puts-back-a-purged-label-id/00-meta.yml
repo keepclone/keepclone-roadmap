@@ -2,7 +2,7 @@ id: B082
 title: "Undo can put a purged label's id back onto a note"
 status: done
 epic: E08
-milestone: v2
+milestone: v2.0
 abstract: >-
   If the person took a label off an open note and the label is later purged, undoing that step re-inserts the purged id: nothing is drawn, but the id syncs and undoes ADR-0018's strip. After every undo and redo the account strips ids that end at a purge, outside undo
 components:

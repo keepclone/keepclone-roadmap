@@ -2,7 +2,7 @@ id: B118
 title: "Stop a reopened note typing slower for every edit it still holds"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   A note closed and opened again inside the ninety-day horizon decodes its whole kept history into the new session, and that session then pays for it on every keystroke and every read: B109's arm C grows 0.8 µs a keystroke and its Note read 205 -> 412 µs over 1,600 keystrokes, so a note edited on many days gets slower to type in, which Keep never does
 components:

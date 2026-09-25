@@ -2,7 +2,7 @@ id: B108
 title: "Draw the card's collage to the card's edges, as Keep does"
 status: done
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   The card's picture collage sits inside the card's 12 dp padding, with a gap above it, while Keep draws it to the card's edges and the editor already does (F116 step 1 on build 044e912). The card's height prediction has to move with it
 components:

@@ -2,7 +2,7 @@ id: B076
 title: "Let the core say whether a typed # name is already a label"
 status: done
 epic: E08
-milestone: v2
+milestone: v2.0
 abstract: >-
   The editor's # picker decides whether to offer Create by lower-casing names in Dart, a second fold beside the document crate's; for a name such as "strasse" with "Straße" on file it offers Create, the core refuses it as LabelNameInUse, and the refusal is dropped
 components:

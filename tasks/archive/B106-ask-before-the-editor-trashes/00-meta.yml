@@ -2,7 +2,7 @@ id: B106
 title: "Ask before the editor's more sheet trashes a note"
 status: done
 epic: E09
-milestone: v2
+milestone: v2.0
 abstract: >-
   Delete in the editor's more sheet trashes the note and closes the editor without asking, although the old client asked (F049) and the list's batch trash already asks with the account's window (F140 step 1 on build 044e912)
 components:

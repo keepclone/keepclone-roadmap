@@ -2,7 +2,7 @@ id: B133
 title: "Stop an editor re-reading its note without end on any refusal a read cannot cure"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   B119 ends the editor's asking on NoSuchNote naming its note, but every other refusal of the editor's own read — Internal from a storage fault, NoAccount once the account closed under it (the editor's commands are never answered SignedOut) — still falls to the `_ =>` arm of _afterRefusal and asks again at once, and a caret hold refused while the read answers loops through the draw that sends it: 501 reads for 500 refusals in each case, the core's actor and the Dart isolate spinning while the screen says nothing. Settled by default: classified by which ask was refused — an act keeps its one read, a refused read stops the asking and locks the editor in place with a sentence (before the first read, the existing "could not be opened" with Try again), a hold asks a read only when a read cures it; no timer, no core or message change. Placed before F117
 components:

@@ -2,7 +2,7 @@ id: B035
 title: "Read a picture's size from its header in a browser, not from a decoded frame"
 status: done
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: "A browser decodes a whole picture to learn its size, and a huge one kills the tab"
 components: [mobile]
 depends_on: []

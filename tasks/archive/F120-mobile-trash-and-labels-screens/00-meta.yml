@@ -2,7 +2,7 @@ id: F120
 title: "Give mobile/ the trash screen and the labels screen"
 status: done
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   mobile/'s drawer says Trash, Labels and Create new label are not built yet, so a trashed note cannot be restored or deleted for good and a label cannot be made, renamed or removed
 components:

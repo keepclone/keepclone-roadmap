@@ -2,7 +2,7 @@ id: F119
 title: "Order notes by hand: drag a card into a new position"
 status: done
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   the manual sort has no way to order anything: a card cannot be dragged to a new position
 components:

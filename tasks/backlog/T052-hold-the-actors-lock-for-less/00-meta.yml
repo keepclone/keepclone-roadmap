@@ -2,7 +2,7 @@ id: T052
 title: "Stop a hot restart blocking every command behind one lock"
 status: backlog
 epic: E07
-milestone: v2
+milestone: v2.0
 abstract: >-
   start() holds the process-wide actor lock across resubscribe's wait, and the actor answers that envelope only after the command it is already running - so a hot restart during a sync pass stalls every other command for the length of the pass
 components:

@@ -2,7 +2,7 @@ id: B100
 title: "Count a refused picture transfer as a failed attempt in the sync status"
 status: done
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   The sync status reads only the record pass and the flush (B091's `last_ending`), so a transfer pass that fails leaves health Healthy while its pictures stay Owed. The maintainer: a person with a photo that never uploads should not see a green status. The transfer gets an ending of its own, read with an "or" beside the record pass's; a failed outcome, an error, or an upload refused with a status no blob answer reads counts, and a 413 or a full account does not. This changes a rule ADR-0032's 2026-09-14 revision states
 components:

@@ -2,7 +2,7 @@ id: D016
 title: "Say how to run the second device by hand"
 status: backlog
 epic: E06
-milestone: v2
+milestone: v2.0
 abstract: >-
   The second-device example takes a note id from the environment and the toolbox row says nothing about syncing the first device first or how to learn an id from a title, so the by-hand run the row describes cannot be completed
 components:

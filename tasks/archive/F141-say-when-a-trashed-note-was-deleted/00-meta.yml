@@ -2,7 +2,7 @@ id: F141
 title: "Say in the note's more sheet when it was edited, or deleted"
 status: done
 epic: E09
-milestone: v2
+milestone: v2.0
 abstract: >-
   The old client headed a note's actions sheet "Edited X ago", and a trashed note's "Deleted X ago"; mobile's more sheet says neither, though Note's updated_at and F139's trashed_at carry the seconds
 components:

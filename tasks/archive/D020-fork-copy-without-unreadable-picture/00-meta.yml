@@ -2,7 +2,7 @@ id: D020
 title: "Say that a fork's copy goes without a picture this device cannot read"
 status: done
 epic: E06
-milestone: v2
+milestone: v2.0
 abstract: >-
   A picture the forking device holds no bytes or no key for is left off the copy, so the note that stays is its only holder and a delete forever of it loses the picture; the maintainer accepts this rare case. The fork trap in core/doc/architecture/sync.md, sync-loop.md, attachments.md and ADR-0014's cost line say so; two comments under core/crates lose an unconditional "nothing is lost". No code, no new test, no shell change
 components:

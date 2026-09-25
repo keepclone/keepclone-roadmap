@@ -2,7 +2,7 @@ id: B038
 title: "Give a device one peer id per account, not a fresh one per edit session"
 status: done
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   Loro mints a random peer per document instance and production never sets
   one, so every record's version vector grows by an entry per edit session

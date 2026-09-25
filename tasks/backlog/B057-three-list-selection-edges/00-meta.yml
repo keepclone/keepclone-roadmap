@@ -2,7 +2,7 @@ id: B057
 title: "Keep the selection and the view honest across back, a refused colour and an early drawer tap"
 status: backlog
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   Three edges F118's review found on the notes list: back during a batch run re-enters selection mode on the refused notes, a partly refused colour tap under the open sheet narrows what later swatches colour, and a drawer destination chosen before the settings are read opens under manual sort
 components:

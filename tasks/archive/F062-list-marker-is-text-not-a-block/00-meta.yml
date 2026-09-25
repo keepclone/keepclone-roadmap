@@ -2,7 +2,7 @@ id: F062
 title: "Cut a note's markup back to Keep's, with list markers as text"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: "A note is styled lines, not a document of block types"
 components:
   - mobile

@@ -3,7 +3,7 @@ legacy_id: R42
 title: "Sort note titles with accent folding"
 status: done
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: "Ärzte files after Zoo"
 components:
   - mobile

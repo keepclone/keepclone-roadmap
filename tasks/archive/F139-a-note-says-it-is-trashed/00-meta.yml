@@ -2,7 +2,7 @@ id: F139
 title: "Say on a note whether it is in the trash"
 status: done
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   The core's Note reply carries no trashed flag while Label.trashed does, so a note trashed on another device opens and reads exactly like a live one, and the copy review cannot tell that the original it compares against is in the trash; the status's too-large list names bare ids, trashed notes included, with no count for the sync screen to say
 components:

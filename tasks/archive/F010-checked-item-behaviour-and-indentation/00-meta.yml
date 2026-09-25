@@ -3,7 +3,7 @@ legacy_id: R37
 title: "Checked-item behaviour and indentation"
 status: done
 epic: E10
-milestone: v2
+milestone: v2.0
 abstract: "Keep moves checked items and nests one level under a parent"
 components:
   - mobile

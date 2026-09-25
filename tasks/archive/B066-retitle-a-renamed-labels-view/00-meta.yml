@@ -2,7 +2,7 @@ id: B066
 title: "Retitle a label's view when the label is renamed"
 status: deprecated
 epic: E08
-milestone: v2
+milestone: v2.0
 abstract: >-
   A label renamed on the labels screen while the notes list shows that label's view keeps the old name in the list's title, because the destination holds the name it was chosen under
 components:

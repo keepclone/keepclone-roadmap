@@ -2,7 +2,7 @@ id: B111
 title: "Carry a return's or join's caret across a remote edit that lands before the reconcile"
 status: backlog
 epic: E10
-milestone: v2
+milestone: v2.0
 abstract: >-
   In a checklist, a return, a join or a row value with a line break keeps the caret the core answered as a raw offset until the reconcile reads the note; another device's edit that lands in between moves the text under it, and the caret is drawn in the old coordinates, off by the size of that edit
 components:

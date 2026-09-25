@@ -2,7 +2,7 @@ id: T044
 title: "Do not lose a tap to a change that moved no line"
 status: backlog
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   Every line-indexed operation is refused whenever anything at all landed since the view the shell drew, so a tick or a drag is lost to another device having changed only the note's title
 components:

@@ -2,7 +2,7 @@ id: T078
 title: "Log through package:logging in the mobile shell, as its rules say"
 status: done
 epic: E07
-milestone: v2
+milestone: v2.0
 abstract: >-
   mobile/CLAUDE.md says to log through package:logging with a named Logger per class and a root onRecord listener that puts the line in logcat; mobile/ has no such dependency, and F116's three log calls use dart:developer. Add package:logging as a direct dependency, set up the root listener, and move every dart:developer log call onto a named Logger, as the old client in frontend/ did
 components:

@@ -2,7 +2,7 @@ id: B103
 title: "Keep a composing row's caret on its character when another device adds or removes a line above"
 status: done
 epic: E10
-milestone: v2
+milestone: v2.0
 abstract: >-
   When another device adds or removes a line above a checklist row whose word the keyboard is composing, the row keeps its field but its caret moves by the size of the change in the wrong direction (T068 steps 1 and 2 on build 044e912). The cause is the shell's: the core's answer to the last typed character carries a caret, the shell keeps it as the caret an operation decided, and the remote reconcile draws it in the moved text. A hand-placed caret ends on a CaretMoved, whose answer carries none, so the anchor is used and is right
 components:

@@ -2,7 +2,7 @@ id: T072
 title: "Mint newline keys in one pass when checkboxes are shown"
 status: backlog
 epic: E10
-milestone: v2
+milestone: v2.0
 abstract: >-
   Showing checkboxes mints each keyless line's key through newline_key, which reads the whole body to find that line's \n, and writes the key and the placement through set_line_attribute, which reads it again twice; a long note costs lines × characters, three times over
 components:

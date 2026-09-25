@@ -2,7 +2,7 @@ id: B063
 title: "Ask before the connect screen makes a new account"
 status: backlog
 epic: E03
-milestone: v2
+milestone: v2.0
 abstract: >-
   Create a new account instead makes an account on the server on one tap, directly under the join button, and a mis-tap while the keyboard shifted the layout left an orphan account behind
 components:

@@ -2,7 +2,7 @@ id: B026
 title: "Keep formatting out of the title"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: "With the caret in the title, the markup strip is still open and
   still formats the body behind it"
 components:

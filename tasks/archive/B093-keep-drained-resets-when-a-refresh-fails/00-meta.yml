@@ -2,7 +2,7 @@ id: B093
 title: "Keep a reset an open-note refresh drained when the refresh fails partway"
 status: done
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   refresh_open_notes drains the engine's reset records before its loop, so a storage or decode error on one open note drops the resets of every note not yet handled; the next refresh never re-opens such a note and its session keeps merging against a document the fork discarded. The fix refreshes every open note on its own and keeps the reset of one that failed until a refresh re-opens it
 components:

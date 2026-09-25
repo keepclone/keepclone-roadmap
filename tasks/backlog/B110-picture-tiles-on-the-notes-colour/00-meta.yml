@@ -2,7 +2,7 @@ id: B110
 title: "Draw a picture's placeholder and broken tile on the note's colour"
 status: backlog
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   A picture that has not arrived, or can never draw, fills its tile with the scheme's surfaceContainerHighest, which is a grey block on a note drawn on its colour since F143 - in the editor's grid and on the list's card alike; the tile should wear the note's control surface, as the editor's other controls do
 components:

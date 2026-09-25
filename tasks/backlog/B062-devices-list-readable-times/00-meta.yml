@@ -2,7 +2,7 @@ id: B062
 title: "Show when a device was last seen as a time a person reads"
 status: backlog
 epic: E03
-milestone: v2
+milestone: v2.0
 abstract: >-
   The Devices screen shows Last seen and Created as the server's raw ISO timestamps with microseconds, where the old client said how long ago
 components:

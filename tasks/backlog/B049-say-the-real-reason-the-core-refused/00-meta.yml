@@ -2,7 +2,7 @@ id: B049
 title: "Say the real reason the core would not open its database"
 status: backlog
 epic: E03
-milestone: v2
+milestone: v2.0
 abstract: >-
   The refusal that names why the database could not be opened is delivered on the event stream and discarded there, so the shell falls back on the generic the core has not been started and nobody learns what was wrong
 components:

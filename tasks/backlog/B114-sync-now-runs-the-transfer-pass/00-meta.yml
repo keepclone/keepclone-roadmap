@@ -2,7 +2,7 @@ id: B114
 title: "Let Sync now run the transfer pass too, as the old client's did"
 status: backlog
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   Sync now sends the record pass only, so since B100 made a refused transfer a failed attempt, the SyncNow remedy's own button leaves a transfer-only failure Blocked until the transfer's timer fires, and an Unreachable transfer's Offline stands after a tap that reached the server. The old client's Sync now started a transfer pass beside its flush
 components:

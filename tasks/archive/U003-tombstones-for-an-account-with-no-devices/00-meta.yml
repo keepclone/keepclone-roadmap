@@ -3,7 +3,7 @@ legacy_id: R43
 title: "Collect tombstones for an account with no devices"
 status: done
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: "An abandoned account pins its tombstones forever"
 components:
   - backend

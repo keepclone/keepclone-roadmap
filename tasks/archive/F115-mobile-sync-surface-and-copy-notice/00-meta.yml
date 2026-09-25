@@ -2,7 +2,7 @@ id: F115
 title: "Re-plumb the sync surface in mobile/, and give the copy notice a screen"
 status: done
 epic: E01
-milestone: v2
+milestone: v2.0
 abstract: >-
   mobile/ runs no sync pass at all while the app is open - nothing sends SyncPass after the account's Open, because no shell runs the timer F109's Schedule asks for - and there is no status, no held or quarantined rows, nothing feeding Lifecycle, and no screen anywhere for the copy a returning device keeps after the horizon
 components:

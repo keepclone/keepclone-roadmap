@@ -2,7 +2,7 @@ id: B081
 title: "Follow a merged label's view to its survivor instead of going home"
 status: done
 epic: E08
-milestone: v2
+milestone: v2.0
 abstract: >-
   Labels omits merged ids, so when a sync merges the label on view into a same-named one the list reads it as gone and goes home, though ADR-0018 says an id always resolves and the core would still fill the view through the alias
 components:

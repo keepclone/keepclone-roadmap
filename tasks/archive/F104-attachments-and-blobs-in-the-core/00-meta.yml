@@ -2,7 +2,7 @@ id: F104
 title: "Give the core a note's pictures: sealed blobs, their transfer and the image port"
 status: done
 epic: E11
-milestone: v2
+milestone: v2.0
 abstract: >-
   ADR-0014 and ADR-0034 in the core: a blob table, sealing and the content address, upload and download beside the pass, the note operations for attachments, the copies' re-sealing, and the Image port a shell fills
 components:

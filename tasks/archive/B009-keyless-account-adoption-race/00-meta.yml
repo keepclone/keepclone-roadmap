@@ -3,7 +3,7 @@ legacy_id: R44
 title: "Defend the keyless-account adoption race"
 status: done
 epic: E05
-milestone: v2
+milestone: v2.0
 abstract: "Two devices adopting one account, later upload wins"
 components:
   - backend

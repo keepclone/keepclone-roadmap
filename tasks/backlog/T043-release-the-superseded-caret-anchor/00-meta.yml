@@ -2,7 +2,7 @@ id: T043
 title: "Let go of the caret anchor the next one replaces"
 status: backlog
 epic: E02
-milestone: v2
+milestone: v2.0
 abstract: >-
   Every caret move mints an anchor in the core's editor session and there is no release command, so a long editing session accumulates one unreleased anchor per keystroke until the note is closed
 components:

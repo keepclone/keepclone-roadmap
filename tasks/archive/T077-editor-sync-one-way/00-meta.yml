@@ -2,7 +2,7 @@ id: T077
 title: "Let the editor and sync slices depend on each other one way only"
 status: done
 epic: E07
-milestone: v2
+milestone: v2.0
 abstract: >-
   In mobile/ the editor reaches sync (sync_presence.dart since F116, relative_time.dart since F141), the pictures reach sync_presence.dart, and sync reaches the editor (note_editor_screen.dart, F135's "Open note"). The maintainer dislikes two-way dependencies unless removing one is very awkward. Prepared direction: sync -> editor stays as a route; the editor and the pictures read the Status through a named port in mobile/lib/core/ (StatusPresence), which SyncPresence implements, and relative_time.dart moves into the editor. No behaviour change
 components:

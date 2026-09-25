@@ -2,7 +2,7 @@ id: U007
 title: "Prove the phone build chain for the core, and choose its TLS"
 status: done
 epic: E04
-milestone: v2
+milestone: v2.0
 abstract: >-
   The Flutter binding cross-built for Android for the first time, TLS compared three ways including the Http port filled from Dart, and what iOS needs written down before anybody owns a Mac
 components:
