@@ -67,6 +67,11 @@ before it.
   daily? No figure exists.
 - Does B118's editing-form decode change this term's slope? B118
   answers that, which is why this task depends on it.
+  Partly answered 2026-09-25, from `B118`'s execution (`50-result.md`,
+  Follow-up): a compacted note's reopen (checkout to the root, then the
+  updates since it) costs 3.5 ms at 400 keystrokes held, against 1.5 ms
+  for today's decode, and it grows more slowly. At small histories it
+  costs more; its linear part is this task's question.
 
 # Goal
 

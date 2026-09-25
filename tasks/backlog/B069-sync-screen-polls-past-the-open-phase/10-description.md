@@ -53,6 +53,13 @@ Open questions:
 - Whether the same holds for the other routes pushed over the open
   phase (editor, trash, labels, copy review) — likely, and a reason to
   prefer (c).
+- Added 2026-09-25, from `B133`'s preparation and review: the editor
+  is one such route. When the server drops the account while a note is
+  open, `B133`'s lock holds the editor where it stands, says why once,
+  and stays over the connect screen until back
+  (`mobile/lib/notes/editor/note_editor_screen.dart:272-284`
+  `_followTheLock`, at 4c15ab2). Option (c) would take it off with the
+  rest.
 
 # Goal
 

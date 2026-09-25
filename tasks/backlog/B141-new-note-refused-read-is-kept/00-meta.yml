@@ -1,17 +1,22 @@
 id: B141
 title: "Discard a new note left empty whose first read was refused"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E02
+milestone: v2
+abstract: >-
+  A note created from the list whose first read the core refuses (B133's lock before the first draw) is kept on back instead of discarded: leave() asks _holdsNoPicture, whose read is refused as well and answers false, "keep it" (open_note_editor.dart:304-321, :343-357). The note took no input, since the fields refuse it until a read answers, so an empty card is left in the list. The same at 26eabe0
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 2
+confidence: 7
+ease: 8
+ICE: 112
+evidence_confidence: 7
+consistency: 8
+derives_from:
+  - ADR-0034
 created: 2026-09-25
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in the code at 4c15ab2 in B133's review, not seen on a device. Open: whether a never-drawn new note is discarded without asking the core (it cannot hold anything this screen put there), and what happens when the trash is refused too. Filed without the maintainer.

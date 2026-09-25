@@ -121,6 +121,13 @@ T084  every from_local decoding its change store twice (reaches_cut);
 B136  a write that changes nothing dropping the open note's kept copy
 ```
 
+Added 2026-09-25, from `B118`'s execution (`50-result.md`, Follow-up):
+a row a pass merged from another device's deltas is fragmented, one
+body piece per imported delta, for every reader that decodes it (the
+projection, the status walks), not only for the reopened session that
+`B118` fixed. An index miss decodes such a row once, so that cost lands
+here; include a row merged from many remote deltas in the measurement.
+
 # Goal
 
 A steady keystroke and a tick that moves nothing decode no closed note,

@@ -1,17 +1,23 @@
 id: T087
 title: "Stop an import of updates into a document that holds history parsing every change twice"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E02
+milestone: v2
+abstract: >-
+  Document::import asks horizon::reaches_cut first, and reaches_cut learns the blob's mode from LoroDoc::decode_import_blob_meta, which for an updates blob parses every change into a throwaway oplog; LoroDoc::import then parses them again (horizon.rs:70-79, document.rs:620-637). T084 skips the read for a blank document; a document that holds history still pays it: B118's for_editing on the second import of a compacted row (once per reopen), the kept copy's keystroke delta (engine.rs:1158, a tiny blob), and a pull's delta into a held note (apply.rs:307). Loro exposes the mode only through that full read
+components:
+  - core
+depends_on:
+  - T084
+impact: 3
+confidence: 5
+ease: 5
+ICE: 75
+evidence_confidence: 8
+consistency: 8
+derives_from:
+  - ADR-0040
 created: 2026-09-25
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Read in T084's preparation against loro-internal 1.16.0 and B118's f92ec12, nothing measured: the share of a reopen or a keystroke the second parse takes is unknown, and no remedy has been examined (a trusted import for bytes this document exported, reading the mode another way, or accepting it). A measurement after T084 and a shape put to the maintainer raise it.

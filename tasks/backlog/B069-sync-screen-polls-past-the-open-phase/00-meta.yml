@@ -17,6 +17,7 @@ consistency: 7
 derives_from:
   - ADR-0038
 created: 2026-09-22
+updated: 2026-09-25
 ai_confidence: 3
 ai_confidence_reason: >-
   The timer, the push and the core's own move to NoAccount were read at the line on main; that the screen stays up after that move is inferred from the code (main.dart swaps home only, nothing pops) and was not watched on a device. Whether the fix is the line stopping, the screen closing itself, or the timer moving to the phase root is open.
