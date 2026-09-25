@@ -1,6 +1,6 @@
 id: T086
 title: "Read the trash stamp before a keystroke without building the open note's whole Note"
-status: backlog
+status: ready
 epic: E02
 milestone: v2
 abstract: >-
@@ -19,4 +19,4 @@ derives_from:
 created: 2026-09-25
 ai_confidence: 3
 ai_confidence_reason: >-
-  The call chain is read at the line at 26eabe0 and the Note read's cost is B109's measurement; the check's share of a real keystroke on a phone is not measured, and it was filed without the maintainer. A before/after figure raises it.
+  Prepared at 26eabe0 against the code. Document::meta is the read (no trait change), the answer is pinned state by state, and V1-V3 are the vetoes. The one decision, Account::note_meta over Account::trashed_at or a register-built Standing, was taken as the default without the maintainer (cap 3). Their yes raises it to 5.

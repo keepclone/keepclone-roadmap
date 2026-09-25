@@ -46,14 +46,32 @@ fix is small: the document already answers one meta key on its own.
 check" among them, and files this as a finding. It is independent of
 `T027` and of `B118`, and can go before either.
 
-## Open question
+## What answers it (decided in preparation)
 
-What should answer the question: an `Account` read of one meta key
-(`trashed_at(note_id)`), which takes the session's document for an
-open note and the stored row for a closed one? Or `Standing` read from
-the document's registers instead of from a `Note`? A closed note is
-decoded either way, and a meta write into it decodes it again. Only
-the open note is on the keystroke path.
+`Account::note_meta(note_id, key)`: one register, read the way
+`Account::note` picks its source. For an open note it reads the
+session's document (`Session::document`, then `Document::meta`,
+`document.rs:128`, implemented at `loro/document.rs:292` as one map
+lookup). For a closed note it reads the stored row. It is the read
+beside `set_note_meta`, under the same name. The check then counts a
+note as trashed when that register holds an integer. That is the same
+rule `Standing::of` applies (`views.rs:281`, `integer`).
+
+Rejected:
+
+- `Account::trashed_at(note_id)`. It would put ADR-0013's reading of
+  the register into the account. Today that reading lives in
+  `Standing`, above the account.
+- A `Standing` built from registers. It would change what
+  `project`, `card_of` and `order_key` are handed, which T027 fences
+  off, to save one register read.
+
+A closed note is decoded either way, and a write into it decodes it
+again. Only the open note is on the keystroke path.
+
+No `Document` trait change, no `Session` method and no message
+change: the read exists (`Document::meta`), and `labels.rs:243`
+already reads an open note's register through `session.document()`.
 
 # Goal
 
@@ -62,13 +80,20 @@ answers exactly what it answers now.
 
 # Acceptance Criteria
 
-- An Edit into an open note does not build a `Note` for the trash
-  check. A test or a counter shows it.
-- Every command in `writes_into_the_note` is still refused
-  `NoteInTrash` on a trashed note, open or closed. The existing
-  application tests pass unchanged, and a missing case is added.
+- `stands_in_the_trash` builds no `Note`. It reads the one register
+  through `Account::note_meta`. The plan's grep lines settle this; no
+  production counter is added to prove it.
+- The check refuses exactly when the note's `Note.trashed_at` is
+  `Some`, in every state: never trashed, trashed here while open
+  (B105's stamp outside undo), trashed while closed, restored, trashed
+  again, and a trash or restore pulled into the open note. Every
+  command in `writes_into_the_note` is still refused `NoteInTrash`.
+  The existing application tests pass unchanged, and a new test
+  asserts that the refusal and `trashed_at` agree across those states.
 - The Edit is measured on the host before and after on a 200-line note
-  (`keystroke_over_a_session`), and the figures are in the log.
+  (`keystroke_over_a_session`, release, arms A0 and A). The log has
+  the figures, and the Edit drops by roughly the Note read (~200 µs)
+  or the log names what took it.
 - The core gate in `core/CLAUDE.md` is clean.
 
 # Evidence
