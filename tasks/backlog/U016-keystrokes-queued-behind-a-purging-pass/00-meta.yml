@@ -1,17 +1,24 @@
 id: U016
 title: "Decide whether keystrokes queued behind the pass that purges their note are rescued into the copy"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2
+abstract: >-
+  Application::pass holds &mut self across sync_pass().await, so every command sent after SyncPass was dispatched waits behind it. When that pass pulls the tombstone of the note being typed in, B088's copy is taken inside the pull from the stored document; the keystrokes queued behind the pass then reach a dropped session and are refused NoteNotOpen, and are in neither note. B119 says so in its sentence and rescues nothing. ADR-0013 r4 promises an owed edit comes back as a copy, "the text of a note held open" included; whether these keystrokes are owed edits the copy must carry, and at what cost, is the decision
+components:
+  - core
+  - mobile
+depends_on:
+  - B119
+impact: 4
+confidence: 5
+ease: 4
+ICE: 80
+evidence_confidence: 8
+consistency: 6
+derives_from:
+  - ADR-0013
 created: 2026-09-25
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  The window is read at the line at f39b230 and B119's preparation argued it; nobody has decided whether the loss is acceptable under ADR-0013 r4 or how a rescue would be shaped, and no option was put to the maintainer. A design session that picks one makes it a 4 or 5 and turns it into a B.

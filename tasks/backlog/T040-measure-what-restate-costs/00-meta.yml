@@ -4,7 +4,7 @@ status: backlog
 epic: E04
 milestone: v2
 abstract: >-
-  Every writing command ends in restate(), which is about six reads of the ledger, the outbox and the account, and nothing has measured what that costs before a phone shell drives it at typing speed
+  Every writing command ends in restate(), which reads the ledger, the outbox and the account and, since B107, walks every note while a picture is owed (about 4 ms a keystroke in a debug build, B107's review); nothing has measured what it costs on a release build before a phone shell drives it at typing speed
 components:
   - core
 depends_on: []
@@ -12,11 +12,11 @@ impact: 5
 confidence: 6
 ease: 6
 ICE: 180
-evidence_confidence: 7
+evidence_confidence: 8
 consistency: 8
 derives_from:
   - ADR-0032
 created: 2026-09-21
 ai_confidence: 3
 ai_confidence_reason: >-
-  The reads were counted in sync.rs and status.rs rather than measured, which is the whole point of the task; what counts as too slow, and on which device, is nobody's stated number yet.
+  The reads were counted in sync.rs and status.rs rather than measured, which is the whole point of the task; B107's review gave one debug-build figure for the owed walk (widened 2026-09-25, AC gained the owed/not-owed split). What counts as too slow, and on which device, is nobody's stated number yet.

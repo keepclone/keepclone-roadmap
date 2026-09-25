@@ -37,6 +37,30 @@ T027  a projection index — the reprojection that runs beside it
 Each is its own change with its own measurement; folding them together
 would hide which one paid.
 
+Added 2026-09-25, from `B107`'s review: the first figure, and a walk
+the list above did not have. `B107` put the notes owing a picture on
+the status, and `restate` now derives it after every write:
+
+```yaml
+at f39b230:
+  application/sync.rs:405-423 restate -> status_over
+  application/status.rs:111-114 notes_with_pictures_owed:
+    account.notes_with_owed_attachments()
+  account/attachments.rs:268-289 notes_with_owed_attachments: probes
+    owes_uploads first and decodes nothing while nothing is owed;
+    otherwise walks Account::notes(), which reads an open note from its
+    session, "its row grows with every keystroke, and this runs after
+    each one"
+  status.rs:121-123 attachments_not_on_device: the second walk beside it
+measured (B107's review, debug build): about 4 ms a keystroke for the
+  owed walk while any picture is owed
+```
+
+`B107`'s plan (V2) rejected folding the owed walk into
+`attachments_not_on_device`'s walk to keep `B109`'s code intact, and
+left that fold to this task if the figure asks for it: it halves the
+walks while a picture is owed.
+
 # Goal
 
 There is a measured figure for what a writing command costs in the
@@ -45,7 +69,9 @@ status path, and a fix only if the figure asks for one.
 # Acceptance Criteria
 
 - A measured per-write figure on a release build, at 1,000 notes and at
-  10,000, for a command that writes and therefore restates.
+  10,000, for a command that writes and therefore restates — once with
+  nothing owed and once with a picture owed, so the owed walk's share
+  is its own number.
 - The figure and the method are written on the page the status is
   specified on, so the next person compares rather than re-measures.
 - A change is made only if the figure shows one is needed; if it does
@@ -57,7 +83,12 @@ status path, and a fix only if the figure asks for one.
 
 - `F109`'s `50-result.md` — the review that raised it
 - `core/crates/keepclone-core/src/application/sync.rs:267-290` —
-  `restate` and its doc comment
+  `restate` and its doc comment (at f39b230, `405-423`)
+- `B107`'s review, 2026-09-25 (its `50-result.md`, Findings to file):
+  about 4 ms a keystroke, debug build, while a picture is owed
+- `core/crates/keepclone-core/src/account/attachments.rs:268-289` —
+  `notes_with_owed_attachments`; `B107`'s `30-plan.md` V2 — the fold
+  left to this task
 - `core/crates/keepclone-core/src/application/status.rs` — the reads it
   derives the status from
 - `T024`, `T027` — the neighbours

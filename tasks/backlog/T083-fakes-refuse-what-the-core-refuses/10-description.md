@@ -2,10 +2,95 @@
 
 # Abstract
 
+The core will not read a note that no editor session holds. Most of
+the shell's test fakes read it anyway. `B120` found that this hid a
+real bug — a new note read after it was closed always looked
+non-empty, so "Empty note discarded" was never said — and fixed the
+two fakes its tests used. The rest still answer every read, so a test
+over them can pass for a shell that would fail on the device.
+
 # Context
+
+Found in `B120`'s review and execution, 2026-09-25.
+
+## The core's rule
+
+```yaml
+core: Command::Note is refused NoteNotOpen for a note no session
+  holds (application/editor.rs read_note, through absorb_unseen);
+  mobile/doc/architecture/editor.md:406-411 says so and says "A fake
+  that answers any read hides it, so the editor's fakes refuse a read
+  once CloseNote was sent"
+```
+
+## Fakes that follow it, at f39b230
+
+```yaml
+mobile/test/notes/editor/open_note_editor_test.dart:1352-1363 _Core:
+  _held set by OpenNote, cleared by CloseNote; Note when !_held ->
+  NoteNotOpen (B120)
+mobile/test/notes/editor/note_pictures_test.dart:91-100 _Note: the
+  same (B120)
+```
+
+## Fakes that do not, at f39b230
+
+```yaml
+mobile/test/notes/editor/note_editor_screen_test.dart:1129ff _Note,
+  1184: Command_Note() => _read(), whatever was closed
+mobile/test/support/fake_core_client.dart:18-35 FakeCoreClient:
+  _alwaysDone by default, so a Note is answered Done
+mobile/test/notes/list/notes_list_screen_test.dart:~70-116: no Note
+  arm, so `_ => const Reply.done()` answers it and the editor pushed
+  from the list never opens — its tests of the list under an editor
+  run with no editor
+others answering Command_Note() (grep, not each read):
+  notes_list_pictures_test, notes_list_back_test,
+  notes_list_new_note_test (97), note_checklist_body_test,
+  checklist_editor_test, note_editor_colour_test,
+  note_editor_hashtag_test, sync/sync_screen_test
+core/crates/keepclone-core/tests/application_editor.rs:208-219
+  current_view: `_ => 0` folds any refusal into view 0; its comment
+  "A note no session holds answers 0" reads as if the core answered a
+  closed note, where it is the helper that answers 0 after a refusal
+```
+
+## Neighbours
+
+`T079` (the checklist fakes' carets) and `T080` (the back test's
+admission rule) are the same kind of fault — a fake misstating the
+core — each on its own rule; `T080` was not widened because its
+scope is one fake's filter rule. `T063` gathers the withholding fakes
+into `test/support/`; if a shared "held" rule lands there, whichever of
+the two goes second uses it.
 
 # Goal
 
+A fake core that stands in for the editor's commands refuses a read of
+a note no session holds, and the core's own test helper says what it
+does with a refusal.
+
 # Acceptance Criteria
 
+- Every fake listed above that answers `Command.note` refuses it
+  `NoteNotOpen` unless an `OpenNote` for that note came after the last
+  `CloseNote`; one that stands in for no editor at all is named in the
+  result instead.
+- `notes_list_screen_test.dart`'s fake answers `Note` with a note, so
+  the editor its tests push opens.
+- `current_view`'s comment says the helper answers 0 on a refusal,
+  and why that is what a test arranging a refusal wants.
+- A test that turns red is a finding filed, not a test bent to pass.
+- The mobile and core gates are clean.
+
 # Evidence
+
+- Source: `B120`'s review and execution, 2026-09-25.
+- `mobile/doc/architecture/editor.md:406-411`
+- `mobile/test/notes/editor/open_note_editor_test.dart:1352-1363`,
+  `mobile/test/notes/editor/note_pictures_test.dart:91-100` (fixed)
+- `mobile/test/notes/editor/note_editor_screen_test.dart:1129, 1184`,
+  `mobile/test/support/fake_core_client.dart:18-35`,
+  `mobile/test/notes/list/notes_list_screen_test.dart:70-116`
+- `core/crates/keepclone-core/tests/application_editor.rs:208-219`
+- `T079`, `T080`, `T063`: neighbours
