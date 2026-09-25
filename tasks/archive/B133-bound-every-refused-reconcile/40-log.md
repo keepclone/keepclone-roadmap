@@ -70,3 +70,61 @@ s4 leave() returns at once while unreadable:
   over, or a hold as not open right after a reopen that answered,
   would still loop through the draw; both are core defects no probe
   showed, and the plan names them curable. Recorded in the result.
+
+## Review round 2 (reviewer on b761f8d; fixes amended into the one commit)
+
+main had not moved (`26eabe0`), so no rebase was needed.
+
+```yaml
+F1 the more sheet on a locked note failed silently or wrote through it:
+  fix: _trash and _openLabels say the lock's sentence and return while
+    unreadable; _changed returns the kept refusal without writing (one
+    line, so gated here as the lead chose)
+  red before the fix:
+    "the more sheet's Delete says the lock and trashes nothing":
+      Found 1 widget with text "Delete note?" ... none were expected
+    "the more sheet's Labels says the lock and writes nothing":
+      Found 1 widget with text "Label note" ... none were expected
+    "a colour picked in a sheet left open under the lock writes nothing":
+      Expected: an empty iterable
+      Actual: (Command.setColour(noteId: note-1, colour: #FFF8B8))
+F2 a greyed pill said the lock's sentence over "could not be opened":
+  fix: _onDisabledTap reads `trashed || (isOpen && unreadable)`
+  red before the fix (s3 with a Pin tap added):
+    Found 1 widget with text "This note could not be read, so it cannot be ..."
+F3 comments made false: _refusedAnAct, _endsWhenGone, readRefusal
+  reworded to what holds (readAgain still reads for the more sheet's
+  heading while locked). editor.md's section gains the more sheet and
+  the sheet-left-open case; it says the label sheet writes over the
+  screen's client and is not gated.
+F4 tests for mutations that stayed green (applied together, reverted):
+  X1 note-body Listener back to `trashed` only:
+    "a tap on the locked note says it again":
+      Found 0 widgets with text "This note could not be read, so it cannot be ..."
+  X2 _putBack() taken out of _cannotRead (editor test):
+    "a word the keyboard holds open ends at the lock":
+      Expected: <TextRange(start: -1, end: -1)> Actual: <TextRange(start: 5, end: 8)>
+  X3 unfocus() and `_formatting = false` taken out of _followTheLock:
+    "the lock takes the focus and closes the formatting strip":
+      Expected: false Actual: <true>
+  X4: not taken (optional)
+  nit: s1 taps find.byTooltip('Pin')
+```
+
+- The label sheet itself, left open when the lock lands, still writes
+  over the screen's client: that is not `_changed`'s path, so the one
+  line does not reach it. Added to the findings rather than widened.
+
+### Done gate, round 2
+
+```yaml
+fvm dart format .:   "Formatted 215 files (0 changed)"
+fvm flutter analyze: "No issues found!"
+fvm flutter test:    "+1524: All tests passed!" (1505 + 19)
+cairn arch check:    "10 findings (unused)" — same as the baseline
+git diff --stat 26eabe0 -- core mobile/packages frontend mobile/lib/sync mobile/lib/auth mobile/lib/main.dart: empty
+grep Timer|Duration open_note_editor.dart: nothing
+grep sentences: say_why_disabled.dart:120 (could not be read), :119 (no longer signed in)
+grep "^  [a-zA-Z]*,$" open_note_editor.dart: 37 automatic, 41 refused, 44 remote, 48 notOpen
+git diff --stat 26eabe0 -- mobile/test/notes/editor/note_purged_elsewhere_test.dart: empty
+```
