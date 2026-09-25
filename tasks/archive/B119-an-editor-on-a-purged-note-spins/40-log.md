@@ -243,3 +243,19 @@ grep import sync/ in lib/notes/editor: nothing
 grep Failure_NoSuchNote: open_note_editor.dart:912
 grep "deleted forever": say_why_disabled.dart:91-92
 ```
+
+## Round 3
+
+- The reviewer's re-check found the guard at `_confirmDeleteForever`
+  (`note_editor_screen.dart:763`) right and needed but pinned by no
+  committed test. Added "a delete forever confirmed while the reopen
+  is out leaves the list standing" to the "a way out already under
+  way" group in `note_purged_elsewhere_test.dart`; the world's fake
+  gained `trashedAt`.
+- Red with `&& !_closingGone` removed:
+  `Expected: exactly one matching candidate` /
+  `Actual: _TextWidgetFinder:<Found 0 widgets with text "write a note": []>`
+- Gate: `fvm dart format .` "Formatted 215 files (0 changed)";
+  `fvm flutter analyze` "No issues found!";
+  `fvm flutter test test/notes/editor/` "+452: All tests passed!".
+- Amended into the single commit, tip `b29e8dd`.

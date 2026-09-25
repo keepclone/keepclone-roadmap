@@ -19,6 +19,9 @@ refused. The list's banner already leads to the copy the pass kept.
 Closes B119
 ```
 
+Branch `fix/B119-an-editor-on-a-purged-note-spins`, tip `b29e8dd`, on
+`main` at `f39b230`.
+
 ## Summary
 
 The editor treated every refusal but `NoteNotOpen` as "read the note
@@ -74,8 +77,8 @@ mobile/test/notes/editor/note_purged_elsewhere_test.dart (new):
   close onto the list with the sentence and the copy's banner leading to
   CopyReviewScreen; no copy, no banner; the label sheet closing with the
   editor, nothing sent; the clause both ways; a new note not discarded;
-  back and a confirmed trash while the reopen is out, the list still
-  standing; a first read closing the same way
+  back, a confirmed trash and a confirmed delete forever (of a
+  trashed note) while the reopen is out, the list still standing; a first read closing the same way
 core/crates/keepclone-core/tests/application_rows.rs:
   an_editor_open_on_a_note_purged_elsewhere_is_told_it_moved_then_refused:
   after the purging pass, NoteChanged(Remote) for the note; Note and Edit
