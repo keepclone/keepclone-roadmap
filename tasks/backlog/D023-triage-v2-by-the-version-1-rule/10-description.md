@@ -45,18 +45,20 @@ maintainer's order, what fails moves with the rest.
 ```yaml
 yes: it stays in v2, placed before F117, ordered by the maintainer's
      rule of 2026-09-26 (core first)
-no:  it moves out of v2, to a v1.x milestone
+no:  it moves out of v2.0, to v2.1 (or a later v2.x)
 ```
 
-**Where "no" goes.** The store's milestone schema gives a milestone id
-as "`v` plus a number" whose numeric order is the release order
-(`schema.yml`, milestone `id`). A `v1.x` id does not fit that, and the
-existing v3 to v5 are content milestones (import, search and UX,
-designed but not needed), not follow-up releases. So the pass first
-settles, with the maintainer: create a milestone for "after version 1"
-if the schema allows one (and what its id is), or else keep those tasks
-in v2 placed after F117, with the milestone's order comment naming that
-stretch as the post-version-1 part. Either way the board says it.
+**Where "no" goes.** The store's milestone ids take `vX.Y.Z` (the
+maintainer checked cairn and roady on 2026-09-26), so the release
+path is written as versions: `v2.0` is what closes the transition and
+ships as version 1 of the app (the current `v2` becomes it), and what
+fails the rule moves to `v2.1`, or to `v2.2` when it is polish behind
+polish. v3 to v5 stay content milestones (import, search and UX,
+designed but not needed). The pass creates `v2.1` (and `v2.2` if it
+earns one) in the store's `milestones/` with the schema's fields, and
+renames or re-ids the current milestone to `v2.0` if the tooling reads
+the id from the directory (check `roady roadmap store` and the
+milestone schema first; a rename is one commit on its own).
 
 It is the first thing for the next lead, before the ordered work above:
 it changes what the lead reads as next.
@@ -75,9 +77,8 @@ and everything else is visibly after it.
 - Afterwards `roady roadmap next`, with D023 done, offers B144.
 - The ones that pass the rule are placed before F117 with
   `roady task place`, core first, after the maintainer's order above.
-- The rest move to the post-version-1 place the maintainer chose (a new
-  milestone the schema accepts, or the named stretch after F117), with
-  `roady task place` and no hand edit of an order list.
+- The rest move to `v2.1` (or `v2.2`) with `roady task place` and no
+  hand edit of an order list.
 - No task's status, scope or scores change in this pass; a task whose
   scope looks wrong is noted in the result, not edited.
 - `roady task check` is clean.
