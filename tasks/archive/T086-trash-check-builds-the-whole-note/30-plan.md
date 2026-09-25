@@ -215,7 +215,7 @@ git diff --stat <base> -- core/crates/keepclone-core/src/application/messages.rs
                                    # empty
 ```
 
-Mutations V1-V3 are red and V4-V5 green, recorded in `40-log.md`.
+Mutations V1-V4 are red and V5 green, recorded in `40-log.md`.
 There is no device step. The change is inside the core, and the phone
 reaches it through the same `Edit`.
 

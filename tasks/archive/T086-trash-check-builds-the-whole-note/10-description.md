@@ -7,7 +7,9 @@ trash before every write into a note, each keystroke included. The
 check needs one register: the trash stamp. To get it, the check builds
 the whole `Note`: the title, every line, the labels, the pictures and
 every meta key. On an open note that costs what B109 measured as a
-Note read: about 200 µs on a 200-line note, run on every keystroke.
+Note read: about 100 µs on a 200-line note (`Account::note`, measured
+in `40-log.md`; B109's 200 µs is the facade's Note read), run on every
+keystroke.
 
 # Context
 
@@ -35,7 +37,7 @@ core/crates/keepclone-core/src/application/views.rs:118-127
 
 B109's `40-log.md` "Note read": 202-215 µs on its 200-line note, flat
 over the session, on the host. A steady keystroke at N = 1 costs
-1.2-1.6 ms (B117). The check is therefore roughly a seventh of every
+1.2-1.6 ms (B117). The check is therefore roughly a tenth of A0's ~0.9-1.1 ms Edit, of every
 keystroke. It is paid once per keystroke and does not grow with N.
 
 ## Why before F117
@@ -92,7 +94,8 @@ answers exactly what it answers now.
   asserts that the refusal and `trashed_at` agree across those states.
 - The Edit is measured on the host before and after on a 200-line note
   (`keystroke_over_a_session`, release, arms A0 and A). The log has
-  the figures, and the Edit drops by roughly the Note read (~200 µs)
+  the figures, and the Edit drops by roughly the account's read (measured:
+  ~100 µs, see `40-log.md`)
   or the log names what took it.
 - The core gate in `core/CLAUDE.md` is clean.
 
