@@ -1,0 +1,191 @@
+# Result — B117
+
+## Commit
+
+```text
+fix(sync): stop a sync tick stalling the note being typed in
+
+While a note was open, the sync pass and the transfer pass every five
+seconds decoded its grown row eight times between them and every other
+note seven times, whatever moved: 50 -> 72 ms of stall a tick at 20
+notes over a session, against a 6 ms keystroke.
+
+The seal, the transfer's walk and the count now read the engine's kept
+copy in place; the refresh passes over a note whose row and version the
+copy still matches, so the copy survives the pass; the transfer reads
+the notes once, inside the free; and a transfer that moved no picture
+rebuilds no view. A tick now decodes the open note not at all: 21-23 ms
+flat on a file, 10-11 ms without the WAL checkpoint.
+
+Closes B117
+```
+
+## Summary
+
+A tick (a `SyncPass` and a `TransferPass`, every five seconds while a
+note is open) and the keystroke after it decoded the open note's row
+eight times — the seal, the refresh, the count after each pass, the
+transfer's three walks, the next keystroke's merge — and the refresh
+threw the kept copy away on every pass (a write that applies nothing
+drops it). Four changes, all readers of what exists:
+
+1. **The refresh skips an open note nothing reached**:
+   `SyncEngine::kept_note_is_current` answers whether the row is stored,
+   not tombstoned, byte for byte the kept copy's, and the copy at the
+   session's version; the account adds "no reset waits". Yes reads,
+   imports and writes nothing, and the copy stays in the slot.
+2. **A seal that does not cut reads the kept copy in place**
+   (`Sealer::export_of`), only from `seal_owed`; a cutting seal, the fold
+   and the re-seal decode the row.
+3. **The transfer reads the notes once**: `blobs::free_unnamed` walks
+   inside its transaction (kept-copy aware) and returns the walk
+   (`Freed`, `NotesNaming`); the uploads and the download order read it.
+4. **`Application::transfer` reprojects only when `undelivered_attachments`
+   moved** (or either read failed).
+
+A figure to count with: `SyncEngine::note_rows_decoded()` /
+`Account::note_rows_decoded()` / `Application::note_rows_decoded()`;
+every note-row decode in `keepclone-sync` goes through
+`NoteRowDecodes`, and the uncounted `RecordDocument::from_local` is gone.
+
+**Where to look first**: the version compare in the refresh's skip
+(deviation below) and `seal.rs`'s split of `seal_as` into `export_of` and
+`cut_of`.
+
+### Deviation from the plan
+
+The skip also requires the copy's version to equal the session's. By
+bytes alone it has a hole: a pull writes the open note, the refresh
+after it fails, the next keystroke merges the session into that row and
+keeps the result as the copy — which then describes the row while the
+session lacks the pull's edit, forever. The test for it
+(`a_pull_a_failed_refresh_missed_reaches_the_session_after_a_keystroke`)
+is red with the version compare removed. The skip is still decided by
+the row, never by `take_received_records`. Details in `40-log.md`.
+
+Smaller: `Application::note_rows_decoded()` added (T1 counts through the
+application; not a message); T2 sits at the engine in
+`keepclone-sync/tests/attachments.rs`; the counter is threaded through
+the pull path as a parameter.
+
+## Changes
+
+```yaml
+core/crates/keepclone-sync/src/engine.rs:
+  NoteRowDecodes (the one counting decode), SyncEngine::note_rows_decoded,
+  kept_note_is_current, KeptDocuments::describing; merge_edit and read
+  decode through the counter; KeptDocument's doc names its readers
+core/crates/keepclone-sync/src/seal.rs:
+  Sealer carries the copy from seal_owed; seal_as -> export_of / cut_of
+core/crates/keepclone-sync/src/blobs.rs:
+  the one walk (notes_naming, NotesNaming, Freed); free_unnamed returns
+  it; not_on_device reads it; addresses_by_note_recency gone
+core/crates/keepclone-sync/src/transfer.rs:
+  transfer_steps and download_missing read the free's walk
+core/crates/keepclone-sync/src/{apply,fork,rebuild,account_records,
+  compact,pass,fetch}.rs:  the counter plumbed to every note-row decode
+core/crates/keepclone-sync/src/records.rs: RecordDocument::from_local gone
+core/crates/keepclone-core/src/account/notes.rs: the refresh's skip
+core/crates/keepclone-core/src/account.rs: Account::note_rows_decoded
+core/crates/keepclone-core/src/application.rs:
+  Application::note_rows_decoded
+core/crates/keepclone-core/src/application/sync.rs:
+  transfer reprojects only when the undelivered set moved
+tests:
+  keepclone-core/tests/application_sync.rs   T1, T3
+  keepclone-core/tests/account_sync.rs       T4 (pull after a keystroke,
+                                             failed refresh then keystroke,
+                                             local delete unsent), T5a
+  keepclone-core/tests/keystroke_over_a_session.rs
+                                             T7 guard, the tick measurement
+  keepclone-core/tests/support/unreadable_note.rs
+                                             break_note_once_rewritten
+  keepclone-sync/tests/attachments.rs        T2 x2, T6 download order
+  keepclone-sync/tests/account_records.rs    T5b cut while held open
+docs:
+  core/doc/architecture/sync.md, application-api.md, attachments.md,
+  doc/toolbox.md
+```
+
+## Tests
+
+The plan's definition of done, run on the branch:
+
+```yaml
+cd core && cargo fmt --check:                          clean (exit 0)
+cd core && cargo clippy --all-targets -- -D warnings:  clean
+cd core && cargo test:  see GATE_TEST below
+release measurement (the toolbox row):                  see 40-log.md,
+  before and after; target met at N = 20
+grep -n "fn note_rows_decoded" ...:
+  core/crates/keepclone-core/src/account.rs:354
+  core/crates/keepclone-sync/src/engine.rs:640
+git diff --stat c8c60b3 -- messages.rs core/bindings keepclone-storage
+  mobile frontend:  not empty — it lists B120's mobile commit (f39b230),
+  which is on main before this branch; against the branch point f39b230
+  the same diff is empty
+cairn context core/crates/keepclone-core/src/account/notes.rs:
+  lists "A tick reads the open note from the kept copy"
+```
+
+```yaml
+cargo test:   78 suites, 1183 passed, 0 failed, 44 ignored
+              (baseline 1172 / 43: eleven new tests, one new measurement)
+release row:  4 passed; the tick at N = 20 in memory 9.7 -> 10.1 ms,
+              on a file 20.9 -> 22.7 ms (the dedicated run; the gate
+              run's early window hit a load burst, 40-log.md)
+```
+
+Tests T1-T7 were each seen red at the baseline or under their
+mutations; every mutation and its output is in `40-log.md`. T7 (the
+guard) runs in the ordinary suite: base ratio 3.49, 11.0 s alone in
+debug; after, 1.05.
+
+**For the maintainer's device batch (not a gate):** on the S23, a
+200-line note open, type for two minutes through the ticks; no hitch
+every five seconds. Host numbers do not carry to the phone; the shape
+(no decode of the open row in a tick) does.
+
+## Documentation
+
+- `core/doc/architecture/application-api.md`: the seal's paragraph now
+  reads "A seal never reads the live session" (the copy is the row's
+  document, not the session's); new trap "A tick reads the open note
+  from the kept copy", binding the refresh, the seal, the transfer walk,
+  the engine and the application's transfer, with the version rule and
+  the premise the skip rests on.
+- `core/doc/architecture/sync.md`: the kept copy's readers, and the
+  non-cutting seal that writes the row back unchanged.
+- `core/doc/architecture/attachments.md`: the free's trap now says the
+  walk is the free's and is handed out, never in; "reads the notes
+  once" is true.
+- `doc/toolbox.md`: the keystroke row names the tick measurement and the
+  second guard.
+- Left alone: `storage.md` (the checkpoint is T055's).
+
+## Follow-up
+
+### Findings to file
+
+- **T055's term stands in the way on a file**: the file arm's stall is
+  ~10 ms over the memory arm (the pass's `wal_checkpoint(TRUNCATE)` and
+  the log restart the first write after it pays).
+- **The closed notes' 6N decodes a tick** (the pass's reprojection and
+  count, the transfer's walk and count, the keystroke's two): T027's.
+- **`merge_edit`'s early return drops the kept copy** on any write that
+  applies nothing; the refresh no longer reaches it, other no-op writes
+  (a meta write that sets what is there, a strip that strips nothing)
+  still cost the next keystroke a decode.
+- **T027/T040's closed-note decodes**: restate's `not_on_device` walk
+  and the reprojection per writing command. Whether T040 folds into
+  T027 is the maintainer's decision.
+- **B118**: a reopened note is built from its grown row.
+- `write_note_removing_blob` and `write_copy_onto_note` still walk with
+  `addresses_notes_name`, decoding the open note; rare commands, not a
+  tick.
+
+### Notes
+
+- **B119 is in review and `cairn context` lists it on the same files**
+  (`account/notes.rs`, `engine.rs`, the transfer); whichever lands
+  second may have a merge to resolve around `refresh_open_note`.

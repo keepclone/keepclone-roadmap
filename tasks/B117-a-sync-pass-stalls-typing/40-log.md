@@ -135,3 +135,179 @@ after T055 as well (switched off): ~11
 - A debug build of the facade session: over 10 minutes for one arm, so
   a facade-level guard in the ordinary run is not possible (the plan's
   guard runs at the account level).
+
+## 2026-09-25 — execution
+
+Branch `fix/B117-a-sync-pass-stalls-typing`, cut from main at f39b230.
+Between the plan's c8c60b3 and f39b230 only `push.rs`, `wire.rs`, the
+fake server, `sync.md` and three test files moved in `core/`; no line
+the plan names moved (`refresh_open_note` is still `account/notes.rs:464`).
+
+### Baseline at f39b230
+
+```yaml
+cd core && cargo fmt --check:                         clean
+cd core && cargo clippy --all-targets -- -D warnings: clean
+cd core && cargo test:  78 suites, 1172 passed, 0 failed, 43 ignored
+```
+
+### The measurement: how the tick is timed without scaffolding
+
+The plan's target reads "the checkpoint left out and reported beside
+it". The preparation switched the checkpoint off with scaffolding; the
+repository has no switch. A first try — a `wal_checkpoint(TRUNCATE)`
+on a side connection just before each pass, timed — made the pass
+slower, not cheaper (the pass's own writes restart the log again), so
+it was dropped. The measurement (`what_a_tick_costs_while_typing`)
+runs the same arm on a file and **in memory**: an in-memory database
+has no WAL, so neither the checkpoint nor the first write's log restart
+exists there, and the difference between the two arms is T055's term.
+It also prints `note_rows_decoded` for the passes plus the keystroke
+after them.
+
+Before = the counter only (step 2, behaviour unchanged), release,
+`--test-threads=1`, host i7-9750H shared, load average 11.1 -> 15.2
+across the run. After = all four changes, load 8.9 -> 6.9. Medians of
+ticks 1-5 -> 44-48, ms:
+
+| | before | after |
+| --- | --- | --- |
+| N=1 file: SyncPass | 23.3 -> 30.0 | 9.1 -> 10.0 |
+| N=1 file: TransferPass | 5.5 -> 17.3 | 0.5 -> 0.5 |
+| N=1 file: the stall (passes + first-Edit excess) | 37.0 -> 59.1 | 14.5 -> 14.3 |
+| N=1: note rows decoded a tick + keystroke | 17 | 6 |
+| N=20 file: SyncPass | 26.7 -> 34.4 | 13.3 -> 14.4 |
+| N=20 file: TransferPass | 15.3 -> 26.1 | 4.0 -> 4.6 |
+| N=20 file: first Edit / steady Edit | 2.2 -> 2.8 | 1.6 -> 1.5 |
+| N=20 file: the stall | 50.1 -> 72.1 | 20.9 -> 22.7 |
+| N=20 memory (no WAL): SyncPass | 7.8 -> 15.6 | 6.0 -> 6.7 |
+| N=20 memory: TransferPass | 13.6 -> 24.3 | 4.3 -> 4.7 |
+| N=20 memory: first Edit / steady Edit | 1.1 -> 1.5 | 1.0 -> 1.0 |
+| N=20 memory: the stall | 21.8 -> 43.1 | 10.2 -> 11.4 |
+| N=20: note rows decoded a tick + keystroke | 188 | 120 |
+
+The before cells run ~40% above the preparation's (32 -> 53 there,
+50 -> 72 here on the file arm) — the load was higher; the shape and the
+decode counts (8 + 9N before, 6N after) are the preparation's exactly.
+The target at N = 20: a tick without the checkpoint (the memory arm)
+10.2 -> 11.4 ms, under 16.7; the first keystroke 1.5-1.6x a steady one
+on the file, at most 2x; late within 1.3x early everywhere (1.09-1.11).
+Met. What is left on the file arm (~10 ms over the memory arm) is
+T055's checkpoint and restart; the 6N closed-note decodes are T027's.
+
+### Deviation: the refresh's skip also compares versions
+
+The plan's rule — skip when the row is present, not tombstoned, byte
+for byte the kept copy's, and no reset waits — has a hole the plan's
+Risk did not name. A pull writes the open note's row and the refresh
+after it fails (B093's failure path: the pass answers the refresh's
+error). The next keystroke's `merge_edit` decodes that row, merges the
+session in and keeps the result as the copy: the copy now describes the
+row, but the session lacks what the pull brought, and a skip by bytes
+alone would pass it over on every later refresh — the session would
+never see that edit until reopened. The invariant the Risk states
+("every write of an open note merges that session's document, so a row
+the copy describes holds nothing the session lacks") is false for that
+sequence: merging the session into the row does not merge the row into
+the session.
+
+Corrected inside the plan's boundaries: the skip is still decided by
+the row, and additionally requires the copy's version to equal the
+session's (`SyncEngine::kept_note_is_current(note_id, version)`, a
+version-vector compare, no decode). A fact that turned out false, not
+a contradiction between parts of the plan, so corrected here rather
+than escalated. The test `a_pull_a_failed_refresh_missed_reaches_the_
+session_after_a_keystroke` (a trigger breaks the note once a pull
+rewrites its row, then heals it) is green at f39b230, green after, and
+red with the version compare removed.
+
+### Other deviations and choices
+
+- **The counter needed a reader through the application.** T1 counts
+  through `SyncPass`/`TransferPass`/`Edit`, and the application gave no
+  way to the account short of `into_account`. Added
+  `Application::note_rows_decoded()` (a Rust method, not a message;
+  `application.rs` is not in the plan's file list).
+- **`RecordDocument::from_local` is gone.** Once every note-row decode
+  goes through `NoteRowDecodes::record`/`note`, it had no caller; left
+  in, it would be the uncounted path. Rebuild's decode (account records
+  only) also goes through the counter, for the rule's sake.
+- **Plumbing.** The counter reaches the pull path (`Reader`, `fork`,
+  `rebuild`, `account_records`) as a parameter; `fork` takes a small
+  `Device { peer, keyring, note_rows }` instead of three arguments.
+- **T2 is at the engine** (`keepclone-sync/tests/attachments.rs`, the
+  file the plan names) rather than the account: `Account::transfer_pass`
+  adds no decode. A second test there holds the walk to reading the
+  open note from the copy, and a third pins the download order (most
+  recently updated note first), which no test pinned before (T6).
+- **T5's cut** is an engine test on an open labels record (a note never
+  cuts, so only an account record held open reaches a cutting seal
+  with a copy in the slot).
+
+### Tests and mutations
+
+Red at the baseline (the counter in, the four changes out):
+
+```yaml
+T1 a_tick_that_moves_nothing_decodes_the_open_note_not_at_all:  8, want 0
+T3 a_transfer_that_moves_no_picture_decodes_each_note_...:      10, want 4
+T2 a_transfer_pass_decodes_each_note_once:                       9, want 3
+   a_transfer_pass_reads_the_note_held_open_from_its_kept_copy:  6, want 1
+T7 a_tick_costs_the_same_late_in_a_session (debug):
+     20.30 ms -> 70.81 ms, ratio 3.49; the binary 13.0 s
+```
+
+T4, T5, T6 and the version test are green at the baseline, as a guard
+of behaviour must be. After the change every one is green; the suite
+78 suites, 1183 passed, 0 failed, 44 ignored.
+
+Each mutation, alone, then reverted:
+
+```yaml
+T1 the refresh reads the row before the skip:     T1 red, 1
+T1 the refresh writes the session back on a skip: T1 red, 4
+T1 the seal decodes its own (kept: None):         T1 red, 1
+T1 the walk decodes the open row:                 T1 red, 1; the
+                                                  held-open walk test red, 2
+T2 the download order walks on its own:           T2 red, 6
+T3 reproject unconditional:                       T3 red, 6
+T3 reproject never:                               5 red, among them
+   a_picture_the_account_stored_reads_delivered_and_the_pass_says_so
+   and a_refused_transfer_announces_the_open_note_whose_picture_it_stored
+T4 skip without the byte compare:  red across the suites (account_sync 2
+   incl. the new pull-after-a-keystroke test, application_editor 8,
+   application_sync 3, the caret tests ...)
+T4 skip without the tombstone:     red, only
+   an_open_note_deleted_here_is_closed_though_the_delete_is_not_sent —
+   a note deleted elsewhere has its row forgotten by the pull, so no
+   existing test could see it; a local delete that could not be sent
+   keeps the tombstoned row with the copy's bytes
+   skip without the version compare: red, only the failed-refresh test
+T5 a cutting seal reading the copy (the !cutting guard removed):
+   a_record_held_open_that_owes_a_cut_is_sealed_as_a_cut red, and the
+   existing a_seal_that_cuts_survives_the_next_write red
+```
+
+**T7 runs in the ordinary suite** under decision 5's rule: the base
+ratio 3.49 is over 2, and the guard takes 11.0 s alone in debug, under
+20 s. After: 2.93 ms -> 3.07 ms, ratio 1.05.
+
+### The gate, on the finished branch
+
+```yaml
+cd core && cargo fmt --check:                          clean
+cd core && cargo clippy --all-targets -- -D warnings:  clean
+cd core && cargo test:  78 suites, 1183 passed, 0 failed, 44 ignored
+the release row (whole file, --ignored), load 4.7 -> 2.9: 4 passed,
+  116 s. The tick: N=1 file stall 13.6 -> 14.0; N=20 memory 9.7 -> 10.1,
+  first Edit 1.0x; N=20 file 40.6 -> 20.9 — its early window caught a
+  burst that doubled every cell of those five ticks (decodes unchanged
+  at 120), the preparation's +-30% band exceeded; the dedicated run
+  above (20.9 -> 22.7) is the reading
+grep fn note_rows_decoded:  engine.rs:640, account.rs:354
+git diff --stat c8c60b3 -- messages.rs bindings storage mobile frontend:
+  lists only B120's mobile files (f39b230, on main before this branch);
+  the same against f39b230: empty
+cairn context account/notes.rs: lists "A tick reads the open note from
+  the kept copy"
+```
