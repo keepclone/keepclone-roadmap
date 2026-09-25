@@ -131,11 +131,11 @@ No test is edited to make it pass.
 | V1 | `stands_in_the_trash` returns `false` (skip the check) | red | the new test; `an_edit_to_a_note_in_the_trash_is_refused_and_writes_nothing` and the other refusal tests |
 | V2 | read another register: `MetaKey::CreatedAt` (every note holds an Integer there) | red | the new test's never-trashed and restored states; `a_restored_note_takes_the_edit_it_refused_in_the_trash` |
 | V3 | read another register: `MetaKey::Archived` (a Bool, never an Integer) | red | same as V1 |
-| V4 | the open arm of `note_meta` reads the stored row instead of the session | green in every test: every stamp write stores at once, so the two agree. The measurement shows it instead (a row decode per keystroke, milliseconds). The log records it as a non-veto, and the reviewer reads the open arm. | measurement, reading |
+| V4 | the open arm of `note_meta` reads the stored row instead of the session | red (corrected in execution; see `40-log.md`): the answers agree, since every stamp write stores at once, but the row decode per keystroke is counted | `a_tick_that_moves_nothing_decodes_the_open_note_not_at_all` (application_sync.rs) |
 | V5 | match `Ok(Some(_))` instead of `Integer(_)` | green: no command writes a non-integer stamp | reading; the Boundaries hold the rule |
 
-V1-V3 turn the suite red, or the task is not done. V4 and V5 are
-listed so a reviewer does not take a green suite as proof of them.
+V1-V4 turn the suite red, or the task is not done. V5 is listed so a
+reviewer does not take a green suite as proof of it.
 
 ## Boundaries
 
