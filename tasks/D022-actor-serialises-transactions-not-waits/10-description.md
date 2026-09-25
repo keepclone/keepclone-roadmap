@@ -59,11 +59,13 @@ ADR-0040:  a trap "one pass in flight" under it (the cursor echo reads
            The guarantee is the guard's, not the actor's
 ```
 
-What this task does not do: re-argue `DeleteForever`, `MoveNote` and
-`refresh_after` in code or in their doc paragraphs. Those sentences
-stay true while the pass is not parked, and F151 re-founds them on one
-transaction when it moves the refresh into the page's step. This task
-records the rule they will be re-founded on.
+What this task does not do: re-argue `DeleteForever`, `PurgeLabel`,
+`MoveNote` and `refresh_after` in code, in their code comments or in
+their doc paragraphs. Those sentences stay true while the pass is not
+parked, and "one transaction" is literal only once each read sits in
+the transaction that writes, which is F151's code change (its third
+criterion). This task records the rule they will be re-founded on.
+P001 is read and not changed: it says nothing of serialisation.
 
 # Goal
 
@@ -78,13 +80,26 @@ both bindings, and "one pass in flight" is a trap under ADR-0040.
   contract for the phone's actor and the browser's worker, with its
   reason: the reading that was relied on, and why it was an accident.
 - The revision says in so many words that no guarantee may be argued
-  from "one command at a time, a pull only inside a pass".
+  from "one command at a time, a pull only inside a pass", and that
+  every guarantee stands on one transaction; it names the reads that
+  rule re-founds (`DeleteForever`'s stamp, `PurgeLabel`'s label,
+  `MoveNote`'s neighbours).
+- It lists the rejected structures, a reason each (two connections, a
+  sync thread, two database files, a persistent command queue, shell
+  batching, OS background sync), and why one writer: the browser's
+  exclusive storage handle and ADR-0016's edit-and-dirty-mark in one
+  transaction.
+- It names the mechanism as not settled: the borrow released at every
+  await, or the pass as a state machine.
+- No added line of the record says "now", "used to", "no longer" or a
+  task id; the frontend/ and Dart-client sentences are untouched.
 - A trap "one pass in flight" sits on the core's sync page under
-  ADR-0040, binding the pass's entry point; `cairn context` on that
-  file lists it.
-- The ADR-0032 trap is left in place; F151 carries its deletion (it
-  says so from creation).
-- `cairn adr check` is clean.
+  ADR-0040, binding `pass.rs` and `push.rs`; `cairn context` on both
+  lists it.
+- The ADR-0032 trap and `application-api.md` are left in place; F151
+  carries both (it says so from creation).
+- `cairn adr check` is clean; `cairn arch check` shows nothing beyond
+  its baseline.
 
 # Evidence
 

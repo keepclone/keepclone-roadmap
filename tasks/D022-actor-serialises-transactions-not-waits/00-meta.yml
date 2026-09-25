@@ -1,6 +1,6 @@
 id: D022
 title: "Record that the actor serialises storage transactions, not network waits"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.0
 abstract: >-
@@ -22,4 +22,4 @@ derives_from:
 created: 2026-09-26
 ai_confidence: 4
 ai_confidence_reason: >-
-  The founding rule, its place (before any Phase 1 code) and that it is a revision are the maintainer's decisions of 2026-09-26; the revision's wording and its edges under doc/adr/00-RULES.md are preparation's, and a draft the maintainer reads would make it a 5.
+  The rule, its place and that it is a revision are the maintainer's (2026-09-26); 30-plan.md drafts every added line of the record and the trap, with eight defaults marked open to veto. The maintainer reading that draft and the defaults would make it a 5.
