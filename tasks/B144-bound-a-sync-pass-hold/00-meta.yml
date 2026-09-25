@@ -1,6 +1,6 @@
 id: B144
 title: "Bound how long a sync pass can hold the core"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.0
 abstract: >-
@@ -10,14 +10,14 @@ components:
 depends_on: []
 impact: 8
 confidence: 8
-ease: 6
-ICE: 384
+ease: 5
+ICE: 320
 evidence_confidence: 9
 consistency: 6
 derives_from:
   - ADR-0042
   - ADR-0021
 created: 2026-09-26
-ai_confidence: 4
+ai_confidence: 3
 ai_confidence_reason: >-
-  The problem and its place (first, needed under every design) are the maintainer's decisions of 2026-09-26 and the measurement is on the host; the bounds' figures and the budget's unit (one picture or a byte count) are left open by the design note and are preparation's to settle with the maintainer, which would make it a 5.
+  Grounded in the code, the old client and the docs, with no branch left to the executor; but preparation edited the acceptance criteria and took seven defaults (the old client's figures, a 10 s connect bound, the stalled-body put-off, a time budget of 2 s, the unchanged schedule, a timeout read as Unreachable) that the maintainer has not yet confirmed. A yes to the plan's "open to veto" list, or its vetoes folded in, makes it a 5.
