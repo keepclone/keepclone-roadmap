@@ -1,6 +1,6 @@
 id: T040
 title: "Measure what restate() costs per writing command"
-status: backlog
+status: cancelled
 epic: E04
 milestone: v2
 abstract: >-
