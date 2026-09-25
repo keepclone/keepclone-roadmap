@@ -146,3 +146,72 @@ grep "Only an awaited answer" editor.md:             nothing
 grep "does not order\|on the bridge synchronously" open_note_editor.dart:
                                                      nothing
 ```
+
+## Review round 2
+
+The reviewer confirmed bde50bf and asked for four changes. `main` is
+still b29e8dd, so there was no rebase.
+
+1. **A queued command lives as long as the isolate, not the process.**
+   This is now written in three places: the trap's Flutter paragraph in
+   `bindings.md`, the (c) and (d) "Failure mode" cells of the plan's
+   veto table, and a "What (c) trades away" section in 50-result.md.
+   No code change inside (c) removes it. I checked the scenario's
+   ground: `lifecycleEventFor` maps `hidden` to `background` and
+   `detached` to `goingAway` (`sync_clock.dart:31-36`), and
+   `sync_running.dart`'s `_moved` sends it unawaited. I also checked
+   the reviewer's `start()` finding: `wire__crate__api__start_impl`
+   goes through `wrap_normal` (`frb_generated.rs:546-552`). The trap
+   now says the queue does not cover `start()`.
+2. **The swallowed error.** Round 1's `_lastAnswered = reply.then(...,
+   onError: ...)` attached a handler to the future it handed back. A
+   new test sends a command, never awaits it, fails its reply, and
+   expects the error to reach the zone as unhandled. It was red
+   against round 1's `send`:
+   ```text
+   Expected: [Instance of 'CoreUnavailable']
+   Actual: []
+   Which: has too few elements
+   ```
+   `send` now chains on a `Completer<void>` of its own, completed with
+   `whenComplete`. With that fix, the round-1 test "a command that
+   throws, is refused or cannot be called does not hold up the next"
+   went red with an unhandled `CoreUnavailable`: it read the thrown
+   reply only after failing it, and the old handler had been hiding
+   that. It now listens to every reply from the start through a
+   `_settled` helper, and it asserts the same things.
+3. **Narration.** editor.md now reads "The wait keeps the decision
+   on…" and notes-list.md reads "`_writeANewNote` awaits…".
+4. **`Burst.refused`** now counts `CoreRefused` only
+   (`catchError(test:)`). Any other error fails the burst.
+
+### Done gate, round 2
+
+```yaml
+cd mobile && fvm dart format .:   Formatted 215 files (0 changed)
+cd mobile && fvm flutter analyze: No issues found! (ran in 2.4s)
+cd mobile && fvm flutter test:    01:00 +1505: All tests passed!
+  # 1500 at the baseline + five new tests
+cargo build --release -p keepclone-flutter:             Finished (0.64s)
+cargo build --release -p keepclone-flutter --examples:  Finished (0.23s)
+fvm flutter test tool/measure:    +3: All tests passed!
+  Command.phase: median 264us, mean 274us, slowest 1012us
+  one keystroke: median 1082us, mean 1097us, slowest 1709us
+  burst: 1225222us first send to last answer, 1225us per edit;
+    0 refused, 0 answered out of order, text as spelled
+  # a first run made while the unit suite was still running read
+  # 2780 ms and a 2295 us keystroke. It is discarded as contended
+  # and was not quoted.
+cairn arch check:  10 findings (unused), the same as the baseline
+cairn context mobile/lib/core/bridge_core_client.dart:
+  traps  Two `dispatch` calls are not ordered by frb
+git diff --stat b29e8dd -- core/crates core/bindings mobile/packages:  empty
+git diff --stat b29e8dd -- core:  core/doc/architecture/bindings.md | 64 +
+grep "the bridge does not order two dispatches":     nothing
+grep "puts the command on the bridge synchronously": nothing
+grep "not ordered at all" notes-list.md:             nothing
+grep "Only an awaited answer" editor.md:             nothing
+grep "does not order\|on the bridge synchronously" open_note_editor.dart:
+                                                     nothing
+grep "wait stays\|still awaits" editor.md notes-list.md:  nothing
+```
