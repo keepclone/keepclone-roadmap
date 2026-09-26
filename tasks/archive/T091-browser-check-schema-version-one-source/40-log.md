@@ -3,7 +3,7 @@
 ## Base and branch
 
 - base 5c8360cf (`main` at start); branch
-  `chore/T091-browser-check-schema-version-one-source`; tip 85f85ca4,
+  `chore/T091-browser-check-schema-version-one-source`; tip 84607642,
   one commit.
 - wasm build with the main checkout's shared target
   (`CARGO_TARGET_DIR=.../keepclone/core/target`) after touching the
@@ -66,3 +66,6 @@ git diff --stat core/crates core/bindings/wasm/src core/bindings/flutter: empty
 - The toolbox row was reworded: "that migration reached its version"
   no longer said what the field proves (file read back, empty to the
   build's version, found by a fresh worker).
+
+Review (85f85ca4): accept, no defects. The lead rebased onto b76b8adb
+(F150; bindings.md merged textually), tip 84607642.
