@@ -1,17 +1,22 @@
 id: D036
 title: "Say a card's and a note's attachments are the drawn list, at the next regeneration"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E06
+milestone: v2.1
+abstract: >-
+  The doc comments on Card.attachments and Note.attachments in messages.rs still say only "Empty rather than absent on a note holding no picture", but since B171 both are the drawn list - a note can name a picture and draw none - and the comments are copied into the generated Dart, so fixing them waits for the next regeneration
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 2
+confidence: 9
+ease: 10
+ICE: 180
+evidence_confidence: 10
+consistency: 7
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+tags:
+  - next regeneration
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in messages.rs and the generated Dart at 77dfd0f6 and in B171's result, with no design branch left; capped at 3 because it was not put to the maintainer. The maintainer's nod raises it.

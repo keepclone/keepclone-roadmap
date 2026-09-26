@@ -18,6 +18,7 @@ consistency: 8
 derives_from:
   - ADR-0038
 created: 2026-09-26
+updated: 2026-09-26
 ai_confidence: 3
 ai_confidence_reason: >-
-  The figures and the step are read in F151's result, record.rs and application-api.md on its branch; which option (as built, once at the drain, throttled, or only the page's notes via T092) is the maintainer's call and not yet asked. The maintainer's choice raises it to 5.
+  The figures and the step are read in F151's result, record.rs and application-api.md on its branch; B171's two transfer-step rebuilds were folded in from its result and transfer.rs at 77dfd0f6, the second unmeasured. Which option (as built, once at the drain, throttled, or only the page's notes via T092) is the maintainer's call and not yet asked. The maintainer's choice raises it to 5.

@@ -63,6 +63,38 @@ A first sync of 10,000 notes is beyond the accounts version 1 serves.
 60 ms in all on the host. If T094's phone figure shows the per-page
 walk hurts at 1,000, this moves up.
 
+## Related costs: the transfer steps' rebuilds (added 2026-09-26)
+
+`B171` (its `50-result.md`, Findings to file, 2 and 3) made a transfer
+step rebuild the views when the attachment standing moved, and the
+standing now includes which pictures the account deleted that this
+device holds no bytes for. Two rebuilds of the same kind as the
+per-page one follow, both a walk of every note the views list:
+
+```yaml
+core/crates/keepclone-core/src/application/transfer.rs (main 77dfd0f6):
+  63, 80   before = attachment_standing(), read ahead of each step
+  170-179  pictures_moved: before != after
+  192-205  transferred: reproject(Origin::Remote) when pictures_moved
+a_free_of_an_unnamed_deleted_marker: >-
+  when the edit that removed a picture arrives, the next transfer's
+  free forgets its deleted_on_account row; the standing moves, and that
+  step rebuilds the views although no card changes (the pull already
+  rebuilt them). One walk per such free.
+a_first_sync_of_an_account_with_deleted_pictures: >-
+  each download step answered deleted (410) moves the standing and
+  rebuilds the views: one walk per deleted picture the device learns
+  about. Unmeasured.
+```
+
+They are folded in here rather than filed alone because the fix is
+the same question - how often a sync step may walk the views - and an
+option chosen for the pulled pages (once at the drain, throttled, or
+only what changed via `T092`) answers them too. The first costs one
+walk per removal and is harmless on its own; the second grows with the
+account's deleted pictures and matters only where the per-page walk
+does.
+
 ## Neighbours
 
 - `T092`: incremental projection. If it lands first, the fourth option
@@ -85,6 +117,9 @@ the way that option says.
   that the chosen option states (unless "as built" is chosen, in which
   case this task closes with the reasoning written into
   `application-api.md`).
+- The two transfer-step rebuilds above are measured or weighed under
+  the chosen option, and either follow it or `application-api.md` says
+  why they stay.
 - `application-api.md`'s paragraph says which behaviour was chosen,
   and drops "a behaviour this page does not choose".
 - A test pins what the views raise during a multi-page first sync

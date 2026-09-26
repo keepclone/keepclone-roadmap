@@ -2,10 +2,91 @@
 
 # Abstract
 
+The picture viewer pages by index. When the note's drawn list comes
+back without a picture *before* the one on screen, the index stays
+and the viewer silently shows the next picture - "Image 2 of 2" when
+the first of three goes while the second is on screen - with nothing
+to say the page changed under the person.
+
 # Context
+
+Found in `B171`'s execution (its `50-result.md`, Findings to file, 5).
+Since `B171` the list can shorten without anyone on this device
+touching the viewer: the core leaves a picture the account deleted
+out of `Note.attachments` once this device learns the deletion. The
+plan there left the shortening logic unchanged, and a widget test
+pins the step as it is.
+
+Read at main `77dfd0f6`:
+
+```yaml
+mobile/lib/notes/pictures/attachment_viewer.dart:
+  40-44  _pages (PageController) and _at, both an index
+  56-72  didUpdateWidget: reads the hash that was at _at, clamps _at
+         when the list got shorter than it, and resets zoom when the
+         hash at _at changed - it never looks for where the shown hash
+         went, so a removal before _at moves every later picture one
+         page down under a page that stays put
+mobile/lib/notes/editor/note_pictures.dart:88-94
+  the viewer is rebuilt from picturesInCollageOrder(editor.attachments)
+  on every change of the editor
+mobile/test/notes/pictures/attachment_viewer_test.dart:
+  229-240 'the list coming back without the picture on screen shows
+          the one in its place, counting one fewer' - the intended
+          step when the picture ON screen goes
+```
+
+What is intended, and stays: the picture on screen going (deleted
+here from the viewer, or learnt deleted) steps to the one in its
+place; the last one going closes the viewer.
+
+What is wrong: a picture before the one on screen going changes the
+picture on screen. The candidate fix is to page by hash - find the
+shown hash in the new list and move `_at` (and the pager, without an
+animation) to where it is now; fall back to the step above only when
+it is gone.
+
+## Open questions
+
+1. The same index problem would hit a list that *grows* before the
+   page (a picture another device added, arriving by a pull), if
+   `picturesInCollageOrder` places it before the one on screen. Not
+   checked; paging by hash fixes both, so the default is to cover
+   both.
+2. How Keep's own viewer behaves when a picture goes on another
+   device while one is open is not checked. Staying on the picture
+   the person is looking at is the obvious default.
+
+## Placement: v2.1
+
+It needs a second device deleting a picture of the very note open in
+the viewer, before the page on screen, during the one pass it takes
+to arrive. Nothing is lost - the person pages back - and the count
+changes, so it is not silent about the list, only about the page.
 
 # Goal
 
+A picture the person is looking at in the viewer stays on screen
+while it is still in the note, whatever else the list gains or loses.
+
 # Acceptance Criteria
 
+- The list coming back without a picture before the one on screen
+  keeps the same picture on screen, and the count reads one fewer
+  ("Image 1 of 2" for the second of three when the first goes).
+- The existing steps hold: the picture on screen going shows the one
+  in its place; the last one going closes the viewer; zoom resets
+  only when the picture on screen changed.
+- If open question 1 is taken in: a picture added before the one on
+  screen keeps it on screen, the count one more.
+- Widget tests for each, the first red at `77dfd0f6`.
+- `mobile/doc/architecture/pictures.md` says the viewer follows the
+  picture, not the position.
+- `fvm flutter analyze` and `fvm flutter test` in `mobile/` are clean.
+
 # Evidence
+
+- `B171`'s `50-result.md`, Findings to file, 5
+- `mobile/lib/notes/pictures/attachment_viewer.dart:56-72`, main
+  `77dfd0f6`
+- `mobile/test/notes/pictures/attachment_viewer_test.dart:229-240`
