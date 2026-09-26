@@ -61,6 +61,11 @@ nothing is left pending. That is the fact `B050` sets out to establish
 for a local edit. The two may be one change. Whether they are is left
 to whoever prepares the second of them.
 
+B050's preparation (2026-09-26) answered it: B050 makes `merge_edit`
+refuse a pending local import, so after B050 `!applied` there means
+"nothing applied, nothing waits", which is the fact this task needs to
+put the copy back. This task depends on B050.
+
 ## Open questions
 
 - Put the copy back when the import applied nothing and left nothing

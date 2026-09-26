@@ -1,17 +1,20 @@
 id: B152
 title: "Keep what was typed when a keystroke is refused for an out-of-date view"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E02
+milestone: v2.1
+abstract: >-
+  A ViewOutOfDate refusal on a keystroke makes the editor read the note and repaint the field, and every keystroke sent before that read names the same stale view and is refused too, so everything typed until the reconcile completes vanishes: the shell holds no unsent text across the repaint; reachable today through a fork reset under an open editor (B151), and the fix is either the shell holding and replaying the refused text or the core answering a rebased position instead of refusing
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 6
+ease: 4
+ICE: 72
+evidence_confidence: 7
+consistency: 7
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Read at the line at e185e52 from T045's count and the editor's refusal path, not reproduced; the fix shape and where text typed against a replaced document belongs are both open and neither was put to the maintainer. A chosen shape and an answer on the reset case raise it.

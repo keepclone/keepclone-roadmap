@@ -99,6 +99,23 @@ parked_too:
   touch the session only at their ends
 ```
 
+**The fork-reset gap stays shut** (from B050's preparation,
+2026-09-26). Today `refresh_after` reopens the session from the reset
+row inside the same command (`notes.rs:500-506`), so no keystroke can
+merge between the reset and the reopen. B050's argument that a local
+edit's import cannot answer pending rests on it ("Why a local edit's
+import cannot wait": every edited document descends from the row it is
+merged into, and a reset is the one shrink of the stored version); a
+session still holding pre-reset history, merged into the reset row, is
+the case that argument does not cover. Parking the
+record pass opens exactly that gap unless the reopen happens in the
+page's step with no await before it, so preparation must show the gap
+shut, not assume it. B050 makes `merge_edit` refuse a pending local
+import, which is what turns a breach into a loud refusal rather than a
+row stored without the edit; it does not make the breach harmless.
+The same step has to restart the open note's view log (B151): a view
+drawn before the reset must be refused, not rebased.
+
 **U016 re-read.** Keystrokes typed during the wait are applied before
 the pull lands, so the window in which a keystroke is queued behind the
 pass that purges its note shrinks from a pass to one round trip over
@@ -176,3 +193,7 @@ transaction rather than on the pass holding the core.
   `rows.rs:122-123`, `status.rs:197-202`
 - `B144`'s preparation (2026-09-26): each page bounded, the page count
   not; `B146` (the retire from the batch)
+- `B050`'s preparation (2026-09-26): the reset-to-reopen gap is the
+  invariant a local import's settling rests on, and its refusal in
+  `merge_edit` is what makes a breach loud; `B151`: the view log across
+  a reset
