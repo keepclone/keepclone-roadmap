@@ -1,0 +1,22 @@
+id: B142
+title: "Say it when the editor meets trouble after the note is drawn"
+status: ready
+epic: E02
+milestone: v2.0
+abstract: >-
+  After the first draw, a failure that is not a refusal (CoreUnavailable, CoreAnsweredOtherwise) is kept in the editor's _trouble and drawn nowhere (a keystroke, a caret hold, the reconcile) or escapes uncaught (pin, undo, marks, checklist ops, repaints), so the person keeps typing into a core that is gone. Decided (defaults open to veto): it locks the editor in place and says why, through B133's lock, one mechanism for both causes; a caret hold only logs; pictures and the ways out are unchanged here.
+components:
+  - mobile
+depends_on:
+  - B132
+impact: 4
+confidence: 7
+ease: 5
+ICE: 140
+evidence_confidence: 8
+consistency: 7
+derives_from: []
+created: 2026-09-25
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded at e185e52 in the code, the old client and B133's lock; every class of failure is mapped and given a default. Not put to the maintainer: the nine defaults in 30-plan.md (lock rather than a snackbar, the button acts in scope, hold and pictures left out, the sentence) are open to veto, and the Acceptance Criteria widened to the button acts. A maintainer's yes on them raises it to 5.
