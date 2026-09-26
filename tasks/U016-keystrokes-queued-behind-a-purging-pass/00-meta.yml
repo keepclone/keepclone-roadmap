@@ -1,6 +1,6 @@
 id: U016
 title: "Pin and record that keystrokes reaching the core after their note's purge are lost and said, not rescued"
-status: ready
+status: review
 epic: E01
 milestone: v2.0
 abstract: >-
