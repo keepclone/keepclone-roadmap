@@ -309,7 +309,9 @@ The umbrella is done when its units are and these hold:
 - `mobile/pubspec.yaml` has no `drift`, `http`, `cryptography` or
   `appflowy_editor`; `fvm flutter analyze` is clean.
 - **Exactly one Dart file names the generated output directory, and it
-  exports the generated value classes**, enforced by `cairn arch check`.
+  exports the generated value classes**, enforced by the toolbox's grep
+  row over `^import` lines (`doc/toolbox.md`, the core slice's page), not
+  by `cairn arch check`, which does not open Dart files.
   This replaces the earlier "exactly one slice imports
   `package:keepclone_core`" on U008's amendment: the generated classes
   are the interface's vocabulary and are reached everywhere; what must be
