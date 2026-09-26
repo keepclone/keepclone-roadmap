@@ -81,3 +81,38 @@ result.
 
 94c484e2 on feat/F148-undo-after-the-editor-trashes (one commit on
 66398c69). mobile: 1616 passed (base 1608, +8 new).
+
+## Round 2 (review of 94c484e2)
+
+Rebased onto 77dfd0f6 (B171) with no conflicts. The fix is amended
+into the one commit, and the message is reworded to the rule as
+fixed; the tip is 2f34edc0.
+
+- Defect, from the reviewer: back pressed while the Trash is out
+  popped two routes. `_leaving` sets `_left`, so `leave()` answers at
+  once and `_leave` pops the editor; when the Trash answered, `_trash`
+  still saw `mounted`, because the route stays mounted through its
+  exit, and popped the host as well. The notice then landed on an
+  empty navigator. This predates F148. Fixed the way the reviewer
+  said: `_trash` takes the navigator and `ModalRoute.of(context)` with
+  the messenger before its first await, pops only while
+  `route.isCurrent`, and says the notice whenever the Trash was taken
+  and no gone close started, whoever popped.
+- New test, "back pressed while the Trash is out closes the editor
+  once, and the notice still shows over the screen beneath": `_Gate`
+  learned `holdsTrash`, and `_pumpPushed` takes an optional core. It
+  was red on 94c484e2 ("write a note": found 0, the host was popped)
+  and is green now.
+- `_trash`'s doc comment and editor.md (the outcome table, and the
+  gone-close paragraph's list of who reads the flag) now state the
+  rule as fixed.
+- A consequence of the reviewer's rule: the plan's Risk "a sign-out
+  pops every route while the Trash is out: no notice lands on the
+  connect screen" no longer holds. A taken Trash is now followed by
+  the notice whoever popped, sign-out included. It is recorded under
+  Findings in the result.
+- Gate at 2f34edc0: format clean, analyze clean, 1624 passed, arch
+  check no error, the three greps as before. The golden path was not
+  re-run (the lead said it need not be).
+
+Review round 2 (2f34edc0): accept; the held-Trash back-press probe gives editor 0, host 1, notice 1; finding 6 judged unreachable in practice (a finding, not a defect).

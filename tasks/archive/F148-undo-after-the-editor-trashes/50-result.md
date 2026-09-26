@@ -2,8 +2,8 @@
 
 ## Commit
 
-On `feat/F148-undo-after-the-editor-trashes`, 94c484e2, one commit on
-66398c69:
+On `feat/F148-undo-after-the-editor-trashes`, 2f34edc0, one commit on
+77dfd0f6:
 
 ```text
 feat(editor): offer undo after the editor trashes a note
@@ -11,14 +11,16 @@ feat(editor): offer undo after the editor trashes a note
 The editor's Delete asked, trashed and popped, and the screen beneath
 said nothing: the one trash in the shell with no way back from where
 the person lands. The old client and Keep both say "Note moved to
-trash" with Undo there.
+trash" with Undo there. A back press while the Trash was out also
+popped the screen beneath along with the editor.
 
-The question stays; after a trash the core took and a pop the editor
-made, it says the notice over the messenger it took first, so it
-lands on the list or the sync screen. Undo is a Restore built from
-the core and the id alone, and says why when the note was deleted
-forever, refused, or the core did not answer. The golden path presses
-Undo, sees the note back, and trashes it again.
+The question stays; after a trash the core took, the editor says the
+notice over the messenger it took first, so it lands on the list or
+the sync screen, and it pops only while its route is still current.
+Undo is a Restore built from the core and the id alone, and says why
+when the note was deleted forever, refused, or the core did not
+answer. The golden path presses Undo, sees the note back, and trashes
+it again.
 
 Closes F148
 ```
@@ -31,7 +33,9 @@ note") shows "Note moved to trash" with Undo. Undo sends one `Restore`
 naming the note. The question before it is unchanged (F049, B106).
 Nothing follows a refused Trash, Cancel, a tap outside, a window that
 cannot be read, a note trashed elsewhere while it asks, or a gone
-close that popped first.
+close. The editor pops only while its route is still the current one:
+a back press while the Trash is out closes the editor once, and the
+notice still follows the taken trash.
 
 ```yaml
 Undo -> Restore:
@@ -47,9 +51,10 @@ dismissal: removeCurrentSnackBar first, persist: false, the action's
 
 ```yaml
 mobile/lib/notes/editor/note_editor_screen.dart:
-  _trash takes the messenger before its first await, reads trashIt's
-  answer, pops, and says the notice only after a taken trash and its
-  own pop. Two static methods beside it, _sayMovedToTrash and
+  _trash takes the messenger, the navigator and its route before its
+  first await, reads trashIt's answer, pops only while the route is
+  current, and says the notice after a taken trash unless a gone
+  close started. Two static methods beside it, _sayMovedToTrash and
   _undoTheTrash, build the notice and run the Undo from the core and
   the id; static, so they cannot reach the disposed state
 mobile/lib/notes/editor/open_note_editor.dart:
@@ -59,12 +64,16 @@ mobile/lib/notes/editor/open_note_editor.dart:
 mobile/lib/notes/editor/widgets/confirm_trash.dart:
   its doc comment names both undos (list and editor)
 mobile/test/notes/editor/note_editor_screen_test.dart:
-  new group "the screen beneath says the trash, and offers Undo" (8
-  tests); the four B106 tests gain "no notice"; _Note gains
-  refusesTrash, refusesRestore and deletedForever()
+  new group "the screen beneath says the trash, and offers Undo" (9
+  tests, the back-while-the-Trash-is-out one included); the four B106
+  tests gain "no notice"; _Note gains refusesTrash, refusesRestore and
+  deletedForever(); _Gate can hold the Trash; _pumpPushed takes an
+  optional core
 mobile/doc/architecture/editor.md:
   "The more sheet's Delete asks first": the notice, its Undo, why the
-  question stays, and the outcome table
+  question stays, and the outcome table (a back press while the Trash
+  is out included); the gone-close paragraph says _trash pops only
+  while its route is current
 mobile/tool/golden_path_check.py:
   TRASH_NOTICE and UNDO; step_delete deletes, checks the notice and
   Undo, presses Undo from the tree that saw it, sees the note back,
@@ -79,19 +88,24 @@ doc/toolbox.md:
 ```yaml
 dart format --set-exit-if-changed: clean
 flutter analyze: No issues found
-flutter test: 1616 passed (base 1608; +8)
-note_editor_screen_test.dart: 83 passed (base 75)
-red at the base: 7 new tests (every one claiming the notice); the
+flutter test: 1624 passed at 2f34edc0 on 77dfd0f6 (round 1: 1616 on
+  66398c69, base 1608)
+red at 66398c69: 7 new tests (every one claiming the notice); the
   Trash-refused test and the B106 "no notice" claims were green there
-grep "Note moved to trash" note_editor_screen.dart: one line (851)
+red at 94c484e2 (round 1's tip): "back pressed while the Trash is out
+  closes the editor once, and the notice still shows over the screen
+  beneath" - 'Found 0 widgets with text "write a note"', the host
+  route popped along with the editor
+grep "Note moved to trash" note_editor_screen.dart: one line (860)
 grep -rn "Note moved to trash" mobile/lib/notes/list/: nothing
 grep TRASH_NOTICE golden_path_check.py: constant (114) and its uses
 cairn arch check: no error (10 core notices, unchanged)
 ```
 
 Golden path, emulator-5554, against a stack of its own
-(keepclone-f148, backend :8148, torn down with -v after), the
-committed script:
+(keepclone-f148, backend :8148, torn down with -v after), round 1's
+script, which is unchanged since; not re-run for round 2's `_trash`
+fix:
 
 ```text
 == Opening the note again
@@ -156,6 +170,20 @@ unchanged.
    dead start screen ("the core did not start: ...") and an ANR, with
    no Try again. On a slow phone that may be what a person meets.
    Worth a look at whether the keystore read blocks the UI thread.
+3. From review: an Undo refused with `SignedOut` says "That note could
+   not be restored. Try again.", which is not something the person
+   can do.
+4. From review: a Trash from the more sheet while a picture's attach
+   is in flight (not yet finishing) closes the session under the
+   attach, and whatever the attach then says may replace the notice.
+5. From review: the editor test fake's `Restore` arm answers Done for
+   any id, so a Restore that named the wrong note would pass; the
+   "Undo sends one Restore naming the note" test checks the id
+   instead.
+6. Following from round 2's rule: a sign-out that pops every route
+   while the Trash is out is now followed by the notice, over the
+   connect screen, where its Undo meets a signed-out core. The plan's
+   last Risk said no notice would land there.
 
 ## Follow-up
 
