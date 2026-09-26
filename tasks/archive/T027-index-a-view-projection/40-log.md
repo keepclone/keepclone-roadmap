@@ -436,3 +436,53 @@ ignored (81 binaries); wasm-pack built and `check.mjs --browser
 chromium` passed (migratedTo 7, every vector file); `cairn arch check`
 10 notices as at the base, `cairn adr check` no findings, no T040 in
 core; `cairn context model.rs` lists the index trap.
+
+## 2026-09-26 — re-check at ff70a82: three nits
+
+**What the savepoint swallows, and why.** Only a refusal by the file:
+`SQLITE_FULL`, `SQLITE_READONLY`, `SQLITE_IOERR`, `SQLITE_BUSY`,
+`SQLITE_LOCKED` (`is_refused`). Those say the disk or another holder
+would not take the page, not that the entry is wrong, and the decode
+already answers the reader. Everything else writing an entry — an
+entry that would not serialise (`IndexEntry`), a table or column not
+there, a constraint — is a fault and now fails the fill. When the
+`ROLLBACK TO` itself fails, the error returned is the one the write
+got, not the rollback's.
+
+That second case is the real one. A unit test with `max_page_count`
+held at the file's size, calling the walk inside a plain transaction,
+shows a real `SQLITE_FULL` rolls back the whole transaction: the
+savepoint is gone, and before this change the fill reported "no such
+savepoint". It now reports "database or disk is full". So the
+savepoint serves the refusals SQLite leaves the transaction open for
+(read-only, busy, locked, and a full disk on some paths), readers rely
+on `walked`'s second attempt for a full disk, and a writer fails at the
+fill with the disk's error. The refused-entry tests now use `PRAGMA
+query_only`, a refusal (`SQLITE_READONLY`) that leaves the transaction
+open; the RAISE trigger they used gives `SQLITE_CONSTRAINT`, which is
+now a fault, and is kept as the test that a fault surfaces. The partial
+entry (the first table written, the second refused) has no test left:
+`query_only` refuses the first insert.
+
+`walked`'s doc comment and storage.md say both: a real `SQLITE_FULL`
+takes the whole transaction, and `free_unnamed` is not read-only (its
+second attempt forgets the blobs again, safe because the first was
+rolled back whole).
+
+Mutations (the sync crate's note_index tests and the narrower set):
+
+```yaml
+every error swallowed:          1: a_fault_writing_an_entry_fails_the_walk
+the ROLLBACK TO's error returned: 1: a_full_file_fails_a_fill_with_what_the_disk_said
+no savepoint:                   2: the refused-entry cases
+no retry in walked:             2: the full file, the failing commit
+```
+
+Rebased onto a556344 (T045), clean. On 9b04aae: fmt clean, clippy
+clean, `cargo test -p keepclone-sync -p keepclone-core --no-fail-fast`
+784 passed, 0 failed, 49 ignored (43 binaries). The source change is
+confined to note_index.rs's error path and its tests, so the full gate
+at ff70a82 (1293 / 0 / 49, the browser check) stands.
+
+## Lead, before accept
+- Tip 9b04aae on a556344; three review rounds (accept after fixes, accept, nits fixed); V4 flipped by the lead: a failed index write never fails a read.

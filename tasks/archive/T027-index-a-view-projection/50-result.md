@@ -2,8 +2,8 @@
 
 ## Commit
 
-Nine commits on `refactor/T027-index-a-view-projection`, tip
-**ff70a82**, over ebeff18 (B151); the last alone carries the footer:
+Ten commits on `refactor/T027-index-a-view-projection`, tip
+**9b04aae**, over a556344 (T045); the last alone carries the footer:
 
 ```text
 test(notes): measure a keystroke, a tick and a view as the notes grow
@@ -15,6 +15,7 @@ doc(notes): say what a view costs once it reads the note index
 fix(notes): list, count and transfer on a disk too full to fill
 test(notes): pin that a note held open through a pull stays out of the index
 doc(sync): say a full disk fails no read, and what empties the index
+fix(notes): fail a fill on a fault, and with the error the disk gave
 
   Closes T027
 ```
@@ -30,9 +31,12 @@ the writing transaction, so no Rust writer knows the index exists and
 none can forget it. Readers fill a missing entry from the row's own
 bytes in their own transaction. The note a shell holds open is never
 read from or written into the index; its session and the kept copy
-answer, as before. A fill the file refuses fails no read: it is rolled
-back to a savepoint, and a walk that only reads is read again without
-filling when its commit is refused (`SQLITE_FULL` on a full phone).
+answer, as before. A fill the file refuses fails no read: a refusal
+that leaves the transaction open is rolled back to a savepoint, and
+the listing, the count and the transfer's free are read again without
+filling when their transaction fails, which is what a real
+`SQLITE_FULL` does (it rolls the whole transaction back). Any other
+error writing an entry is a fault and fails the fill.
 
 The effect: a steady keystroke and a tick that moves nothing decode no
 note row at any N (were 2N and 6N). A steady Edit is 0.8 ms at one
@@ -53,11 +57,12 @@ keepclone-document (Cargo.toml, model.rs):  serde derives on Note and
   shape change needs a step that empties the index
 keepclone-sync/src/note_index.rs (new):  the entry, the fill (in a
   savepoint), the walk (listing, addresses named, notes naming an
-  address), `walked` (a read-only walk, again without filling when its
-  transaction fails); unit tests for the triggers against the real
-  save_record / forget_record (X1), a Note using every field (X4), an
-  entry that does not parse (X6), a refused entry, a full file
-  (max_page_count), a failing commit
+  address), `walked` (the listing, the count and the free, read again
+  without filling when their transaction fails); unit tests for the
+  triggers against the real save_record / forget_record (X1), a Note
+  using every field (X4), an entry that does not parse (X6), a refused
+  entry, a fault writing one, a full file (max_page_count) through
+  `walked` and inside a plain transaction, a failing commit
 keepclone-sync/src (engine, blobs, fork, apply, transfer, store, pass,
   fetch, error, lib):  the walks read the index; Device and the free's
   Walker carry the open ids; the listing, the count and the transfer's
@@ -82,11 +87,17 @@ cargo test --no-fail-fast (ff70a82):       1293 passed, 0 failed,
                                            49 ignored, 81 binaries
                                            (baseline at 114b560:
                                            1226 / 46)
+cargo test -p keepclone-sync -p keepclone-core --no-fail-fast
+  (9b04aae, over a556344):                 784 passed, 0 failed,
+                                           49 ignored, 43 binaries;
+                                           the change since ff70a82 is
+                                           note_index.rs's error path
 red at the base (7977178):  C1 24 decodes, C2 18, remove-picture 13,
                             keep-copy 8 (want 5); 15 of 17 red
 mutations:  each trigger, both insert and delete, the WHEN, the fill's
             write, the open note's entry from the kept copy or its row,
-            no savepoint, no retry: each red (40-log.md, round 2; the
+            no savepoint, no retry, every error swallowed, the
+            rollback's error returned: each red (40-log.md, round 2; the
             counts are over the index's binaries, not the whole suite)
 wasm-pack build --release --target web:    built
 check.mjs --browser chromium:              passed, migratedTo 7
