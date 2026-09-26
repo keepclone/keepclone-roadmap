@@ -1,6 +1,6 @@
 id: B050
 title: "Stop a pending import from looking like a settled one"
-status: ready
+status: review
 epic: E01
 milestone: v2.0
 abstract: >-
