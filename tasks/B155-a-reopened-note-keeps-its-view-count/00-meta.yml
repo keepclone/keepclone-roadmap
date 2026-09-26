@@ -1,6 +1,6 @@
 id: B155
 title: "Refuse a keystroke drawn before its note was closed and opened again, whatever view it names"
-status: ready
+status: review
 epic: E02
 milestone: v2.0
 abstract: >-
