@@ -28,12 +28,14 @@ only the borrow spans them. What has to move is the refresh.
 
 ```yaml
 the_refresh:
-  today:   Account::refresh_after (account.rs:321-337), after the whole
+  today:   Account::refresh_after (account.rs:321-332), after the whole
            pass
-  here:    in the page's apply step: apply the page and refresh the open
-           notes it touched with no await between them
-invariants re-founded on one transaction (the report's guarantee 1, and
-  "Risks, ranked" 2):
+  here:    at the end of every step, the page's included: apply the
+           page and refresh the open notes it touched with no await
+           between them
+invariants re-founded on one transaction, or on one step of the owner
+  (the fork F1 in the plan, the maintainer's; the report's guarantee 1,
+  and "Risks, ranked" 2):
   DeleteForever: the stamp read and the tombstone in one transaction; no
                  pulled restore lands inside it
   MoveNote:      its neighbour read in the transaction that writes
@@ -91,9 +93,10 @@ reply:
   built for the transfer; the shell's clock and "Sync now" read status
   for the truth
 cancellation:
-  Background, GoingAway and sign-out cancel a parked pull mid-page (the
-  page's transaction is atomic; queued rows stay) and run their own
-  flush
+  Background, GoingAway and sign-out cancel a parked pass between steps
+  (the page's transaction is atomic; queued rows stay); Background and
+  GoingAway then run their own flush, and sign-out flushes nothing (it
+  empties the database)
 parked_too:
   Devices, RevokeDevice, AttachmentBytes: they await the network and
   touch the session only at their ends
@@ -101,7 +104,7 @@ parked_too:
 
 **The fork-reset gap stays shut** (from B050's preparation,
 2026-09-26). Today `refresh_after` reopens the session from the reset
-row inside the same command (`notes.rs:500-506`), so no keystroke can
+row inside the same command (`account/notes.rs:514-519`), so no keystroke can
 merge between the reset and the reopen. B050's argument that a local
 edit's import cannot answer pending rests on it ("Why a local edit's
 import cannot wait": every edited document descends from the row it is
@@ -113,8 +116,11 @@ page's step with no await before it, so preparation must show the gap
 shut, not assume it. B050 makes `merge_edit` refuse a pending local
 import, which is what turns a breach into a loud refusal rather than a
 row stored without the edit; it does not make the breach harmless.
-The same step has to restart the open note's view log (B151): a view
-drawn before the reset must be refused, not rebased.
+The same step has to restart the open note's view log (B151's restart,
+folded by B155 into `Editors::renew` and the floor, editor.rs:103-106,
+reached through `forget_reset_views`, 449-453): a view drawn before the
+reset must be refused, not rebased. A reopen that fails is B157's, not
+this task's; this task must not widen that window.
 
 **U016 re-read.** Keystrokes typed during the wait are applied before
 the pull lands, so the window in which a keystroke is queued behind the
@@ -123,20 +129,23 @@ the bridge; most of U016 dissolves. This task re-reads U016 against
 that window and says in its result what is left of it; whether a rescue
 into the copy is still wanted is U016's, not this task's.
 
-## Open (the implementation choice, for preparation)
+## Settled, and open
 
-How the borrow is kept off each await in `pass.rs`, `push.rs`,
-`fetch.rs`, `rejoin.rs` and the blob downloads: first the shared-cell
-discipline (the borrow dropped before every await; runtime-checked),
-later the pass as a sans-IO state machine (compiler-checked). F150 will
-have proved one of them on the transfer pass.
+How the borrow is kept off each await is settled by F150 (D1, the
+maintainer, 2026-09-26): the pass as sans-IO steps, the request a
+`'static` call owning a clone of the `Http` port, its answer an inbox
+envelope. `rejoin.rs` has no await and does not change. Open, for the
+maintainer: whether the four read-before-write commands are re-founded
+on one transaction (ADR-0038's sentence as written) or on one step of
+the owner (a revision of that sentence); the plan's F1.
 
 # Goal
 
 While a record pass is out, every command the person sends is answered
 at once, the sync status says what the pass is doing as it does it,
 and every guarantee the pass and the open note rely on stands on one
-transaction rather than on the pass holding the core.
+transaction (or one step of the owner, as F1 settles) rather than on
+the pass holding the core.
 
 # Acceptance Criteria
 
@@ -145,29 +154,41 @@ transaction rather than on the pass holding the core.
   meanwhile: each is answered. Red at the base.
 - A page that rewrites the open note refreshes it in the same step: a
   keystroke dispatched right after the page lands merges into the new
-  row; a fork reset re-opens the session in the step (a keystroke after
-  it does not push pre-fork history); a tombstone drops the session and
+  row; a fork reset re-opens the session in the step (an operation
+  naming a view drawn before it is `ViewOutOfDate`, and a keystroke
+  after it does not push pre-fork history); a tombstone drops the session and
   the copy holds every keystroke committed before the page. Each
   tested with the held harness.
-- `DeleteForever`, `MoveNote`, `PurgeLabel` and `KeepCopyContent` hold
-  under a pull landing between two commands: tested, and their doc
-  paragraphs and comments argue from one transaction.
+- `DeleteForever`, `MoveNote`, `PurgeLabel` and `KeepCopyContent` each
+  see a page applied in the step before them (a restore, a deleted
+  neighbour, a restored label, a deleted note): tested; their doc
+  paragraphs and comments argue from one transaction or one step as
+  the maintainer settles F1, and none from "one command at a time, a
+  pull only inside SyncPass" (a grep of `keepclone-core/src` and
+  `application-api.md` finds none).
 - `StatusChanged` and `NoteChanged` arrive per step; a test sees the
-  downloading activity before `PassFinished`. The ADR-0032 trap is gone
-  from `application-api.md`, `cairn context` no longer lists it, and
-  `activity_of`'s doc comment no longer repeats it.
+  downloading activity before `PassFinished`, and uploading while the
+  push is out. The ADR-0032 trap is gone from `application-api.md`,
+  `cairn context` no longer lists it, and `activity_of`'s doc comment
+  no longer repeats it.
 - A first sync of many pages answers a command dispatched between two
   of its pages (held harness).
-- A `SyncPass` while one is parked is coalesced, and a test shows each
-  of the four things the sync.md trap names (the ack's echo, the retire
-  from the batch, `pass_moved`, the engine-level state) intact with a
-  second `SyncPass` dispatched while the first is parked; `Background`,
-  `GoingAway` and sign-out cancel a parked pull between pages and run
-  their own flush.
+- A `SyncPass` while one is parked is coalesced (`Accepted`, no request,
+  no `PassFinished` of its own), the engine refuses a second record
+  pass while one is parked, and a test shows each of the four things
+  the sync.md trap names (the ack's echo, the retire from the batch,
+  `pass_moved`, the engine-level state) intact with a second `SyncPass`
+  dispatched while the first is parked.
+- `Background` and `GoingAway` cancel a parked pass between steps
+  (nothing of the held answer lands, `PassEnded::Cancelled`) and run
+  their own flush; after sign-out a late answer writes nothing.
 - `Devices`, `RevokeDevice` and `AttachmentBytes` are parked the same
-  way, each tested with a held response.
-- The shell's clock and "Sync now" resolve on the status read after
-  `PassFinished` for the record pass, as F150 did for the transfer.
+  way and answered with their own replies, each tested with a held
+  response; the shell sends them outside its ordered lane.
+- The schedule says whether a record pass is in flight; the shell's
+  clock frees at `Accepted`, and "Sync now" resolves on the first
+  status read that says the pass is no longer in flight, a press
+  coalesced into a running pass included.
 - U016's description is updated with the window this leaves.
 - The core and mobile gates are clean; the bindings are regenerated.
 
@@ -178,7 +199,7 @@ transaction rather than on the pass holding the core.
 - The design report behind it: "What is there now" (every write already
   one transaction), "B — one actor, the pass parked at the network"
   (the five guarantees), "The path" (phase 2), "Risks, ranked" (1, 2)
-- `core/crates/keepclone-core/src/account.rs:321-337` (`refresh_after`);
+- `core/crates/keepclone-core/src/account.rs:321-332` (`refresh_after`);
   `core/crates/keepclone-sync/src/pass.rs` (`apply_page`), `push.rs`
 - `core/doc/architecture/application-api.md`: "Why each shape is the
   shape it is"; "The activity is reported after the pass, not during it";
