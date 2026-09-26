@@ -1,17 +1,22 @@
 id: B150
 title: "Let the copy review restore a trashed original it tells the person to restore"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E01
+milestone: v2.1
+abstract: >-
+  Over a copy whose original is in the trash (a horizon case only), the copy review says "Restore it first to compare the two", but offers only Got it: the person has to leave, find the note in the trash, restore it and come back. A Restore button on the review would need its own re-read afterwards, since the screen re-reads only on a Remote NoteChanged and ignores Local ones as its own writes. Neither the old client nor Keep has this surface
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 2
+confidence: 7
+ease: 6
+ICE: 84
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0027
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from one line of B145's preparation, read against copy_words.dart and copy_review_screen.dart; whether a button is wanted at all, or the sentence should instead say where the trash is, is open and not put to the maintainer. The maintainer's choice makes it a 4.

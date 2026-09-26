@@ -6,8 +6,11 @@ The core will not read a note that no editor session holds. Most of
 the shell's test fakes read it anyway. `B120` found that this hid a
 real bug — a new note read after it was closed always looked
 non-empty, so "Empty note discarded" was never said — and fixed the
-two fakes its tests used. The rest still answer every read, so a test
-over them can pass for a shell that would fail on the device.
+two fakes its tests used. `B121` fixed a third (the checklist
+editor's). The rest still answer every read, so a test over them can
+pass for a shell that would fail on the device. The copy review's
+fake has the same fault on two other commands: it answers `Trash` and
+`CloseNote` as done whatever the note's state.
 
 # Context
 
@@ -31,6 +34,13 @@ mobile/test/notes/editor/open_note_editor_test.dart:1352-1363 _Core:
   NoteNotOpen (B120)
 mobile/test/notes/editor/note_pictures_test.dart:91-100 _Note: the
   same (B120)
+mobile/test/notes/editor/checklist_editor_test.dart _Core: refuses a
+  Note read while no session holds the note (B121, d8f2e5a); none of
+  that file's existing tests read after CloseNote
+mobile/test/sync/status_fixture.dart aStatus: hasUndeliveredWork
+  defaulted to false whatever queued and the owed pictures said, a
+  status the core never answers; it now defaults to queued > 0 or a
+  picture owed, as the core derives it (B138, found in its review)
 ```
 
 ## Fakes that do not, at f39b230
@@ -47,8 +57,13 @@ mobile/test/notes/list/notes_list_screen_test.dart:~70-116: no Note
 others answering Command_Note() (grep, not each read):
   notes_list_pictures_test, notes_list_back_test,
   notes_list_new_note_test (97), note_checklist_body_test,
-  checklist_editor_test, note_editor_colour_test,
-  note_editor_hashtag_test, sync/sync_screen_test
+  note_editor_colour_test, note_editor_hashtag_test,
+  sync/sync_screen_test
+mobile/test/sync/copy_notice_test.dart, the copy review's world (at
+  8c3fac5, :936-950): OpenNote and Note check the note exists and is
+  open, but Trash and CloseNote fall to `_ => const Reply.done()`,
+  answered done without checking that the note exists or that a
+  session holds it (found in B145's review, 2026-09-26)
 core/crates/keepclone-core/tests/application_editor.rs:208-219
   current_view: `_ => 0` folds any refusal into view 0; its comment
   "A note no session holds answers 0" reads as if the core answered a
@@ -85,8 +100,9 @@ the two goes second uses it.
 # Goal
 
 A fake core that stands in for the editor's commands refuses a read of
-a note no session holds, and the core's own test helper says what it
-does with a refusal.
+a note no session holds, the copy review's fake refuses a `Trash` or a
+`CloseNote` the core would refuse, and the core's own test helper says
+what it does with a refusal.
 
 # Acceptance Criteria
 
@@ -96,6 +112,10 @@ does with a refusal.
   result instead.
 - `notes_list_screen_test.dart`'s fake answers `Note` with a note, so
   the editor its tests push opens.
+- `copy_notice_test.dart`'s world answers `Trash` and `CloseNote` as
+  the core does for a note that does not exist or that no session
+  holds (the refusal each gets is read in `application/` first, not
+  assumed), and done otherwise.
 - `current_view`'s comment says the helper answers 0 on a refusal,
   and why that is what a test arranging a refusal wants.
 - `open_note_editor_test.dart`'s `_Holding` answers in send order: a
@@ -119,3 +139,7 @@ does with a refusal.
 - `B130`'s execution and review, 2026-09-25: the fake's order;
   `mobile/lib/core/bridge_core_client.dart:88-99`,
   `mobile/test/notes/editor/open_note_editor_test.dart:1625-1663`
+- Widened 2026-09-26: `B121`'s `50-result.md` Findings ("T083 is
+  smaller now"; the checklist fake done there), `B145`'s review (the
+  copy review's `Trash` and `CloseNote`), `B138`'s review and result
+  (`status_fixture.dart`'s flag, fixed there)

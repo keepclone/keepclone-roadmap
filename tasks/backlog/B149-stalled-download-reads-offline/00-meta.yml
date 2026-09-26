@@ -1,17 +1,24 @@
 id: B149
 title: "Say a stalled picture download as a stall, not as the device offline"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2.1
+abstract: >-
+  Since B144, a picture download whose body stalls past its bound (Unreachable::AfterHeaders, BlobExchange::BodyLost) ends the transfer pass Unreachable, so the status reads the device as offline and health Blocked though the server answered the headers. The old client classified it the same way. An honest status needs a cause of its own, which is a message change, and a sentence ADR-0032's table does not have yet
+components:
+  - core
+  - mobile
+depends_on:
+  - B144
+impact: 3
+confidence: 6
+ease: 6
+ICE: 108
+evidence_confidence: 8
+consistency: 7
+derives_from:
+  - ADR-0032
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from B144's follow-up line while B144 is at review; the classification path is named, not traced through status.rs, and what the person should be told (a new health cause, or a sentence on the picture only) is an ADR-0032 question not put to the maintainer. Tracing the status and the maintainer's choice make it a 4.

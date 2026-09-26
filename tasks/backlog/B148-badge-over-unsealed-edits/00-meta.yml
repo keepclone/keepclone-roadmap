@@ -1,17 +1,23 @@
 id: B148
 title: "Mark the sync badge while an edit typed offline is unsealed, as the old client did"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E01
+milestone: v2.1
+abstract: >-
+  Offline, an edit is sealed into an outbox row only by the flush on leaving the foreground, so while the app stays open the badge, which counts queued rows, stays empty over edits that have not gone out. The old client's badge showed their count about 5 s after typing, when its rows were written. Any mark needs a core field for unsealed edits (the status has only the has_undelivered_work bool) and an ADR-0032 revision, since the badge counts edits and the flag feeds nothing but the exit question
+components:
+  - mobile
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 6
+ease: 5
+ICE: 90
+evidence_confidence: 8
+consistency: 7
+derives_from:
+  - ADR-0032
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from B138's follow-up line; the old client's timing is from its outbox, not re-read on a device, and what the mark should be (a count the core has to keep, or a dot from the flag) is an ADR-0032 fork not yet put to the maintainer. The maintainer's word on the mark and a core field sketched against status.rs make it a 4.

@@ -125,6 +125,29 @@ activity:    the transfer's per step: Uploading while an upload is
              and F151 deletes it (open to veto)
 ```
 
+## Found in B144's execution and review (2026-09-26), not yet above
+
+The stall wait and the 2 s budget are answered above. Two findings
+from `B144`'s Follow-up are not:
+
+```yaml
+dead_pooled_connection: >-
+  reqwest keeps an idle keep-alive connection for 90 s. One that died
+  with a network change skips the connect phase, so B144's 10 s
+  connect bound never applies to it, and an upload on it waits the
+  full picture-phase bound (2 min, or the grown bound this task
+  writes) before it is Unreachable. Parked, that wait holds no
+  command, but it still holds the pass and every picture behind it.
+  This task may shorten pool_idle_timeout on NativeHttp's client.
+uploads_starve_downloads: >-
+  The budget is checked after each upload and each download, and
+  uploads go first. While owed uploads spend the whole budget, a pass
+  makes no download: pictures other devices added wait until this
+  device's upload backlog clears. The 30 s budget above is argued
+  from the other direction (an attached picture waiting behind
+  downloads); whether each direction gets a share is open.
+```
+
 # Goal
 
 While a transfer pass uploads or downloads a picture, every command the
