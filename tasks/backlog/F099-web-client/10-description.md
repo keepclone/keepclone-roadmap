@@ -75,6 +75,17 @@ to phone shapes.
 - **The browser needs its own HTTP adapter.** The core's `Account` builds
   natively only, because `reqwest` cannot run in a Web Worker; a
   `fetch`-based adapter behind the same `Http` port is this task's.
+- **That adapter owes the same bounds as the native one (B144).** It
+  reads the phase that carries a picture off `Request::carries` and the
+  figures from `RequestBounds::default()` beside the port, and enforces
+  them with an `AbortController`: the headers phase ends when `fetch()`
+  resolves, the body phase is the `arrayBuffer()` read. An expired bound
+  is `Unreachable::BeforeHeaders` or `AfterHeaders` by which phase it
+  was. `fetch` cannot separate connecting from waiting for the headers,
+  so there is no connect bound to enforce: a browser upload to a dead
+  route waits the full picture-phase bound (2 min) before it is
+  `Unreachable`. `core/doc/architecture/sync.md` ("Every request is
+  bounded by phase") says why the bounds exist.
 
 ## What U010 measured for this task
 
