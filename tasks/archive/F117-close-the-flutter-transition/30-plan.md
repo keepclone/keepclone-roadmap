@@ -483,6 +483,9 @@ git grep -n "frontend" -- ':!frontend'           # every hit in the result, with
 # nothing live says the transition is still under way
 git grep -n -E "until F100|does not sync|shell is re-plumbed|stays the reference|until it goes|syncs through the core yet" -- ':!frontend' ':!doc/design-notes' ':!doc/adr'   # only checked_section.dart's "does not sync" (a checkbox's own state)
 git grep -n -E "re-plumbed|deleted when|deletion of the Dart" -- doc/adr/0038-one-rust-core-and-a-shell-per-platform.md   # Revisions entries and Cost accepted only
+# the same sentences wrapped over two lines: one fragment per alternative,
+# each short enough to sit on one line (added in review round 1)
+git grep -n -E "re-plumb|reference implementation|equal to the Dart|until the Flutter" -- ':!frontend' ':!doc/design-notes' ':!doc/adr'   # nothing
 
 # the shell
 cd mobile && fvm dart format .                  # "0 changed"

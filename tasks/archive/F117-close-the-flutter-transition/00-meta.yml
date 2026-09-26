@@ -1,6 +1,6 @@
 id: F117
 title: "Close the transition: make mobile/ the client and freeze frontend/ as a reference"
-status: review
+status: done
 epic: E04
 milestone: v2.0
 abstract: >-

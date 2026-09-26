@@ -3,15 +3,14 @@
 ## Commit
 
 Four commits on `feat/F117-close-the-flutter-transition`, base `0607bb0f`,
-tip `845a04b4` (committed with `--no-verify`: see the log's Phase 1 note
-on the hook's `roady task check`; its other two checks ran clean before
-each).
+tip `66398c69` (review round 1's fixes folded into the commit that owns
+each file; the pre-commit hook passes on every one).
 
 ```text
-doc(adr): bind every record to the code that does its job now          1ac462f1
-chore(mobile): take the frozen client out of the stack and the gates   8245620f
-doc(mobile): describe mobile/ as the client and frontend/ as frozen    2732345d
-test(mobile): walk the golden path over the core on a device           845a04b4
+doc(adr): bind every record to the code that does its job now          ce32fbc2
+chore(mobile): take the frozen client out of the stack and the gates   af233974
+doc(mobile): describe mobile/ as the client and frontend/ as frozen    0c12af10
+test(mobile): walk the golden path over the core on a device           66398c69
                                                       (footer: Closes F117)
 ```
 
@@ -81,7 +80,7 @@ new:                    mobile/tool/golden_path_check.py
 ## Tests
 
 ```yaml
-simulation (tip 845a04b4, frontend/ removed):
+simulation (tip 66398c69, frontend/ removed):
   cairn adr check:   no findings
   cairn arch check:  10 findings (unused) — the baseline's
 here:
@@ -101,8 +100,16 @@ wasm:    wasm-pack build ok; check.mjs --browser firefox: passed: true,
          headersSent Cross-Origin-Opener-Policy same-origin and
          Cross-Origin-Embedder-Policy require-corp only
 backend: ./gradlew test — BUILD SUCCESSFUL; 205 tests, 0 failed, 0 skipped
-golden path: passed on emulator-5554 (below)
+golden path: passed on emulator-5554 at 845a04b4 (below); round 1's
+         changes to it are its docstring only, so it was not rerun
+wrapped status fragments: git grep -n -E "re-plumb|reference
+         implementation|equal to the Dart|until the Flutter" outside
+         frontend, notes and records → nothing
 ```
+
+Every line above was rerun at `66398c69` except the emulator run and the
+browser check (round 1 touched only comments in the files that feed
+them).
 
 ### The golden path on the emulator
 
@@ -153,6 +160,11 @@ it is **not signed in** to the test account and has to join it again.
 
 Not run here; the maintainer's device.
 
+**`golden_path_check.py` wipes the app's data on the device it runs on**
+(`pm clear` is its first step): the phone is signed out and empty after
+step 2 and has to join its own account again afterwards, and so does any
+emulator it is pointed at.
+
 1. A stack of the branch the phone reaches over the LAN:
    `WEB_PORT=9191 BACKEND_PORT=8191 docker compose -p keepclone-f117 up
    --build -d`; the phone's server address is `http://<host LAN IP>:8191`.
@@ -160,8 +172,15 @@ Not run here; the maintainer's device.
    (arm64-v8a; this execution packed only x86_64). Then
    `cd mobile && python3 tool/golden_path_check.py --device <serial>
    --server-url http://<host LAN IP>:8191` — it passes on the phone.
-3. A second device on the same account: the emulator, joined with the
-   recovery kit the phone's account shows (Account → recovery kit).
+3. A second device on the same account: the emulator, running a debug
+   build of this branch (`cd mobile && fvm flutter build apk --debug
+   --target-platform android-x64` after the x86_64 `cargo ndk` row, then
+   `adb -s emulator-5554 install -r
+   build/app/outputs/flutter-apk/app-debug.apk` — not the 26eabe0 APK it
+   carries now), joined with the recovery kit the phone's account shows
+   (Account → recovery kit), at the server address
+   `http://10.0.2.2:8191` (the host's stack through the emulator's alias)
+   or the LAN address the phone uses, `http://<host LAN IP>:8191`.
 4. On the phone, open the golden-path note (in the trash after step 2 —
    restore it first, or create a note by hand for steps 4-5) and leave the
    editor open. On the emulator, edit that note's body. Within one pass of
@@ -178,7 +197,7 @@ Not run here; the maintainer's device.
 | Criterion | Run | Holds |
 |---|---|---|
 | `mobile/pubspec.yaml` has no drift, http, cryptography, appflowy_editor; analyze clean | `grep -E "^\s+(drift\|http\|cryptography\|appflowy_editor):" mobile/pubspec.yaml` → nothing; `fvm flutter analyze` → no issues | yes |
-| Exactly one Dart file names the generated package, exporting the value classes; enforced by `cairn arch check` | `grep -rln "package:keepclone_core" mobile/lib` → `lib/core/core_bindings.dart` only; `cairn arch check` clean | yes, with a precision: arch check enforces that slices reach the core only through `lib/core/**`; the one-file half is the toolbox's grep line (`mobile/doc/slices/README.md` says so) |
+| Exactly one Dart file names the generated package, exporting the value classes; enforced by `cairn arch check` | `grep -rln "package:keepclone_core" mobile/lib` → `lib/core/core_bindings.dart` only | the fact holds, but **`cairn arch check` does not enforce it**: the toolbox's gate row does — `grep -rn "^import 'package:keepclone_core" mobile/lib \| wc -l` (`doc/toolbox.md`, the row at 639 on this branch; `mobile/doc/slices/core/core.md:90`), which matches `^import` lines only. What arch check enforces is the other half: a feature slice reaches the core only through `lib/core/**`. The criterion's wording is the lead's to correct in F100 |
 | No Dart file parses a record, holds a key, or decides which notes a view holds; no cubit holds a rule | reviewed: `mobile/lib` imports no crypto, storage or HTTP package (pubspec above); `core_secrets.dart` hands handles, not keys; views are the core's `OpenView`/windows (`notes-list.md`); `server_address.dart` holds the one named exception (a caution on typed text, documented as such) | yes, as reviewed; not re-audited file by file in this task |
 | Widget tests fake the Dart interface and pass with no core library | `fvm flutter test` → 1608 passed; no jniLibs or host library read from `test/` | yes |
 | `flutter_rust_bridge` pinned without a caret on three sides; both generated halves committed | `=2.13.0` in `core/bindings/flutter/Cargo.toml`; `2.13.0` in the package's pubspec; `--version 2.13.0` in the toolbox's codegen row; `frb_generated.rs` and `lib/src/rust/**` tracked | yes |
@@ -188,7 +207,7 @@ Not run here; the maintainer's device.
 
 ## Every `frontend` hit outside frontend/, with its reason
 
-`git grep -n "frontend" -- ':!frontend'` at the tip: 61 lines (291 at the
+`git grep -n "frontend" -- ':!frontend'` at the tip: 59 lines (291 at the
 base).
 
 ```yaml
@@ -197,7 +216,12 @@ the pages that say it is frozen:
   mobile/doc/architecture.md:32
 the commit scope:        CLAUDE.md:295 (`- frontend`)
 the trap roots:          doc/architecture/traps/schema.yml:108 — kept on
-                         purpose (plan, Implementation Strategy)
+                         purpose: while the tree exists, a root dropped
+                         reports every trap in frontend/doc/ as misplaced
+                         (about a hundred findings, measured in
+                         preparation), and once frontend/ is removed a
+                         missing root is silent, so the git rm needs no
+                         edit here either
 superseded records' prose and evidence:
   ADR-0006:20,37,48,94; ADR-0007:47,71,78,143,316; ADR-0037:202,309,322
 dated design notes:      doc/design-notes/* (19 lines)
@@ -219,9 +243,7 @@ comments naming where a port came from:
   mobile/lib/notes/list/widgets/selection_app_bar.dart:13,
   mobile/lib/notes/pictures/delivery_mark.dart:10,
   mobile/lib/notes/pictures/picking/device_picture_picker.dart:22,
-  mobile/packages/keepclone_core/.gitignore:25,
-  mobile/test/notes/list/sort_order_sheet_test.dart:37,
-  mobile/test/support/core_harness.dart:9
+  mobile/test/notes/list/sort_order_sheet_test.dart:37
 task text:               none in this repository (the board is a sibling)
 ```
 

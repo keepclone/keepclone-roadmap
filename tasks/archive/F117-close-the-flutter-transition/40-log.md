@@ -324,3 +324,50 @@ backend: ./gradlew test BUILD SUCCESSFUL, 205 tests, 0 failed
 criteria answered in the result, the second-device criterion open until
 the phone steps.
 
+## Review round 1 (on 845a04b4) — fixes, new tip 66398c69
+
+The lead's five points, each folded into the commit that owned the file
+(a snapshot commit, then the branch rebuilt from `0607bb0f` by
+cherry-picking the four commits and checking each one's files out of the
+snapshot; the tip's tree equals the snapshot's, `git diff` empty):
+
+1. **Wrapped status sentences the grep missed**:
+   `keepclone-crypto/src/lib.rs` ("The Dart client is the reference
+   implementation until the Flutter shell is re-plumbed … equal to it")
+   and `core/doc/slices/crypto/meta.yml`'s title ("… equal to the Dart
+   client"). Both now say the committed vectors are what the crate is
+   held equal to. The plan's DoD gained one line: `git grep -n -E
+   "re-plumb|reference implementation|equal to the Dart|until the
+   Flutter"` outside frontend, notes and records — each fragment fits on
+   one line, so a wrap cannot hide the sentence. It answers nothing.
+2. **The golden path wipes the device it runs on** (`pm clear`): said in
+   the toolbox row and in the phone steps; step 3 names the emulator's
+   APK (a debug build of this branch) and its server address.
+3. **Over 80 columns**, re-wrapped: `check.mjs`'s header,
+   `crypto.md`'s `p` paragraph, the toolbox's codegen paragraph — each
+   was an Edit that joined a replaced line to its untouched remainder;
+   also `deployment.md`'s diagram line (81). ADR-0038's two trimmed
+   paragraphs (*The browser*, *The phones*) re-wrapped, no word changed.
+   What stays over 80: markdown links (unbreakable) and the crypto
+   slice's one-line YAML `title` (it was one line before).
+4. **Narration** out of `golden_path_check.py`'s docstring,
+   `mobile/packages/keepclone_core/.gitignore` (the reason itself now)
+   and `mobile/test/support/core_harness.dart` (the replacement clause
+   dropped).
+5. The result's F100 answers say the one-file rule is the toolbox's
+   grep, not `cairn arch check`, and why `frontend/doc/` stays a trap
+   root.
+
+ADR-0038's 2026-09-17 Revisions entry left alone (the maintainer's).
+The hook passes now; no `--no-verify`.
+
+**Handoff, round 2.** Tip `66398c69`; shas `ce32fbc2` `af233974`
+`0c12af10` `66398c69`. Gates: core fmt and clippy clean, cargo test
+1385/0/53; mobile format 0 changed, analyze clean, test 1608; backend
+205/0; stack `db`, `backend`, :9191 refused, smoke 111/111; simulation
+adr no findings, arch 10 notices; `git grep frontend` outside frontend
+59 lines. Not rerun (no touched file feeds them beyond comments): the
+emulator and the browser check.
+
+Review round 2 (c64749e5): accept. The lead rebased the four commits onto
+38c6db51 (T099, one test file, no overlap); tip 66398c69.
