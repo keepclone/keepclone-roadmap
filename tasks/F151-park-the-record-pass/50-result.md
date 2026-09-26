@@ -1,0 +1,177 @@
+# F151 result
+
+Branch `feat/F151-park-the-record-pass`, base `84607642`, tip `2e0e72f8`
+(five commits, `Closes F151` on the last only). 86 files, +6382 −1723.
+
+## Commit
+
+```text
+aeb5586c refactor(sync): write the record pass as steps with the network between
+66695bf6 feat(sync): serve every command while a record pass pulls and pushes
+86224d22 fix(sync): read a command's check in the transaction that writes it
+80266138 fix(sync): let the measurement's second device wait for its pass
+2e0e72f8 doc(sync): say the record pass waits at the network, and what it costs
+```
+
+The bodies are on the branch (`git log 84607642..feat/F151-park-the-record-pass`).
+
+## Summary
+
+```yaml
+engine (keepclone-sync):
+  the record pass is steps: record_start / record_answer / record_cancel
+  over a RecordPlan kept on the engine; the request borrows nothing;
+  sync_pass, flush_on_exit and bootstrap drive the same steps; a second
+  record pass while one is parked is refused (RecordPassInFlight);
+  checked_write runs a command's check and its writes in one closure
+application (keepclone-core):
+  SyncPass answers Accepted; each step's transaction is followed, before
+  the next command, by the open notes' refresh (page merge, fork-reset
+  reopen with view-log renewal, tombstone drop) and the step's events and
+  activity; PassFinished { Record { outcome } } last; Schedule carries
+  pass_in_flight; a SyncPass while one is out is coalesced; Background,
+  GoingAway, sign-out and the server's drop cancel it
+  Devices, RevokeDevice and AttachmentBytes (a download) are parked on
+  their call (serve -> Answering::Later) and answered by take_answers
+storage: Storage::transaction is BEGIN IMMEDIATE
+F1: DeleteForever, MoveNote (one transaction for every rank), PurgeLabel
+  and KeepCopyContent read their checks inside the transaction that writes
+actor (flutter bindings): calls by ticket, parked commands' reply
+  channels by parked id; the loop never waits at the network
+shell (mobile): syncPass -> Accepted; the clock frees at Accepted;
+  Sync now resolves on the first schedule read with !passInFlight; the
+  three parked commands go beside the ordered lane
+```
+
+## Acceptance criteria
+
+```yaml
+held harness answers Edit, SplitLine, SetPinned at every await:
+  tests/application_record.rs (every delete page, pull page, refetch,
+  507 storage read, room read, refusal pull and retry, push). "Red at the
+  base" not run: the harness needs the steps API, which the base lacks;
+  the actor's load-bearing test was shown red against a stand-in holding
+  its pass inside serve (40-log, phase B)
+page refreshes in its step (merge, fork reset, tombstone): tested
+  (application_record, application_view); the tombstone test pins
+  NoteNotOpen after the page's step and the copy holding what was typed
+four commands' checks in one transaction, a page on either side: tested
+  (tests/application_checked.rs, 8; keepclone-sync tests/checked_write.rs,
+  3); greps for "one command at a time / a pull only inside SyncPass" in
+  keepclone-core/src and application-api.md: none
+BEGIN IMMEDIATE: storage test shown red first ("the other connection
+  wrote: Ok(1)"); ADR-0038 not revised
+per-step StatusChanged/NoteChanged, Downloading before PassFinished,
+  Uploading while the push is out: tested; the ADR-0032 trap deleted from
+  application-api.md, cairn context status.rs lists it 0 times, activity_of's
+  doc no longer repeats it
+first sync answers a command between two pages: tested
+coalesced SyncPass, engine refuses a second, the four guarded things
+  intact: tested (application_record, record_steps)
+Background / GoingAway cancel between steps, late answer after sign-out
+  writes nothing: tested
+three parked commands with held responses; shell sends them off-lane:
+  tested (core and mobile)
+schedule's flag, clock frees at Accepted, Sync now resolves on the flag
+  (a coalesced press included): tested (mobile)
+U016's window: rewritten in its description
+gates clean, bindings regenerated: yes
+```
+
+## Tests
+
+```yaml
+core cargo test --no-fail-fast:  base 1338 passed / 0 failed / 52 ignored
+                                 tip  1381 passed / 0 failed / 53 ignored
+core fmt --check, clippy --all-targets -D warnings: clean
+mobile flutter test:             base +1602, tip +1608, all passed
+mobile format (0 changed), analyze (no issues): clean
+codegen, then git status:        no change at the tip
+tool/measure (release library, own backend): 5 passed
+live, own backend (compose project keepclone-f151, :8151, maintenance
+  every 2 s): live_sync 6, live_account 4, live_convergence 19,
+  live_session 2, live_attachments 5 — 36 passed, 0 failed; torn down -v
+cairn adr check: no findings; cairn arch check: the base's 10 notices
+```
+
+## Measurement
+
+What a command waits behind a record pass: before, the whole pass; now,
+the longest step.
+
+```yaml
+core, release, host, first sync, median of 3, ms:
+                          the whole pass   its longest step   steps
+  N = 1,000,  two views        496               54              12
+  N = 1,000,  no view          436               43              12
+  N = 10,000, two views       9857              162             102
+  N = 10,000, no view         5563              101             102
+  (what_a_command_waits_behind_a_record_pass; fake server, no network)
+bridge, release library, own backend on this host:
+  500 owed notes pushed: Accepted after 1.7 ms, PassFinished after 1391 ms
+  338 keystrokes while it was out: median 2.1 ms, mean 4.0, slowest 390
+  (the step sealing the 500 notes); a steady keystroke 1.6 ms
+```
+
+In `application-api.md`, "A command waits behind one step of a record
+pass, never behind the pass".
+
+## Documentation
+
+`application-api.md` (vocabulary, Why each shape, KeepCopyContent's SD,
+schedule, lifecycle, events per step, what the module does not own,
+tests, the activity section replacing the deleted trap, the
+measurement), `sync.md`, `storage.md`, `attachments.md` (D8),
+`bindings.md`, `core/doc/architecture.md` (trap index), the application
+and sync slice pages, `mobile/doc/architecture/sync.md`,
+`doc/toolbox.md`; ADR-0038's `built_note` loses its two Not-built
+phrases and nothing else; U016's window section in the store.
+
+## Findings to file
+
+```yaml
+reprojection_per_page:
+  a first sync of 10,000 notes with two views open costs 9.9 s against
+  5.6 s with none: every page's step reprojects every open view over
+  all notes held so far, where a pass held to its end reprojected once.
+  No command waits for it (the longest step is 162 ms), but the first
+  sync's total CPU grows ~77%. The fallback — reproject at the drain —
+  leaves the list still until the last page: a behaviour choice for the
+  maintainer. Written in application-api.md
+frb_pool_workers:
+  a parked command (Devices, RevokeDevice, an AttachmentBytes download)
+  blocks one of frb's num_cpus pool workers until the network answers;
+  more parked downloads than cores leave the lane's next command waiting
+  for the first to answer — no worse than a download in the lane, which
+  held everything. Written in bindings.md
+seal_step:
+  the step that seals every owed note is the longest over the bridge
+  (390 ms for 500 notes on the host): a large backlog's first seal is
+  one step. Not split here
+activity_latch:
+  Uploading shows while a push is out and latches only when the ack
+  stored rows (not at the send), so a batch the server refuses whole
+  earns no upload (plan said: latched at the send)
+notices_and_labels_per_step:
+  NoticeRaised and LabelsChanged are raised per step, refused steps
+  included; a copy a page makes is announced in that step
+refresh_failure_carried:
+  an open note's refresh failing mid-pass does not end the pass; its end
+  answers the first failure after the engine's own error
+second_device_example:
+  core/bindings/flutter/examples/second_device.rs is built and run only
+  by tool/measure; phase B's message change reached it only when the
+  measurement ran (fixed in 80266138)
+f1_race_not_observable:
+  the four commands' page-on-either-side tests pass before and after F1:
+  on one writer no page lands inside a dispatch, so F1 is where the read
+  sits; the red proof is the storage test on two connections
+```
+
+## Emulator
+
+None run; nothing here needs a device beyond the bridge measurement on
+the host. A device check, when one is made: open a note, press Sync now
+while another device's many edits come in, type throughout — every
+keystroke lands, the icon pulses during the pull, the spinner stops when
+the pass ends.
