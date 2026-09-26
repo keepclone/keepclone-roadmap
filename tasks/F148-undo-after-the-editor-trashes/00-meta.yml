@@ -1,6 +1,6 @@
 id: F148
 title: "Say \"Note moved to trash\" with Undo after the editor trashes a note"
-status: ready
+status: review
 epic: E09
 milestone: v2.0
 abstract: >-
