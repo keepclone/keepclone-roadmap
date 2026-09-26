@@ -117,3 +117,10 @@ dropped.
 - `mobile/doc/architecture/editor.md:400-405`,
   `mobile/doc/architecture/notes-list.md:685-709`
 - `ADR-0034`: a picture is content
+
+## Folded into B132 (2026-09-26)
+
+B132 holds the way out until a pick has answered and says every refusal
+through a messenger taken before the pick, so an attach sent before back
+and refused afterwards is always said. Both acceptance criteria here
+became B132 tests; nothing remains for this task.
