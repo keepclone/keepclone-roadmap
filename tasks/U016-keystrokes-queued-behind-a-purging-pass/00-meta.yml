@@ -1,0 +1,25 @@
+id: U016
+title: "Pin and record that keystrokes reaching the core after their note's purge are lost and said, not rescued"
+status: ready
+epic: E01
+milestone: v2.0
+abstract: >-
+  A keystroke that reaches the core after the step that applied its note's tombstone is refused NoteNotOpen and is in neither the purged note nor B088's copy; B119's editor closes saying "What you typed last could not be kept." The maintainer chose option A on 2026-09-26: no rescue, once F151 has made the window one bridge round trip (the refresh in the page's step). One core test over F151's held harness pins the boundary (before the step in the copy, after it refused and kept nowhere, one notice); application-api.md, the core sync page and the mobile editor page state it; take_changed_open_notes' doc comment is corrected; ADR-0013 gains a Revisions entry bounding r4 to what the core took, and an alternative for the rescue
+components:
+  - core
+depends_on:
+  - B119
+  - F151
+impact: 2
+confidence: 7
+ease: 8
+ICE: 112
+evidence_confidence: 8
+consistency: 6
+derives_from:
+  - ADR-0013
+created: 2026-09-25
+updated: 2026-09-26
+ai_confidence: 4
+ai_confidence_reason: >-
+  The fork is closed: the maintainer chose A on 2026-09-26 and authorised the ADR-0013 revision bounding r4 (a preference claim), and the plan is grounded at 84607642 against F151's plan. Not 5: the window, the harness and the test's file are F151's and F151 has not landed, so the plan is re-read against its landed sha, and the Revisions entry's wording is the maintainer's to read at the gate. F151 landing with the refresh in the page's step and the maintainer accepting the entry's draft make it a 5.
