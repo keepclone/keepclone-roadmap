@@ -142,3 +142,67 @@ ignored; fmt and clippy clean; `cairn adr check` no findings. Removing
 the push guard fails nothing in `keepclone-sync` or `keepclone-core`
 (checked, guard put back). Status left `in-progress`; the lead puts it
 up for review.
+
+## Review round 1 (on 700a472d): accept after fixes
+
+The reviewer's five points, all done in a second commit, **2bbf9f71**.
+
+- **The push guard is testable after all**: the exit flush's
+  `pulled_recently` branch reaches the push without pulling, so a rejoin
+  followed by `last_pull_at` put at now (the test writes the cursor row)
+  and `exit()` pushes with every mark standing. Round 1's "the fake
+  cannot reach it" was wrong: I looked only at the rail.
+- **The rail got a fake-server switch**,
+  `answer_next_pull_without_moving()`: the next pull answers its rows
+  with the cursor it was sent (seven lines in `fake_server.rs`).
+- **Four new cases in `tests/rejoin.rs`, each shown to catch its
+  mutation** (applied, run, reverted; `git diff` of `src/` empty after):
+
+```yaml
+guard removed (push.rs):
+  an_exit_flush_before_the_re_read_drains_sends_nothing:
+    FAILED "a row was stored under the purged id"
+  a_pull_stopped_on_the_rail_settles_no_mark:
+    FAILED rows_of(purged).is_empty() (the rail pass pushed)
+rail settles (settle_the_reread on the `next <= cursor` break):
+  a_pull_stopped_on_the_rail_settles_no_mark: FAILED "settled on the rail"
+type filter dropped (store::await_reread, `WHERE ?1 = ?1`):
+  an_account_record_the_re_read_never_names_is_kept:
+    FAILED left None, right Some("dark") (the settings record forgotten)
+clear moved inside `if apply_pulled(..)?`:
+  a_note_named_only_by_its_own_echo_is_kept: FAILED "an echo left the mark"
+```
+
+- **The echo case**: the laptop, on `AlwaysCheckpoint`, types into the
+  kept note and loses the push answer, so the account's only readable
+  row of it is its own checkpoint and the outbox still holds it; the
+  re-read retires that row (`apply_pulled` answers false) and the note
+  must stay. The note was marked because its first checkpoint's ack did
+  arrive.
+- **The "kept waiting" clear cannot be isolated with the fake**: a note's
+  newest checkpoint is always readable, so a row of a note that waits on
+  history is always delivered beside a row of the same note that
+  applies or is held, and that row clears the mark on its own. A waiting
+  row also answers `apply_pulled` true, so the reviewer's mutation would
+  not be caught by it either. The clear runs before `apply_pulled`
+  whatever it comes to; the echo case pins the one outcome that answers
+  false.
+- **Wording**: sync.md's trap last paragraph (an empty re-read ends every
+  stored note, as a forget or a copy; the log cannot tell a purge of
+  every note from a lost server); ADR-0003's 2026-09-26 entry now names
+  what of the 2026-08-12 entry stands (every rejoin re-reads, the mark
+  is durable, the verdict waits for a drained read, nothing is pushed
+  while it stands), no longer re-affirming the tombstone hand-off the
+  core does not do; account.md's revocation paragraph names the marks.
+
+Gate at 2bbf9f71: fmt and clippy clean; 1316 passed, 0 failed, 50
+ignored (+4 rejoin cases); `tests/rejoin.rs` 12 passed; greps as in
+round 1; `cairn adr check` no findings. The live case was not rerun:
+nothing under `src/` changed since its two green runs, and the stack is
+down.
+
+Review round 2 (2bbf9f71): accept. The lead squashed the two commits
+into one with the first message; the tree is unchanged. Tip 5c8360cf.
+
+Both commits carry `Closes B158` (the first was written before the
+review asked for a second); squashing them is the lead's call.
