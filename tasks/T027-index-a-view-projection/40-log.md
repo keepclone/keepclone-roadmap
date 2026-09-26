@@ -337,3 +337,102 @@ the base, `cairn adr check` no findings, no T040 left, ADR-0016 one
 hunk, the diff over messages.rs, the bindings' sources, mobile/ and
 frontend/ empty. The measurement was not taken again: B115 changes the
 editor's tie rule, not a walk.
+
+## 2026-09-26 — review round 1: accepted after fixes
+
+Rebased onto d172a3a (B050) and then ebeff18 (B151) before handing
+back; both clean, application-api.md and sync.md keeping both sides.
+
+**Corrections to the entries above.**
+
+- The mutation counts above came from a narrower binary set (the sync
+  crate's note_index unit tests, keepclone-storage, and six
+  keepclone-core application binaries), not the whole suite; the
+  reviewer counted 45/3/1/24 over a wider one. "Insert and delete off"
+  is 5 red, not 6: the two X1 cases, the cleared file, W7 and W8.
+- The timing guard that failed once at load 21 is T088's
+  (`a_tick_costs_the_same_late_in_a_session`).
+- The tick figures application-api.md keeps, per N, ticks 1-5 -> 44-48,
+  ms, on a file, from the AFTER run above:
+
+```yaml
+N = 1:    SyncPass 10.0 -> 12.3  TransferPass 0.2 -> 0.2
+          the stall (passes + first-Edit excess) 13.9 -> 16.0
+          first Edit / steady Edit 5.6 -> 4.9
+N = 20:   SyncPass  9.3 -> 10.3  TransferPass 0.3 -> 0.3
+          the stall 13.0 -> 14.1  first / steady 5.0 -> 4.3
+N = 100:  SyncPass 11.2 -> 11.7  TransferPass 0.4 -> 0.4
+          the stall 15.3 -> 15.7  first / steady 4.1 -> 3.8
+```
+
+**1. The open note stays out of the index.** Nothing tested it: a walk
+writing the open note's entry from the kept copy failed only a timing
+guard. `a_note_held_open_through_a_pull_stays_out_of_the_index` (on a
+file): the note open and typed into, then checked not indexed; another
+device's edit pulled, so its row is rewritten under a kept copy that
+no longer describes it; two ticks; not indexed; closed, its card shows
+"oat milk" and the oracle holds. The check right after typing is what
+catches the kept-copy mutation: a copy that describes the row is only
+met while typing, and the pull's rewrite takes such an entry away again
+before the ticks.
+
+**2. V4 flipped: a refused fill fails no read.** Two layers, because a
+full disk refuses in two places:
+
+- a statement: `fill` writes the entry inside `SAVEPOINT
+  note_index_fill` and rolls back to it when refused, so no half entry
+  (a note_index row without its addresses) stays; the decode answers;
+- the commit: in WAL mode the pages go to the log at the commit, which
+  is where a full disk usually says `SQLITE_FULL`, and a savepoint
+  cannot reach it. `note_index::walked` runs a walk that only reads —
+  `held_notes` (the listing), `attachments_not_on_device` (the count)
+  and the transfer's `free_unnamed` — and, when its transaction fails
+  with a storage error, runs it once more with `Walker::fills` false.
+  The retry repeats the free, whose first attempt rolled back whole.
+
+Walks inside a writer's transaction (a keep-copy, a delete, a pull, a
+fork) fill through the same savepoint; a commit refused there fails the
+writer, whose own write is what the disk refused. Pinned in the sync
+crate's unit tests: a refused addresses insert (a TEMP trigger that
+raises "database or disk is full") answered by the listing and by the
+naming walk with no entry left; a real `SQLITE_FULL` from
+`max_page_count` held at the file's size, answered by `walked` with no
+entry; and a walk whose transaction fails answered on the second try
+without filling.
+
+**3.** model.rs's comment says a shape change needs a step that empties
+the index; the trap binds model.rs (`cairn context` lists it there) and
+says an added `Option` or defaulted field is the dangerous case.
+
+**4.** application-api.md's owed-list bullet carries the Status figure
+(0.86 / 3.4 ms at 1,000, 15.3 / 55.3 ms at 10,000, nothing owed / one
+owed) and how it is taken (`what_a_view_costs_at_scale`, the toolbox
+row). storage.md's orphan "0006 is" line is reflowed.
+
+### Mutations, round 2 (the same narrower set, on the round-2 tree)
+
+```yaml
+insert trigger off:     1   rewrite trigger off:   38
+delete trigger off:     3   insert and delete off:  5
+WHEN dropped:           1   the fill not writing:  23
+kept copy writes the open note's entry when it describes the row:
+                        1: a_note_held_open_through_a_pull_stays_out
+the open note filled from its row:
+                        7: the unit case, the new test, C1, C2, C3
+                        (both), application_sync's open-note tick
+no savepoint (a refused write fails the fill):
+                        2: the two refused-entry unit cases
+no retry in walked:     2: the full file, the failing commit
+```
+
+With no savepoint, the full-file case still passes: `SQLITE_FULL` there
+fails the transaction, and `walked`'s retry answers it; with no retry it
+fails. So the real disk-full error goes through the retry, and the
+savepoint covers the refusals SQLite leaves the transaction open for.
+
+Gate on ff70a82 (over ebeff18, sources touched first): fmt clean,
+clippy clean, `cargo test --no-fail-fast` 1293 passed, 0 failed, 49
+ignored (81 binaries); wasm-pack built and `check.mjs --browser
+chromium` passed (migratedTo 7, every vector file); `cairn arch check`
+10 notices as at the base, `cairn adr check` no findings, no T040 in
+core; `cairn context model.rs` lists the index trap.
