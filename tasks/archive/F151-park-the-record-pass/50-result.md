@@ -1,19 +1,24 @@
 # F151 result
 
-Branch `feat/F151-park-the-record-pass`, base `84607642`, tip `2e0e72f8`
-(five commits, `Closes F151` on the last only). 86 files, +6382 −1723.
+Branch `feat/F151-park-the-record-pass-r2`, base `84607642`, tip
+`38031365` (five commits, `Closes F151` on the last only). 87 files,
++6586 −1748. The review's fixes are folded into the commits they
+belong to; `feat/F151-park-the-record-pass` still ends at `e73c8372`,
+the same tree with the fixes as three separate commits on top of
+`2e0e72f8` (the reset that would have moved it was refused; 40-log,
+round 2).
 
 ## Commit
 
 ```text
 aeb5586c refactor(sync): write the record pass as steps with the network between
-66695bf6 feat(sync): serve every command while a record pass pulls and pushes
-86224d22 fix(sync): read a command's check in the transaction that writes it
-80266138 fix(sync): let the measurement's second device wait for its pass
-2e0e72f8 doc(sync): say the record pass waits at the network, and what it costs
+1b725591 feat(sync): serve every command while a record pass pulls and pushes
+81e65939 fix(sync): read a command's check in the transaction that writes it
+610004ef fix(sync): let the measurement's second device wait for its pass
+38031365 doc(sync): say the record pass waits at the network, and what it costs
 ```
 
-The bodies are on the branch (`git log 84607642..feat/F151-park-the-record-pass`).
+The bodies are on the branch (`git log 84607642..feat/F151-park-the-record-pass-r2`).
 
 ## Summary
 
@@ -69,7 +74,16 @@ first sync answers a command between two pages: tested
 coalesced SyncPass, engine refuses a second, the four guarded things
   intact: tested (application_record, record_steps)
 Background / GoingAway cancel between steps, late answer after sign-out
-  writes nothing: tested
+  writes nothing: tested; a cancelled pass's page answered while the next
+  pass waits on its own writes and raises nothing, and the next pass ends
+  once under its own id (a_cancelled_passs_late_page_is_not_taken_for_
+  the_next_passs; red with the ticket check removed)
+a step that ends refused still raises what it committed: the re-read's
+  drained step commits a DeletedElsewhere copy and a label collapse, then
+  fails at the seal; NoticeRaised and LabelsChanged come before
+  PassFinished { Refused } (a_step_that_fails_after_its_page_still_raises_
+  what_the_page_committed; red with the refused step raising the status
+  alone)
 three parked commands with held responses; shell sends them off-lane:
   tested (core and mobile)
 schedule's flag, clock frees at Accepted, Sync now resolves on the flag
@@ -82,15 +96,21 @@ gates clean, bindings regenerated: yes
 
 ```yaml
 core cargo test --no-fail-fast:  base 1338 passed / 0 failed / 52 ignored
-                                 tip  1381 passed / 0 failed / 53 ignored
+                                 tip  1383 passed / 0 failed / 53 ignored
 core fmt --check, clippy --all-targets -D warnings: clean
+the two new tests and the pinned merge test: 20 runs each, 20 ok
+  (a_pulled_merge_raises_labels_changed_though_the_names_read_the_same
+  asserts at least one LabelsChanged: whether the page's step raises one
+  too follows the random label ids)
 mobile flutter test:             base +1602, tip +1608, all passed
 mobile format (0 changed), analyze (no issues): clean
 codegen, then git status:        no change at the tip
 tool/measure (release library, own backend): 5 passed
 live, own backend (compose project keepclone-f151, :8151, maintenance
   every 2 s): live_sync 6, live_account 4, live_convergence 19,
-  live_session 2, live_attachments 5 — 36 passed, 0 failed; torn down -v
+  live_session 2, live_attachments 5 — 36 passed, 0 failed; torn down -v.
+  Run at 2e0e72f8; not rerun for the review's fixes, which change
+  keepclone-sync/src in a doc comment only and the actor not at all
 cairn adr check: no findings; cairn arch check: the base's 10 notices
 ```
 
@@ -124,8 +144,19 @@ tests, the activity section replacing the deleted trap, the
 measurement), `sync.md`, `storage.md`, `attachments.md` (D8),
 `bindings.md`, `core/doc/architecture.md` (trap index), the application
 and sync slice pages, `mobile/doc/architecture/sync.md`,
-`doc/toolbox.md`; ADR-0038's `built_note` loses its two Not-built
-phrases and nothing else; U016's window section in the store.
+`doc/toolbox.md`, `mobile/doc/architecture/editor.md` (the tombstone
+per step: what was typed after the page's step is in neither note);
+ADR-0038's `built_note` loses its two Not-built phrases and says the
+record pass and the check read in the writing transaction are built
+(F151), nothing else in the record; U016's window section in the store.
+
+**What the one transaction does not cover is said.** MoveNote, PurgeLabel
+and KeepCopyContent store their rows in one transaction, but a note
+open in an editor is changed in its session inside the closure; a
+rollback leaves the session as it was, and the change lands with the
+note's next write, as after any failed write to an open note. The
+all-or-nothing claims are gone from application-api.md, notes.rs,
+labels.rs, copies.rs and checked.rs.
 
 ## Findings to file
 

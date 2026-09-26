@@ -349,3 +349,88 @@ deviations:
   - one `| tail` used on a grep of the measurement's output, against the
     tool rule; the later runs were read with grep on the file
 ```
+
+## Round 2 handoff (review round 1 of 2e0e72f8; tip `38031365`)
+
+```yaml
+branch:
+  the folded history is on a NEW branch, feat/F151-park-the-record-pass-r2
+  (checked out in the worktree). Folding needed the old branch moved
+  back; `git reset --hard 66695bf6` was refused by the session's
+  permission classifier as irreversible, so the old branch
+  feat/F151-park-the-record-pass still ends at e73c8372 (2e0e72f8 plus
+  three commits "fixup B/C/D"). Tree of 38031365 == tree of e73c8372
+  (git diff empty). Which branch the lead takes, and deleting the other,
+  is the lead's
+commits (base 84607642):
+  aeb5586c refactor(sync): write the record pass as steps ... (unchanged)
+  1b725591 feat(sync): serve every command while a record pass ...
+    (+ the flaky test pinned, two new tests, editor.rs doc fixes)
+  81e65939 fix(sync): read a command's check in the transaction ...
+    (+ session honesty in notes.rs, labels.rs, copies.rs, checked.rs;
+    message: "rows are stored together or not at all", the session
+    caveat)
+  610004ef fix(sync): let the measurement's second device wait ...
+  38031365 doc(sync): ... Closes F151 (+ application-api, mobile editor
+    and sync pages, ADR-0038 built_note)
+fixes:
+  1 flaky: a_pulled_merge_raises_labels_changed_though_the_names_read_
+    the_same now asserts >= 1 LabelsChanged, the names as before, and one
+    label listed. 20 runs (script in the scratchpad): 20 ok
+  2 a_cancelled_passs_late_page_is_not_taken_for_the_next_passs
+    (application_record.rs): P1's page held, Background cancels,
+    Foreground, P2 (id 3) parks its page; P1's page answered: no events,
+    the page's note not openable; P2 ends once, Completed, under 3.
+    Mutation: arrived() routing to the record pass on any ticket
+    (`record_ticket().is_some()`): the test fails (the late page raised
+    [StatusChanged] and was taken). Restored. 20 runs: 20 ok
+  3 a_step_that_fails_after_its_page_still_raises_what_the_page_committed
+    (application_record.rs): a device rejoined after a collected purge
+    re-reads the log; the step that drains it commits the
+    DeletedElsewhere copy (settle_the_reread) and the collapse of two
+    "shopping" labels (keep_account_records; the second one pushed by an
+    exit flush that does not pull, so no device collapsed them before),
+    then fails at the seal on a trigger refusing an open note's row.
+    That last step raises NoticeRaised (the deleted note) and
+    LabelsChanged before PassFinished { Refused }. Mutation: a refused
+    step raising only the status (record.rs after_record_step): the test
+    fails ("not raised"). Restored. 20 runs: 20 ok.
+    The reviewer's first reading (a page with rows, then a fault in the
+    same step) cannot be built: a step that applies a page with rows
+    writes nothing after that page's transaction; the drained page's
+    step is where the re-read's tombstones and the account records are
+    written
+  4 docs honest about sessions: application-api.md (MoveNote, PurgeLabel,
+    KeepCopyContent), notes.rs move_note, labels.rs purge_label,
+    copies.rs keep_copy_content, checked.rs checked_write: the rows are
+    one transaction; an open note's session changed inside is not rolled
+    back and lands with its next write, as after a failed single write.
+    The all-or-nothing claims are gone
+  5 mobile editor.md (the tombstone pair per step; what was typed after
+    the page's step), mobile sync.md (the guard sends one call at a
+    time; a SyncPass while one is out is coalesced), editor.rs
+    forget_reset_views ("in the step that reopened it"), bytes_reply
+    moved above editor_failure's doc comment
+  6 ADR-0038 built_note: the record pass as steps with the refresh per
+    step and the check read in the writing transaction, built (F151);
+    nothing else in the record
+  7 application-api.md: the two long lines wrapped; serve's async names
+    the held commands (exit flush, key material, Start, the way onto an
+    account, SignOut)
+green:
+  cargo fmt --check, clippy -D warnings: clean
+  cargo test --no-fail-fast: 1383 passed, 0 failed, 53 ignored (+2)
+  codegen then git status: no change
+  mobile: format 0 changed, analyze clean, flutter test +1608
+  greps as in phase D: none; cairn context status.rs: 0; adr check no
+    findings; arch check 10 notices
+  live checks and tool/measure not rerun: keepclone-sync/src changed in a
+    doc comment only, the actor not at all
+deviations:
+  - a `sed -i.bak '' /dev/null` was run by mistake while checking a
+    Cargo.toml (it edits nothing), against the no-`sed -i` rule
+  - the folded history is on a new branch (above)
+```
+
+Review round 2 (b303c1b8): accept. The lead re-wrapped one 82-column
+line in application-api.md and amended it into the doc commit; tip 38031365.
