@@ -3,7 +3,7 @@
 ## Commit
 
 Branch `fix/B050-a-pending-import-looks-settled`, cut from `main` at
-74b466f; tip 28831676. Two commits (57f93f70, 28831676), already made on
+74b466f; tip d172a3a5. Two commits (57f93f70, d172a3a5), already made on
 the task branch at the lead's instruction and not pushed:
 
 ```text
@@ -115,13 +115,14 @@ No device step and no live run: nothing a person sees changes.
   next refresh. Whether a keystroke in that window can export a waiting
   delta depends on where the session's root sits against the reset row;
   after this task such a keystroke is refused loudly rather than dropped.
-  B151 (refuse a keystroke drawn against a note a fork reset replaced)
-  is the task that covers the window itself.
+  No task covers this window: B151 is the view log after the reopen,
+  not the failed refresh before it (filed as a finding by the lead).
 - ADR-0028:117's "waits inside its document" is the same stale wording
-  D4 fixed in seal.rs (already named in the plan).
+  D4 fixed in seal.rs (D026); the lead fixed sync-loop.md:129 before
+  accepting.
 - `keystroke_over_a_session`'s `a_tick_costs_the_same_late_in_a_session`
   failed the first baseline run under a load average of 26 (2.28x against
-  a 2x bound) and passed alone and in the next full run: a timing bound
+  a 2x bound) and passed alone and in the next full run (T088 owns it): a timing bound
   that a concurrent build on the same machine can break.
 
 ## Follow-up

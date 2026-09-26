@@ -72,3 +72,6 @@ cairn arch check                           10 findings, all `unused`
 `import` and `compact_to` through both `Document` and `SyncSurface`, and
 engine.rs's test module sees both, so the helpers call them as
 `Document::...`.
+
+## Lead, before accept
+- The lead amended the tip in agent1 (28831676 -> d172a3a5): doc/architecture/sync-loop.md:129 says a pulled change waits beside the record, not inside its document; the result no longer points the failed-refresh window at B151 and names T088 for the timing guard.
