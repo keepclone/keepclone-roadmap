@@ -7,9 +7,11 @@ caret rule at a remote insert's offset: it stays before the remote
 text, except where its point is a line's start, where it goes after.
 The exception reads the line start from the document - and a second
 operation in the same one-keystroke window can create that line start
-itself. A paste holding a line break then splits around the remote
-text, and a word replaced from its first letter at a line's start
-lands after it.
+itself: a word replaced from its first letter at a line's start lands
+after the remote text. A paste holding a line break splits around the
+remote text too, for another reason: its text takes the typed tie and
+its return keeps `Forward` (B115's V1), so the remote text ends up
+between them.
 
 # Context
 
@@ -20,8 +22,11 @@ named cost of its V2 default rather than pinned.
 the cases, from B115's 30-plan.md case table (against d04fe2b):
   paste a\nb at Wond| with a remote REMOTE at 4:
     d04fe2b  WondREMOTEa\nb
-    B115     Wonda\nREMOTEb     # the \n makes b's point a line start,
-                                # and D1 sends b after the remote text
+    B115     WondaREMOTE\nb     # a goes before REMOTE (the typed tie),
+                                # the return after it (SplitLine keeps
+                                # Forward, V1); b meets no remote insert
+                                # at its offset, so D1 plays no part
+                                # (probe at B115's review, 8959c20)
   word replaced from its first letter, at a line start:
     wond| + REMOTE, delete 0..4 + Wonder at 0 -> REMOTEWonder (D1)
     (mid-line it is right: milk WonderREMOTE)
@@ -36,7 +41,8 @@ B115's V2 (30-plan.md): "a paste with a line break at the tie reads
   Wonda\nREMOTEb, and a word replaced from its first letter at a
   line's start still lands after the remote text - both need a second
   operation in the one-keystroke window; filed as a finding, not
-  pinned"
+  pinned" - written before V1 kept the return Forward; with it the
+  paste reads WondaREMOTE\nb, as above
 core, at 0cddf6b:
   core/crates/keepclone-core/src/application/editor.rs:254-275
     held_offset: Backward, unless Backward != Forward and `before` is
