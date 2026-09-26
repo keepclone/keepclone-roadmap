@@ -1,16 +1,16 @@
 id: U018
-title: "Decide whether the sync headline says changes wait while an edit is unsealed"
+title: "Let the sync headline and its glyph say changes are waiting while an edit is unsealed"
 status: backlog
 epic: E01
 milestone: v2.0
 abstract: >-
-  A maintainer decision. Online and idle after typing, until the next pass seals the edit (up to the 5 s cadence), the sync screen reads "Everything is synced" over B138's "Changes made here have not reached the server yet.": the headline, tooltip and glyph read queued, as ADR-0032 records, and its 2026-09-16 revision feeds the undelivered flag to the exit question alone. (a) revise ADR-0032 so the headline and tooltip read has_undelivered_work with no count, the glyph following or not; (b) keep the headline as recorded. The lead recommends (a) with the glyph following
+  Online and idle, until the next pass seals an edit (up to the 5 s cadence), the sync screen reads "Everything is synced" under a checked cloud over B138's "Changes made here have not reached the server yet.": the headline, tooltip and glyph read queued, and ADR-0032's 2026-09-16 revision feeds the undelivered flag to the exit question alone. The maintainer chose (a) on 2026-09-26: an ADR-0032 revision lets the headline, tooltip and glyph read has_undelivered_work too, with no count, accepting that an owed picture also keeps the icon off the check
 components:
   - mobile
 depends_on: []
 impact: 4
-confidence: 7
-ease: 8
+confidence: 8
+ease: 7
 ICE: 224
 evidence_confidence: 9
 consistency: 7
@@ -19,6 +19,7 @@ derives_from:
 tags:
   - maintainer-decision
 created: 2026-09-26
-ai_confidence: 3
+updated: 2026-09-26
+ai_confidence: 4
 ai_confidence_reason: >-
-  The pair is read in the shell's code and doc and named by B138's result, but the fork is the maintainer's (an ADR-0032 revision) and is unanswered. The maintainer's word on (a) or (b), and on the glyph, makes it a 5.
+  The fork was answered by the maintainer (a, glyph following) and the shell's lines, the ADR and the trap are read at 2ad2b39b; the goal was reshaped from a decision to the work in this edit and not prepared yet, and the sentence "Changes waiting to be sent" is the one sketched in the options rather than confirmed word for word. Preparation with that wording confirmed makes it a 5.

@@ -57,6 +57,37 @@ What is wrong is that the screen will not let go and does not say
 why, and that a Delete forever that did nothing looks, after the
 second back, like one that worked.
 
+## A way out the table misses: the close on a deleted note
+
+Added 2026-09-26, after `B142`. The table covers the ways out a
+person takes. The editor also leaves on its own when the note is gone
+(`NoSuchNote`, deleted for good elsewhere), and that path does not
+await `leave()`:
+
+```yaml
+mobile/lib/notes/editor/note_editor_screen.dart, at 2ad2b39b:
+  257-270   _closeOnceGone: unawaited(_editor.leave()), then pops the
+            route and says the note was deleted
+  151-157   dispose: unawaited(_editor.leave()) too
+```
+
+If the core stops between the `NoSuchNote` and that `CloseNote`,
+`leave()` throws out of `_asked` (it catches `CoreRefused` only) into
+an unawaited future: an uncaught async error, where the back path at
+least stays put. The screen has already popped, so nothing is seen;
+what is wrong is the uncaught error, and it is the same `_asked` fix.
+
+## The tests' stand-in for this task
+
+`B142`'s tests hold a stopped core away from `CloseNote` so they do
+not meet this task's failure: `_allButClose` in
+`mobile/test/notes/editor/open_note_editor_test.dart:2025` (used at
+1737, 1964, 1981) and `note_editor_screen_test.dart:1190` (used at
+376-419), each documented "what leaving does then is `B153`'s, not
+these tests'". When this task lands they should stop every command,
+`CloseNote` included, and `_allButClose` goes (`B142`'s `50-result.md`
+names it for this task).
+
 ## Why after `B132` and `B142`
 
 `B132` changes `leave()` to wait for a pick in flight before it
@@ -109,6 +140,10 @@ not done.
   answer on the first tap and say that the act was not done. Tested.
 - A wordless new note's back with the core stopped leaves and does not
   say "Empty note discarded". Tested.
+- A note gone (`NoSuchNote`) whose closing `CloseNote` then meets a
+  stopped core raises no uncaught error. Tested.
+- `_allButClose` is gone from both editor test files; the tests that
+  used it stop every command and still pass.
 - `mobile/doc/architecture/editor.md` says what a way out does when
   the core is gone.
 - `cd mobile && fvm flutter analyze` is clean and `fvm flutter test` is
@@ -120,3 +155,5 @@ not done.
   `trashIt`, `deleteForever`: a finding, after `B132`)" (its
   `10-description.md`, Decided).
 - Re-read at e185e52 in filing (the lines above); not seen on a device.
+- Widened 2026-09-26: `B142`'s `50-result.md` ("`_allButClose` in the
+  tests stands for B153"); the gone close read at 2ad2b39b.

@@ -1,17 +1,21 @@
 id: B161
 title: "Drop a note's view log when the refresh drops its session"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E02
+milestone: v2.1
+abstract: >-
+  The refresh drops the session of an open note that no longer reads (account/notes.rs:509-512) but not its view log in Editors.logs, which only CloseNote and Start drop; the log lingers until one of those, against the rule that a log goes with its session
+components:
+  - core
+depends_on:
+  - B155
+impact: 1
+confidence: 8
+ease: 8
+ICE: 64
+evidence_confidence: 8
+consistency: 7
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the code at 2ad2b39b and B155's plan, filed without the maintainer; how the refresh tells the facade (a return value, or the changed-notes set it already fills) depends on B155's floor as landed, which reading it after B155 settles.

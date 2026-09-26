@@ -88,6 +88,34 @@ this task: a fake that answers what the client cannot. So the rule
 widens: a fake refuses what the core refuses, and answers in the order
 the client answers.
 
+## A fake that throws what the bridge never throws (B142, 2026-09-26)
+
+The pictures test's "a delete that throws" arranges a failure the real
+client cannot produce. The bridge answers a command in one of three
+ways besides its reply: `CoreRefused` (the core said no),
+`CoreUnavailable` (the core has stopped) and `CoreAnsweredOtherwise`
+(`mobile/lib/core/core_client.dart:51-110`,
+`mobile/lib/core/bridge_core_client.dart:50-60`). The fake throws a
+`StateError`:
+
+```yaml
+mobile/test/notes/editor/note_pictures_test.dart, at 2ad2b39b:
+  104-105   _Note.removeThrows: "What a RemoveAttachment throws
+            instead of answering"
+  177-178   Operation_RemoveAttachment: if removeThrows is set, throw it
+  1006-1030 'a delete that throws is logged as severe, with what it
+            threw': removeThrows = StateError('closed')
+```
+
+The test passes because the editor's lock catches any throw, but what
+it pins is the handling of an error the device never meets. Its
+neighbour `attachThrows` (`:107-111`) already says it stands for
+`CoreUnavailable` "as the bridge's typed calls meet it". The same rule
+as the rest of this task: a fake fails the way the core and the bridge
+fail. Surfaced around `B142`, which changed that test to pick the
+`NotePictures` record now that the lock logs the same failure too (its
+`50-result.md`).
+
 ## Neighbours
 
 `T079` (the checklist fakes' carets) and `T080` (the back test's
@@ -101,8 +129,9 @@ the two goes second uses it.
 
 A fake core that stands in for the editor's commands refuses a read of
 a note no session holds, the copy review's fake refuses a `Trash` or a
-`CloseNote` the core would refuse, and the core's own test helper says
-what it does with a refusal.
+`CloseNote` the core would refuse, no fake throws an error the bridge
+never throws, and the core's own test helper says what it does with a
+refusal.
 
 # Acceptance Criteria
 
@@ -122,6 +151,10 @@ what it does with a refusal.
   held reply also holds every reply sent after it, as the real client
   does. Each test that relied on the old order either states what it
   tests in the new order, or is removed and the log says why.
+- `note_pictures_test.dart`'s "a delete that throws" arranges a
+  failure the bridge produces — `CoreUnavailable`, or a `CoreRefused`
+  with the failure the core gives a `RemoveAttachment` it will not
+  take — instead of a `StateError`, and says which it stands for.
 - A test that turns red is a finding filed, not a test bent to pass.
 - The mobile and core gates are clean.
 
@@ -143,3 +176,6 @@ what it does with a refusal.
   smaller now"; the checklist fake done there), `B145`'s review (the
   copy review's `Trash` and `CloseNote`), `B138`'s review and result
   (`status_fixture.dart`'s flag, fixed there)
+- Widened again 2026-09-26: the delete that throws a `StateError`
+  (`mobile/test/notes/editor/note_pictures_test.dart:104-105, 177-178,
+  1006-1030` at 2ad2b39b), filed by the lead after `B142`

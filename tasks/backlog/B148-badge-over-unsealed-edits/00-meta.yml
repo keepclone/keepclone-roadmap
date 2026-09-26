@@ -4,11 +4,12 @@ status: backlog
 epic: E01
 milestone: v2.1
 abstract: >-
-  Offline, an edit is sealed into an outbox row only by the flush on leaving the foreground, so while the app stays open the badge, which counts queued rows, stays empty over edits that have not gone out. The old client's badge showed their count about 5 s after typing, when its rows were written. Any mark needs a core field for unsealed edits (the status has only the has_undelivered_work bool) and an ADR-0032 revision, since the badge counts edits and the flag feeds nothing but the exit question
+  Offline, an edit is sealed into an outbox row only by the flush on leaving the foreground, so while the app stays open the badge, which counts queued rows, stays empty over edits that have not gone out. The old client's badge showed their count about 5 s after typing, when its rows were written. Any mark needs a core field for unsealed edits (the status has only the has_undelivered_work bool) and an ADR-0032 revision, since the badge counts edits and the flag feeds nothing but the exit question. U018's answer (2026-09-26: the headline, tooltip and glyph read the flag, no count) is taken here too, which points at a mark with no number from the flag and no core field
 components:
   - mobile
   - core
-depends_on: []
+depends_on:
+  - U018
 impact: 3
 confidence: 6
 ease: 5
@@ -18,6 +19,7 @@ consistency: 7
 derives_from:
   - ADR-0032
 created: 2026-09-26
+updated: 2026-09-26
 ai_confidence: 2
 ai_confidence_reason: >-
-  Drafted from B138's follow-up line; the old client's timing is from its outbox, not re-read on a device, and what the mark should be (a count the core has to keep, or a dot from the flag) is an ADR-0032 fork not yet put to the maintainer. The maintainer's word on the mark and a core field sketched against status.rs make it a 4.
+  Drafted from B138's follow-up line; the old client's timing is from its outbox, not re-read on a device. U018's answer points the mark at the flag with no number, but whether a mark without the old client's count is enough is not yet confirmed by the maintainer, and core stays in components until it is. That confirmation makes it a 4.

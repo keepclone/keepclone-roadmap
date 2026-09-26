@@ -56,6 +56,19 @@ the headline reads the flag. If the maintainer takes `U018`'s (a),
 this task's mark should be argued in the same revision, or at least
 against it.
 
+**The maintainer took `U018`'s (a) on 2026-09-26, and this task takes
+the same answer.** `U018` lets the headline, the tooltip and the glyph
+read `has_undelivered_work` with no count, accepting that an owed
+picture keeps the icon off the check. So of the two shapes under
+"What a fix needs", the mark with no number from the existing flag is
+the one that answer points at: it needs no core field and no count on
+the status, and the owed-picture objection to it is the cost `U018`'s
+revision already accepts. This task now depends on `U018` and is
+argued against the revision `U018` writes, as a further entry or an
+extension of it. The old client's badge carried a number; whether a
+mark with none is enough for version 1's "as the old client did" is
+what this task still has to put to the maintainer.
+
 `v2.1` by the lead's placement. The old client had this, so if the
 maintainer wants it in version 1 it moves before `F117`.
 
@@ -67,12 +80,16 @@ ADR-0032 says what the mark reads.
 
 # Acceptance Criteria
 
-- The maintainer has chosen the mark (a count from a new core field,
-  or a mark from a flag that excludes owed pictures), and ADR-0032 has
-  a revision entry saying so.
-- A core test: offline, an edit typed into an open note, and a pass
-  that ends `Unreachable`. The status carries the new field; a later
-  pass that seals and pushes clears it.
+- The maintainer has confirmed the mark — by `U018`'s answer a mark
+  with no number from `has_undelivered_work`, or else a count from a
+  new core field — and ADR-0032 has a revision entry saying so,
+  against `U018`'s.
+- If the mark needs a new core field, a core test: offline, an edit
+  typed into an open note, and a pass that ends `Unreachable`. The
+  status carries the new field; a later pass that seals and pushes
+  clears it. From the flag, the existing core test
+  (`an_edit_typed_offline_is_in_no_row_and_is_still_owed`) is the
+  core's half.
 - A widget test: the badge shows the mark over that status and hides
   it once the field clears.
 - `mobile/doc/architecture/sync.md`, "An edit typed offline is in no
