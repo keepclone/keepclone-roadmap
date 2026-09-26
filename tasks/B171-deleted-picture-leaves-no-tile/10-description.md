@@ -7,7 +7,10 @@ drawn as a broken-image glyph, "This image cannot be displayed", on the
 card and in the editor. `ADR-0014` says that picture draws no tile at
 all, and the old client packed the collage without it. A device that
 never held the bytes, and asks after another device deleted the
-picture, shows a broken picture nobody broke there.
+picture, shows a broken picture nobody broke there. The core stops
+handing that picture to the card and the editor; the shell draws a
+`BlobDeleted` load as the placeholder for the moment before the list
+drops it.
 
 # Context
 
@@ -52,19 +55,20 @@ the core, at 0607bb0f:
 not the picture's" as a broken glyph; it is a server or a build being
 wrong, logged severe.
 
-## Open questions
+## Settled in preparation (default taken, vetoable)
 
-- **Where the picture is left out.** (a) The shell: after a
-  `BlobDeleted`, the note's plan is packed without the address, as the
-  old client's read model did; the card changes height once, and the
-  list's height prediction (`NoteCardMetrics`) has to hear of it.
-  (b) The core: the card and the open note hand the shell only
-  addresses that are not `deleted_on_account`, so the shell never
-  measures one. (b) keeps the rule out of the shell and survives a
-  restart for free, and adds a core half (components gain `core`);
-  (a) is closest to the old client.
-- Whether the viewer, open on a picture when its deletion is learnt,
-  closes or steps to the next picture.
+- **The core leaves the picture out.** `Card.attachments` and the
+  editor's `Note.attachments` omit an address this device holds no
+  bytes for and knows `deleted_on_account`; the shell draws what it is
+  handed. No message-shape change. The shell route is closed on a
+  phone: the transfer pass downloads every picture and learns a
+  deletion without raising any event, and a shell-held set would
+  re-measure after every launch. `30-plan.md` has the comparison.
+- **The viewer steps, as for any shortened list**: open on the picture
+  when it goes, it shows the one in its place and counts one fewer; it
+  closes when none is left (`attachment_viewer.dart`, unchanged).
+- A device that holds the bytes keeps drawing the picture until the
+  edit that removed it arrives (ADR-0014's first row).
 
 # Goal
 
@@ -73,20 +77,26 @@ the editor, and the collage is packed without it, as ADR-0014 says.
 
 # Acceptance Criteria
 
-- A card and the editor whose note names a picture answered
-  `BlobDeleted` draw no tile for it, no glyph and no "removed" mark;
-  the remaining pictures are packed as if it were not named.
-- A card's height after the picture leaves equals the height the list
-  predicts for it (no measured-then-hidden gap).
-- `BlobAddressMismatch` still draws the broken glyph.
-- After a restart the deleted picture stays out without a fetch
-  drawing it first.
-- Widget tests (and core tests, if the core half is chosen) cover the
-  above, seen red on today's code.
-- `mobile/doc/architecture/pictures.md`'s table and the `_Broken`
-  comment say what is drawn and why.
-- The mobile gate in `CLAUDE.md` is clean (and the core's, with a core
-  half).
+- On a device without its bytes, a card and the open note whose note
+  names a picture the account answered deleted list the others only:
+  no tile, no glyph, no "removed" mark, packed as if it were not named.
+- Learning the deletion — by a transfer pass, an upload's 410 or a
+  drawing's fetch — rebuilds the cards naming it and reports the open
+  note changed.
+- After a restart the picture stays out with no download sent first.
+- A device holding the bytes still lists the picture.
+- The note's own attachment list is unchanged: a later edit or copy
+  names what the record named.
+- A tile or viewer page whose load answers `BlobDeleted` draws the
+  placeholder and logs nothing severe; `BlobAddressMismatch` still
+  draws the broken glyph and logs severe.
+- A card re-emitted one picture shorter draws at the height
+  `NoteCardMetrics` predicts; the viewer on it counts one fewer.
+- Core and widget tests cover the above, seen red on today's code.
+- `mobile/doc/architecture/pictures.md`, the `_Broken` comments and
+  `core/doc/architecture/attachments.md` say what is drawn and why.
+- The mobile and core gates in `CLAUDE.md` and `cairn arch check` are
+  clean.
 
 # Evidence
 

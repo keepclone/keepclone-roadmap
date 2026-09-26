@@ -1,0 +1,23 @@
+id: B171
+title: "Leave a picture the account deleted out of the note, as ADR-0014 draws it"
+status: ready
+epic: E11
+milestone: v2.0
+abstract: >-
+  A picture whose bytes the account answers deleted (BlobDeleted) draws a broken-image glyph labelled "This image cannot be displayed" on the card and in the editor; ADR-0014 ("What a device draws") says no tile is drawn, and the old client packed the collage without it. The core leaves a deleted_on_account address this device holds no bytes for out of the Card and the editor's Note, and rebuilds them when it learns one; the shell draws a BlobDeleted load as the placeholder
+components:
+  - core
+  - mobile
+depends_on: []
+impact: 5
+confidence: 7
+ease: 4
+ICE: 140
+evidence_confidence: 9
+consistency: 4
+derives_from:
+  - ADR-0014
+created: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded at 0607bb0f in cards.rs, editor.rs, transfer.rs, calls.rs, the sync blobs table, the tile, viewer and blob_image, pictures.md, ADR-0014 and the old client's attachment-grid.md; the core-side placement is a default taken without the maintainer and marked vetoable in 30-plan.md. The maintainer confirming it raises this.
