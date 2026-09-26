@@ -1,0 +1,21 @@
+id: B121
+title: "Discard a new note holding only spaces or newlines, as the old client did"
+status: ready
+epic: E02
+milestone: v2.0
+abstract: >-
+  The shell's discard on close asks isEmpty of the shown title and body, so a new note holding only spaces or newlines (checklist rows included, whose boxes are line attributes and not text) survives as a blank card; the old client trimmed both halves before judging a note empty (holdsContent), and Keep discards it with "Empty note discarded". One predicate in leave() trims; B120's picture read and CloseNote order are unchanged
+components:
+  - mobile
+depends_on: []
+impact: 4
+confidence: 8
+ease: 8
+ICE: 256
+evidence_confidence: 9
+consistency: 7
+created: 2026-09-24
+updated: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded at 63f37ef in leave()/_holdsNoWords, bodyTextOf (a checklist row's box is an attribute, so rows of spaces trim to nothing, no core change) and frontend's holdsContent (String.trim on title and every node); Goal and AC were sharpened and the defaults in the plan's veto table (fields not the read, Dart trim, title trimmed, a marker is a character, which fakes carry the tests) were not put to the maintainer in this session. Confirmed at ready makes it a 5.
