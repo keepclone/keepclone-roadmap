@@ -25,15 +25,18 @@ and the simplest pass: blob rows only, no open-note invariant.
 CD  B, the actor as an async loop                 (the design note, "Why B")
 
  actor task
-   loop { select! {
-     envelope = inbox.recv()   -> dispatch: an ordered command runs its
-                                  storage steps and answers; an I/O-class
-                                  command starts, answers Accepted, parks
-     response = pending.next() -> resume the parked pass: its next step
-                                  (one transaction), park again, or end:
-                                  PassFinished { command_id, outcome }
+   loop { match inbox.recv().await {
+     Dispatch -> an ordered command runs its storage steps and
+                 answers; a transfer takes its first step, answers
+                 Accepted, and its request is spawned as a call that
+                 holds nothing of the session
+     Arrived  -> the call's answer, posted by the call itself: the
+                 pass's next step (one transaction), a new call, or
+                 the end: PassFinished { command_id, ended }
    } }
    one Storage connection, the kept copy, open_records: as today
+   (the design note drew this as a select! over the inbox and the
+   pending call; the plan says why the answer is an envelope instead)
 ```
 
 What the maintainer settled (2026-09-26), and what it means here:
@@ -76,23 +79,51 @@ is a limit that grows with the bytes being sent, and it belongs here:
 while the pass holds the core, a long limit is a long freeze; once the
 pass is parked, a long limit costs the person nothing.
 
-**The guard is a test harness.** A borrow held across an await is a
-runtime panic ("already borrowed") when a command lands, and the
-ordinary suite never dispatches during a fake server's wait. A
-held-response harness (the actor's `HeldSink` pattern, on the server
-side) holds each response the transfer awaits while a keystroke is
-dispatched, and asserts the keystroke is answered.
+**The guard is the compiler, and a held-response test proves the
+loop.** With the pass as steps, no future the actor holds borrows the
+session, so a borrow across an await does not compile rather than
+panicking when a command lands. What the compiler cannot see is
+whether the loop serves its inbox while a call is out: a held-response
+test (the actor's `HeldSink` pattern, on the server side) holds the
+response the transfer awaits while a keystroke is dispatched, and
+asserts the keystroke is answered.
 
-## Open (for preparation, with the maintainer)
+## Answered in preparation (2026-09-26), for the maintainer to read
 
-- How the borrow is kept off each await: dropped before every await
-  over a shared cell (small; runtime-checked, a panic if missed), or
-  the pass as a state machine with re-entry points (compiler-checked; a
-  rewrite). The design note leaves it open; the report recommends the
-  first, with the harness as the guard, and the state machine proved on
-  this pass later.
-- Whether the web worker's shape (F099, Phase 3) constrains any choice
-  here; it should not, since the worker already serves a mailbox.
+The plan (`30-plan.md`, "Decisions") carries the argument and the SD of
+both shapes; what it answers, in one line each:
+
+```yaml
+borrow:      the transfer as steps (sans-IO): a step is a plain
+             &mut call that runs its transaction and returns the next
+             request or the end; the request goes out as a 'static
+             future that holds nothing of the session, and its answer
+             comes back as an envelope in the same inbox. The shared
+             cell was the report's first choice and is the rejected
+             alternative: every command's dispatch would hold the cell
+             across its own awaits, so the parked pass could never be
+             spawned, which the browser worker's event loop cannot
+             promise. RECOMMENDED; it reverses the report, so it is
+             the maintainer's to confirm
+worker:      it constrains the choice, and settles it: the worker's
+             mailbox takes the answer as an envelope, which is the
+             shape above; the worker itself is F099's phase 3
+reply:       Reply::Accepted; CoreEvent::PassFinished { command_id,
+             ended: PassEnded }; Reply::TransferFinished goes
+truth:       Schedule.next_transfer_at is absent while a transfer is
+             in flight, and the end moves it back (StatusChanged)
+budget:      wall time on the engine's clock, 2 s -> 30 s; its reason
+             is now how long a picture attached mid-pass waits behind
+             the downloads, not how long a command waits (open to veto)
+stall_wait:  unchanged here: a drawing's AttachmentBytes still holds
+             the core until F151 parks it, and the wait is what keeps
+             a stalled picture from holding it on every draw; F151
+             re-sizes it once nothing it protects is held
+activity:    the transfer's per step: Uploading while an upload is
+             out, Downloading when a picture lands (ADR-0032 §4);
+             the "after the pass" trap narrows to the record pass
+             and F151 deletes it (open to veto)
+```
 
 # Goal
 
@@ -103,29 +134,44 @@ reaches the shell as an event it confirms by reading the status.
 # Acceptance Criteria
 
 - The actor is an async loop over an async inbox; an ordered command is
-  served while a transfer pass is parked at the network.
-- A held-response test holds every await of the transfer pass in turn
-  (each upload, each download, the storage read) and dispatches an
-  `Edit` meanwhile: the edit is answered, and the pass then ends
-  correctly. Red at the base (the edit waits for the pass).
-- `TransferPass` answers `Accepted`; `CoreEvent::PassFinished` carries
-  the command's id and the outcome; the status read after it says the
-  pass ended. A second `TransferPass` while one is parked is coalesced.
+  served while a transfer pass is parked at the network. Through the
+  actor, an `Edit` sent while a download's response is held is
+  answered before the response is released. Red at the base (the edit
+  waits for the pass).
+- At the session, each await of the transfer pass in turn (an upload,
+  a download, the storage read after a 507) is held while an `Edit`
+  is dispatched: the edit is answered, and the pass then ends with the
+  rows, events and ending an unheld pass leaves.
+- `TransferPass` answers `Accepted`; exactly one
+  `CoreEvent::PassFinished` carrying the command's id and how it ended
+  follows each accepted pass, a cancelled one included; the schedule
+  names no transfer while one is in flight and names one again after
+  it. A second `TransferPass` while one is parked is answered
+  `Accepted`, sends nothing and raises no `PassFinished` of its own.
 - `Background`, `GoingAway` and sign-out cancel a parked transfer: its
-  completed steps stay, the rest is owed, the exit flush runs; sign-out
-  cancels before it clears. Each tested.
-- An upload's time limit grows with its bytes: a test over a fake
-  server that accepts at a slow rate (a 10 MiB picture at under
-  85 kB/s) sees the upload finish, and the picture behind it go up in
-  the same or the next pass. The limit's rule is written where B144
-  wrote the fixed one.
-- The shell: `BridgeCoreClient` serves the ordered lane in send order
-  with no command behind a transfer; the sync clock and "Sync now"
-  resolve on the next status read, not on the event. Widget or unit
-  tests over a fake core show both.
+  completed steps stay, the rest is owed, the exit flush runs; an
+  answer that arrives after the cancel writes nothing and raises
+  nothing, after a sign-out included. Each tested.
+- A command that writes a note (a `DeleteForever`, an `Edit` whose
+  operation is `RemoveAttachment`) or a record pass dispatched between two transfer
+  steps converges: no picture is lost and no delete is left unsent.
+- An upload's time limit grows with its bytes: over a local socket
+  that reads an upload slower than the fixed picture bound allows
+  (bounds scaled down for the test), the upload finishes; one slower
+  than the rule's floor rate is `Unreachable` within the grown bound.
+  The rule is written in `RequestBounds` and the sync page's bounds
+  trap, where B144 wrote the fixed one.
+- The shell: `transferPass()` reads `Accepted`, the clock is free at
+  once, and it asks for the next transfer only once a schedule read
+  names one again. A unit test over a fake core shows it.
+- The transfer suite of the sync crate (`tests/attachments.rs`) passes
+  unedited; `live_attachments` passes against a backend of one's own,
+  through the session's parked path as well as the account's.
 - The bindings are regenerated; `core/CLAUDE.md`'s and
-  `mobile/CLAUDE.md`'s gates are clean; the core's application API page
-  and the shell's sync page say what changed.
+  `mobile/CLAUDE.md`'s gates are clean; the core's application API
+  page, the attachments and sync pages, the bindings page and the
+  shell's sync page say what changed; ADR-0038's `built_note` says the
+  transfer pass waits at the network without holding the core.
 
 # Evidence
 
@@ -143,5 +189,9 @@ reaches the shell as an event it confirms by reading the status.
 - `B144`'s `30-plan.md` Risks (`slow_link_upload`, 2026-09-26): the
   2-minute upload phase, 10 MiB at about 85 kB/s
 - Depends on: `B144` (a parked pass without a bound holds the guard for
-  ever), `D022` (the founding rule first), `T027` (the maintainer's
-  order: the index before the parking)
+  ever; this task rebuilds its transfer.rs loops), `D022` (the founding
+  rule first), `T027` (the maintainer's order, not a need of this
+  design: the index before the parking; both edit
+  `application/sync.rs` and `tests/application_sync.rs`, and T027 is
+  what makes the transfer's one held step of any size, the free's
+  walk, cheap)

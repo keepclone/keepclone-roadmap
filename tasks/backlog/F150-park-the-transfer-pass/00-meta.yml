@@ -23,6 +23,7 @@ derives_from:
   - ADR-0032
   - ADR-0021
 created: 2026-09-26
+updated: 2026-09-26
 ai_confidence: 3
 ai_confidence_reason: >-
-  Structure B, Accepted + PassFinished, status as the truth, one transfer in flight and cancellation are the maintainer's decisions of 2026-09-26; the upload limit that grows with the bytes was added on 2026-09-26 from B144's preparation without the maintainer, which caps it at 3; how the borrow is kept off each await (RefCell discipline or a state machine) is still open in the design note, and preparation settling both with the maintainer would make it a 5.
+  Prepared against the code at 2b5d1bd and B144's tip cad49e1, with no question put to the maintainer in this session, which caps it at 3. The plan recommends the transfer as sans-IO steps with the call's answer as an inbox envelope (D1, D2), reversing the design report's first choice, and takes six defaults open to veto (D3 message shape with the schedule as the in-flight answer, D4 a 30 s budget, D5 a 16 KiB/s upload floor, D6 coalesce/cancel/per-step events and activity); the maintainer confirming D1 and reading D3-D6 would make it a 5.
