@@ -147,6 +147,28 @@ least the number of notes waiting, the flag set) or refuses the
 combination. Every test that relied on the combination either states
 what it tests under a real one or is filed.
 
+## A fake that restores any note (F148's review, 2026-09-26)
+
+`F148` gave the editor an Undo after its Trash, a `Restore` built
+from the core and the note's id. The editor test's fake answers that
+`Restore` for any id, not only the note it holds, so a `Restore`
+that named the wrong note would pass every test but the one that
+reads the id:
+
+```yaml
+mobile/test/notes/editor/note_editor_screen_test.dart, at 2f34edc0:
+  1619-1629 _Note.refusesTrash / refusesRestore / deletedForever()
+  1649-1652 Command_Trash(): refusesTrash, else Done - any note_id
+  1653-1656 Command_Restore(): refusesRestore, else _restored() - any
+            note_id
+  1173-1190 'Undo sends one Restore naming the note, after its Trash':
+            the one test that checks the id itself
+```
+
+The same rule as the rest of this task: the fake answers a `Trash`
+or `Restore` naming a note it does not hold as the core answers one
+(read in `application/`, `NoSuchNote` expected), not `Done`.
+
 ## Neighbours
 
 `T079` (the checklist fakes' carets) and `T080` (the back test's
@@ -193,6 +215,9 @@ refusal.
   assert). `sync_screen_test.dart`'s full-account test, and any other
   test that relied on the combination, runs under a status the core
   answers.
+- `note_editor_screen_test.dart`'s `_Note` answers a `Trash` or a
+  `Restore` naming any note but its own as the core does (the refusal
+  read in `application/` first), and `Done` only for its own.
 - A test that turns red is a finding filed, not a test bent to pass.
 - The mobile and core gates are clean.
 
@@ -222,3 +247,7 @@ refusal.
   `mobile/test/sync/sync_screen_test.dart:106-121`,
   `core/crates/keepclone-core/src/application/status.rs:178-194`, at
   84607642)
+- Widened again 2026-09-26: `F148`'s `50-result.md`, "Findings to
+  file", 5, the editor fake's `Restore` (and `Trash`) for any id
+  (`mobile/test/notes/editor/note_editor_screen_test.dart:1649-1656`,
+  at 2f34edc0)

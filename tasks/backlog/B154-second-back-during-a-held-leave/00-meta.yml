@@ -4,7 +4,7 @@ status: backlog
 epic: E02
 milestone: v2.1
 abstract: >-
-  leave() answers false to any call after the first (_left), so a second back while the first leave is still reading a wordless new note (or, after B132, waiting for a pick) pops at once; the first leave then trashes the empty note behind the popped route and "Empty note discarded" is never shown, since _leave checks mounted. B120's unfiled finding, confirmed in B132's preparation. Keep says the discard however fast back is pressed
+  leave() answers false to any call after the first (_left), so a second back while the first leave is still reading a wordless new note (or, after B132, waiting for a pick) pops at once; the first leave then trashes the empty note behind the popped route and "Empty note discarded" is never shown, since _leave checks mounted. B120's unfiled finding, confirmed in B132's preparation. Keep says the discard however fast back is pressed. The same family on the Trash (F148): a sign-out's popUntil while the Trash is out would be followed by "Note moved to trash" over the connect screen, judged unreachable but unpinned
 components:
   - mobile
 depends_on:
@@ -16,6 +16,7 @@ ICE: 98
 evidence_confidence: 8
 consistency: 8
 created: 2026-09-26
+updated: 2026-09-26
 ai_confidence: 3
 ai_confidence_reason: >-
-  Read in the code at e185e52 and named in B120's result and B132's plan; filed without the maintainer, and the shape (the second back waits on the first, or is ignored) is open and weighs against B132's stuck-picker risk. Choosing it raises the score.
+  Read in the code at e185e52 and named in B120's result and B132's plan; filed without the maintainer, and the shape (the second back waits on the first, or is ignored) is open and weighs against B132's stuck-picker risk. The F148 sign-out case (read at 2f34edc0) was folded in without the maintainer, and whether it is reachable is the reviewer's judgement, not a test. Choosing the shape and pinning reachability raise the score.

@@ -1,17 +1,20 @@
 id: B174
 title: "Say why the editor's Undo after a trash was refused, in words the person can act on"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E09
+milestone: v2.1
+abstract: >-
+  The editor's Undo after a trash (F148) answers every refusal but NoSuchNote with "That note could not be restored. Try again.", so a Restore refused SignedOut tells the person to retry something no retry can do; the list's own Undo and every other screen say "This device is no longer signed in to the account." for it, and the account-full sentence for AccountFull
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 2
+confidence: 8
+ease: 9
+ICE: 144
+evidence_confidence: 9
+consistency: 7
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in the code at 2f34edc0 (_undoTheTrash and the list's sentences); filed from F148's review without the maintainer, and which refusals a Restore can actually meet is not yet read in the core's application/. Reading them and the maintainer taking the list's sentences as the default makes it a 4.

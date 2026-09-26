@@ -1,17 +1,20 @@
 id: B175
 title: "Keep a picture's attach from taking the Undo of a Trash sent while it is out"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E09
+milestone: v2.1
+abstract: >-
+  While a pick's pictures are still being attached the editor is not finishing, so the more sheet is enabled and its Delete trashes the note: trashIt closes the session under the pick, the pictures not yet sent are dropped without a word, and whatever the pick then says (a picture too large, one that cannot be drawn) replaces "Note moved to trash" and loses its Undo. A back during the same pick waits for it (B132); the Trash does not
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 6
+ease: 6
+ICE: 108
+evidence_confidence: 7
+consistency: 7
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Read in the code at 2f34edc0 from F148's review, not reproduced in a test or on a device; the shape (Delete disabled while a pick is out, the Trash waiting for the pick as back does, or the pick saying nothing once the note is trashed) is open and unasked. A red test and the maintainer choosing the shape make it a 4.
