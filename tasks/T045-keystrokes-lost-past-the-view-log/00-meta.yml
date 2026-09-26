@@ -1,0 +1,22 @@
+id: T045
+title: "Pin that a pull moves an open note's view by one, however much it carries"
+status: ready
+epic: E02
+milestone: v2.1
+abstract: >-
+  The view log's 64 counts one entry per import or commit per text, not one per remote change, so a pull of any size under an open editor is at most three entries and the bound takes 22+ unread passes to reach; pin that at the document and the facade, and write in KEPT's comment and application-api.md what an entry is, what reaching the bound takes and that past it everything typed until the next read is repainted away. No behaviour, message or shell change
+components:
+  - core
+depends_on: []
+impact: 2
+confidence: 8
+ease: 9
+ICE: 144
+evidence_confidence: 2
+consistency: 8
+derives_from:
+  - ADR-0039
+created: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded at the line, Loro's import included, but prepared without the maintainer: the re-scope from a behaviour fix to a pin and a comment, and the default of keeping the task over cancelling it, are theirs to confirm; a yes on both raises it to 5.
