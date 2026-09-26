@@ -197,3 +197,34 @@ cairn arch check                               10 notices (unused may_depend_on)
                                                first, test-only commit
 cairn adr check                                not run: no record changed
 ```
+
+## Review round 1 (on 8959c20)
+
+- The paste cost was misstated in `application-api.md` (it blamed the
+  line-start rule). The shell sends a paste as pieces
+  (`body_operations.dart` `splitKeepingLineBreaks`); `a\nb` at `Wond|`
+  with `REMOTE` landed unseen reads `WondaREMOTE\nb`: `a` takes the
+  typed tie (before), the return keeps Forward (V1), and `b` meets no
+  remote insert at its offset (before == after). The cost is V1's two
+  rules, not D1's. The paragraph now says so. B129's
+  `10-description.md` updated the same way (its paste row and abstract;
+  the first-letter replacement row stays, `REMOTEWonder`); left
+  uncommitted in the store for the lead.
+- The rebase's operation half answering entry-first under Backward was
+  seen by one session test only, and the property test survived it on
+  every seed. New unit test
+  `a_backward_rebase_carries_the_operation_to_the_next_entry_before_it`
+  (two entries: insert XX at 1, then its delete; op Y at 1, Backward):
+  second entry `[Retain(2), Delete(2)]`. Under the mutation (Backward
+  => Right, Right) it is red: `left: [Retain(1), Delete(2)]`.
+- Nits: the split-word test's doc says what the window is, not whose
+  it was; `peer_location` ignores only `NotFound` and panics on any
+  other failure to remove a stale file; `00-meta.yml`'s
+  `ai_confidence_reason` says V1 and V2 were both settled on 2026-09-26
+  (the score left to the lead).
+- History rebuilt so `Closes B115` is on the tip only: the new test
+  commit sits after the fix, and the paste rewording is folded into the
+  doc commit (tree identical to the pre-rebuild commits).
+- Gate at 74b466fa: `cargo fmt --check` clean; clippy exit 0; `cargo
+  test` 1256 passed, 0 failed, 46 ignored; `application_view` 58 passed.
+  The `keepclone-core-peer-*` databases were deleted after each run.

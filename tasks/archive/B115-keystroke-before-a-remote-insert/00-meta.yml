@@ -1,6 +1,6 @@
 id: B115
 title: "Keep a keystroke typed against an older view before a remote insert at its offset"
-status: review
+status: done
 epic: E02
 milestone: v2.0
 abstract: >-
@@ -19,4 +19,4 @@ created: 2026-09-24
 updated: 2026-09-26
 ai_confidence: 4
 ai_confidence_reason: >-
-  Prepared 2026-09-25 against d04fe2b; the maintainer decided V1 on 2026-09-26 (a return keeps Forward, Keep's way: the new row is empty and the other device's text stays on its item), and the acceptance criteria and the plan's tests follow it. V2 (B094's rule verbatim, with its paste cost) is still a default not put to the maintainer; unvetoed, it is a 5.
+  Prepared 2026-09-25 against d04fe2b; the maintainer decided V1 on 2026-09-26 (a return keeps Forward, Keep's way: the new row is empty and the other device's text stays on its item), and the acceptance criteria and the plan's tests follow it. The maintainer settled V2 the same day (B094's rule verbatim; its first-letter replacement cost, and the paste cost V1 brings, are B129).

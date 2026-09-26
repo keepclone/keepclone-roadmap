@@ -1,18 +1,19 @@
 # Result: B115
 
-Branch `fix/B115-keystroke-before-a-remote-insert`, three commits on
-main's `e185e52`, tip `8959c208`:
+Branch `fix/B115-keystroke-before-a-remote-insert`, four commits on
+main's `e185e52`, tip `74b466fa`:
 
 ```text
 ff2b464b test(editor): let a test pin the peer each device writes as
 50cde676 fix(editor): keep a character typed at a remote insert on its word
-8959c208 doc(editor): say a typed character ties as the caret and a return after
+91a11b53 test(editor): pin where a backward rebase carries the operation
+74b466fa doc(editor): say a typed character ties as the caret and a return after
 ```
 
 ## Commit
 
-As committed (the last carries `Closes B115`, the first two `Part of
-B115` in the body).
+As committed (the tip alone carries `Closes B115`; the others say
+`Part of B115` in the body).
 
 ## Summary
 
@@ -60,14 +61,17 @@ core/doc/architecture/document.md:
 ## Tests
 
 - `cd core && cargo fmt --check`: clean. `cargo clippy --all-targets --
-  -D warnings`: clean. `cargo test`: 1255 passed, 0 failed, 46 ignored
-  (baseline 1241: 12 new session tests, 2 new unit tests).
+  -D warnings`: clean. `cargo test`: 1256 passed, 0 failed, 46 ignored
+  (baseline 1241: 12 new session tests, 3 new unit tests).
 - `application_view`: 46 at the base, 58 after (12 new); 9 red at the
   base (5 new, 3 flipped rows, the property model), all green after.
 - Required-green at the base and after: both return tests (V1), D1,
   the two-entry composing pair, forward delete and backspace at the
   tie, rows 13 and 22, the range-end row, every B094 caret test.
 - Mutations M1a-M7 each turned their tests red (the log lists them).
+  The rebase's operation half answered entry-first under Backward is
+  also pinned by a two-entry unit test of `ViewLog::rebase`, red under
+  that mutation.
 - Both peer orders: the split word, reverse race and both returns run
   with the peers swapped; a guard test shows swapping them does swap
   the order of inserts neither device had seen, so the two orders are
@@ -77,7 +81,11 @@ core/doc/architecture/document.md:
 ## Documentation
 
 `application-api.md` and `document.md` as above; the paste cost is
-named in the API page. ADR-0039 untouched: the plan asks nothing of it.
+named in the API page as what it is: a paste arrives as pieces, its
+text goes before the remote text and its return after it, so
+`a\nb` at `Wond|` reads `WondaREMOTE\nb` (V1's two rules, not the
+line-start rule). B129's description says the same (store,
+uncommitted). ADR-0039 untouched: the plan asks nothing of it.
 `mobile/doc` states nothing about the operation's tie and is untouched.
 
 ## Drift and deviations
@@ -100,5 +108,5 @@ named in the API page. ADR-0039 untouched: the plan asks nothing of it.
   task (a link failed with a bus error). Worth a small task: remove the
   file when the test is done, or place them under one directory a run
   clears.
-- The paste and first-letter replacement costs of V2 are B129, already
-  on the board.
+- The first-letter replacement cost of V2 and the paste cost of V1 are
+  B129, already on the board.
