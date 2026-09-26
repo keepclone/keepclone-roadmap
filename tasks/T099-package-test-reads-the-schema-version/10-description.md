@@ -38,7 +38,10 @@ the model:
 ```
 
 The copy's comment ("a migration step moves both") is the rule that
-was not followed twice; the fix is to have nothing to move.
+was not followed twice; the fix is to have nothing to move. The
+binding already exports `schemaVersion()`, so the fix is the test
+alone; `migrate()`'s answer is the constant whatever the file
+reached, which is why the file is read, not the answer compared.
 
 # Goal
 
@@ -49,15 +52,21 @@ same answer, so no migration step can leave the test behind.
 # Acceptance Criteria
 
 - `_schemaVersion` and its comment are gone; no schema number is left
-  in `mobile/packages/keepclone_core/test/`.
-- The storage test checks: `schemaVersion()` of a fresh file is 0;
-  `migrate()` answers a positive number; the reopened file's
-  `schemaVersion()` equals that answer; the meta row reads back.
+  in `mobile/packages/keepclone_core/test/`. The file's description
+  (the comment lines above the constant) stays.
+- The storage test checks, through the binding's existing
+  `schemaVersion()`: a fresh file reads 0; `migrate()` answers a
+  positive number; the same file reads that answer after it; the
+  reopened file reads that answer without migrating; the meta row
+  reads back.
+- The new case is shown able to fail: a file migrated before the
+  first read turns it red (by hand, reverted).
 - The run before the change is shown red with its output, and after
   it green: `cd core && cargo build -p keepclone-flutter`, then
   `cd mobile/packages/keepclone_core && fvm flutter test`, analyze and
   format clean.
-- `doc/toolbox.md`'s package row still describes the test truly.
+- No Rust and no generated Dart changes; `doc/toolbox.md`'s package
+  row still describes the test truly, unedited.
 
 # Evidence
 

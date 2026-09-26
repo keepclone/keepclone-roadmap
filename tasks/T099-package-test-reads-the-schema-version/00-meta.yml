@@ -1,13 +1,12 @@
 id: T099
 title: "Let the binding package's storage test read the schema version, not a copy of it"
-status: backlog
+status: ready
 epic: E07
 milestone: v2.0
 abstract: >-
   mobile/packages/keepclone_core/test/crypto_vectors_test.dart pins _schemaVersion = 5, a hand-kept copy of keepclone-storage's LATEST_VERSION, which migrations 0006-0008 moved to 8; so "a meta row survives closing and reopening the file" fails at main, and the package's test row in doc/toolbox.md is a shipped gate that is red - the same drift T091 removed from the browser check
 components:
   - mobile
-  - core
 depends_on: []
 impact: 4
 confidence: 9
@@ -16,6 +15,6 @@ ICE: 324
 evidence_confidence: 9
 consistency: 5
 created: 2026-09-26
-ai_confidence: 4
+ai_confidence: 3
 ai_confidence_reason: >-
-  The constant, the test and the migration list are read at 0607bb0f and T091 is the settled model; the red run was not reproduced here (the filer runs no toolchain), which the executor's first run confirms. Filed without the maintainer.
+  Prepared at 0607bb0f without the maintainer (cap 3): the binding already exports schemaVersion() (api.rs:325), so option (a) needs no Rust and no codegen, and the claims mirror T091's; the red run is not reproduced (no toolchain run in preparation). The maintainer confirming option (a) and the sharpened criteria raises it.
