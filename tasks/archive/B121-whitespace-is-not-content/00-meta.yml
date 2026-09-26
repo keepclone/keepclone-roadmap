@@ -1,6 +1,6 @@
 id: B121
 title: "Discard a new note holding only spaces or newlines, as the old client did"
-status: review
+status: done
 epic: E02
 milestone: v2.0
 abstract: >-

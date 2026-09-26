@@ -79,3 +79,43 @@ grep "_shown.isEmpty && _shownTitle.isEmpty"            (nothing)
 git diff --stat 63f37ef -- core/ mobile/packages/ frontend/ \
   mobile/lib/notes/editor/note_editor_screen.dart        (empty)
 ```
+
+## Review round 1
+
+The lead accepted with one guard and two nits.
+
+- **Guard.** The words were judged from the fields and the pictures
+  from the read. A new note whose fields show only whitespace while
+  the core still holds a character was therefore trashed. That happens
+  after a refused delete whose reconcile `_closed` stopped, or when
+  another device's text has not been drawn yet. The read that the
+  wordless branch already takes now also checks the read's title and
+  `bodyTextOf`, trimmed. `_holdsNoPicture` is renamed
+  `_readHoldsNothing`; only its return expression changed. Its wait
+  and its refusal branch (B141's) are as they were, and so is the
+  order of `leave()`. This goes past the plan's "_holdsNoPicture
+  untouched" on the lead's instruction.
+  - Test: the fields hold whitespace, then the fake's body or its
+    title gets a character. Two cases, and the note is kept in both.
+  - Mutation, returning `note.attachments.isEmpty` alone:
+    `... while the core holds a character is kept (title " ") [E]`,
+    `... (title " a") [E]`, `00:00 +90 -2: Some tests failed.`
+- **Nits.** `editor.md` is reflowed to 80 columns. The test's no-break
+  space is now the escape ` `: the Edit tool had written the
+  character itself.
+- The review changes are folded into the fix commit, so `Closes B121`
+  stays on the tip only. The branch is rebased onto `2b5d1bd`.
+
+The gate at the rebased tip `737b551`:
+
+```text
+fvm dart format .     Formatted 215 files (0 changed)
+fvm flutter analyze   No issues found! (ran in 4.4s)
+fvm flutter test      02:29 +1539: All tests passed!
+grep "_shown.isEmpty && _shownTitle.isEmpty"            (nothing)
+git diff --stat 2b5d1bd -- core/ mobile/packages/ frontend/ \
+  mobile/lib/notes/editor/note_editor_screen.dart        (empty)
+```
+
+## Lead, before accept
+- The lead rebased the branch onto 8c3fac5 (B143 core, B138 sync screen) in agent1: 8e5a058 -> 737b551, no conflict; neither touched the editor's files, so the gate at 8e5a058 stands.
