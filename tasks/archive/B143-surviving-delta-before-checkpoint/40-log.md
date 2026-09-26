@@ -160,9 +160,84 @@ cairn adr check                       no findings
 live_convergence (own stack :8097)    test result: ok. 18 passed; 0 failed
 ```
 
+## Corrections to the round-1 log
+
+- M1 failed six notes tests, not five: every surviving_delta test plus
+  the killed-process one, whose assert is at notes.rs:612 ("a blank
+  note is listed"), not :613.
+- Untested, said plainly: the fork's and the rebuild's drop of waiting
+  rows (`forget_rows_of` without `sync_waiting` survives; harmless, since
+  the refetch settles a leftover waiting row as a no-op), and the partly
+  applied path (`applied && pending`): no fixture produces one.
+
+## Review round 1 (e66ac75): three surviving mutations, fixed
+
+1. The quarantine-to-waiting release (apply.rs, `retry_quarantine`'s
+   `Waiting` arm) had no test. New:
+   `a_surviving_delta_held_on_arrival_waits_for_its_checkpoint_once_released`
+   (notes.rs): the tablet seals under a second key epoch, so the fresh
+   device holds the surviving delta (UNDECRYPTABLE_ENVELOPE) and the
+   checkpoint behind it; `set_keyring` releases both and the note is
+   whole. `rotated` moved from holds.rs into `tests/support`.
+   Mutation R1 (a quarantined row answering waiting stays held):
+   `a_surviving_delta_held_on_arrival_... FAILED`,
+   `panicked at support/mod.rs:298: no note 455d27e1-...` (the note
+   never exists: its checkpoint stays held behind the delta).
+2. A retried older waiting row overwrote `newest_min_write`. Fix: an
+   `Arriving::waited` flag; a waiting row imported again leaves the
+   field to the row that applied (the "leave it alone" option: the
+   newest applied row in log order is the one that set off the retry,
+   and keeping the higher of the two would freeze a record whose newest
+   row lowered it). New:
+   `a_waiting_row_imported_again_leaves_a_newer_writers_claim_standing`
+   (holds.rs): a generation-1 settings delta waits on a checkpoint
+   claimed min_write 2; after both apply, a local edit is held
+   needs-a-newer-writer. Mutation R2 (always overwrite):
+   `panicked at holds.rs:291: left: 0 right: 1` (no hold; the edit was
+   pushed).
+3. The AC5 "not compacted" assertion could not fail: the only change
+   before the horizon was the delta's own base, so compaction kept what
+   it depends on. Reworked: " fresh" a day in; 100 days on, " and eggs"
+   sealed as a checkpoint with the push refused; the waiting row
+   injected; the next settle stores the checkpoint (compact_due set)
+   while the row waits; then " toast" goes out as a delta. The message
+   reads "compaction waits for the row". Mutation R3 (records_to_compact
+   ignores sync_waiting): `panicked at notes.rs:682: ... Err value:
+   BehindCheckpoint`.
+
+Nits: `import_waiting` counts `Waiting { applied: true }` as progress
+(no test: no fixture applies a row in part); document.md's "never meets
+it" narrowed to a row of which nothing applied; the sync.md trap says
+what a retried row leaves alone and that a released held row waits.
+
+The tip still carries `Closes B143` alone: the ADR commit was undone
+with `git reset --mixed HEAD~1` and re-committed with its own message
+after the two new commits.
+
+## Gate at a3cd692 (round 2), and the rebase onto 2b5d1bd
+
+```text
+cargo fmt --check                     clean
+cargo clippy --all-targets -D warnings Finished `dev` profile (no warnings)
+cargo test                            1226 passed, 0 failed, 46 ignored (79 result lines)
+                                      (1224 + the two new tests; AC5 reworked in place)
+grep -rn pending_import ...           migrations.rs:28, :123 only
+cairn context apply.rs / document.rs  both traps listed
+cairn adr check                       no findings
+```
+
+Rebased onto 2b5d1bd (B145: four files, all under mobile/).
+`git diff a3cd692 114b560 -- core` is empty, so the suite run on
+a3cd692 stands for 114b560 and was not re-run, as the coordinator
+allowed; the pending_import grep, `cairn context` and `cairn adr check`
+were re-run on 114b560 with the same answers.
+
 ## Test support
 
 - `FakeServer::answer_only_the_next_pulls(n)`: the pull after the next
   `n` finds the server unreachable, as does everything after it until
   `set_unreachable(false)`. The plan's fault knob; nothing the server
   serves changes.
+
+## Lead, before accept
+- The lead amended the tip in agent1: sync.md line 415 reflowed to 80 columns ("One the retry refuses"), the R3 panic line corrected to :682. No code change.
