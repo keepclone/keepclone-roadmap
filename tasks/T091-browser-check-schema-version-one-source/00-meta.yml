@@ -1,6 +1,6 @@
 id: T091
 title: "Keep the browser check's schema version from falling behind the migrations"
-status: ready
+status: review
 epic: E07
 milestone: v2.0
 abstract: >-
