@@ -1,0 +1,22 @@
+id: F148
+title: "Say \"Note moved to trash\" with Undo after the editor trashes a note"
+status: ready
+epic: E09
+milestone: v2.0
+abstract: >-
+  When the editor's more sheet trashes a note, the editor closes and the screen under it says nothing; the old client asked, then said "Note moved to trash" with an Undo over the list (F049), and Keep offers the same Undo in a snackbar, so a trash from the editor is the one trash in this shell with no way back from where the person lands. The question stays; the editor says the notice after its pop, and the golden path checks it and its Undo
+components:
+  - mobile
+depends_on:
+  - F117
+impact: 6
+confidence: 8
+ease: 7
+ICE: 336
+evidence_confidence: 10
+consistency: 7
+created: 2026-09-24
+updated: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Prepared at 66398c69 against the editor's _trash and trashIt, _closeOnceGone, the copy review's _sayCopyTrashed, the list's batch Undo, the core's Restore refusals and both golden paths; no core command missing. Three defaults were settled without the maintainer: the question stays before the notice (the old client's way, F049's reason, B106's kept veto), the editor says the notice over the messenger it took before the pop rather than the list reading a result, and the golden path presses Undo and deletes again. The maintainer confirming them makes it a 4 or 5.
