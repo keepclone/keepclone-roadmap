@@ -1,6 +1,6 @@
 id: B151
 title: "Refuse a keystroke drawn against a note a fork reset replaced, whatever view it names"
-status: backlog
+status: ready
 epic: E02
 milestone: v2.0
 abstract: >-
@@ -12,9 +12,10 @@ impact: 4
 confidence: 8
 ease: 8
 ICE: 256
-evidence_confidence: 8
+evidence_confidence: 10
 consistency: 6
 created: 2026-09-26
+updated: 2026-09-26
 ai_confidence: 3
 ai_confidence_reason: >-
-  Read at the line at e185e52 in T045's and B050's preparation, not reproduced by a test and not put to the maintainer; the fix shape (keep the view counter running across the reset) is a default, and whether B152 has to land with it (a refusal drops the keystrokes this misplaces) is open. A red test and the maintainer's answer on B152 raise it.
+  Reproduced red at 74b466f through the application API and planned at the line; the fix (the log restarted in place, counting on) is settled against the rejected event-borne view, but prepared without the maintainer, and B152 staying in v2.1 is a default open to veto. The maintainer's yes on B152's placement raises it to 5.
