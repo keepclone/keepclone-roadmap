@@ -53,3 +53,10 @@ was; a sign-out that goes through cancels it before the account closes.
 - `core/crates/keepclone-core/src/application/session.rs:353-368,
   419-421, 458-465` (on F150's branch)
 - Depends on `F150`: the cancel on sign-out is its
+
+# Cancelled
+
+F150 fixed this before it landed (b76b8adb): the cancel moved into
+`Session::closing()`, after `close_every_editor` succeeds, so a refused
+sign-out leaves the transfer pass in flight; pinned by
+`a_refused_sign_out_leaves_the_transfer_in_flight` in tests/session.rs.
