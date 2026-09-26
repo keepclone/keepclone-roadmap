@@ -1,17 +1,20 @@
 id: D027
 title: "Make the root docs say a principle exists and where the board is"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E06
+milestone: v2.1
+abstract: >-
+  The root CLAUDE.md says doc/principles/ "holds none yet" and .cairn/cairn.yml comments it "empty", while P001 is there; doc/prototype.md and doc/architecture/scope-and-limits.md link the roadmap at a keepclone-roadmap/ROADMAP.md that does not exist, where the store is the sibling roadmap/ that `roady roadmap store` prints
+components:
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 2
+confidence: 9
+ease: 9
+ICE: 162
+evidence_confidence: 10
+consistency: 5
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Each stale line read at ebeff18; F117 edits the same files (CLAUDE.md, cairn.yml, prototype.md, scope-and-limits.md) on other lines, so whether this lands inside F117 or after it is the lead's call, and whether a doc should link the store by path at all (CLAUDE.md says ask the command) is open.

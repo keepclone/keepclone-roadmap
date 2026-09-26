@@ -1,21 +1,22 @@
 id: D013
-title: "Point the client decisions at the shell that implements them"
+title: "Say in ADR-0032 what its costs are on the screens this shell has"
 status: backlog
 epic: E06
 milestone: v2.1
 abstract: >-
-  ADR-0039 and ADR-0032 bind frontend/ paths alone, so cairn adr for hands an agent working in mobile/ neither of the two decisions that govern the editor and the sync surface it is building
+  ADR-0032's Cost accepted argues from screens this shell does not have (an account screen that "kept a Sync tile and its own Sync now" while the sync screen was built, a sign-out dialog reading the pending count) and narrates what the old client used to do; its binds move to mobile/ in F117, which leaves the prose to this task
 components:
   - mobile
-depends_on: []
-impact: 6
-confidence: 9
-ease: 7
-ICE: 378
+depends_on:
+  - F117
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
 evidence_confidence: 10
 consistency: 5
 created: 2026-09-22
-updated: 2026-09-23
+updated: 2026-09-26
 ai_confidence: 3
 ai_confidence_reason: >-
-  The two binds lists and the prose were read at the line, and the sweep over the remaining client records is mechanical. What was open - whether a record names both trees or mobile/ alone - the maintainer settled on 2026-09-23 (quoted in F117): mobile/ alone, and no record says frontend/ is frozen. What ADR-0032's prose says for the screens this shell has is still to be worked out in preparation.
+  Narrowed on 2026-09-26 to ADR-0032's prose after F117's preparation took every frontend/ bind (ADR-0032's and ADR-0039's included) to its mobile/ or core/ successor; the scope change caps it at 3. What the prose should say for mobile/'s screens (whether its sign-out asks about unsent work at all) is still to be read in preparation.

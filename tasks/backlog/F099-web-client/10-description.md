@@ -144,7 +144,16 @@ page, native selection and a password manager work because it is a page.
 - The golden path (enrol, create, edit, format, label, delete to the
   trash, sync) runs in Chromium and Firefox against a stack of this
   branch, checked by a browser-driven script the way
-  `frontend/tool/golden_path_check.py` checks the phone.
+  `mobile/tool/golden_path_check.py` checks the phone (`F117` ports it
+  there from `frontend/tool/`).
+- `backend/tool/smoke_test.py` checks this shell's web image over HTTP
+  (served, the isolation headers, the API origin it is joined to):
+  `F117` drops section 12, which checked the Flutter web image, and
+  leaves the image's checks to the task that ships the next one.
+- `core/bindings/wasm/check/check.mjs` takes the COOP/COEP headers it
+  serves from this shell's image (its nginx config, or whatever serves
+  the page) rather than from the two constants `F117` leaves in place of
+  `frontend/nginx.conf`, so the worker check and the image cannot drift.
 - The grid fills the width with Keep's column width; the surfaces picked
   in preparation are each checked against Keep on a desktop browser and
   named in the result.
@@ -159,4 +168,6 @@ page, native selection and a password manager work because it is a page.
 - ADR-0038 r1, r4, r5, r6; ADR-0037 as superseded, for what a browser
   cannot hold
 - F093's description, absorbed here and deprecated
+- `F117`'s `30-plan.md` (2026-09-26): the golden path's port, section
+  12's removal and `check.mjs`'s header constants
 - `doc/design-notes/2026-09-16-one-core-thin-shells.md`, forks 1 to 3

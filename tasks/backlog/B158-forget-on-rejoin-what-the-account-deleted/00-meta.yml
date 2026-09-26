@@ -1,17 +1,23 @@
 id: B158
 title: "Forget on rejoin what the account deleted while this device was away"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E01
+milestone: v2.0
+abstract: >-
+  A device that rejoins its account (signed out by the server, then enrolled into the same account again) has its cursor put back to zero by keepclone_sync::rejoin and re-reads the log, but a note purged while it was away left no tombstone to read, so the core keeps it: the note stays on this device, and an edit it still owes is pushed under the old id and brings the deleted note back on every device; the old client reconciled by absence after the re-read (ADR-0013's rejoin, RejoinReconciler) and the core has no counterpart
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 7
+ease: 5
+ICE: 210
+evidence_confidence: 8
+consistency: 4
+derives_from:
+  - ADR-0013
+  - ADR-0003
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The gap is stated by doc/architecture/sync-loop.md and confirmed at the line in the core (rejoin.rs keeps everything and says no reconciler is needed) and in the old client's RejoinReconciler; not reproduced against a stack, and whether the server takes a push for a collected id as a new record, and what the shell says when a note goes, were not checked. A live_sync test that resurrects a purged note raises it.

@@ -1,17 +1,21 @@
 id: T092
 title: "Project an open view and the owed pictures from what changed, so a keystroke at 10,000 notes keeps a frame"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E04
+milestone: v2.1
+abstract: >-
+  After T027 a steady keystroke decodes nothing but still costs 114-151 ms on the host at 10,000 notes (9-10.5 ms at 1,000), because each open view re-reads and parses every note_index entry and projects them all (44-48 ms a view) and the owed-picture list (B107's V2 fold, not done) parses every entry once more (40 ms of a status); both are a per-note walk on every keystroke where only one note changed
+components:
+  - core
+depends_on:
+  - T027
+impact: 5
+confidence: 6
+ease: 3
+ICE: 90
+evidence_confidence: 9
+consistency: 8
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from T027's release measurement at 54c2b35 and its result's follow-ups, not read at the line; the incremental projection's shape (what a view keeps between keystrokes, how a changed entry moves in its order) is open, and 10,000 notes as the target is T027's, not confirmed by the maintainer. A preparation that picks the shape raises it.

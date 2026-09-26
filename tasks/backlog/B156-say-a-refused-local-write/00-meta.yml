@@ -1,17 +1,20 @@
 id: B156
 title: "Say it when the core refuses to store what was typed, instead of showing text the note does not hold"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E02
+milestone: v2.1
+abstract: >-
+  When the core refuses to store a local edit (merge_edit refusing an import that would wait, B050), the refusal reaches the editor as Failure::Internal; the editor re-reads without locking, the open session still holds the typed text the row does not, so the field keeps showing it, and it is lost at close; the only loud signal is every pass ending Refused, and nothing says it inside the editor
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 6
+ease: 6
+ICE: 108
+evidence_confidence: 7
+consistency: 6
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  From B050's review, read at the editor's refusal branch at ebeff18 but not reproduced through the shell; whether an uncurable write refusal locks like B133's uncurable read (and B142's non-refusal failures) is a product decision not put to the maintainer, and whether the core should name the refusal apart from Internal is open. The maintainer's answer on the lock raises it.

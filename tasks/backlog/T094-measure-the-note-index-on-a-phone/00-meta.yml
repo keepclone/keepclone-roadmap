@@ -1,17 +1,22 @@
 id: T094
 title: "Measure a keystroke and the note index's cold fill at 1,000 notes on a phone"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E04
+milestone: v2.0
+abstract: >-
+  T027's figures for a note index at scale are host figures (a steady keystroke 9-10.5 ms and a cold fill 140-150 ms at 1,000 notes, in release); nobody has measured either on a phone with the release library, so whether version 1 keeps a frame per keystroke at 1,000 notes, and whether T092 or T093 must move into v2.0, is a guess
+components:
+  - core
+  - mobile
+depends_on:
+  - T027
+impact: 5
+confidence: 7
+ease: 6
+ICE: 210
+evidence_confidence: 6
+consistency: 8
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from the lead's note and T027's measurement; how the measurement reaches a phone (a cross-compiled test binary over adb, or a measuring build of the shell) is open, and the thresholds that would move T092 and T093 are the filer's proposal, not the maintainer's. Choosing the route and the thresholds raises it.

@@ -1,17 +1,20 @@
 id: B157
 title: "Keep a pre-reset session from writing into the reset row after the refresh that reopens it failed"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E01
+milestone: v2.1
+abstract: >-
+  After a fork reset, refresh_after reopens the open note's session from the reset row; when that fails (read_note or open_session answering an error) the note stays in unapplied_resets and the pre-reset session stays open, and nothing retries until the next pass's refresh succeeds: every keystroke in between is merged by merge_edit into the reset row from a session holding the history the fork moved to the copy, no NoteChanged tells the editor, and B151's restart does not run; B050's refusal makes a waiting import loud, but no task owns the window
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 6
+ease: 6
+ICE: 108
+evidence_confidence: 7
+consistency: 6
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Read at the line at ebeff18 from B050's review, not reproduced; what a write from the pre-reset session does to the reset row (refused as waiting, or merged) was not traced, and the fix (retry before serving a command, or refuse edits to a note whose reset is unapplied) is open. A red test and a chosen fix raise it.

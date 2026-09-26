@@ -1,17 +1,21 @@
 id: T093
 title: "Fill the note index in pages, so the first view after sign-in does not stall for a second"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E04
+milestone: v2.1
+abstract: >-
+  T027's note index is filled on the first OpenView over an empty index (after sign-in, a rejoin, or the migration that adds it) in one pass that decodes every note: 140-150 ms at 1,000 notes and 1.5-1.6 s at 10,000 on the host, during which the list shows nothing and every command waits behind it
+components:
+  - core
+depends_on:
+  - T027
+impact: 4
+confidence: 6
+ease: 4
+ICE: 96
+evidence_confidence: 9
+consistency: 8
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from T027's release measurement at 54c2b35, not read at the line; whether a page is a transaction, what a view answers while the fill is part-way, and whether the fill can move off the command path (F150's parked actor) are open. A preparation that settles them raises it.
