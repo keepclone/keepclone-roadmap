@@ -1,6 +1,6 @@
 id: T027
 title: "Give a projection an index so a view does not decode every note"
-status: ready
+status: review
 epic: E04
 milestone: v2.0
 abstract: >-
