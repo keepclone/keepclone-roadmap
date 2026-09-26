@@ -35,8 +35,9 @@ new tests at the base:    9 of the 10 new phase_route_test claims red
   lines, secureStoreRefused, CoreUnavailable, answered-otherwise, the
   thrown value - found "the core did not start: CoreRefused(...)" -
   and the WARNING log); "a route gone during a pause sends nothing"
-  green at the base, trivially: no retry, no timer. It guards the new
-  timer's cancel, which flutter_test's pending-timer check enforces
+  green at the base, trivially: no retry, no timer. As written in
+  round 1 it pumped 5 s after dispose and so proved nothing about the
+  cancel; round 2 below replaced it
 cairn arch check:         10 notices, all under core/doc/slices, unused
   may_depend_on; untouched by this task
 ```
@@ -89,3 +90,46 @@ anr: none logged in the events buffer during either run (the buffer
 restored: 26eabe0 debug APK reinstalled, keystore2 in state S, adb
   unroot, adb reverse tcp:8080 tcp:8080
 ```
+
+## Review round 1 (on 89c3a728): tests and docs only
+
+New tip `dcb097be` (amended; still one commit on `2f34edc0`,
+`Closes B048`). `main.dart` and `start_screen.dart` unchanged.
+
+```yaml
+1_one_start_per_try_again:
+  test: "a refused Try again sends one start and no pause" -
+    refusals: 4; after the press, 4 starts, no "slow" line, and the
+    keystore sentence again
+  mutation: _tryAgain's body -> await _startTryingAgainAlone()
+  result: red (that test alone); reverted
+2_dispose_cancels_the_pause:
+  test: renamed "a route gone during a pause leaves no pause pending";
+    the 5 s pump after dispose is gone, so a timer left behind is
+    still pending when the test ends
+  mutation: `_pause?.cancel()` removed from dispose (the other belts -
+    _endPause(false) and the mounted read in the timer - kept)
+  result: red alone - "A Timer is still pending even after the widget
+    tree was disposed."; reverted
+3_mounted_guard_before_the_phase:
+  test: "a start that lands after the route is gone draws nothing",
+    over a test-file fake (_HeldStart) whose Start reply the test
+    completes after disposing the route; checks Start and Phase were
+    sent and PhaseRoute logged nothing
+  mutation: the `if (mounted)` around setState(() => _phase = phase)
+    removed
+  result: red - the debug setState-after-dispose error is caught by
+    _attempt's `on Object` and logged as "a start was refused:
+    setState() called after dispose()"; reverted
+  note: FakeCoreClient answers at once and got no new member
+    (Boundaries), so the held reply is a fake in the test file
+4_doc: app.md's logging sentence now says CoreRefused is written
+  through its toString and CoreUnavailable by kind and message
+```
+
+Gate at `dcb097be`: format no changes, analyze clean, `flutter test`
++1635 all passed, route test +23, the greps and the boundary diff-stat
+empty as the plan says, `cairn arch check` the same 10 core notices,
+`cairn context mobile/lib/start_screen.dart` names the trap.
+
+Review round 2 (dcb097be): accept; the three mutations each caught alone; the catch-all finding filed for the next batch (the start catch should cover startSession only).

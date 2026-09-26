@@ -47,7 +47,9 @@ mobile/test/phase_route_test.dart:
   phase with one start; the pause lines; secureStoreRefused once and
   Try again; CoreUnavailable once and no button; answered-otherwise;
   no thrown value rendered; one WARNING per refusal; a route gone
-  during a pause sends nothing and leaves no timer
+  during a pause leaves no timer pending; a refused Try again sends one
+  start and no pause; a start landing after dispose draws and logs
+  nothing (over _HeldStart, a test-file fake holding the Start reply)
 mobile/doc/slices/app/app.md: file table; routing section without the
   probe; "A start the keystore did not answer is sent again"; trap
   "The theme read Dart gave up on still holds the keystore" binding
@@ -63,9 +65,15 @@ mobile/doc/architecture.md: shape tree gains start_screen.dart; the
 ```yaml
 fvm dart format .:          no changes
 fvm flutter analyze:        No issues found
-fvm flutter test:           +1633 all passed (base +1624; -1 +10)
-test/phase_route_test.dart: +21 all passed; 9 of the 10 new claims
-  red at 2f34edc0 (the dispose claim green there trivially)
+fvm flutter test:           +1635 all passed at dcb097be (base +1624;
+  -1 +12)
+test/phase_route_test.dart: +23 all passed. Red at 2f34edc0: the nine
+  claims of round 1 but the dispose one. Red under a mutation each:
+  Try again running the three-start loop ("a refused Try again sends
+  one start and no pause"); no timer cancel on dispose ("a route gone
+  during a pause leaves no pause pending"); no mounted guard before
+  the phase's setState ("a start that lands after the route is gone
+  draws nothing")
 cairn arch check:           10 notices, all core/ unused may_depend_on,
   untouched by this task
 greps:                      "the core did not start" and _Probe gone;
@@ -114,6 +122,13 @@ The toolbox's emulator row mentioning "the probe `mobile/lib/main.dart`
 draws" is D034's.
 
 ## Findings to file
+
+0. `_attempt`'s `on Object` wraps the phase's `setState` too, so an
+   error from drawing (a setState after dispose, in round 1's
+   mutation) is logged and classified as a refused start. The guard
+   holds today; moving the setState out of the try would make a
+   drawing error not pass for a refusal. Not done: round 1 was tests
+   and docs only.
 
 1. `mobile/lib/sync/sync_presence.dart:81` says a core that will not
    answer "is what the route's own probe says"; the route no longer
