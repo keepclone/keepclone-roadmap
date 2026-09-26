@@ -133,6 +133,85 @@ cairn arch check                   10 findings (unused) — the base's core noti
 core files at the rebased tip: B115's, arrived with 74b466f. Against
 the branch's own base the line is empty.
 
+## Review round 1 (on b78fd52)
+
+The reviewer re-ran both mutations and confirmed that 10 of the 12
+widget tests were red at the base. Two fixes were asked for.
+
+**Defect: the held way out looked live.** `leave()` set `_closed` and
+waited, but the screen still drew editable fields and live bars. Text
+typed after back showed in the field, was dropped by `_bodyReported`,
+and the route popped with nothing said. Colour, pin, labels and the
+checkbox toggles went through `_operation`, gated on `acceptsEdits`
+only, and were sent but never drawn. The more sheet's Delete sent
+`CloseNote` through `_leaving` and dropped the rest of the pick.
+
+The fix is `OpenNoteEditor.finishing` (`_left`: the way out has begun),
+which `leave()` notifies as soon as it sets it:
+- The screen's `_editable` (`acceptsEdits && !finishing`) drives the
+  fields, the rows, the checklist menu, the chips, the app bar's pills,
+  the strip and the bottom bar.
+- `_followTheWayOut` unfocuses once and closes the strip.
+- The bottom bar's new `finishing` withholds the more sheet.
+- A tap on a picture opens no viewer while finishing: a pushed route
+  would be the one `_leave` pops.
+- `RaiseKeyboardOnTap` is not wrapped around a finishing note.
+- The screen's `dispose` removes that listener before calling its own
+  `leave()`. Otherwise that call's notify would look up a focus scope
+  from a disposing context.
+
+Red at b78fd52, running the new tests over the tip's lib with the fix
+set aside:
+
+```text
+text typed after back while a pick is held is neither shown nor sent
+  Expected: 'milk'  Actual: 'milk and eggs'                            [E]
+the more sheet is not offered while back waits for a pick ...
+  Expected: no matching candidates  Actual: Found 1 widget with text "Delete"  [E]
+open_note_editor_test: does not compile (`finishing` is new)
+```
+
+The first version of the more-sheet test held an attach, and it passed
+at the tip for the wrong reason. The sheet reads its heading from the
+core, and that read queued behind the held attach, so no sheet opened.
+The test now holds the picker instead, which leaves the core free.
+
+**N1: `(!_closed || _picks.isNotEmpty)` in `_takesPictures` survived its
+mutation.** Kept and pinned rather than dropped. Without the clause, a
+picture asked for while a wordless new note is read on the way out is
+sent after the read has decided the note is empty, and the note is
+trashed with the picture on it. A new unit test pins it. With the
+clause removed:
+
+```text
+open_note_editor_test: leaving waits for a pick the screen holds a picture asked
+  for while a new note is read on the way out, with no pick held, is not taken [E]
+```
+
+**Nit:** editor.md's claim about Keep is now marked as reported, not
+verified. Its "nothing else is sent or drawn" is replaced by what the
+screen actually stops taking, and `note_editor_screen.dart` joins the
+trap's binds. `leave()`'s doc comment now says the same.
+
+The commits were reshaped so that `Closes B132` is on the tip only: the
+old doc commit was reset and re-made after the new fix. The branch was
+then rebased by sha onto d172a3a (B050, core and
+`doc/architecture/sync-loop.md` only), with no conflict.
+
+## Gate at 417cf6b
+
+Run in full, with each command's whole output written to a file.
+
+```text
+cd mobile && fvm dart format .     Formatted 215 files (0 changed) in 2.24 seconds.
+cd mobile && fvm flutter analyze   No issues found! (ran in 2.1s)
+cd mobile && fvm flutter test      01:26 +1568: All tests passed!
+grep "StateError('the note takes no edits')" open_note_editor.dart   (nothing)
+grep "context.mounted) _say(context, refusal)" note_pictures.dart    (nothing)
+git diff --stat d172a3a -- core/ mobile/packages/ frontend/ mobile/lib/core/   (empty)
+cairn arch check                   10 findings (unused), the base's core notices
+```
+
 ## Frames
 
 Rendered by a scratch widget test (kept out of the tree, in the
