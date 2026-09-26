@@ -7,6 +7,9 @@ abstract: >-
   Two client trees cannot both be the client: mobile/ becomes it, and frontend/ stays as a frozen reference - not built, not tested, not bound by a record, read by nothing live - so that removing it later, when the maintainer chooses, is one git rm
 components:
   - mobile
+  - core
+  - backend
+  - meta
 depends_on:
   - F111
   - F112
@@ -19,16 +22,18 @@ depends_on:
   - F121
   - B041
   - B070
+  - F150
+  - F151
 impact: 9
 confidence: 8
-ease: 5
-ICE: 360
+ease: 3
+ICE: 216
 evidence_confidence: 10
-consistency: 6
+consistency: 5
 derives_from:
   - ADR-0038
 created: 2026-09-20
-updated: 2026-09-23
+updated: 2026-09-26
 ai_confidence: 3
 ai_confidence_reason: >-
-  The maintainer settled on 2026-09-22 that frontend/ stays as a reference, and on 2026-09-23 that ADR-0038 keeps only the target architecture - its "deleted" sentences and frontend/ binds removed, the frozen status living in README.md and the roadmap; what freezing it touches was read from the tree; the defaults for the stack's web service, the pins and the crypto vectors are the lead's and open to his veto, and whether every frontend/doc page has a successor in mobile/ cannot be known until the units above have run.
+  The maintainer has not seen the two defaults the lead took on 2026-09-26 (the golden path's database half reads the core's tables; every frontend/ bind moves to its successor, absorbing D013's binds half), nor preparation's others; his yes raises it to 5. The plan rests on a removal simulated on a copy of the tree at d172a3a, which lists what a git rm breaks and is also the gate.
