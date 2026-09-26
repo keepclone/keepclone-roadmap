@@ -1,6 +1,6 @@
 id: U018
 title: "Let the sync headline and its glyph say changes are waiting while an edit is unsealed"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.0
 abstract: >-
@@ -22,4 +22,4 @@ created: 2026-09-26
 updated: 2026-09-26
 ai_confidence: 4
 ai_confidence_reason: >-
-  The fork was answered by the maintainer (a, glyph following) and the shell's lines, the ADR and the trap are read at 2ad2b39b; the goal was reshaped from a decision to the work in this edit and not prepared yet, and the sentence "Changes waiting to be sent" is the one sketched in the options rather than confirmed word for word. Preparation with that wording confirmed makes it a 5.
+  Kept at 4 from the maintainer's recorded answer (2026-09-26: option a, the glyph following), which settles the shape; prepared at d4517683 against the code, the core's pins, ADR-0032 and the trap, with no design branch left to the executor. This session put no question to the maintainer: the words ("Changes waiting to be sent", plan D1) and the ADR-0032 Revisions entry are defaults open to veto at the gate. A vetoed wording changes one string, not the Goal or the criteria; the maintainer confirming D1 and the entry makes it a 5.

@@ -61,7 +61,7 @@ mobile/doc/architecture/sync.md, "An edit typed offline is in no row"
 Offline the pair agrees: the headline says the changes are saved on
 this device.
 
-## Where the shell reads it, at 2ad2b39b
+## Where the shell reads it, at 2ad2b39b (unchanged at d4517683)
 
 ```yaml
 mobile/lib/sync/sync_words.dart:
@@ -101,10 +101,14 @@ revision records:
   pictures, and about a count that would re-render the list on someone
   else's timer. The flag is already a bool on the status, so reading
   it republishes nothing new; no count is said, so section 7 holds.
-- **An unsealed edit is a new fact.** It lives in the core, and the old
-  client never had it: its rows appeared about 5 s after typing, so
-  its headline never had this gap. Reading the flag keeps version 1
-  saying what the old client said, not something new.
+- **An unsealed edit is a fact the status now carries.** It lives in
+  the core. The old client had the window too — its rows were written
+  after a 5 s debounce, and it said "Everything is synced" meanwhile —
+  but its outbound line read the same rows, so nothing on its screen
+  contradicted the headline, and its unsealed edits reached only the
+  exit question (`SyncModule.hasUndeliveredWork`), never the status.
+  Here the core states the fact and `B138`'s line says it, so the
+  headline reading it closes the claimed delivery ADR-0032's r2 names.
 - **The cost, accepted with it.** The flag also carries owed pictures,
   so the headline and the glyph will no longer settle over a picture
   that has not gone up. That reverses the part of 2026-09-16 (and of
@@ -127,10 +131,14 @@ ADR-0032 says why.
   `hasUndeliveredWork` set -> "Changes waiting to be sent", no count;
   this comes before both the "Everything is synced" and the "Nothing
   is waiting to sync" arms. Queued rows keep their counted sentence.
+  The words are the plan's default and open to the maintainer's veto
+  at the gate (`30-plan.md` D1); a vetoed wording changes the string,
+  not these criteria.
 - The tooltip and the button's semantics value follow, since they read
   the same sentence.
 - `_glyphFor`: idle and `hasUndeliveredWork` set -> the cloud with an
-  up arrow, as for queued rows; the check only when neither is set.
+  up arrow, as for queued rows, standing still (the pulse stays the
+  activity's); the check only when the flag is clear.
 - The badge is unchanged (`queued`); `B148` decides it.
 - ADR-0032 gains a Revisions entry dated 2026-09-26 and the date in
   `revised:`, written per `doc/adr/00-RULES.md`: what the flag now
@@ -143,15 +151,19 @@ ADR-0032 says why.
   `cairn adr check` stays clean.
 - `mobile/doc/architecture/sync.md`, "An edit typed offline is in no
   row": the trap says the headline, tooltip and glyph read the flag,
-  and drops "held for the maintainer"; the badge still reads `queued`.
+  binds `sync_status_action.dart` too, and drops "held for the
+  maintainer"; the badge still reads `queued`. The owed-picture
+  section no longer says a picture is kept out of the headline and
+  the tooltip.
 - Widget and unit tests on the fakes pin, online and idle: an unsealed
   edit (`queued` 0, flag set) and a picture owed each give the waiting
   sentence and the up-arrow glyph; nothing owed gives the check and
-  "Everything is synced". Each fails at 2ad2b39b.
+  "Everything is synced". Each fails at d4517683.
 - An emulator step is listed in the result and run: online, type into
-  a note, back to the list and open the sync screen within 5 s — the
-  headline reads "Changes waiting to be sent" under the up-arrow
-  cloud; after the next pass both settle on the check.
+  a note, back to the list — the icon is the up-arrow cloud — and open
+  the sync screen within 5 s: the headline reads "Changes waiting to
+  be sent" over `B138`'s line; after the next pass the headline says
+  "Everything is synced" and the icon settles on the check.
 - `cd mobile && fvm flutter analyze` is clean and `fvm flutter test` is
   green.
 
@@ -172,5 +184,13 @@ screens) is v2.1 and reads the revision this task writes.
   2026-09-16
 - `mobile/doc/architecture/sync.md`, "An edit typed offline is in no
   row"
-- The shell's lines above, read at 2ad2b39b
+- The shell's lines above, read at 2ad2b39b and again at d4517683
+- The core says the same of itself: `owes_edits`' doc
+  (`keepclone-sync/src/engine.rs`) — a caller counting only queued
+  rows "would therefore answer that everything is synced while the
+  newest edit is still on this device alone" — and its test
+  `an_account_with_work_owed_never_says_everything_is_synced`
+- The old client's window: `frontend/lib/sync/data/snapshot_queue.dart`
+  (a 5 s debounce), `sync_status_text.dart` (headline and line on the
+  same rows)
 - The maintainer's answer, 2026-09-26: option (a), glyph following
