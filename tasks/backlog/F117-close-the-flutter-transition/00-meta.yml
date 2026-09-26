@@ -25,6 +25,7 @@ depends_on:
   - F150
   - F151
   - T091
+  - B169
 impact: 9
 confidence: 8
 ease: 3

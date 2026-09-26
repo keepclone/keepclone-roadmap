@@ -22,7 +22,7 @@ derives_from:
   - ADR-0039
   - ADR-0042
 created: 2026-09-16
-updated: 2026-09-22
+updated: 2026-09-26
 ai_confidence: 3
 ai_confidence_reason: >-
   The gate is taken - TLS is ADR-0042, ADR-0039 r12 is a go, freezed is in the shell only, no linux/ runner, and the message-shaped API is confirmed through a worker - ADR-0038 r4 has its revision, and every unit is a task with its own page; three questions about what a screen shows (the masonry, the sync indicator, per-device preferences) stay open in the units that answer them.

@@ -116,6 +116,37 @@ fail. Surfaced around `B142`, which changed that test to pick the
 `NotePictures` record now that the lock logs the same failure too (its
 `50-result.md`).
 
+## A status fixture the core never answers (U018's review, 2026-09-26)
+
+`B138` made `aStatus` derive `hasUndeliveredWork` from `queued` and
+the owed pictures. It still does not derive anything from
+`notesWaitingForRoom`. In the core, that list is a subset of the
+records the outbox holds, so a note waiting for room means `queued` is
+at least 1 and the flag is set:
+
+```yaml
+core/crates/keepclone-core/src/application/status.rs:178-194 (84607642):
+  notes_waiting_for_room: empty unless the account is Full; otherwise
+  reported.queued_records filtered to note ids
+core/crates/keepclone-core/src/account.rs:525-539: queued is the rows
+  waiting to be sent, queued_records "the distinct records those rows
+  belong to"; has_undelivered_work covers "a queued row"
+mobile/test/sync/status_fixture.dart:13-57 aStatus: queued defaults to
+  0, and hasUndeliveredWork follows queued and notesWithPicturesOwed
+  only
+mobile/test/sync/sync_screen_test.dart:106-121 'a full account is told
+  what it costs and what is waiting': notesWaitingForRoom: ['note-1',
+  'note-2'] with queued 0 and the flag clear - a status the core never
+  answers
+```
+
+The test's assertions may still hold under a real status. The point
+is that a screen under test can be handed a combination the device
+never shows. `aStatus` either derives the missing fields (queued at
+least the number of notes waiting, the flag set) or refuses the
+combination. Every test that relied on the combination either states
+what it tests under a real one or is filed.
+
 ## Neighbours
 
 `T079` (the checklist fakes' carets) and `T080` (the back test's
@@ -130,7 +161,8 @@ the two goes second uses it.
 A fake core that stands in for the editor's commands refuses a read of
 a note no session holds, the copy review's fake refuses a `Trash` or a
 `CloseNote` the core would refuse, no fake throws an error the bridge
-never throws, and the core's own test helper says what it does with a
+never throws, the status fixture builds only statuses the core
+answers, and the core's own test helper says what it does with a
 refusal.
 
 # Acceptance Criteria
@@ -155,6 +187,12 @@ refusal.
   failure the bridge produces — `CoreUnavailable`, or a `CoreRefused`
   with the failure the core gives a `RemoveAttachment` it will not
   take — instead of a `StateError`, and says which it stands for.
+- `status_fixture.dart`'s `aStatus` cannot build a status with
+  `notesWaitingForRoom` non-empty and `queued` below its length, or
+  with the flag clear. It derives both or refuses the combination (an
+  assert). `sync_screen_test.dart`'s full-account test, and any other
+  test that relied on the combination, runs under a status the core
+  answers.
 - A test that turns red is a finding filed, not a test bent to pass.
 - The mobile and core gates are clean.
 
@@ -179,3 +217,8 @@ refusal.
 - Widened again 2026-09-26: the delete that throws a `StateError`
   (`mobile/test/notes/editor/note_pictures_test.dart:104-105, 177-178,
   1006-1030` at 2ad2b39b), filed by the lead after `B142`
+- Widened again 2026-09-26: `U018`'s review, the status fixture's
+  `notesWaitingForRoom` (`mobile/test/sync/status_fixture.dart:13-57`,
+  `mobile/test/sync/sync_screen_test.dart:106-121`,
+  `core/crates/keepclone-core/src/application/status.rs:178-194`, at
+  84607642)

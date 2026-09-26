@@ -1,17 +1,23 @@
 id: T095
 title: "Re-project the open views during a first sync without walking every note on every page"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E04
+milestone: v2.1
+abstract: >-
+  Since F151 every pulled page's step that applied rows re-projects every open view over every note the device holds so far, where the held pass re-projected once; a first sync of 10,000 notes costs 9.9 s of core work with two views open against 5.6 s with none (host, release) - no command waits for it (the longest step is 162 ms), but the first sync's CPU grows about 77%, and which fix to take is a behaviour choice for the maintainer
+components:
+  - core
+depends_on:
+  - F151
+impact: 4
+confidence: 6
+ease: 6
+ICE: 144
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0038
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The figures and the step are read in F151's result, record.rs and application-api.md on its branch; which option (as built, once at the drain, throttled, or only the page's notes via T092) is the maintainer's call and not yet asked. The maintainer's choice raises it to 5.

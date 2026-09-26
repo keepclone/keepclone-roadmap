@@ -1,17 +1,24 @@
 id: B169
 title: "Keep the lane's commands moving while more pictures download than the phone has cores"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2.0
+abstract: >-
+  Since F151 the Dart client sends Devices, RevokeDevice and AttachmentBytes outside its ordered lane and the core parks each on its call, but the binding's dispatch is a synchronous frb function that blocks one of frb's num_cpus pool workers until the network answers; a screen of tiles whose pictures are not on the phone parks more downloads than a 4-core phone has workers, and the ordered lane's next command - a keystroke, a pin - then waits for the first download to answer, up to a picture's 2-minute bound
+components:
+  - mobile
+  - core
+depends_on:
+  - F151
+impact: 7
+confidence: 6
+ease: 5
+ICE: 210
+evidence_confidence: 8
+consistency: 7
+derives_from:
+  - ADR-0038
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in bindings.md, api.rs and bridge_core_client.dart on F151's branch; not reproduced on a phone, and which fix (a cap on off-lane sends in the Dart client, or a dispatch that does not hold a worker while parked) is open. A chosen shape and a reproduction over the bridge with fewer workers than downloads raise it.

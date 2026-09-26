@@ -148,19 +148,25 @@ F111 auth   F112 list,      F113 editor:    F115 sync        F116 pictures
 | 4 bridge, `core_client`, fakes, harness | F110 | the fixtures | done |
 | 5 auth and account screens | F111 | no | done; a by-hand list on a phone is open, in its 50-result.md |
 | 6a the notes list over a core view: cards, the masonry, sections, the drawer's shell | F112 | no | done |
-| 6b acting on notes from the list: selection, batch bar, sort, the drawer's filters | F118 | no | after F112 |
-| 6c manual ordering by dragging a card | F119 | no | after F118 |
-| 6d the trash screen and the labels screen | F120 | no | after F112, beside 6b |
-| 6e the settings screen and the standing kit nudge | F121 | no | after F112, beside 6b |
+| 6b acting on notes from the list: selection, batch bar, sort, the drawer's filters | F118 | no | done; landed in aee658b7 |
+| 6c manual ordering by dragging a card | F119 | no | done; landed in fa289383 |
+| 6d the trash screen and the labels screen | F120 | no | done; landed in d9e5509d |
+| 6e the settings screen and the standing kit nudge | F121 | no | done; landed in 9890705f |
 | 7 editor: the text body | F113 | no | done; six by-hand checks on a physical phone are open, in its 30-plan.md |
 | 7b core: an edit lands where it was typed when the field is older than the core | B041 | in full | done |
 | 8a core: the checklist's resolved view on the editor's `Note` | F122 | in full | done; text order differs from checklist order after a drag, and the shell may not derive it (found preparing F114, 2026-09-22) |
-| 8 editor: checklist mode | F114 | no | after F113, B041, F122 and B065; B065 is the core's split at an item's end, recorded one position off (found reviewing F114, 2026-09-22) |
+| 8 editor: checklist mode | F114 | no | done; landed in f91e5054, after F113, B041, F122 and B065; B065 is the core's split at an item's end, recorded one position off (found reviewing F114, 2026-09-22) |
 | 9 sync surface and the copy notice, **and the timer that runs a pass** | F115 | no | done; before it the shell ran no pass after `Open`, so nothing synced while the app was open (found on a phone, 2026-09-22) |
-| 9b the copy review's third outcome: keep the copy, trash the note | F127 | no | after F115; the Dart client offered three outcomes and F115 shipped two (2026-09-22) |
+| 9b the copy review's third outcome: keep the copy, trash the note | F127 | no | done; landed in d04fe2ba; the Dart client offered three outcomes and F115 shipped two (2026-09-22) |
 | 10 pictures: the core half | F104 | in full | done |
-| 10 pictures: the wire half — per-picture delivery state, and the event that says a picture arrived | F125 | in full | after F104, before F116; absorbs T049 (2026-09-22) |
-| 10 pictures: the shell's half | F116 | no | after F110 and F125 |
+| 10 pictures: the wire half — per-picture delivery state, and the event that says a picture arrived | F125 | in full | done; landed in e9f2ba17; absorbs T049 (2026-09-22) |
+| 10 pictures: the shell's half | F116 | no | done; landed in 76ed6ddf |
+| 10b core: park the transfer pass at the network, and serve commands meanwhile | F150 | in full | done; landed in b76b8adb; before F117 |
+| 10c core: park the record pass at the network, and refresh an open note in its page's step | F151 | in full | at review; after F150, before F117 |
+| — core: the browser check keeps its schema version in step with the migrations | T091 | its check | done; landed in 84607642; before F117 |
+| — sync surface: the headline says changes are waiting while an edit is unsealed | U018 | no | done; landed in 08814195 |
+| — core: keystrokes reaching the core after their note's purge are lost and said | U016 | in full | ready; after B119 and F151 |
+| — the lane keeps moving while more pictures download than frb has workers | B169 | no | backlog; after F151, before F117 (found in F151's review, 2026-09-26) |
 | 11 close | F117 | the golden-path scenario | last; needs 5-10, 6b-6e, 7b and B070 (the open editor redraws nothing while the keyboard composes - a remote edit, an indent - found on the phone 2026-09-23; it breaks the second-device criterion below); makes `mobile/` the client and freezes `frontend/` as a reference rather than deleting it (the maintainer, 2026-09-22) |
 | 12 iOS | F037 | no | after this task |
 
