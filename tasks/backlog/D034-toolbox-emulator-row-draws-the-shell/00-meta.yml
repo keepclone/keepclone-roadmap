@@ -4,7 +4,7 @@ status: backlog
 epic: E06
 milestone: v2.1
 abstract: >-
-  doc/toolbox.md's "The shell on the emulator, against the packed release library" says the probe mobile/lib/main.dart draws asks the core its questions (the phase, ServerInfo, an account made and adopted) and that a relaunch settles at "enrolled, not open"; main.dart has drawn the whole shell since F111 (PhaseRoute to the connect screen or the notes list, a probe only while the core starts or fails), so the row's checks name screens that are gone
+  doc/toolbox.md's "The shell on the emulator, against the packed release library" says the probe mobile/lib/main.dart draws asks the core its questions (the phase, ServerInfo, an account made and adopted) and that a relaunch settles at "enrolled, not open"; main.dart has drawn the whole shell since F111 (PhaseRoute to the connect screen or the notes list, and since B048 the start screen while the core starts or fails, with no probe left), so the row's checks name screens that are gone
 components:
   - meta
 depends_on: []

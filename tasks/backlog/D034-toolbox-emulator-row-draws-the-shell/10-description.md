@@ -7,9 +7,11 @@ release library* says a probe drawn by `mobile/lib/main.dart` asks the
 core its questions (the phase on launch, `ServerInfo`, an account made
 and adopted, the account opened), and that after a force-stop the
 phase has to settle at `enrolled, not open`. `main.dart` has drawn the
-whole shell since `F111`: the connect screen or the notes list, with a
-probe only while the core starts or when it will not. The row's checks
-name screens that are gone.
+whole shell since `F111`: the connect screen or the notes list, and
+since `B048` the start screen (`mobile/lib/start_screen.dart`, no
+probe) while the core starts or when it will not. The row's checks
+name screens that are gone. The two other stale probe mentions in
+`mobile/` are `B177`'s.
 
 # Context
 

@@ -1,17 +1,20 @@
 id: B177
-title: "Keep a failed phase read from passing for a refused start, and drop the two stale probe mentions"
+title: "Keep an error after the start landed from passing for a refused start, and drop the two stale probe mentions"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E03
+milestone: v2.1
+abstract: >-
+  PhaseRoute's _attempt in mobile/lib/main.dart catches every error from the start, the phase read after it and the setState that draws the phase alike, so an error after the start has landed is logged as "a start was refused", classified by StartStop.of and may send the start again; and two lines still name the start probe B048 removed (sync_presence.dart's readStatus comment, auth.md's phase diagram for Phase_Open)
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 2
+confidence: 7
+ease: 8
+ICE: 112
+evidence_confidence: 8
+consistency: 7
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in main.dart, sync_presence.dart and auth.md at dcb097be with no user interaction on this task; whether a phase read that throws stays inside the start's try (the recommended default) or gets a handling of its own, and what the readStatus comment names as reporting a core that stops answering mid-session, are open. Answered in preparation, it is a 4.
