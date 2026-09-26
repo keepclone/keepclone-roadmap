@@ -1,17 +1,20 @@
 id: D034
 title: "Make the toolbox's emulator row describe the shell main.dart draws"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E06
+milestone: v2.1
+abstract: >-
+  doc/toolbox.md's "The shell on the emulator, against the packed release library" says the probe mobile/lib/main.dart draws asks the core its questions (the phase, ServerInfo, an account made and adopted) and that a relaunch settles at "enrolled, not open"; main.dart has drawn the whole shell since F111 (PhaseRoute to the connect screen or the notes list, a probe only while the core starts or fails), so the row's checks name screens that are gone
+components:
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 2
+confidence: 8
+ease: 8
+ICE: 128
+evidence_confidence: 9
+consistency: 4
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The row and main.dart are read at 0607bb0f (the row is unchanged on F117's branch); what a relaunch should show now in place of "enrolled, not open", and whether the row folds into the golden-path row, was not put to anyone. Answered in preparation, it is a 4.

@@ -78,6 +78,41 @@ The race predates `B130`. Before `B130`, every dispatch raced as well.
   the status and the notices. This is a second source of the same
   announcement.
 
+## Since B169: option (d) no longer orders start() against dispatch
+
+Added 2026-09-26; the preparer re-reads the premise above, which was
+read at 26eabe0. `B169` made `dispatch` a `pub async fn`, so frb
+generates it as `wrap_async` and runs it on its tokio runtime, while
+`start` is still a `wrap_normal` job on the thread pool. The two no
+longer share a pool, and "both are separate jobs on frb's worker
+pool" in the path above is out of date.
+
+```yaml
+at 0607bb0f:
+  core/bindings/flutter/src/frb_generated.rs:276 dispatch: wrap_async
+  core/bindings/flutter/src/frb_generated.rs:552 start: wrap_normal
+  core/bindings/flutter/src/actor.rs:189-202 start (sync, holds the
+    slot across resubscribe); :209-217 async dispatch (the guard
+    dropped before the await)
+  core/doc/architecture/bindings.md:578-581 "A handler inside the
+    binding that spawned every dispatch on one thread in order would
+    keep the order and the process lifetime both; a one-worker thread
+    pool would not, since dispatch is not a pool job."
+  core/doc/architecture/bindings.md:599-602 "It does not order
+    start()": a pool job, outside the queue and apart from the runtime
+    dispatch runs on
+```
+
+So shape (d) as written, a one-worker pool, orders nothing between
+`start()` and `Command.start` any more: the two run on different
+executors. What would still order them is a handler that runs `start`
+and every `dispatch` through one ordered executor (the page's "spawned
+every dispatch on one thread in order"), which is a different and
+larger change than (d)'s price above, or one of the other two shapes.
+The abstract's closing sentence ("A one-worker frb handler ... would
+close it") is kept as what was believed at filing, and no longer
+holds.
+
 ## Neighbours
 
 - `T052`: `start()` holds the `ACTOR` lock across the re-subscribe's

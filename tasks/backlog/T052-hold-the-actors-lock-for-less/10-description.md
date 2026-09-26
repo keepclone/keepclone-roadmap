@@ -44,6 +44,19 @@ waits on it) is unchanged. `B137` orders `start()` against the first
 command, and whichever of the two is prepared second re-reads the
 other.
 
+Since `B169` (added 2026-09-26): `dispatch` is a `pub async fn` on
+frb's tokio runtime, and takes the slot's lock only to clone the actor
+(`core/bindings/flutter/src/actor.rs:209-217` at 0607bb0f; the guard is
+dropped before the await). A dispatch that meets the lock while
+`start()` holds it across a re-subscribe (`actor.rs:189-202`) now
+blocks a tokio runtime worker instead of a pool worker, for the same
+length of time. No worse than before, and already said on the page
+(`core/doc/architecture/bindings.md:588-592`, "except while `start()`
+holds the actor's slot across a re-subscribe, when a dispatch blocks a
+runtime worker on that lock instead of a pool worker (T052)"). The
+line numbers in the block above are 26eabe0's and earlier; the
+preparer re-reads them.
+
 # Goal
 
 A resubscribe waits on the actor without holding the door shut behind

@@ -1,17 +1,24 @@
 id: D033
 title: "Take the Dart client out of ADR-0020's, ADR-0027's and ADR-0041's status sentences"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E06
+milestone: v2.1
+abstract: >-
+  Three accepted records still give the frozen Dart client as a status: ADR-0027's built_note says "the Dart client's gate and keep-both are built", ADR-0041's says "the Dart client pads nothing", and ADR-0020's 2026-09-16 revision says "The Library section below describes the Dart client being replaced"; built_note is the core's and the shell's state now, and a record states the target, not the transition
+components:
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 2
+confidence: 8
+ease: 9
+ICE: 144
+evidence_confidence: 10
+consistency: 5
+derives_from:
+  - ADR-0027
+  - ADR-0041
+  - ADR-0020
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The three sentences are read at the lines on main and F117's branch; status sentences in records are removed on the maintainer's word, which was not asked, and whether ADR-0027's gate and keep-both are built in the core (its built value) is to be read in preparation. His yes and that read raise it.

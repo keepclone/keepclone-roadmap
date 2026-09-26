@@ -18,6 +18,7 @@ consistency: 7
 derives_from:
   - ADR-0038
 created: 2026-09-25
+updated: 2026-09-26
 ai_confidence: 2
 ai_confidence_reason: >-
-  The two pool jobs, the lock and the dropped sink are read at the line at 26eabe0 and bindings.md already states the gap; the race was not reproduced, and the fix is a choice (option d, or start() awaited ahead of the queue, or a re-announce) that B130 left to the maintainer. His choice and a reproduction on a re-subscribe raise it.
+  The two jobs, the lock and the dropped sink are read at the line at 26eabe0 and bindings.md already states the gap; since B169 dispatch runs on frb's async runtime and start on its pool, so option (d) as written no longer orders them (see the 2026-09-26 section) and the premise needs re-reading. The race was not reproduced, and the fix is a choice (an ordered executor for both, start() awaited ahead of the queue, or a re-announce) that B130 left to the maintainer. His choice and a reproduction on a re-subscribe raise it.

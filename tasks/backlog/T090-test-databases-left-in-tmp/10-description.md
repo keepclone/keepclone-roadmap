@@ -43,6 +43,10 @@ private copies of the same helper:
   keepclone-storage/tests/storage.rs:15-25 (has a remove(), called by
     some tests, not all)
   keepclone-storage/src/lib.rs:267-278 (a_file, a unit test's)
+  keepclone-core/tests/application_record.rs:888-899 (a_file, added
+    by F151's tests; at 0607bb0f): "keepclone-record-<pid>-<n>.sqlite",
+    clears the file, -wal and -shm before handing the path out, never
+    after
 already right:
   core/bindings/flutter/src/actor.rs:452-480 Database: removes its
     file and both companions in Drop - the shape this task spreads

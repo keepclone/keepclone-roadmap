@@ -40,6 +40,32 @@ restore is the list's `core.restore`, as `_trashSelection`'s undo is.
 Delete forever from a trashed note's sheet is out of scope: it cannot
 be undone, and its dialog says so.
 
+## Widened, and moved to v2.0, on 2026-09-26
+
+Filed in v2.1 at `B106`. `F117`'s execution found the same gap from
+the golden path (its `50-result.md`, Findings to file, 1: "the list
+shows no 'Note moved to trash' with Undo. Keep shows exactly that, and
+`frontend/` did (its golden path asserted it)"). The old client had
+the notice, so version 1 keeps it: the task moves to v2.0, and the
+port of the golden path takes back the check the old one made.
+
+```yaml
+at 0607bb0f:
+  mobile/lib/notes/editor/note_editor_screen.dart:799-823 _trash:
+    unchanged in shape - confirm, trashIt(), Navigator.pop(), nothing
+    said after
+  frontend/tool/golden_path_check.py:111 TRASH_NOTICE = "Note moved to
+    trash"; :1028 ok("the note was moved to the trash, with an undo
+    offered")
+on F117's branch (845a04b4):
+  mobile/tool/golden_path_check.py:906-952 the delete step: confirms
+    "Delete note?" and checks the note left the list; no notice, no
+    Undo checked
+```
+
+`F117` is a dependency only because the golden path this task extends
+lands with it.
+
 ## Open question: how the list learns the editor trashed
 
 ```yaml
@@ -83,6 +109,9 @@ every device.
   code.
 - `mobile/doc/architecture/editor.md` (the more sheet's Delete) says
   what follows the trash, and why.
+- `mobile/tool/golden_path_check.py`'s delete step checks the notice
+  and its Undo, as the old client's golden path did, and passes on the
+  emulator.
 - The mobile gate in `CLAUDE.md` is clean.
 
 # Evidence
@@ -97,3 +126,6 @@ every device.
   `_offerUndo`, `_pushAndDrainOnReturn`
 - Keep: the editor's Delete closes the note and the list offers Undo
   in a snackbar (`B106`'s description)
+- `F117`'s `50-result.md`, Findings to file, 1
+- `frontend/tool/golden_path_check.py:111, 1028` (0607bb0f);
+  `mobile/tool/golden_path_check.py:906-952` (845a04b4)
