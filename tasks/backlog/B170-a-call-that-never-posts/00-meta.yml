@@ -1,0 +1,17 @@
+id: B170
+title: "End a pass whose spawned call never posts its answer"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-26
+ai_confidence:
+ai_confidence_reason:
