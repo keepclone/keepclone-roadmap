@@ -108,7 +108,11 @@ restored; green after.
 
 ## Tip
 
-`1977983f`, one commit on the branch. 1384 passed / 0 failed / 53
+`63da9fb5`, one commit on the branch. 1384 passed / 0 failed / 53
 ignored; fmt and clippy clean; every Definition-of-done line as
 expected (50-result.md). The commit hook's `cairn arch check` printed
 the base's 10 slice notices, as F151 recorded.
+
+Review (1977983f): accept, no defects. The lead changed one word in the
+take_changed_open_notes comment ("a step has changed") and amended it;
+tip 63da9fb5.

@@ -1,7 +1,7 @@
 # U016 result
 
 Branch `doc/U016-keystrokes-queued-behind-a-purging-pass`, base
-`38031365`, tip `1977983f` (one commit, `Closes U016`).
+`38031365`, tip `63da9fb5` (one commit, `Closes U016`).
 
 ## Commit
 
