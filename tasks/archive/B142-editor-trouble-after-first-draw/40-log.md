@@ -118,3 +118,78 @@ cairn arch check                   10 findings (unused)   (as at base)
 - `_holdInTrouble` also logs nothing once the editor is locked: the
   plan's SD has a hold failing after the lock as "already locked", and
   a warning there beside the severe is noise.
+
+## Review round 1 (on 3a64905)
+
+The lead's calls, taken as theirs:
+
+- **The fields keep what they show under the lock, and that is
+  right**: a locked note still allows selection, so what the core lost
+  stays visible to be copied out; putting the field back would destroy
+  the only copy. Written into `_putBack`'s doc and the lock section;
+  the finding locked_field_keeps_the_lost_character is dropped.
+- **Lock by the error, not by which ask met it** — overrides plan
+  defaults 5 and 6. `CoreUnavailable(stopped)` lasts for the process,
+  so a hold or a picture that met it first left the editor editable and
+  the next keystroke went into it, lost. `_holdInTrouble` locks on
+  `CoreUnavailable` and warns once otherwise; `_picture` gains an
+  `on Object` that locks and rethrows.
+- Nits: `_couldNotOpen` drops `trouble != null ||` (redundant with
+  `unreadable`); the lock section says precisely what is said before
+  the first draw (Delete and Labels say the lock's sentence; B140's).
+  D3 left as a finding for the lead; `_allButClose` noted for B153.
+
+Rebased onto a556344, then 9b04aae (core only). The first round's
+commits were split so `Closes B142` stays on the tip only.
+
+### Knobs
+
+`open_note_editor_test`'s `_Core` gains `answersHoldsOtherwise` (a
+hold answered with `Reply.done`): the "logs once at warning" test now
+needs a hold failure that is not `CoreUnavailable`.
+`note_pictures_test`'s `_Note` gains `attachThrows`, as `removeThrows`
+beside it.
+
+### Red at the round-1 tip (tests in, lib as at 3a64905)
+
+`+223 -4: Some tests failed.` over the three editor test files:
+
+```text
+unit  a caret hold that meets it first locks ...   1914  Expected: false  Actual: <true>
+unit  a picture whose attach meets it locks ...    1935  Expected: false  Actual: <true>
+pics  a picture that meets a stopped core ...      Found 0 widgets with text
+                                                   "That picture could not be attached."
+                                                   (unlocked, all three thrown: "3 pictures ...")
+screen a caret hold that meets it first says so    Found 0 widgets with text
+                                                   "The app could not reach its own core, so ..."
+```
+
+One existing test went red with the fix: pictures' "a delete that
+throws is logged as severe, with what it threw" (`records.single`
+found two: the lock logs the same failure under `OpenNoteEditor`). It
+now picks the `NotePictures` record; its checks are otherwise
+unchanged.
+
+### Green, mutation
+
+Three files green: `00:11 +227: All tests passed!`. Mutation — the
+hold's `CoreUnavailable` arm and `_picture`'s `_inTrouble` both
+dropped: `+223 -4`, the same four tests red. Reverted.
+
+### Gate at 2ad2b39b (on 9b04aae)
+
+```text
+cd mobile && fvm dart format .     Formatted 215 files (0 changed)
+cd mobile && fvm flutter analyze   No issues found! (ran in 3.5s)
+cd mobile && fvm flutter test      00:55 +1592: All tests passed!
+grep -n "drawn nowhere" open_note_editor.dart        nothing
+grep -n "Timer\|Duration" open_note_editor.dart      nothing
+git diff --stat 9b04aae -- core/ mobile/packages/ mobile/lib/core/
+  mobile/lib/sync/ mobile/test/support/ frontend/
+  mobile/lib/notes/editor/note_pictures.dart mobile/lib/notes/pictures/
+                                                     empty
+cairn arch check                   10 findings (unused)   (as at base)
+```
+
+## Lead, before accept
+- The lead rewrapped one 84-column doc line (_putBackBody) in agent1: 6c6ace0 -> 2ad2b39b; no other change, the gate at 6c6ace0 stands. Two review rounds: accept after fixes, then accept.
