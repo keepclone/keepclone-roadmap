@@ -1,0 +1,21 @@
+id: B048
+title: "Try the start again when the phone's keystore is slow, and say why it stopped"
+status: ready
+epic: E03
+milestone: v2.0
+abstract: >-
+  A keystore that does not answer within 5 s at start - an ordinary phone after boot or under memory pressure - lands on a screen that prints the refusal and offers nothing; the shell now sends the start again on its own twice, then offers Try again, and says in a sentence why each kind of refusal stopped it. The way off a device whose database will not open splits to a v2.1 task of its own
+components:
+  - mobile
+depends_on: []
+impact: 7
+confidence: 8
+ease: 7
+ICE: 392
+evidence_confidence: 7
+consistency: 8
+created: 2026-09-22
+updated: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Prepared on 2026-09-26 against the route, the adapter, the core's Start and the plugin's worker, with no user interaction on this task: the split of the way-off half, the retry count and pauses, one start per Try again and the sentence table are the preparer's recommendations awaiting the maintainer's veto; the emulator step is untried. The maintainer's yes to the veto list would raise it.
