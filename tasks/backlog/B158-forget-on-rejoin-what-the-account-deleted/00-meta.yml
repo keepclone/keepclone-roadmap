@@ -10,9 +10,9 @@ components:
 depends_on: []
 impact: 6
 confidence: 7
-ease: 5
-ICE: 210
-evidence_confidence: 8
+ease: 4
+ICE: 168
+evidence_confidence: 9
 consistency: 4
 derives_from:
   - ADR-0013
@@ -20,4 +20,4 @@ derives_from:
 created: 2026-09-26
 ai_confidence: 3
 ai_confidence_reason: >-
-  The gap is stated by doc/architecture/sync-loop.md and confirmed at the line in the core (rejoin.rs keeps everything and says no reconciler is needed) and in the old client's RejoinReconciler; not reproduced against a stack, and whether the server takes a push for a collected id as a new record, and what the shell says when a note goes, were not checked. A live_sync test that resurrects a purged note raises it.
+  Grounded in the code at a556344: rejoin.rs marks nothing, pull_to_drain has no absence step, and the backend stores a push under a collected id as a new record (SyncService: a collected tombstone refuses nothing); the design follows the old client's RejoinReconciler and ADR-0013. Capped at 3 because nothing was put to the maintainer yet: where the mark lives (a mark per note that survives a resumed re-read, migration 0007 and an ADR-0003 revision, recommended; or ADR-0003's restart-from-zero row) and the defaults in 10-description.md; the answer raises it to 5. Not reproduced by a run: the red test is the plan's first step.
