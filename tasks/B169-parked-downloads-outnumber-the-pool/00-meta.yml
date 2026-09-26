@@ -1,0 +1,24 @@
+id: B169
+title: "Keep the lane's commands moving while more pictures download than the phone has cores"
+status: ready
+epic: E01
+milestone: v2.0
+abstract: >-
+  Since F151 the Dart client sends Devices, RevokeDevice and AttachmentBytes outside its ordered lane and the core parks each on its call, but the binding's dispatch is a synchronous frb function that blocks one of frb's num_cpus pool workers until the network answers; a screen of tiles whose pictures are not on the phone parks more downloads than the pool has workers, and the ordered lane's next command - a keystroke, a pin - queues behind them until enough answer, up to a picture's 2-minute bound
+components:
+  - mobile
+  - core
+depends_on:
+  - F151
+impact: 7
+confidence: 7
+ease: 6
+ICE: 294
+evidence_confidence: 8
+consistency: 6
+derives_from:
+  - ADR-0038
+created: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in F151's branch at e73c8372 and in the vendored frb 2.13.0 and threadpool 1.8.1 (the pool is num_cpus workers; a pub async fn runs on the default handler's existing tokio runtime), but prepared with no maintainer interaction: the async dispatch is taken as the default and awaits the lead's veto, and the stall is read, not reproduced on a phone. The maintainer accepting the shape, and the plan re-read against F151's landed sha, raise it.
