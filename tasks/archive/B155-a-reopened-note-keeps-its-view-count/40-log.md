@@ -77,3 +77,23 @@ Restored; green again.
 ## Tip
 
 9602d0cc on fix/B155-a-reopened-note-keeps-its-view-count.
+
+## Review round 1 (lead, on 9602d0cc)
+
+- `Start`'s floor raise was pinned by no test: `close_every_editor`
+  clearing the logs instead of retiring them left keepclone-core green.
+  Added `a_keystroke_drawn_before_a_start_and_a_reopen_is_refused`
+  (draw 0, `Start`, a pull lands, `OpenNote`, edit at 0). With that
+  mutation applied it is the one test red in the package ("not
+  refused: Edited { .. caret: Some(9) }"); reverted, green.
+- "No view number is issued twice in a process" was false as written:
+  two notes each answer 0 on a first open. Reworded to "for a note in
+  a process" in editor.rs, view_log.rs and application-api.md, and in
+  the commit subject.
+- The backspace reopen test now asserts it drew view 0, as its sibling
+  does.
+- Definition of done rerun: fmt and clippy clean; 1302 passed, 0
+  failed, 49 ignored; reopen 5, reset 6; greps and the diff stat empty.
+- Amended into one commit; tip c3a66d67.
+- Review round 2 (c3a66d67): accept. The lead rewrapped one line of
+  application-api.md over 80 columns and amended it in; tip d4517683.
