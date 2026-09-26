@@ -23,18 +23,26 @@ round trip".
 
 ## The window
 
-Until `F151`, `Application::pass` holds the core across the whole
-record pass and the open-note refresh runs after it, so everything
-sent after `SyncPass` waits and a purge can cost what a pass lasts.
-`F151` parks the pass at the network and runs the refresh at the end
-of every step (its D2, D11). Keystrokes typed while the pull is out
-are served and are in the row the copy is taken from. What is left is
-what reaches the core **after the page's step**: keystrokes the shell
-sent between that step and the editor going `gone` — `NoteChanged`,
-then `Note` → `NoteNotOpen`, `OpenNote` → `NoSuchNote`, each one
-bridge round trip. At typing speed that is a character or none.
-`F151`'s acceptance criteria update this section with the window it
-landed.
+`F151` parked the record pass at the network: `SyncPass` answers
+`Accepted`, every other command is served while a page or a push is
+out, and each step ends in the open notes' refresh, with no command
+served between the step's transaction and it
+(`application/record.rs`). Keystrokes typed while the pull is out
+are served, merged into the note's row, and are in the row the copy
+is taken from. What is left is what reaches the core **after the
+page's step**: keystrokes the shell sent between that step and the
+editor going `gone` — `NoteChanged`, then `Note` → `NoteNotOpen`,
+`OpenNote` → `NoSuchNote`, each one bridge round trip. At typing
+speed that is a character or none.
+
+`F151`'s `a_tombstone_drops_the_session_in_the_step_of_its_page`
+(`core/crates/keepclone-core/tests/application_record.rs`) holds the
+page carrying the tombstone with `a_pass_holding` and pins the second
+half of the boundary: a `Note` read after the page's step answers
+`NoteNotOpen`, `NoteChanged { Remote }` precedes the `PassFinished`,
+and the copy holds what was typed before the pass. The first half —
+an `Edit` dispatched *while* the page is held landing in the copy —
+is this task's, over the same harness.
 
 ## When it can happen at all
 
