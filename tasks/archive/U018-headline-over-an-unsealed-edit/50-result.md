@@ -2,7 +2,8 @@
 
 ## Commit
 
-afece3e4 on `feat/U018-headline-over-an-unsealed-edit`, over d4517683:
+08814195 on `feat/U018-headline-over-an-unsealed-edit`, over 5c8360cf
+(08a435f3 with two ADR-0032 wording fixes amended in by the lead):
 
 ```text
 fix(sync): say changes are waiting while an edit is not sealed yet
@@ -47,8 +48,9 @@ mobile/test/sync/sync_words_test.dart: group "work owed that no row
   holds, online and idle" — unsealed edit, picture owed, never synced,
   activity still named over the flag
 mobile/test/sync/sync_status_action_test.dart: arrow for the unsealed
-  edit (badge hidden) and for a picture owed; the arrow still while
-  uploading pulses; tooltip and semantics value
+  edit (badge hidden) and for a picture owed; the idle arrow still over
+  work owed and over queued rows, while uploading pulses; tooltip and
+  semantics value
 mobile/test/sync/sync_screen_test.dart: online, the waiting headline
   above B138's line, "Everything is synced" nowhere
 mobile/doc/architecture/sync.md:
@@ -58,11 +60,14 @@ mobile/doc/architecture/sync.md:
   "A picture not uploaded yet…": in the headline, tooltip and glyph as
   a fact through the flag, not on the badge, never a number
 doc/adr/0032-what-the-app-says-about-sync.md:
+  §1: changes waiting are said by the glyph and the sentence, with no
+  count, and by the badge's count where rows are queued
   revised: + 2026-09-26; two alternatives (rows alone; a count of
   unsealed edits); the table's first row "nothing owed" and a new row
   "idle, no row queued, work owed"; a sentence defining work owed; a
   "Cost accepted" bullet (a picture on its way keeps the icon off the
-  check); the 2026-09-26 Revisions entry as the plan drafted it
+  check); the 2026-09-26 Revisions entry as the plan drafted it,
+  without its sentence on the earlier client
 ```
 
 ## Tests
@@ -70,10 +75,15 @@ doc/adr/0032-what-the-app-says-about-sync.md:
 - Base d4517683: 1592 passing. The new claims run there: 8 red, each
   for the named reason (see the log); one guard (`an activity is still
   named over it`) green by design.
-- Tip: `fvm dart format .` 0 changed; `fvm flutter analyze` No issues
-  found; `fvm flutter test` 1601 passing; `cairn adr check` no
-  findings; the Definition-of-done greps as expected; `core`,
-  `frontend`, `mobile/lib/core`, `mobile/packages` untouched.
+- Tip 08a435f3 over 5c8360cf: `fvm dart format .` 0 changed; `fvm
+  flutter analyze` No issues found; `fvm flutter test` 1601 passing;
+  `cairn adr check` no findings; the Definition-of-done greps as
+  expected; `core`, `frontend`, `mobile/lib/core`, `mobile/packages`
+  untouched against 5c8360cf.
+- Mutation: `working` as `activity != idle || queued > 0` in
+  `sync_status_action.dart` fails "the arrow over work owed stands
+  still, and uploading pulses" (queued 2: expected opacity 1.0, got
+  0.675); reverted.
 - Not run: the emulator steps below — for the next APK batch.
 
 ## Emulator steps (U018)
@@ -95,6 +105,11 @@ Main's `.so` serves; no core change.
 6. Emulator network speed low, attach a picture: the arrow while
    *Pictures waiting to go out* lists the note, the check once its card
    is gone.
+7. The arrow that never settles: emulator network speed low, attach a
+   picture, delete it from the note before it goes up, and stay online
+   for two cadences. Expected: the cloud with a check, "Everything is
+   synced", and no *Pictures waiting to go out* section. An arrow that
+   stays is a pending blob no note names still holding the flag.
 
 ## Documentation
 

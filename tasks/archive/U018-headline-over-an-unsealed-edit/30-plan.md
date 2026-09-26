@@ -108,7 +108,7 @@ tests today: none asserts the online unsealed pair; sync_words_test
   :42-85 (blocked health) pin the neighbours
 ADR-0032: nothing depends on it (cairn adr graph); ADR-0037 r5 reads
   the flag for the exit question, which does not move; it binds no
-  mobile path (F117/D013 own that)
+  mobile path (F117 moves ADR-0032's binds)
 ```
 
 ## Implementation Strategy

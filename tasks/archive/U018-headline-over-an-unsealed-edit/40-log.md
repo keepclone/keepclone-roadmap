@@ -81,3 +81,38 @@ d4517683). At the tip: format 0 changed, analyze clean, 1601 passing
 grep as expected, `git diff --stat d4517683 -- core frontend
 mobile/lib/core mobile/packages` empty. The commit hook's ten
 `may_depend_on` notices are on core slices this task does not touch.
+
+## Review round 1 (lead, on afece3e4)
+
+- **Base is now 5c8360cf** (main moved: B158, core and core docs only).
+  Rebased with no conflict.
+- **Test gap closed.** Nothing pinned that the idle arrow over queued
+  rows stands still. "the arrow over work owed stands still, and
+  uploading pulses" gains a `queued: 2` case. Checked by mutation:
+  `working` as `activity != idle || queued > 0` failed it (expected
+  opacity 1.0, got 0.675), then reverted. The count stays 1601: the
+  case sits inside an existing test.
+- **Emulator step 7** added to the result: the arrow that never
+  settles (the plan's first Risk).
+- **ADR-0032, inside the authorised revision:** the 2026-09-26 entry
+  loses its sentence on the earlier client's window (the maintainer's
+  2026-09-23 ruling keeps an earlier client out of ADRs); the
+  reasoning that the 2026-09-16 entry was about pictures and a count
+  stays. "The flag now feeds those" reads "The flag feeds those". §1
+  now says the glyph and the sentence say changes are waiting, with no
+  count, and the badge counts where rows are queued. Nothing else in
+  the record moved.
+- **Attribution corrected in the plan:** its analysis said ADR-0032's
+  binds were "F117/D013"'s; F117 alone moves them. The log never named
+  either for binds.
+- Tip **08a435f3** over 5c8360cf, one commit, `Closes U018`. Full
+  Definition of done again: format 0 changed, analyze clean, 1601
+  passing, `cairn adr check` no findings, greps as expected, `git diff
+  --stat 5c8360cf -- core frontend mobile/lib/core mobile/packages`
+  empty.
+
+## Review round 2 (08a435f3): accept
+
+- Two wording nits fixed by the lead in agent1 and amended in: ADR-0032 §1
+  no longer says the sentence carries no count (it counts queued rows), and
+  the "now" in "What it reverses" is gone. Tip 08814195.
