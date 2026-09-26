@@ -194,3 +194,80 @@ gate after the rebase (agent2 target, every source touched):
 
 Tip: `0afa75b0`, base `d4517683`.
 
+## Review round 2: rebase onto `5c8360cf` (B158) and the fixes
+
+```yaml
+rebase: git rebase 5c8360cf, no conflicts; git asked for no hand merge.
+  push.rs merged textually: B158's awaits_reread guard sits at the top
+  of push(), before room() and so before any read_storage; the split
+  (storage_request / storage_answered) is only inside read_storage and
+  the transfer's 507 read, which is no push. fake_server.rs and sync.md
+  merged without conflict. B158's other keepclone-sync/src changes
+  (pass.rs, rejoin.rs, store.rs, apply.rs) touch no file of this
+  branch, so the live check was not rerun
+fixes (the lead's review, round 1):
+  stale_ticket_test: tests/application_transfer.rs
+    a_cancelled_passs_late_answer_is_not_taken_for_the_next_passs —
+    P1 uploads X, Background cancels it, X leaves its note, P2 parks
+    Y; P1's answer (X's 201) handed to arrived writes and raises
+    nothing, Y stays owed, P2 ends once under its own id with Y stored.
+    Mutation: the ticket check in Application::arrived removed -> red,
+    the late events were [NoteChanged, StatusChanged, PassFinished {3,
+    uploaded 1}] (X's 201 confirmed Y); restored
+  refused_sign_out (B168): the cancel moved into Session::closing(),
+    after close_every_editor succeeds and before into_account();
+    sign_out and the server's drop take its events, join and repair
+    use closed() as before (they never hold an open account).
+    tests/session.rs a_refused_sign_out_leaves_the_transfer_in_flight —
+    a trigger on the note's row makes the close's write fail; the
+    refused SignOut raises nothing and the call stays in flight; the
+    next SignOut raises [PassFinished Cancelled, PhaseChanged].
+    Mutation: the cancel put back ahead of closing() -> red, the
+    refused sign-out raised [PassFinished { command_id: 2, ended:
+    Cancelled }]; restored
+  docs: ADR-0038's Revisions entry no longer names F150; the
+    PassFinished row says first, ahead of PhaseChanged, on a sign-out
+    or a drop; bindings.md's history phrase gone, the 112-column line
+    and "each reply" re-wrapped; application_transfer.rs's separators
+    under 80; attachments.md's two dangling lines and application-api's
+    "no note id — a" re-wrapped; the session paragraph says a refused
+    sign-out leaves the pass in flight
+  commits: the fixes folded into their commits with fixup and
+    autosquash (sequence.editor=true); three commits kept
+gate (agent2 target, every source touched):
+  fmt --check, clippy -D warnings: clean
+  cargo test: 1338 passed, 0 failed, 52 ignored
+  attachments.rs diff against 5c8360cf: empty; TransferFinished 0;
+    block_on(dispatched) 0; PassEnded::Cancelled 1
+  codegen: 0 lines moved
+  mobile: format no change, analyze clean, +1593 all passed
+  cairn adr check no findings; arch check the 10 base notices; the
+    activity trap names the record pass
+```
+
+Tip: `086d6234`, base `5c8360cf`.
+
+## Rebase onto `08814195` (U018)
+
+```yaml
+rebase: git rebase 08814195, no conflicts; the series is now
+  19c23f2d refactor, c5f3c8a6 feat, b76b8adb doc (tip, Closes F150)
+seam_check:
+  mobile/doc/architecture/sync.md: U018's trap and owed-picture
+    paragraph and this task's guard paragraph merged textually; no
+    conflict markers, both present
+  mobile/test/sync: U018's tests name no transfer message; this task's
+    sync_clock_test answer (Reply.accepted) stands
+gate:
+  codegen: 0 lines moved
+  mobile: format no change, analyze clean, +1602 all passed (U018's
+    1601 and this task's clock test)
+  cargo test (agent2 target, every source touched): 1338 passed,
+    0 failed, 52 ignored
+  cairn adr check: no findings
+```
+
+Tip: `b76b8adb`, base `08814195`.
+
+Review round 2 (8a87dcba): accept. The lead re-wrapped one 100-column
+line in attachments.md and amended it into the doc commit; tip b76b8adb.

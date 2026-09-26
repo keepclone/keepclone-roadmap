@@ -2,8 +2,8 @@
 
 ## Commit
 
-Three commits on `feat/F150-park-the-transfer-pass`, over `d4517683`
-(`653c1b47`, `92d18c9a`, tip `0afa75b0`);
+Three commits on `feat/F150-park-the-transfer-pass`, over `08814195`
+(`19c23f2d`, `c5f3c8a6`, tip `b76b8adb`);
 the maintainer may land them as they are or squash them into the
 first message below.
 
@@ -17,7 +17,7 @@ doc(sync): say the transfer waits at the network, and what that settles
 Closes F150
 ```
 
-The full bodies are the commits' own (`git log d4517683..`).
+The full bodies are the commits' own (`git log 08814195..`).
 
 ## Summary
 
@@ -65,10 +65,14 @@ keepclone-core:
                  while an upload is out; lifecycle cancels before flush
   application/session.rs: take_call / arrived / call_in_flight; the
                  signed-out check on events and at arrived; sign-out and
-                 the server's drop cancel the pass
+                 the server's drop cancel the pass inside closing(),
+                 once the editors have closed, so a refused sign-out
+                 writes nothing (this fixes B168; the lead may cancel it)
   application/messages.rs: D3
   account/attachments.rs, account.rs: the step API, marks per step
-  tests: application_transfer.rs (new, 13), session.rs (+1 and the
+  tests: application_transfer.rs (new, 14, the stale-ticket test
+                 among them), session.rs (+2: sign-out cancelling, and a
+                 refused sign-out leaving the pass in flight; the
                  signed-out test on the event), the rest TransferFinished
                  -> the two_devices driver; live_attachments +1 (parked)
 bindings/flutter:
@@ -93,16 +97,28 @@ docs:
 
 ```yaml
 core (cargo test --no-fail-fast):   base 2ad2b39b: 1297 passed, 49 ignored
-                                    tip over d4517683: 1322 passed,
-                                    0 failed, 51 ignored (B155 adds 5)
-                                    (+20 tests; +2 ignored: the parked
+                                    tip over 08814195: 1338 passed,
+                                    0 failed, 52 ignored (+22 this task,
+                                    the rest B155's and B158's; +2
+                                    ignored of this task: the parked
                                     live test and the transfer
                                     measurement)
-mobile (fvm flutter test):          base +1592, tip +1593, all passed
+mutations, each red and restored:
+  the stale-ticket guard in Application::arrived removed ->
+    a_cancelled_passs_late_answer_is_not_taken_for_the_next_passs red
+    (X's 201 ended P2 with Y counted uploaded)
+  the sign-out's cancel put back ahead of closing() ->
+    a_refused_sign_out_leaves_the_transfer_in_flight red (the refused
+    SignOut raised PassFinished { Cancelled })
+mobile (fvm flutter test):          base 2ad2b39b +1592; tip over
+                                    08814195 +1602, all passed (U018's
+                                    1601 and this task's clock test)
 keepclone-sync tests/attachments.rs: unedited (git diff main empty), 45 passed
 live (own backend, keepclone-f150 on :8150): live_attachments 4/4 (the
   parked path included); live_sync 5, live_convergence 18,
-  live_account 6, live_session 2 — all green
+  live_account 6, live_session 2 — all green, run over 2ad2b39b; not
+  rerun after the rebases, which merged this branch's keepclone-sync
+  change (push.rs) textually and touched none of its other files
 tool/measure (release, own backend): all passed, 4 tests
 fmt, clippy -D warnings, flutter analyze (app and package): clean
 codegen then git status --porcelain core/bindings/flutter mobile/packages:
@@ -167,10 +183,18 @@ downloads_fixed_bound: a download's body keeps the fixed 2-minute bound;
 cancel_starves_slow_uploads: every departure from the app cancels the
   upload in flight, so a person who leaves more often than an upload
   takes never gets it up (ADR-0021; said in attachments.md)
-refused_sign_out_cancels: a SignOut refused because an editor would not
-  seal still cancels the transfer and raises PassFinished { Cancelled };
-  the account stays open and the next TransferPass starts again
+call_that_never_posts: a spawned call that never posts its answer — a
+  panic swallowed in its JoinHandle, or a call that never resolves —
+  leaves the pass in flight until Background, GoingAway or a sign-out,
+  so the schedule names no transfer for the rest of the time in the
+  foreground
+actor_tests_unbounded: the actor's tests call dispatch(..).unwrap() with
+  no bound, so a regression that stops the loop answering hangs the
+  suite instead of failing it
 ```
+
+A refused sign-out cancelling the transfer (B168) is fixed here, not
+filed: the lead may cancel B168.
 
 ## Follow-up
 
