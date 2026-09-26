@@ -4,7 +4,7 @@ status: backlog
 epic: E07
 milestone: v2.1
 abstract: >-
-  The notes list and its screens carry three copies of the same yes/no dialog, two private trouble widgets and, in the tests, three copies of the withholding fake core; one of each is what the next screen should find
+  The notes list and its screens carry three copies of the same yes/no dialog, two private trouble widgets and, in the tests, three copies of the withholding fake core; and "The app could not reach its own core. Try again." is written six times in mobile/lib, with B142 adding a seventh wording. One of each is what the next screen should find
 components:
   - mobile
 depends_on:
@@ -16,7 +16,7 @@ ICE: 126
 evidence_confidence: 9
 consistency: 8
 created: 2026-09-22
-updated: 2026-09-24
+updated: 2026-09-26
 ai_confidence: 3
 ai_confidence_reason: >-
-  The copies are named in F120's result, and the three added 2026-09-24 were read at the line at 6718c10; the editor's delete forever taking the list's words is a default the maintainer was not asked. Where each shared piece lives (a widget folder, test/support from F110) is for preparation.
+  The copies are named in F120's result, the three added 2026-09-24 were read at the line at 6718c10 and the six core-gone sentences at e185e52; the editor's delete forever taking the list's words, and the sentence joining this task's scope, are defaults the maintainer was not asked. Where each shared piece lives (a widget folder, test/support from F110) is for preparation.

@@ -59,10 +59,33 @@ in `mobile/test/support/` beside `fake_core_client.dart` (`F110`).
 `B048` changes what a refused start shows; if it touches `_Trouble`,
 whichever lands second works on the one widget.
 
+Added 2026-09-26: the sentence for a core that does not answer is
+written six times, and `B142` adds a seventh wording of the same fact.
+
+```yaml
+"The app could not reach its own core. Try again.", at e185e52:
+  mobile/lib/sync/sync_words.dart:249                  coreIsGone (public)
+  mobile/lib/notes/list/trash_actions.dart:195         _coreIsGone
+  mobile/lib/notes/labels/label_sheet_actions.dart:160 _coreIsGone
+  mobile/lib/notes/labels/labels_screen.dart:283       _coreIsGone
+  mobile/lib/notes/list/notes_list_screen.dart:913     _coreIsGone
+  mobile/lib/notes/editor/note_editor_screen.dart:410  _coreIsGone
+B142 (ready) adds the editor lock's "The app could not reach its own
+  core, so this note cannot be edited." - the same fact, with what it
+  means for the note
+```
+
+One constant says the fact, and a screen that has to add what it means
+for its own thing (the editor's lock) builds on it rather than
+re-spelling it. `sync_words.dart` already holds a public one; whether
+it stays there or moves beside the other shared pieces is for
+preparation. `B153` (the editor's ways out with the core stopped) will
+say it too; whichever of it and this lands second uses the one source.
+
 # Goal
 
-One dialog, one trouble widget and one withholding fake, each used
-wherever the copies were.
+One dialog, one trouble widget, one withholding fake and one spelling
+of the core-gone sentence, each used wherever the copies were.
 
 # Acceptance Criteria
 
@@ -72,6 +95,11 @@ wherever the copies were.
   the same thing as before, except the editor's delete forever, which
   asks the list's question.
 - One trouble widget serves both screens.
+- "The app could not reach its own core" is spelled once in
+  `mobile/lib`; every screen that says it, `B142`'s lock included if
+  it has landed, takes it from there, and each says the same words as
+  before (`grep -rn "could not reach its own core" mobile/lib` shows
+  one definition).
 - One withholding fake core in `mobile/test/support/`, used by the
   three tests; no test changes what it asserts.
 - `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean.

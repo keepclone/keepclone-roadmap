@@ -1,17 +1,20 @@
 id: T091
 title: "Keep the browser check's schema version from falling behind the migrations"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v2.1
+abstract: >-
+  check.mjs compares both workers' migrate() answer with its own SCHEMA_VERSION, a hand-kept copy of keepclone-storage's LATEST_VERSION; B143's migration 0006 (6b1e8dda) did not move it, so at main the browser check reports a correct migration as not at latest, and nothing in the ordinary gate noticed. Make them one source (the wasm binding reports the latest version) or have cargo test compare them. T027 moves the constant to 7 and fixes today's value, not the next migration's
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 10
+consistency: 7
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read at e185e52 and traced to the two commits; filed without the maintainer, and the shape (an exported version against a comparing test) is open. A choice between the two raises it.
