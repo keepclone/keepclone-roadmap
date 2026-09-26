@@ -1,0 +1,28 @@
+id: F151
+title: "Park the record pass at the network, and refresh an open note in its page's step"
+status: ready
+epic: E01
+milestone: v2.0
+abstract: >-
+  A record pass holds the core across every pull and push, so everything drawn from an answer waits for it, the activity is only reported after it ends, and the open note is refreshed after the whole pass; the invariants that make that safe (DeleteForever's stamp read, MoveNote, PurgeLabel, KeepCopyContent, the fork reset window, the one-pass guard) are argued from the hold rather than from one transaction; the pass becomes sans-IO steps on F150's shape, each ending in the open notes' refresh, the four read-before-write commands read their checks inside the transaction that writes, every transaction opens BEGIN IMMEDIATE, and Devices, RevokeDevice and AttachmentBytes are parked the same way
+components:
+  - core
+  - mobile
+depends_on:
+  - F150
+impact: 9
+confidence: 7
+ease: 1
+ICE: 63
+evidence_confidence: 9
+consistency: 5
+derives_from:
+  - ADR-0038
+  - ADR-0032
+  - ADR-0040
+  - ADR-0013
+created: 2026-09-26
+updated: 2026-09-26
+ai_confidence: 4
+ai_confidence_reason: >-
+  Prepared at d4517683 against F150's branch at fa6d34f6 (phase A only; phase B read from F150's plan); F1 put to the maintainer and answered on 2026-09-26 (one transaction per command, Storage::transaction IMMEDIATE, ADR-0038 unrevised), its code re-read at 08814195 with no read found that cannot move into its writing closure, so the Acceptance Criteria edit is grounded in the same pass. Ease fell from 2 to 1: F1 adds a phase (an engine entry for check-and-write, the move made one transaction, purge and keep-copy reads moved, the storage change and its test). Not 5: D2-D11 are defaults the maintainer has not yet confirmed at the gate, and F150's phase B has not landed; the plan is re-read against F150's landed sha before execution. The maintainer confirming D2-D11 and F150 landing as planned would make it a 5.

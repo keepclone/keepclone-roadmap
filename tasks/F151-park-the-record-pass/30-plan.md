@@ -9,73 +9,67 @@ async actor with `Envelope::Arrived` and tickets, the held-response
 harness) is not on the branch yet and is read from F150's `30-plan.md`
 D2-D6 and its log. **Before execution, re-read this plan against
 F150's landed sha**: every name below that F150 mints is F150's, and
-where F150 landed it differently, F150's shape wins.
-
-## For the maintainer, before `ready`
-
-**F1 is a fork with no obvious default** (below): how DeleteForever,
-MoveNote, PurgeLabel and KeepCopyContent are re-founded. The plan is
-written on the recommendation (B) and says what changes under A. D2-D11
-are defaults, each open to veto. The trap deletion (ADR-0032's "The
-activity is reported after the pass") and any ADR-0038 Revisions entry
-are the maintainer's to authorise at the lead's gate.
+where F150 landed it differently, F150's shape wins. F1 settled
+2026-09-26; its code re-read at `08814195`.
 
 ## Decisions
 
-### F1 The four read-before-write commands: one transaction, or one step (fork; recommended B)
+### F1 The four read-before-write commands: one transaction (settled, 2026-09-26)
 
-Each reads, then writes in a later transaction: the stamp, then
-`delete_record` (application/notes.rs:163-174); ranks note by note, a
-spread written one note per transaction, the three ids probed after a
-refusal (account/notes.rs:719-858, application/notes.rs:118-149); the
-label, then the labels record and the stripped notes in one write
-(application/labels.rs:192, account/labels.rs:131-148); the notice and
-both notes, then one write (application/rows.rs:105-127,
-account/copies.rs:52-73). Each doc argues "one command at a time, a pull
-only inside SyncPass" (notes.rs:114-117, 157-162; labels.rs:189-191;
-rows.rs:122-123; application-api.md:171, 192); ADR-0038 says each
-"reads in the transaction that writes". Under F150's D1 (sans-IO) a
-page is applied only in a step of its own, taken from the inbox after
-the command in front of it answered, and each of the four is a
-synchronous `fn` over `&mut Application`: no page lands between its
-read and its write, and the borrow checker says so, on the actor and
-in the worker alike.
+**Each of DeleteForever, MoveNote, PurgeLabel and KeepCopyContent reads
+its check inside the transaction that writes** (the closure
+`Storage::transaction` runs), and **`Storage::transaction` opens
+`BEGIN IMMEDIATE`** (`transaction_with_behavior(TransactionBehavior::
+Immediate)`, rusqlite 0.40), not deferred. ADR-0038 r8 and "One writer,
+and what it serialises" stand as written. Prepared recommending B; the
+maintainer chose A.
+
+Why. Two transactions protect a check only while nothing else can
+write between them. On the phone the one writer is a rule of the code,
+not of the file (WAL; `locking_mode = EXCLUSIVE` is set on wasm only),
+while the browser's pool VFS enforces it by lock. A check-then-act
+across a parked wait is exactly where a page lands, and a later change
+that parks or makes a helper async would break B with nothing at the
+call site to show it. A's rule, "the check is read inside the writing
+closure", is local and greppable, and the closure cannot await. Where a
+guarantee is needed, the database's is preferred. IMMEDIATE puts any
+read in a writing closure under the write lock from its first
+statement, for every writer written later; with one writer it costs
+nothing. **Rejected: B, one await-free step** (docs only, held by `&mut`
+and no `await`): cheaper and identical for the person, but it rests on
+how the owner schedules, which no call site shows.
 
 ```yaml
-A_one_transaction (ADR-0038's sentence, literally):
-  person: nothing visible
-  code:   engine calls that read inside the writing transaction: a
-          delete re-reading the stamp from the row; a move whose reads
-          and whole spread are one transaction (today one per note,
-          through sessions: a batched write like write_records); the
-          purge and the copy re-checking what they read (a moved row
-          refused); the move's refusal naming the id from its own reads
-  reader: four local arguments, each with a check this owner cannot fail
-  cost:   the restructuring of account/notes.rs, labels.rs, copies.rs
-          the description already feared; F151's largest part after
-          the steps
-B_one_step (recommended):
-  person: nothing visible
-  code:   docs only: "a command with no await runs whole inside one
-          step of the owner, and a pulled page is applied only in a
-          step of its own"; a test per command with a page applied in
-          the step before it
-  reader: one argument, stated in ADR-0038 and application-api.md and
-          cited by the four; held by the compiler (&mut, no await)
-  cost:   ADR-0038's "reads in the transaction that writes" becomes
-          "reads in the step that writes" (the maintainer's: ADR-0038
-          carries preference claims r1, r6); like A, it breaks only
-          under a second writer, which "To change" already calls the
-          decision over again
+# at 08814195 -> under A, every read inside the writing closure
+DeleteForever: note read, then delete_record's transaction (engine.rs:
+  734-752) -> the stamp read from the row in it
+MoveNote: rank_of x2, manual_order, write_rank one note per transaction
+  (account/notes.rs:719-858), first_missing re-reads after a refusal ->
+  existence, ranks, order, every rank in one; the refusal from its reads
+PurgeLabel: resolve_label, labels_view, record_ids, strip_notes, then
+  one write (labels.rs:192, 131-148) -> all in that write's
+KeepCopyContent: notice, refused_as_unwritable x2, content, dropped
+  addresses (rows.rs:105-127, copies.rs:52-73), then
+  write_copy_onto_note's one transaction (engine.rs:838-875) -> in it
 ```
 
-**Recommendation: B.** From the person's side the two are identical;
-A pays a restructuring for a check that cannot fail under the one
-owner F150 built, and the argument B states is exactly what F150's
-sans-IO shape makes the compiler hold. Under A, add to Files to Modify
-`keepclone-sync/src/engine.rs` (conditional delete, batched move),
-`account/notes.rs`'s move path, `account/labels.rs`, `account/copies.rs`,
-and one more checklist phase before phase C.
+**The checks read the row, not the session**, which is memory the
+transaction does not cover; every session operation commits its row, and
+the kept copy (B117) spares an open note the decode. **The shape** (the
+executor names it): one engine entry running a caller's check and
+writes in one closure over the open connection (a record, a note row,
+the labels record, the notices, the order via `note_index`; `merge_edit`,
+the tombstone, the notice's removal). The account's closure touches
+disjoint fields (`open_notes` beside `engine`), so its helpers become
+free functions, not `&mut self` methods; sessions written through are
+changed in memory inside it, as before each single write today.
+
+**Through `Storage::transaction` today**: every database access of the
+engine (84 sites in `keepclone-sync/src`, reads such as `held_notes`,
+`record_ids`, `fork_notices` included; `keepclone-core` has none of its
+own). Not through it, and unchanged: `get`/`set`, `schema_version`,
+`checkpoint`, `clear_account_data`, `migrations::apply`. Read-only
+engine calls take the write lock too; with one writer none contends.
 
 ### D1 The record pass as steps, on F150's shape (follows F150 D1, D2)
 
@@ -260,7 +254,9 @@ Engine first, with the drivers kept, so the sync crate's suite proves
 the split before anything parks; then the account's step path with the
 refresh per step; then the application's start, resume, coalesce,
 cancel and events; then the actor's deferred replies and the three
-parked commands; then the shell and the pages. Rejected on the way: a
+parked commands; then the four commands in one immediate transaction
+each (F1), proven against the parked pass; then the shell and the
+pages. Rejected on the way: a
 refresh deferred to the drain (the fork-reset window reopens); a status
 field instead of a schedule one (the clock reads the schedule);
 parking the exit flush (D5); a record budget (D6).
@@ -268,13 +264,18 @@ parking the exit flush (D5); a record budget (D6).
 ## Files to Modify
 
 ```yaml
+keepclone-storage/src/lib.rs, tests/storage.rs: IMMEDIATE, its doc (F1)
 keepclone-sync/src: pass.rs (RecordPlan, the step API, drivers, module
   doc), push.rs (push, room, deliver, answer_by_pulling, retry as
   stages), fetch.rs (refetch, fetch_records split; bootstrap a driver),
   transfer.rs (send_blob_deletes split, download_blob's halves public,
-  D8's doc), engine.rs, error.rs, lib.rs
+  D8's doc), engine.rs (and F1's one-transaction entry), note_index.rs
+  (the order over an open connection), error.rs, lib.rs
 keepclone-core/src/account.rs, account/notes.rs, labels.rs: the step
-  API, the refresh and strip per step; refresh_after gone; docs (F1)
+  API, the refresh and strip per step; refresh_after gone; F1: the
+  move path, purge_label, copies.rs, delete_record read in the closure
+keepclone-core/src/application/{notes, labels, rows}.rs: F1's refusals
+  from the one transaction (first_missing's second read gone), docs
 keepclone-core/src/account/attachments.rs, devices.rs, keys.rs (send):
   request and answer halves for the three parked commands (D7)
 keepclone-core/src/application.rs, application/{sync, status, editor,
@@ -316,16 +317,25 @@ Phase B, the facade and the actor (runs alone: D4 regenerates):
 6. The session: resume routing, the signed-out check at resume, a late
    answer after sign-out writing nothing.
 7. The actor: deferred replies by ticket; its test.
-8. The docs of the four commands per F1. Tests; regenerate; the core's
-   gates. Hand-off entry.
+8. Tests; regenerate; the core's gates. Hand-off entry.
 
-Phase C, the shell, the pages, the proof:
+Phase C, the four commands in one transaction (F1; core only):
 
-9. `syncPass()` reads `Accepted`; Sync now and Foreground's `passNow`
-   wait for a schedule read with `!passInFlight`; the clock frees its
-   guard at `Accepted`; the three commands off the lane (D7); D9.
-10. The pages and records (below); U016's window section.
-11. `live_sync` and the other live tests against a backend of one's
+9. `Storage::transaction` opens `BEGIN IMMEDIATE`, its doc saying why;
+   the storage test.
+10. The engine's one-transaction entry; the order via `note_index` over
+    the open connection, walked with the fill as a writer's is.
+11. The four per F1's table (the move one transaction, not one per
+    note); their docs and comments (the pages below); the tests; the
+    core's gates. Hand-off entry.
+
+Phase D, the shell, the pages, the proof:
+
+12. `syncPass()` reads `Accepted`; Sync now and Foreground's `passNow`
+    wait for a schedule read with `!passInFlight`; the clock frees its
+    guard at `Accepted`; the three commands off the lane (D7); D9.
+13. The pages and records (below); U016's window section.
+14. `live_sync` and the other live tests against a backend of one's
     own; the measurement; `50-result.md`.
 
 ### What the tests have to prove (claims, not recipes)
@@ -347,11 +357,17 @@ refresh in the step: a page that rewrites the open note: an Edit drawn
   change; a tombstone: the session is gone in the page's step, the copy
   holds every keystroke committed before the page, NoteChanged precedes
   PassFinished
-the four commands: with a page applied in the step before each,
-  DeleteForever of a note that page restored is NoteNotInTrash;
-  MoveNote beside a neighbour it deleted names the neighbour;
-  PurgeLabel of a label it restored is LabelNotInTrash; KeepCopyContent
-  whose note it deleted is NoSuchNote. Nothing written by any
+the four commands (F1): a page's answer queued at the step boundary
+  beside the command, in each order; check and act see one state:
+  DeleteForever / the note restored: NoteNotInTrash, or tombstoned and
+    the restore met as ADR-0013 says; MoveNote / the previous neighbour
+    deleted: NoSuchNote naming it and nothing written, or the move
+    written (a spread whole or not at all); PurgeLabel / the label
+    restored: LabelNotInTrash, or purged; KeepCopyContent / the note
+    deleted: NoSuchNote naming it, notice and copy as they were, or kept
+storage, immediate (native): while a closure has only read, a second
+  connection on the file (busy_timeout 0) cannot write; after the
+  commit it can. Red at the base (a deferred WAL reader blocks nothing)
 per step: a status read while the second page is held says
   Downloading; one while the push is held says Uploading; StatusChanged
   and NoteChanged arrive before PassFinished
@@ -396,9 +412,10 @@ core/doc/architecture/sync.md: "The pass" (steps with the network
   that applied it, not "in the same command"; the bounds trap's "a
   silent server holds the core" -> holds its pass
 application-api.md: the vocabulary (SyncPass -> Accepted, PassEnded::
-  Record, Schedule.pass_in_flight); "Why each shape" at lines 171 and
-  192, PurgeLabel's paragraph, the KeepCopyContent section: per F1; the
-  events section (per step; "at most one per open view per step"); what
+  Record, Schedule.pass_in_flight); "Why each shape" at 171, 192, 230:
+  read in the transaction that writes; MoveNote's "a storage error
+  midway" becomes nothing written; KeepCopyContent's SD steps 1-2
+  inside step 5's transaction; the events section (per step; "at most one per open view per step"); what
   a reprojection costs (per page on a first sync); the tick trap's
   refresh row; the trap "The activity is reported after the pass, not
   during it" DELETED (maintainer authorises at the gate)
@@ -410,8 +427,13 @@ mobile/doc/architecture/sync.md: Sync now resolves on the schedule's
 ADR-0038: built_note loses "a pass that waits at the network without
   holding the core" (as F150 leaves it) and "a command's read before it
   writes inside the transaction that writes" (a status sentence,
-  removed, not reworded); under B also the sentence in "One writer" and
-  a Revisions entry (the maintainer's)
+  removed, not reworded: F151 builds it), for the gate; r8, "One
+  writer" and the Revisions untouched
+code docs (F1): the "no shared transaction" comments in application/
+  notes.rs (2), labels.rs, rows.rs argued from the one transaction;
+  write_spread's "a write fails midway" gone
+storage.md: "Another crate writes ... through Storage::transaction"
+  says it is IMMEDIATE, and why
 not edited: ADR-0032 (r4 and §4, §5 become true; the record is the
   target); the design note (dated); ADR-0040
 ```
@@ -442,7 +464,10 @@ keys:          Passphrase, SetPassphrase, RemovePassphrase, RestoreKeys,
                (a finding, not this task)
 merge_edit:    B050's refusal unchanged; B157 and B161 not fixed here;
                B146 not fixed (the guard keeps it harmless)
-four commands: under B no code change to their reads and writes
+four commands: their refusals and order unchanged; F1 moves the reads
+storage:       only Storage::transaction turns IMMEDIATE
+adr:           no ADR-0038 change for F1; built_note and the trap
+               deletion are record edits for the gate
 no_queue:      no persistent command queue, no shell batching, no second
                connection, no OS background sync
 shell:         BridgeCoreClient's ordered lane for every other command
@@ -464,6 +489,9 @@ grep -n "fn refresh_after" core/crates/keepclone-core/src/account.rs   # nothing
 grep -rn "one command runs at a time\|one command at a time\|a pull only inside\|a pull happens only inside" \
   core/crates/keepclone-core/src core/doc/architecture/application-api.md   # nothing
 grep -rn "serialized command API" core/crates/keepclone-core/src core/doc   # nothing
+grep -rn "need no shared transaction\|needs no shared transaction" \
+  core/crates/keepclone-core/src                                     # nothing
+grep -n "TransactionBehavior::Immediate" core/crates/keepclone-storage/src/lib.rs   # one
 grep -rn "RecordPassInFlight" core/crates/keepclone-sync/src          # at least one
 grep -n "Reply_PassFinished" mobile/lib/core/core_sync.dart            # nothing
 cd mobile/packages/keepclone_core && flutter_rust_bridge_codegen generate \
@@ -480,6 +508,11 @@ cd core && KEEPCLONE_SERVER_URL=<own backend> cargo test -p keepclone-core \
     --test live_session --test live_attachments -- --ignored          # green
 ```
 
+No grep proves a check is read in its writing closure; the review asks
+of each of the four: is every value its refusal or write depends on
+read from the connection that closure was handed, none from a session
+or an earlier call? The result names the F1 and immediate tests.
+
 ## Risks
 
 ```yaml
@@ -495,9 +528,15 @@ two_paths_diverge: the drivers and the parked path over the same
 reprojection_per_page: a first sync of 10,000 notes reprojects each open
   view per page. Shown by: the measurement; the fallback (reproject at
   the drain) is a behaviour change for the maintainer
-b_breaks_silently: under F1-B an await added inside one of the four
-  commands reopens the window with no compile error. Shown by: the four
-  tests, which apply the page in the step before the command
+sqlite_busy: BEGIN IMMEDIATE waits (rusqlite's 5 s busy_timeout) only
+  on a second connection to the file; the core opens one. Live tests
+  open several Storage on different files. Tests reopening a device's
+  file beside a live Storage (session.rs storage(), wrong_half_message;
+  account_keys, attachments, rejoin) are single-threaded and never
+  overlap two transactions: unaffected. Shown by: cargo test
+session_before_commit: an open session written inside the closure keeps
+  its change in memory if the transaction rolls back; it lands with its
+  next write, as after a failed single write today. Shown by: review
 deferred_reply_after_start: a Start or resubscribe while a parked call is
   out; its reply finds no caller. Shown by: the actor test (harmless)
 duplicate_bytes: a tile and the transfer fetch one address at once.

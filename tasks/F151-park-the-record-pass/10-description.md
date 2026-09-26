@@ -33,12 +33,14 @@ the_refresh:
   here:    at the end of every step, the page's included: apply the
            page and refresh the open notes it touched with no await
            between them
-invariants re-founded on one transaction, or on one step of the owner
-  (the fork F1 in the plan, the maintainer's; the report's guarantee 1,
+invariants re-founded on one transaction (the plan's F1, settled by
+  the maintainer on 2026-09-26: the check read inside the writing
+  closure, every transaction BEGIN IMMEDIATE; the report's guarantee 1,
   and "Risks, ranked" 2):
   DeleteForever: the stamp read and the tombstone in one transaction; no
                  pulled restore lands inside it
-  MoveNote:      its neighbour read in the transaction that writes
+  MoveNote:      its neighbours, ranks and every rank it writes in one
+                 transaction, the refusal's id from those reads
   PurgeLabel:    the trashed-label read and the purge in one transaction
                  (labels.rs:189-191 argues from delete_forever's "one
                  command at a time"; application-api.md:224-232)
@@ -129,23 +131,29 @@ the bridge; most of U016 dissolves. This task re-reads U016 against
 that window and says in its result what is left of it; whether a rescue
 into the copy is still wanted is U016's, not this task's.
 
-## Settled, and open
+## Settled
 
 How the borrow is kept off each await is settled by F150 (D1, the
 maintainer, 2026-09-26): the pass as sans-IO steps, the request a
 `'static` call owning a clone of the `Http` port, its answer an inbox
-envelope. `rejoin.rs` has no await and does not change. Open, for the
-maintainer: whether the four read-before-write commands are re-founded
-on one transaction (ADR-0038's sentence as written) or on one step of
-the owner (a revision of that sentence); the plan's F1.
+envelope. `rejoin.rs` has no await and does not change. How the four
+read-before-write commands are re-founded is settled by the maintainer
+(2026-09-26, the plan's F1): on one transaction, as ADR-0038 r8 is
+written, each reading its check inside the closure that writes, and
+`Storage::transaction` opening `BEGIN IMMEDIATE` so a read there is
+under the write lock from its first statement. Two transactions hold
+only while nothing else writes between them; on the phone the one
+writer is a rule of the code, not a lock on the file, and a
+check-then-act across a parked wait is where a page lands. One await-free
+step of the owner was the rejected alternative: it rests on how the
+owner schedules, which no call site shows.
 
 # Goal
 
 While a record pass is out, every command the person sends is answered
 at once, the sync status says what the pass is doing as it does it,
 and every guarantee the pass and the open note rely on stands on one
-transaction (or one step of the owner, as F1 settles) rather than on
-the pass holding the core.
+transaction rather than on the pass holding the core.
 
 # Acceptance Criteria
 
@@ -160,12 +168,21 @@ the pass holding the core.
   the copy holds every keystroke committed before the page. Each
   tested with the held harness.
 - `DeleteForever`, `MoveNote`, `PurgeLabel` and `KeepCopyContent` each
-  see a page applied in the step before them (a restore, a deleted
-  neighbour, a restored label, a deleted note): tested; their doc
-  paragraphs and comments argue from one transaction or one step as
-  the maintainer settles F1, and none from "one command at a time, a
-  pull only inside SyncPass" (a grep of `keepclone-core/src` and
-  `application-api.md` finds none).
+  read their check inside the transaction that writes: the trash
+  stamp and the tombstone; the three ids, the ranks and every rank the
+  move writes (one transaction, not one per note), its refusal naming
+  the id from those reads; the label's state, the labels record and
+  the stripped notes; the notice, both notes and the copy's content.
+  With a pulled page (a restore, a deleted neighbour, a restored
+  label, a deleted note) queued at the step boundary beside each, in
+  either order, the check and the act see one state: tested. Their doc
+  paragraphs and comments argue from the one transaction, and none
+  from "one command at a time, a pull only inside SyncPass" (a grep of
+  `keepclone-core/src` and `application-api.md` finds none).
+- `Storage::transaction` opens every transaction `BEGIN IMMEDIATE`, its
+  doc saying why; a native test shows a second connection on the same
+  file cannot write while a closure that has only read is open.
+  ADR-0038 is not revised for this.
 - `StatusChanged` and `NoteChanged` arrive per step; a test sees the
   downloading activity before `PassFinished`, and uploading while the
   push is out. The ADR-0032 trap is gone from `application-api.md`,
