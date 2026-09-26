@@ -1,17 +1,23 @@
 id: D030
-title: "Say in ADR-0013 that the core keeps the rejoin to notes by naming the note type"
+title: "Make ADR-0013's notes-only sentence describe how the core keeps the rejoin to notes"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E06
+milestone: v2.1
+abstract: >-
+  ADR-0013's 2026-08-12 Revisions entry says the client expresses "notes only" by asking the domain rather than by naming notes in the sync layer; that described the old Dart client, and the core's store::await_reread (B158) names RecordType::Note in keepclone-sync itself, as its engine does elsewhere, so the record states a mechanism the shipping code does not have
+components:
+  - meta
+depends_on:
+  - B158
+impact: 2
+confidence: 7
+ease: 9
+ICE: 126
+evidence_confidence: 9
+consistency: 5
+derives_from:
+  - ADR-0013
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read at d4517683 and on B158's branch; the ADR wording is the maintainer's to change (and whether the sentence goes, is reworded, or the code should ask the domain instead) was not put to them, which caps it at 3.

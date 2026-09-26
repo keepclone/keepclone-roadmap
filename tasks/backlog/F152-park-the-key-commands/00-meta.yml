@@ -1,17 +1,23 @@
 id: F152
 title: "Park the passphrase, recovery-kit and API-key commands at the network"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2.1
+abstract: >-
+  After F150 and F151 the eight key commands the account screen sends (Passphrase, SetPassphrase, RemovePassphrase, RestoreKeys, RecoveryKit, ApiKeys, MintApiKey, RevokeApiKey) are the only open-account commands still awaited inside the actor's dispatch, so each holds every keystroke, pin and scheduled pass for its round trip (up to the 10 s headers bound, more on a dead route); ADR-0038's "One writer" list and the sync-off-the-command-path note name the device list and a revocation as parked and do not name these
+components:
+  - core
+depends_on:
+  - F151
+impact: 3
+confidence: 7
+ease: 5
+ICE: 105
+evidence_confidence: 8
+consistency: 5
+derives_from:
+  - ADR-0038
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read at d4517683 and against F151's plan (which keeps them held by boundary); the shape follows F151's D7 for Devices and RevokeDevice, but whether SetPassphrase's Argon2id derivation should also leave the actor, and whether ADR-0038's list is revised or already covers these, are not put to the maintainer. Their answers make it a 4 or 5.

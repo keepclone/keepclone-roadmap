@@ -1,17 +1,21 @@
 id: B168
 title: "Leave the transfer pass running when a sign-out is refused"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2.1
+abstract: >-
+  Since F150 the session's sign_out cancels the transfer pass before it asks the open account to close; when the close is refused because an editor would not seal, the account stays open but the upload or download in flight has been dropped and PassFinished { Cancelled } raised, so the picture goes whole again on the next pass for a sign-out that never happened
+components:
+  - core
+depends_on:
+  - F150
+impact: 2
+confidence: 8
+ease: 8
+ICE: 128
+evidence_confidence: 9
+consistency: 8
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in session.rs on F150's branch (cancel_transfer before closed(), whose close_every_editor refusal puts the account back) and the fix has no design branch, but no question was put to the maintainer, which caps it at 3; a red test and the maintainer's read make it a 5.

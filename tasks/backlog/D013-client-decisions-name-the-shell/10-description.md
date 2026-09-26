@@ -28,6 +28,16 @@ edited once and `cairn context` from `mobile/` names the records the
 day `frontend/` leaves them. Its boundaries leave `ADR-0032`'s prose
 to this task. What stays here is that prose alone.
 
+`U018`'s preparation (2026-09-26) confirmed the gap from the other
+side: `ADR-0032` binds no `mobile/` path (its `binds:` are
+`frontend/lib/sync/**`, `frontend/doc/architecture/sync-status.md` and
+`core/.../application/status.rs`, `doc/adr/0032-what-the-app-says-about-sync.md:117-123`
+at d4517683), so `cairn context` on `mobile/lib/sync/*` never names it.
+That bind is `F117`'s (Fork 2, default A: "`ADR-0032`'s to the shell's
+sync surface"), not added here. Only if `F117` takes Fork 2's
+alternative B (drop the `frontend/` binds, leave the `mobile/` ones to
+`D013`) does it come back to this task.
+
 The maintainer's ruling of 2026-09-23 (quoted in `F117`) still governs
 the wording: a record states the target and why, not how and when
 things were done, and says nothing about `frontend/` being frozen.
@@ -74,3 +84,5 @@ has and narrates no earlier client.
 - `F117`'s `30-plan.md`, Fork 2 and the Boundaries ("`ADR-0032`'s prose
   is `D013`'s")
 - `doc/adr/00-RULES.md`: a record is never changed in isolation
+- `U018`'s `30-plan.md`, Analysis ("it binds no mobile path (F117/D013
+  own that)")

@@ -1,17 +1,23 @@
 id: B163
 title: "Keep a device signed in across a server restored from an older backup in step with the account"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E01
+milestone: v2.1
+abstract: >-
+  A device still signed in when the server is restored from an older backup keeps its local cursor above the restored log's last sequence; the server's pull answers "nothing after your cursor" and hands the cursor back unmoved, so rows pushed after the restore at sequences at or below it never reach this device, and the notes the restored server lost stay on it and on no other device: devices on one account diverge silently. Read from the code, not run
+components:
+  - core
+  - backend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 4
+ease: 3
+ICE: 60
+evidence_confidence: 5
+consistency: 6
+derives_from:
+  - ADR-0013
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from B158's review and traced through the pull and ack paths at d4517683, but never reproduced (no test restores a server under a signed-in device); the fix (a server-side refusal of a cursor above its log, a client check, or a documented operator step) and what the device does with the notes only it holds are open design questions not put to the maintainer. A red live test and the maintainer's choice make it a 4.

@@ -1,17 +1,23 @@
 id: B165
 title: "Let pictures come down while uploads are owed"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2.1
+abstract: >-
+  A transfer pass sends every owed upload before its first download, ends at its 30 s budget, and starts the next pass with the uploads again, so a device with an upload backlog brings no picture down until the backlog clears; and an upload that ends the pass (Unreachable, a body lost) ends it before any download on every pass, so one picture that cannot go up keeps every other device's pictures from coming down
+components:
+  - core
+depends_on:
+  - F150
+impact: 4
+confidence: 6
+ease: 6
+ICE: 144
+evidence_confidence: 7
+consistency: 7
+derives_from:
+  - ADR-0014
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  From F150's result, and the second half (an ending upload blocks every download) read from transfer.rs on F150's branch, not run; the fix (interleave, a share of the budget for downloads, or go on to the downloads after an upload fails) is open, and ADR-0014 §7's order (free, uploads, downloads) may need a revision. A red test and a chosen order raise it.

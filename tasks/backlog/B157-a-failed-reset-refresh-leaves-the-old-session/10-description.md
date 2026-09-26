@@ -57,6 +57,24 @@ re-founds the refresh on the page's step and requires the fork-reset
 gap shut there; it does not claim a refresh that fails. `B151` handles
 the reset that succeeds.
 
+## After F151 (added 2026-09-26)
+
+`F151`'s plan (`30-plan.md`, its refresh decision, D10 and D11) takes
+the open-note refresh into the page's step: `refresh_after`
+(`account.rs:321-332` above) goes, and its done gate greps for it
+gone. A reopen that fails in a step keeps its reset
+(`notes.rs:485-499` at d4517683) and the next *step's* refresh retries
+it, so the pre-reset session's window runs to the next step, not the
+next pass. D10 leaves the fix here and says this task "re-reads its
+paths after F151"; D11 says `B156` is reached only through this
+window, which `F151` does not widen.
+
+So the line references in "The path" are ebeff18's and move with
+`F151`; preparation re-reads them on `F151`'s result. The goal and the
+acceptance criteria stand, with "the refresh after the pass" read as
+"the refresh in the step". Depends on `F151`: the code this fixes is
+rewritten there.
+
 ## Fix shapes (not decided)
 
 ```yaml
@@ -113,5 +131,6 @@ shell is told the note changed once the reset is applied.
 - `core/crates/keepclone-core/src/account.rs:270-332` (at ebeff18)
 - `core/crates/keepclone-core/src/account/notes.rs:329-333, 472-520`
 - `core/crates/keepclone-sync/src/engine.rs:1160-1205`
-- `F151`'s description, "The fork-reset gap stays shut"
+- `F151`'s description, "The fork-reset gap stays shut"; its
+  `30-plan.md`, D10 and D11, and `refresh_after`'s removal
 - Found in `B050`'s review, 2026-09-26

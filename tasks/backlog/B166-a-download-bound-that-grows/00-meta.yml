@@ -1,17 +1,23 @@
 id: B166
 title: "Let a large picture come down on a slow link"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2.1
+abstract: >-
+  A picture download's body keeps the fixed 2-minute bound (10 MiB at about 85 kB/s), so on a link slower than that a large picture is cut off every time, put off for 4 minutes doubling to an hour, and never comes down; F150 grew the upload's bound with its bytes and left the download's fixed, and the stall put-off is sized against the fixed bound, so it would have to grow with it
+components:
+  - core
+depends_on:
+  - F150
+impact: 3
+confidence: 7
+ease: 6
+ICE: 126
+evidence_confidence: 8
+consistency: 7
+derives_from:
+  - ADR-0014
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  From F150's result and D5, read on its branch; the old client had the same fixed bound (not a regression). The shape (grow the body bound with the blob's size, which a download learns only from Content-Length, or a no-progress bound shared with B164) and the put-off's new sizing are open. A chosen shape raises it.

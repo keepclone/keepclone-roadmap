@@ -42,6 +42,23 @@ constant "6 -> 7"; at main it is 5, so that step lands the right number
 by a different edit than planned. It fixes today's value, not the
 next migration's.
 
+## At d4517683, and B158's 0008 (widened 2026-09-26)
+
+`T027` landed the constant at 7 (`check.mjs:31 const SCHEMA_VERSION =
+7`), matching main's seven steps (`migrations.rs:124` is 0007). `B158`
+(review, `fix/B158-forget-on-rejoin-what-the-account-deleted`) adds
+step 0008 (`migrations.rs:161`, "a note a rejoin owes a verdict on")
+and leaves `check.mjs:31` at 7 by its boundaries ("T091's, a
+boundary", its `50-result.md`). So the drift this task names recurs
+the day `B158` lands: `migratedToLatest` is false at main.
+
+**Moved to v2.0, before `F117`.** `F117`'s done gate runs this check
+(`node core/bindings/wasm/check/check.mjs --browser firefox`) and its
+plan records a `migratedToLatest: false` "while T091 is open" rather
+than fixing it. Version 1 should close with the browser check green,
+so this lands after `B158` and before `F117`. Depends on `B158`: the
+number to reach, or the one source to prove, is 8 only once it lands.
+
 ## Shapes (for preparation)
 
 - **One source**: the wasm binding exports the latest version (a
@@ -70,7 +87,8 @@ check expecting the old one.
   constant and `LATEST_VERSION` differ (shown red once by hand, said
   in the result).
 - `node core/bindings/wasm/check/check.mjs --browser chromium` passes
-  every field at the task's base, `migratedToLatest` included.
+  every field at the task's base, which includes `B158`'s migration
+  0008, `migratedToLatest` included.
 - `doc/toolbox.md`'s check row still describes what the check proves.
 - The core gate (`cargo fmt --check`, `cargo clippy --all-targets -- -D
   warnings`, `cargo test`) is clean.
@@ -84,3 +102,9 @@ check expecting the old one.
   (`Closes B143`).
 - `T027`'s `30-plan.md`, "Seams with the tasks landing first":
   "check.mjs's SCHEMA_VERSION goes 6 -> 7".
+- At d4517683: `core/bindings/wasm/check/check.mjs:31` (7),
+  `core/crates/keepclone-storage/src/migrations.rs:124` (0007); on
+  `B158`'s branch `migrations.rs:161` (0008) and `check.mjs:31` still 7.
+- `B158`'s `50-result.md` (check.mjs left to this task); `F117`'s
+  `30-plan.md`, Boundaries and the done gate ("`check.mjs` exits 1
+  while `T091` is open").

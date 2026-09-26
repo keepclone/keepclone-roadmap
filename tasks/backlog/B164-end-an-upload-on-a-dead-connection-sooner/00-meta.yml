@@ -1,17 +1,23 @@
 id: B164
 title: "End an upload sent on a dead pooled connection without waiting out its whole grown bound"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2.1
+abstract: >-
+  Since F150 an upload's headers bound grows with its bytes at 16 KiB/s, and reqwest reuses an idle pooled connection with no connect phase to bound; an upload sent on one that died with a network change (Wi-Fi to mobile, a VPN dropping) waits the whole grown bound, about 11 minutes for 10 MiB, before it is Unreachable, and the transfer and every picture behind it wait with it
+components:
+  - core
+depends_on:
+  - F150
+impact: 4
+confidence: 6
+ease: 5
+ICE: 120
+evidence_confidence: 6
+consistency: 8
+derives_from:
+  - ADR-0038
 created: 2026-09-26
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  From F150's result and its sync.md trap, read on the branch; not reproduced by a network switch, and the fix (a no-progress bound needing reqwest's stream feature, or a shorter pool idle timeout, or dropping the pool on a lifecycle change) is open. A live run that switches networks and a chosen shape raise it.
