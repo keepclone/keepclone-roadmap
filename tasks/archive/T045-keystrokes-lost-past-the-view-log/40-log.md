@@ -72,3 +72,6 @@ git diff --stat -- mobile/ frontend/ backend/      (empty)
 src comment-only grep                              nothing (exit 1)
 grep -n "per import" view_log.rs                   27:/// **An entry is one per import or commit per text, not one per remote
 ```
+
+## Lead, before accept
+- Tip a556344b on ebeff18; the fresh review accepted with no defects (text_changes 10, application_view 62; the per-edit mutation reddens both new tests).
