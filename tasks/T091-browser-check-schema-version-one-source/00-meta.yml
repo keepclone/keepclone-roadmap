@@ -1,0 +1,22 @@
+id: T091
+title: "Keep the browser check's schema version from falling behind the migrations"
+status: ready
+epic: E07
+milestone: v2.0
+abstract: >-
+  check.mjs compares both workers' migrate() answer with its own SCHEMA_VERSION, a hand-kept copy of keepclone-storage's LATEST_VERSION that B143's 0006 and B158's 0008 both left behind, so at main (5c8360cf) the browser check F117's gate runs reports a correct migration as not at latest (7 against 8). migrate() answers the constant, so the check never read the file at all. Drop the copy: the worker reads the OPFS file's schemaVersion() before and after migrate(), and the check requires a fresh store to reach what migrate() answered and a reloaded worker to find it there
+components:
+  - core
+depends_on:
+  - B158
+impact: 3
+confidence: 8
+ease: 9
+ICE: 216
+evidence_confidence: 10
+consistency: 6
+created: 2026-09-26
+updated: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Prepared at 5c8360cf (B158 landed, storage at 8) against the code, bindings.md, toolbox and F117's plan; the shape is settled on a default (read the file's version back, no constant, no Rust change) with export, stamp and comparing-test as the veto list, but no maintainer has answered on this task. The maintainer accepting the default, or picking a veto option, raises it.
