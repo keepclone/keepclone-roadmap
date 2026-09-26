@@ -57,3 +57,5 @@ analyze accepts it clean, so no `library;` directive was needed.
 Branch `test/T099-package-storage-test-reads-the-schema-version`,
 commit 38c6db51 on 0607bb0f: `+19: All tests passed!`, analyze clean,
 format 0 changed.
+
+Review (38c6db51): accept, no defects; four mutations run, the fresh-0 and the reopen reads red under them.
