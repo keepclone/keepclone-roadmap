@@ -1,6 +1,6 @@
 id: B169
 title: "Keep the lane's commands moving while more pictures download than the phone has cores"
-status: review
+status: done
 epic: E01
 milestone: v2.0
 abstract: >-

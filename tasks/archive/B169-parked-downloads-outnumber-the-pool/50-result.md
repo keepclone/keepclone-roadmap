@@ -3,7 +3,7 @@
 ## Commit
 
 Committed on `fix/B169-parked-downloads-outnumber-the-pool` as
-`d3a18e5d`, on base `38031365`:
+`0607bb0f`, on base `38031365`:
 
 ```text
 fix(core): let a keystroke through while more pictures download than the phone has cores

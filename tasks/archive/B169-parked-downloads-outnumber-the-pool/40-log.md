@@ -5,7 +5,7 @@
 ```yaml
 branch: fix/B169-parked-downloads-outnumber-the-pool
 base:   38031365 (main; F151 landed)
-tip:    d3a18e5d
+tip:    0607bb0f
 ```
 
 ## Baseline (before the first edit)
@@ -123,3 +123,7 @@ cairn arch check:                        10 notices, no findings (as at base)
   (0 refused, 0 out of order, text as spelled), keystrokes during an
   8 MiB upload and a 500-note push. It failed only where it needs the
   release `second_device` example, which is not built on this target.
+
+Review (d3a18e5d): accept, doc nits only. The lead rebased onto 63da9fb5
+(U016), joined two orphan lines in bindings.md and added the re-subscribe
+exception (T052) to its parked-command paragraph; tip 0607bb0f.
