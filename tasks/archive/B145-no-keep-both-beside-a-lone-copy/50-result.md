@@ -2,13 +2,13 @@
 
 ## Commit
 
-On `fix/B145-no-keep-both-beside-a-lone-copy`, tip **69df2bd**, three
+On `fix/B145-no-keep-both-beside-a-lone-copy`, tip **2b5d1bd**, three
 commits over 63f37ef:
 
 ```text
 22ef2b7 test(sync): refuse an acknowledgement no notice names, as the core does
 293cbf4 fix(sync): give a lone copy one button that names no second note
-69df2bd doc(sync): say the copy alone has its own button   (Closes B145)
+2b5d1bd doc(sync): say the copy alone has its own button   (Closes B145)
 ```
 
 ## Summary

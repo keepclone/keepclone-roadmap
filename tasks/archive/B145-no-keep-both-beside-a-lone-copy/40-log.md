@@ -68,7 +68,7 @@ caught, and cannot be: over a lone copy `_keepBoth` sends the same
 `AcknowledgeNotice` and says nothing (its F127 guard), so the two are
 the same behaviour.
 
-### Done gate at the tip, 69df2bd
+### Done gate at the tip, 2b5d1bd
 
 ```text
 cd mobile && fvm dart format .     Formatted 215 files (0 changed)
@@ -89,3 +89,6 @@ at 1080x2400 physical and a device pixel ratio of 2.625, `AppTheme`
 light and dark, text scale 1.0 and 2.0; each at the top and scrolled to
 the end. 16 PNGs under `screenshots/B145-69df2bd/`, named
 `<gone|trashed>-<light|dark>-<1x|font2x>-<top|end>.png`.
+
+## Lead, before accept
+- The lead amended the tip in agent1 (69df2bd -> 2b5d1bd): sync.md "Both notes kept" is said where two notes were on screen when it was pressed (the guard is evaluated at press time), and "Each is core commands" reworded. The frames stay under screenshots/B145-69df2bd/.
