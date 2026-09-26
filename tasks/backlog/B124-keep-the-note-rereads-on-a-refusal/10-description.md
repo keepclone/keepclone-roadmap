@@ -100,7 +100,7 @@ no outcome leaves both notes in the trash.
 - With the copy gone before *Keep the note* lands, the review redraws
   from a fresh read (the notice alone) and says no refusal sentence.
 - With the note in the trash before *Keep the note* lands, the copy is
-  not trashed; the review redraws (the copy and *Keep both* only).
+  not trashed; the review redraws (the copy and its one button, *Got it*).
 - `NoteInTrash` has its own sentence wherever `refusalSentenceFor`
   answers it, or the task records why no path reaches it.
 - A refusal landing after back is either said on the page beneath or
