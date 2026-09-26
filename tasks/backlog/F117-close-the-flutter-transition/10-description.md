@@ -32,7 +32,10 @@ rather than a `git rm`.
 
 Measured in preparation (2026-09-26, at `d172a3a`) on a throwaway copy
 of the tree with `frontend/` removed. This is the list the task empties;
-the same simulation is its gate.
+the same simulation is its gate. Re-read at `84607642` and on `F151`'s
+review tip: the counts stand (six trap binds; 124 entries across 34
+records and `P001`), and the re-read added the status sentences under
+*what is read as if it were the client* that name no `frontend/` path.
 
 ```yaml
 cairn arch check:  refuses to run - the registry declares frontend/doc/slices/
@@ -64,7 +67,14 @@ what is read as if it were the client:
   (Android + Linux desktop verified; web under ADR-0037), .env.example
   (the web image's variables), mobile/CLAUDE.md and
   mobile/doc/architecture.md ("until it goes"), backend/README.md and two
-  comments that call fvm "frontend's"
+  comments that call fvm "frontend's"; and, naming no frontend/ path,
+  the sentences that say the transition is still under way -
+  doc/architecture.md's implementation status ("the Flutter app does
+  not sync today"), account-records.md and sync-loop.md ("does not sync
+  until F100"), records.md, scope-and-limits.md, doc/encryption.md
+  (sync_codec.dart; "the Dart client stays the reference until the
+  Flutter shell is re-plumbed"), core/doc/slices/crypto/crypto.md,
+  mobile/doc/architecture/android-build.md
 markdown links into frontend/ from live pages: core/doc/architecture/
   attachments.md, document.md; doc/architecture.md, deployment.md,
   slices/README.md, wire-contract.md; doc/differences-from-keep.md;
@@ -176,6 +186,10 @@ Both are drawn in `30-plan.md` and stay open to the maintainer's veto.
   one `BLOB` — is checked on screen and by the core's own tests.
   Alternative: a host-side core example that dumps a record as JSON,
   which becomes its own core task only if the maintainer asks for it.
+  Since `T027` the core also keeps `note_index`, each closed note as
+  JSON; the plan reads it inside A (SQL on the host, no core work) where
+  the screen has just walked the note — the lead's to confirm, since
+  the 2026-09-26 wording of A predates the table.
 - **Every `frontend/` bind moves to its `mobile/` or `core/` successor in
   the same edit**, `ADR-0032`'s and `ADR-0039`'s included, so this task
   absorbs `D013`'s binds half; `D013` keeps only `ADR-0032`'s prose about
@@ -186,7 +200,8 @@ Both are drawn in `30-plan.md` and stay open to the maintainer's veto.
 
 This task executes only after `F150` and `F151` land (the maintainer's
 order), and rebases onto their landings: both touch `ADR-0038`'s r8/r9
-ground and its `built_note`, which this task rewrites.
+ground and its `built_note`, which this task rewrites. `F150` landed;
+`F151` is at review (2026-09-26).
 
 # Goal
 
@@ -230,14 +245,17 @@ builds, tests, binds or reads, so that its removal is one `git rm`; and
   rationale or `built_note` says the Dart underside is deleted or that
   `frontend/` is frozen, and no `## Revisions` line or `revised` date is
   added for it; its `built_note` says the Flutter shell on Android is
-  built and names `F099` and `F037` among what remains, beside whatever
-  of r8 and r9 `F150` and `F151` left unbuilt. No record in
+  built, names what `F150` and `F151` built, and names `F099` and
+  `F037` among what remains, beside whatever of r8 and r9 is still
+  unbuilt when `F151` lands. No record in
   `doc/adr/` or `doc/principles/` names `frontend/` as a reference.
 - The root `CLAUDE.md` and `README.md` describe `mobile/` as the client
   and `frontend/` as a frozen historic reference for the transition, not
   built, not tested, removed when the maintainer chooses;
   `doc/areas.yml` no longer defines `client` as the Flutter client; every
-  `doc/toolbox.md` row runs.
+  `doc/toolbox.md` row runs. No page outside `frontend/`, the design
+  notes and the records says the app does not sync until `F100` or that
+  the Dart client is the reference.
 - Every page under `frontend/doc/architecture/` is named in the result
   with where its content now lives, or with the task filed for it.
 - **`F100`'s acceptance criteria are gone through one by one in this

@@ -30,11 +30,11 @@ confidence: 8
 ease: 3
 ICE: 216
 evidence_confidence: 10
-consistency: 5
+consistency: 4
 derives_from:
   - ADR-0038
 created: 2026-09-20
 updated: 2026-09-26
 ai_confidence: 3
 ai_confidence_reason: >-
-  The maintainer has not seen the two defaults the lead took on 2026-09-26 (the golden path's database half reads the core's tables; every frontend/ bind moves to its successor, absorbing D013's binds half), nor preparation's others; his yes raises it to 5. The plan rests on a removal simulated on a copy of the tree at d172a3a, which lists what a git rm breaks and is also the gate.
+  The maintainer has not seen the two defaults the lead took on 2026-09-26 (the golden path's database half reads the core's tables; every frontend/ bind moves to its successor, absorbing D013's binds half), nor preparation's others, nor the re-read's reading of note_index inside the first; his yes raises it to 5. The plan rests on a removal simulated at d172a3a and re-read at 84607642 and on F151's review tip 2e0e72f8, whose counts held; F151's landed sha is checked at execution.
