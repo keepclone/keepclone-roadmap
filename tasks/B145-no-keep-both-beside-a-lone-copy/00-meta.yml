@@ -1,6 +1,6 @@
 id: B145
 title: "Offer no Keep both on a copy whose note was deleted elsewhere"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.0
 abstract: >-
@@ -18,4 +18,4 @@ consistency: 7
 created: 2026-09-26
 ai_confidence: 3
 ai_confidence_reason: >-
-  Seen by the maintainer on the phone and grounded in the screen and the old client's words, but the label to use and whether the trashed-original case (also copy-alone, also Keep both today, B079's V5) changes with it are not yet put to the maintainer.
+  Grounded in the screen, the core (AcknowledgeNotice already ends the notice keeping the copy; no core task) and the old client (Got it on its dangling screen, trashed or purged). Plan written against R1's recommendation (Got it) and the trashed-original default (same one button); both wait on the maintainer, and answering R1 and not vetoing V1 raises it to 5.

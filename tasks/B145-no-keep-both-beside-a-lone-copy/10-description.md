@@ -57,29 +57,59 @@ acknowledgeDanglingLabel:  'Got it'   # "The one action the degraded case
 Keep has no such surface (it resolves concurrent edits silently), so
 the wording is this app's own either way.
 
+The core needs nothing new: `AcknowledgeNotice{copy_id}` deletes the
+notice and nothing else, and the copy already is an ordinary note
+(`ADR-0027`, 2026-09-24: the marking is the notice). A
+`DeletedElsewhere` original always reads `NoSuchNote`; a trashed
+original is a horizon case only (`B088` makes no copy of a note in this
+device's trash).
+
 ## Open (for the maintainer)
 
-- The label: the old client's *Got it*, or a label in this shell's
-  vocabulary (*Keep the copy* already names another outcome here, so
-  not that).
-- The trashed-original case is copy-alone too and shows *Keep both*
-  today (`B079`'s V5), but there the note does exist, one tap away in
-  the trash. Whether it changes with this, or keeps *Keep both*.
+- **R1 — the label.** Same command, same explanation underneath ("The
+  copy stays as a note of its own, and the banner stops coming back.");
+  only the words on the button differ.
+
+  ```text
+  A  [##### Got it #####]         the old client's; acknowledges what
+                                  the screen just said; says nothing false
+  B  [### Keep as a note ###]     names the result, but hints the copy
+                                  would go otherwise (it would not: Not
+                                  now keeps it too), and sits one word
+                                  from Keep the copy, the opposite effect
+  C  [# Dismiss this notice #]    this screen's own label for the same
+                                  command where the copy is gone; talks
+                                  about the banner, not the note
+  ```
+
+  Recommended: **A**.
+
+## Decided (defaults, open to veto)
+
+- The trashed original takes the same one button as the gone note: one
+  note on screen, the same command, and the old client's dangling
+  screen covered both. The alternative is to keep *Keep both* there.
+- No "Delete this copy" beside it; nothing said after it; the banner,
+  the title and the lead unchanged (the lead is `B125`'s).
 
 # Goal
 
-Where the copy stands alone because its note is gone, the review's one
-button says what pressing it does to the one note on screen.
+Where the copy stands alone because its note is gone or in the trash,
+the review's one button says what pressing it does to the one note on
+screen.
 
 # Acceptance Criteria
 
 - A `DeletedElsewhere` review, and a horizon review whose note answers
-  `NoSuchNote`, show no *Keep both*; the button carries the label the
-  maintainer picks, and pressing it acknowledges the notice as today.
+  `NoSuchNote`, show no *Keep both*; the one button carries R1's label,
+  and pressing it sends `AcknowledgeNotice` for the copy and nothing
+  else, closes the review and says nothing.
 - The two-note review still shows *Keep both*, *Keep the copy*, *Keep
   the note* in that order, unchanged.
-- The trashed-original case follows the maintainer's answer, and a test
-  pins it.
+- A horizon review whose note is in the trash shows the same one button
+  and no *Keep both* (or, on a veto, *Keep both*), and a test pins it.
+- The review's fake refuses `AcknowledgeNotice` for a copy no notice
+  names, as the core does.
 - The words live in `copy_words.dart`, with a comment saying why the
   label differs where the copy is alone; `mobile/doc/architecture/sync.md`
   says it.
