@@ -1,0 +1,20 @@
+id: B155
+title: "Refuse a keystroke drawn before its note was closed and opened again, whatever view it names"
+status: ready
+epic: E02
+milestone: v2.0
+abstract: >-
+  A note closed and opened again gets a fresh view log at view 0 (open_note inserts ViewLog::default()), so a shell still drawing it at 0 - reachable when the copy review's late CloseNote closes the session an editor opened meanwhile - has a keystroke sent between its reconcile's OpenNote and its read applied unrebased against a document a pass moved while the note was closed (reproduced at a556344); the fix is a view floor on the facade, raised whenever a log is dropped, so no view number is issued twice for a note in a process and B151's reset restart becomes the same rule
+components:
+  - core
+depends_on: []
+impact: 4
+confidence: 7
+ease: 8
+ICE: 224
+evidence_confidence: 9
+consistency: 6
+created: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Reproduced through Session::dispatch and the plan grounded in the code, but the defaults (a floor rather than a reference count, one number for the process rather than one per note, restart folded into the floor, v2.0 placement) were not put to the maintainer; their answers raise it.
