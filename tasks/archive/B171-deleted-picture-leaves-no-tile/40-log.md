@@ -117,3 +117,44 @@ task touches:
 
 The full Definition of done ran again after the rebase; the figures
 are in `50-result.md`.
+
+## Review round 1 (on a75a9df4): accept after fixes
+
+The fixes are amended into the one commit; the new tip is 77dfd0f6, on
+66398c69.
+
+1. **Test gap, from the lead's review.**
+   `an_edit_after_a_picture_deleted_on_the_account_keeps_its_entry`
+   opened the note after the transfer, so it could not fail if the
+   core wrote to the open note on learning a deletion.
+   - The guard now opens the note before the transfer.
+   - `a_picture_deleted_on_the_account_leaves_the_card_and_the_note`
+     now also asserts that the other device reads all three entries
+     after this device's next pass (helper `named_on`).
+   - The mutation was the one the reviewer named: `mark_open_notes_moved`
+     calls `remove_attachment` on every open note for each
+     `moved.deleted` address with no bytes held. Under it both tests
+     failed (the other device read two entries, not three; 5 passed,
+     2 failed). The mutation was then reverted, and the tree held no
+     source diff.
+2. **Trap in `attachments.md`.** It now names
+   `OpenNoteEditor._readHoldsNothing` as the one shell reader that
+   decides from the drawn list, and says why that is benign today. It
+   also binds `mobile/lib/notes/editor/open_note_editor.dart`, so
+   `cairn context` hands the trap to that file. That is a doc edit
+   only; the shell is unchanged.
+3. **`application-api.md`.** The card paragraph now says the picture
+   is left out only once this device has learnt the removal (a
+   download's 410 or a drawing's fetch), and drawn as any other until
+   then. The reviewer listed an upload's 410 among the ways; the
+   paragraph says that is learnt too, but the uploading device holds
+   the bytes and keeps drawing the picture (ADR-0014's first row).
+4. **`50-result.md`.** Findings 4 (`messages.rs` docs at the next
+   regeneration) and 5 (the viewer pages by index) were added.
+
+The full Definition of done ran again and is green. Figures are in
+`50-result.md`.
+
+Review round 2 (1e7b5bda): accept. The lead joined the split path in the
+attachments.md trap and reworded finding 5 (the viewer case is a picture
+before the one on screen going); tip 77dfd0f6.

@@ -3,7 +3,7 @@
 ## Commit
 
 On `fix/B171-deleted-picture-leaves-no-tile`, base 66398c69 (main with
-F117), tip a75a9df4 (one commit):
+F117), tip 77dfd0f6 (one commit, review round 1 amended in):
 
 ```text
 fix(notes): leave a picture the account deleted out of the note
@@ -73,7 +73,7 @@ mobile/lib/notes/pictures/attachment_tile.dart, attachment_viewer.dart:
 ## Tests
 
 ```yaml
-# the tip figures are for a75a9df4, rebased onto 66398c69; the base
+# the tip figures are for 77dfd0f6, on 66398c69; the base
 # figures were taken at 38c6db51. F117 changed one Rust source there, a
 # doc comment in keepclone-crypto, so no test compiles differently
 core, cargo test --no-fail-fast:   base 1385 passed / 53 ignored
@@ -85,7 +85,14 @@ cargo test -p keepclone-core deleted_on_the_account: 7 pass (>= 5)
     open note), a_transfer_that_learns_..._says_so,
     a_drawing_that_learns_..._says_so
   new, a guard green at the base: an_edit_after_..._keeps_its_entry
-    (the other device reads all three entries after this one wrote)
+    (the note is opened before the transfer; the other device reads
+    all three entries after this one wrote)
+  leaves_the_card_and_the_note also asserts the other device reads all
+    three entries after this device's next pass
+  mutation check (review round 1): mark_open_notes_moved calling
+    remove_attachment on every open note for each moved.deleted address
+    with no bytes held. Both tests above fail under it (the other
+    device reads two entries, not three; 5 passed / 2 failed); reverted
 cargo fmt --check, cargo clippy --all-targets -D warnings: clean
 mobile, fvm flutter test:          base 1608, tip 1615, all passed
   red at the base: BlobDeleted logs nothing; drawsBroken false for it;
@@ -126,12 +133,16 @@ by this step; the step is a regression check of the ordinary path.
 
 - `core/doc/architecture/attachments.md`: a section "A picture the
   account deleted is drawn nowhere" and its trap "The list a card
-  draws is not the note's list" (binds `cards.rs`, `editor.rs`); the
+  draws is not the note's list" (binds `cards.rs`, `editor.rs` and
+  `open_note_editor.dart`, whose `_readHoldsNothing` is the one shell
+  reader that decides from the drawn list — weighed, benign today); the
   facade surface names `attachment_standing` and the pass's deleted
   marks; the 410 sentence no longer says it marks no note.
 - `core/doc/architecture/application-api.md`: three sentences the
   change made false (the card's delivery paragraph, `AttachmentBytes`,
-  the transfer step's rebuild).
+  the transfer step's rebuild). The card paragraph says the picture is
+  left out once this device has learnt the removal, and how it learns
+  it.
 - `mobile/doc/architecture/pictures.md`: the table splits `blobDeleted`
   from `blobAddressMismatch`, a paragraph says why, and "The mark"
   loses F125's 410 gap.
@@ -155,6 +166,20 @@ by this step; the step is a regression check of the ordinary path.
    `live_sync` or attachments measurements show it.
 3. **A rebuild per deletion learnt on a first sync** (the plan's Risk):
    each download step answered deleted reprojects. Not measured here.
+4. **`messages.rs`'s `Card.attachments` and `Note.attachments` docs**
+   ("Empty rather than absent on a note holding no picture") should say
+   they are the drawn list, not the note's own, at the next
+   regeneration. They were left alone here because the comments are
+   copied into the generated Dart, so a doc edit forces a regeneration
+   the Boundaries forbid.
+5. **The viewer pages by index** (`attachment_viewer.dart:56-72`): when
+   the list comes back without a picture BEFORE the one on screen, the
+   index stays and the viewer silently shows the next picture ("2 of 2"
+   when the first of three goes while the second is on screen), with
+   nothing to say the page changed under the person. A picture on
+   screen that goes is the intended, tested step to the next. The
+   plan left the shortening logic unchanged; the widget test pins the
+   step as it is.
 
 ## Follow-up
 
