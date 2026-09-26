@@ -59,7 +59,7 @@ change kept. Same six red, same messages as at the base
 `the count runs on past every view drawn before the reset`);
 `test result: FAILED. 0 passed; 6 failed`. Restored.
 
-## Done gate at 31f45dea
+## Done gate at ebeff18e
 
 ```text
 cargo fmt --check                                  clean
@@ -78,3 +78,6 @@ grep -n "starts again" application_view.rs         nothing
 git diff --stat -- mobile core/crates/keepclone-document core/bindings   empty
 cairn arch check                                   10 findings (unused), notices only, as at the base
 ```
+
+## Lead, before accept
+- The lead rebased onto 417cf6b (B132, mobile only) and amended one clause in application-api.md ("while the note stayed open") in agent1: 31f45de -> ebeff18e. Core files unchanged by the rebase, so the gate stands.

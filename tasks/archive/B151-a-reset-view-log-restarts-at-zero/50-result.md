@@ -1,6 +1,6 @@
 # B151 result
 
-Branch `fix/B151-a-reset-view-log-restarts-at-zero`, tip `31f45dea`, two
+Branch `fix/B151-a-reset-view-log-restarts-at-zero`, tip `ebeff18e`, two
 commits on `main` at `d172a3a5`.
 
 ## Commit
