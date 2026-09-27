@@ -1,0 +1,17 @@
+id: T106
+title: "Let a test go red when a command that reads before it writes splits its read from its write"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-27
+ai_confidence:
+ai_confidence_reason:
