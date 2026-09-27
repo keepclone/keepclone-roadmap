@@ -1,6 +1,6 @@
 id: F144
 title: "Let Sync now read the account's storage once while the account is full"
-status: ready
+status: review
 epic: E15
 milestone: v2.1
 abstract: >-
