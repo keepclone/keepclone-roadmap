@@ -1,6 +1,6 @@
 id: B152
 title: "Keep what was typed when a keystroke is refused for an out-of-date view"
-status: review
+status: done
 epic: E02
 milestone: v2.1
 abstract: >-
