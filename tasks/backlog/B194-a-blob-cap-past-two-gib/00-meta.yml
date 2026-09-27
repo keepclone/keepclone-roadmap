@@ -1,0 +1,17 @@
+id: B194
+title: "Keep a per-blob cap of 2 GiB or more from breaking or truncating every upload"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-27
+ai_confidence:
+ai_confidence_reason:
