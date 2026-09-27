@@ -1,6 +1,6 @@
 id: T048
 title: "Refuse a picture over the server's limit before sealing it"
-status: review
+status: done
 epic: E15
 milestone: v2.1
 abstract: >-
