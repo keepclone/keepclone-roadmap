@@ -1,0 +1,17 @@
+id: D042
+title: "Say that a proxy's body limit below the server's cap marks pictures too large for good"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-27
+ai_confidence:
+ai_confidence_reason:
