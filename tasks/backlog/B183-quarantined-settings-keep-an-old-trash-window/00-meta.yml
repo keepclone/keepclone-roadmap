@@ -1,0 +1,17 @@
+id: B183
+title: "Keep a device holding the settings record in quarantine from sweeping the trash on a window the account no longer has"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-27
+ai_confidence:
+ai_confidence_reason:
