@@ -1,0 +1,22 @@
+id: T072
+title: "Mint newline keys in one pass when checkboxes are shown"
+status: ready
+epic: E10
+milestone: v2.1
+abstract: >-
+  Showing checkboxes writes each line's key and placement one line at a time, and each write reads the whole body to find that line's \n (newline_key once, set_line_attribute twice per write): a long note costs lines × characters, five times over; one batched Document write, in today's op order, reads it once and puts the same delta on the wire
+components:
+  - core
+depends_on:
+  - T068
+impact: 3
+confidence: 5
+ease: 6
+ICE: 90
+evidence_confidence: 8
+consistency: 7
+created: 2026-09-23
+updated: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the document crate at 5bd312a6 (five whole-body reads per keyless line, traced through loro/document.rs) and in Loro 1.16.0's mark path; the open question is answered by default (batch the writes too) and the seven defaults under "open to veto" in 30-plan.md were not put to the maintainer, who is away. Their confirmation raises it to 5; the before/after timing is the executor's.
