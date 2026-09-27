@@ -1,6 +1,6 @@
 id: T071
 title: "Pause the list's view under the sync screen and any route pushed over it"
-status: review
+status: done
 epic: E07
 milestone: v2.1
 abstract: >-
