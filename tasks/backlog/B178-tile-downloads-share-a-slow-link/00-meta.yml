@@ -1,0 +1,17 @@
+id: B178
+title: "Bound how many picture downloads a screen sends at once, so the first tile fills soon on a slow link"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-27
+ai_confidence:
+ai_confidence_reason:
