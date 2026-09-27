@@ -1,6 +1,6 @@
 id: B180
 title: "Keep the jni plugin's library from giving the APK an armeabi-v7a slice with no engine and no core"
-status: review
+status: done
 epic: E04
 milestone: v2.1
 abstract: >-
