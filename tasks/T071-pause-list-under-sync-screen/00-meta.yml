@@ -1,0 +1,21 @@
+id: T071
+title: "Pause the list's view under the sync screen and any route pushed over it"
+status: ready
+epic: E07
+milestone: v2.1
+abstract: >-
+  The indicator and the systemic-hold banner push the sync screen, and the copy notice the copy review, without the list's pause, so the list reads and redraws its view under them on every ViewChanged, per keystroke once an editor is opened from the sync screen; the list hands its sync surfaces the run it covers a route with
+components:
+  - mobile
+depends_on: []
+impact: 3
+confidence: 8
+ease: 7
+ICE: 168
+evidence_confidence: 9
+consistency: 6
+created: 2026-09-23
+updated: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the code at 4f4693cf, the list and sync slice records and both architecture pages, and the plan leaves no branch to the executor; but prepared without the maintainer, which caps it at 3, and the scope grew to the two banner pushes. The eight defaults under "Open to veto" read and left standing would raise it to 5.
