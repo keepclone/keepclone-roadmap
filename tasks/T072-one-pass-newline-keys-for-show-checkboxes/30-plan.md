@@ -53,7 +53,13 @@ Facts the plan stands on:
   sequence**: `mark_with_txn` (1.16.0) skips a mark whose value the
   range already holds, the same way on either path, and op counters
   follow the call order. The delta another device receives is that
-  sequence.
+  sequence. *Corrected in execution:* the sequence, yes; the bytes, no.
+  The same writes made twice on one peer from one stored state export
+  deltas of equal length and different bytes, because a line
+  attribute's value is a map built from a std `HashMap`
+  (`loro/body.rs` `attribute_value`) and Loro encodes its entries in
+  the order its own hash map yields them (`40-log.md`). So equality is
+  checked operation by operation, never byte for byte.
 - `Recording` (`tests/support/mod.rs`) overrides every method it
   records through, and the crate has no other `Document` implementor
   than `LoroDocument`.
@@ -122,7 +128,12 @@ core/crates/keepclone-document/src/document.rs:
 core/crates/keepclone-document/src/lib.rs:
   export LineWrite beside Document
 core/crates/keepclone-document/src/loro/document.rs:
-  the override; the shared "mark this \n" helper
+  the override; the shared "mark this \n" helper;
+  LoroDocument::operations_since, inherent, for the tests (added in
+  execution, 40-log.md)
+core/crates/keepclone-document/src/loro/operations.rs, loro/mod.rs:
+  new: a delta's operations spelled with every map's entries sorted
+  (added in execution)
 core/crates/keepclone-document/src/editor/checklist.rs:
   show_checkboxes builds the list and makes one call; its doc says
   why (one read of the body)
@@ -149,15 +160,19 @@ doc/toolbox.md:
    override (for instance one that reorders or drops a write):
    - on each document below, a show through `LoroDocument` and one
      through the per-line default, from the same bytes and peer,
-     export the same delta byte for byte and read the same lines:
+     export the same operations in the same sequence
+     (`operations_since`; not the same bytes, see the corrected fact
+     above) and read the same lines:
      keyless lines; keyed but unranked lines; lines tied on one rank;
      an unranked run under a keyed line; a multi-line body whose last
      line has no `\n`; a body with non-ASCII text before the `\n`s
      (positions are Unicode, `character_id` converts to event
      indices)
    - a show on a body where every line is ranked writes the register
-     alone: no `\n` and no mark, on a body whose last `\n` is missing
-     too
+     alone: no `\n` and no mark. *Corrected in execution:* not "on a
+     body whose last `\n` is missing too": the line after the last
+     `\n` has no `\n` to carry a rank, so such a body always has an
+     unranked line and the show always writes
    - showing checkboxes is still one undo step, and the undo leaves
      the lines as they were
 4. The `LoroDocument` override.
