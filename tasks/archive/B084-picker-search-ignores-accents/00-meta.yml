@@ -1,6 +1,6 @@
 id: B084
 title: "Let the # picker's search ignore accents as the old client did"
-status: review
+status: done
 epic: E08
 milestone: v2.1
 abstract: >-
