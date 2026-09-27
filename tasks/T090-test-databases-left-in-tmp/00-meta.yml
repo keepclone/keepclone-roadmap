@@ -1,6 +1,6 @@
 id: T090
 title: "Remove the SQLite files the core's tests make, when each test is done"
-status: ready
+status: review
 epic: E07
 milestone: v2.1
 abstract: >-
