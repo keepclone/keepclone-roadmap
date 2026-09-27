@@ -1,24 +1,25 @@
 id: B183
-title: "Keep a device holding the settings record in quarantine from sweeping the trash on a window the account no longer has"
+title: "Keep a device from sweeping the trash on a window the account no longer has, whether it holds the new one in quarantine or has not pulled it"
 status: backlog
 epic: E09
 milestone: v2.1
 abstract: >-
-  A device that holds the settings record's newer row in the quarantine (ADR-0024: a row it cannot apply, typically written by a newer build) keeps reading the window from the row it last applied, so its trash view and F126's sweep run on the old window until the app is updated; ADR-0013's 2026-08-13 revision accepts two devices disagreeing about the window only for the minutes a setting takes to propagate, and a sweep on a shorter old window purges notes the account's longer window still keeps
+  A device that holds the settings record's newer row in the quarantine (ADR-0024: a row it cannot apply, typically written by a newer build) keeps reading the window from the row it last applied, so its trash view and F126's sweep run on the old window until the app is updated; ADR-0013's 2026-08-13 revision accepts two devices disagreeing about the window only for the minutes a setting takes to propagate, and a sweep on a shorter old window purges notes the account's longer window still keeps. Widened 2026-09-27: F126's round 2 stops the sweep while the settings record has a held row, leaving the view's reading; a lengthened window this device has not pulled - pushed after its last pull, before the owed DELETE goes (B182's gap), or made on a device still offline - still sweeps on the old one, and a purge makes ADR-0013's "for the minutes" permanent
 components:
   - core
 depends_on:
   - F126
 impact: 5
-confidence: 6
-ease: 7
-ICE: 210
+confidence: 5
+ease: 5
+ICE: 125
 evidence_confidence: 6
 consistency: 6
 derives_from:
   - ADR-0013
   - ADR-0024
 created: 2026-09-27
+updated: 2026-09-27
 ai_confidence: 2
 ai_confidence_reason: >-
-  Drafted from one line of F126's preparation (Risks, second); the settings record's quarantine path was not read at the line, and whether this is a bug or ADR-0013's accepted disagreement stretched is the maintainer's to say (the task names both). A read of the quarantine's hold on the settings record and the maintainer's answer raise it.
+  Drafted from F126's preparation (Risks, second) and widened from its result (Findings, 2) and round-2 log; the quarantine case is closed for the sweep there (a_window_this_device_holds_in_the_quarantine_sweeps_nothing, not yet accepted), the not-yet-pulled case is not reproduced by a test, and whether either is a bug or ADR-0013's accepted disagreement stretched is the maintainer's to say (the task names both). A failing two-device test for the not-yet-pulled case and the maintainer's answer raise it.

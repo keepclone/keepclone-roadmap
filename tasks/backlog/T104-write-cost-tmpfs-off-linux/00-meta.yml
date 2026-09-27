@@ -1,17 +1,20 @@
 id: T104
 title: "Let the editor's write-cost measurement run its memory-backed arms where there is no /dev/shm"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v2.1
+abstract: >-
+  editor_write_cost's tmpfs arms hard-code /dev/shm (tmpfs_database, keepclone-sync's tests), which macOS does not have, so the ignored measurement fails on a Mac where the rewrite of /tmp/ it replaced was a silent no-op; nothing runs it there yet, and it matters once the iOS shell (F037) puts a Mac in the loop
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 2
+confidence: 7
+ease: 8
+ICE: 112
+evidence_confidence: 8
+consistency: 8
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read at the line (editor_write_cost.rs:26-30, 125, 330-337 at eb105d44) from T090's review; not run on a Mac, and which answer fits (skip the arm, a RAM disk, or measure the disk only) was put to nobody.

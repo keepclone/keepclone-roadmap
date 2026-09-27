@@ -2,10 +2,95 @@
 
 # Abstract
 
+A picture whose download stalled waits four minutes, then longer each
+time, up to an hour, before this device asks for it again. The docs
+say a Sync now ends that wait; nothing ever did, and `T048` removes
+the unreached code and the sentence. Whether the tap should end it is
+a question nobody has answered.
+
 # Context
+
+Found in `T048`'s preparation, 2026-09-27 (its `30-plan.md`, Analysis:
+`retry_refused_blobs` "ends every download wait, clears every too_large
+mark ... No Command reaches it"; Open to veto V3: "keeping it would
+keep a doc line saying a sync the person asks for ends a wait, which is
+not true today (filed as a finding)"). `T048` removes the function and
+the sentence together (its step 7), so the doc stays true; this task
+is the question left behind.
+
+```yaml
+read at eb105d44:
+  core/doc/architecture/attachments.md:518-560
+    "A stalled download's put-off has to outlast the stall": a stall
+    costs the pass the 2-minute bound; the wait starts at
+    FIRST_STALL_WAIT_MILLIS (4 min), doubling to
+    LONGEST_STALL_WAIT_MILLIS (1 h); "What the wait protects is the
+    link, not the core"; :559 "A sync the person asks for ends the
+    wait but keeps its length" - true of no path
+  core/crates/keepclone-sync/src/transfer.rs - the wait (stalled_blobs)
+neighbours:
+  B114 (backlog): Sync now sends the record pass only; no transfer
+    pass runs on the tap
+  B149 (backlog): a stall reads as the device offline
+  B166 (backlog): the download's fixed 2-minute bound
+```
+
+## The question
+
+A person on a slow link sees a picture that does not come. They move
+to a good link and tap Sync now. Should the picture now come?
+
+**A — yes: Sync now ends every picture's wait, keeping its length.**
+
+```yaml
+for:
+  - the tap does what the person means by it, and what the page said
+  - a picture that stalls again is put off longer, so a tap cannot
+    turn a slow link into a picture asked for every 2 minutes
+against:
+  - needs Sync now to start a transfer pass at all (B114, mobile and
+    core), and a way for the tap to reach the transfer's wait: a
+    Command or a flag on SyncNow, so a message change
+  - on a link that is still slow, the tap spends another 2 minutes of
+    it
+```
+
+**B — no: the wait stands; the status says why the picture is not
+here.**
+
+```yaml
+for:
+  - nothing new; the wait protects the link as designed
+  - B149's honest status is where the person learns the picture is
+    waiting, not that the device is offline
+against:
+  - after a move to a good link, up to an hour before the picture comes,
+    with nothing the person can do
+```
+
+A middle is possible: a change of network ends the waits instead of a
+tap, which neither a person nor a slow link pays for; it needs the
+shell to tell the core the network changed.
+
+**Against Keep.** Not checked: how Keep's Android app retries an image
+that failed to load, and whether a pull-to-refresh retries it, should
+be looked at on a device before the answer is taken.
 
 # Goal
 
+The maintainer's answer, recorded on the page that describes the
+stall's wait, and the task that implements it if it changes anything.
+
 # Acceptance Criteria
 
+- The answer (A, B or the middle) with its reasoning, in
+  `core/doc/architecture/attachments.md` under the stall trap.
+- If A or the middle: an implementing task filed, naming `B114` where
+  it needs a transfer pass on the tap.
+- `B149` and `B114` updated if the answer changes what they assume.
+
 # Evidence
+
+- `T048`'s `30-plan.md`, Analysis and Open to veto V3, 2026-09-27
+- `core/doc/architecture/attachments.md:518-560` at eb105d44
+- `B114`, `B149`, `B166` (backlog)

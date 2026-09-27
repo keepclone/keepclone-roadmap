@@ -1,21 +1,23 @@
 id: T103
-title: "Let the binding's test database use the removal guard the core's tests share"
+title: "Let the unit tests' own test databases, the binding's and the sweep's, use the removal guard the core's tests share"
 status: backlog
 epic: E07
 milestone: v2.1
 abstract: >-
-  After T090 every core test database is one TemporaryDatabase guard, shared by #[path] from keepclone-storage's test support; core/bindings/flutter/src/actor.rs's unit-test Database is a twelfth copy of the same removal (file, -wal and -shm in Drop), left out because T090's boundaries kept the binding out of reach, and unlike the guard it does not clear what an earlier run left under its name
+  After T090 every core test database is one TemporaryDatabase guard, shared by #[path] from keepclone-storage's test support; core/bindings/flutter/src/actor.rs's unit-test Database is a twelfth copy of the same removal (file, -wal and -shm in Drop), left out because T090's boundaries kept the binding out of reach, and unlike the guard it does not clear what an earlier run left under its name. Widened 2026-09-27: F126 adds a thirteenth, AFile in keepclone-core's account/notes.rs unit tests, kept for the same reason (a src/ unit test cannot reach the guard cleanly)
 components:
   - core
 depends_on:
   - T090
+  - F126
 impact: 2
 confidence: 7
-ease: 8
-ICE: 112
+ease: 7
+ICE: 98
 evidence_confidence: 10
 consistency: 8
 created: 2026-09-27
+updated: 2026-09-27
 ai_confidence: 3
 ai_confidence_reason: >-
-  Both shapes read at the line (actor.rs:1196-1227 at ff4cfbc8, temporary_database.rs on T090's branch); whether a #[path] include from the binding crate's src/ into the storage crate's tests/support is acceptable, or the copy should just stay, was put to nobody.
+  All three shapes read at the line (actor.rs:1196-1227 at ff4cfbc8, temporary_database.rs at eb105d44, AFile at notes.rs:1236-1262 on F126's tip 2786915c); whether a #[path] include from a crate's src/ into the storage crate's tests/support is acceptable, or the copies should just stay, was put to nobody.

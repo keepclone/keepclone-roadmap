@@ -1,10 +1,11 @@
-# Let the binding's test database use the removal guard the core's tests share
+# Let the unit tests' own test databases, the binding's and the sweep's, use the removal guard the core's tests share
 
 # Abstract
 
 `T090` gave every core test database one guard that removes its file
 when the test is done; the binding's unit test keeps a copy of its own,
-the twelfth, which is how the eleven drifted in the first place.
+the twelfth, which is how the eleven drifted in the first place, and
+`F126`'s sweep tests add a thirteenth (widened 2026-09-27, below).
 
 # Context
 
@@ -41,12 +42,42 @@ the next fix to the guard will not reach it.
   the task closes with a comment on the copy naming the guard it
   mirrors.
 
+## Widened, 2026-09-27
+
+From `F126`'s review (its `40-log.md`, Findings to file, second) and
+round 2 ("`AFile` stays as it is: a `src/` unit test cannot reach
+T090's guard cleanly; T103 covers the binding's copy").
+
+```yaml
+the thirteenth copy (F126's tip 2786915c, not on main until F126 is
+accepted):
+  core/crates/keepclone-core/src/account/notes.rs:1236-1262, inside
+    the unit tests
+    AFile(String): keepclone-sweep-<pid>-<name>.sqlite under
+    temp_dir(), cleared of the same three files on the way in, removed
+    in Drop - the guard's behaviour, without its counter
+  used by the test that spoils the settings record through a second
+    connection (a settings record that will not read sweeps nothing)
+```
+
+It has the binding's shape exactly: a unit test inside a crate's
+`src/`, so the question above is one question for both, and whatever
+answers it answers both. `keepclone-core` already reaches the guard
+from its `tests/` by `#[path]`; the include from `src/` is the part
+not tried.
+
 # Goal
 
 One removal guard for every test database the core's workspace makes,
-or a recorded reason the binding keeps its own.
+or a recorded reason a unit test inside `src/` keeps its own.
 
 # Acceptance Criteria
+
+- `notes.rs`'s `AFile` is a `TemporaryDatabase` (prefix
+  `keepclone-sweep`), or it carries the same recorded reason and names
+  the guard it mirrors, as the binding's copy does; after
+  `cd core && cargo test -p keepclone-core --lib`, `TMPDIR` holds no
+  `keepclone-sweep-*` file.
 
 - `actor.rs`'s test `Database` holds a `TemporaryDatabase` (prefix
   `keepclone-actor`) instead of its own path and `Drop`, and its tests
@@ -62,3 +93,6 @@ or a recorded reason the binding keeps its own.
 - `core/bindings/flutter/src/actor.rs:1196-1227` at ff4cfbc8
 - `core/crates/keepclone-storage/tests/support/temporary_database.rs`
   on `test/T090-test-databases-left-in-tmp`
+- `F126`'s `40-log.md`, review Findings to file and Round 2, 2026-09-27;
+  `core/crates/keepclone-core/src/account/notes.rs:1236-1262` at
+  2786915c

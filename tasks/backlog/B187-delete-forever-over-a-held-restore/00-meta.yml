@@ -1,17 +1,24 @@
 id: B187
 title: "Keep a Delete forever from purging a restore this device holds in the quarantine"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E09
+milestone: v2.1
+abstract: >-
+  A note whose newer row this device holds in the quarantine (ADR-0024: another device restored it, say, under a key epoch this one does not have yet) still reads trashed here, so a Delete forever tapped on it tombstones it and the next pass's record-delete stage sends DELETE, which drops every row on the server, the restore and whatever was written after it included, with no copy anywhere; the push is gated on the quarantine (seal.rs) and the record-delete stage is not. F126's review found the same shape in the sweep (its D1), closed there for the sweep alone
+components:
+  - core
+depends_on:
+  - F126
+impact: 7
+confidence: 7
+ease: 6
+ICE: 294
+evidence_confidence: 7
+consistency: 6
+derives_from:
+  - ADR-0013
+  - ADR-0024
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The sweep's twin of it was proven red by F126's reviewer (a throwaway test, 20 of 20) and closed with CheckedWrite::is_quarantined; the Delete forever path was read at the line (pass.rs start_record_deletes has no quarantine check at eb105d44) but not run, and what the person who tapped Delete forever sees instead is a question nobody was asked. A failing test and the maintainer's pick of the answer raise it.
