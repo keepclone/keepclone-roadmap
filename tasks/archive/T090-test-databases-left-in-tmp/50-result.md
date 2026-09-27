@@ -2,8 +2,8 @@
 
 ## Commit
 
-Six commits on `test/T090-test-databases-left-in-tmp`, cut from
-`ff4cfbc8`; the last carries the footer:
+Six commits on `test/T090-test-databases-left-in-tmp`, on `ed6bec4d`
+(tip `eb105d44`); only the last carries the footer:
 
 ```text
 test(storage): give a test database a guard that removes its files
@@ -77,12 +77,12 @@ Where to look hardest:
 ```yaml
 core/crates/keepclone-storage/tests/support/temporary_database.rs:
   new; the guard: new(prefix), in_directory(dir, prefix), at(path),
-  path(), files(); #![allow(dead_code)], std only
+  path(); #![allow(dead_code)], std only
 core/crates/keepclone-storage/src/lib.rs:
   one #[cfg(test)] #[path] module line; the unit test uses the guard
 core/crates/keepclone-storage/tests/storage.rs:
   helper and remove() replaced; the kill test's copy is a second guard;
-  three new tests of the guard
+  four new tests of the guard
 core/crates/keepclone-sync/tests/support/mod.rs:
   temporary_database() and a re-export of the guard
 core/crates/keepclone-sync/tests/{attachments,cadence,editor_write_cost,
@@ -118,8 +118,9 @@ cargo test --no-fail-fast, TMPDIR empty:
     *.sqlite* (keepclone-core 124, keepclone-sync 38,
     keepclone-core-peer 21, application-index 14, keepclone-storage 10,
     keepclone-record 1)
-  after (branch tip): 1394 passed, 0 failed, 53 ignored (87 test
-    binaries); find -name '*.sqlite*' prints nothing; TMPDIR empty
+  after (eb105d44, on ed6bec4d): 1395 passed, 0 failed, 53 ignored
+    (87 test binaries); find -name '*.sqlite*' prints nothing; TMPDIR
+    empty
 what_a_view_costs_at_scale, release, TMPDIR empty:
   before: 4 keystroke-over-a-session-* files, 28 MB
   after: ok, the four arms printed as before; find prints nothing
@@ -128,14 +129,27 @@ where_the_file_backed_write_note_time_goes (editor_write_cost, release,
   /dev/shm
 grep -rln 'std::env::temp_dir()' core/crates: only the guard
 grep -rln '"-wal", "-shm"' core/crates: only the guard
-git diff --stat ff4cfbc8 -- core/bindings core/crates/*/Cargo.toml
+git diff --stat ed6bec4d -- core/bindings core/crates/*/Cargo.toml
   core/Cargo.lock: prints nothing
 ```
 
-The three new tests (storage's `tests/storage.rs`): the files are gone
-once the guard is dropped; gone after a test panics (`catch_unwind`);
-a stale file, `-wal` and `-shm` under the name are cleared before the
-path is handed out. None depends on random ids. The device run was
+The four new tests are in storage's `tests/storage.rs`:
+
+1. The files are gone once the guard is dropped.
+2. The files are gone after a test panics (`catch_unwind`).
+3. A stale file, `-wal` and `-shm` under the name are cleared before
+   the path is handed out.
+4. A stale file that cannot be cleared (a directory at `-wal`) makes
+   `at` panic.
+
+The removal tests spell the three file names themselves rather than
+asking the guard for them. Two mutations the review found no test for
+now go red:
+
+- Dropping `"-wal"` from the guard's suffixes (M2): 4 tests red.
+- Letting the clearing swallow errors (M3): the panic test goes red.
+
+None of the tests depends on random ids. The device run was
 not made: no device at hand.
 
 ## Documentation
@@ -153,9 +167,9 @@ step; the historic `phone-checks-dcb097b.md` was not edited.
 
 Findings, outside T090 and not folded in:
 
-- `/dev/shm` on this host still holds 22 `keepclone-sync-*.sqlite`
-  files from 2026-09-21, left by editor_write_cost's tmpfs arms before
-  this change; nothing removes them now but a hand.
+- `editor_write_cost`'s tmpfs arms hard-code `/dev/shm`, which macOS
+  does not have: the ignored measurement fails there. It only matters
+  once a Mac runs it (found in review).
 - `core/bindings/flutter/src/actor.rs`'s `Database` is a twelfth copy
   of the same removal; the Boundaries kept the binding out of reach, so
   it does not use the guard.
