@@ -3,15 +3,15 @@
 ## Commit
 
 Committed on `feat/F144-sync-now-reads-storage-while-full` (base
-`24d1efa7`, tip `14fc68c8`), three commits:
+`5bd312a6`, tip `9a4ad97a`), three commits:
 
 ```text
-d20e865b feat(sync): let a sync now read a full account's storage on its pass
-711cd72e feat(mobile): let the sync screen's sync now ask as a person
-14fc68c8 doc(sync): say what a sync now does on a full account   (Closes F144)
+1096ffb7 feat(sync): let a sync now read a full account's storage on its pass
+35ef0148 feat(mobile): let the sync screen's sync now ask as a person
+9a4ad97a doc(sync): say what a sync now does on a full account   (Closes F144)
 ```
 
-The regenerated binding halves are in `d20e865b`, beside the
+The regenerated binding halves are in `1096ffb7`, beside the
 `messages.rs` change that moved them.
 
 ## Summary
@@ -33,8 +33,8 @@ unchanged:         the floor (60 000), server_states.rs, the judgment,
                    no transfer pass on the tap, api.rs
 shell:             the sync screen's button -> presence.syncNow ->
                    clock.syncNow -> core.syncNow() (SyncNow), through the
-                   clock's one guard; the return to the front and a due
-                   pass still send SyncPass
+                   clock's one guard; a due pass and the pass the shell
+                   sends after Lifecycle(Foreground) are SyncPass
 ```
 
 Where to look hardest:
@@ -45,11 +45,14 @@ Where to look hardest:
   read and the transfer's 507 read share. Forgetting it on an account
   that is not full is inert (only a full account's push reads, and the
   refusal that makes it full reads its baseline at once).
-- A coalesced tap (`application/record.rs` `sync_now`): the forget runs
-  before `sync_pass`'s in-flight check, so a pass parked before its push
-  reads for it; one past its push leaves the read to the next pass. A
-  tap while the room read itself is out forgets a stamp just made: one
-  extra GET at most, only while full (the plan's Risk).
+- A coalesced tap (`application/record.rs` `sync_now`): what serves it
+  is that the forget belongs to no one pass — whichever push comes next
+  reads — so a pass parked before its push reads for it, and one past
+  its push leaves the read to the next pass. The order of the forget
+  against `sync_pass`'s in-flight check does not matter: a Sync pass's
+  first step always parks on a call before any push. A tap while the
+  room read itself is out forgets a stamp just made: one extra GET at
+  most, only while full (the plan's Risk).
 - The Foreground path: `shell_lifecycle` is untouched; the test
   `coming_back_to_the_front_is_not_a_tap_and_reads_nothing` holds it.
 - The clock (`sync_clock.dart`): `_work` now takes the command to send;
@@ -89,23 +92,31 @@ docs: see Documentation
 
 ## Tests
 
+On the tip `9a4ad97a` (rebased onto `5bd312a6`, every Rust source
+touched, the main checkout's target):
+
 ```yaml
 cargo fmt --check:                      clean
 cargo clippy --all-targets -D warnings: clean
 cargo test --no-fail-fast:              1430 passed, 0 failed, 53 ignored
                                         (baseline 1425; +5 in
-                                        application_full.rs)
-application_full.rs x20:                20/20 green
+                                        application_full.rs; 5bd312a6
+                                        adds no core test)
+application_full.rs x20:                20/20 green (round 1)
 red check:                              without the forget, the tap test
                                         and the coalesced test fail
                                         (storage reads 1, expected 2)
 cargo build -p keepclone-flutter:       ok
-regeneration, second run:               0 lines moved
+regeneration, run twice:                0 lines moved on either run (the
+                                        doc rewrap was regenerated and
+                                        committed in 1096ffb7 first)
 fvm dart format .:                      0 changed
 fvm flutter analyze:                    No issues found
-fvm flutter test:                       1651 passed (baseline 1645; +5
-                                        clock, +1 running)
-fvm flutter test tool/measure:          version test green on the debug
+fvm flutter test:                       1666 passed (1651 on 24d1efa7:
+                                        1645 + 5 clock + 1 running; the
+                                        other 15 come with main's
+                                        b4e1f0de — main alone not re-run)
+fvm flutter test tool/measure:          round 1, on 14fc68c8: version test green on the debug
                                         library; the whole root (5 tests)
                                         green on the release library and
                                         second_device against the
@@ -131,6 +142,7 @@ sync_now_on_an_account_with_room_asks_what_a_due_pass_asks
 
 ### The emulator walk
 
+Walked in round 1, on `14fc68c8`; round 2 changed doc comments only.
 `emulator-5554`, a debug x86_64 APK of the branch, a new account on the
 branch's own stack (`keepclone-f144`, `http://10.0.2.2:8144`). Frames in
 `{keepclone}/screenshots/F144-14fc68c8`.
@@ -163,6 +175,11 @@ before:     00-before.png — the dcb097b APK on the golden-path account
 end:        07-restored-golden-path.png
 ```
 
+To repeat step 2, edit a note whose stored history is a single
+checkpoint: a note holding checkpoint + delta is resealed as one
+checkpoint that frees room, which the server stores even on a zero
+limit, so the account does not go full.
+
 End state of the emulator: the dcb097b debug APK reinstalled
 (sha256 `49ddb828…b1`), signed out of the walk's account and signed in to
 the golden-path account on `http://10.0.2.2:8080` (API key and recovery
@@ -176,7 +193,8 @@ core/doc/architecture/application-api.md:
   the command list gains SyncNow; the Accepted block names it; a block
   on what SyncNow adds; the connectivity paragraph; PassFinished
 core/doc/architecture/sync.md:
-  "When a full account's storage is read" after "A full account"
+  "When a full account's storage is read" after "A full account": a due
+  pass inside the minute reads nothing and pushes nothing at all
 doc/architecture/sync-loop.md:
   "A full account": "or at once when the person asks", and ADR-0028 §3
 mobile/doc/architecture/sync.md:
