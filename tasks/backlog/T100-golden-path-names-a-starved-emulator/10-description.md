@@ -63,6 +63,21 @@ where the step reads back what it did.
 - `D021`, `D034`, `T097` were read: toolbox rows and the bridge
   measurement's example, no overlap.
 
+## Widened, 2026-09-27: the address is never read back
+
+Seen again in `B180`'s execution (its `40-log.md`, run 1, and
+`50-result.md`, lines 101-102): the connect screen got
+`http://100..02:8080` from `adb input text` under host load, the
+script printed `[ok] typed http://10.0.2.2:8080`, and the failure then
+surfaced as the server never answering. `_set_server_url`
+(`mobile/tool/golden_path_check.py:638-658` at `4f4693cf`) types and
+reports success without reading the field back, unlike
+`_type_into_field` (717-), which reads back and retypes once. So the
+"retries where a step's own state allows" candidate has a concrete
+first case: the address field's text is the state, and an `[ok]`
+line is only printed for what the field holds. A mangled address is
+a starved-emulator symptom and must not read as a server failure.
+
 ## Placement: v2.1
 
 A tool for the maintainer and executors, not the app a person uses;
@@ -84,6 +99,9 @@ so, and a run that cannot pass does not start as if it could.
   and the likely causes (a starved emulator, swallowed taps) beside
   the server.
 - Any retry added is bounded and checks the step's own state.
+- The connect step reads the address field back before it reports
+  it typed; a field that does not hold the address is retyped
+  (bounded) or fails as a typing failure, never as the server's.
 - The toolbox row says what a loaded host does to the run.
 - A run on a quiet host still passes end to end (the device step).
 
@@ -93,3 +111,7 @@ so, and a run that cannot pass does not start as if it could.
   `50-result.md` (Findings to file, 1)
 - `mobile/tool/golden_path_check.py:388-392, 413-438, 600-612,
   700-723, 1222-1266` at `77dfd0f6`
+- `B180`'s `40-log.md` (run 1) and `50-result.md` (101-102), and
+  `mobile/tool/golden_path_check.py:638-658` at `4f4693cf`
+  (`_set_server_url` prints `[ok] typed` without a read-back),
+  2026-09-27

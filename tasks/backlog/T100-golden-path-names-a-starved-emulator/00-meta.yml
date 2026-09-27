@@ -15,6 +15,7 @@ ICE: 196
 evidence_confidence: 9
 consistency: 7
 created: 2026-09-26
+updated: 2026-09-27
 ai_confidence: 3
 ai_confidence_reason: >-
-  Grounded in F148's log and result and in the script at 77dfd0f6; not put to the maintainer. Which of the three (a load check up front, messages that name the cause, retries) the task takes, and the load threshold, are open; the maintainer's pick raises it.
+  Grounded in F148's log and result and in the script at 77dfd0f6, and B180's unread-back address (widened 2026-09-27); not put to the maintainer. Which of the three (a load check up front, messages that name the cause, retries) the task takes, and the load threshold, are open; the maintainer's pick raises it.

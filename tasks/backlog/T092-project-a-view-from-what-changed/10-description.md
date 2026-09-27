@@ -62,11 +62,33 @@ phone misses the frame there, this task moves up.
   not widen that.
 - `B107` (done): the owed count; its V2 fold is this task's second half.
 
+## Widened, 2026-09-27: a view nobody can see still costs it
+
+Seen again from the shell's side in `T071`'s preparation (its
+`10-description.md`, "What the pause saves is the shell's", and
+`30-plan.md`, V7). `T071` pauses the list's view while a route covers
+it, so the shell stops reading and redrawing it; the core still
+re-projects every open view on every keystroke, paused or not, under
+any editor. The figures are this task's (9-10 ms at 1,000 notes,
+114-151 ms at 10,000 with two views open). `T071` names `T095` as the
+core's side, but `T095` is the first sync's per-page re-projection;
+the keystroke's is this task.
+
+`T071`'s V7 rejected a `PauseView` message (a view the shell has
+paused is not re-projected until it resumes) as a message change whose
+gain is the core's question. It is a cheaper, partial answer beside
+the incremental projection: it removes the covered list's walk while
+an editor is open, but not the walk of a view on screen. It belongs
+among this task's options, not a task of its own.
+
 ## Open questions
 
 - What a view keeps between keystrokes, and how a changed note moves
   in a sorted, windowed view without a full walk.
 - Whether 10,000 is the target, or the phone's 1,000 (`T094`) is.
+- Whether a paused view (`T071`) is skipped by the core as well, as a
+  first step or instead of the incremental projection for covered
+  views.
 
 # Goal
 
@@ -91,3 +113,4 @@ per-note parse on the keystroke's path.
 - `T027`'s `40-log.md`, the release measurement and "B107's V2: not
   folded", and its `50-result.md` Follow-up (at 54c2b35)
 - `B107`'s result (the owed count)
+- `T071`'s `10-description.md` and `30-plan.md` (V7), 2026-09-27

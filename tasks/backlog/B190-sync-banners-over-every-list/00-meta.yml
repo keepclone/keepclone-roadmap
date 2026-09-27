@@ -1,17 +1,20 @@
 id: B190
-title: "Show the sync banners over an empty list, the archive and a label, as over a full one"
+title: "Show the sync banners when a view is empty, not only over its notes"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E14
+milestone: v2.1
+abstract: >-
+  The notes list hosts SyncBanners (update required, systemic hold, copy notice) only as the first sliver of _NotesScrollView, so an empty Notes, archive or label view, and the loading and trouble states, show none of them, and the trash never does; a new device whose app is too old to sync lands on "No notes yet" with nothing saying why, where the old client stacked its banners above the body of every view
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 8
+ease: 7
+ICE: 224
+evidence_confidence: 9
+consistency: 6
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in notes_list_screen.dart and sync_banners.dart at 4f4693cf and in the old client's notes_list_screen.dart, from T071's preparation; whether the trash hosts them (the old client's did not), and whether the banner stays a sliver or stands above the body when there is nothing to scroll, are open, and Keep was not checked on a device.

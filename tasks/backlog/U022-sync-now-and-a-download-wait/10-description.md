@@ -72,6 +72,20 @@ A middle is possible: a change of network ends the waits instead of a
 tap, which neither a person nor a slow link pays for; it needs the
 shell to tell the core the network changed.
 
+## Widened, 2026-09-27: re-read after `F144`
+
+Option A's "a Command or a flag on SyncNow" assumed no such command.
+`F144` (ready) adds `Command::SyncNow`, sent by the sync screen's
+button only (the schedule and the return to the front keep
+`SyncPass`), and starts the record pass only, no transfer. Once it
+lands, A's message change is narrower: the tap already reaches the
+core as its own command, so ending the waits is what the core does on
+`SyncNow` (with `B114`'s transfer on the tap), not a new command or
+flag. `F144`'s plan names this task's "flag on SyncNow" as the tap's
+seam when it rejects a flag on `SyncPass` (its alternatives, and V2). The question is unchanged;
+re-read A's cost against what `F144` lands before putting it to the
+maintainer.
+
 **Against Keep.** Not checked: how Keep's Android app retries an image
 that failed to load, and whether a pull-to-refresh retries it, should
 be looked at on a device before the answer is taken.

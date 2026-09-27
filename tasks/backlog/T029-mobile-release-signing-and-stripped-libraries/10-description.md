@@ -46,8 +46,10 @@ under a heading stating the new claim (its plan, veto row 4 — e.g.
 "Flutter's Gradle plugin widens `abiFilters`, and Gradle takes the
 union"). So:
 
-- the Evidence line below names the trap by its old heading; read it
-  under whatever heading `B180` lands, not by the quote;
+- the Evidence line below names the trap by its old heading; `B180`
+  landed it (`4f4693cf`) as "Flutter's Gradle plugin widens
+  `abiFilters`, and Gradle takes the union", anchor
+  `mobile/doc/architecture/android-build.md#flutters-gradle-plugin-widens-abifilters-and-gradle-takes-the-union`;
 - the stripping half is measured on the build `B180` leaves — the
   libraries that reach the APK, and the sizes, are `B180`'s APK's, not
   `F106`'s;

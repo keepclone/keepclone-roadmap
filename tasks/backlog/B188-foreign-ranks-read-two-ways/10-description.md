@@ -72,6 +72,27 @@ place is where a drop beside it lands.
   mint must place against; `rank.rs`'s "`""` is no bound" is shared
   with the checklist and `rank_above_every_note` and may not move.
 
+## Widened, 2026-09-27: a move naming neither neighbour
+
+Found in `B085`'s execution (its `50-result.md`, Findings): a
+`MoveNote` with `previous_note_id` and `next_note_id` both `None`
+reaches `rank_between(None, None)` through `rank_of`
+(`account/notes.rs:1066-1078` at `4f4693cf`) and mints `"n"`,
+whatever the account holds. The note then stands mid-account in any
+view that shows it beside others, not where the drop put it. It is
+the same "no bound" reading as `""` above, from the other side: no
+bound is read as the middle of the alphabet rather than as "the only
+note here".
+
+Whether a shell sends it is unchecked. `CardDrag.moveIn`
+(`mobile/lib/notes/list/drag/card_drag.dart:204-213`) names `null` at
+a section's ends, so a section holding only the dragged note gives
+(None, None) if the drop is a move at all; `_inOrder` (178-191) gives
+it when neither neighbour is still in the view. A test on the shell
+side says which is reachable. The core's answer should not depend on
+it: the default is that (None, None) keeps the note's own rank when it
+has one, and otherwise ranks it where the view already shows it.
+
 # Goal
 
 A note carrying a rank this build did not mint stands in the view
@@ -85,6 +106,10 @@ where every drop, new note and copy beside it expects it to stand.
   shows it; no answer is `Internal`.
 - The note carrying the foreign rank keeps its place against every
   other note, until a move ranks it.
+- A `MoveNote` naming neither neighbour does not move the note among
+  the notes the view shows beside it (a core test over an account of
+  several ranked notes); whether a shell drop can send it is named in
+  the result.
 - `core/doc/architecture/` says how a rank this build did not mint is
   read, on the page that describes ranks, as a heading stating it.
 - The `cd core` gates in `CLAUDE.md` are clean.
@@ -96,3 +121,7 @@ where every drop, new note and copy beside it expects it to stand.
   `keepclone-sync/src/fork.rs:302-330` at eb105d44
 - `F026`'s `10-description.md`, "Settled" (2026-08-15): the old client
   required a rank on every note
+- `B085`'s `50-result.md` (Findings: "A move naming neither
+  neighbour"), and `account/notes.rs:1066-1078`,
+  `mobile/lib/notes/list/drag/card_drag.dart:178-213` at `4f4693cf`,
+  2026-09-27

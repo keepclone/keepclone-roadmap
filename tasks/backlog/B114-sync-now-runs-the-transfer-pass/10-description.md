@@ -48,6 +48,29 @@ Whether the return to the front sends the transfer too. It shares
 so only the tap may need it. The old client's resume flushed without a
 transfer.
 
+## Widened, 2026-09-27: re-read after `F144`
+
+`F144` (ready, prepared 2026-09-27) adds `Command::SyncNow` beside
+`SyncPass` and makes the sync screen's *Sync now* send it
+(`sync_screen.dart:273-277 -> sync_running.dart:54 ->
+sync_clock.dart:146` at `818122d7`), while the schedule's pass and the
+return to the front keep `SyncPass`. It edits the same two files this
+task plans to (`sync_clock.dart`, `sync_screen.dart`) and says, in its
+plan's Risks, that this task "may then want to hang on `SyncNow`
+rather than on the clock". So this task is sequenced after `F144`
+(`depends_on`), and its preparation re-reads it on what `F144` lands:
+
+- the tap is no longer the same command as the schedule's pass, so
+  "a tap runs the transfer too" may be the core answering `SyncNow`
+  with both passes rather than the shell's clock sending a second
+  command; that choice, and whether it is a message change after all,
+  is this task's preparation's;
+- the "No message changes" line in Context holds only for the
+  shell-side shape;
+- the open question (does the return to the front send the transfer)
+  is unchanged: `F144` keeps the return to the front on `SyncPass`
+  (its V3).
+
 # Goal
 
 A *Sync now* tap retries what failed, record pass and transfer alike,
@@ -72,3 +95,6 @@ and the status it leaves reflects both.
   (sync_clock.dart, lines 130 and 233)"
 - `mobile/lib/sync/sync_clock.dart:121-131, 233-239`
 - `frontend/lib/sync/domain/sync_scheduler.dart:130-160`
+- `F144`'s `30-plan.md` (Boundaries: "No transfer pass on the tap";
+  Risks: "`B114` edits `sync_clock.dart` and `sync_screen.dart`"),
+  2026-09-27

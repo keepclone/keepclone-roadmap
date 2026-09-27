@@ -16,6 +16,7 @@ ICE: 90
 evidence_confidence: 8
 consistency: 5
 created: 2026-09-27
+updated: 2026-09-27
 ai_confidence: 2
 ai_confidence_reason: >-
-  A decision held for the maintainer, drafted from T048's preparation (Analysis and V3, at ff4cfbc8) and attachments.md at eb105d44; the answer is theirs, and how it meets B114 (Sync now runs no transfer pass) and B149 (the stall reads as offline) is not worked out.
+  A decision held for the maintainer, drafted from T048's preparation (Analysis and V3, at ff4cfbc8) and attachments.md at eb105d44; the answer is theirs, and how it meets B114 (Sync now runs no transfer pass) and B149 (the stall reads as offline) is not worked out. Option A's cost is re-read once F144's SyncNow lands (widened 2026-09-27).
