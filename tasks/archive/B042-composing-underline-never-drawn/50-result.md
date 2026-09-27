@@ -43,7 +43,11 @@ Where to look: `_underlined` and `_cut` in the controller. They rely
 on every span's style already carrying the field's base decoration:
 `styleForRun` starts from the base, and the remainder span *is* the
 base. That is why a checked row keeps its strikethrough under the
-composing word.
+composing word in a plain, bold or italic run and in the remainder; a
+heading run and an underline-marked run carry none of the base's
+decoration (`styleForRun` replaces it there), so the strikethrough is
+not drawn under those, composing or not (the review found the heading
+case; B185 covers the underline-marked one).
 
 ## Changes
 
