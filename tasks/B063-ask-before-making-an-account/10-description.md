@@ -56,7 +56,7 @@ kept it out of version 1 as "a mis-tap at setup; once"; the second
 account, from a tap into a field rather than near a button, is what
 that verdict did not have.
 
-The two shapes are not exclusive. A layout that does not re-centre
+The two shapes are not exclusive, and the maintainer took both. A layout that does not re-centre
 when the keyboard opens (the column anchored to the top) stops the
 shift that made both taps land; a confirmation stops any other stray
 tap. Google Keep has no in-app account creation to compare with.
@@ -68,14 +68,23 @@ joining cannot make one.
 
 # Acceptance Criteria
 
-- `Create a new account instead` asks first — a dialog saying a new,
-  empty account will be made on this server — or the layout no longer
-  moves the create control under a field or the join button when the
-  keyboard opens, or both; preparation picks.
+Both shapes, the maintainer's choice (2026-09-27):
+
+- The connect screen's column no longer moves when the keyboard opens:
+  every control of the join form is where it was drawn before, and a
+  control the keyboard covers is covered, not shifted.
+- `Create a new account instead` asks first — one question saying a
+  new, empty account will be made on this server and joined — and only
+  its affirmative sends `CreateAccount`; Cancel, and dismissing the
+  question, send nothing and keep every field.
 - A tap into the recovery-code field after the keyboard opened from the
   API key field focuses that field and sends nothing.
-- Cancelling sends nothing.
-- A widget test: one tap on the create control sends no `CreateAccount`.
+- Widget tests: one tap on the create control sends no `CreateAccount`;
+  confirming sends exactly one; opening the keyboard moves no control.
+- Everything the screen offers today stays: registration closed offers
+  no create control, a refused join after a create keeps the minted key
+  and offers `Join the account just created`, and the kit offer follows
+  a new account.
 - `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean.
 
 # Evidence
@@ -84,6 +93,10 @@ joining cannot make one.
 - The device batch at dcb097b, `phone-checks-dcb097b.md`, Findings 3
   (beside the frames in the batch's screenshots directory; no frame of
   the tap was taken): a second orphan account, the API key filled
+- Preparation's frames, before and after an anchored column, in
+  `{keepclone}/screenshots/B063-ff4cfbc`: with the
+  keyboard open, the create control lands on y 1440-1503, inside the
+  band the recovery field had just been drawn in (1368-1596)
 - `mobile/lib/auth/connect_screen.dart:231-234` (the centred column),
   `298-344` (the join form; the create control at 337-343), at dcb097b
 - `frontend/lib/auth/presentation/login_screen.dart:124-139, 207-208,

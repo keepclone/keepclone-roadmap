@@ -1,6 +1,6 @@
 id: B063
 title: "Keep one stray tap on the connect screen from making a new account"
-status: backlog
+status: ready
 epic: E03
 milestone: v2.0
 abstract: >-
@@ -9,13 +9,13 @@ components:
   - mobile
 depends_on: []
 impact: 7
-confidence: 7
-ease: 8
+confidence: 8
+ease: 7
 ICE: 392
 evidence_confidence: 10
 consistency: 8
 created: 2026-09-22
 updated: 2026-09-27
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Seen twice on two devices and read at the line in both clients (the old client also made the account on one tap, in the same centred layout); moved to v2.0 without the maintainer. Which shape (a confirmation, a top-anchored layout, or both) is open; the maintainer's pick raises it.
+  The maintainer chose both shapes (anchored layout and one question), and preparation rendered today's and the anchored screen on the emulator: the create control lands inside the recovery field's old band when the keyboard opens, and nothing moves once anchored. Five defaults are open to veto in the plan (top-anchored when closed too, the question's words, its shape, one auth-slice helper replacing two private copies, the double-tap guard); the maintainer's reading of them raises it to 5.
