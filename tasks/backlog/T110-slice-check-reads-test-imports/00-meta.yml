@@ -1,0 +1,17 @@
+id: T110
+title: "Let the slice check see a test that imports what its slice may not reach"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-27
+ai_confidence:
+ai_confidence_reason:
