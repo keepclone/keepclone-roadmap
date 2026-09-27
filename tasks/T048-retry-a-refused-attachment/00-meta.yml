@@ -1,0 +1,29 @@
+id: T048
+title: "Refuse a picture over the server's limit before sealing it"
+status: ready
+epic: E15
+milestone: v2.1
+abstract: >-
+  The core refuses a picture against a fixed 10 MiB, and the server against its own configured maximum blob size, which GET /server/info does not publish; when the two disagree the picture is sealed, uploaded and refused with a 413 for good. The server publishes its maximum in /server/info, the core reads it once per open session and keeps it for the account, and refuses a picture against it before sealing, so a 413 only happens when the number changed after the picture was sealed. The unused retry of a refused picture goes, as the maintainer ruled a 413 permanent
+components:
+  - backend
+  - core
+depends_on:
+  - F125
+  - F139
+  - B075
+impact: 4
+confidence: 8
+ease: 5
+ICE: 160
+evidence_confidence: 8
+consistency: 7
+derives_from:
+  - ADR-0014
+  - ADR-0029
+  - ADR-0035
+created: 2026-09-22
+updated: 2026-09-27
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in the code and docs on 2026-09-27: ADR-0014 states no number, so no ADR changes, and no message changes, so no bindings change. The three draft questions are closed by defaults the preparer took (V1 when and where the number is read and kept, V3 the retry code removed, and six smaller ones), listed in 30-plan.md for veto but not put to the maintainer, who is away. The maintainer's nod on that table makes it a 5. Impact lowered to 4: the phone's picker keeps pictures under the fixed cap, so only a lowered server limit shows the problem.
