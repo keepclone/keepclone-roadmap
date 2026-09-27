@@ -1,0 +1,26 @@
+id: F144
+title: "Let Sync now read the account's storage once while the account is full"
+status: ready
+epic: E15
+milestone: v2.1
+abstract: >-
+  While the account is full the core reads GET /account/storage at most once a minute (READ_WHILE_FULL_EVERY_MILLIS) and no command brings that forward, so a Sync now tap after freeing space elsewhere can do nothing for up to a minute; a new Command::SyncNow, sent by the sync screen's button, makes the read due on the pass it asks for, and the existing judgment decides (ADR-0028 §3: room is learnt from the figures, not by pushing blind as the old client's tryOnce did); a message change, core and mobile
+components:
+  - core
+  - mobile
+depends_on: []
+impact: 5
+confidence: 8
+ease: 6
+ICE: 240
+evidence_confidence: 9
+consistency: 7
+derives_from:
+  - ADR-0028
+  - ADR-0035
+  - ADR-0038
+created: 2026-09-23
+updated: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the code and docs at 818122d7 and the old client: the three design points (read, not push blind; a SyncNow command; the return to the front not a tap) are closed by defaults in 30-plan.md's Open to veto table, with no ADR change; capped at 3 because the maintainer, away, has not seen them. Their nod on V1-V6 makes it a 5.
