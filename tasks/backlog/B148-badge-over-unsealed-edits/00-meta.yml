@@ -4,7 +4,7 @@ status: backlog
 epic: E01
 milestone: v2.1
 abstract: >-
-  Offline, an edit is sealed into an outbox row only by the flush on leaving the foreground, so while the app stays open the badge, which counts queued rows, stays empty over edits that have not gone out. The old client's badge showed their count about 5 s after typing, when its rows were written. Any mark needs a core field for unsealed edits (the status has only the has_undelivered_work bool) and an ADR-0032 revision, since the badge counts edits and the flag feeds nothing but the exit question. U018's answer (2026-09-26: the headline, tooltip and glyph read the flag, no count) is taken here too, which points at a mark with no number from the flag and no core field
+  Offline, with the app in front, no pass seals an edit into an outbox row, so the badge, which counts queued rows, stays empty under the crossed-out cloud over edits that have not gone out; the number appears only once the app has been left. The old client's badge showed their count about 5 s after typing. The core already carries the fact (has_undelivered_work, from the first keystroke); ADR-0032's 2026-09-26 revision keeps it off the badge. Held for the maintainer: the plan recommends (A) the badge shown while the flag is set, the row count where rows are queued and a dot with no number otherwise, mobile only, with an ADR-0032 revision drafted
 components:
   - mobile
   - core
@@ -12,14 +12,16 @@ depends_on:
   - U018
 impact: 3
 confidence: 6
-ease: 5
-ICE: 90
+ease: 8
+ICE: 144
 evidence_confidence: 8
 consistency: 7
 derives_from:
   - ADR-0032
+tags:
+  - maintainer-decision
 created: 2026-09-26
-updated: 2026-09-26
-ai_confidence: 2
+updated: 2026-09-27
+ai_confidence: 3
 ai_confidence_reason: >-
-  Drafted from B138's follow-up line; the old client's timing is from its outbox, not re-read on a device. U018's answer points the mark at the flag with no number, but whether a mark without the old client's count is enough is not yet confirmed by the maintainer, and core stays in components until it is. That confirmation makes it a 4.
+  Prepared at 4f4693cf against the code, the core's pins, the old client's badge, ADR-0032 (with U018's 2026-09-26 revision) and the trap; the plan is complete for option A. Held: the mark reverses a sentence of ADR-0032's 2026-09-26 entry, and the maintainer, away, has not picked among A, A2, C and D, nor seen D3 (the dot's colour) or the drafted revision. Their answer for A, with D3 and the entry confirmed, makes it a 5 and drops core from components; C would rewrite the plan.
