@@ -1,0 +1,17 @@
+id: T109
+title: "Encode a line's mark in a fixed order, so the same edits store the same bytes"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-27
+ai_confidence:
+ai_confidence_reason:
