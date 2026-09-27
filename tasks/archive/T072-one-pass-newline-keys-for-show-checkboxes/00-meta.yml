@@ -1,6 +1,6 @@
 id: T072
 title: "Mint newline keys in one pass when checkboxes are shown"
-status: review
+status: done
 epic: E10
 milestone: v2.1
 abstract: >-

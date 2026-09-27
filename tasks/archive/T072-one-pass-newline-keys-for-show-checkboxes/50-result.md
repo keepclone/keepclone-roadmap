@@ -3,7 +3,7 @@
 ## Commit
 
 Committed on `refactor/T072-one-pass-newline-keys-for-show-checkboxes`,
-three commits over `97197a79`, tip `f35ded0a`:
+three commits over `8c044ab8`, tip `dd978bfe`:
 
 ```text
 test(editor): measure what showing checkboxes costs on a long note
@@ -25,14 +25,19 @@ batch after one `writable_body` and one scan for every `\n`'s position.
 The trait's default makes the calls one by one and is the reference
 the batch is held to.
 
-One deviation, and where to look hardest: **the deltas are equal
-operation for operation, not byte for byte.** Two exports of the same
-writes are not the same bytes even on the per-line path alone (a mark
-value's map entries are encoded in no fixed order; `40-log.md`). The
-tests compare `LoroDocument::operations_since`, a new inherent method
-that spells each operation with its maps sorted. The acceptance
-criterion's "byte for byte" is therefore met in substance, not in
-letter; the plan is corrected and says so.
+**The deltas are equal operation for operation, not byte for byte.**
+Two exports of the same writes are not the same bytes even on the
+per-line path alone (a mark value's map entries are encoded in no
+fixed order; `40-log.md`). The tests compare
+`LoroDocument::operations_since`, a new inherent method that spells
+the peers and then each operation with its maps sorted. Review round 1
+accepted this, having found the per-line path's bytes differ 20 times
+out of 20 against itself; the plan is corrected and says so.
+
+The equivalence tests take both sides' writes from the one list the
+show builds, so the list's order is pinned by a test of its own: the
+sequence `Recording` records on a body with keyless flat lines either
+side of a nested run, which the per-line show of `97197a79` passes.
 
 ```text
 release, median of 5, keyless note x 80 characters, load ~1.6
@@ -48,8 +53,9 @@ lines     before       after     ratio
 ```yaml
 core/crates/keepclone-document/src/document.rs:
   LineWrite {Set(line, attribute), MintKey(line)};
-  Document::write_line_attributes with its contract and its per-line
-  default
+  Document::write_line_attributes with its contract (and the one case
+  where a batch succeeds and the calls one by one fail) and its
+  per-line default
 core/crates/keepclone-document/src/lib.rs:        exports LineWrite
 core/crates/keepclone-document/src/loro/document.rs:
   the override (one writable_body, one scan, then per write the minted
@@ -57,15 +63,18 @@ core/crates/keepclone-document/src/loro/document.rs:
   set_line_attribute, whose effect is unchanged; newline_positions;
   LoroDocument::operations_since, for tests
 core/crates/keepclone-document/src/loro/operations.rs:
-  new: a delta's operations spelled with map entries sorted, and why
+  new: a delta's peers, then its operations spelled with map entries
+  sorted, and why
 core/crates/keepclone-document/src/loro/mod.rs:   the module line
 core/crates/keepclone-document/src/editor/checklist.rs:
   show_checkboxes builds the writes (heads_to_place,
   children_to_place) and makes one call; its doc says why
 core/crates/keepclone-document/tests/show_checkboxes_in_one_pass.rs:
   new: the batch against the per-line default (Recording) on keyless,
-  keyed-unranked, tied, nested, no-final-\n and non-ASCII bodies; a
-  ranked body writes the register alone; one undo step
+  keyed-unranked, tied, nested, no-final-\n and non-ASCII bodies; the
+  show's write sequence; a ranked body writes the register alone; an
+  empty batch writes nothing on a body missing its final \n; one undo
+  step
 core/crates/keepclone-document/tests/show_checkboxes_cost.rs:
   new, ignored: the measurement
 core/doc/architecture/document.md:
@@ -84,12 +93,14 @@ wire, the bindings, the shell.
 
 - Baseline at `97197a79`: fmt and clippy clean; `cargo test` 1440
   passed, 0 failed, 53 ignored.
-- Tip: fmt and clippy clean; `cargo test` 1448 passed, 0 failed, 54
-  ignored.
-- Every new claim was seen red against a broken override (reordered,
+- Tip `dd978bfe`, rebased on `8c044ab8`: fmt and clippy clean;
+  `cargo test` 1455 passed, 0 failed, 54 ignored (the new main's tests
+  included).
+- Every new claim was seen red: against a broken override (reordered,
   a write dropped, byte positions, no `writable_body`, a commit per
-  write, an empty batch that writes); `40-log.md` has which test caught
-  which.
+  write, an empty batch that writes, the empty-batch guard removed)
+  and a broken builder (keys sorted first, nested runs first);
+  `40-log.md` has which test caught which.
 - The plan's grep lines: 0; 2 lines; empty diff; the toolbox row.
 - No device step; host cargo only.
 
@@ -107,11 +118,11 @@ and the default keeps any other implementor valid.
   `loro/body.rs` `attribute_value` builds `{value, line}` and
   `{parent, rank}` in a std `HashMap`; Loro encodes the entries in its
   own hash map's order, which follows insertion. Convergence is
-  unaffected; what it costs is that no test or tool can compare two
-  deltas, checkpoints or stored rows by bytes (and the same state may
-  store as different bytes). A `BTreeMap` there would make the
-  encoding deterministic; outside T072's Boundaries. Worth a task if
-  byte identity is wanted anywhere.
+  unaffected, and sealed bytes differ per nonce anyway; what it costs
+  is byte comparison of deltas, checkpoints or stored rows in tests
+  and tools. A `BTreeMap` there (and a look at whether Loro's own map
+  then encodes in a fixed order) would settle it; outside T072's
+  Boundaries. Low impact.
 - **B193 is wider than a one-line note**, as B193 already says: any
   body whose first keyless line in the order is the last line with no
   `\n`. The batch stops the failure incidentally (it writes the `\n`
@@ -119,8 +130,5 @@ and the default keeps any other implementor valid.
 
 ## Follow-up
 
-- The reviewer decides whether "operation for operation" satisfies the
-  acceptance criterion's "byte for byte", or whether the encoding
-  finding above should land first.
 - T107 (hide, untick, paste in one read) can use the same
   `write_line_attributes`.
