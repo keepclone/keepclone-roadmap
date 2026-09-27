@@ -47,9 +47,21 @@ private copies of the same helper:
     by F151's tests; at 0607bb0f): "keepclone-record-<pid>-<n>.sqlite",
     clears the file, -wal and -shm before handing the path out, never
     after
+found at ff4cfbc8 besides the above:
+  keepclone-core/tests/support/two_devices.rs:595-620 (peer_location,
+    a_database_file): "keepclone-core-peer-<pid>-<n>.sqlite", for
+    shell_on_peer and one application_sync test
+  keepclone-core/tests/application_index.rs:35-46:
+    "application-index-<pid>-<n>.sqlite"
+  keepclone-storage/src/lib.rs:280-292 (the unit test's a_file):
+    "keepclone-journal-<pid>-<thread>.sqlite"
+  keepclone-sync/tests/editor_write_cost.rs:117-120, 326-331 (ignored
+    measurements): a support path with "/tmp/" rewritten to "/dev/shm/",
+    left in /dev/shm and never cleared before either
 already right:
-  core/bindings/flutter/src/actor.rs:452-480 Database: removes its
-    file and both companions in Drop - the shape this task spreads
+  core/bindings/flutter/src/actor.rs:1198-1227 Database (a unit test's):
+    removes its file and both companions in Drop - the shape this task
+    spreads
 ```
 
 The pre-open clearing is still worth keeping: it is what stops a stale
@@ -106,13 +118,15 @@ fail.
   temporary directory removes it, with its `-wal` and `-shm`, when the
   test that asked for it is done, a panicking test included.
 - The pre-open clearing of a stale file stays.
-- `ls /tmp | grep -c '^keepclone-'` (or the temporary directory's
-  equivalent) is the same before and after a full `cd core && cargo
-  test`; the count before and after is in the result.
-- A run of the `keystroke_over_a_session` measurement leaves no
-  `keystroke-over-a-session-*` file in its `TMPDIR` (checked on the
-  host; on a device where one is at hand), and the by-hand `rm` of
-  them leaves the device steps that carry it.
+- A full `cd core && cargo test` run with `TMPDIR` set to an empty
+  directory leaves no `*.sqlite*` file in it. (Not a count of `/tmp`
+  before and after: other checkouts run the same suite there at the
+  same time, and two of the names do not start with `keepclone-`.)
+- A run of `what_a_view_costs_at_scale` with `TMPDIR` set to an empty
+  directory leaves no `keystroke-over-a-session-*` file in it (on the
+  host; on a device where one is at hand), and the result says the
+  device steps' by-hand `rm` of that glob is no longer needed, so the
+  next device batch drops it.
 - `doc/toolbox.md`'s `cargo test` row says where the tests' databases
   go and that they are removed.
 - `cd core && cargo fmt --check`, `cargo clippy --all-targets -- -D
