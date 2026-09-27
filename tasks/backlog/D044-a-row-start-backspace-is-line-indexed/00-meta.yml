@@ -1,17 +1,21 @@
 id: D044
 title: "Stop saying no keystroke is line-indexed, since a backspace at a row's start is"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E06
+milestone: v2.1
+abstract: >-
+  view_log.rs:263-267 ("Only buttons are line-indexed, so no keystroke can meet it") and mobile/doc/architecture/editor.md:276-280 ("no keystroke is ever line-indexed") are untrue: a checklist row-start backspace is sent as JoinWithPrevious { line } and is refused ViewOutOfDate against any unseen change, and B152 does not resend it. Make both sentences say so; the behaviour is T044's
+components:
+  - core
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 8
+ease: 9
+ICE: 216
+evidence_confidence: 10
+consistency: 6
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Both sentences and the code they contradict were read at b79caf1f; nothing is left to decide but the wording. No one was asked on this task, which caps it at 3.

@@ -1,17 +1,24 @@
 id: U024
 title: "Decide whether the view a keystroke names deserves a decision of its own"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E02
+milestone: v2.1
+abstract: >-
+  Every edit a shell sends names the view it was computed against; the core rebases it or refuses it ViewOutOfDate with nothing written, and never issues a view number twice for a note (the floor). The browser shell (F099) has to honour exactly this, yet no ADR records it: it lives on the core's API page and in B041, B151, B155 and B152. Held for the maintainer: A, an ADR for the contract; B, the API page plus a trap binding the shells; C, a revision of ADR-0038
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 5
+ease: 7
+ICE: 105
+evidence_confidence: 8
+consistency: 7
+derives_from:
+  - ADR-0038
+tags:
+  - maintainer-decision
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  The contract's location and the absence of a record were read at b79caf1f; the question is the maintainer's and has not been put, and the options were drafted here without a sparring session. The maintainer's choice makes it a 4.

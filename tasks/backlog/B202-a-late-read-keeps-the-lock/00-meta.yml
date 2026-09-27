@@ -1,17 +1,20 @@
 id: B202
 title: "Keep the editor locked when a read answers after the lock landed"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E02
+milestone: v2.1
+abstract: >-
+  A reconcile read in flight when the editor's lock lands (B133, B142) still draws its answer when no refused burst is kept: _reconcileNow checks only _closed and the generation, and _show clears _readRefusal and _trouble and writes the note over the fields the lock kept for copying. Pre-existing; B152 guarded only the burst case. Reachable only if an answer can come after the lock, which the serialised client makes unlikely
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 6
+ease: 8
+ICE: 144
+evidence_confidence: 6
+consistency: 7
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The unguarded path was read at b79caf1f; whether any real sequence lands a read's answer after the lock (the client answers in order) is not established, and no one was asked on this task, which caps it at 3.

@@ -1,17 +1,20 @@
 id: D045
 title: "Say that a write the core refused leaves the open note ahead of its row"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E06
+milestone: v2.1
+abstract: >-
+  Account::edit_note runs the operation on the open session before writing the row, so a refused write leaves the session holding it: a read answers it, the next successful write stores it, a close drops it. No core doc says so, and application-api.md's "A refused write command moved nothing" reads as if it could not happen. A trap on account/notes.rs, and that sentence made true
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 7
+ease: 8
+ICE: 168
+evidence_confidence: 9
+consistency: 6
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The path was read at b79caf1f (B156 read it at 8c044ab8 from the shell's side); which page carries the trap is the only thing left, and no one was asked on this task, which caps it at 3.

@@ -21,4 +21,4 @@ created: 2026-09-26
 updated: 2026-09-27
 ai_confidence: 3
 ai_confidence_reason: >-
-  Grounded at 8c044ab8 in the core (edit_note moves the session before the write; an open note is read from its session; close drops it) and the editor's refusal path; nothing left for the executor to decide. Capped at 3: no one was asked on this task (the maintainer is away); the lock, the default arm and the sentence are defaults 1, 2 and 7 in 30-plan.md, and a nod on the veto table makes it a 5.
+  Grounded at 8c044ab8 in the core (edit_note moves the session before the write; an open note is read from its session; close drops it) and the editor's refusal path; nothing left for the executor to decide. Capped at 3: no one was asked on this task (the maintainer is away); the lock, the default arm and the sentence are defaults 1, 2 and 7 in 30-plan.md, and a nod on the veto table makes it a 5. Widened 2026-09-27 with one criterion (an Internal refusal in a burst also refused for its view, read at b79caf1f), which the plan's lock already answers.

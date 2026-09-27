@@ -1,17 +1,20 @@
 id: T111
 title: "Test what the list says when a screen over it could not be opened"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v2.1
+abstract: >-
+  When a route pushed over the notes list throws, _runCovered says "That screen could not be opened. Try again." (notes_list_screen.dart:283-286); no test anywhere asserts it, so the sentence can go or change with every test green. One widget test that makes a covered push throw and finds the sentence once
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 2
+confidence: 8
+ease: 8
+ICE: 128
+evidence_confidence: 10
+consistency: 8
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The sentence and the missing test were read at b79caf1f and nothing is left to decide but how the test makes a push throw; no one was asked on this task, which caps it at 3.

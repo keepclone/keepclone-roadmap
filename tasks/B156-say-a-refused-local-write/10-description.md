@@ -100,6 +100,38 @@ whether it locks).
 - The unstored text stays in the fields, selectable, under the lock
   (`B142`'s call); no Copy action.
 
+## Widened, 2026-09-27: the view burst an `Internal` refusal silences
+
+Found in `B152`'s execution and review, 2026-09-27 (its `50-result.md`,
+Findings, "B156 meets `_typedRefusedOtherwise`"). No plan change: the
+lock this task adds already keeps the fields and sends no read; the
+widening is what its tests have to hold.
+
+```yaml
+at b79caf1f, since B152:
+  mobile/lib/notes/editor/open_note_editor.dart:740-751
+    a typed value refused ViewOutOfDate or NoteNotOpen joins the burst
+    that is resent (or handed over) after the read; any other refusal
+    sets _typedRefusedOtherwise
+  :981-983 _burstSentAgain: with _typedRefusedOtherwise set the burst
+    is neither resent nor handed over - the read repaints it, silently
+the case:
+  one burst of typing in which one keystroke is refused Internal and
+  others are refused for a retired view (either order, before the
+  read): today the read repaints the field and the view-refused typing
+  goes with the Internal one, and nothing is said
+```
+
+Under this task's lock no read is made, so the view-refused part stays
+in the field with the rest, copyable, and the lock's sentence covers
+it. The criteria below gain one test for that burst. An
+`OffsetOutOfRange` in the same burst also sets the flag; that refusal
+still leads to the read, as the criteria keep, and is not widened here.
+
+The lock's sentence is said through the same messenger as `B152`'s
+Copy offer and removes it if it stands (`B200`); nothing to do here,
+but a test of the lock should not assume that offer survives it.
+
 # Goal
 
 When the core will not store what the person did on an open note, the
@@ -116,6 +148,10 @@ copied out.
 - The same lock for a button act (a mark, a checklist operation), an
   undo, a meta write (a pin) and a picture's attach refused that way.
 - A read already in flight when the lock lands does not take it away.
+- One burst in which one keystroke is refused `Internal` and others
+  are refused `ViewOutOfDate` (added 2026-09-27): locked, no read, and
+  the field still shows every keystroke of the burst. Red at the base
+  (the read repaints it).
 - A widget test: after such a refusal the screen says "This note could
   not be saved, so it cannot be edited. What you typed last could not
   be kept." once, and again on a tap on the locked note.
