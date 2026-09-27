@@ -1,17 +1,23 @@
 id: B182
 title: "Keep a delete owed across a background from purging a restore another device pushed meanwhile"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E09
+milestone: v2.1
+abstract: >-
+  A record delete this device owes goes out at the next Sync pass's step 3, before that pass pulls, and the exit flush sends none; so a delete owed across a background (a Delete forever tapped, or F126's sweep at a pass's end) is sent before the pull that would show a restore another device pushed meanwhile, the server drops every row, and the other device loses the note it restored without a copy. Keep never purges a note someone has restored
+components:
+  - core
+depends_on:
+  - F126
+impact: 7
+confidence: 7
+ease: 4
+ICE: 196
+evidence_confidence: 7
+consistency: 6
+derives_from:
+  - ADR-0013
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read at the line in F126's preparation (pass.rs first_step and start_record_deletes at ff4cfbc8) and drawn as an SD there, but not reproduced by a test and not put to the maintainer; where the fix goes (a delete stage after the pull, or a delete the server refuses over a newer row) is open. A failing two-device test and the maintainer's pick raise it.

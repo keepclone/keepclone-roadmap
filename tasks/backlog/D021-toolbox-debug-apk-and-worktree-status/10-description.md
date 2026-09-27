@@ -1,9 +1,10 @@
-# Give the debug APK a toolbox row, and the bindings check a spelling a worktree runs
+# Give the debug APK and the phone's measurement toolbox rows, and the bindings check a spelling a worktree runs
 
 # Abstract
 
-Two rows of `doc/toolbox.md` disagree with how the toolchain is run
-here. The device walk at the end of a shell task builds a debug APK,
+Three rows of `doc/toolbox.md` are missing or disagree with how the
+toolchain is run here; the third, the measurement cross-built for a
+phone, is below under "Widened". The device walk at the end of a shell task builds a debug APK,
 and there is no row for it, so the command has no documented spelling
 and the guard, which refuses toolchain calls the page does not list,
 has nothing to allow. And the bindings-regeneration row checks its own
@@ -53,10 +54,44 @@ speed or the manifest) or it contradicts its neighbour.
   repository root (`git status --porcelain core/bindings/flutter
   mobile/packages`) as a second line, which is what the executors did.
 
+## Widened, 2026-09-27: the measurement cross-built for a phone
+
+Found in `T090`'s preparation, 2026-09-27 (its plan, Open to veto row
+7: "the cross-built test binary has no toolbox row"). The device steps
+run a third toolchain product the page does not list:
+`keystroke_over_a_session`, `T094`'s measurement, built as an arm64
+test binary and run over `adb`.
+
+```yaml
+doc/toolbox.md, at ff4cfbc8:
+  212-266 '### cd core && cargo test --release -p keepclone-core
+    --test keystroke_over_a_session ...': the host run only
+  693-717 the cargo ndk row: builds the binding's library, not a test
+    binary
+the device steps (phone-checks-dcb097b.md, outside the repository;
+  T094's route test_binary_over_adb):
+  the binary cross-built for aarch64-linux-android (release), then
+  adb push .../t094-keystroke_over_a_session-dcb097b-arm64 \
+    /data/local/tmp/t094
+  adb shell env TMPDIR=/data/local/tmp /data/local/tmp/t094 \
+    what_a_view_costs_at_scale --ignored --exact --nocapture \
+    --test-threads=1
+after T090: the by-hand `rm` of keystroke-over-a-session-* is no
+  longer needed (T090's result); the binary's own `rm` still is
+```
+
+It is the same kind of gap as the debug APK: a command the device work
+runs with no spelling in the toolbox, so each batch rebuilds it from
+the last page that ran it. It is `T094`'s kind of measurement, and a
+later one (a phone rerun of `T092`'s or `T093`'s figures) takes the
+same route. The build line itself is not recorded anywhere in the
+repository; the row has to be written from a run.
+
 # Goal
 
-Every command the device walk and the bindings check run has a row in
-the toolbox, in a spelling the guards accept from an agent's worktree.
+Every command the device walk, the bindings check and a measurement
+run on a phone use has a row in the toolbox, in a spelling the guards
+accept from an agent's worktree.
 
 # Acceptance Criteria
 
@@ -67,6 +102,10 @@ the toolbox, in a spelling the guards accept from an agent's worktree.
 - The bindings row's done check is spelled so that it runs from an
   agent's worktree without the guard refusing it; run once there to
   show it.
+- `doc/toolbox.md` has a row (or a paragraph in the
+  `keystroke_over_a_session` row) for building that test binary for
+  arm64 and running it on a phone over `adb`, with `TMPDIR` set, run
+  once to show the spelling works and what it leaves on the phone.
 - No other row changes.
 
 # Evidence
@@ -80,3 +119,6 @@ the toolbox, in a spelling the guards accept from an agent's worktree.
   `task-execute-B081`, `task-execute-T068`, `review-B087`,
   `review-B076` (`cairn friction store`).
 - `doc/toolbox.md:520-538, 772, 816-845` (at 0cddf6b)
+- `T090`'s `30-plan.md`, Open to veto row 7, 2026-09-27; `T094`'s
+  device steps in `phone-checks-dcb097b.md` (outside the repository)
+- `doc/toolbox.md:212-266, 693-717` (at ff4cfbc8)

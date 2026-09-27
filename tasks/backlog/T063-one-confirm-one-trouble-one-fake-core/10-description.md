@@ -82,6 +82,43 @@ it stays there or moves beside the other shared pieces is for
 preparation. `B153` (the editor's ways out with the core stopped) will
 say it too; whichever of it and this lands second uses the one source.
 
+## Widened, 2026-09-27: the auth slice's question, and where the one helper lives
+
+Found in `B063`'s preparation, 2026-09-27 (its plan, veto row V4). The
+list above missed the auth slice, which had two more copies, and
+`B063` pulls them into one helper of the auth slice's own:
+
+```yaml
+at ff4cfbc8:
+  mobile/lib/auth/account_screen.dart:215-238  _confirm
+  mobile/lib/auth/devices_screen.dart:177-200  _confirm (identical)
+B063 (review): both become
+  mobile/lib/auth/widgets/confirm_step.dart
+    Future<bool> confirmStep(...) - AlertDialog(scrollable: true),
+    Cancel / a FilledButton action, dismissal answers no;
+  and the connect screen's new "Create a new account?" asks through it.
+  B063's plan: "the auth helper is the input T063 then folds"
+the reach (mobile/doc/slices/*/meta.yml, at ff4cfbc8):
+  auth may_depend_on: core only
+  the notes-side dialogs live in the list and editor slices
+    (mobile/lib/notes/...), which auth may not reach
+  core owns mobile/lib/core/** and mobile/test/support/**
+```
+
+So the one yes/no dialog this task makes has to sit where **every**
+slice that asks may reach — list, editor, pictures, labels and auth —
+and no such place exists: `core` is the seam in front of the Rust core,
+not a home for a widget. The shared withholding fake is not affected
+(`mobile/test/support/` is already `core`'s, which every slice
+reaches).
+
+Open question this adds: **where the shared dialog lives.** A new
+slice every other may depend on (a registry entry and a `cairn arch
+check` pass), the `core` slice widened to shared widgets, or the auth
+slice keeping `confirm_step.dart` and the notes side getting its own
+one, with the two shapes kept alike by a test. The default is the new
+slice, since it is the only one that leaves one dialog.
+
 # Goal
 
 One dialog, one trouble widget, one withholding fake and one spelling
@@ -93,7 +130,10 @@ of the core-gone sentence, each used wherever the copies were.
   delete, the editor's delete forever, the picture viewer's) are one
   widget taking its sentence and its action's name; each call site says
   the same thing as before, except the editor's delete forever, which
-  asks the list's question.
+  asks the list's question. The auth slice's `confirmStep` (`B063`) is
+  folded into it, and the auth screens ask through it with the same
+  words; the widget sits where every slice that asks may reach, and
+  `cairn arch check` is clean.
 - One trouble widget serves both screens.
 - "The app could not reach its own core" is spelled once in
   `mobile/lib`; every screen that says it, `B142`'s lock included if
@@ -111,3 +151,7 @@ of the core-gone sentence, each used wherever the copies were.
   `mobile/lib/notes/list/notes_list_screen.dart` (`_Trouble`),
   `mobile/test/notes/list/notes_list_selection_test.dart` (`_Withholding`)
 - `mobile/test/support/` — `F110`'s shared test support
+- `B063`'s `30-plan.md`, veto row V4 and "Waiting for `T063`'s app-wide
+  helper", 2026-09-27; `mobile/lib/auth/account_screen.dart:215-238`,
+  `devices_screen.dart:177-200` and `mobile/doc/slices/auth/meta.yml`
+  at ff4cfbc8

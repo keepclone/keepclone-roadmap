@@ -7,7 +7,8 @@ abstract: >-
   mobile/'s release build signs with the debug keys and carries unstripped native libraries, so what it produces is a release in name only
 components:
   - mobile
-depends_on: []
+depends_on:
+  - B180
 impact: 6
 confidence: 7
 ease: 5
@@ -17,6 +18,7 @@ consistency: 7
 derives_from:
   - ADR-0010
 created: 2026-09-21
+updated: 2026-09-27
 ai_confidence: 3
 ai_confidence_reason: >-
-  Both halves are read straight out of the build files and the measured sizes, but where the signing key and its password live for this project has not been decided with the maintainer, and that decision could move the criteria.
+  Both halves are read straight out of the build files and the measured sizes, but where the signing key and its password live for this project has not been decided with the maintainer, and that decision could move the criteria; the sizes and the trap it cites are re-read on B180's build (widened 2026-09-27).

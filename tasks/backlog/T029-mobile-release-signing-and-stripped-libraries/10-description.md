@@ -33,6 +33,28 @@ The mechanism — a properties file outside the checkout, an environment
 variable, a keystore path — is the task-taker's to propose and the
 maintainer's to accept.
 
+## Widened, 2026-09-27: after `B180`
+
+`B180` (ready, found in its preparation) changes what the APK packs
+and renames the trap this task cites. Flutter's Gradle plugin adds
+`armeabi-v7a`, `arm64-v8a` and `x86_64` to every build type's
+`abiFilters`, and AGP takes the union with the app's own filter; `B180`
+sets `disable-abi-filtering=true` in `mobile/android/gradle.properties`
+so the app's filter is the only one, and rewrites the trap
+"`--target-platform`, not `abiFilters`, decides what the APK carries"
+under a heading stating the new claim (its plan, veto row 4 — e.g.
+"Flutter's Gradle plugin widens `abiFilters`, and Gradle takes the
+union"). So:
+
+- the Evidence line below names the trap by its old heading; read it
+  under whatever heading `B180` lands, not by the quote;
+- the stripping half is measured on the build `B180` leaves — the
+  libraries that reach the APK, and the sizes, are `B180`'s APK's, not
+  `F106`'s;
+- `build.gradle.kts`'s signing block sits next to the `abiFilters`
+  comment `B180` rewrites; this task leaves that comment as `B180`
+  left it.
+
 # Goal
 
 A release build of `mobile/` is signed with a key that is not the debug
@@ -62,6 +84,9 @@ the repository and the arrangement written down.
   5.1/4.7 MB on disk against 3.5/3.6 MB in the APK
 - `mobile/doc/architecture/android-build.md`, "The release build is the
   one that proves anything" and "`--target-platform`, not
-  `abiFilters`, decides what the APK carries"
+  `abiFilters`, decides what the APK carries" (that trap's heading as
+  it stood before `B180`)
+- `B180`'s `30-plan.md` (veto row 4, the trap's rewrite; Boundaries:
+  "T029 cites the trap's old heading"), 2026-09-27
 - `ADR-0010` — where what is pinned, and where, is recorded
 - `T025` — R8 for the same build, filed separately

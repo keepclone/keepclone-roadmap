@@ -1,17 +1,20 @@
 id: D039
 title: "Say how a device check gets the emulator's keyboard docked: Gboard's on-screen keyboard on, and taps"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E06
+milestone: v2.1
+abstract: >-
+  On the emulator, with the host keyboard or adb shell input text in use, Gboard floats a toolbar and sends no bottom inset, so a keyboard-open check there shows a layout no phone has; the real one needs Gboard's "Show on-screen keyboard" on (show_ime_with_hard_keyboard 1) and typing by taps, which B063 and B042 each worked out and neither doc/toolbox.md's emulator row nor any page in the repository says
+components:
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 8
+ease: 9
+ICE: 216
+evidence_confidence: 8
+consistency: 6
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Seen by B063's preparation and execution (frames taken both ways) and planned the same way by B042, so the rig is grounded on this AVD; where device-check recipes belong (the toolbox's emulator row, which D034 also rewrites, or a mobile page) is the same unsettled question D037 has, and was put to nobody.

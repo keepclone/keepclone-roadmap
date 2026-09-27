@@ -1,17 +1,24 @@
 id: B183
 title: "Keep a device holding the settings record in quarantine from sweeping the trash on a window the account no longer has"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E09
+milestone: v2.1
+abstract: >-
+  A device that holds the settings record's newer row in the quarantine (ADR-0024: a row it cannot apply, typically written by a newer build) keeps reading the window from the row it last applied, so its trash view and F126's sweep run on the old window until the app is updated; ADR-0013's 2026-08-13 revision accepts two devices disagreeing about the window only for the minutes a setting takes to propagate, and a sweep on a shorter old window purges notes the account's longer window still keeps
+components:
+  - core
+depends_on:
+  - F126
+impact: 5
+confidence: 6
+ease: 7
+ICE: 210
+evidence_confidence: 6
+consistency: 6
+derives_from:
+  - ADR-0013
+  - ADR-0024
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from one line of F126's preparation (Risks, second); the settings record's quarantine path was not read at the line, and whether this is a bug or ADR-0013's accepted disagreement stretched is the maintainer's to say (the task names both). A read of the quarantine's hold on the settings record and the maintainer's answer raise it.
