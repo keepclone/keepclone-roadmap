@@ -1,4 +1,4 @@
-# Name the migrations that make the sync tables truly in the sync slice
+# Make the sync slice's page name the migrations and the files the crate has
 
 # Abstract
 
@@ -34,10 +34,23 @@ every table — needs no numbers.
 Not folded into `D026` (ADR-0028's wording) or `D027` (the root docs'
 stale lines): other files, other readers.
 
+## Widened, 2026-09-27: the page's file list
+
+Found in `T048`'s execution (its `50-result.md`, "Follow-up and
+findings"): the file list at the head of the same page has drifted
+from the crate. At `5bd312a6` `core/doc/slices/sync/sync.md:3-33`
+lists 19 files; `core/crates/keepclone-sync/src/` also holds
+`blobs.rs`, `transfer.rs`, `rejoin.rs`, `rebuild.rs`, `peer.rs`,
+`change_id.rs` and `error.rs`, none named. `T048` adds `limits.rs` to
+the list and leaves the rest, so this lands after it and describes
+the list `T048` leaves. The same page, the same reader (the slice's
+index into its crate), so a widening rather than a task of its own.
+
 # Goal
 
 The sync slice's page and registry say where the sync tables' SQL lives
-without a step list that the next migration makes false.
+without a step list that the next migration makes false, and the page's
+file list names every file the crate has.
 
 # Acceptance Criteria
 
@@ -45,6 +58,9 @@ without a step list that the next migration makes false.
   (or every step, if the executor argues for a list), and still say the
   SQL is in `keepclone-storage`'s list under one `user_version`.
 - `grep -rn "0002 and 0003" core/doc` finds nothing.
+- The page's file list names every file under
+  `core/crates/keepclone-sync/src/` (`lib.rs` aside), each with what
+  it holds.
 - `cairn arch check` reports no new notice.
 
 # Evidence
@@ -52,3 +68,7 @@ without a step list that the next migration makes false.
 - `core/doc/slices/sync/sync.md:55-57`, `core/doc/slices/sync/meta.yml:26-28`,
   `core/crates/keepclone-storage/src/migrations.rs:17-124` (at d4517683)
 - `B158`'s `50-result.md`, Documentation and Follow-up
+- `T048`'s `50-result.md`, "Follow-up and findings";
+  `core/doc/slices/sync/sync.md:3-33` against
+  `core/crates/keepclone-sync/src/` at `5bd312a6`, 2026-09-27
+- Depends on `T048`: it edits the same list

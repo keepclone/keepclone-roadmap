@@ -78,6 +78,25 @@ first case: the address field's text is the state, and an `[ok]`
 line is only printed for what the field holds. A mangled address is
 a starved-emulator symptom and must not read as a server failure.
 
+## Widened, 2026-09-27: an ANR on the first key, the first character dropped
+
+Seen in `F144`'s emulator walk (its `50-result.md`, findings not folded
+in): the `dcb097b` debug APK raised an ANR on the connect screen on the
+first key event after the server field was focused, twice, on a host
+at load ~14, with the main thread running in `libapp`; and both APKs
+on the emulator (that one and the branch's) dropped the first character
+typed straight after the tap on a field. Likely the debug build's JIT
+under load; not reproduced on a quiet host, so unverified as an app
+defect.
+
+Two more symptoms of the same cause, and both reach the script as a
+typing or connection failure: a dropped first character is what the
+read-back in the widening above catches, and an ANR dialog over the
+connect screen is one more thing a failure message can name when it
+is on screen. The first character lost after a tap also argues for a
+settle (the field reads focused) before the first key, bounded like
+any other retry.
+
 ## Placement: v2.1
 
 A tool for the maintainer and executors, not the app a person uses;
@@ -115,3 +134,6 @@ so, and a run that cannot pass does not start as if it could.
   `mobile/tool/golden_path_check.py:638-658` at `4f4693cf`
   (`_set_server_url` prints `[ok] typed` without a read-back),
   2026-09-27
+- `F144`'s `50-result.md`, findings not folded in (an ANR on the first
+  key into the server field at load ~14; the first character dropped
+  after a tap), 2026-09-27

@@ -1,17 +1,21 @@
 id: B193
 title: "Show the checkboxes of a note whose last line lost its newline"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E10
+milestone: v2.1
+abstract: >-
+  show_checkboxes on a body whose first keyless line is its last line and has no \n (another device deleted it) fails with NoSuchLine: mint_key asks newline_key, which reads body() rather than writable_body(), before any write has appended the \n; the register it already set stays uncommitted and rides on the next commit, so the note turns into a checklist later with that line keyless; T072's batch appends the \n first and stops the failure incidentally, but claims and tests nothing about it
+components:
+  - core
+depends_on:
+  - T072
+impact: 4
+confidence: 8
+ease: 8
+ICE: 256
+evidence_confidence: 8
+consistency: 6
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Traced at the line at 5bd312a6 from T072's preparation (its default 7), not reproduced by a test; whether the register left behind on any failed show also needs undoing (a show that fails leaves nothing) is a second question nobody was asked. A red test on 5bd312a6 and that answer raise it.

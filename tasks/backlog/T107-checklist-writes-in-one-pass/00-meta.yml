@@ -1,17 +1,21 @@
 id: T107
 title: "Hide, untick and paste into a checklist in one read of the body"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E10
+milestone: v2.1
+abstract: >-
+  Hiding checkboxes, Untick all and a multi-line paste write line attributes one line at a time, and each write reads the whole body to find that line's \n: hide_checkboxes re-reads the body per line in give_attributes and per moved line in move_into_order, uncheck_all makes one two-read set_line_attribute per ticked line, and split_attributes mints a key and re-reads the body per pasted line, so a long note costs lines × characters, several times over; T072 leaves all three per line on purpose
+components:
+  - core
+depends_on:
+  - T072
+impact: 3
+confidence: 5
+ease: 4
+ICE: 60
+evidence_confidence: 8
+consistency: 7
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Read at the line at 5bd312a6 from T072's preparation (its default 4, "the other quadratic loops are findings"); no measurement exists yet, and whether move_into_order's cut-and-reinsert can use T072's write_line_attributes at all, or needs a batched text write of its own, is open. A measurement and an answer to that raise it.

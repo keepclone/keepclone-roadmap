@@ -56,6 +56,31 @@ client stopped at the same size. It is a real limit, not a v2.0 one.
 - How the stall put-off is re-sized so a slow picture does not take
   most of each transfer (its doc's "a third on the first repeat").
 
+## Widened, 2026-09-27: a raised cap brings the limit to ordinary links
+
+Found in `T048`'s execution (its `50-result.md`, "Follow-up and
+findings"). `T048` makes the per-blob cap the server's to set
+(`KEEPCLONE_ATTACHMENT_MAX_BLOB_SIZE`) and publishes it on
+`/server/info` as `max_blob_bytes`, which the core stores
+(`keepclone-sync/src/limits.rs`). The upload's bound grows with its
+bytes (`ports.rs:102-111` on `feat/T048-retry-a-refused-attachment`);
+the download's is still the fixed 2 minutes (`picture: 120 s`,
+`ports.rs:92`), sized for the 10 MiB default.
+
+"Why v2.1" above rests on that default: 85 kB/s is a weak link. At a
+cap of 50 MiB the same 2 minutes needs about 440 kB/s (3.5 Mbit/s),
+which an ordinary phone link indoors often is not; a server configured
+that way stores pictures its own devices uploaded and some of them
+can never fetch. The limit is then set by the operator's cap, not by
+a bad link.
+
+This adds a third candidate to the shape: size the download's bound
+from the published cap at the floor rate (the core holds it after
+`T048`), beside `Content-Length` and a no-progress bound. Whichever
+shape is taken has to hold for a picture at the cap the server
+publishes, not only at 10 MiB. No dependency is added: the
+`Content-Length` and no-progress shapes need nothing from `T048`.
+
 # Goal
 
 A picture that is arriving, however slowly, is not cut off by a bound
@@ -68,6 +93,9 @@ ends and is put off.
   than 85 kB/s but steadily: the download completes. Red on F150's tip.
 - A body that stops arriving still ends `BodyLost` within a bound that
   does not grow without limit.
+- A steady download of a picture at a raised cap (a published cap
+  above 10 MiB, say 50 MiB, served at the floor rate) completes: the
+  bound follows the picture's size, not the default cap's.
 - The stall put-off's doc and figures agree with the new bound.
 - `core/doc/architecture/sync.md`'s bounds section and
   `attachments.md`'s download answers say how a download is bounded.
@@ -81,4 +109,7 @@ ends and is put off.
   `transfer.rs:53-68`, `core/doc/architecture/sync.md:1039-1042` (on
   F150's branch)
 - `frontend/lib/core/network/api_timeouts.dart:39-45` (at d4517683)
+- `T048`'s `50-result.md`, "Follow-up and findings" (a raised cap
+  outgrows the download bound); `core/crates/keepclone-sync/src/ports.rs:92, 102-111`
+  and `limits.rs` on `feat/T048-retry-a-refused-attachment`, 2026-09-27
 - Depends on `F150`: the bounds rule it rewrote

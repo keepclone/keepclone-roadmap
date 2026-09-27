@@ -1,17 +1,21 @@
 id: D043
 title: "Say that the return to the front waits on pass_in_flight as Sync now does"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E06
+milestone: v2.1
+abstract: >-
+  mobile/doc/architecture/sync.md says Schedule.pass_in_flight is read "only by Sync now", while SyncRunning's return to the front calls the clock's passNow too and waits on the same flag, so a reader changing the flag's handling for the button misses the lifecycle path
+components:
+  - mobile
+depends_on:
+  - F144
+impact: 1
+confidence: 9
+ease: 10
+ICE: 90
+evidence_confidence: 9
+consistency: 7
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read at the line at 5bd312a6 and on F144's branch (the sentence is the same on both); nothing to decide beyond wording, but no question was put to the maintainer, which caps it at 3.
