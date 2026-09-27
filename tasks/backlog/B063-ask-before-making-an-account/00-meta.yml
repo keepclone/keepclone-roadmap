@@ -1,20 +1,21 @@
 id: B063
-title: "Ask before the connect screen makes a new account"
+title: "Keep one stray tap on the connect screen from making a new account"
 status: backlog
 epic: E03
-milestone: v2.1
+milestone: v2.0
 abstract: >-
-  Create a new account instead makes an account on the server on one tap, directly under the join button, and a mis-tap while the keyboard shifted the layout left an orphan account behind
+  Create a new account instead makes an account on the server on one tap, and the connect screen's centred column moves it under a finger when the keyboard opens: two orphan accounts so far, the second from a tap meant for the recovery-code field with the API key already filled
 components:
   - mobile
 depends_on: []
-impact: 5
+impact: 7
 confidence: 7
 ease: 8
-ICE: 280
-evidence_confidence: 9
+ICE: 392
+evidence_confidence: 10
 consistency: 8
 created: 2026-09-22
+updated: 2026-09-27
 ai_confidence: 3
 ai_confidence_reason: >-
-  Seen on the device and read at the line in both clients; the old client also made the account on one tap, so this is a hazard the new layout makes easier, not a regression. A confirmation versus moving the button is open.
+  Seen twice on two devices and read at the line in both clients (the old client also made the account on one tap, in the same centred layout); moved to v2.0 without the maintainer. Which shape (a confirmation, a top-anchored layout, or both) is open; the maintainer's pick raises it.

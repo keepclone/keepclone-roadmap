@@ -38,6 +38,36 @@ passes skip that picture. The next pass that reaches the server then
 clears the offline reading, so the false state lasts about one cadence
 per stall. That is a guess from the put-off, not measured.
 
+## Seen on a device, 2026-09-27
+
+The device batch at dcb097b (emulator, B169's steps) reproduced it
+without a server that stops sending: a fresh join owed 19 pictures on
+a link shaped to 160 kbit/s, online throughout.
+
+```yaml
+seen: for the first minutes the sync screen read "Offline. Your
+  changes are saved on this device." over "Last synced just now",
+  "Nothing is waiting to go out." and "19 pictures are not on this
+  device yet."
+frame: B169-sync-screen-unreachable.png (the batch's frames, dcb097b)
+tiles: the first filled about 4 minutes after the join, then about one
+  every 80 s (B169-5-count-over-time.txt)
+reading: "Last synced just now" says the record pass reached the
+  server, and is_offline (application/sync.rs:103-105) is either
+  pass's ending, so the offline reading is most likely the transfer
+  pass's download ending BodyLost -> Unreachable, as above. Inferred
+  from the screen, not traced in a log
+why_it_stalls: every tile's own download (Command::AttachmentBytes,
+  parked, one call each) went out at once beside the transfer pass's,
+  so each body crawled past the 2-minute bound. That concurrency is a
+  task of its own; this task is what the stall is said as
+```
+
+On a link that slow, then, "offline" is not one cadence per stall but
+minutes of a false headline while the device is online and its notes
+sync. Still v2.1: it needs a link far below an ordinary phone's
+(`B166`'s "Why v2.1"), the sentence is calm, and nothing is lost.
+
 ## Open questions
 
 - Does a stall need to reach health at all? A picture that cannot come
@@ -67,6 +97,9 @@ say what happened, in whichever place ADR-0032 decides.
 - `core/doc/architecture/sync.md`'s bounds trap and
   `core/doc/architecture/attachments.md`'s download answers say how a
   stall is reported.
+- A device check, the batch's reproduction: a fresh join owing many
+  pictures on a shaped slow link does not read "Offline" while the
+  record pass reaches the server.
 - The core and mobile gates are clean; the bindings are regenerated if
   the message changed.
 
@@ -80,3 +113,7 @@ say what happened, in whichever place ADR-0032 decides.
   and the Revisions entry of 2026-09-14 (a picture's trouble is the
   picture's to say)
 - Depends on `B144`: the stall outcome exists only once it lands
+- The device batch at dcb097b, `phone-checks-dcb097b.md`, Findings 2;
+  frame `B169-sync-screen-unreachable.png`, `B169-5-count-over-time.txt`
+- `core/crates/keepclone-core/src/application/sync.rs:103-105` (at
+  dcb097b): offline is either pass's last ending

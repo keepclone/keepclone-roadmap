@@ -55,6 +55,19 @@ already right:
 The pre-open clearing is still worth keeping: it is what stops a stale
 write-ahead log from being read as a new database's own.
 
+## On a device too (2026-09-27)
+
+`keystroke_over_a_session.rs`'s helper (at dcb097b, lines 47-60:
+"keystroke-over-a-session-<pid>-<n>.sqlite" under `temp_dir()`) is
+also T094's measurement, cross-built for arm64 and run over `adb` with
+`TMPDIR=/data/local/tmp`. The device batch at dcb097b saw each run
+leave its files there on the emulator (`phone-checks-dcb097b.md`,
+Findings 5), and the phone steps carry a by-hand `rm` of
+`keystroke-over-a-session-*` for it. Its `what_a_view_costs_at_scale`
+builds databases of 1,000 and 10,000 notes, so what one run leaves on
+a phone is not small. The same guard covers it; the
+criterion below makes the device run part of what is checked.
+
 ## Shapes (for preparation)
 
 - **A guard per database**, as `actor.rs`'s `Database`: the helper
@@ -96,6 +109,10 @@ fail.
 - `ls /tmp | grep -c '^keepclone-'` (or the temporary directory's
   equivalent) is the same before and after a full `cd core && cargo
   test`; the count before and after is in the result.
+- A run of the `keystroke_over_a_session` measurement leaves no
+  `keystroke-over-a-session-*` file in its `TMPDIR` (checked on the
+  host; on a device where one is at hand), and the by-hand `rm` of
+  them leaves the device steps that carry it.
 - `doc/toolbox.md`'s `cargo test` row says where the tests' databases
   go and that they are removed.
 - `cd core && cargo fmt --check`, `cargo clippy --all-targets -- -D
@@ -109,3 +126,5 @@ fail.
   `keepclone-sync-*`, 1,798 `keepclone-storage-*`, 1,115
   `keepclone-live-*`; `/` at 94%.
 - The helpers at the lines above, at e185e52.
+- The device batch at dcb097b, `phone-checks-dcb097b.md`, Findings 5
+  and its T094 step 3 (the by-hand tidy-up).
