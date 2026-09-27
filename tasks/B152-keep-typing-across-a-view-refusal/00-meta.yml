@@ -1,0 +1,24 @@
+id: B152
+title: "Keep what was typed when a keystroke is refused for an out-of-date view"
+status: ready
+epic: E02
+milestone: v2.1
+abstract: >-
+  A keystroke refused ViewOutOfDate (a view retired by a close and reopen, a Start or a fork reset, or pruned past the bound; NoteNotOpen at the burst's front) makes the editor read and repaint, and every keystroke until that read is refused too and repainted away. The core is right to refuse: no log relates a retired view to the document. The shell keeps the burst and, where the read shows the note unmoved under it, sends it again against the new view (mobile, no message change); where the note moved (a fork reset above all) the answer is held for the maintainer, recommended as a sentence with the typed text offered to copy
+components:
+  - mobile
+depends_on: []
+derives_from:
+  - P001
+  - ADR-0038
+impact: 4
+confidence: 6
+ease: 5
+ICE: 120
+evidence_confidence: 8
+consistency: 7
+created: 2026-09-26
+updated: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded at b10bbe62 in the core's refusal (editor.rs:215, the floor, the log) and the editor's repaint (the existing test pins the loss). Capped at 3: where a burst goes when the note moved under it (A copy / B core rebase / C say and offer to copy / D lock) is held for the maintainer, and no one was asked on this task; their pick and a nod on the vetoes make it a 5.
