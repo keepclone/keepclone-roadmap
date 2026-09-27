@@ -1,6 +1,6 @@
 id: B110
 title: "Draw a picture's placeholder and broken tile on the note's colour"
-status: backlog
+status: ready
 epic: E11
 milestone: v2.1
 abstract: >-
@@ -10,13 +10,14 @@ components:
 depends_on: []
 impact: 5
 confidence: 8
-ease: 8
-ICE: 320
+ease: 7
+ICE: 280
 evidence_confidence: 9
 consistency: 7
 derives_from:
   - ADR-0033
 created: 2026-09-24
+updated: 2026-09-27
 ai_confidence: 3
 ai_confidence_reason: >-
-  Grounded in attachment_tile.dart, note_palette.dart, the two callers and the slice registry at 6718c10; capped at 3 because the maintainer was not asked, and the port (a fill handed in, or a pictures-to-colour edge) is a default open to veto. Confirming it from a rendered picture makes it a 4 or 5.
+  Grounded at 44dc3fab in the tile, both paths down to it, the slice registry, ADR-0033 and the pinned SDK's IconButton default, with the glyph pairs measured on paper; capped at 3 because the maintainer was away: the fill (V1), the port (V2) and the glyph colour (V3) are defaults open to veto. The maintainer picking from the device frames makes it a 5.
