@@ -1,17 +1,20 @@
 id: T101
 title: "Give F148's Undo-after-delete-forever device check an order that fits the notice"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E04
+milestone: v2.1
+abstract: >-
+  F148's device step 5 (Undo pressed after another device deleted the note forever) cannot run as written: the Undo notice lasts Flutter's default 4 s, and the purge has to cross a phone push, the other device's pull, purge and push, and the phone's pull, which the 5 s sync cadence alone exceeds
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 7
+ease: 8
+ICE: 168
+evidence_confidence: 9
+consistency: 7
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from one batch's finding; no order was tried to the end on a device, and whether the notice can be held for a check (TalkBack, an accessibility timeout) without changing the app is unread. A recipe run once on two devices, and the maintainer's pick among the candidates, raise it.
