@@ -2,7 +2,8 @@
 
 ## Commit
 
-Two commits on `fix/B085-drop-beside-unranked-note`, base 818122d7:
+Two commits on `fix/B085-drop-beside-unranked-note`, base 4f4693cf,
+tip fa80cfa2:
 
 ```text
 fix(notes): land a drop beside a note nobody placed where it was aimed
@@ -33,14 +34,14 @@ The first carries the code, the tests and the two doc comments in
 
 ## Summary
 
-`Placing::rank_of` now answers a `Neighbour`: `End`, `Unplaced` or
+`Placing::rank_of` answers a `Neighbour`: `End`, `Unplaced` or
 `Ranked(rank)`. `move_between` dispatches on it:
 
 ```yaml
 previous Ranked, next Unplaced or not above it: move_after (B077)
 previous Unplaced, or previous End and next Unplaced:
   place_among_unplaced
-otherwise: write_rank_between, reading and writing exactly as before
+otherwise: write_rank_between, reading and writing as at the base
 ```
 
 `place_among_unplaced` scans the account once inside the move's
@@ -51,20 +52,27 @@ is in the run), else directly before `next`, and `spread(None,
 lowest, n)` ranks the whole run, each through `write_rank` (an open
 note through its session, as B077's twins). V1-V7 taken as written.
 
+**What "no other note moves" covers: the manual order.** A rank write
+is an edit and stamps `updated_at`, so every note of the run reads as
+edited at the drop and comes to the top of the Last edited sort, as
+B077's twins do. The lead chose to keep the stamp rule and scope the
+claims (review round 1, option A); the doc comments and the API page
+say so, and whether a placement is an edit is filed apart.
+
 Where to look hardest:
 
 - The dispatch in `move_between`: the guard `!upper.ranked_above(lower)`
-  now also sends a ranked previous before an unplaced next to
-  `move_after`; End still answers `true`, so a ranked previous with no
-  next is today's `rank_between(previous, None)`.
-- The mutations behind the eight claims, in `40-log.md` (M1-M6); each
-  was seen red and restored.
+  also sends a ranked previous before an unplaced next to `move_after`;
+  End answers `true`, so a ranked previous with no next is the base's
+  `rank_between(previous, None)`.
+- The mutations behind the eight claims, in `40-log.md` (M1-M6, and
+  M10 in round 2); each was seen red and restored.
 - The seam with F126 in the same file: none in code. The run includes
-  trashed notes (V2), and a rank written to one touches no trash stamp;
-  ADR-0013 r5 gives a note in this device's trash no copy when a
-  tombstone arrives. An archived unranked note another device deleted
-  for good does get a copy if this rank reaches it unsynced — the same
-  as any write to a note there, B077's twins included.
+  trashed notes (V2, now tested), and a rank written to one touches no
+  trash stamp; ADR-0013 r5 gives a note in this device's trash no copy
+  when a tombstone arrives. An archived unranked note another device
+  deleted for good does get a copy if this rank reaches it unsynced —
+  the same as any write to a note there, B077's twins included.
 
 ## Changes
 
@@ -73,13 +81,16 @@ core/crates/keepclone-core/src/account/notes.rs:
   Neighbour (End / Unplaced / Ranked) with rank() and ranked_above();
   Placing::rank_of answers it; move_between's dispatch;
   place_among_unplaced and unplaced_run, new; Account::move_note's doc
-  says what a neighbour nobody placed answers
+  says what a neighbour nobody placed answers, scoped to the manual
+  order
 core/crates/keepclone-core/tests/application.rs:
-  eight MoveNote tests beside B077's (names carry nobody_placed), and
+  eight MoveNote tests beside B077's (names carry nobody_placed), the
+  hidden-note one holding an archived and a trashed unranked note; and
   helpers unplaced_notes, carries_a_rank, set_archived, without
 core/doc/architecture/application-api.md:
   "A MoveNote beside a note nobody has placed ranks it with the moved
-  one", after the not-ascending paragraph
+  one", after the not-ascending paragraph: both sources of such a
+  note, the rule, and its cost in the Last edited sort
 ```
 
 ## Tests
@@ -88,12 +99,13 @@ core/doc/architecture/application-api.md:
 cd core && cargo fmt --check: clean
 cd core && cargo clippy --all-targets -- -D warnings: clean
 cd core && cargo test --no-fail-fast: 1425 passed, 0 failed, 53 ignored
-  (baseline 1417 passed, 53 ignored)
+  (base 1417 passed, 53 ignored)
 cargo test -p keepclone-core --test application nobody_placed:
   9 passed (1 existing + 8 new); 20 runs, 20 green
-red at the base: 7 of 8; the 8th (a ranked drop ranks none) is
-  today's behaviour, red under its mutation
-git status --porcelain -- core/bindings mobile
+red at the base: 7 of 8; the 8th (a ranked drop ranks none) is the
+  base's behaviour, red under its mutation
+M10 (trashed notes left out of the run): red, on the hidden-note test
+git diff 4f4693cf..HEAD -- core/bindings mobile
   core/crates/keepclone-document core/crates/keepclone-core/src/application:
   nothing
 grep "and for a neighbour nobody has placed yet" notes.rs: nothing
@@ -106,17 +118,22 @@ step, as the plan says.
 
 ## Documentation
 
-`Account::move_note`'s doc, `Placing::rank_of`'s doc and the API
-page's paragraph. `messages.rs` (`Command::MoveNote`) untouched (V6);
-no trap block (V7); no ADR.
+`Account::move_note`'s doc, `Placing::rank_of`'s and
+`place_among_unplaced`'s docs and the API page's paragraph.
+`messages.rs` (`Command::MoveNote`) untouched (V6); no trap block
+(V7); no ADR.
 
 ## Follow-up (Findings)
 
-- A foreign lowest rank: `spread(None, lowest, ..)` refuses one ending
-  in `a` (the move answers Internal, nothing written) and reads `""` as
-  no bound, ranking the run above a note the view sorts first. Not
-  minted by this build; B188 ("Read a rank this build did not mint one
-  way") is where it belongs, not a new task.
+- **A foreign lowest rank now reaches a drop beside an unranked note**
+  (B188 carries it). The run reads the lowest rank of the whole
+  account, hidden notes included: a lowest `""` is read as no bound,
+  so the run is spread across the ranked notes (g/n/u in the review's
+  probe) and other notes move; a lowest rank outside the alphabet or
+  ending in `a` answers Internal where the base answered Done. Not
+  minted by this build.
+- Whether a placement is an edit (a rank write stamps `updated_at`,
+  for every MoveNote): filed by the lead as its own task.
 - F026's invariant, "every note carries a rank": the core admits an
   unranked note and ranks it only when a drop lands beside it. Whether
   it should be ranked on pull is a separate question (the plan's
