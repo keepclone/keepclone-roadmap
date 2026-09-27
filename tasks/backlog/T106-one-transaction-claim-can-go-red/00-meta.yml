@@ -1,17 +1,22 @@
 id: T106
 title: "Let a test go red when a command that reads before it writes splits its read from its write"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v2.1
+abstract: >-
+  ADR-0038 r8 makes every guarantee of a command stand on one transaction, and MoveNote's (B078's neighbour probe, B085's unplaced run) is argued from reading the code alone: tests/application_checked.rs lands a parked page only before or after a whole command, never between two transactions of one, so a probe moved into a checked_write of its own ahead of the placement stays green (B085's mutation M11). A harness knob that lands the page inside a command, or a structural check, gives the claim a test that can fail
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 6
+ease: 5
+ICE: 120
+evidence_confidence: 9
+consistency: 7
+derives_from:
+  - ADR-0038
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  The gap is proven for MoveNote by one mutation (B085's M11) and read for the harness at 5bd312a6; the other three commands in application_checked.rs are assumed to share it, and which of the two shapes (a knob in the harness, or a structural check) is feasible was not examined. Preparation that picks one and runs M11 against it makes it a 4.

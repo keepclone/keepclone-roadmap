@@ -1,4 +1,4 @@
-# Keep the strikethrough on an underlined word in a ticked item
+# Keep the strikethrough on an underlined word or a heading in a ticked item
 
 # Abstract
 
@@ -46,10 +46,41 @@ lands second reads the other's shape.
   toolbar's check.
 - How Keep draws a formatted word in a ticked item was not checked.
 
+## Widened, 2026-09-27
+
+`B042`'s review (its `50-result.md`, Findings to file) found the same
+replacement one step earlier in `styleForRun`, for a heading:
+
+```yaml
+at 5bd312a6:
+  mobile/lib/notes/editor/note_body_controller.dart:201-215
+    styleForRun: (base ?? TextStyle()).merge(heading).copyWith(...)
+    heading: textTheme.headlineSmall (one) or titleMedium (two)
+    the theme's text styles carry decoration TextDecoration.none, and
+      merge takes the argument's non-null decoration: a heading run
+      loses the ticked row's lineThrough before copyWith runs
+  the controller's own doc on _underlined (146-149) says so: "A
+    heading run and an underline-marked run carry none of the base's
+    decoration"; mobile/doc/architecture/editor.md:330 the same
+```
+
+So a heading line in a ticked item is drawn unstruck, as an
+underlined word is, and the composing underline `B042` added is drawn
+over no strike on either. The fix is one: a run's decoration is the
+base's combined with its own, and a heading brings no decoration of
+its own. The two doc sentences change with it.
+
+`B042`'s execution also noted (its `40-log.md`, the mutation table,
+and Findings to file) that no widget test composes a region ending
+before the text's end: an off-by-one at the region's end in the paint
+is caught by the unit tests alone, because every widget test composes
+up to the end, where the clamp hides it. Not a defect; the widget
+test this task adds for a ticked row is the cheap place to close it.
+
 # Goal
 
 Every word in a ticked item is struck through, whatever marks it
-carries.
+carries, a heading line included.
 
 # Acceptance Criteria
 
@@ -58,8 +89,15 @@ carries.
   underlined run carries the underline alone, as now.
 - The markup toolbar still shows underline as on for an underlined
   word in a ticked item, and off for a plain one.
-- A widget test for a ticked item with an underlined run, asserting
-  both decorations on that span.
+- A run with a heading in a ticked item carries the row's
+  `lineThrough`; the heading's size and weight are unchanged.
+- Widget tests for a ticked item with an underlined run and with a
+  heading run, asserting the decorations on each span; one of them
+  composes a region that ends before the text's end and asserts the
+  underline stops there.
+- The doc comment on `_underlined` and `editor.md`'s composing trap
+  no longer say a heading or an underline-marked run drops the base's
+  decoration.
 - `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean.
 
 # Evidence
@@ -70,3 +108,7 @@ carries.
 - `mobile/lib/notes/editor/note_body_controller.dart:136-150`,
   `mobile/lib/notes/editor/widgets/checklist_row.dart:207-210`, at
   ff4cfbc8
+- `B042`'s `50-result.md` (Findings to file: the heading; the region
+  end) and `40-log.md` (the mutation "region end +1"), 2026-09-27;
+  `note_body_controller.dart:146-149` and `:201-215`,
+  `mobile/doc/architecture/editor.md:330`, at 5bd312a6

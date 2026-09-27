@@ -1,4 +1,4 @@
-# Say how a device check gets the emulator's keyboard docked: Gboard's on-screen keyboard on, and taps
+# Say how a device check gets the emulator's keyboard docked, what it cannot show, and what a cold boot undoes
 
 # Abstract
 
@@ -46,10 +46,34 @@ draws, and `D037` asks the same "where do device-check recipes live"
 question for taking a USB phone offline; whichever of the three lands
 first settles where the others write.
 
+## Widened, 2026-09-27
+
+`B042`'s execution (its `50-result.md`, Findings, and the device
+table: E1-E4 "Not reached on the emulator") met two more things about
+the same rig, each of which cost a check its run:
+
+```yaml
+no composing region on emulator-5554, even docked:
+  Gboard shows its suggestion strip but never opens a composing
+    region (mComposingTextStart=-1), with hw.keyboard=no as well
+  so a check of anything composing (B042's underline, an input
+    method restart) is not reached on this AVD; it needs the phone
+  already in the repository: mobile/doc/architecture/editor.md:295-298
+    says U009's emulator never opened one, as the editor's by-hand
+    gate; nothing on the emulator's page says it, and B042 planned
+    E1-E4 there before finding it
+a cold boot of emulator-5554:
+  drops adb reverse (the stack's port has to be reversed again)
+  the launcher can take the foreground from an app started during the
+    boot, so a step that launches the app then screenshots sees the
+    home screen
+```
+
 # Goal
 
-A person or agent about to check a keyboard-open layout on the emulator
-finds how to get the keyboard a phone has, and how to put it back.
+A person or agent about to run a device check on the emulator finds
+how to get the keyboard a phone has and how to put it back, which
+checks the emulator cannot reach, and what to redo after a cold boot.
 
 # Acceptance Criteria
 
@@ -58,6 +82,12 @@ finds how to get the keyboard a phone has, and how to put it back.
   `show_ime_with_hard_keyboard` 1 (or the Gboard setting that writes
   it) and taps; `input text` floats it again; the golden path wants it
   back at 0.
+- The same page says the emulator's Gboard opens no composing region,
+  so a composing check needs a phone, and links or agrees with
+  `editor.md`'s by-hand gate rather than restating it.
+- It says a cold boot drops `adb reverse` and can leave the launcher
+  in front: the reverse is laid again and the app brought to the
+  front before a step reads the screen.
 - If the spelling is an `adb shell settings put` line, it has a
   toolbox row or sits inside one, as `doc/toolbox.md`'s rule asks.
 - No other row changes.
@@ -69,3 +99,5 @@ finds how to get the keyboard a phone has, and how to put it back.
   `show_ime_with_hard_keyboard` 1), 2026-09-27
 - `B042`'s `30-plan.md`, the emulator setup and step E0
 - `doc/toolbox.md:911-958` at ff4cfbc8
+- `B042`'s `50-result.md`, the device table (E1-E4) and Findings,
+  2026-09-27; `mobile/doc/architecture/editor.md:295-298` at 5bd312a6

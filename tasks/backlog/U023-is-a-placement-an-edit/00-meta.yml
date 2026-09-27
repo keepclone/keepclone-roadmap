@@ -1,17 +1,24 @@
 id: U023
 title: "Decide whether dragging a note counts as editing it"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E11
+milestone: v2.1
+abstract: >-
+  Every rank write advances a note's updated_at (account/notes.rs write_rank stamps its commit now, and updated_at is the newest change's stamp), so a drag in the manual order, B077's re-ranked twins and B085's ranked run each read as an edit: the notes come to the top of the Last edited sort and say they were edited at the drop, and an undo in a note open during a drop sends its card to the front. Google Keep does not change a note's edited time when it is dragged. Held for the maintainer: A, a rank write keeps updated_at (a stamp rule per register), or B, as built, a placement is an edit
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 6
+ease: 5
+ICE: 120
+evidence_confidence: 9
+consistency: 6
+derives_from:
+  - ADR-0015
+tags:
+  - maintainer-decision
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  The behaviour is grounded (B085's review probes, write_rank at 5bd312a6, the API page says it); the question is the maintainer's and has not been put. Keep's behaviour for a drag is from the finding, and for pin, colour, archive and labels it was not checked. The maintainer's answer, and Keep checked for the other registers, make it a 4.
