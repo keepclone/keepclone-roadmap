@@ -4,17 +4,18 @@ status: backlog
 epic: E07
 milestone: v2.1
 abstract: >-
-  Two wall-clock ratio guards in keystroke_over_a_session.rs run in every cargo test and fail it when the shared host is loaded (the tick guard at load 11 and 16), so an executor's done gate goes red for a reason that is not the change; ignore them into the measurement row as B118's reopen guard already is, with a deterministic pin carrying each claim, or loosen them
+  Two wall-clock ratio guards in keystroke_over_a_session.rs run in every cargo test and fail it when the shared host is loaded (the tick guard at load 11 and 16, and at 2.05x in T048's review mutation run), so an executor's done gate goes red, or a reviewer's mutation reads as caught, for a reason that is not the change; ignore them into the measurement row as B118's reopen guard already is, with a deterministic pin carrying each claim, or loosen them
 components:
   - core
 depends_on: []
-impact: 4
+impact: 5
 confidence: 8
 ease: 8
-ICE: 256
-evidence_confidence: 9
+ICE: 320
+evidence_confidence: 10
 consistency: 8
 created: 2026-09-25
+updated: 2026-09-27
 ai_confidence: 3
 ai_confidence_reason: >-
-  The failures are logged in T084's and T086's executions, so the problem is certain; the choice between ignoring and loosening is the maintainer's and is not made, and whether each guard's claim already has a deterministic pin is not yet checked. Both answered would raise it.
+  The failures are logged in T084's and T086's executions and T048's review, so the problem is certain; the choice between ignoring and loosening is the maintainer's and is not made, and whether each guard's claim already has a deterministic pin is not yet checked. Both answered would raise it.

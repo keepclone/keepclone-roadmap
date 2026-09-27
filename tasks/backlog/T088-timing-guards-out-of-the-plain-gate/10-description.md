@@ -42,6 +42,26 @@ deterministic again.
   it is the same failure in the row that runs it, and the toolbox row's
   own advice is a ±30% band on a shared host.
 
+## Widened, 2026-09-27
+
+A third failure of the tick guard, in a run that is neither of the
+above: `T048`'s review ran the suite under a mutation (the `service`
+check turned off, which cannot reach the keystroke path), and
+`a_tick_costs_the_same_late_in_a_session`
+(`keystroke_over_a_session.rs:447-461`, the assert at 456) failed once
+with "the tick late in the session costs 2.05 times the first". It
+passed in the same review's gate run. The load was not read.
+
+| Task | Guard | Load | Answer |
+| --- | --- | --- | --- |
+| T048 (review, mutation run) | tick | not read | "costs 2.05 times the first"; passed in the gate run |
+
+What it adds: the guard also answers a reviewer's mutation run, where
+a red test is read as "the mutation was caught" — a load failure there
+is a false kill, not only a red gate. And 2.05 sits just past the 2x
+bound, so a loosened bound would have held this one; the loosen option
+has one more data point for it and none against.
+
 ## Open questions
 
 - **Ignore or loosen** (the maintainer's call):
@@ -96,3 +116,5 @@ At main `2b7ba28`:
   at load 11.06.
 - T084's `40-log.md`, "Gate" (tick guard, load 16.2, 2.43x) and
   "Measurement" (reopen guard, load 18.2, 1.54x; 0.91 at load 4.0).
+- T048's `40-log.md`, the review's "Outside T048" (tick guard, 2.05x,
+  mutation run; passed in the gate run).

@@ -1,17 +1,20 @@
 id: T109
 title: "Encode a line's mark in a fixed order, so the same edits store the same bytes"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v2.1
+abstract: >-
+  loro/body.rs attribute_value builds a line mark's value ({value, line}, and {parent, rank}) in a std HashMap, whose order changes per map, and Loro 1.16 encodes the entries in the order it is handed them, so the same operations export different bytes run to run; convergence is unaffected, but no test or tool can compare deltas, checkpoints or stored rows by bytes. Only worth doing if byte identity is wanted somewhere
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 2
+confidence: 6
+ease: 7
+ICE: 84
+evidence_confidence: 9
+consistency: 8
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  The variance is observed (T072's probe: equal length, different bytes, entries swapped), but nothing on the board needs byte identity today, and whether a BTreeMap alone makes Loro's encoding fixed is assumed, not tried. A consumer that wants byte identity, or the maintainer's word that one should, raises it.

@@ -1,17 +1,23 @@
 id: B199
 title: "Draw the card's play mark on the note's colour"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E11
+milestone: v2.1
+abstract: >-
+  The card's play mark (_PlayIcon, note_card.dart:475-493) is a circle filled with the scheme's surfaceContainerHighest carrying an onSurfaceVariant icon, whatever the card's colour, so on a coloured card it is the grey disc cut out of the colour that B110 removes from the picture tiles, in the list slice
+components:
+  - mobile
+depends_on:
+  - B110
+impact: 2
+confidence: 8
+ease: 9
+ICE: 144
+evidence_confidence: 9
+consistency: 7
+derives_from:
+  - ADR-0033
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in the widget at 44dc3fab and drawn in B110's B110-tiles.png; the shape follows B110's (the card's control surface, onSurface glyph), which is still open to the maintainer's veto on B110's frames. B110 landing and a red widget test raise it.

@@ -1,17 +1,22 @@
 id: T108
 title: "Hold the checked items and quiet glyphs over a coloured note to a ratio the colour test checks"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v2.1
+abstract: >-
+  The editor paints checked items' text and its quiet glyphs (drag handles, the checked section's heading and chevron) in onSurfaceVariant on the note's own fill, and the colour test holds only onSurface over the control rung, so that pair is checked nowhere; on paper it lands around 3.5-3.9:1 in dark over Keep's darks and a derived yellow. Open: is a checked item text held to 4.5:1, or a greyed, struck-through line Keep also draws quiet
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 6
+ease: 7
+ICE: 126
+evidence_confidence: 7
+consistency: 7
+derives_from:
+  - ADR-0033
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  The ratios are on paper from T098's preparation, not measured; which ratio a checked item's text owes (4.5:1 as text, 3:1, or none as Keep's greyed line) is an open question that decides whether this is a test or a colour change. The maintainer's answer and a measured table raise it.

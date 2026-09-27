@@ -1,17 +1,24 @@
 id: B197
 title: "Keep a note's text readable on an imported colour in light, as in dark"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E11
+milestone: v2.1
+abstract: >-
+  A hex outside the eleven swatches paints verbatim in light (ADR-0033's table: "itself in light") and nothing bounds it, so a dark or saturated colour an importer sends (#0000FF) puts onSurface near 2:1 on the card and in the editor; r4 bounds the derived colour in dark only. Any fix changes ADR-0033's light rule, so the maintainer reads it first
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 6
+ease: 6
+ICE: 108
+evidence_confidence: 8
+consistency: 7
+derives_from:
+  - ADR-0033
+tags:
+  - maintainer-decision
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Found on paper in T098's preparation (the ratio computed, not rendered or tested), and the fix is a change to ADR-0033's "itself in light" rule whose shape nobody has chosen. A rendering, the maintainer's pick and a red test raise it.

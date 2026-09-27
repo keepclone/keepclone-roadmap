@@ -1,17 +1,22 @@
 id: B198
 title: "Draw the editor's pill and circle icons in the colour the contrast test holds"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E11
+milestone: v2.1
+abstract: >-
+  The editor's app-bar pills (_Pill) and bottom-bar circles (_Circle) set a background but no foreground, so their icons take IconButton's default onSurfaceVariant (SDK 3.41.9, icon_button.dart:1083), not the onSurface the colour test and ADR-0033's control rung speak of; over controlSurfaceOf that lands at 3.44:1 on Fog dark, 3.69 Sage dark, 3.75 Sand dark, 3.95 Peach light, and the 4.5:1 the test pins is a pair nothing draws
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 8
+consistency: 6
+derives_from:
+  - ADR-0033
 created: 2026-09-27
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the two widgets and the SDK's default at 44dc3fab, with the ratios from B110's preparation (computed, not measured on a device); whether Default keeps onSurfaceVariant and whether the change reads right is the maintainer's veto from frames. Frames and a red widget test raise it.
