@@ -1,0 +1,17 @@
+id: D040
+title: "Say in the bindings page that a doc comment in messages.rs is copied into the Dart, so editing one is a regeneration"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-09-27
+ai_confidence:
+ai_confidence_reason:
