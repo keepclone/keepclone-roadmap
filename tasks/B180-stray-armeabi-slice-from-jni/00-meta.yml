@@ -1,0 +1,21 @@
+id: B180
+title: "Keep the jni plugin's library from giving the APK an armeabi-v7a slice with no engine and no core"
+status: ready
+epic: E04
+milestone: v2.1
+abstract: >-
+  Debug and release APKs built with --target-platform android-arm64,android-x64 still carry lib/armeabi-v7a/libdartjni.so alone (jni, via path_provider_android), because Flutter's Gradle plugin adds armeabi-v7a, arm64-v8a and x86_64 to every build type's abiFilters and AGP unions that with the app's defaultConfig filter; a 32-bit-only phone installs it and crashes at start instead of refusing the install. Prepared fix: disable-abi-filtering in gradle.properties so the app's filter is the only one, and the trap, the Gradle comment and the toolbox row say why
+components:
+  - mobile
+depends_on: []
+impact: 3
+confidence: 9
+ease: 9
+ICE: 243
+evidence_confidence: 10
+consistency: 5
+created: 2026-09-27
+updated: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded: both APKs listed, the union read in Flutter 3.41.9's plugin source and in AGP 8.11.1's MergedNdkConfig bytecode, the property's reader found. Not put to the maintainer, who is away: the fix (disable-abi-filtering over a build-type clear or a packaging exclude) and the reworded Acceptance Criteria (the trap states the mechanism). The maintainer's acceptance of the open-to-veto table makes it a 5.
