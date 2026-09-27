@@ -3,7 +3,7 @@
 ## Commit
 
 Two commits on `fix/B063-ask-before-making-an-account`, base ff4cfbc8,
-tip f9e7ba46:
+tip ed6bec4d:
 
 ```text
 refactor(auth): ask the slice's yes-or-no questions with one dialog
@@ -58,7 +58,7 @@ Where to look: `_createAccount` / `_askForANewAccount` and `build()` in
 | `mobile/lib/auth/widgets/confirm_step.dart` (new) | the slice's one yes-or-no question: `AlertDialog(scrollable: true)`, Cancel / a filled action, dismissal is no |
 | `mobile/lib/auth/connect_screen.dart` | top-anchored column; the question and the `_asking` guard in front of the create ladder; class comment says why the column hangs from the top |
 | `mobile/lib/auth/account_screen.dart`, `devices_screen.dart` | `_confirm` removed; `confirmStep` with the same three strings |
-| `mobile/test/auth/connect_screen_test.dart` | nine new tests (below); the four existing create tests answer the question; the fake refuses `CreateAccount` with `RegistrationClosed` when its server has registration closed |
+| `mobile/test/auth/connect_screen_test.dart` | ten new tests (below); the four existing create tests answer the question; `_pump` takes a `Failure? createAccount` the fake refuses `CreateAccount` with |
 | `mobile/test/auth/no_secret_is_rendered_test.dart` | the create step answers the question, and the walk checks the question too |
 | `mobile/tool/golden_path_check.py` | closes the keyboard, taps create, waits for "Create a new account?", taps `Create account` |
 | `mobile/doc/architecture/auth.md` | the SC line for create; a trap section "A centred column moves every control when the keyboard opens" bound to `connect_screen.dart`; a section "Making an account asks first" |
@@ -70,10 +70,10 @@ Where to look: `_createAccount` / `_askForANewAccount` and `build()` in
 baseline_ff4cfbc8:
   analyze: No issues found
   test: 1635 passed
-tip_f9e7ba46:
+tip_ed6bec4d:
   format: 0 files changed
   analyze: No issues found
-  test: 1644 passed (+9), none failed
+  test: 1645 passed (+10), none failed
 red_at_base: >-
   with ff4cfbc8's connect_screen.dart in place, 13 tests of
   connect_screen_test.dart fail - the nine new ones and the four create
@@ -81,7 +81,8 @@ red_at_base: >-
   the recovery-field test on focus
 guard_is_load_bearing: >-
   with the `_asking` check removed, "two taps before a frame ask once,
-  and yes makes one account" fails alone
+  and yes makes one account" fails alone; with the `finally` no longer
+  resetting `_asking`, the Cancel test and the refused-create test fail
 plan_greps:
   "Future<bool> _confirm" in lib/auth: nothing
   "confirmStep(": account, connect, devices screens and confirm_step.dart
@@ -90,11 +91,14 @@ plan_greps:
 cairn_arch_check: no findings beyond the ten pre-existing core notices
 ```
 
-The nine new widget tests, `connect_screen_test.dart`:
+The ten new widget tests, `connect_screen_test.dart`:
 
 - one tap asks, and sends nothing while the question is up
 - answering yes sends exactly one CreateAccount
-- Cancel sends nothing and keeps every field as typed
+- Cancel sends nothing, keeps every field, and asks again
+- a create the server refuses says so, and asks again (the server
+  answered open, then refused with `RegistrationClosed`: the sentence,
+  every field kept, no `Enrol`)
 - tapping outside the question sends nothing
 - going back from the question sends nothing
 - two taps before a frame ask once, and yes makes one account
@@ -109,6 +113,9 @@ the exact order `ServerInfo, CreateAccount, Enrol`. The account and
 devices screens' tests pass unchanged.
 
 ### Emulator (emulator-5554, a debug x86_64 build of f9e7ba46)
+
+Round 2 changed only tests and a doc, so the build and its frames still
+stand for ed6bec4d's code.
 
 Frames in `{keepclone}/screenshots/B063-ff4cfbc`.
 Gboard docked (`show_ime_with_hard_keyboard` 1) for steps 1-5, set back
