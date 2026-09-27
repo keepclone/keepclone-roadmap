@@ -1,0 +1,24 @@
+id: B085
+title: "A drop beside an unranked note lands at the far end"
+status: ready
+epic: E11
+milestone: v2.1
+abstract: >-
+  rank_of answers None for a neighbour carrying no rank and rank_between reads None as no bound, while the manual view sorts unranked notes first, so a drop beside an unranked note lands in the middle of the ranked notes or at the far end instead of where it was aimed; the move ranks the unplaced run with the moved note, the checklist's way, and no message changes
+components:
+  - core
+depends_on:
+  - B077
+impact: 3
+confidence: 8
+ease: 6
+ICE: 144
+evidence_confidence: 9
+consistency: 6
+derives_from:
+  - ADR-0015
+created: 2026-09-23
+updated: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded at ff4cfbc8 with the plan written, but not put to the maintainer (away). Both open questions are answered in the description: an unranked note comes only from a record this build did not write, and the answer is the checklist's (D16) — rank the unplaced run with the moved note, account-wide. V1-V7 in 30-plan.md are defaults; the maintainer reading them makes this a 5.
