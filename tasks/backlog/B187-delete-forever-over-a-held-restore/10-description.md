@@ -74,19 +74,37 @@ trash is emptied by the service holding the one copy.
 
 ## Open questions
 
-- **Where the gate sits.** The default: the record-delete stage skips a
+- **Where the gate sits** — answered 2026-09-29: *`DeleteForever`
+  refuses over a held row*, before anything is deleted. As filed: the
+  default: the record-delete stage skips a
   record with a held row and keeps the tombstone owed, so the `DELETE`
   goes once the row applies (after an update) — and then the delete
   meets the restore, which is `B182`'s question of who wins.
   The alternative: `DeleteForever` itself refuses over a held row,
   before anything is tombstoned.
-- **What the person sees.** A note they deleted for good that later
-  comes back (the default), or a Delete forever that says the note
-  cannot be deleted on this device yet (the alternative). Wording for
-  then; the sync screen already names held rows.
+- **What the person sees** — answered with the gate: a Delete forever
+  that says the note cannot be deleted on this device yet, and why
+  (the note leaves nothing and stays in the trash). The sentence's
+  wording is preparation's; the sync screen already names held rows.
 - **Whether a held row whose record type is unknown** counts. F126's
   round 2 found every held row names its record id, so the per-record
   exclusion is total.
+
+## Changed, 2026-09-29: `B182` closes the purge
+
+`B182` was decided as the conditional delete, and its `DELETE` names
+the newest seq of the record this device has *applied* — a row held in
+the quarantine is one it has not read. The server therefore refuses
+this `DELETE` too, the restore survives, and the device fetches the
+note back; nothing is purged. The impact drops accordingly (a data
+loss becomes a local behaviour), and this task now waits on `B182`.
+
+What stays open is the local half, and it has sharpened: a fetch-back
+brings rows this device still cannot apply, so a refused Delete
+forever over a held row would take the note off this device and leave
+it in the quarantine until an update. That favours the alternative
+above — `DeleteForever` refusing over a held row before anything is
+deleted — and the maintainer picked it the same day.
 
 # Goal
 

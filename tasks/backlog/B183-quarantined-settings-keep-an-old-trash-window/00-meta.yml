@@ -1,25 +1,26 @@
 id: B183
-title: "Keep a device from sweeping the trash on a window the account no longer has, whether it holds the new one in quarantine or has not pulled it"
+title: "Keep things in the trash for a fixed seven days, and empty it on a device when they run out, online or not"
 status: backlog
 epic: E09
 milestone: v2.1
 abstract: >-
-  A device that holds the settings record's newer row in the quarantine (ADR-0024: a row it cannot apply, typically written by a newer build) keeps reading the window from the row it last applied, so its trash view and F126's sweep run on the old window until the app is updated; ADR-0013's 2026-08-13 revision accepts two devices disagreeing about the window only for the minutes a setting takes to propagate, and a sweep on a shorter old window purges notes the account's longer window still keeps. Widened 2026-09-27: F126's round 2 stops the sweep while the settings record has a held row, leaving the view's reading; a lengthened window this device has not pulled - pushed after its last pull, before the owed DELETE goes (B182's gap), or made on a device still offline - still sweeps on the old one, and a purge makes ADR-0013's "for the minutes" permanent
+  The trash window is an account setting (7, 14 or 30 days), and a device that has not pulled a change, or holds it in the quarantine (ADR-0024), empties the trash on the old one; with F126's sweep a lengthening not yet seen purges notes the account keeps, and one made on a device still offline can never be seen in time. Decided 2026-09-29: the window becomes a fixed 7 days, Keep's, so no two devices can disagree about it, and a device deletes a note locally, with its pictures, once its 7 days are up, whether or not it is online or sync runs at all - its DELETE going as B182 sends it, which is what makes emptying offline safe against a restore made elsewhere
 components:
   - core
+  - mobile
 depends_on:
   - F126
-impact: 5
-confidence: 5
-ease: 5
-ICE: 125
+  - B182
+impact: 6
+confidence: 8
+ease: 6
+ICE: 288
 evidence_confidence: 6
 consistency: 6
 derives_from:
   - ADR-0013
-  - ADR-0024
 created: 2026-09-27
-updated: 2026-09-27
-ai_confidence: 2
+updated: 2026-09-29
+ai_confidence: 4
 ai_confidence_reason: >-
-  Drafted from F126's preparation (Risks, second) and widened from its result (Findings, 2) and round-2 log; the quarantine case is closed for the sweep there (a_window_this_device_holds_in_the_quarantine_sweeps_nothing, not yet accepted), the not-yet-pulled case is not reproduced by a test, and whether either is a bug or ADR-0013's accepted disagreement stretched is the maintainer's to say (the task names both). A failing two-device test for the not-yet-pulled case and the maintainer's answer raise it.
+  Every question was put to the maintainer and answered on 2026-09-29 (a fixed window over the setting, 7 days, emptying offline, B182 first); what remains is how it is built - the clock the check runs on, and whether the shells still ask the core for the window or name 7 themselves - and the removal's reach is listed but not read at every line. Preparation reading it raises it.

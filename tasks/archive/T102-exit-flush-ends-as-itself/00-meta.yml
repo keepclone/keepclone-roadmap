@@ -1,6 +1,6 @@
 id: T102
 title: "Let a pass's end say it was the exit flush, so the trash sweep can sit with the account"
-status: backlog
+status: deprecated
 epic: E07
 milestone: v2.1
 abstract: >-
@@ -9,13 +9,15 @@ components:
   - core
 depends_on:
   - F126
+  - B183
 impact: 3
-confidence: 7
+confidence: 4
 ease: 7
-ICE: 147
+ICE: 84
 evidence_confidence: 9
 consistency: 7
 created: 2026-09-27
+updated: 2026-09-29
 ai_confidence: 3
 ai_confidence_reason: >-
-  Read at the line (account.rs drive/record_stepped at ff4cfbc8, record.rs record_ended on F126's branch), so the mechanism is grounded; whether the fix is a distinct outcome, a flag on RecordStepped, or the account remembering its pass, and whether the sweep then moves, was put to nobody.
+  Read at the line (account.rs drive/record_stepped at ff4cfbc8, record.rs record_ended on F126's branch), so the mechanism is grounded; whether the fix is a distinct outcome, a flag on RecordStepped, or the account remembering its pass, and whether the sweep then moves, was put to nobody. B183 (decided 2026-09-29) empties the trash on a device without a completed pass, so the rule this task moves may no longer be a pass's at all; its preparation says whether anything is left here.

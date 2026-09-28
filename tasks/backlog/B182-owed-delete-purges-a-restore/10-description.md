@@ -1,12 +1,17 @@
-# Keep a delete owed across a background from purging a restore another device pushed meanwhile
+# Keep a record delete from purging a restore another device pushed before the delete arrived
 
 # Abstract
 
 A record delete this device owes is sent at the start of the next
-Sync pass, before that pass pulls; when the app went to the background
-between the delete being owed and that pass, a restore another device
-pushed meanwhile is purged on the server, and that device loses the
-note it restored without a copy.
+Sync pass, before that pass pulls; a restore another device pushed
+after this device's last pull is purged on the server with every other
+row, and that device loses the note it restored without a copy. On a
+phone the time between that pull and the `DELETE` landing has no
+bound — a retry on a weak network, a kill, a background.
+
+Decided 2026-09-29 (below): the server refuses a `DELETE` over a
+record with a row newer than the one it names, and a refused delete
+fetches the note back.
 
 # Context
 
@@ -65,45 +70,164 @@ silently undone has a mirror: a restore should not be either.
 
 ## Open questions
 
-- **Where the fix goes.** Two shapes, each with a cost:
+Answered by the maintainer on 2026-09-29. The
+options as they were put stay here, since they are why the answer is
+what it is.
+
+- **Where the fix goes** — answered: *the conditional delete*. The two
+  shapes as filed:
   - *a delete stage after the pull*: a Sync pass sends its record
     deletes once the pull has drained, and a pulled row that restores
     a record this device has tombstoned but not yet sent cancels the
-    delete (the restore wins, as the other device's is the newer act).
-    A pass-shape change in `keepclone-sync`, and the exit flush still
-    sends none.
+    delete. Core only.
   - *a conditional delete*: `DELETE` names the last sequence this
     device saw for the record, and the server refuses it over a newer
     row. The server compares sequence numbers, never content
-    (ADR-0001 holds), but it is a wire change on both sides, and the
-    refused delete still needs the client's answer above.
-- **What a cancelled delete does locally.** The tombstone has already
-  forgotten the note on this device; taking the restore means applying
-  the pulled row as a fresh note. Whether the person who tapped Delete
-  forever is told is a wording question for then.
-- **Whether `DeleteForever` and the sweep behave the same.** The sweep
-  is garbage collection and may simply wait; a Delete forever is a
-  person's act, and the other device's restore is also one. The
-  default is that the later act on the server wins in both.
+    (ADR-0001 holds), but it is a wire change on both sides.
+
+  The first only narrows the gap: it runs from the pull that drained
+  to the moment the `DELETE` lands, and on a phone that is unbounded.
+  Tying each send to a fresh pull would make the send depend on the
+  pass's order, which the constraint below forbids, and still leaves
+  the send's own flight. Only the server, deciding as the `DELETE`
+  arrives, closes it; and a delete, unlike every other write here,
+  does not merge but destroys.
+- **What a cancelled delete does locally** — answered: *the device
+  deletes the note's data and pictures at once and fetches the note
+  back if the delete is refused*, never keeping them until the server
+  answers. `records:fetch` returns a record's current rows
+  (`doc/architecture/wire-contract.md`).
+- **Whether `DeleteForever` and the sweep behave the same** — yes, the
+  same states and the same refusal.
+- **What the person who deleted sees when the note comes back** —
+  answered: *nothing but the note*, back where the account has it,
+  with no notice. Weighed against a notice always, and one only after
+  a tapped Delete forever: a notice for one cause and not the other
+  is behaviour a person cannot predict; one for every cause is noise;
+  either adds code for a rare case that changes no data, only its
+  explanation, which the docs can carry. And the intent it would
+  explain is inconsistent to begin with — someone deleted and someone
+  restored — so an imperfect reading of it is acceptable.
+
+## Decided, 2026-09-29
+
+```yaml
+the wire:
+  DELETE /sync/records/{recordId} names the newest seq of the record
+  this device has applied - not one it holds in the quarantine, which
+  it has not read; the server refuses (a code of its own) when the
+  record has a row above it, and compares seq only (ADR-0001)
+  a retried DELETE the server answers as already deleted: done
+  no data migration: nothing has shipped
+ADR-0018: its revision says why a delete is the exception to
+  "server-side optimistic concurrency stays rejected": every other
+  write merges, a delete destroys
+```
+
+```text
+SC  a note's way out (each arrow one short local transaction; a
+    network call goes between two, never inside one)
+
+ [in trash] --Delete forever, or the sweep-->  [deleted here]
+                                                 data and pictures gone
+                                                 from the device (a
+                                                 picture another live
+                                                 note shows stays); the
+                                                 DELETE owed, naming the
+                                                 newest applied seq
+ [deleted here] --DELETE answered-->
+      accepted, or already deleted --> [gone] + the note's picture
+                                               deletes owed to the
+                                               server
+      refused: a newer row          --> [fetch owed]
+ [fetch owed] --records:fetch has the note--> the note as the
+                                              account has it
+ [fetch owed] --the account has deleted it--> [gone]
+```
+
+**The constraint (the maintainer's, 2026-09-29).** No step may hold
+the database while it waits on the network, and none may depend on
+the pass's order to be right: the app can be killed between any two
+arrows, and editing a note must never wait on a delete. So every box
+is stored per note, a restart resumes from it, and an answer is
+applied in a transaction of its own that reads the note's state
+first. The pass is already a step machine that does its I/O between
+steps (`pass.rs` `answered`); what is new is that the conditions live
+in the stored state, not in the step order.
+
+**What folds in, found in the same session:**
+
+```yaml
+pictures:     pass.rs first_step sends blob deletes before record
+              deletes; a refused record delete would bring the note
+              back without its pictures. A note's picture deletes wait
+              for its record delete's acceptance
+a row pulled for a note [deleted here]:
+              not refused as a known deletion; the DELETE's answer
+              decides (a refusal fetches, and what was pulled may
+              already be enough)
+fork.rs deleted_elsewhere:
+              its doc comment argues a device's own delete "owes
+              nothing by construction" because the pass sends deletes
+              before it pulls and forgets on the answer; the new
+              [deleted here] state is what that argument must now
+              account for - re-derived, not assumed
+a fetch that finds the note deleted:
+              another device's DELETE landed first; with every device
+              on these rules that is a later act the account agreed
+              to - done, no retry, nothing said
+a restore made on a device offline against a DELETE accepted
+meanwhile:    not this task's gap - the existing deleted-elsewhere
+              copy keeps it (fork.rs, sync-loop.md), save a picture
+              that device never downloaded (an existing, documented
+              cost)
+```
+
+**`B187`.** Naming the newest *applied* seq makes the server refuse a
+Delete forever over a restore this device holds in the quarantine as
+well, so `B187`'s purge is closed here; what `B187` keeps is what the
+device does and says locally.
 
 # Goal
 
-A note another device restored is never purged by a delete this device
-owed from before it saw the restore.
+A record delete never purges a note that has a row on the server this
+device has not applied; the note comes back instead, on every device,
+with its pictures.
+
+(As filed: "A note another device restored is never purged by a
+delete this device owed from before it saw the restore." Widened on
+2026-09-29 to any newer row, since the server cannot tell a restore
+from an edit and does not need to.)
 
 # Acceptance Criteria
 
-- A two-device test (the core's `two_devices` support): device A owes a
-  record delete for a note (by `DeleteForever`, and by `F126`'s sweep),
-  does not run a pass; device B restores the note and pushes; A's next
-  pass leaves the note on the account, on both devices, restored.
-- The same with A's owed delete from before an exit flush.
-- A delete owed for a note nobody restored still purges it at A's next
-  pass, as now; the existing delete-forever and sweep tests stay green.
-- `core/doc/architecture/` says where in a pass a record delete goes
-  and why (a heading stating the claim, on the page that describes the
-  pass); `doc/architecture/deletion.md` and the wire contract say the
-  same if the wire changes.
+- A two-device test (the core's `two_devices` support): device A owes
+  a record delete for a note (by `DeleteForever`, and by the sweep)
+  and does not run a pass; device B restores the note and pushes; A's
+  next pass is refused, fetches the note, and the note is on the
+  account and on both devices, restored, with its pictures.
+- The same with A's delete owed from before an exit flush.
+- On A the note comes back where the account has it, with no notice:
+  nothing distinguishes it from a restore arriving by sync.
+- A Delete forever over a note whose newer row A holds in the
+  quarantine is refused by the server (`B187`'s purge).
+- A delete nobody raced still purges the note at A's next pass, as
+  now; the existing delete-forever and sweep tests stay green.
+- A retried `DELETE` answered as already deleted, and a fetch that
+  finds the note deleted, each end the note as gone, with no retry
+  and no error.
+- A test stops the core in each state of the SC above and restarts
+  it: the note resumes from that state and ends as the uninterrupted
+  run does.
+- The backend: `DELETE` without a newer row deletes as now; with one,
+  it is refused with its code and nothing is dropped; integration
+  tests over Postgres.
+- Docs: `doc/architecture/wire-contract.md` and
+  `doc/architecture/deletion.md` state the conditional delete;
+  `core/doc/architecture/` says, as a heading stating the claim on
+  the page that describes the pass, why a note's delete is stored
+  state and not a step of the pass, and why its pictures wait;
+  `ADR-0018` gains the revision above.
 
 # Evidence
 
@@ -115,3 +239,10 @@ owed from before it saw the restore.
   observes the window has elapsed" — `DELETE` drops every row
 - `ADR-0013`'s 2026-08-13 revision: a Delete forever is "the same act"
   as the purge
+- `ADR-0018`, "Why uniform append-only": server-side optimistic
+  concurrency rejected, the reason the revision has to answer;
+  `ADR-0027`'s 2026-08-21 and 2026-09-17 revisions: a push once named
+  the `seq` it superseded, removed when every row came to merge
+- `core/crates/keepclone-sync/src/fork.rs:95` (`deleted_elsewhere`),
+  `pass.rs:310` (blob deletes first), `pass.rs:321` (`answered`)
+- the maintainer's decision session, 2026-09-29

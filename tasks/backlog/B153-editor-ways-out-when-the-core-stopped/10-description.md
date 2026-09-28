@@ -51,6 +51,11 @@ So, per way out, with the core stopped:
 | Delete forever | stays | nothing | pops (`_left` set by `_leaving`) |
 | Restore (more sheet) | stays | nothing | first back stays, second pops |
 
+`B183` (decided 2026-09-29) makes the trash window a fixed 7 days;
+whether the editor's Delete still reads it from the core first — the
+read whose failure is this table's second row — is that task's
+preparation to say.
+
 Nothing is lost that the person could have kept: the core is gone, so
 the close, the trash and the delete could not have been done either.
 What is wrong is that the screen will not let go and does not say

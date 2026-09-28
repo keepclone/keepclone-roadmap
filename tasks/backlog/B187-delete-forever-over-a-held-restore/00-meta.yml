@@ -9,16 +9,18 @@ components:
   - core
 depends_on:
   - F126
-impact: 7
+  - B182
+impact: 4
 confidence: 7
-ease: 6
-ICE: 294
+ease: 7
+ICE: 196
 evidence_confidence: 7
 consistency: 6
 derives_from:
   - ADR-0013
   - ADR-0024
 created: 2026-09-27
-ai_confidence: 3
+updated: 2026-09-29
+ai_confidence: 4
 ai_confidence_reason: >-
-  The sweep's twin of it was proven red by F126's reviewer (a throwaway test, 20 of 20) and closed with CheckedWrite::is_quarantined; the Delete forever path was read at the line (pass.rs start_record_deletes has no quarantine check at eb105d44) but not run, and what the person who tapped Delete forever sees instead is a question nobody was asked. A failing test and the maintainer's pick of the answer raise it.
+  The sweep's twin of it was proven red by F126's reviewer (a throwaway test, 20 of 20) and closed with CheckedWrite::is_quarantined; the Delete forever path was read at the line (pass.rs start_record_deletes has no quarantine check at eb105d44) but not run, and what the person who tapped Delete forever sees instead is a question nobody was asked. Since B182's decision (2026-09-29) the purge is B182's to close, and the maintainer picked the local answer the same day (Delete forever refuses over a held row); the Goal and criteria already fit that answer. What is missing is a red test of the Delete forever path and the refusal's sentence, which preparation writes.

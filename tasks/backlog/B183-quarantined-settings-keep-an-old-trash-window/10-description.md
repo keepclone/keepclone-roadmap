@@ -1,14 +1,17 @@
-# Keep a device from sweeping the trash on a window the account no longer has, whether it holds the new one in quarantine or has not pulled it
+# Keep things in the trash for a fixed seven days, and empty it on a device when they run out, online or not
 
 # Abstract
 
-A device that cannot apply the settings record's newer row holds it in
-the quarantine and goes on reading the trash window from the row it
-last applied, so it shows and sweeps the trash on the old window until
-the app is updated — not for the minutes ADR-0013 accepts. A device
-that has not yet pulled a lengthened window sweeps on the old one too,
-and a sweep makes the minutes' disagreement a purge (widened
-2026-09-27, below).
+A device that cannot apply the settings record's newer row, or has not
+pulled it, reads the trash window from the row it last applied, so it
+shows and sweeps the trash on the old window; after a lengthening,
+the sweep purges notes the account keeps (below, as filed and as
+widened).
+
+Decided 2026-09-29: the window is no longer a setting. It is a fixed
+7 days, Keep's, so there is nothing for two devices to disagree
+about; and a device empties its own trash when a note's 7 days are
+up, online or not.
 
 # Context
 
@@ -53,6 +56,9 @@ is exactly the case the quarantine exists for.
 a phone running an old Keep never empties anyone's trash early.
 
 ## Open questions
+
+All answered on 2026-09-29, by removing the setting (Decided,
+below); kept as they were put.
 
 - **Bug, or the accepted disagreement stretched?** ADR-0013's
   revision argues the window's disagreement is harmless because it is
@@ -105,7 +111,8 @@ made on a device still offline:
 A shortened window not yet pulled costs nothing (the device shows
 notes others swept until their tombstones arrive), as before.
 
-Open, added: **whether the offline case is a bug at all.** The default
+Open, added (answered 2026-09-29, below): **whether the offline case
+is a bug at all.** The default
 reading is that it is ADR-0013's accepted disagreement, and the ADR's
 revision gains a sentence saying a lengthening made offline does not
 save notes another device sweeps first; the alternative is a margin on
@@ -114,30 +121,108 @@ which narrows it and never closes it. The in-flight case is closed by
 whatever closes `B182`, if `B182` adopts the cancel rule; otherwise it
 is this task's.
 
+## Decided, 2026-09-29
+
+The options the maintainer weighed, once `B182` was decided as the
+server-side conditional delete:
+
+```yaml
+1 accept:        an ADR-0013 sentence; the silent purge stays
+2 responsible:   keep the setting, empty offline, the device's own
+                 decision goes through, a hint on every change
+3 account wins:  keep the setting, empty offline, re-check an owed
+                 delete against the window the next pull brings and
+                 fetch the note back; still loses a lengthening made
+                 on a device that is offline, so a hint on every
+                 change, with the count on a shortening (about M on
+                 top of B182, and a gate left in the delete path for
+                 good)
+4 fixed:         no setting; 7 days everywhere (about S)
+```
+
+**Option 4, 7 days.** Only it leaves nothing lost: devices cannot
+disagree about a window nobody can change. The setting was never a
+product choice — ADR-0013's first wording ("client-side metadata, so
+it is a setting") and `F025`, which built it because the docs said so
+— and Keep has none. Nothing has shipped, so no one loses a setting
+they relied on; option 3 is written down here if people ask for it
+later.
+
+**Emptying offline.** The person's expectation: what is in the trash
+is gone from this device when its time is up, and from every device
+once this one syncs. So the device deletes the note locally when its
+7 days are up — its data and its pictures, save a picture another
+live note shows — without waiting for a completed pass, and owes the
+`DELETE`. That departs from `F126`'s "a pass that pulled to the end
+sweeps the trash, here and nowhere else" (`application/record.rs`),
+whose reason was that the pull shows a restore made elsewhere before
+anything is swept; `B182`'s refused delete and fetch-back are what
+take that reason's place, hence the dependency. It agrees with
+ADR-0013's "a device that pulled the trashed state purges on its own
+timer".
+
+**When the core looks.** Today the check "has a note's time run out"
+runs only at a completed pass's end, which a device with no network
+never reaches. The maintainer, 2026-09-29: emptying the trash is a
+product promise and must not depend on whether sync runs at all — not
+on the network, and not on an account told to upgrade, for which the
+core attempts no pass (`application/sync.rs` `passes_run`). So the
+check leaves the pass: it runs on the core's own clock. The default
+for preparation: at start, and at the instant the next note's 7 days
+are up, which the core can name — a due instant on the schedule it
+already hands the shell (`schedule_over`, beside
+`next_status_change_at`, which the shell's one timer already honours).
+An owed `DELETE` goes with the next pass that reaches the server.
+Nothing a person sees depends on the timing: the trash view stops
+showing a note the moment its 7 days are up, and this decides only
+when its data leaves the device.
+
+**What stays from `F126`:** a note a session holds open is left alone,
+and so is a note the quarantine holds a row of. `F126`'s check for a
+held settings row goes, since the window is no longer read from it.
+
 # Goal
 
-A device that cannot read, or has not yet read, the account's current
-trash window purges nothing on a window the account no longer has —
-or the architecture records why that is accepted.
+The trash keeps a note for 7 days on every device, a figure no device
+can disagree about, and a device deletes a note from itself when those
+days are up, whether or not it can reach the server.
+
+(As filed: "A device that cannot read, or has not yet read, the
+account's current trash window purges nothing on a window the account
+no longer has — or the architecture records why that is accepted."
+Answered on 2026-09-29 by removing the window's variability.)
 
 # Acceptance Criteria
 
-- With the settings record's newer row held in the quarantine, a
-  completed pass sweeps no note; with the row applied, the next
-  completed pass sweeps on the new window (`F126`'s round-2 test, once
-  accepted).
-- A two-device test: device B lengthens the window and pushes after
-  device A's last pull, with a note on A past the old window but inside
-  the new one; after A's next two passes the note is on the account
-  (or, if the maintainer accepts it, the ADR-0013 sentence says so and
-  the test pins the purge).
-- The offline lengthening's answer is written where the sweep is
-  described (or in ADR-0013's revision).
-- The Trash view's behaviour under the quarantine is stated (unchanged,
-  or changed as decided) and pinned by a test.
-- `ADR-0013` gains a revision only if the maintainer reads it as the
-  accepted disagreement; otherwise the architecture page that describes
-  the sweep says why a held settings row stops it.
+- The window is a fixed 7 days: the settings record carries no
+  `trash_window_days`, `SetTrashWindowDays` and `TrashDueUnder` are
+  gone, and the settings screen has no trash entry and no shortening
+  prompt; the trash view and the sweep read the one constant.
+- A note whose 7 days are up is deleted on the device with no network:
+  a test advances the clock on a device that cannot reach the server,
+  and the note, its pictures (save one another live note shows) and
+  its trash entry are gone; the `DELETE` is owed and goes as `B182`
+  sends it once the device is back.
+- The check depends on no pass: a note's time running out deletes it
+  from the device with no network, and on an account told to upgrade,
+  as it does online.
+- A two-device test: device A, offline, empties a note; device B
+  restores it and pushes; A comes back, its delete is refused
+  (`B182`), and the note is on the account and on both devices,
+  restored, with its pictures.
+- A note a session holds open, and a note the quarantine holds a row
+  of, are not emptied (`F126`'s tests stay green, the held-settings
+  one removed with the setting).
+- `ADR-0013` gains a revision: the window is fixed at 7 days, the
+  2026-08-13 setting and its accepted disagreement retired, and a
+  device empties its own trash on its own timer, online or not.
+- Every doc that names the setting says 7 days: at least
+  `doc/architecture/deletion.md`, `doc/architecture/account-records.md`,
+  `doc/security.md` (what the settings record leaks),
+  `core/doc/architecture/application-api.md`,
+  `core/doc/slices/application/application.md`,
+  `mobile/doc/architecture/settings.md`, `notes-list.md`, `editor.md`
+  and `mobile/doc/slices/settings/`.
 
 # Evidence
 
@@ -151,4 +236,13 @@ or the architecture records why that is accepted.
   skipped
 - not read at the line: which rows of the settings record the
   quarantine can hold, and what `Settings::trash_window_days` reads
-  while one is held
+  while one is held (moot once the setting is gone)
+- the setting's reach, 2026-09-29: `core/crates/keepclone-core/src/
+  account.rs:224-237`, `application/notes.rs:158-168`,
+  `account/notes.rs` (`sweep_trash`, `sweep_window_days`);
+  `mobile/lib/settings/settings_screen.dart:44-116`,
+  `mobile/lib/core/core_notes.dart:58`, `core_sync.dart:129`,
+  `notes/list/trash_actions.dart:54`, `notes_list_screen.dart:621`,
+  `notes/editor/note_editor_screen.dart:857`,
+  `editor/widgets/confirm_trash.dart`
+- the maintainer's decision session, 2026-09-29

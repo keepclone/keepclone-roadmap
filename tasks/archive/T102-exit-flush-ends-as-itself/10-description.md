@@ -37,6 +37,15 @@ account directly) gets a pass that never sweeps, and the rule "a
 completed Sync pass sweeps" is enforced by which layer happens to call
 what. Nothing a person sees changes.
 
+**Deprecated, 2026-09-29.** `B183` was decided: a device deletes a
+note from its trash when the note's 7 days are up, on the core's own
+clock, whether or not a pass runs — the maintainer's word is that
+emptying the trash is a product promise that must not depend on sync.
+The sweep then belongs to no pass at all, completed or exit flush, so
+the fact this task would add to a pass's end has no rule left to
+serve. Should another rule ever need to tell an exit flush from a Sync
+pass, the analysis above still holds and is where to start.
+
 ## Open questions
 
 - **Which carries the fact**: an outcome of its own for the exit flush

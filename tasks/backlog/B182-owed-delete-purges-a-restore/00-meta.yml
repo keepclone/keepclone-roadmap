@@ -1,23 +1,26 @@
 id: B182
-title: "Keep a delete owed across a background from purging a restore another device pushed meanwhile"
+title: "Keep a record delete from purging a restore another device pushed before the delete arrived"
 status: backlog
 epic: E09
 milestone: v2.1
 abstract: >-
-  A record delete this device owes goes out at the next Sync pass's step 3, before that pass pulls, and the exit flush sends none; so a delete owed across a background (a Delete forever tapped, or F126's sweep at a pass's end) is sent before the pull that would show a restore another device pushed meanwhile, the server drops every row, and the other device loses the note it restored without a copy. Keep never purges a note someone has restored
+  A record delete this device owes (a Delete forever tapped, or F126's sweep) goes out at the next Sync pass's step 3, before that pass pulls, and on a phone its arrival is unbounded after the last pull - a retry, a kill, a background - so a restore another device pushed meanwhile is purged with every row, and that device loses the note without a copy. Decided 2026-09-29: the server refuses a DELETE that names a row older than the record's newest (option B), and a refused delete fetches the note back; A, a delete stage after the pull, only narrows the gap. With it: per-note stored states the app can be killed in at any step, never a transaction held across the network, and a note's picture deletes waiting for its record delete's acceptance. Keep never purges a note someone has restored
 components:
   - core
+  - backend
 depends_on:
   - F126
 impact: 7
-confidence: 7
-ease: 4
-ICE: 196
+confidence: 8
+ease: 3
+ICE: 168
 evidence_confidence: 7
 consistency: 6
 derives_from:
   - ADR-0013
+  - ADR-0001
 created: 2026-09-27
-ai_confidence: 3
+updated: 2026-09-29
+ai_confidence: 4
 ai_confidence_reason: >-
-  Read at the line in F126's preparation (pass.rs first_step and start_record_deletes at ff4cfbc8) and drawn as an SD there, but not reproduced by a test and not put to the maintainer; where the fix goes (a delete stage after the pull, or a delete the server refuses over a newer row) is open. A failing two-device test and the maintainer's pick raise it.
+  Every question was put to the maintainer and answered on 2026-09-29 (B, fetch back rather than keep locally, the stored-state constraint, the note back with no notice), and every piece was read at the line; no failing two-device test reproduces the gap yet. A red test raises it.
