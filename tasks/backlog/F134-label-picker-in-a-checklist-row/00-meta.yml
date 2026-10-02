@@ -4,7 +4,7 @@ status: backlog
 epic: E08
 milestone: v2.1
 abstract: >-
-  Typing # in a checklist item offers no label picker; it follows only the body's one field, while the old client offered it wherever the caret was, checklist lines included
+  Typing # in a checklist item offers no labels, though it does in a text note: someone typing "milk #gro" in a shopping list is not offered "groceries", and no label is attached. The old client offered the picker in checklist items too, and so does Keep.
 components:
   - mobile
 depends_on: []

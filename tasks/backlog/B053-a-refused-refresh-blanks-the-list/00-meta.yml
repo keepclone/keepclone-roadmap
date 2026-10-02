@@ -4,7 +4,7 @@ status: backlog
 epic: E11
 milestone: v2.1
 abstract: >-
-  Recovering from a dropped view empties the held cards before it knows the recovery will work, so a refusal on the redraw that follows leaves the notifier holding nothing and the list flashes to empty
+  When the notes list loses its live view of the notes in the core, as across a hot restart, and the reload that reopens it is refused, the list goes blank instead of keeping the notes it already showed: it clears them before it knows the reload will work. Keep, and this app everywhere else, leave the notes up and say something went wrong.
 components:
   - mobile
 depends_on: []

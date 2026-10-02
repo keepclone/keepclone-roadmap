@@ -4,7 +4,7 @@ status: backlog
 epic: E10
 milestone: v2.1
 abstract: >-
-  styleForRun replaces a ticked row's base lineThrough instead of adding to it, twice: merge(heading) takes the theme heading's TextDecoration.none, and copyWith(decoration: run.underline ? underline : null) sets underline alone; so a heading line and an underlined word in a ticked checklist item are drawn unstruck, and B042's composing underline over them too. The run's decoration becomes the base's combined with its own; the widget test also composes a region ending before the text's end
+  In a ticked checklist item, an underlined word or a heading line is drawn without the strikethrough the rest of the item has, so the item reads as only partly ticked: in "buy milk and eggs" with "eggs" underlined, every word is struck but "eggs". The underline drawn under a word the keyboard is still composing misses the strike there as well. Nothing in the note is lost; only how it looks is wrong.
 components:
   - mobile
 depends_on: []

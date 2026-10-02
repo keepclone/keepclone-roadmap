@@ -4,7 +4,7 @@ status: backlog
 epic: E11
 milestone: v2.1
 abstract: >-
-  The list ends selection mode only by pruning the selection to the cards the view still holds, so an Archive or Unarchive in a label's view - whose notes stay in the view, under Archive or Others - leaves every selected card selected after the batch; Keep leaves selection mode after a batch action (unverified for Keep's label view)
+  After Archive or Unarchive on selected notes in a label's view, selection mode stays on with every note still selected: the notes stay in that view, moving between its sections, and the app ends selection only when the selected notes leave the view. Where the notes leave, the same action ends selection mode, as Keep does on its main list; whether Keep's label view does too is unchecked.
 components:
   - mobile
 depends_on: []

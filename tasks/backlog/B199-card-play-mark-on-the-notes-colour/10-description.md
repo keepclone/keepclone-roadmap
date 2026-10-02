@@ -2,12 +2,10 @@
 
 # Abstract
 
-A card whose note holds something to play shows a play mark
-(`_PlayIcon`): a circle filled with the scheme's
-`surfaceContainerHighest` and an `onSurfaceVariant` icon. It ignores
-the card's colour, so on a coloured card it is a grey disc cut out of
-the colour — the same defect `B110` fixes for the picture tiles, in
-the list slice rather than the pictures slice.
+A note card holding something to play shows its play mark in a grey
+circle whatever the card's colour, so on a coloured card it is a grey
+disc set into the colour. B110 fixed the same look for the picture
+tiles; this mark follows what B110 landed.
 
 # Context
 

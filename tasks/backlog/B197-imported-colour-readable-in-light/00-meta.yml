@@ -4,7 +4,7 @@ status: backlog
 epic: E11
 milestone: v2.1
 abstract: >-
-  A hex outside the eleven swatches paints verbatim in light (ADR-0033's table: "itself in light") and nothing bounds it, so a dark or saturated colour an importer sends (#0000FF) puts onSurface near 2:1 on the card and in the editor; r4 bounds the derived colour in dark only. Any fix changes ADR-0033's light rule, so the maintainer reads it first
+  In light mode a note colour from outside the eleven built-in ones is painted exactly as sent, so a dark or strong colour such as pure blue (#0000FF) puts the note's dark text at about 2:1 contrast, on the card and in the editor; in dark mode such colours are already adjusted to stay readable. No Keep import sends such a colour, but another importer or a future colour picker could. Every fix changes ADR-0033's rule for light mode, so the maintainer chooses first.
 components:
   - mobile
 depends_on: []

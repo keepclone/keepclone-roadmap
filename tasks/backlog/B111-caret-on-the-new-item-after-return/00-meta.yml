@@ -1,0 +1,25 @@
+id: B111
+title: "Keep the caret on the new item if another device edits just after a return"
+status: backlog
+epic: E10
+milestone: v2.1
+abstract: >-
+  In a checklist, after a return, joining two items, or an item change that brings a line break, an edit from another device that arrives in the moment before the screen reads the note back moves the caret by the size of that edit. For example, pressing return after "bread" just as another device adds "tea" at the top puts the caret inside "bread" instead of on the new empty item, so the next letters go into the word above. The fix needs the core to keep track of that caret across such edits; how is held for the maintainer, and a marker the core keeps for the caret is recommended.
+components:
+  - core
+  - mobile
+depends_on: []
+impact: 4
+confidence: 7
+ease: 4
+ICE: 112
+evidence_confidence: 7
+consistency: 6
+derives_from:
+  - ADR-0038
+  - ADR-0039
+created: 2026-09-24
+updated: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded at 44dc3fab: Edited.caret is counted in the document (edited() passes Edit.caret through), so the shell holding it against its view double-counts an unseen change, and the actor's one inbox lets an import land between the Edit and the Note read. Capped at 3: the fork between a reply token (A, a message change after B084) and an inverse mapping (C) is held for the maintainer, who also has not seen V1-V9; their pick of A1 and a nod on the vetoes make it a 5.

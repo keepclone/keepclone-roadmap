@@ -2,9 +2,12 @@
 
 # Abstract
 
-An underlined word in a ticked checklist item loses its strikethrough:
-the run's underline replaces the row's `lineThrough` rather than being
-drawn with it.
+In a ticked checklist item, an underlined word or a heading line is
+drawn without the strikethrough the rest of the item has, so the item
+reads as only partly ticked: in "buy milk and eggs" with "eggs"
+underlined, every word is struck but "eggs". The underline drawn under a
+word the keyboard is still composing misses the strike there as well.
+Nothing in the note is lost; only how it looks is wrong.
 
 # Context
 

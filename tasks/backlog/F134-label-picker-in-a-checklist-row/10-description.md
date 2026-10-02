@@ -2,9 +2,10 @@
 
 # Abstract
 
-Typing `#` in a checklist item offers no label picker: the picker
-follows only the body's one field. The old client offered it wherever
-the caret was, checklist lines included.
+Typing # in a checklist item offers no labels, though it does in a text
+note: someone typing "milk #gro" in a shopping list is not offered
+"groceries", and no label is attached. The old client offered the picker
+in checklist items too, and so does Keep.
 
 # Context
 

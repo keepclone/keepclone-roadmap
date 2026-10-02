@@ -1,0 +1,21 @@
+id: F133
+title: "Let an indented checklist item be moved to the end of its group"
+status: backlog
+epic: E10
+milestone: v2.1
+abstract: >-
+  In a checklist, an indented item cannot be dragged, or moved down from a screen reader, to after the last item indented under the same parent: dropped there, it comes out unindented. With "tent" holding "pegs" and "poles", putting "pegs" last means dragging "poles" up above it instead.
+components:
+  - core
+  - mobile
+depends_on: []
+impact: 4
+confidence: 6
+ease: 5
+ICE: 120
+evidence_confidence: 8
+consistency: 8
+created: 2026-09-22
+ai_confidence: 2
+ai_confidence_reason: >-
+  The rule is read in the core's drag and its doc, and mobile/'s Move down stops there by design. Whether the answer is a new nested gap in the core, a sideways step after the drop, or both is not settled, and Keep's own gesture wants checking on a handset.

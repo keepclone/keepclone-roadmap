@@ -4,7 +4,7 @@ status: backlog
 epic: E11
 milestone: v2.1
 abstract: >-
-  _writeANewNote has no in-flight guard, unlike _labelling and _storingLayout beside it, so a second tap on + before the first editor is pushed creates a second note and pushes a second editor; F149 adds an awaited AddLabel to the same path and widens the window. Found by reading, not reproduced
+  Tapping + twice quickly on the notes list can create two new notes and open two editors stacked on each other, because nothing stops the second tap while the first note is still being made; in a label's view the window is wider, since a new note there is also given the label first. Closing the first editor leaves the second, and a note written in either is a stray extra. Found by reading the code, not seen on a device.
 components:
   - mobile
 depends_on:

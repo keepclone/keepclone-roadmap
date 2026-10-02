@@ -4,7 +4,7 @@ status: backlog
 epic: E10
 milestone: v2.1
 abstract: >-
-  show_checkboxes on a body whose first keyless line is its last line and has no \n (another device deleted it) fails with NoSuchLine: mint_key asks newline_key, which reads body() rather than writable_body(), before any write has appended the \n; the register it already set stays uncommitted and rides on the next commit, so the note turns into a checklist later with that line keyless; T072's batch appends the \n first and stops the failure incidentally, but claims and tests nothing about it
+  Show checkboxes failed on a note whose last line had lost its newline, such as a one-line note whose newline another device deleted, and left the change half-made, so the note became a checklist later, on an unrelated edit, with that line not set up as an item. Since T072 the failure no longer happens, but only by accident: nothing claims or tests it. This task pins it with tests and decides whether any failed Show checkboxes must leave nothing behind.
 components:
   - core
 depends_on:

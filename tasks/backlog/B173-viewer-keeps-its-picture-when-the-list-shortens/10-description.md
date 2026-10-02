@@ -2,11 +2,11 @@
 
 # Abstract
 
-The picture viewer pages by index. When the note's drawn list comes
-back without a picture *before* the one on screen, the index stays
-and the viewer silently shows the next picture - "Image 2 of 2" when
-the first of three goes while the second is on screen - with nothing
-to say the page changed under the person.
+When a picture earlier in the note is removed, for instance deleted on
+another device, while the person looks at a later one in the picture
+viewer, the viewer silently moves on to the next picture: with the
+second of three on screen and the first deleted, it now shows the third,
+"Image 2 of 2". Nothing tells the person the picture changed under them.
 
 # Context
 

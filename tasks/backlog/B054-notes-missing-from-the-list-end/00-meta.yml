@@ -1,0 +1,20 @@
+id: B054
+title: "Fill in notes missing from the end of the list"
+status: backlog
+epic: E11
+milestone: v2.1
+abstract: >-
+  If the notes change between the list asking the core how many there are and fetching them, the list can come out short, missing its last notes, and it stays that way until some unrelated change redraws it. Showing fewer notes rather than wrong ones is right, but the app knows the list is short and neither reloads nor says so.
+components:
+  - mobile
+depends_on: []
+impact: 5
+confidence: 8
+ease: 6
+ICE: 240
+evidence_confidence: 9
+consistency: 8
+created: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  The break and its silence were read at the line, and the comment shows the short list was deliberate. What is missing is the follow-up - a refetch, or a signal - and which of the two is wanted is the open question.

@@ -1,0 +1,22 @@
+id: T074
+title: "Say how a trashed label comes back; test trash and restore of a deleted one"
+status: backlog
+epic: E08
+milestone: v2.1
+abstract: >-
+  No doc says that creating a label under the name of one in the trash brings that label back with its notes; B075 found that renaming a trashed label does the same, still to be confirmed in the code. Nor does any test cover moving to the trash or restoring a label already deleted for good. Both gaps were found while preparing B075, and leave the next developer without the rule or a check of it.
+components:
+  - core
+depends_on: []
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 7
+consistency: 6
+derives_from:
+  - ADR-0018
+created: 2026-09-23
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from two lines of B075's preparation findings; the un-trash on create is confirmed by create_label's doc comment (application/labels.rs:97-99), the one on rename and the missing tests were not checked here. Reading labels.rs and the label tests makes it a 3.

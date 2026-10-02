@@ -2,12 +2,12 @@
 
 # Abstract
 
-A double tap on the list's `+` can create two notes and push two
-editors, one over the other. `_writeANewNote` awaits `createNote` and
-then pushes the editor with nothing held in between, so a second tap
-that lands while the first `createNote` is in flight runs the whole
-path again. The two other writing actions on the same screen each hold
-a flag for exactly this. Found by reading; not reproduced.
+Tapping + twice quickly on the notes list can create two new notes and
+open two editors stacked on each other, because nothing stops the second
+tap while the first note is still being made; in a label's view the
+window is wider, since a new note there is also given the label first.
+Closing the first editor leaves the second, and a note written in either
+is a stray extra. Found by reading the code, not seen on a device.
 
 # Context
 

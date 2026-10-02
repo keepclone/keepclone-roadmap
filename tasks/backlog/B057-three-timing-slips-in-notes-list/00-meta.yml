@@ -1,0 +1,21 @@
+id: B057
+title: "Fix three rare timing slips in the notes list's selection, colour and sort"
+status: backlog
+epic: E11
+milestone: v2.1
+abstract: >-
+  Three rare timings on the notes list end in a state the person did not ask for. Pressing back while an action on selected notes is still running brings selection mode back afterwards, holding the notes it could not change; when some notes refuse a colour with the colour sheet open, the next colour tapped applies only to those; and a place picked from the drawer before the app has read the device's settings opens in manual order instead of the chosen sort.
+components:
+  - mobile
+depends_on:
+  - F118
+impact: 3
+confidence: 7
+ease: 7
+ICE: 147
+evidence_confidence: 8
+consistency: 8
+created: 2026-09-22
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from F118's review notes as relayed, not reproduced here or checked at the line; each fix's shape (cancel, re-read, or say so) is still to be chosen in preparation.

@@ -1,0 +1,22 @@
+id: B198
+title: "Draw the editor's button icons on a coloured note in the note's text colour"
+status: backlog
+epic: E11
+milestone: v2.1
+abstract: >-
+  On a coloured note, the icons on the editor's top and bottom buttons are drawn in Flutter's default, quieter secondary text colour instead of the note's text colour that the colour test checks, so they reach only about 3.4:1 to 4:1 contrast (3.44:1 on Fog in dark) where the test promises 4.5:1. That still meets the 3:1 an icon needs, but the test checks a pairing nothing draws, and the icons look a step fainter than the picture tiles' marks on the same note.
+components:
+  - mobile
+depends_on: []
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 8
+consistency: 6
+derives_from:
+  - ADR-0033
+created: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the two widgets and the SDK's default at 44dc3fab, with the ratios from B110's preparation (computed, not measured on a device); whether Default keeps onSurfaceVariant and whether the change reads right is the maintainer's veto from frames. Frames and a red widget test raise it.

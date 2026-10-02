@@ -1,0 +1,21 @@
+id: T107
+title: "Keep hiding, unticking and pasting from slowing down on long checklists"
+status: backlog
+epic: E10
+milestone: v2.1
+abstract: >-
+  Hiding checkboxes, Untick all and pasting several lines into a checklist re-read the whole note once or more for every line they change, so their cost grows with the number of lines times the note's length; hiding a 1,000-line list reads the note thousands of times. T072 removed the same cost from Show checkboxes and left these three on purpose. Nothing has been measured yet; the task adds the measurement.
+components:
+  - core
+depends_on:
+  - T072
+impact: 3
+confidence: 5
+ease: 4
+ICE: 60
+evidence_confidence: 8
+consistency: 7
+created: 2026-09-27
+ai_confidence: 2
+ai_confidence_reason: >-
+  Read at the line at 5bd312a6 from T072's preparation (its default 4, "the other quadratic loops are findings"); no measurement exists yet, and whether move_into_order's cut-and-reinsert can use T072's write_line_attributes at all, or needs a batched text write of its own, is open. A measurement and an answer to that raise it.

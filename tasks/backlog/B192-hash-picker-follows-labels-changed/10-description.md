@@ -2,12 +2,11 @@
 
 # Abstract
 
-With a `#` open in a note, a label renamed, deleted or made on
-another device (or on the labels screen of this one) does not change
-the picker's rows: it reads the labels once per open note. After
-`B084` it reads them on every keystroke, so the rows are stale until
-the next one. The core already raises `LabelsChanged`; the picker
-does not listen.
+With the # picker open in a note, a label renamed, deleted or added on
+another device, or on the labels screen, does not change the picker's
+suggestions until the person types the next letter. For example, after
+"Work" is renamed "Job" elsewhere the picker still offers "Work";
+picking it labels the note correctly, but the row reads wrong.
 
 # Context
 

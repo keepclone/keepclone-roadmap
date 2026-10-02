@@ -2,13 +2,12 @@
 
 # Abstract
 
-Nothing on the notes list clears the selection after a batch: every
-redraw prunes it to the cards the view still holds, and that is what
-ends the mode after an archive or a trash in Notes or the Archive,
-where the notes leave. In a label's view, since `B102`, archived notes
-stay in the view under `Archive`, so `Archive` and `Unarchive` move the
-selected cards between sections and leave them all selected. The bar
-stays up over notes the person has finished with.
+After Archive or Unarchive on selected notes in a label's view,
+selection mode stays on with every note still selected: the notes stay
+in that view, moving between its sections, and the app ends selection
+only when the selected notes leave the view. Where the notes leave, the
+same action ends selection mode, as Keep does on its main list; whether
+Keep's label view does too is unchecked.
 
 # Context
 

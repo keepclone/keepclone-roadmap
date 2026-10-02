@@ -4,7 +4,7 @@ status: backlog
 epic: E11
 milestone: v2.1
 abstract: >-
-  Every rank write advances a note's updated_at (account/notes.rs write_rank stamps its commit now, and updated_at is the newest change's stamp), so a drag in the manual order, B077's re-ranked twins and B085's ranked run each read as an edit: the notes come to the top of the Last edited sort and say they were edited at the drop, and an undo in a note open during a drop sends its card to the front. Google Keep does not change a note's edited time when it is dragged. Held for the maintainer: A, a rank write keeps updated_at (a stamp rule per register), or B, as built, a placement is an edit
+  Dragging a note in the manual order counts as editing it: with Notes sorted by last edited, the dragged note and every note the drop re-placed jump to the top and say they were edited just now, and a note open in the editor during the drop gains an Undo that sends its card to the front. In Google Keep a drag does not change a note's edited time. The maintainer chooses: a drag leaves the edited time alone, as in Keep, or stays an edit, as built.
 components:
   - core
 depends_on: []

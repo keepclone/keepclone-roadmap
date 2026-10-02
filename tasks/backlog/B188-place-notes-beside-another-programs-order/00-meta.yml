@@ -1,0 +1,24 @@
+id: B188
+title: "Place notes where expected beside one ordered by another program"
+status: backlog
+epic: E11
+milestone: v2.1
+abstract: >-
+  A note's place in the manual order is stored as a short text that this app always writes in one form; a note synced from another build or program can carry one it never writes, such as an empty text. Each part of the app then reads it its own way: the list sorts it as plain text, a drag beside it fails with an internal error, a new note or a conflict copy beside it gets no place at all, and with an empty one a new note meant for the top lands among the other notes instead. A move that names no neighbouring note also puts the note in the middle of the order, whatever the account holds.
+components:
+  - core
+depends_on:
+  - B085
+impact: 3
+confidence: 6
+ease: 5
+ICE: 90
+evidence_confidence: 7
+consistency: 5
+derives_from:
+  - ADR-0015
+created: 2026-09-27
+updated: 2026-09-27
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from B085's preparation (Boundaries and Risks, at ff4cfbc8) and a read of rank.rs, views.rs and rank_above_every_note at eb105d44, widened by B085's result for the (None, None) move, whose reachability from a shell is unchecked; no test shows a case, the checklist's reading was not read at the line, and the one reading every path should share is a choice U021 may make for it. A test per reader and U021's answer raise it.

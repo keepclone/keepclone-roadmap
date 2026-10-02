@@ -4,7 +4,7 @@ status: backlog
 epic: E08
 milestone: v2.1
 abstract: >-
-  The editor's # picker does not follow CoreEvent LabelsChanged: today it reads the labels once per open note (note_editor_screen.dart _loadLabels, read again only after the label sheet makes one), so a label renamed, deleted or made on another device, or on the labels screen, is missing or stale in the picker until the note is reopened; after B084, which asks the core on every keystroke, it is stale until the next keystroke. The picker asks again when LabelsChanged arrives while a # is open
+  With the # picker open in a note, a label renamed, deleted or added on another device, or on the labels screen, does not change the picker's suggestions until the person types the next letter. For example, after "Work" is renamed "Job" elsewhere the picker still offers "Work"; picking it labels the note correctly, but the row reads wrong.
 components:
   - mobile
 depends_on:

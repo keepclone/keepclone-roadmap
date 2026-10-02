@@ -2,15 +2,13 @@
 
 # Abstract
 
-Showing checkboxes fails with `NoSuchLine` on a body whose first
-keyless line is its last line and that line has no `\n` — a one-line
-note whose `\n` another device deleted while this one typed into it,
-or a note whose other lines are all keyed and ranked already. The
-register the show set before failing stays in the open transaction
-and rides on the next commit, so the note becomes a checklist later,
-on an unrelated edit, with that line keyless. `T072`'s batch writes
-the `\n` before it mints and so stops the failure incidentally, but
-it claims and tests nothing about it (its default 7).
+Show checkboxes failed on a note whose last line had lost its newline,
+such as a one-line note whose newline another device deleted, and left
+the change half-made, so the note became a checklist later, on an
+unrelated edit, with that line not set up as an item. Since T072 the
+failure no longer happens, but only by accident: nothing claims or tests
+it. This task pins it with tests and decides whether any failed Show
+checkboxes must leave nothing behind.
 
 # Context
 

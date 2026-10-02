@@ -5,12 +5,13 @@ options are below; this task does not answer it.
 
 # Abstract
 
-A person sorts Notes by last edited, then drags one card between two
-others. Every note the drop ranks comes to the top of the list, and
-each says it was edited just now. In Google Keep a drag does not
-change a note's edited time. Here every rank write advances
-`updated_at`, so every `MoveNote`, `B077`'s re-ranked twins and
-`B085`'s ranked run read as edits.
+Dragging a note in the manual order counts as editing it: with Notes
+sorted by last edited, the dragged note and every note the drop
+re-placed jump to the top and say they were edited just now, and a note
+open in the editor during the drop gains an Undo that sends its card to
+the front. In Google Keep a drag does not change a note's edited time.
+The maintainer chooses: a drag leaves the edited time alone, as in Keep,
+or stays an edit, as built.
 
 # Context
 

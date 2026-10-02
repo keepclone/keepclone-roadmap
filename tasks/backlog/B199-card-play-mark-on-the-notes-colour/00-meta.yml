@@ -4,7 +4,7 @@ status: backlog
 epic: E11
 milestone: v2.1
 abstract: >-
-  The card's play mark (_PlayIcon, note_card.dart:475-493) is a circle filled with the scheme's surfaceContainerHighest carrying an onSurfaceVariant icon, whatever the card's colour, so on a coloured card it is the grey disc cut out of the colour that B110 removes from the picture tiles, in the list slice
+  A note card holding something to play shows its play mark in a grey circle whatever the card's colour, so on a coloured card it is a grey disc set into the colour. B110 fixed the same look for the picture tiles; this mark follows what B110 landed.
 components:
   - mobile
 depends_on:

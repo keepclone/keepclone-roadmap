@@ -2,13 +2,13 @@
 
 # Abstract
 
-`NotePalette.surfaceOf` paints a hex outside the eleven swatches
-verbatim in light, as ADR-0033's table says ("itself in light, derived
-in dark"). In dark, r4 derives the colour at a lightness where
-`onSurface` clears 4.5:1 at every hue; in light nothing bounds it. A
-dark or saturated hex an importer sends — `#0000FF` — puts the note's
-text, `onSurface` of the light scheme, at roughly 2:1 on the card and
-in the editor.
+In light mode a note colour from outside the eleven built-in ones is
+painted exactly as sent, so a dark or strong colour such as pure blue
+(#0000FF) puts the note's dark text at about 2:1 contrast, on the card
+and in the editor; in dark mode such colours are already adjusted to
+stay readable. No Keep import sends such a colour, but another importer
+or a future colour picker could. Every fix changes ADR-0033's rule for
+light mode, so the maintainer chooses first.
 
 # Context
 
