@@ -112,6 +112,9 @@ exists:
 3. *Undo* → the copy is back in the list as a note of its own; no
    banner returns.
 
+Dropped by the maintainer on 2026-10-03: never run on a device; not
+tracked further.
+
 Standing in for it: the widget tests in "the three outcomes" against
 `FakeCoreClient`, and F147's core tests for the write itself.
 

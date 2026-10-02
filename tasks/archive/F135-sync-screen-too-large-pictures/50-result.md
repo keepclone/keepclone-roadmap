@@ -84,6 +84,9 @@ Not run on a device. Phone check:
 5. Two refused pictures in one note read "2 pictures are too large …
    Delete them from their note."
 
+Dropped by the maintainer on 2026-10-03: never run on a device; not
+tracked further.
+
 ## Documentation
 
 Updated the sync architecture page and the sync slice page with the

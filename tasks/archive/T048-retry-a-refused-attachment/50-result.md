@@ -232,6 +232,9 @@ Stopping the backend stands in for the plan's "go offline": what the
 step needs is an attach while the session holds the old number and
 cannot learn the new one.
 
+Step 3: dropped by the maintainer on 2026-10-03: never run on a device;
+not tracked further.
+
 ## Documentation
 
 Updated: the wire contract, the backend API page, the backend README,
