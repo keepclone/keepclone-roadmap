@@ -2,10 +2,10 @@
 
 # Abstract
 
-At the largest font scale the kept-copy review screen, scrolled to its
-end, leaves its last line ("…the banner stops coming back.") under the
-system navigation bar. *Got it* is reachable and clear of the bar; the
-sentence under it, which says what *Got it* does, cannot be read whole.
+At the largest font size, the screen that reviews a kept copy of a note,
+scrolled to its end, leaves its last line ("…the banner stops coming
+back.") under the phone's navigation bar. The Got it button can be
+reached, but the sentence that says what it does cannot be read whole.
 
 # Context
 

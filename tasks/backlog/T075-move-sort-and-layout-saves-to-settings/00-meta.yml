@@ -1,0 +1,20 @@
+id: T075
+title: "Move the sort and layout saves to the settings, and test the sort's refusal"
+status: backlog
+epic: E07
+milestone: v2.1
+abstract: >-
+  The calls that save the list's sort order and layout sit with the sync commands, though they write this device's settings; they landed there by accident. Separately, the sentence the list says when saving a sort order is refused has no test, while the layout's has one.
+components:
+  - mobile
+depends_on: []
+impact: 2
+confidence: 8
+ease: 9
+ICE: 144
+evidence_confidence: 8
+consistency: 6
+created: 2026-09-23
+ai_confidence: 3
+ai_confidence_reason: >-
+  Both points found preparing F137 and checked at cfd1ad4 (core_sync.dart:98-104; the callers at notes_list_screen.dart:533, :554). Which extension the two writes move to is left to preparation.

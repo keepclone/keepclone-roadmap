@@ -2,12 +2,12 @@
 
 # Abstract
 
-The sync banners (update required, systemic hold, copy notice) are the
-first sliver of the list's scroll view, and that scroll view is drawn
-only when the view has cards. An empty Notes, archive or label view
-shows its empty sentence and no banner; so do the loading and trouble
-states, and the trash never hosts them. The case that matters most is
-the one where the list is empty *because* sync is refused.
+The sync banners (app update required, sync on hold, a copy to review)
+appear only above a list of notes, so an empty Notes, archive or label
+view shows none, nor do the loading and error states, and the trash
+never does. A new device whose app is too old to sync lands on "No notes
+yet", which is false, with nothing saying it needs an update. The old
+client showed its banners above every view, empty or not.
 
 # Context
 

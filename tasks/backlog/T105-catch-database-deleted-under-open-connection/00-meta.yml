@@ -1,0 +1,20 @@
+id: T105
+title: "Fail a test that deletes its database while a connection is still open"
+status: backlog
+epic: E07
+milestone: v2.1
+abstract: >-
+  The shared test-database helper deletes its file when it is dropped, and its one rule is that no connection over that file may outlive it. Nothing in the suite sees the rule broken: on Linux a single connection over a deleted file goes on working, so the test passes. In T090's review, a scan of the process's open files at that moment found every such case the reviewer could build, and none in the real tests.
+components:
+  - core
+depends_on: []
+impact: 2
+confidence: 5
+ease: 7
+ICE: 70
+evidence_confidence: 7
+consistency: 8
+created: 2026-09-27
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from one observation in T090's review log; whether a Linux-only check that panics (or only logs) in a test helper's Drop is wanted at all is the question, and was put to nobody. The maintainer's answer raises it, or closes the task.

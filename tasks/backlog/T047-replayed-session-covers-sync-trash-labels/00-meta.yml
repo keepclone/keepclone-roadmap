@@ -1,0 +1,21 @@
+id: T047
+title: "Record sync, trash, labels and checklists for the tests' replayed session"
+status: backlog
+epic: E07
+milestone: v2.1
+abstract: >-
+  The mobile tests' fake core replays answers recorded from a real core session, so a widget test cannot pass against an answer the core never gives. The recording covers only opening a view and typing one note, so a test of sync, a picture transfer, the trash or labels has nothing to replay and the fake throws. Its one note never shows checkboxes either, so the code that reads checklist rows has only ever read empty lists, and a wrong field name there would pass.
+components:
+  - mobile
+depends_on: []
+impact: 6
+confidence: 8
+ease: 5
+ICE: 240
+evidence_confidence: 10
+consistency: 8
+created: 2026-09-22
+updated: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  The ten steps, the throw and the test that asserts the fixture were read at the line. Which walks are worth recording - and whether the fixture stays one file or becomes several - is open, and is a judgement about what the shells will actually want to replay.

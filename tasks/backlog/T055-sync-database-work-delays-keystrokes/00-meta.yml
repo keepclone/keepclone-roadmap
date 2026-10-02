@@ -1,0 +1,23 @@
+id: T055
+title: "Stop sync's database work delaying the next keystroke"
+status: backlog
+epic: E07
+milestone: v2.1
+abstract: >-
+  The core reaches its database through one connection, so two pieces of sync work make the next keystroke wait: emptying the database's write log at the end of every sync, and re-encrypting a note's pictures when sync splits it into a copy. The first costs a frame or two every five seconds, and the first keystroke after it is 3.6 to 5.1 times as slow as a steady one; the second holds typing for about a third of a second when the note carries several pictures.
+components:
+  - core
+depends_on: []
+impact: 6
+confidence: 8
+ease: 4
+ICE: 192
+evidence_confidence: 10
+consistency: 9
+derives_from:
+  - ADR-0016
+created: 2026-09-22
+updated: 2026-09-25
+ai_confidence: 3
+ai_confidence_reason: >-
+  Both costs are measured and in the tree, and attachments.md already names the fix. What a second connection means for the wasm build, where the OPFS pool runs under exclusive locking, is not established and is the thing that could change the answer. The log's restart that B117 measured is a write-side cost a read connection does not move, and its answer is open.

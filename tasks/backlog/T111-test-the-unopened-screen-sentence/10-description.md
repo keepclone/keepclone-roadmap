@@ -2,12 +2,9 @@
 
 # Abstract
 
-When a route pushed over the notes list ends by throwing, the list says
-"That screen could not be opened. Try again." No test anywhere says it,
-so the sentence could go, change or be said twice without a test going
-red. The two siblings beside it ("Your account could not be opened",
-"Settings could not be opened") share the shape; the account one is
-asserted in the auth slice's own test.
+When a screen opened over the notes list fails, the list says "That
+screen could not be opened. Try again.", and no test checks it. The
+sentence could go, change or be said twice with every test green.
 
 # Context
 

@@ -1,0 +1,22 @@
+id: T031
+title: "Clear the small faults the core's reviews listed"
+status: backlog
+epic: E07
+milestone: v2.1
+abstract: >-
+  Reviews of the core's application layer each left a list of small faults: lines over 80 columns, a diagram out of line, comments and docs that tell history or describe behaviour the code does not have, and code shaped in a misleading way. One goes beyond tidiness: a failure message is built from a whole command, and a command can carry note text, even though today's commands do not reach it. Three change behaviour and each needs a test, such as a pinned note in the trash still marked pinned.
+components:
+  - core
+  - mobile
+depends_on: []
+impact: 3
+confidence: 8
+ease: 4
+ICE: 96
+evidence_confidence: 9
+consistency: 5
+created: 2026-09-21
+updated: 2026-09-25
+ai_confidence: 3
+ai_confidence_reason: >-
+  Every item was read at the path and line it names, but the three behavioural ones may turn out to want their own task once someone looks at them properly, and nobody has confirmed a list that now spans five reviews is still worth doing as one pass.

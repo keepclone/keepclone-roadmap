@@ -1,0 +1,23 @@
+id: T063
+title: "Write the repeated dialogs, error panels, sentences and test fakes once"
+status: backlog
+epic: E07
+milestone: v2.1
+abstract: >-
+  The mobile app holds several copies of the same yes/no question, two copies of the panel that says a read failed, the sentence for a core that does not answer written out at least six times, and, in the tests, three copies of a fake core that holds an answer back. A fix to one copy, such as a dialog's wording or the panel's retry, misses the others, and each new screen copies one again. The copies have already drifted: deleting a note forever asks a shorter question in the editor than in the list, whose words say what is lost.
+components:
+  - mobile
+depends_on:
+  - F120
+  - B063
+impact: 3
+confidence: 7
+ease: 5
+ICE: 105
+evidence_confidence: 9
+consistency: 8
+created: 2026-09-22
+updated: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  The copies are named in F120's result, the three added 2026-09-24 were read at the line at 6718c10, the six core-gone sentences at e185e52, and the auth slice's two _confirm copies and the slices' reach at ff4cfbc8 (widened 2026-09-27); the editor's delete forever taking the list's words, the sentence joining this task's scope, and where a dialog every slice reaches lives (a new slice by default) are defaults the maintainer was not asked.

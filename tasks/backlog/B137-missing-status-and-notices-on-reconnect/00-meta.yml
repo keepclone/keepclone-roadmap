@@ -1,0 +1,24 @@
+id: B137
+title: "Stop the app missing its status and notices when it reconnects to the core"
+status: backlog
+epic: E07
+milestone: v2.1
+abstract: >-
+  The app starts the core and then asks it for the current status and every notice not yet acknowledged (such as a copy to review), but nothing makes the core handle the two in that order. When the app reconnects to a core that is still running (a hot restart, or Android recreating the screen over a live process), the answer can go to the listener being replaced, so the app shows no status until the next change and no notice until the next start. On a cold start the same race can refuse the request as "not started", and the app shows that refusal instead of its first screen.
+components:
+  - core
+  - mobile
+depends_on: []
+impact: 5
+confidence: 6
+ease: 5
+ICE: 150
+evidence_confidence: 7
+consistency: 7
+derives_from:
+  - ADR-0038
+created: 2026-09-25
+updated: 2026-09-26
+ai_confidence: 2
+ai_confidence_reason: >-
+  The two jobs, the lock and the dropped sink are read at the line at 26eabe0 and bindings.md already states the gap; since B169 dispatch runs on frb's async runtime and start on its pool, so option (d) as written no longer orders them (see the 2026-09-26 section) and the premise needs re-reading. The race was not reproduced, and the fix is a choice (an ordered executor for both, start() awaited ahead of the queue, or a re-announce) that B130 left to the maintainer. His choice and a reproduction on a re-subscribe raise it.

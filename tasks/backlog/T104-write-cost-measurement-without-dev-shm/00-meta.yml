@@ -1,0 +1,20 @@
+id: T104
+title: "Let the write-cost measurement finish on a host without /dev/shm"
+status: backlog
+epic: E07
+milestone: v2.1
+abstract: >-
+  The editor's write-cost measurement, run by hand rather than in the ordinary tests, puts some of its databases in /dev/shm, a memory-backed folder Linux has and macOS does not, so on a Mac it fails instead of measuring. Nothing runs it off Linux yet; it matters once the iOS app (F037) brings a Mac in.
+components:
+  - core
+depends_on: []
+impact: 2
+confidence: 7
+ease: 8
+ICE: 112
+evidence_confidence: 8
+consistency: 8
+created: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read at the line (editor_write_cost.rs:26-30, 125, 330-337 at eb105d44) from T090's review; not run on a Mac, and which answer fits (skip the arm, a RAM disk, or measure the disk only) was put to nobody.

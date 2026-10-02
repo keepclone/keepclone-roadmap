@@ -1,0 +1,20 @@
+id: T079
+title: "Let the editor tests' fake cores move the cursor as the real core does"
+status: backlog
+epic: E07
+milestone: v2.1
+abstract: >-
+  The real core answers every typed insert and every delete with where the cursor goes next; the editor tests' fake cores answer none unless a test asks. So every test that types and then brings the row in line with the core's answer runs against a core unlike the device's, which is why B103's fault (a typed character's cursor drawn after another device's edit) was invisible to the whole suite. Only the few tests that opt in can see that kind of fault now.
+components:
+  - mobile
+depends_on: []
+impact: 3
+confidence: 7
+ease: 6
+ICE: 126
+evidence_confidence: 8
+consistency: 7
+created: 2026-09-24
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the three editor test fakes and the core's editor at 6718c10; not put to the maintainer, and how many of the existing tests assume a null caret (82 _Checklist constructions in one file) is unknown until the default is flipped. Flipping it and counting makes it a 4.

@@ -1,0 +1,22 @@
+id: T108
+title: "Check the contrast of checked items and faint icons on coloured notes"
+status: backlog
+epic: E07
+milestone: v2.1
+abstract: >-
+  On a coloured note the editor draws checked items' text, the checked section's heading and the faint icons (drag handles, the section's arrow) in the theme's muted text colour on the note's own colour, and the colour test checks none of these. On paper they reach about 3.5 to 3.9:1 in dark mode over Keep's dark colours and a derived yellow. Open: whether a checked item's text owes 4.5:1, or less as a greyed, struck-through line, the way Keep draws it.
+components:
+  - mobile
+depends_on: []
+impact: 3
+confidence: 6
+ease: 7
+ICE: 126
+evidence_confidence: 7
+consistency: 7
+derives_from:
+  - ADR-0033
+created: 2026-09-27
+ai_confidence: 2
+ai_confidence_reason: >-
+  The ratios are on paper from T098's preparation, not measured; which ratio a checked item's text owes (4.5:1 as text, 3:1, or none as Keep's greyed line) is an open question that decides whether this is a test or a colour change. The maintainer's answer and a measured table raise it.

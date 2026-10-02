@@ -2,9 +2,10 @@
 
 # Abstract
 
-The colour sheet applies each tap at once and stays open. When the core
-refuses a colour change, the list says so in a snackbar, but the
-snackbar is drawn under the open sheet, so the person does not see it.
+The colour sheet applies each tap at once and stays open. When a colour
+change is refused, for example because the note was deleted or trashed
+on another device meanwhile, the message saying so is drawn under the
+open sheet, so the person does not see why the colour did not take.
 
 # Context
 

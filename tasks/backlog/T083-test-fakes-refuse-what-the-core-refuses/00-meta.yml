@@ -1,0 +1,22 @@
+id: T083
+title: "Let the test fakes refuse what the real core refuses"
+status: backlog
+epic: E07
+milestone: v2.1
+abstract: >-
+  Many of the mobile tests' fake cores answer requests the real core refuses; most read a note that no editor holds open, which is how a real bug once hid ("Empty note discarded" was never said). Others accept a trash or a close for any note, throw an error the real connection to the core never throws, answer in an order the real client no longer produces, or build a sync status the core never sends. A test over such a fake can pass for an app that would fail on the device.
+components:
+  - mobile
+  - core
+depends_on: []
+impact: 3
+confidence: 7
+ease: 5
+ICE: 105
+evidence_confidence: 8
+consistency: 6
+created: 2026-09-25
+updated: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  The fixed and unfixed fakes and the core helper are read at the line at f39b230 (the copy review's fake at 8c3fac5, the pictures fake's StateError at 2ad2b39b, the status fixture at 84607642, the editor fake's Trash and Restore at 2f34edc0); what the core answers a Trash or CloseNote of a missing or closed note is not yet read in application/; the full list of fakes answering Note was taken by grep, not by reading each, and whether a shared "held" rule belongs in test/support (T063's territory) is open. A sweep that names every fake makes it a 4.

@@ -1,0 +1,21 @@
+id: T088
+title: "Stop a busy machine failing the core's ordinary test run"
+status: backlog
+epic: E07
+milestone: v2.1
+abstract: >-
+  Two timing tests in the core's ordinary test run compare how long a step takes late in a session with early on, and fail when the shared machine is busy with other builds although the code has not changed. This has turned an executor's done check red, and made a reviewer's deliberate break look caught when it was not. The ordinary run should answer only for the code, with each test's claim still held by a test that does not depend on timing.
+components:
+  - core
+depends_on: []
+impact: 5
+confidence: 8
+ease: 8
+ICE: 320
+evidence_confidence: 10
+consistency: 8
+created: 2026-09-25
+updated: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  The failures are logged in T084's and T086's executions and T048's review, so the problem is certain; the choice between ignoring and loosening is the maintainer's and is not made, and whether each guard's claim already has a deterministic pin is not yet checked. Both answered would raise it.

@@ -4,7 +4,7 @@ status: backlog
 epic: E14
 milestone: v2.1
 abstract: >-
-  The colour sheet stays open while each tap is applied, and a refusal (a note deleted or trashed on another device meanwhile) is said in a snackbar on the list's Scaffold, which is drawn under the modal sheet; the person does not see why a colour did not take
+  The colour sheet applies each tap at once and stays open. When a colour change is refused, for example because the note was deleted or trashed on another device meanwhile, the message saying so is drawn under the open sheet, so the person does not see why the colour did not take.
 components:
   - mobile
 depends_on: []

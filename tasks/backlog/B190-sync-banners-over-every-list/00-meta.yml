@@ -4,7 +4,7 @@ status: backlog
 epic: E14
 milestone: v2.1
 abstract: >-
-  The notes list hosts SyncBanners (update required, systemic hold, copy notice) only as the first sliver of _NotesScrollView, so an empty Notes, archive or label view, and the loading and trouble states, show none of them, and the trash never does; a new device whose app is too old to sync lands on "No notes yet" with nothing saying why, where the old client stacked its banners above the body of every view
+  The sync banners (app update required, sync on hold, a copy to review) appear only above a list of notes, so an empty Notes, archive or label view shows none, nor do the loading and error states, and the trash never does. A new device whose app is too old to sync lands on "No notes yet", which is false, with nothing saying it needs an update. The old client showed its banners above every view, empty or not.
 components:
   - mobile
 depends_on: []

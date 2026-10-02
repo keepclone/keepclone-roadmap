@@ -1,0 +1,22 @@
+id: T046
+title: "Test how the editor counts text positions on the browser build too"
+status: backlog
+epic: E07
+milestone: v2.1
+abstract: >-
+  An edit names its place in a note by counting Unicode characters (scalar values), but the code that applies edits is left out of the browser (WebAssembly) build, so it is never compiled or tested there. That the browser counts the same way rests on how a library is built, not on a test that would fail. Nothing breaks while no browser app reaches the editor, but the web client (F099) will, and it is cheaper to pin before that app is written.
+components:
+  - core
+depends_on: []
+impact: 6
+confidence: 8
+ease: 4
+ICE: 192
+evidence_confidence: 10
+consistency: 7
+derives_from:
+  - ADR-0038
+created: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  The cfg and the missing coverage were read at the line. Why the submodules are excluded on wasm32 in the first place is not written down anywhere, and until that is known the size of the task - a test target, or lifting the exclusion - cannot be judged.

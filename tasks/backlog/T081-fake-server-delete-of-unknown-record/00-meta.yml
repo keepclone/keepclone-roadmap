@@ -1,0 +1,21 @@
+id: T081
+title: "Make the fake sync server's delete of an unknown record match the real one"
+status: backlog
+epic: E07
+milestone: v2.1
+abstract: >-
+  When the core's tests ask their fake server to delete a record for good, it writes a deletion marker (a tombstone) even if it held nothing for that record, where the real server writes none. Since B116, such a marker refuses any later upload of the record, so the fake refuses an upload the real server would store. A core test built on that case would assert a refusal the real server never gives.
+components:
+  - core
+depends_on:
+  - B116
+impact: 2
+confidence: 8
+ease: 9
+ICE: 144
+evidence_confidence: 9
+consistency: 6
+created: 2026-09-25
+ai_confidence: 3
+ai_confidence_reason: >-
+  Both purges were read at the line at 0cddf6b and B116's plan names the disagreement; no core flow reaches it today, and it was not put to the maintainer. B116 landing and a test that shows the difference raise it.

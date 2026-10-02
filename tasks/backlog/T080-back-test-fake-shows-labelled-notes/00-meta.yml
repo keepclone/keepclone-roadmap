@@ -1,0 +1,20 @@
+id: T080
+title: "Let the back-button tests' fake put labelled notes in Notes"
+status: backlog
+epic: E07
+milestone: v2.1
+abstract: >-
+  The notes list's back-button tests use a fake core that decides which notes each view shows, and its Notes shows only notes with no label. The real core shows every live, unarchived note in Notes, labelled or not. The tests pass today, but against a Notes that holds fewer notes than the device's, so a test that tells Notes from a label's view by a labelled note would pass for the wrong reason.
+components:
+  - mobile
+depends_on: []
+impact: 2
+confidence: 7
+ease: 9
+ICE: 126
+evidence_confidence: 9
+consistency: 7
+created: 2026-09-25
+ai_confidence: 3
+ai_confidence_reason: >-
+  The fake and the core's rule were read at the line at 0cddf6b; whether other list-test fakes carry the same rule was not swept, and no test was run with the fake corrected. The sweep and a green run make it a 4.

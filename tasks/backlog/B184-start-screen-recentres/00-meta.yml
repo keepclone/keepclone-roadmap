@@ -4,7 +4,7 @@ status: backlog
 epic: E14
 milestone: v2.1
 abstract: >-
-  The start screen hangs its column in a Center over a SingleChildScrollView, the shape B063 found moving every control on the connect screen, so each change of what it says (Starting..., the slow-keystore line, a stop's sentence and its Try again) re-centres the column and moves what is on it; B063 top-anchors the connect screen only, and the start screen is the one other screen in mobile/lib built this way
+  The start screen centres its contents, so each change in what it says (Starting…, the line that the phone's keystore is slow, a stop's sentence and its Try again) re-centres them and moves the spinner, the words and the button. B063 stops the same jump on the connect screen, and the start screen is the one other screen built this way.
 components:
   - mobile
 depends_on: []

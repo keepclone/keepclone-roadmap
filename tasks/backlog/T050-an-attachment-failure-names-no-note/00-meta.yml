@@ -4,7 +4,7 @@ status: backlog
 epic: E07
 milestone: v2.1
 abstract: >-
-  attachment_bytes maps every error through editor_failure with an empty note id, so the day that call can fail with a note-scoped error a shell is handed a failure naming a note that does not exist
+  When reading an attachment's stored bytes fails, the core reports the failure with an empty note id. No error that call can produce today uses the id, so nothing goes wrong yet; but if it ever fails for a reason about a note, the app is told "no such note" about a note that does not exist, and no test fails.
 components:
   - core
 depends_on: []

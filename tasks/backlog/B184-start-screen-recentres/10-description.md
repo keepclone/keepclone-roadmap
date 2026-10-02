@@ -2,10 +2,11 @@
 
 # Abstract
 
-The start screen centres its column, so every change in what it says
-re-centres it and moves the spinner, the words and the Try again
-button; `B063` stops the same move on the connect screen, and the
-start screen is the one other screen built that way.
+The start screen centres its contents, so each change in what it says
+(Starting…, the line that the phone's keystore is slow, a stop's
+sentence and its Try again) re-centres them and moves the spinner, the
+words and the button. B063 stops the same jump on the connect screen,
+and the start screen is the one other screen built this way.
 
 # Context
 

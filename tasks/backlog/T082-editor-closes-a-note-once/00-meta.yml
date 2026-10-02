@@ -1,0 +1,20 @@
+id: T082
+title: "Test that the editor tells the core only once that a note is closed"
+status: backlog
+epic: E07
+milestone: v2.1
+abstract: >-
+  However the editor is left, it tells the core once that it is done with the note, and a flag makes sure it is only once. No test checks the flag: removing it leaves every editor test green. Yet the editor can be ended twice, by trashing or deleting the note after it began leaving or by tapping trash twice, so the flag matters and nothing guards it.
+components:
+  - mobile
+depends_on: []
+impact: 3
+confidence: 8
+ease: 9
+ICE: 216
+evidence_confidence: 9
+consistency: 7
+created: 2026-09-25
+ai_confidence: 3
+ai_confidence_reason: >-
+  The guard, the callers and the mutation's green run are from B120's review at bf4e65d, re-read at the line at f39b230, with no decision pending; capped at 3 because it was filed without the maintainer. Whether a second CloseNote harms the core only shapes the test's comment. Acceptance at review makes it a 4.
