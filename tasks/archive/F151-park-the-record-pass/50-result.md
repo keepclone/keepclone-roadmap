@@ -232,5 +232,5 @@ frames:  {keepclone}/screenshots/dcb097b
   `emulator-F151-13-end.png`; the editors' text from `uiautomator
   dump`: `phone-F151-13-ui.xml`, `emulator-F151-13-ui.xml`.
 - **The icon pulses during the pull; the spinner stops when the pass
-  ends: NOT SHOWN.** The editor has no sync icon and no Sync now, so
-  the passes here were the 5 s cadence's. No task carries it.
+  ends: dropped** by the maintainer on 2026-10-03. The editor has no
+  sync icon and no Sync now, so the step does not apply to it.
