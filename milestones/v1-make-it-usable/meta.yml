@@ -1,6 +1,6 @@
 id: v1
 title: "make it usable"
-status: ready
+status: done
 goal: >-
   Repair the drift the review found, close every path that can lose a note,
   and give the editor and labels the shape the product spec describes.
