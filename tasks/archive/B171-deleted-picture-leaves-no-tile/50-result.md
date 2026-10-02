@@ -111,8 +111,9 @@ seam with F117: the rebase applied without a conflict; ADR-0014's
   blobAddressMismatch alone, so the two agree (40-log.md)
 ```
 
-Not run: the device step below (next APK batch), `live_sync`/
-`live_attachments` (not in the gate).
+Not run here: the device step below (it ran on the dcb097b batch,
+*Device check* below), `live_sync`/`live_attachments` (not in the
+gate).
 
 ### Device step, for the next APK batch (A and C, the host stack)
 
@@ -185,3 +186,31 @@ by this step; the step is a regression check of the ordinary path.
 
 None beyond the findings; the maintainer's veto on (B) stands open at
 accept.
+
+## Device check
+
+```yaml
+date:    2026-09-27
+by:      the lead's agent
+build:   a debug build of main at dcb097b, APK sha256
+         49ddb8285e58a70e77deacd39daff07c54d334b9d2cbab5806b97138aeb924b1
+devices: A, the Galaxy S23 (SwiftKey); C, emulator-5554;
+         on one account on the machine-wide stack
+frames:  {keepclone}/screenshots/dcb097b
+```
+
+The emulator alone could not run it: a second instance of the AVD
+refuses to start beside one that is not read-only.
+
+- **Steps 1-2: PASS.** A made "Threepics" with 3 pictures; C showed all
+  3 on the card and in the editor.
+  Frame: `phone-B171-11-C-three-tiles.png`.
+- **Step 3: done.** A deleted image 2 from its viewer.
+- **Step 4: PASS.** C shows 2 tiles, no broken glyph, no grey box; its
+  viewer reads "Image 1 of 2".
+  Frames: `phone-B171-11-C-two-tiles.png`,
+  `phone-B171-11-C-viewer-of-2.png`.
+- **Step 5: PASS.** After a force-stop of C, 2 tiles from the first
+  frame. Frame: `phone-B171-11-C-after-restart.png`.
+- **Step 6: PASS.** On A the picture went on the delete; its viewer
+  read "Image 2 of 2" after it. No frame.

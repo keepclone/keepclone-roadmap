@@ -80,8 +80,8 @@ core/crates/keepclone-core/tests/application_sync.rs:
   passed; `hasUndeliveredWork` in sync_words.dart, no `outbound !=
   null` in sync_screen.dart; `git diff --stat 2b5d1bd --
   core/crates/*/src` empty.
-- Not run on a device: no core library is built in a worktree. Steps
-  below for the next APK batch from main.
+- Not run on a device here: no core library is built in a worktree.
+  The steps below ran on the dcb097b batch: *Device check* below.
 
 ## Deviations
 
@@ -148,3 +148,33 @@ Open for the maintainer).
 - Not seen here (no device run): a pending blob no note names keeps the
   flag true with no picture card listed; the line would then speak with
   nothing on screen to point at. Watch for it in the device batch.
+
+## Device check
+
+```yaml
+date:    2026-09-27
+by:      the lead's agent
+build:   a debug build of main at dcb097b, APK sha256
+         49ddb8285e58a70e77deacd39daff07c54d334b9d2cbab5806b97138aeb924b1
+device:  emulator-5554, on the machine-wide stack (http://10.0.2.2:8080)
+offline: svc wifi and svc data switched off
+frames:  {keepclone}/screenshots/dcb097b
+```
+
+- **Steps 1-2: done.** The APK installed, the network off.
+- **Step 3, an offline typed note: PASS.** "Changes made here have not
+  reached the server yet." under "Offline. Your changes are saved on
+  this device."; no "Nothing is waiting to go out."; no badge.
+  Frame: `B138-3-offline-line.png`.
+- **Step 4, an offline picture: PASS.** The same line, above *Pictures
+  waiting to go out* ("Note · 63cf7595", "Not uploaded yet.").
+  Frame: `B138-4-offline-picture.png`.
+- **Step 5, back online: PASS.** "Nothing is waiting to go out." under
+  "Everything is synced" within 6 s.
+  Frame: `B138-5-online-nothing-waiting.png`.
+- **Step 6, the online pair: PASS.** The headline is U018's by then:
+  "Changes waiting to be sent" over the line (ADR-0032 r2026-09-26).
+  Frame: `B138-6-online-pair.png`.
+
+The watch item under *Follow-up* (the line speaking with nothing on
+screen) showed in U018's step 7 in the same batch; `B179` carries it.

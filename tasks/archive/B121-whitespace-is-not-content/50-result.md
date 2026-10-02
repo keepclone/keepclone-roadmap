@@ -84,8 +84,8 @@ mobile/test/notes/editor/note_pictures_test.dart:
   - `fvm flutter test`: `+1539: All tests passed!`
   - the grep for the old predicate: nothing
   - the boundary diff-stat against `2b5d1bd`: empty
-- **Not run:** the emulator step below, because a worktree has no
-  core library.
+- **Not run here:** the emulator step below, because a worktree has no
+  core library. It ran on the dcb097b batch: *Device check* below.
 
 ## Documentation
 
@@ -126,3 +126,21 @@ ADR-0034 and ADR-0039 as they stand.
 2  guard: new note, an "a" among spaces, back:
    a card, nothing said
 ```
+
+## Device check
+
+```yaml
+date:    2026-09-27
+by:      the lead's agent
+build:   a debug build of main at dcb097b, APK sha256
+         49ddb8285e58a70e77deacd39daff07c54d334b9d2cbab5806b97138aeb924b1
+device:  emulator-5554
+frames:  {keepclone}/screenshots/dcb097b
+```
+
+- **Step 1, spaces and a newline, back: PASS.** "Empty note discarded",
+  and no card in the list.
+  Frames: `B121-1-typed.png`, `B121-1-discarded.png`.
+- **Step 2, an "a" among spaces, back: PASS.** A card holding "A" (the
+  keyboard capitalised it), and nothing said.
+  Frame: `B121-2-kept.png`.

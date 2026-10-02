@@ -107,7 +107,8 @@ are untouched.
 
 ## Phone step (for the maintainer's batch)
 
-Two signed-in clients on one account.
+Two signed-in clients on one account. It ran on the dcb097b batch:
+*Device check* below.
 
 ```yaml
 1_deleted_elsewhere: phone offline; open note N, type a word, leave.
@@ -121,3 +122,34 @@ Two signed-in clients on one account.
 not_on_a_phone: the trashed-original case needs a device back past the
   horizon; the widget test and the trashed-* frames stand in.
 ```
+
+## Device check
+
+```yaml
+date:    2026-09-27
+by:      the lead's agent
+build:   a debug build of main at dcb097b, APK sha256
+         49ddb8285e58a70e77deacd39daff07c54d334b9d2cbab5806b97138aeb924b1
+devices: Galaxy S23 (SwiftKey) and emulator-5554 as the
+         second client, on one account on the machine-wide stack
+offline: the phone's `adb reverse` removed; the app said "Offline. Your
+         changes are saved on this device."
+frames:  {keepclone}/screenshots/dcb097b
+```
+
+- **1_deleted_elsewhere: PASS.** The phone offline typed "offlineword"
+  into N; the emulator trashed N and deleted it forever. Back online,
+  the banner: "A note you had changed here was deleted on another
+  device, so your changes were kept as a new note." Review: "The kept
+  copy", the deleted-elsewhere lead, the copy alone, **one** button
+  *Got it*, no *Keep both*. *Got it* led to the list, nothing said, no
+  banner, the copy an ordinary card. After a force-stop and a cold
+  start, no banner. The copy reached the emulator.
+  Frames: `phone-B145-9-banner.png`, `phone-B145-9-review.png`,
+  `phone-B145-9-after-got-it.png`, `phone-B145-9-after-restart.png`.
+- **2_largest_font: PASS, with a finding.** At `font_scale` 2.0 the
+  screen is readable and scrolls to *Got it*. But its last line
+  ("…stops coming back.") ends under the navigation bar even fully
+  scrolled; `B181` carries it. `font_scale` was set back to 1.0.
+  Frames: `phone-B145-10-review-largest-font.png`,
+  `phone-B145-10-review-largest-font-scrolled.png`.

@@ -230,3 +230,29 @@ else describes the way out or the loop's outcomes.
 ## Follow-up
 
 None filed.
+
+## Device check
+
+```yaml
+date:    2026-09-27
+by:      the lead's agent
+build:   a debug build of main at dcb097b, APK sha256
+         49ddb8285e58a70e77deacd39daff07c54d334b9d2cbab5806b97138aeb924b1
+device:  emulator-5554
+frames:  {keepclone}/screenshots/dcb097b
+```
+
+- **Step 1, a note with words: PASS.** The bar under the app bar, the
+  controls greyed, the route pops once the pictures are on, three more
+  on the card, nothing said, no SEVERE in logcat.
+  Frames: `B132-1-back-waits.mp4`, `B132-1-bar.png`,
+  `B132-1-card-six.png`.
+- **Step 2, a new note with no words: PASS.** The card kept with three
+  pictures, no "Empty note discarded".
+  Frames: `B132-2-new-note-kept.mp4`, `B132-2-new-note-kept.png`.
+- **Step 3, the guard: PASS.** "Empty note discarded".
+  Frame: `B132-3-guard-discarded.png`.
+- **Step 4, the locked way out: PASS.** Back, then `input text` and a
+  More tap while the pick is held: no keyboard, no caret, the text
+  unchanged ("A uv"), no sheet.
+  Frames: `B132-4-locked-way-out.mp4`, `B132-4-locked.png`.

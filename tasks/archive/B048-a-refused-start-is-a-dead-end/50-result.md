@@ -143,3 +143,31 @@ draws" is D034's.
   v2.1 task the plan names; `noCore` here has its sentence only.
 - Maintainer's veto at accept on the defaults: two retries at 1 s and
   3 s, one start per Try again, the sentences.
+
+## Device check
+
+The steps above, run again on the dcb097b batch.
+
+```yaml
+date:    2026-09-27
+by:      the lead's agent
+build:   a debug build of main at dcb097b, APK sha256
+         49ddb8285e58a70e77deacd39daff07c54d334b9d2cbab5806b97138aeb924b1
+device:  emulator-5554
+frames:  {keepclone}/screenshots/dcb097b
+```
+
+- **Steps 1-5, keystore2 frozen, a cold start: PASS.** At +8 s
+  "Starting…" and "The phone's keystore is slow to answer. Still
+  trying…"; at about 24 s "The phone's keystore did not answer. Try
+  again." and the button.
+  Frames: `B048-5-still-trying.png`, `B048-5-try-again.png`.
+- **Step 6, thaw and Try again: PASS.** The list (the phase's screen).
+  Frame: `B048-6-after-try-again.png`.
+- **Step 7, logcat: PASS.** Three `WARNING PhaseRoute: a start was
+  refused` lines, at +9, +15 and +23 s after launch. No frame.
+- **Step 8, thaw after the first WARNING: PASS.** The list with no
+  press, one WARNING line. Frame: `B048-8-thawed-no-press.png`.
+- **Step 9, ANR: PASS.** `am_anr` empty. No frame.
+- **Step 10, restore: done.** keystore2 running (S), `adb unroot`, the
+  reverse back. No frame.

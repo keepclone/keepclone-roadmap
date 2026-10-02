@@ -158,7 +158,7 @@ it is **not signed in** to the test account and has to join it again.
 
 ## The phone steps (next APK batch)
 
-Not run here; the maintainer's device.
+Not run here. They ran on the dcb097b batch: *Device check* below.
 
 **`golden_path_check.py` wipes the app's data on the device it runs on**
 (`pm clear` is its first step): the phone is signed out and empty after
@@ -201,8 +201,8 @@ emulator it is pointed at.
 | No Dart file parses a record, holds a key, or decides which notes a view holds; no cubit holds a rule | reviewed: `mobile/lib` imports no crypto, storage or HTTP package (pubspec above); `core_secrets.dart` hands handles, not keys; views are the core's `OpenView`/windows (`notes-list.md`); `server_address.dart` holds the one named exception (a caution on typed text, documented as such) | yes, as reviewed; not re-audited file by file in this task |
 | Widget tests fake the Dart interface and pass with no core library | `fvm flutter test` → 1608 passed; no jniLibs or host library read from `test/` | yes |
 | `flutter_rust_bridge` pinned without a caret on three sides; both generated halves committed | `=2.13.0` in `core/bindings/flutter/Cargo.toml`; `2.13.0` in the package's pubspec; `--version 2.13.0` in the toolbox's codegen row; `frb_generated.rs` and `lib/src/rust/**` tracked | yes |
-| The golden path passes on Android against a backend of the branch, screen and SQLite both | the run above, emulator-5554, stack on :8191 | yes on the emulator; the phone is step 2 above |
-| A note edited on a second device appears in the phone's open editor, and the phone's open note reaches the other device | not run here | open: phone steps 3-5 |
+| The golden path passes on Android against a backend of the branch, screen and SQLite both | the run above, emulator-5554, stack on :8191; the phone in *Device check*, step 2 | yes |
+| A note edited on a second device appears in the phone's open editor, and the phone's open note reaches the other device | *Device check*, steps 3-5 | yes |
 | `mobile/`'s architecture page, CLAUDE.md and registry describe a shell; `frontend/` frozen, not built, not tested, not in compose or the registry; ADR-0038's built_note names F099 and F037 | read; compose `ps --services` = backend, db; registry block gone; built_note | yes |
 
 ## Every `frontend` hit outside frontend/, with its reason
@@ -311,6 +311,59 @@ superseded records' prose and evidence; ADR-0032's prose (D013's);
 
 - F100's closure is the lead's: `ready` → `in-progress` → `review` with a
   result pointing here; the maintainer accepts.
-- The phone steps above, in the next APK batch (T094 may share it).
+- The phone steps above: run on the dcb097b batch (*Device check*).
 - The emulator needs re-joining to the test account.
 - D013 shrinks to ADR-0032's prose (Fork 2 = A); the lead's task-update.
+
+## Device check
+
+The phone steps above, numbered as there.
+
+```yaml
+dates:   2026-09-27, the lead's agent (steps 1-6 but one half of 4);
+         2026-10-02, the maintainer (step 4 while SwiftKey composes)
+build:   a debug build of main at dcb097b, APK sha256
+         49ddb8285e58a70e77deacd39daff07c54d334b9d2cbab5806b97138aeb924b1
+devices: Galaxy S23 (SwiftKey); emulator-5554 as the second
+         device
+frames:  {keepclone}/screenshots/dcb097b
+```
+
+- **Step 1, the stack: done.** The branch had merged, so the stack was
+  main's machine-wide one on the host's `:8080`, not a stack of the
+  branch. The phone reached it as `http://127.0.0.1:8080` through `adb
+  reverse` (`/actuator/health` UP); the emulator as
+  `http://10.0.2.2:8080`.
+- **Step 2, the golden path on the phone: PASS.** Run from a checkout
+  of main at ff4cfbc8 with `--skip-build` and this APK in place:
+  `GOLDEN PATH: ALL CHECKS PASSED` (enrol, note, Heading 1, label,
+  restart, sync with the cursor at 12, trash and Undo, trash, sync with
+  the cursor at 14).
+  Frames: `phone-golden-path.txt`, `phone-F117-4-golden-path-end.png`.
+- **Step 3, the emulator on the phone's account: PASS.** The emulator
+  signed out of its own account and joined with the phone's kit at
+  `http://10.0.2.2:8080`; its list shows GpTitle, restored from Trash
+  on the phone.
+  Frames: `phone-F117-5-kit.png`, `phone-F117-5-emulator-joined.png`.
+- **Step 4, the keyboard idle: PASS.** "Emuone" typed on the emulator;
+  the phone's open editor read "GpBody Emuone" at the next look, under
+  5 s, and did not close.
+  Frames: `phone-F117-6-emulator-edit.png`,
+  `phone-F117-6-remote-edit-in-open-editor.png`.
+- **Step 4, the phone keeps typing while a pass is out: PASS.** 19
+  letters, one every 0.7 s, on the phone while the emulator put
+  "Emutwo " at the body's start. Both editors ended on "Emutwo GpBody
+  EmuonePhonekeysduringpass", every letter in order.
+  Frame: `phone-F117-6-typing-through-remote-edit.png`.
+- **Step 4, while SwiftKey composes (B070): PASS, the maintainer on
+  2026-10-02.** The phone composing `Wond`; the emulator inserted at
+  the note's start, and in a second run `REMOTE` at its end. Each
+  showed in the phone's open editor within 5 s; the end insert read
+  `Wond|REMOTE`, with "Wonder" still suggested. No frames. The agent's
+  run could not show this half: `adb shell input text` commits text
+  directly, so no composition runs.
+- **Step 5, the phone's typing reaches the emulator: PASS.** The
+  emulator's open editor shows the phone's letters.
+  Frame: `phone-F117-7-emulator-shows-phone-typing.png`.
+- **Step 6: done.** The frames are the ones named above. No stack of
+  the branch was brought up, so there was none to take down.

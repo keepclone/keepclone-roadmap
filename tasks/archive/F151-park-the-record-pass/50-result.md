@@ -205,4 +205,32 @@ None run; nothing here needs a device beyond the bridge measurement on
 the host. A device check, when one is made: open a note, press Sync now
 while another device's many edits come in, type throughout — every
 keystroke lands, the icon pulses during the pull, the spinner stops when
-the pass ends.
+the pass ends. It ran on the dcb097b batch: *Device check* below.
+
+## Device check
+
+```yaml
+date:    2026-09-27
+by:      the lead's agent
+build:   a debug build of main at dcb097b, APK sha256
+         49ddb8285e58a70e77deacd39daff07c54d334b9d2cbab5806b97138aeb924b1
+devices: Galaxy S23 (SwiftKey) and emulator-5554, on one
+         account on the machine-wide stack
+frames:  {keepclone}/screenshots/dcb097b
+```
+
+- **Every keystroke lands while another device's many edits come in:
+  PASS.** The same note open on both. The emulator appended 55 lines in
+  three bursts (EmuA01-15, EmuB01-20, EmuC01-20). The phone typed 20
+  words (Pwa … Pwt), one every 2 s, during bursts B and C. The phone's
+  editor never closed, and showed the emulator's lines below its caret
+  while it typed. After the last pass both editors hold the same text:
+  every phone word in order, then all 55 lines in order. The note's
+  "Purgetwo" became "Purge two" when the caret was placed after it:
+  SwiftKey's autocorrect, not the sync.
+  Frames: `phone-F151-13-mid.png`, `phone-F151-13-end.png`,
+  `emulator-F151-13-end.png`; the editors' text from `uiautomator
+  dump`: `phone-F151-13-ui.xml`, `emulator-F151-13-ui.xml`.
+- **The icon pulses during the pull; the spinner stops when the pass
+  ends: NOT SHOWN.** The editor has no sync icon and no Sync now, so
+  the passes here were the 5 s cadence's. No task carries it.

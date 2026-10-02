@@ -84,7 +84,8 @@ doc/adr/0032-what-the-app-says-about-sync.md:
   `sync_status_action.dart` fails "the arrow over work owed stands
   still, and uploading pulses" (queued 2: expected opacity 1.0, got
   0.675); reverted.
-- Not run: the emulator steps below — for the next APK batch.
+- Not run here: the emulator steps below. They ran on the dcb097b
+  batch: *Device check* below.
 
 ## Emulator steps (U018)
 
@@ -134,3 +135,43 @@ None.
 
 - `B148` argues the badge against this revision.
 - `D013` reads this revision for ADR-0032's costs on this shell.
+
+## Device check
+
+```yaml
+date:      2026-09-27
+by:        the lead's agent
+build:     a debug build of main at dcb097b, APK sha256
+           49ddb8285e58a70e77deacd39daff07c54d334b9d2cbab5806b97138aeb924b1
+device:    emulator-5554, on the machine-wide stack
+slow link: eth0 shaped with tc under adb root; `adb emu network speed
+           gprs` does not throttle this emulator (measured at 37 MB/s)
+frames:    {keepclone}/screenshots/dcb097b
+```
+
+- **Step 1, the settled list: PASS.** The cloud with a check, no badge.
+  Frame: `U018-1-settled.png`.
+- **Steps 2-3, type and go back: PASS.** The cloud with an up arrow,
+  still, no badge; the tooltip reads "Changes waiting to be sent".
+  Frames: `U018-3-arrow.png`, `U018-3-tooltip.png`.
+- **Step 4, the sync screen within the cadence: PASS.** "Changes
+  waiting to be sent" over "Changes made here have not reached the
+  server yet."; no "Everything is synced".
+  Frames: `U018-4-5-sync-screen.mp4`, `U018-4-sync-screen-pair.png`.
+- **Step 5, through the next pass: PASS.** "Uploading your changes to
+  the server" for about a second, then "Everything is synced" over
+  "Nothing is waiting to go out."
+  Frames: `U018-5-uploading.png`, `U018-5-synced.png`.
+- **Step 6, a picture on a slow link (160 kbit/s): PASS.** The up arrow
+  while *Pictures waiting to go out* lists the note; the check once its
+  card is gone, about 20 s later.
+  Frames: `U018-6-arrow-list.png`, `U018-6-sync-screen-waiting.png`,
+  `U018-6-check-after.png`.
+- **Step 7, the arrow that never settles (16 kbit/s): PASS, with a
+  finding.** It settles: the check, "Everything is synced", no pictures
+  section. But it took about 60 s, not two cadences. In between the
+  screen read "Uploading your changes to the server" over "Changes made
+  here have not reached the server yet." with no *Pictures waiting to
+  go out* section to point at. `B179` carries it.
+  Frames: `U018-7-list-after-two-cadences.png`, `U018-7-sync-screen.png`,
+  `U018-7-sync-screen-settled.png`, `U018-7-list-settled.png`.

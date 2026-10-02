@@ -124,3 +124,34 @@ downloads_unbounded: every parked download now goes out at once where
 ## Follow-up
 
 The findings above; nothing else left undone.
+
+## Device check
+
+```yaml
+date:      2026-09-27
+by:        the lead's agent
+build:     a debug build of main at dcb097b, APK sha256
+           49ddb8285e58a70e77deacd39daff07c54d334b9d2cbab5806b97138aeb924b1
+device:    emulator-5554, on the machine-wide stack
+slow link: eth0 shaped with tc under adb root to 160 kbit/s; `adb emu
+           network speed gprs` does not throttle this emulator
+frames:    {keepclone}/screenshots/dcb097b
+```
+
+- **Steps 1-3: done.** The APK installed; a fresh join of an account
+  with notes of 9 and 6 pictures among others, none of them on the
+  device (the sync screen counted 19 pictures not on this device); the
+  link shaped.
+  Frame: `B169-2-nine-pictures.png`.
+- **Steps 4-5, type in another note while the tiles are grey: PASS,
+  with a finding.** 40 letters at 2 a second all showed at once and in
+  order while every tile was grey. The tiles filled one at a time,
+  about one every 80 s, not in batches. But the first tile came about
+  4 minutes after the join, and for the first minutes the headline read
+  "Offline. Your changes are saved on this device." although the device
+  was online. This is `downloads_unbounded` above, seen: `B178` bounds
+  the downloads, `B149` carries the headline.
+  Frames: `B169-typing-while-downloading.mp4`,
+  `B169-4-typing-tiles-grey.png`, `B169-5-list-filling-1.png`,
+  `B169-5-list-filling-2.png`, `B169-sync-screen-unreachable.png`,
+  `B169-5-count-over-time.txt` (the sync screen's count, every 18 s).

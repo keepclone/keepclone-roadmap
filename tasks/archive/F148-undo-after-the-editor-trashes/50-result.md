@@ -188,3 +188,34 @@ unchanged.
 ## Follow-up
 
 None beyond the findings.
+
+## Device check
+
+```yaml
+date:    2026-09-27
+by:      the lead's agent
+build:   a debug build of main at dcb097b, APK sha256
+         49ddb8285e58a70e77deacd39daff07c54d334b9d2cbab5806b97138aeb924b1
+devices: emulator-5554 (steps 1-4); for step 5 the Galaxy S23 (SwiftKey) with the emulator as the second device
+frames:  {keepclone}/screenshots/dcb097b
+```
+
+- **Step 1, More, Delete, Delete: PASS.** "Note moved to trash" with
+  Undo on the list. Frame: `F148-1-notice.png`.
+- **Step 2, Undo: PASS.** The note back on the list, not in Trash, and
+  the notice gone. Frames: `F148-2-undone.png`, `F148-2-trash.png`.
+- **Step 3, pressing nothing: PASS.** The notice gone by itself within
+  about 4 s. Frame: `F148-3-notice.png`.
+- **Step 4, from the sync screen: PASS.** No set-aside record could be
+  made, so *Open note* on a *Pictures waiting to go out* card was used,
+  which opens the same editor route. The notice shows over the sync
+  screen. Frame: `F148-4-notice-over-sync-screen.png`.
+- **Step 5, deleted forever elsewhere, then Undo: NOT SHOWN.** As
+  written it cannot fit inside the notice's 4 s (Flutter's default,
+  `persist: false`): before Undo it needs a phone push, the emulator's
+  pull, purge and push, and a phone pull, and the 5 s cadence alone is
+  longer. A variant on the phone (offline in the editor, the emulator
+  purges, the phone trashes, then Undo after Sync now) found the note
+  already gone: with `adb reverse` removed, the app's open connection
+  went on syncing. `T101` gives the step an order that fits the
+  notice; `D037` says how to take a USB phone offline.
