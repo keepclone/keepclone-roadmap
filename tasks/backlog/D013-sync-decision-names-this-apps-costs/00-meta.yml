@@ -1,0 +1,30 @@
+id: D013
+title: "Make the sync-status decision name the costs of this app's screens"
+status: backlog
+epic: E06
+milestone: v2.1
+abstract: >-
+  The decision record on what the app says about sync (ADR-0032) argues its
+  accepted costs from screens of the old client, such as a Sync tile on the
+  account screen and a sign-out dialog counting unsent changes, and retells what
+  that client used to do. It also leaves unnamed two costs of this app's sync
+  icon: offline, it says "Your changes are saved on this device." even when
+  nothing was changed, and its count badge is error red over a calm grey icon. A
+  developer reading the record to change the sync screens gets reasons that do
+  not fit this app, so each cost is to be named with its reason or filed as a
+  change to the app.
+components:
+  - mobile
+depends_on:
+  - F117
+impact: 3
+confidence: 7
+ease: 7
+ICE: 147
+evidence_confidence: 10
+consistency: 5
+created: 2026-09-22
+updated: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  Narrowed on 2026-09-26 to ADR-0032's prose after F117's preparation took every frontend/ bind to its mobile/ or core/ successor, and widened on 2026-09-27 to the two costs B148's preparation found on the icon; both scope changes cap it at 3. Whether mobile/'s sign-out asks about unsent work, and whether each of the two new costs is accepted or changed (the badge colour is a picture for the maintainer, shared with B148's D3), are still open.

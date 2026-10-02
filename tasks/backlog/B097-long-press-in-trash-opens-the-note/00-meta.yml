@@ -4,7 +4,10 @@ status: backlog
 epic: E09
 milestone: v2.1
 abstract: >-
-  In the trash no gesture claims a long press, so it ends as a tap and opens the note in the read-only editor. Keep selects a trashed note on a long press; the old client (and F120) offered no selection in the trash
+  In the trash, a long press on a note opens it as a tap does, where Keep
+  selects the note instead. Whether a long press should do nothing, as the old
+  client had no selection in the trash, or select as Keep does, which is new to
+  this app, is open.
 components:
   - mobile
 depends_on: []

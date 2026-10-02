@@ -1,0 +1,31 @@
+id: B182
+title: "Never let a delete from one device wipe out a restore made on another"
+status: backlog
+epic: E09
+milestone: v2.1
+abstract: >-
+  When a device deletes a note forever, or its trash empties itself, the delete
+  reaches the server only at its next sync, which on a phone can be much later;
+  a restore another device pushed in between is wiped with it, and the person
+  who restored the note loses it with no copy, which Keep never does. Decided
+  2026-09-29: the server refuses a delete when the note has a newer change than
+  the deleting device saw, and that device then fetches the note back.
+components:
+  - core
+  - backend
+depends_on:
+  - F126
+impact: 7
+confidence: 8
+ease: 3
+ICE: 168
+evidence_confidence: 7
+consistency: 6
+derives_from:
+  - ADR-0013
+  - ADR-0001
+created: 2026-09-27
+updated: 2026-09-29
+ai_confidence: 4
+ai_confidence_reason: >-
+  Every question was put to the maintainer and answered on 2026-09-29 (B, fetch back rather than keep locally, the stored-state constraint, the note back with no notice), and every piece was read at the line; no failing two-device test reproduces the gap yet. A red test raises it.

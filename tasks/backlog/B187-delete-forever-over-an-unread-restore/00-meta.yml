@@ -1,0 +1,31 @@
+id: B187
+title: "Stop Delete forever wiping out a restore this device cannot read yet"
+status: backlog
+epic: E09
+milestone: v2.1
+abstract: >-
+  If another device restored a note in a form this device cannot open yet (for
+  example under a newer key), the note still shows in this device's trash, and a
+  Delete forever tapped there wipes the restore from the server with no copy
+  anywhere. Once B182 is built, the server refuses that delete and nothing is
+  lost; what stays here is that Delete forever refuses on this device, and says
+  why, while it holds that unread change.
+components:
+  - core
+depends_on:
+  - F126
+  - B182
+impact: 4
+confidence: 7
+ease: 7
+ICE: 196
+evidence_confidence: 7
+consistency: 6
+derives_from:
+  - ADR-0013
+  - ADR-0024
+created: 2026-09-27
+updated: 2026-09-29
+ai_confidence: 4
+ai_confidence_reason: >-
+  The sweep's twin of it was proven red by F126's reviewer (a throwaway test, 20 of 20) and closed with CheckedWrite::is_quarantined; the Delete forever path was read at the line (pass.rs start_record_deletes has no quarantine check at eb105d44) but not run, and what the person who tapped Delete forever sees instead is a question nobody was asked. Since B182's decision (2026-09-29) the purge is B182's to close, and the maintainer picked the local answer the same day (Delete forever refuses over a held row); the Goal and criteria already fit that answer. What is missing is a red test of the Delete forever path and the refusal's sentence, which preparation writes.

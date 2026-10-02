@@ -1,0 +1,24 @@
+id: B175
+title: "Keep the trash's Undo when a note is deleted while its pictures attach"
+status: backlog
+epic: E09
+milestone: v2.1
+abstract: >-
+  While pictures picked for a note are still being attached, the editor's Delete
+  is still available. Deleting then drops the pictures not yet attached without
+  a word, and any message the attach gives afterwards (a picture too large, one
+  the app cannot show) replaces "Note moved to trash" and takes its Undo away.
+  Going back during the same attach waits for it (B132); Delete does not.
+components:
+  - mobile
+depends_on: []
+impact: 3
+confidence: 6
+ease: 6
+ICE: 108
+evidence_confidence: 7
+consistency: 7
+created: 2026-09-26
+ai_confidence: 2
+ai_confidence_reason: >-
+  Read in the code at 2f34edc0 from F148's review, not reproduced in a test or on a device; the shape (Delete disabled while a pick is out, the Trash waiting for the pick as back does, or the pick saying nothing once the note is trashed) is open and unasked. A red test and the maintainer choosing the shape make it a 4.

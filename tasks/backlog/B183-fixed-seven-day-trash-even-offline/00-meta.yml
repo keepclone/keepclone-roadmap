@@ -1,0 +1,32 @@
+id: B183
+title: "Keep notes in the trash for a fixed seven days, and empty it even offline"
+status: backlog
+epic: E09
+milestone: v2.1
+abstract: >-
+  How long the trash keeps a note is an account setting (7, 14 or 30 days), and
+  a device that has not yet received a change to it, or cannot read that change,
+  empties the trash on the old value, so after a lengthening it deletes for good
+  notes the account still keeps. Decided 2026-09-29: the time becomes a fixed 7
+  days, as in Keep, so no two devices can disagree, and each device deletes a
+  note from itself once its 7 days are up, online or not. A restore made
+  elsewhere in the meantime is saved by B182, which this waits on.
+components:
+  - core
+  - mobile
+depends_on:
+  - F126
+  - B182
+impact: 6
+confidence: 8
+ease: 6
+ICE: 288
+evidence_confidence: 6
+consistency: 6
+derives_from:
+  - ADR-0013
+created: 2026-09-27
+updated: 2026-09-29
+ai_confidence: 4
+ai_confidence_reason: >-
+  Every question was put to the maintainer and answered on 2026-09-29 (a fixed window over the setting, 7 days, emptying offline, B182 first); what remains is how it is built - the clock the check runs on, and whether the shells still ask the core for the window or name 7 themselves - and the removal's reach is listed but not read at every line. Preparation reading it raises it.

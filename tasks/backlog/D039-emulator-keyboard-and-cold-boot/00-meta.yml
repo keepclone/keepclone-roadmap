@@ -1,0 +1,27 @@
+id: D039
+title: "Say what the emulator's keyboard and a cold boot do to device checks"
+status: backlog
+epic: E06
+milestone: v2.1
+abstract: >-
+  On the emulator, Gboard floats a toolbar and takes no room at the bottom, so a
+  check of what the open keyboard covers sees a layout no phone has; getting the
+  docked keyboard takes a setting and typing by taps, which two tasks each
+  worked out alone. Even docked, the emulator's Gboard never starts composing a
+  word, so a composing check needs a real phone, and a cold boot drops the port
+  forward and can leave the home screen in front of the app. Nothing in the
+  repository tells the next person running a device check any of this.
+components:
+  - meta
+depends_on: []
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 8
+consistency: 6
+created: 2026-09-27
+updated: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  Seen by B063's preparation and execution (frames taken both ways) and by B042's execution (no composing region, the cold boot), so the rig is grounded on this AVD; widened on 2026-09-27, which caps it at 3 anyway. Where device-check recipes belong (the toolbox's emulator row, which D034 also rewrites, or a mobile page) is the same unsettled question D037 has, and was put to nobody.

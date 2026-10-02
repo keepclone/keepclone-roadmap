@@ -1,0 +1,24 @@
+id: D027
+title: "Fix the root docs on principles and on where the roadmap is"
+status: backlog
+epic: E06
+milestone: v2.1
+abstract: >-
+  CLAUDE.md and the cairn configuration say doc/principles/ is empty though P001
+  is there, and doc/prototype.md and doc/architecture/scope-and-limits.md link
+  the roadmap at a path that has not existed since the board moved out of the
+  repository. A developer is told there are no principles to follow and is given
+  a dead link to the backlog.
+components:
+  - meta
+depends_on: []
+impact: 2
+confidence: 9
+ease: 9
+ICE: 162
+evidence_confidence: 10
+consistency: 5
+created: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Each stale line read at ebeff18; F117 edits the same files (CLAUDE.md, cairn.yml, prototype.md, scope-and-limits.md) on other lines, so whether this lands inside F117 or after it is the lead's call, and whether a doc should link the store by path at all (CLAUDE.md says ask the command) is open.

@@ -4,7 +4,12 @@ status: backlog
 epic: E09
 milestone: v2.1
 abstract: >-
-  The core has no command over a set of notes, so emptying the trash and every batch action on the list is a loop in the shell - and what a half-finished batch means gets decided twice, once per shell
+  Emptying the trash, and every action on several selected notes, reaches the
+  core one note at a time, so each app shell, the Android one now and the
+  planned web one, decides on its own what happens when a note part-way through
+  is refused. That is a rule, and rules belong in the core (ADR-0038); emptying
+  the trash is the sharpest case, since it cannot be undone and the person
+  expects it to be one action.
 components:
   - core
 depends_on: []

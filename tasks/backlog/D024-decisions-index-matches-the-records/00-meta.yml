@@ -1,0 +1,25 @@
+id: D024
+title: "Make the decisions index match the decision records"
+status: backlog
+epic: E06
+milestone: v2.1
+abstract: >-
+  The table of decisions in doc/adr/README.md is pasted by hand from what cairn
+  adr list --table prints, and nine of its rows have drifted from it, ADR-0038's
+  most, so a reader of the index sees what the records no longer say. Before
+  re-pasting, check whether a record's status that tells the transition's
+  progress should be cut first, so that the narration is not copied into the
+  index.
+components:
+  - meta
+depends_on: []
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 10
+consistency: 4
+created: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  The drift is measured (a diff at 63f37ef) and the README says it is hand-kept; whether ADR-0038's long status is a transition narration to trim before the re-paste was not put to the maintainer, and it decides whether this touches the records too.

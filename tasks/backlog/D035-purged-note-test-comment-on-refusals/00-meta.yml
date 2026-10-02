@@ -1,0 +1,25 @@
+id: D035
+title: "Fix the purged-note test's comment on when commands are refused"
+status: backlog
+epic: E06
+milestone: v2.1
+abstract: >-
+  A core test about an open note purged on another device explains that a read
+  or keystroke "queued behind the pass" is refused. Since F151, commands are no
+  longer queued behind a sync run; what is refused is a read or edit that
+  arrives after the step that applied the note's deletion, as the application
+  API page says. A developer reading the comment learns a boundary the core no
+  longer has; the test itself is right.
+components:
+  - core
+depends_on: []
+impact: 2
+confidence: 9
+ease: 10
+ICE: 180
+evidence_confidence: 9
+consistency: 7
+created: 2026-09-26
+ai_confidence: 4
+ai_confidence_reason: >-
+  The comment, the test body and the page's wording are read at 0607bb0f; a comment-only change with the target sentence already on the page. Filed without the maintainer; no open core docs task fitted (D029 is the migrations).

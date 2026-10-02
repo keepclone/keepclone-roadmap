@@ -1,16 +1,15 @@
-# Say how a device check takes a phone on USB offline: its radios, not adb reverse
+# Say how a device check takes a USB phone offline
 
 # Abstract
 
-Device checks take a phone on USB "offline" by removing
-`adb reverse`. That refuses new connections, but the app's kept-alive
-connection goes on syncing: in the 2026-09-27 phone batch the phone
-pulled a trash and a purge and said "Everything is synced" while it
-was meant to be offline. The emulator's recipe switches the radios off
-(`svc wifi disable`, `svc data disable`); nothing in the repository
-says the same for a phone, nor that the radios only cut a phone that
-reaches the stack by the host's LAN address, since the reverse runs
-over USB.
+Device checks take a phone on USB "offline" by removing the `adb
+reverse` port forward, which does not reliably cut the app off: in the
+2026-09-27 phone batch a phone meant to be offline pulled a trash and a
+purge and said "Everything is synced". Nothing in the repository says to
+switch the phone's Wi-Fi and mobile data off instead, as the emulator's
+recipe does, nor that this only works for a phone that reaches the
+server by the host's network address, since the port forward runs over
+the USB cable.
 
 # Context
 

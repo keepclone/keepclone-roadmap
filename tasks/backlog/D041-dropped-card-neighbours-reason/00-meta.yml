@@ -1,0 +1,27 @@
+id: D041
+title: "Correct the notes list's reasons for how a dropped card picks its neighbours"
+status: backlog
+epic: E06
+milestone: v2.1
+abstract: >-
+  The notes list's documentation and two comments in its drag code justify their
+  rules by saying the core does not check that the two neighbours of a moved
+  note are in order. Since B077 it does, placing the note right after the first
+  neighbour, so the stated reason is wrong and a developer may keep or change
+  the drag's rules for a reason that no longer holds. Some of that drag code may
+  now repeat a rule the core owns, which the task settles.
+components:
+  - mobile
+depends_on: []
+impact: 3
+confidence: 7
+ease: 8
+ICE: 168
+evidence_confidence: 9
+consistency: 5
+derives_from:
+  - P001
+created: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  The wrong sentence and B077's rule were both read at the line (notes-list.md:425-450, card_drag.dart:156-205, application-api.md:144-156 at eb105d44); whether the section rule and _inOrder still earn their place once the core lands out-of-order pairs, or only their reasons change, is open and was put to nobody.

@@ -2,9 +2,10 @@
 
 # Abstract
 
-In the trash, a long press on a card opens the note, as if it were a
-tap. Google Keep selects the note instead. The app should at least not
-open the note on a long press.
+In the trash, a long press on a note opens it as a tap does, where Keep
+selects the note instead. Whether a long press should do nothing, as the
+old client had no selection in the trash, or select as Keep does, which
+is new to this app, is open.
 
 # Context
 

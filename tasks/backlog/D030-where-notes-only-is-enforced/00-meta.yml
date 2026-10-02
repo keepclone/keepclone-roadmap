@@ -1,0 +1,29 @@
+id: D030
+title: "Correct where the deletion decision says 'notes only' is enforced"
+status: backlog
+epic: E06
+milestone: v2.1
+abstract: >-
+  ADR-0013, the deletion decision, rules that when a device rejoins, a record
+  missing from the account counts as deleted only if it is a note, and adds that
+  the app enforces this by asking the domain layer rather than by naming notes
+  in the sync code. That described the old Dart client: the core names notes in
+  its sync code itself (B158), so a developer reading the record looks for a
+  mechanism that does not exist. The decision stands; the maintainer chooses
+  whether the clause goes, is reworded, or the code should change instead.
+components:
+  - meta
+depends_on:
+  - B158
+impact: 2
+confidence: 7
+ease: 9
+ICE: 126
+evidence_confidence: 9
+consistency: 5
+derives_from:
+  - ADR-0013
+created: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read at d4517683 and on B158's branch; the ADR wording is the maintainer's to change (and whether the sentence goes, is reworded, or the code should ask the domain instead) was not put to them, which caps it at 3.

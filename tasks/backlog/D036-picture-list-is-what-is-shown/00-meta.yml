@@ -1,0 +1,27 @@
+id: D036
+title: "Say that a note's picture list is what is shown, at the next regeneration"
+status: backlog
+epic: E06
+milestone: v2.1
+abstract: >-
+  The core's comments on a card's and a note's list of pictures say only that it
+  is empty, not absent, when there is no picture. Since B171 it is the list of
+  pictures to show: it leaves out one the account deleted that this device has
+  no bytes for, so a note can name a picture and show none, and a developer
+  reading the comment in the generated Dart code misses that. The comments are
+  copied into that code, so the fix waits for the next task that regenerates it.
+components:
+  - core
+depends_on: []
+impact: 2
+confidence: 9
+ease: 10
+ICE: 180
+evidence_confidence: 10
+consistency: 7
+created: 2026-09-26
+tags:
+  - next regeneration
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in messages.rs and the generated Dart at 77dfd0f6 and in B171's result, with no design branch left; capped at 3 because it was not put to the maintainer. The maintainer's nod raises it.

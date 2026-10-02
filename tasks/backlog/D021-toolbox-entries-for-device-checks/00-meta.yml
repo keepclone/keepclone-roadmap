@@ -1,0 +1,27 @@
+id: D021
+title: "Give the device checks' commands toolbox entries an agent can run"
+status: backlog
+epic: E06
+milestone: v2.1
+abstract: >-
+  The device walk at the end of a task builds a debug app, and a phone
+  measurement runs a test program built for the phone over adb, but the toolbox
+  page lists neither, so the guard that allows only listed commands has nothing
+  to allow, and each batch rebuilds the steps from the last task that ran them.
+  And the entry for regenerating the bindings checks its result with a git
+  command the guard refuses from an agent's worktree, as several executors have
+  reported.
+components:
+  - meta
+depends_on: []
+impact: 4
+confidence: 8
+ease: 8
+ICE: 256
+evidence_confidence: 9
+consistency: 5
+created: 2026-09-25
+updated: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  The first two rows were read at 0cddf6b and the refusals are in the friction inbox; the third (widened 2026-09-27 from T090's preparation) has no build line recorded anywhere, so its row has to be written from a run. Whether a debug build belongs in the toolbox at all, given the release row's claim, is the maintainer's call and was not put to them. Answered, it is a 4.

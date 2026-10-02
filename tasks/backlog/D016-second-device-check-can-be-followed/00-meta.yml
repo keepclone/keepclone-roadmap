@@ -1,0 +1,24 @@
+id: D016
+title: "Make the by-hand second-device check possible to follow"
+status: backlog
+epic: E06
+milestone: v2.1
+abstract: >-
+  The toolbox's by-hand recipe for opening a note on a second device needs the
+  note's id, which the app never shows, and does not say to sync the first
+  device first, without which the server has nothing for the second device to
+  open. A maintainer following it cannot finish the run, though the automated
+  test shows the same sequence works.
+components:
+  - mobile
+depends_on: []
+impact: 3
+confidence: 8
+ease: 7
+ICE: 168
+evidence_confidence: 10
+consistency: 7
+created: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  The example, the automated caller that gets the ordering right and the toolbox row that omits it were read at the line. Whether the answer is documentation or a by-title flag on the example is open, and the second is more useful and slightly more work.
