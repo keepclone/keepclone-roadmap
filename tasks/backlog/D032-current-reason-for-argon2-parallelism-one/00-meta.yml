@@ -1,0 +1,22 @@
+id: D032
+title: "Give a current reason why Argon2's parallelism stays at 1"
+status: backlog
+epic: E05
+milestone: v2.1
+abstract: >-
+  ADR-0020 and two docs say Argon2's parallelism setting must stay at 1 because the old client's Dart encryption library would run it on threads that hang in tests and do not exist on the web. No running app uses that library any more, so the stated reason no longer holds, and whether another reason exists is argued nowhere. The maintainer is to say what reason, if any, keeps it at 1, and the record and docs then say the same.
+components:
+  - meta
+depends_on: []
+impact: 3
+confidence: 6
+ease: 7
+ICE: 126
+evidence_confidence: 9
+consistency: 5
+derives_from:
+  - ADR-0020
+created: 2026-09-26
+ai_confidence: 2
+ai_confidence_reason: >-
+  The stale reason is read at the lines, but the task is a record's reasoning, which is the maintainer's: what reason, if any, replaces it (and whether a Revisions entry or a changed r5 follows) was not put to him. His answer makes it a 4 or 5.

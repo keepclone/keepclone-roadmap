@@ -1,0 +1,23 @@
+id: T044
+title: "Keep a tap on a line when another device only changed the title"
+status: backlog
+epic: E02
+milestone: v2.1
+abstract: >-
+  Taps that act on a whole line, such as ticking a checklist item or dragging it, are refused whenever anything changed on another device since the screen was drawn, even when only the note's title changed. The tap is lost without a word and the line is redrawn as it was. A backspace at the start of a checklist row is refused the same way, so typing can be lost too.
+components:
+  - core
+depends_on: []
+impact: 5
+confidence: 6
+ease: 6
+ICE: 180
+evidence_confidence: 10
+consistency: 9
+derives_from:
+  - ADR-0039
+created: 2026-09-22
+updated: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  The rule and the refusal were read at the line and B041 accepted the coarseness deliberately. Whether it is worth narrowing at all is the open half - it needs a case seen in use, or a count from the golden path, rather than the argument that it is possible. The 2026-09-27 widening (a row-start backspace is line-indexed, read at b79caf1f) adds a second open question: whether a body change that did not move the named line should let the join through too.

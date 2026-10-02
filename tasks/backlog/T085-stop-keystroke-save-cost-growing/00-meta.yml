@@ -1,0 +1,22 @@
+id: T085
+title: "Stop the cost of saving a keystroke growing with the note's history"
+status: backlog
+epic: E02
+milestone: v2.1
+abstract: >-
+  Every keystroke saves the open note by writing the whole note out, and that takes longer as the session goes on: from 58 to 230 µs over 1,600 keystrokes on a computer. A note whose old history has been trimmed is worse, because the note library rebuilds the trimmed copy from scratch on every save (39 to 268 µs). It was measured and left unfixed, and whether it matters on a phone is not yet measured.
+components:
+  - core
+depends_on: []
+impact: 4
+confidence: 4
+ease: 4
+ICE: 64
+evidence_confidence: 8
+consistency: 8
+derives_from:
+  - ADR-0040
+created: 2026-09-25
+ai_confidence: 2
+ai_confidence_reason: >-
+  The figures are B109's and the Loro branch is read at the line in loro-internal 1.16.0, but no remedy has been examined: writing less than a snapshot touches what the row is (ADR-0040), and the shallow branch is Loro's own TODO. Filed without the maintainer; a shape put to him, or a measurement on a phone showing the term matters, raises it.

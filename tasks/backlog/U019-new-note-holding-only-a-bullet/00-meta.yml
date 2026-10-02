@@ -1,0 +1,23 @@
+id: U019
+title: "Decide whether a new note holding only a bullet is kept"
+status: backlog
+epic: E02
+milestone: v2.1
+abstract: >-
+  Typing "* " into a new note turns it into "• ", and backing out then keeps the note as a card holding a bullet, where the old app discarded it as empty. This app keeps it on purpose: the screen does not decide which text is a list marker, the core does. The maintainer is to check what Keep does and choose between keeping this rule and having the core say when a note is blank.
+components:
+  - mobile
+  - core
+depends_on: []
+impact: 2
+confidence: 6
+ease: 7
+ICE: 84
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0039
+created: 2026-09-26
+ai_confidence: 2
+ai_confidence_reason: >-
+  The behaviour is read in B121's result and both clients' code, but Keep's behaviour is assumed, not checked on a device, and which way it goes is the maintainer's. Keep confirmed and the maintainer choosing makes it a 4 or 5.

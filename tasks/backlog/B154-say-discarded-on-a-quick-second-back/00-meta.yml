@@ -1,0 +1,22 @@
+id: B154
+title: "Still say \"Empty note discarded\" when back is pressed twice quickly"
+status: backlog
+epic: E02
+milestone: v2.1
+abstract: >-
+  On an empty new note, back can take a moment while the app checks whether the note holds anything or waits for a picture being picked. A second back in that moment closes the editor at once; the note is then discarded behind it and "Empty note discarded" is never shown, where Keep says it however fast back is pressed. A related case is a sign-out closing the editor while a move to the trash is still running, which could show "Note moved to trash" on the connect screen; it is thought unreachable but not proven.
+components:
+  - mobile
+depends_on:
+  - B132
+impact: 2
+confidence: 7
+ease: 7
+ICE: 98
+evidence_confidence: 8
+consistency: 8
+created: 2026-09-26
+updated: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in the code at e185e52 and named in B120's result and B132's plan; filed without the maintainer, and the shape (the second back waits on the first, or is ignored) is open and weighs against B132's stuck-picker risk. The F148 sign-out case (read at 2f34edc0) was folded in without the maintainer, and whether it is reachable is the reviewer's judgement, not a test. Choosing the shape and pinning reachability raise the score.

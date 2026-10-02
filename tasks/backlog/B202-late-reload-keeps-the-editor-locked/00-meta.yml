@@ -1,0 +1,20 @@
+id: B202
+title: "Keep a locked editor locked when a late reload arrives"
+status: backlog
+epic: E02
+milestone: v2.1
+abstract: >-
+  When the editor locks because the note cannot be read or the core stopped answering, it keeps the text on screen so the person can copy it out. A reload of the note already under way when the lock came can still arrive afterwards, unlock the editor and replace the text the person was meant to copy. Whether this can happen today is not established, since the core answers requests in the order they were sent.
+components:
+  - mobile
+depends_on: []
+impact: 3
+confidence: 6
+ease: 8
+ICE: 144
+evidence_confidence: 6
+consistency: 7
+created: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  The unguarded path was read at b79caf1f; whether any real sequence lands a read's answer after the lock (the client answers in order) is not established, and no one was asked on this task, which caps it at 3.

@@ -1,0 +1,22 @@
+id: B045
+title: "Show no extra line after return on an empty list item"
+status: backlog
+epic: E02
+milestone: v2.1
+abstract: >-
+  When a person presses return on a list item holding only its marker ("• " and nothing else), the note removes the marker and adds no line, but the screen has already drawn the new line the keyboard asked for. That line stays until the editor re-reads the note and takes it away; how visible this is on a phone has not been checked. Nothing tests this repair, so a later change could break it unnoticed.
+components:
+  - mobile
+depends_on: []
+impact: 4
+confidence: 7
+ease: 6
+ICE: 168
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0039
+created: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  The divergence and the repair are both documented and were read at the line; nobody has watched it on a handset, so how visible the flash is - and therefore whether the answer is a test, a suppressed frame or a core change - is open.

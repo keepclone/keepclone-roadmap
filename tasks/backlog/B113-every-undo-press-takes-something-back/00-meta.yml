@@ -1,0 +1,21 @@
+id: B113
+title: "Make every Undo press take something back"
+status: backlog
+epic: E02
+milestone: v2.1
+abstract: >-
+  When the last undo step only put back a label that has since been deleted, pressing Undo restores the label and removes it again at once, so nothing visible happens. The person has to press Undo a second time to take back their edit, and the empty press still sends a change to the server. Keep never shows an Undo press that does nothing.
+components:
+  - core
+depends_on:
+  - B101
+impact: 5
+confidence: 7
+ease: 7
+ICE: 245
+evidence_confidence: 9
+consistency: 7
+created: 2026-09-24
+ai_confidence: 3
+ai_confidence_reason: >-
+  Measured through the API in B101's execution and read in Loro 1.16's undo.rs and in Account::edit_note at f14ed83; the reviewer's loop is a prototype, not a test on main, and what "the note is unchanged" compares is open. A red test on main after B101 and the maintainer's nod to the loop make it a 4 or 5.

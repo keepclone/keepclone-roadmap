@@ -1,0 +1,23 @@
+id: T087
+title: "Stop the core reading each change twice when adding it to a note"
+status: backlog
+epic: E02
+milestone: v2.1
+abstract: >-
+  Before adding changes to a note it already holds, the core checks whether they reach past the note's trimmed history, and the note library can only answer by reading every change in full; the import then reads them all again. This happens once per reopen of a trimmed note, on every keystroke (a tiny one), and for each change a sync merges into a stored note. How much time it costs is not yet measured.
+components:
+  - core
+depends_on:
+  - T084
+impact: 3
+confidence: 5
+ease: 5
+ICE: 75
+evidence_confidence: 8
+consistency: 8
+derives_from:
+  - ADR-0040
+created: 2026-09-25
+ai_confidence: 2
+ai_confidence_reason: >-
+  Read in T084's preparation against loro-internal 1.16.0 and B118's f92ec12, nothing measured: the share of a reopen or a keystroke the second parse takes is unknown, and no remedy has been examined (a trusted import for bytes this document exported, reading the mode another way, or accepting it). A measurement after T084 and a shape put to the maintainer raise it.

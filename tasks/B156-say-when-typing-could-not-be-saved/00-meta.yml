@@ -1,0 +1,24 @@
+id: B156
+title: "Tell the person when what they typed could not be saved"
+status: ready
+epic: E02
+milestone: v2.1
+abstract: >-
+  When the app's core cannot store a change to an open note (a full disk, for example), the editor keeps showing the typed text as if it were saved and says nothing. Closing the note then loses that text, and every change after it is lost the same way. After this task the editor locks, keeps the text on screen so it can be copied out, and says the note could not be saved.
+components:
+  - mobile
+depends_on:
+  - B152
+derives_from:
+  - P001
+impact: 4
+confidence: 7
+ease: 6
+ICE: 168
+evidence_confidence: 8
+consistency: 7
+created: 2026-09-26
+updated: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded at 8c044ab8 in the core (edit_note moves the session before the write; an open note is read from its session; close drops it) and the editor's refusal path; nothing left for the executor to decide. Capped at 3: no one was asked on this task (the maintainer is away); the lock, the default arm and the sentence are defaults 1, 2 and 7 in 30-plan.md, and a nod on the veto table makes it a 5. Widened 2026-09-27 with one criterion (an Internal refusal in a burst also refused for its view, read at b79caf1f), which the plan's lock already answers.

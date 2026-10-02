@@ -1,0 +1,23 @@
+id: B153
+title: "Leave the editor on the first press, and say so, when the core has stopped"
+status: backlog
+epic: E02
+milestone: v2.1
+abstract: >-
+  When the app's core stops working after a note is on screen, pressing back in the editor does nothing and says nothing; only a second back leaves. Delete forever and Restore stop the same way, and a Delete forever that did nothing then looks like one that worked. Nothing is lost that leaving could have saved, but the person gets no answer and is not told that what they asked for was not done.
+components:
+  - mobile
+depends_on:
+  - B132
+  - B142
+impact: 4
+confidence: 7
+ease: 6
+ICE: 168
+evidence_confidence: 8
+consistency: 7
+created: 2026-09-26
+updated: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in the code at e185e52, not seen on a device; filed without the maintainer, and whether a way out pops regardless or stays and says why is open and moves the Acceptance Criteria. Answering it, once B142 has landed, would raise it.

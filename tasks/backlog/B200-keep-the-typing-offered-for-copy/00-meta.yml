@@ -1,0 +1,23 @@
+id: B200
+title: "Keep the typing offered for copy until the person copies it"
+status: backlog
+epic: E02
+milestone: v2.1
+abstract: >-
+  When typing could not be added because the note changed meanwhile, the editor says "What you typed last could not be placed" with a Copy button, and that message is the only copy of the typing. Any later message, such as the trash notice, replaces it and the typing is gone without a word. Copy also runs typing from different places together: a "!" typed in two rows comes back as "!!".
+components:
+  - mobile
+depends_on:
+  - B152
+impact: 4
+confidence: 6
+ease: 6
+ICE: 144
+evidence_confidence: 9
+consistency: 7
+derives_from:
+  - P001
+created: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  The loss and the run-together hand-over were read at b79caf1f and seen in B152's reviews; where the typing stays (queued sentences, an element in the editor, something outliving the screen) and the hand-over's shape are open, and no one was asked. Those answers make it a 4.

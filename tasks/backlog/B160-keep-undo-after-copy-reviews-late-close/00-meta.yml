@@ -1,0 +1,22 @@
+id: B160
+title: "Keep Undo in the editor when the copy review closes the same note late"
+status: backlog
+epic: E02
+milestone: v2.1
+abstract: >-
+  The copy review screen opens the notes it shows and closes them when it goes, and a read it started just before going closes its note a moment later. If an editor has opened the same note in between, that late close ends the editor's session: Undo is emptied and greys out on a note the person is typing in, with nothing said. Nothing written is lost, only the undo history.
+components:
+  - core
+  - mobile
+depends_on:
+  - B155
+impact: 3
+confidence: 6
+ease: 5
+ICE: 90
+evidence_confidence: 7
+consistency: 7
+created: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the code at 2ad2b39b and B155's plan, but the order was not driven, and where the fix lives (a holder count changing the core's contract, or the shell not closing what another screen holds) is open and moves the Acceptance Criteria; the maintainer's answer raises it.

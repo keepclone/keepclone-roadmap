@@ -1,0 +1,20 @@
+id: B203
+title: "Stop the editor reloading without end when the core refuses the cursor"
+status: backlog
+epic: E02
+milestone: v2.1
+abstract: >-
+  Each time the editor draws a note it tells the core where the cursor is, and if the core refuses because the screen looks out of date, the editor reloads the note and tells it again. If a fault in the core makes it refuse the very version it just sent, this repeats without end, uses battery and says nothing; it was seen running for 110 seconds in a test. The editor should stop after one reload, as it already does for typing.
+components:
+  - mobile
+depends_on: []
+impact: 2
+confidence: 7
+ease: 7
+ICE: 98
+evidence_confidence: 7
+consistency: 7
+created: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  The loop was seen in B152's review under a fake core and the path read at b79caf1f; how the bound tells "the view just handed over" from a moved one is implementation detail, and no one was asked on this task, which caps it at 3.

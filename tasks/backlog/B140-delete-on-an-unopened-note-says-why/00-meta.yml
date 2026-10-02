@@ -1,0 +1,21 @@
+id: B140
+title: "Say why Delete does nothing on a note that has not opened"
+status: backlog
+epic: E02
+milestone: v2.1
+abstract: >-
+  In the editor, Delete in the More menu can be tapped before the note has finished opening, or after it failed to open. It asks whether to move the note to the trash, and on yes it does nothing and says nothing. The person answered a question and saw no result.
+components:
+  - mobile
+depends_on: []
+impact: 2
+confidence: 8
+ease: 8
+ICE: 128
+evidence_confidence: 8
+consistency: 8
+derives_from: []
+created: 2026-09-25
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in the code at 4c15ab2 in B133's preparation and review, not seen on a device. Open: whether Delete is withheld before the read (greyed, with a sentence) or asked and then said; filed without the maintainer.

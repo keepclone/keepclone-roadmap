@@ -1,0 +1,20 @@
+id: T060
+title: "Cover the recovery kit's two dialogs in the test that no secret is shown"
+status: backlog
+epic: E05
+milestone: v2.1
+abstract: >-
+  A test checks that no screen ever shows a secret, but none of its scenarios reaches the two recovery kit dialogs that could show one. Both are safe today because their text is fixed, but the test would not catch a later change that puts an error's text into them.
+components:
+  - mobile
+depends_on: []
+impact: 4
+confidence: 9
+ease: 8
+ICE: 288
+evidence_confidence: 10
+consistency: 9
+created: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  Every scenario in the file and both dialogs were read at the line; the gap is exact. Nothing is open beyond writing the scenario, and the cap for a task with no user interaction is what holds this at three.

@@ -1,0 +1,22 @@
+id: B141
+title: "Discard an empty new note that failed to open"
+status: backlog
+epic: E02
+milestone: v2.1
+abstract: >-
+  A person taps + on the list, but the app's core refuses to open the new note, so the editor shows why it could not open. When the person presses back, the empty note is kept and appears as a blank card in the list. Everywhere else an empty new note is discarded, as Keep does.
+components:
+  - mobile
+depends_on: []
+impact: 2
+confidence: 7
+ease: 8
+ICE: 112
+evidence_confidence: 7
+consistency: 8
+derives_from:
+  - ADR-0034
+created: 2026-09-25
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in the code at 4c15ab2 in B133's review, not seen on a device. Open: whether a never-drawn new note is discarded without asking the core (it cannot hold anything this screen put there), and what happens when the trash is refused too. Filed without the maintainer.

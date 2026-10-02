@@ -1,0 +1,20 @@
+id: B159
+title: "Do not open the More menu over the locked editor's message"
+status: backlog
+epic: E02
+milestone: v2.1
+abstract: >-
+  Tapping More in the editor first reads the note, to show when it was last edited. If the app's core does not answer, the editor locks and says the note cannot be edited, and then the More menu opens anyway on top of that message. The person is offered actions just after being told none will work, and the explanation is hidden.
+components:
+  - mobile
+depends_on: []
+impact: 2
+confidence: 7
+ease: 8
+ICE: 112
+evidence_confidence: 8
+consistency: 7
+created: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in the code at 2ad2b39b from B142's review finding D3, not seen on a device and filed without the maintainer; whether the sheet stays shut or opens greyed, and whether More greys on any lock, are open and move the Acceptance Criteria. Answering them in preparation raises it.

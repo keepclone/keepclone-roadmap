@@ -1,0 +1,21 @@
+id: B139
+title: "Stop label and colour sheets acting on a locked note"
+status: backlog
+epic: E02
+milestone: v2.1
+abstract: >-
+  When the app's core can no longer read the open note, the editor locks and says why, but a label or colour sheet already open over it stays up. The label sheet can still add labels to the note, and the colour sheet ignores taps without a word while it hides the editor's message. A sheet open over a locked editor should do nothing the editor refuses, and should not hide why.
+components:
+  - mobile
+depends_on: []
+impact: 3
+confidence: 7
+ease: 7
+ICE: 147
+evidence_confidence: 8
+consistency: 7
+derives_from: []
+created: 2026-09-25
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in the code at 4c15ab2 and in B133's review, not seen on a device. Open: whether the lock closes every sheet over the editor (as the gone close does) or each sheet checks the lock on its own. Filed without the maintainer; his choice raises it.

@@ -1,0 +1,21 @@
+id: B201
+title: "Do not say the note changed when it did not"
+status: backlog
+epic: E02
+milestone: v2.1
+abstract: >-
+  When typing cannot be added to a note, the editor says "This note changed while you typed. What you typed last could not be placed." with a Copy button. In one rare case, caused by a fault in the app's core, the note did not change at all, so the first sentence is untrue. There the editor should say only that the typing could not be placed, and keep Copy.
+components:
+  - mobile
+depends_on:
+  - B152
+impact: 2
+confidence: 8
+ease: 8
+ICE: 128
+evidence_confidence: 9
+consistency: 7
+created: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  The shared sentence was read at b79caf1f; only the wording of the bound's sentence is left, and no one was asked on this task, which caps it at 3.

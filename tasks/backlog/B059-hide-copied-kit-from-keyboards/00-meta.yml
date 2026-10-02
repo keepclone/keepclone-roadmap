@@ -1,0 +1,20 @@
+id: B059
+title: "Hide the copied recovery kit from keyboards and clipboard history"
+status: backlog
+epic: E05
+milestone: v2.1
+abstract: >-
+  Copying the recovery kit puts it on the clipboard as ordinary text, so afterwards SwiftKey offers the whole kit, API key and recovery code, as a paste suggestion in any app, and Samsung's clipboard history keeps it. Android 13 and later can hide clipboard content marked as sensitive, but Flutter's clipboard cannot mark it, so the fix needs a small Android call or a plugin.
+components:
+  - mobile
+depends_on: []
+impact: 7
+confidence: 7
+ease: 6
+ICE: 294
+evidence_confidence: 10
+consistency: 7
+created: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  Seen on the device and read at the line. Flutter's Clipboard has no sensitive flag, so the fix needs a platform call or a plugin, and which one - and what it costs - is open.
