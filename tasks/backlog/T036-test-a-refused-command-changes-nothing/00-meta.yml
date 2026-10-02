@@ -1,0 +1,29 @@
+id: T036
+title: "Test that a command refused in the wrong state changes nothing"
+status: backlog
+epic: E03
+milestone: v2.1
+abstract: >-
+  The core refuses a command that does not fit its current state (no account,
+  device set up, account open), and the refusal must leave nothing behind, yet
+  only one test checks that nothing changed on disk or in the phone's secure
+  storage; the others check only the error. The guard runs before any work
+  today, so these tests should pass, but they are what would catch the guard
+  moving. Separately, creating an account is accepted while an account is
+  open, which the state chart on the core's API page does not show, so either
+  the chart or the code is wrong.
+components:
+  - core
+depends_on: []
+impact: 4
+confidence: 8
+ease: 7
+ICE: 224
+evidence_confidence: 9
+consistency: 6
+derives_from:
+  - ADR-0038
+created: 2026-09-21
+ai_confidence: 3
+ai_confidence_reason: >-
+  The one test that asserts nothing moved and the ones that do not were read in tests/session.rs, and out_of_phase's position ahead of any work is checked; whether CreateAccount in the Open phase is intended or a slip has not been put to anyone.

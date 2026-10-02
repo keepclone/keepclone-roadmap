@@ -1,0 +1,26 @@
+id: T093
+title: "Show the note list without a long wait the first time after sign-in"
+status: backlog
+epic: E04
+milestone: v2.1
+abstract: >-
+  The first time the note list opens after signing in, after rejoining an
+  account, or after the update that adds the note index (a list of notes this
+  device keeps for fast note lists), the core decodes every note in one go
+  before showing anything. With 10,000 notes that takes 1.5-1.6 s on a
+  development computer, and 140-150 ms with 1,000; the list stays empty and
+  every other action waits until it ends.
+components:
+  - core
+depends_on:
+  - T027
+impact: 4
+confidence: 6
+ease: 4
+ICE: 96
+evidence_confidence: 9
+consistency: 8
+created: 2026-09-26
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from T027's release measurement at 54c2b35, not read at the line; whether a page is a transaction, what a view answers while the fill is part-way, and whether the fill can move off the command path (F150's parked actor) are open. A preparation that settles them raises it.

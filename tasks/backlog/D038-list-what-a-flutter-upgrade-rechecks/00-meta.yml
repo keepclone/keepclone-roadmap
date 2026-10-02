@@ -1,0 +1,30 @@
+id: D038
+title: "List what a Flutter upgrade has to re-check"
+status: backlog
+epic: E04
+milestone: v2.1
+abstract: >-
+  Which processor types the APK carries rests on a setting Flutter's build
+  plugin reads by name (disable-abi-filtering); an upgrade that renames or
+  drops it builds without an error and ships the stray 32-bit library again,
+  and a phone that installs it crashes at start. Nothing says what a bump of
+  the Flutter version in mobile/.fvmrc has to re-check: this setting, the
+  lowest Android version Flutter supports (24 today), and the Dart version
+  flutter_rust_bridge needs are each written down only on the page where each
+  causes trouble.
+components:
+  - mobile
+depends_on:
+  - B180
+impact: 3
+confidence: 7
+ease: 9
+ICE: 189
+evidence_confidence: 8
+consistency: 7
+derives_from:
+  - ADR-0010
+created: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  The property and its failure mode are B180's (its plan, Risks: "A Flutter upgrade could rename or drop the property"), the other two facts read in android-build.md and doc/toolbox.md at ff4cfbc8; where the list lives (android-build.md's pin table, or a toolbox row for the bump) was put to nobody.

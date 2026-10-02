@@ -1,0 +1,26 @@
+id: T030
+title: "Say so when a note list could not be brought up to date"
+status: backlog
+epic: E04
+milestone: v2.1
+abstract: >-
+  When the core fails to rebuild an open note list after a change, it keeps
+  the old list, reports nothing, and goes on answering the app from it. The
+  person sees a list that looks right but is out of date, and nothing anywhere
+  says so; the core's API page even claims the next read would fail.
+components:
+  - core
+depends_on:
+  - F109
+impact: 5
+confidence: 7
+ease: 6
+ICE: 210
+evidence_confidence: 9
+consistency: 5
+derives_from:
+  - ADR-0038
+created: 2026-09-21
+ai_confidence: 3
+ai_confidence_reason: >-
+  The swallow is read straight out of application.rs, but which vocabulary carries the report depends on what F109 declares for notices and status, and nobody has been asked whether a stale view should keep answering or start refusing.

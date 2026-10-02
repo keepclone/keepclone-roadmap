@@ -1,0 +1,30 @@
+id: B176
+title: "Let a person start over on a phone whose notes will not open"
+status: backlog
+epic: E03
+milestone: v2.1
+abstract: >-
+  When the notes database on a phone will not open (a file an earlier build
+  wrote, or a corrupt one), the app says "keepclone could not open its notes
+  on this phone." and offers nothing more. There is no account session to sign
+  out of, so the only way to start over is Android's Settings → Apps →
+  keepclone → Storage → Clear storage, which the app never names. Either the
+  app offers to clear this device itself (the database file and its two stored
+  keys), behind a confirmation that first says what that costs, or the screen
+  points at Android's route; which one is open.
+components:
+  - mobile
+depends_on:
+  - B049
+impact: 5
+confidence: 6
+ease: 6
+ICE: 180
+evidence_confidence: 7
+consistency: 7
+derives_from:
+  - ADR-0038
+created: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Split off B048 on 2026-09-26 and grounded in main.dart, the adapter, the core's Start and the bindings' start at 2f34edc0, with no user interaction on this task; whether the way off is a button on the refused start screen or the Android clear-storage route documented is open and decides whether this is a flow or a page. The maintainer's answer would raise it.

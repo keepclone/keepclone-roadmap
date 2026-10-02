@@ -1,0 +1,26 @@
+id: B040
+title: "Let the app recover when opening the account fails once"
+status: backlog
+epic: E03
+milestone: v2.1
+abstract: >-
+  When opening the account fails part-way (the keychain answers late after the
+  phone boots, or the first sync at opening fails), the core is left holding
+  no database. Every later action then fails with an internal error while the
+  app still shows the account as set up, until the app is restarted. Nothing
+  on disk is damaged, so a retry should simply work.
+components:
+  - core
+depends_on: []
+impact: 6
+confidence: 8
+ease: 5
+ICE: 240
+evidence_confidence: 9
+consistency: 7
+derives_from:
+  - ADR-0038
+created: 2026-09-21
+ai_confidence: 3
+ai_confidence_reason: >-
+  The consuming signatures, the Held::Moving state and the failure message were read at the line; which of the two answers is wanted — hand the Storage back, or have the session re-open it — and whether the phase should change on the way are open.

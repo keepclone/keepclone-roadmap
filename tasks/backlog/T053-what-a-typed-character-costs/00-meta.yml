@@ -4,7 +4,12 @@ status: backlog
 epic: E15
 milestone: v2.1
 abstract: >-
-  A character typed in sequence adds 2.67 bytes to the stored note and one typed into scattered positions adds 9.23, against the roughly one byte run-length encoding was expected to cost - and every checkpoint carries that weight to the server
+  A character typed in a row adds 2.67 bytes to the stored note, and one typed
+  at scattered places adds 9.23, where about one byte was expected. A note's
+  stored form is sent to the server whole from time to time, so a note edited
+  over a long time carries the history of how it was typed, not only what it
+  says. Nobody knows yet whether that is the fixed cost of the note format or
+  something that can be reduced.
 components:
   - core
 depends_on: []

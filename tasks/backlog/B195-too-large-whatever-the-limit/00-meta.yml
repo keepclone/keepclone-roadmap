@@ -1,0 +1,27 @@
+id: B195
+title: "Tell the phone a picture is too large, whatever limit the operator sets"
+status: backlog
+epic: E04
+milestone: v2.1
+abstract: >-
+  If the operator raises the per-attachment size limit above 11 MB, a picture
+  over the limit is answered with a dropped connection instead of "too large",
+  because a separate web-server setting that has to stay above the limit is
+  fixed at 11 MB. The phone reads a dropped connection as a network failure
+  and retries that upload forever, instead of marking the picture too large.
+  The README section where the operator raises the limit does not mention the
+  second setting.
+components:
+  - backend
+depends_on:
+  - T048
+impact: 3
+confidence: 7
+ease: 7
+ICE: 147
+evidence_confidence: 8
+consistency: 6
+created: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read at the line on T048's branch (a4869d0a) and in application.yml's own comment, the reset not reproduced; whether the server derives the swallow size from the cap or the README tells the operator to move both was put to nobody. A choice and a red test raise it.

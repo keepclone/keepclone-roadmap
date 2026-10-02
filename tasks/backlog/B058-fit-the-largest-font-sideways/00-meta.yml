@@ -1,0 +1,29 @@
+id: B058
+title: "Fit the recovery kit, rename and join screens to the largest font sideways"
+status: backlog
+epic: E03
+milestone: v2.1
+abstract: >-
+  With the system font at its largest and the phone turned sideways, the
+  recovery kit dialog runs off the screen and hides the kit, the device rename
+  dialog runs off with the keyboard up, and the join form's labels are cut off
+  ("Recovery code or passphra…"). Each should scroll, so that every word of
+  the kit can be reached. In landscape it is also unchecked whether the
+  connect screen, scrolling a focused field into view, moves a button to where
+  a finger is about to tap: the kind of move that once made an unwanted second
+  account.
+components:
+  - mobile
+depends_on:
+  - B063
+impact: 5
+confidence: 8
+ease: 6
+ICE: 240
+evidence_confidence: 9
+consistency: 8
+created: 2026-09-22
+updated: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  Seen on a Galaxy S23 in F111's device check 8, with the overflow figures; the widgets were not read at the line, and whether the labels wrap or move to helper text is a small open choice. The landscape move (widened 2026-09-27 from B063) is a risk read from its plan, not seen.

@@ -1,0 +1,29 @@
+id: U011
+title: "Decide whether the app may connect to a plain http:// server"
+status: backlog
+epic: E04
+milestone: v2.1
+abstract: >-
+  A release build connects to a server over plain http://, because the core
+  opens its own connections and Android's cleartext rules never see them, and
+  nobody has decided whether it should. Over plain http:// the notes stay
+  encrypted, but the device's access token and the metadata the sync sends can
+  be read by someone on a hostile network. Without a decision the connect
+  screen has no rule for such an address: refuse it, allow it with a warning,
+  or allow it only on a private network.
+components:
+  - mobile
+depends_on: []
+impact: 5
+confidence: 6
+ease: 6
+ICE: 180
+evidence_confidence: 9
+consistency: 7
+derives_from:
+  - ADR-0042
+  - ADR-0001
+created: 2026-09-21
+ai_confidence: 3
+ai_confidence_reason: >-
+  The measurement and what is at stake are settled, but the decision itself is the maintainer's and unmade; the Goal survives any of the three outcomes, which is the only reason this is not lower.

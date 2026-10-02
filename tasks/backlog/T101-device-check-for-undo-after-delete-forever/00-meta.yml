@@ -1,0 +1,26 @@
+id: T101
+title: "Find a way to run the device check for Undo after delete forever"
+status: backlog
+epic: E04
+milestone: v2.1
+abstract: >-
+  One of F148's device checks (trash a note, let another device delete it
+  forever, then press Undo and see "This note was deleted forever.") cannot be
+  run as written. The Undo notice disappears after 4 seconds, while the
+  deletion has to go from the phone to the other device and back through the
+  server, and the 5-second sync interval alone is longer than that. The task
+  finds an order of steps or a device setting that fits, or settles that the
+  existing widget test stands as the check.
+components:
+  - mobile
+depends_on: []
+impact: 3
+confidence: 7
+ease: 8
+ICE: 168
+evidence_confidence: 9
+consistency: 7
+created: 2026-09-27
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from one batch's finding; no order was tried to the end on a device, and whether the notice can be held for a check (TalkBack, an accessibility timeout) without changing the app is unread. A recipe run once on two devices, and the maintainer's pick among the candidates, raise it.

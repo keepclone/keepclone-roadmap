@@ -1,0 +1,27 @@
+id: T110
+title: "Make the architecture check catch a test that crosses its slice's boundary"
+status: backlog
+epic: E04
+milestone: v2.1
+abstract: >-
+  The architecture check (cairn arch check) enforces which parts of the mobile
+  app, its slices, may use which, but it reads no import under mobile/test/,
+  although each slice owns its tests. So a test can use a slice its own may
+  not depend on and the check stays clean; one does today, the editor's
+  note_purged_elsewhere_test.dart, which imports the sync slice. The check is
+  cairn's, so half of this is a cairn item; the other half settles that
+  crossing here.
+components:
+  - meta
+  - mobile
+depends_on: []
+impact: 3
+confidence: 7
+ease: 5
+ICE: 105
+evidence_confidence: 10
+consistency: 6
+created: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  The crossing and the clean check were read at b79caf1f; whether a slice's tests are held to its production edges or get a looser test edge, and where the purged-note test belongs, are open and nobody was asked. Those two answers make it a 4.

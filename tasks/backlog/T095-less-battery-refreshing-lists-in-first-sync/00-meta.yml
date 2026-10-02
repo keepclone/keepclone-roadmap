@@ -1,0 +1,31 @@
+id: T095
+title: "Spend less battery refreshing note lists during a first sync"
+status: backlog
+epic: E04
+milestone: v2.1
+abstract: >-
+  During a first sync, every page of notes pulled from the server rebuilds
+  each open note list from all the notes received so far, so 10,000 notes
+  rebuild the lists about a hundred times instead of once. With two lists open
+  the sync's work grows from 5.6 s to 9.9 s on a development computer, about
+  77% more, and so more battery and heat on a phone, though no action waits on
+  it. Which fix to take (rebuild once at the end, less often, or only for the
+  page's notes) is the maintainer's choice, because rebuilding once at the end
+  keeps the list still until the last page.
+components:
+  - core
+depends_on:
+  - F151
+impact: 4
+confidence: 6
+ease: 6
+ICE: 144
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0038
+created: 2026-09-26
+updated: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  The figures and the step are read in F151's result, record.rs and application-api.md on its branch; B171's two transfer-step rebuilds were folded in from its result and transfer.rs at 77dfd0f6, the second unmeasured. Which option (as built, once at the drain, throttled, or only the page's notes via T092) is the maintainer's call and not yet asked. The maintainer's choice raises it to 5.

@@ -1,0 +1,29 @@
+id: T096
+title: "Keep typing smooth while many offline edits are sent"
+status: backlog
+epic: E04
+milestone: v2.1
+abstract: >-
+  A person who edited many notes offline and comes back sees typing stall,
+  because the step that prepares all waiting notes for sending (encrypting
+  each and building the upload) runs in one go, and no keystroke is handled
+  until it ends. With 500 notes waiting it took 390 ms on a development
+  computer, the slowest keystroke of the run, where the others waited about 2
+  ms; a phone was not measured. The task splits it into steps a keystroke can
+  be handled between.
+components:
+  - core
+depends_on:
+  - F151
+impact: 4
+confidence: 6
+ease: 5
+ICE: 120
+evidence_confidence: 7
+consistency: 8
+derives_from:
+  - ADR-0038
+created: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  The step and the host figure are read in F151's branch and result; the phone figure is an estimate, not measured, and how bounded batches meet the pass's one-batch push and the exit flush is open. A phone measurement (T094's run) and a chosen batch shape raise it.

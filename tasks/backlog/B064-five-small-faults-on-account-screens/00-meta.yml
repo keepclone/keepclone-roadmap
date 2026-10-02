@@ -1,0 +1,27 @@
+id: B064
+title: "Fix five small faults on the connect and account screens"
+status: backlog
+epic: E03
+milestone: v2.1
+abstract: >-
+  Five small faults, each seen on a device: Enter in the new-passphrase field
+  closes the keyboard instead of moving to the repeat field, the rename hint
+  says "Pixel 8" on any phone, and "Could not reach that server" stays after
+  the address is edited. The caution shown for a plain http:// server wears a
+  green open padlock, which reads as safe. Cancelling the "Create a new
+  account?" question brings the keyboard back up over the create button.
+components:
+  - mobile
+depends_on:
+  - B063
+impact: 3
+confidence: 9
+ease: 8
+ICE: 216
+evidence_confidence: 10
+consistency: 8
+created: 2026-09-22
+updated: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  Each seen on the device and read at the line (the fifth on emulator-5554 in B063's step 4, widened 2026-09-27). The replacement hint and the caution's icon and colour are small wording and colour choices nobody has made; the maintainer picks a colour from a rendering.

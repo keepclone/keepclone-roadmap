@@ -1,0 +1,29 @@
+id: B189
+title: "Send what is waiting as soon as this device frees room on a full account"
+status: backlog
+epic: E15
+milestone: v2.1
+abstract: >-
+  When the account is full, the app checks the server's storage at most once a
+  minute. A sync run that has just freed room itself, by deleting an emptied
+  trash's notes or a removed picture, still waits out that minute before
+  checking again, so what is waiting to be sent goes up only once the minute
+  has passed. The old client checked the storage right after every such
+  deletion.
+components:
+  - core
+depends_on:
+  - F144
+impact: 4
+confidence: 7
+ease: 7
+ICE: 196
+evidence_confidence: 8
+consistency: 6
+derives_from:
+  - ADR-0028
+  - ADR-0035
+created: 2026-09-27
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in push.rs, transfer.rs and pass.rs at 4f4693cf and in the old client's sync_engine.dart and account_storage.dart, from F144's preparation; the pass order (deletes before the push) was read, not run, and which frees count (a blob delete, a record delete, a checkpoint that replaces versions) is open. A test showing the minute's wait raises it.

@@ -1,0 +1,27 @@
+id: B177
+title: "Tell a refused start apart from an error after the app has started"
+status: backlog
+epic: E03
+milestone: v2.1
+abstract: >-
+  The app's start screen treats any error as a refused start, including one
+  raised after the start has succeeded, while reading which screen to show or
+  while drawing it. Such an error would be logged as "a start was refused"
+  and, if it looks like a keystore error, could make the app send the start
+  again over a session already running; today neither happens, but the catch
+  would not tell them apart if one did. Separately, two lines in mobile/ still
+  name the start check B048 removed: a comment in sync_presence.dart and the
+  phase diagram in auth.md.
+components:
+  - mobile
+depends_on: []
+impact: 2
+confidence: 7
+ease: 8
+ICE: 112
+evidence_confidence: 8
+consistency: 7
+created: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in main.dart, sync_presence.dart and auth.md at dcb097be with no user interaction on this task; whether a phase read that throws stays inside the start's try (the recommended default) or gets a handling of its own, and what the readStatus comment names as reporting a core that stops answering mid-session, are open. Answered in preparation, it is a 4.

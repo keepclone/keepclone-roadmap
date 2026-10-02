@@ -1,0 +1,28 @@
+id: T035
+title: "Sign the app out at once when the server says this device is signed out"
+status: backlog
+epic: E03
+milestone: v2.1
+abstract: >-
+  When the first sync at opening learns that the server has signed this device
+  out, the app keeps reporting the account as open, holding a token the server
+  has already revoked, until some later action notices. And when a sign-out
+  cannot remove the stored secrets, the app is told the account is gone, while
+  the core's own state still says otherwise and announces no change. Every
+  path that ends signed out should end where every other sign-out does, or the
+  core's API page should say which does not and what the app should do.
+components:
+  - core
+depends_on: []
+impact: 5
+confidence: 8
+ease: 6
+ICE: 240
+evidence_confidence: 8
+consistency: 7
+derives_from:
+  - ADR-0038
+created: 2026-09-21
+ai_confidence: 3
+ai_confidence_reason: >-
+  Both paths were read at the line in session.rs, but nobody has been asked whether landing in NoAccount immediately is the wanted answer or whether the page should simply state the delay.

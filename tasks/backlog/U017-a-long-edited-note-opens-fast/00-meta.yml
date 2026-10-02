@@ -1,0 +1,31 @@
+id: U017
+title: "Decide whether to store notes a second way, so a long-edited note opens fast"
+status: backlog
+epic: E15
+milestone: v2.1
+abstract: >-
+  Opening a note decodes every change made to it in the last ninety days,
+  about 1.74 µs per keystroke held on a development computer, so a note typed
+  into every day for three months opens noticeably slower than a fresh one,
+  which Google Keep never shows. B118 keeps this cost in bounds but cannot
+  remove it; only keeping each note in a second stored form beside the current
+  one would, and that is a storage decision. The task first measures the cost
+  for a long-lived note on a phone, since that decides whether there is a
+  decision to make at all.
+components:
+  - core
+depends_on:
+  - B118
+impact: 4
+confidence: 4
+ease: 3
+ICE: 48
+evidence_confidence: 7
+consistency: 8
+derives_from:
+  - ADR-0040
+  - ADR-0039
+created: 2026-09-25
+ai_confidence: 1
+ai_confidence_reason: >-
+  A finding from B118's preparation, filed without the maintainer and with nothing run: the per-keystroke figure is B109's, the phone factor an estimate, the options unexamined against ADR-0040's checkpoint rules and T027's index. B118's measurement of the reopen and a figure for a realistically long-lived note decide whether there is a decision to make at all.
