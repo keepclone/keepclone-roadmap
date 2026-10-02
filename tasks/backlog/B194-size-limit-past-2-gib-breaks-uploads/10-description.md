@@ -23,7 +23,8 @@ backend/src/main/kotlin/com/keepclone/backend/attachment/:
   AttachmentService.kt:214-216
     readCapped: body.readNBytes((maxBlobBytes + 1).toInt());
                 bytes.size > maxBlobBytes -> BlobTooLargeException
-backend/README.md (T048's branch) "Bounding one blob": the setting
+backend/README.md (T048's branch) "Bounding one blob": the setting,
+  KEEPCLONE_ATTACHMENT_MAX_BLOB_SIZE
 ```
 
 What the wrap does, worked by hand:
