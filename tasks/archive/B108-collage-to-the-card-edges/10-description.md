@@ -90,9 +90,11 @@ height prediction still matches the drawn card.
 
 # Evidence
 
-- Device check of 2026-09-24 on build `044e912`,
-  `{keepclone}/screenshots/phone-checks-044e912.md`,
-  F116 step 1
+- Device check of 2026-09-24, a debug build of main at `044e912`, by
+  the maintainer on a Galaxy S23: `F116` step 1 (a picture from the
+  gallery, the card behind the editor) passed; the card's collage sat
+  inside the card's padding, where Keep draws it to the card's edges.
+  `F116`'s result records it
 - `mobile/lib/notes/list/widgets/note_card.dart`,
   `NoteCardGeometry` and the card's `Padding`
 - `mobile/lib/notes/list/layout/note_card_metrics.dart`

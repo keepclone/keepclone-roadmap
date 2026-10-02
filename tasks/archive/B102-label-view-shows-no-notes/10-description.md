@@ -115,9 +115,12 @@ there can archive the live notes and unarchive the archived ones.
 
 # Evidence
 
-- The device check of 2026-09-24 on build `044e912`:
-  `{keepclone}/screenshots/phone-checks-044e912.md`,
-  B095 step 6, and the maintainer's report
+- The device check of 2026-09-24, a debug build of main at `044e912`,
+  walked by the maintainer on a Galaxy S23: `B095` step 6 (in Archive
+  or a label, long-press a card; back clears the selection, back again
+  shows Notes) passed on Archive and Notes; the label view showed no
+  notes. `B095`'s result records it
+- The maintainer's report of that walk
 - `core/crates/keepclone-core/src/application.rs`, `project` and
   `resolve_carried`
 - `core/crates/keepclone-core/src/application/views.rs`, `admits` and

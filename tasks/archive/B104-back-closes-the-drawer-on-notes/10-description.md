@@ -81,9 +81,10 @@ tells Android it does not handle back while the drawer is open.
 
 # Evidence
 
-- Device check of 2026-09-24 on build `044e912`,
-  `{keepclone}/screenshots/phone-checks-044e912.md`,
-  `B095` step 5
+- Device check of 2026-09-24, a debug build of main at `044e912`, by
+  the maintainer on a Galaxy S23: `B095` step 5 (in Notes, open the
+  drawer and press back) broke: back closed the app instead of the
+  drawer. `B095`'s result records it
 - `mobile/lib/notes/list/notes_list_screen.dart`: `build` (the
   `PopScope`), `_stepBack`, `onDrawerChanged`
 - Flutter 3.41.9: `widgets/routes.dart` `_maybeDispatchNavigationNotification`

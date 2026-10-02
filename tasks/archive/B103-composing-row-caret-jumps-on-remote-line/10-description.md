@@ -96,9 +96,13 @@ keyboard keeps its word.
 
 # Evidence
 
-- Device check of 2026-09-24 on build `044e912`,
-  `{keepclone}/screenshots/phone-checks-044e912.md`,
-  T068 steps 1 and 2, and the maintainer's report
+- Device check of 2026-09-24, a debug build of main at `044e912`, by
+  the maintainer on a Galaxy S23 with SwiftKey and the emulator as the
+  second device: `T068` steps 1 and 2 (a word half-typed in a
+  checklist's third row while the emulator adds or deletes an item
+  above) broke: the row kept its field, but its caret moved by the size
+  of the line. `T068`'s result records it
+- The maintainer's report of that walk
 - `mobile/lib/notes/editor/open_note_editor.dart`: `_acceptRow`,
   `_holdCaret`, `_resolvedCaret`, `_showRows`, `_writeRow`,
   `_placeCaret`, `_rowWithCaret`

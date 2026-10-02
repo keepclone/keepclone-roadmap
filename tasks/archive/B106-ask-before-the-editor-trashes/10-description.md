@@ -82,9 +82,10 @@ account's own window, before the note goes to the trash.
 
 # Evidence
 
-- Device check of 2026-09-24 on build `044e912`,
-  `{keepclone}/screenshots/phone-checks-044e912.md`,
-  F140 step 1
+- Device check of 2026-09-24, a debug build of main at `044e912`, by
+  the maintainer on a Galaxy S23 with the emulator as the second
+  device: `F140` step 1 passed, and Delete in the editor's more sheet
+  trashed the note without asking first. `F140`'s result records it
 - `mobile/lib/notes/editor/note_editor_screen.dart`, `onDelete` and
   `_trash`
 - `mobile/lib/notes/list/widgets/confirm_trash.dart`,

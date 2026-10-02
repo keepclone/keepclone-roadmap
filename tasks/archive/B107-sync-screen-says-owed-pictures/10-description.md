@@ -98,9 +98,11 @@ go out." is said only when no row is queued and no note is listed.
 
 # Evidence
 
-- Device check of 2026-09-24 on build `044e912`,
-  `{keepclone}/screenshots/phone-checks-044e912.md`,
-  F116 step 6
+- Device check of 2026-09-24, a debug build of main at `044e912`, by
+  the maintainer on a Galaxy S23: `F116` step 6 (stop the stack, attach
+  a picture, start the stack) passed; the tile showed the cloud icon,
+  and the sync screen said nothing about the picture waiting to go
+  out. `F116`'s result records it
 - The maintainer's answer to the first preparation, 2026-09-24
 - `mobile/lib/sync/sync_words.dart`, `outboundImpact`;
   `mobile/lib/sync/sync_screen.dart`, `_Summary`;
