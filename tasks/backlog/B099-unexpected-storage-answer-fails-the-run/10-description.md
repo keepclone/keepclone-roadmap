@@ -35,6 +35,13 @@ Two things, in one area:
 Depends on `B092`, which rewrites what a refused transfer pass announces
 and edits the same files.
 
+**Checked on 2026-10-03, at 19ac8049.** The storage read runs in the
+transfer pass, not the record pass: `storage_answered` is written in
+`push.rs` (:316), but only `transfer.rs` calls it (:318), after an
+upload the server refused for space. The line numbers above are older.
+The gap this task is about still stands: `record_answer_of(answer)?`
+returns an error for a status it does not know, and that ends the run.
+
 # Goal
 
 The storage read does what its doc says, and the failure paths of a

@@ -31,6 +31,12 @@ tests is still a criterion nobody has checked, and this is the one of
 the three where an editor session and the sync engine touch the same
 note from two directions.
 
+**A word this task takes from F108.** An anchor is a cursor position
+the core holds for the editor (`note_anchor`, later `note_resolve`),
+so the cursor stays on the same character when the text changes. F108
+names three things a sync must leave intact: undo, these anchors, and
+the detection of a conflicting history. Only the third has no test.
+
 # Goal
 
 The third of `F108`'s three is pinned like the other two.

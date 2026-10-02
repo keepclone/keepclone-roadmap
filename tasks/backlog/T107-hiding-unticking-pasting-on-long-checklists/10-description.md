@@ -68,6 +68,12 @@ character" does not hold across it.
 - The measurement: `T072`'s ignored cost test is the model; one
   measurement per operation, or one file.
 
+**Not yet known (2026-10-03).** The cost above is counted from the
+code: how many times each operation reads the whole note. It has not
+been timed. So the title's "slowing down" is that count, not something
+anyone has seen; the measurement this task adds says whether a person
+would notice, and at what length.
+
 # Goal
 
 Hiding checkboxes, unticking every item and pasting several lines
