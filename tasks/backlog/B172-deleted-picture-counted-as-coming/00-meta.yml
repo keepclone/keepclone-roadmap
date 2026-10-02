@@ -1,0 +1,25 @@
+id: B172
+title: "Stop the sync screen counting a deleted picture as still to come"
+status: backlog
+epic: E01
+milestone: v2.1
+abstract: >-
+  The sync screen's "N pictures are not on this device yet" also counts a
+  picture the account has deleted and this device never downloaded. That
+  picture will never arrive, so the line, which answers "can I go offline
+  now", says no when nothing is coming. It usually corrects itself within one
+  sync; whether a deleted picture can stay in a note and keep the count wrong
+  for good is not checked yet.
+components:
+  - core
+depends_on: []
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 8
+consistency: 7
+created: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read at the line on main 77dfd0f6 and named by B171's result; not put to the maintainer. Whether a deleted address can stay named for good (open question 2) would raise the impact and could move it to v2.0; answering it, and the maintainer confirming the count leaves such pictures out, raises it.

@@ -1,0 +1,25 @@
+id: B179
+title: "Stop uploading a picture removed before it went up"
+status: backlog
+epic: E01
+milestone: v2.1
+abstract: >-
+  When a picture is removed from its note while it is still uploading, the
+  upload runs to its end, sending bytes nobody wants, which the server may
+  store only to delete them after. Until it ends, the sync screen says
+  "Uploading your changes to the server" and "Changes made here have not
+  reached the server yet." with no picture listed to explain it; on a slow
+  test link that lasted about a minute.
+components:
+  - core
+depends_on: []
+impact: 3
+confidence: 6
+ease: 6
+ICE: 108
+evidence_confidence: 7
+consistency: 7
+created: 2026-09-27
+ai_confidence: 2
+ai_confidence_reason: >-
+  One device run and a code reading; which order the PUT and the DELETE were answered in is not traced, and the shape (cancel the PUT, stop the line counting an unnamed row, or both) is not put to the maintainer. A log of the run and the maintainer's pick make it a 4.

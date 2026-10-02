@@ -1,0 +1,25 @@
+id: B125
+title: "Say at the top of the copy review what the person is choosing"
+status: backlog
+epic: E01
+milestone: v2.1
+abstract: >-
+  The copy review's first sentence says only why the copy exists, not what the
+  screen asks the person to decide; the old client's went on "Keep the one you
+  want, or keep both as separate notes." The buttons below explain each
+  choice, so nothing is missing for a reader who gets that far. Where the copy
+  is shown alone and only Keep both is offered, the sentence must not name
+  choices that are not there.
+components:
+  - mobile
+depends_on: []
+impact: 3
+confidence: 7
+ease: 9
+ICE: 189
+evidence_confidence: 8
+consistency: 7
+created: 2026-09-25
+ai_confidence: 3
+ai_confidence_reason: >-
+  Both sentences and where each is drawn were read at 0cddf6b; the words are copy, not settled, and whether the alone case gets its own ending or none is a default not put to the maintainer. Wording confirmed raises it.

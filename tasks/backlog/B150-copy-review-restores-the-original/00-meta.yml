@@ -1,0 +1,25 @@
+id: B150
+title: "Let the copy review restore the original it asks the person to restore"
+status: backlog
+epic: E01
+milestone: v2.1
+abstract: >-
+  When a copy's original note is in the trash, the copy review says "Restore
+  it first to compare the two" but offers only Got it. To compare, the person
+  has to leave, find the note in the trash, restore it and come back. It is
+  rare: it needs a device that returns after a long time out of sync.
+components:
+  - mobile
+depends_on: []
+impact: 2
+confidence: 7
+ease: 6
+ICE: 84
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0027
+created: 2026-09-26
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from one line of B145's preparation, read against copy_words.dart and copy_review_screen.dart; whether a button is wanted at all, or the sentence should instead say where the trash is, is open and not put to the maintainer. The maintainer's choice makes it a 4.

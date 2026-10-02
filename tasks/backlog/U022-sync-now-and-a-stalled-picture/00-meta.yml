@@ -1,0 +1,27 @@
+id: U022
+title: "Decide whether Sync now retries a picture whose download stalled"
+status: backlog
+epic: E01
+milestone: v2.1
+abstract: >-
+  A picture whose download stalled is not asked for again for four minutes,
+  then longer each time, up to an hour. So a person who moves from a slow link
+  to a good one and taps Sync now may still wait up to an hour for the
+  picture, with nothing they can do. Nothing has ever ended that wait (the
+  docs said Sync now did, and T048 removed that line); whether the tap should
+  is the open question.
+components:
+  - core
+depends_on:
+  - T048
+impact: 3
+confidence: 5
+ease: 6
+ICE: 90
+evidence_confidence: 8
+consistency: 5
+created: 2026-09-27
+updated: 2026-09-27
+ai_confidence: 2
+ai_confidence_reason: >-
+  A decision held for the maintainer, drafted from T048's preparation (Analysis and V3, at ff4cfbc8) and attachments.md at eb105d44; the answer is theirs, and how it meets B114 (Sync now runs no transfer pass) and B149 (the stall reads as offline) is not worked out. Option A's cost is re-read once F144's SyncNow lands (widened 2026-09-27).

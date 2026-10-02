@@ -1,0 +1,29 @@
+id: B146
+title: "Count each uploaded change once, so a note's full copy is not sent early"
+status: backlog
+epic: E01
+milestone: v2.1
+abstract: >-
+  When the server confirms an upload, the device marks every change it sent as
+  delivered, even one it already marked when that change came back in a
+  download. Such a change's size then counts twice toward the point where the
+  app replaces a note's run of small changes with one full copy, so that full
+  copy is uploaded early: more bytes sent, nothing lost. It cannot happen
+  today only because the app refuses a second sync while one is running; this
+  task removes the double count itself, so that rule is not the only
+  protection.
+components:
+  - core
+depends_on: []
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 8
+consistency: 7
+derives_from:
+  - ADR-0040
+created: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read at the line at 63f37ef (D022's finding, confirmed); no user interaction, and the fix's shape (skip in the ack, or retire reporting what it deleted) is open. A red test at the base and the maintainer's pick would make it a 4.

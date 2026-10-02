@@ -1,0 +1,28 @@
+id: F152
+title: "Let other actions run while a passphrase or API key action waits on the server"
+status: backlog
+epic: E01
+milestone: v2.1
+abstract: >-
+  Eight actions of the account screen (setting or removing the passphrase, the
+  recovery kit, API keys) hold the app's core while they wait on the server,
+  so every other command waits through each one's round trip. In practice the
+  scheduled sync, and a note opened right after, wait 10 seconds or more on a
+  dead connection; nothing is lost. Syncs, the device list and picture
+  downloads already let other commands run while they wait.
+components:
+  - core
+depends_on:
+  - F151
+impact: 3
+confidence: 7
+ease: 5
+ICE: 105
+evidence_confidence: 8
+consistency: 5
+derives_from:
+  - ADR-0038
+created: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read at d4517683 and against F151's plan (which keeps them held by boundary); the shape follows F151's D7 for Devices and RevokeDevice, but whether SetPassphrase's Argon2id derivation should also leave the actor, and whether ADR-0038's list is revised or already covers these, are not put to the maintainer. Their answers make it a 4 or 5.

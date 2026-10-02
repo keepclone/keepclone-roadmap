@@ -1,0 +1,29 @@
+id: B162
+title: "Stop a deleted note coming back when a device signs in again"
+status: backlog
+epic: E01
+milestone: v2.1
+abstract: >-
+  When a device signs back in, it forgets the notes the account deleted while
+  it was away, but only those it knows the server stored. A note whose upload
+  the server stored, but whose confirmation never reached the device before it
+  signed out, looks never sent, so the device uploads it again and the deleted
+  note comes back on every device. It is rare (a lost confirmation, a
+  sign-out, and the server's record of the deletion cleaned up, in that order)
+  but permanent, and the old client had the same gap.
+components:
+  - core
+depends_on:
+  - B158
+impact: 3
+confidence: 5
+ease: 4
+ICE: 60
+evidence_confidence: 7
+consistency: 7
+derives_from:
+  - ADR-0003
+created: 2026-09-26
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from one Risks item in B158's plan and checked against the ack path at 2ad2b39b, not reproduced; how the two cases can be told apart (the device, or a server refusal and a wire change) is open and moves the scope. A spike on the server's replay after a purge would raise it.

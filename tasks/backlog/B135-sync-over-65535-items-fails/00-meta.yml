@@ -1,0 +1,27 @@
+id: B135
+title: "Stop a sync of more than 65,535 items failing on the server"
+status: backlog
+epic: E01
+milestone: v2.1
+abstract: >-
+  Before storing a device's changes, the server asks the database which of
+  them are already deleted for good, passing one value per changed item (a
+  note, a label); the database driver takes at most 65,535 values in one
+  query, so a sync naming more items than that fails instead of being
+  answered. Nothing sends that many today, but a device sends everything it
+  owes at once, so the first sync of a very large account (a Keep import, or a
+  device with many local notes) is where it would hit. Two older server
+  queries, fetching notes and reading storage figures, have the same limit.
+components:
+  - backend
+depends_on: []
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 6
+consistency: 7
+created: 2026-09-25
+ai_confidence: 3
+ai_confidence_reason: >-
+  The three queries and the caller are read at the line at f39b230 and the push is one batch; the failure past the limit is the driver's documented bound, not reproduced here, and whether the two older sites belong in this task is a scope choice not put to the maintainer. A test at the bound makes it a 4.

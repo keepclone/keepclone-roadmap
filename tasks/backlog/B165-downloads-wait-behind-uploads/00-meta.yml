@@ -1,0 +1,30 @@
+id: B165
+title: "Download pictures even while many uploads are waiting"
+status: backlog
+epic: E01
+milestone: v2.1
+abstract: >-
+  Each picture sync sends every waiting upload before any download and starts
+  with the uploads again next time, so a device with more uploads waiting than
+  one round carries (pictures attached offline, a slow link) brings down no
+  picture from other devices until they are all up. Worse, an upload that
+  loses its connection ends the round before any download and is tried first
+  again, so on a link where that picture never gets up, no picture from
+  another device ever arrives and the person sees placeholders. This second
+  case is read from the code, not run.
+components:
+  - core
+depends_on:
+  - F150
+impact: 4
+confidence: 6
+ease: 6
+ICE: 144
+evidence_confidence: 7
+consistency: 7
+derives_from:
+  - ADR-0014
+created: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  From F150's result, and the second half (an ending upload blocks every download) read from transfer.rs on F150's branch, not run; the fix (interleave, a share of the budget for downloads, or go on to the downloads after an upload fails) is open, and ADR-0014 §7's order (free, uploads, downloads) may need a revision. A red test and a chosen order raise it.

@@ -1,0 +1,30 @@
+id: B149
+title: "Stop a stalled picture download making the app say it is offline"
+status: backlog
+epic: E01
+milestone: v2.1
+abstract: >-
+  When a picture download starts but its data stops arriving in time, the app
+  reports the device as offline, though the server answered and notes keep
+  syncing. On a test device with 19 pictures to fetch over a slow link, the
+  sync screen read "Offline" for minutes while it was online throughout. The
+  old client said the same, so it is not a regression, but the status says
+  something false.
+components:
+  - core
+  - mobile
+depends_on:
+  - B144
+impact: 4
+confidence: 6
+ease: 6
+ICE: 144
+evidence_confidence: 9
+consistency: 7
+derives_from:
+  - ADR-0032
+created: 2026-09-26
+updated: 2026-09-27
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from B144's follow-up and widened with the dcb097b device reproduction, whose cause (the transfer pass's stalled download) is inferred from the screen, not traced in a log; what the person should be told (a new health cause, or a sentence on the picture only) is an ADR-0032 question not put to the maintainer. A traced log and the maintainer's choice make it a 4.

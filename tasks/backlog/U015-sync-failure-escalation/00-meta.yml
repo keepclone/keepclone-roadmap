@@ -4,7 +4,13 @@ status: backlog
 epic: E01
 milestone: v2.1
 abstract: >-
-  Three points found preparing B091, all in ADR-0032's territory: a pass refused forever at its push never escalates past Blocked, a local fault that persists only ever says try again, and a restart forgets a failing streak (the old client too)
+  The sync status speaks louder the longer a failure lasts (ADR-0032), but
+  three cases may never get louder: a sync the server refuses every time, a
+  lasting fault on the device itself (its storage, say) that only ever says
+  "try again", and a failing streak that a restart forgets. So a person may
+  keep seeing a calm message over a failure that will not fix itself. None of
+  the three is checked in the code yet, and the old client also forgot the
+  streak on restart.
 components:
   - core
 depends_on:

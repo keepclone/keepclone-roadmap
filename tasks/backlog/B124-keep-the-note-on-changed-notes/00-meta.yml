@@ -1,0 +1,27 @@
+id: B124
+title: "Stop the copy review's Keep the note acting on notes that changed elsewhere"
+status: backlog
+epic: E01
+milestone: v2.1
+abstract: >-
+  In the copy review, Keep the note does not redraw the comparison when one of
+  the two notes changed on another device, as Keep the copy already does: if
+  the note was moved to the trash elsewhere, both notes end in the trash, and
+  if the copy was deleted for good elsewhere, the person gets an error over a
+  comparison that no longer holds. Two smaller gaps sit in the same code: one
+  refusal (a note in the trash) has only the generic "try again" sentence, and
+  a refusal arriving after the person pressed back is dropped without a word.
+components:
+  - mobile
+depends_on:
+  - F127
+impact: 4
+confidence: 6
+ease: 7
+ICE: 168
+evidence_confidence: 7
+consistency: 6
+created: 2026-09-25
+ai_confidence: 2
+ai_confidence_reason: >-
+  Read at the line at 0cddf6b (copy_review_screen.dart, sync_words.dart, the core's Trash); the copy-gone refusal is inferred from the refusal mapping, not run, and the worse case (the note trashed elsewhere, Trash on the copy succeeding) may want a core answer rather than a shell re-read - not put to the maintainer. A test showing each case red, and the core-or-shell question answered, raise it.

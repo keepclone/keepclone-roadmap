@@ -2,8 +2,13 @@
 
 # Abstract
 
-The sync status has a ladder of how loudly it speaks (ADR-0032). Three
-cases may never climb it. Unverified; found while preparing `B091`.
+The sync status speaks louder the longer a failure lasts (`ADR-0032`),
+but three cases may never get louder: a sync the server refuses every
+time, a lasting fault on the device itself (its storage, say) that only
+ever says "try again", and a failing streak that a restart forgets. So a
+person may keep seeing a calm message over a failure that will not fix
+itself. None of the three is checked in the code yet, and the old client
+also forgot the streak on restart.
 
 # Context
 

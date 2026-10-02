@@ -1,0 +1,29 @@
+id: B170
+title: "Stop a sync getting stuck when a network call crashes or never ends"
+status: backlog
+epic: E01
+milestone: v2.1
+abstract: >-
+  If a network call inside a sync crashes or never finishes, the app's core
+  never hears its answer, so that sync counts as running until the app is left
+  or the person signs out. Until then no next sync of that kind is scheduled,
+  every Sync now waits on the stuck one, and a picture download or device list
+  waiting on its call is never answered. It is unlikely today, since every
+  request has a time limit and no such crash has been seen; this is hardening.
+components:
+  - core
+depends_on:
+  - F150
+  - F151
+impact: 3
+confidence: 6
+ease: 6
+ICE: 108
+evidence_confidence: 6
+consistency: 8
+derives_from:
+  - ADR-0038
+created: 2026-09-26
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in actor.rs at 84607642 and on F151's branch and in F150's result; no panic in a call has been seen, and the shape (catch the panic in the spawned task and post a failed arrival, or watch the JoinHandle, and whether to bound the call itself) is open. A test with a call that panics, red on F151's tip, raises it.

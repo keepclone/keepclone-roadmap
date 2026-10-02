@@ -1,0 +1,29 @@
+id: B147
+title: "Stop a downloaded change waiting forever for history that never comes"
+status: backlog
+epic: E01
+milestone: v2.1
+abstract: >-
+  A change downloaded from the server that builds on history this device does
+  not have waits until that history arrives; if it never arrives, the change
+  waits for good and nothing reports it. While it waits, the device never
+  condenses that note's history again, and for a note only this device edits,
+  the changes the server keeps for it grow without limit. Only a malformed
+  history can cause it (a faulty client, or a server that pruned too much),
+  and neither is known to happen.
+components:
+  - core
+depends_on: []
+impact: 4
+confidence: 6
+ease: 5
+ICE: 120
+evidence_confidence: 5
+consistency: 8
+derives_from:
+  - ADR-0040
+  - ADR-0024
+created: 2026-09-26
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from B143's review (its D6 and Follow-up) without a reproduction: no fixture yet produces a row whose predecessor is absent from the log, and the fix is a fork left to the maintainer. A test that produces the stuck row, and the maintainer choosing a remedy, make it a 4.
