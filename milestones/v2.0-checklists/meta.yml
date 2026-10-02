@@ -1,10 +1,11 @@
 id: v2.0
-title: "the note model catches up with Keep's"
+title: "the note model, the core and the Android shell"
 status: done
 goal: >-
-  Finish what a note is - checkboxes as a view over one document, Keep's
-  own markup, and attachments - and clear the defects v1 deliberately
-  postponed.
+  A note as Keep has it - checkboxes as a view over one document, Keep's
+  own markup, pictures - held by a Rust core that owns storage,
+  encryption and sync, under a Flutter shell on Android; the first web
+  client frozen as a reference.
 target_date: null
 epics:
   - E01

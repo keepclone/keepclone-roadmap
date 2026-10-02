@@ -1,10 +1,14 @@
 id: v2.1
-title: "what can follow version 1"
+title: "harden what is built"
 status: backlog
 goal: >-
-  Everything v2.0 held that a person using version 1 daily would not lose
-  data to, see freeze, or hit in a normal week: the parity gaps, rare
-  races, polish, tests, docs and tooling that can land after the release.
+  The core and the Android shell made to hold where v2.0 left them:
+  sync on a slow or dropped link, two devices racing, a refusal or a
+  full account ending in a state the person can act on, nothing lost or
+  stuck for good; the rough edges its screens show; docs and tests that
+  say what the code does. Nothing new a person can do. Its scope is
+  closed: a task found while working it enters only if it loses data
+  or blocks a task already here.
 target_date: null
 epics:
   - E01
@@ -155,7 +159,6 @@ tasks:
   - B056
   - T060
   - T061
-  - F099
   - B040
   - B049
   - B176

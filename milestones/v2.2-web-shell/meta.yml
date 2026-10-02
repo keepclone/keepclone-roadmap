@@ -1,0 +1,12 @@
+id: v2.2
+title: "the web shell catches up with Android"
+status: backlog
+goal: >-
+  A web shell over the core that does what the Android shell does, for
+  an alpha user to work in both and find what is still missing on
+  either before anything ships.
+target_date: null
+epics:
+  - E14
+tasks:
+  - F099
