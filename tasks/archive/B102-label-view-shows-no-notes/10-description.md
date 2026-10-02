@@ -48,16 +48,17 @@ answer (`mobile/lib/notes/list/notes_destination.dart`,
 
 ## The cause
 
-Reproduced on the emulator with the build the maintainer walked
-(`40-log.md`, `screenshots/B102-reproduction-044e912.md`): the view is
-empty exactly when the labelled note is archived, whichever came
-first; every path on a live note shows the note. The label filter
-admits only live, unarchived notes (`views.rs` `admits`), which is the
-code's design and was the old client's too (`frontend/`,
-`notes_list_cubit.dart`): a gap against Keep, not a regression. B095
-step 6 was walked on Archive first, and the Archive's selection bar
-offers `Label`, which is how the note carrying the label was an
-archived one.
+Reproduced on emulator-5554 with the debug APK of main 044e912, the
+build the maintainer walked, over nine ways of attaching a label
+(`40-log.md`, step 1; frames in `screenshots/B102-044e912/`,
+`B102-repro-<n>.png`): the view is empty exactly when the labelled
+note is archived, whichever came first; every path on a live note
+shows the note. The label filter admits only live, unarchived notes
+(`views.rs` `admits`), which is the code's design and was the old
+client's too (`frontend/`, `notes_list_cubit.dart`): a gap against
+Keep, not a regression. B095 step 6 was walked on Archive first, and
+the Archive's selection bar offers `Label`, which is how the note
+carrying the label was an archived one.
 
 The other candidates preparation read and probed (`B076`'s `#` over an
 existing name, `B090`'s strip on pull, a merge as in `B081`, `F142`'s
@@ -127,8 +128,9 @@ there can archive the live notes and unarchive the archived ones.
   `carries`
 - `mobile/lib/notes/list/notes_list_screen.dart`, `_heard`,
   `_readLabels`, `_kept`, `_covered`, `_show`
-- The reproduction: `40-log.md` and
-  `{keepclone}/screenshots/B102-reproduction-044e912.md`
+- The reproduction, 2026-09-24 (`40-log.md`, step 1): emulator-5554,
+  debug APK of main 044e912; of nine ways of attaching `ug`, only the
+  two that end on an archived note left "Nothing in ug"
 - The maintainer's decision of 2026-09-24: archived notes in a
   label's view, in a titled `Archive` section under `Pinned` and
   `Others`

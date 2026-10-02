@@ -4,11 +4,18 @@
 
 Run on emulator-5554 with the debug APK of main 044e912, the build
 the maintainer walked. The device already held the reported state:
-label `ug` read "Nothing in ug" while Archive held one note carrying
-the `ug` chip. Every way of attaching a label was then tried; the
-table and the two empty paths' steps are in
-`screenshots/B102-reproduction-044e912.md`, the frames in
-`screenshots/B102-044e912/`.
+label `ug` read "Nothing in ug" while Archive held one note, "1",
+carrying the `ug` chip (frames in `screenshots/B102-044e912/`:
+`B102-repro-0-ug-baseline.png`, `B102-repro-0-archive-baseline.png`).
+Each way of attaching a label was then tried on a note of its own,
+synced throughout, one frame each (`B102-repro-<n>.png`; 2a is
+`B102-repro-2a-before-archive.png`). Empty view: a note archived, then
+given `ug` from the Archive's selection bar (1); a note given `ug` from
+the Notes bar, shown (2a), then archived (2). Shown: the Notes bar
+(3), the editor's Labels sheet (4) and chip (4c), `#` creating a new
+label (5), picking `ug` (6), or `Create "UG"` over `ug` (6b: it
+attached `ug` and made no second label), a label made in the drawer
+(7). A label from another device was not tried: no second device.
 
 Result: the view is empty exactly when the labelled note is archived,
 whichever came first. Every path on a live note shows the note. H1
