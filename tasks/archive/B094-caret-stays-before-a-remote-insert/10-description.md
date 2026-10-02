@@ -83,19 +83,19 @@ the phone then accepted a suggestion:
   `Wonder |` (the glue rule cleared the region, so the keyboard started
   over);
 - after this fix, the region is kept when letters land at the caret's
-  side, so the same order gives `Wonder er|` (the keyboard replaces
+  side, so the same order gives `Wonder |er` (the keyboard replaces
   `Wond` and leaves the remote `er` after it).
 
 Two results were put to the maintainer:
 
 - A: `Wond|REMOTE`, "Wonder" still suggested (step 2 passes), and
-  `Wonder er|` in step 8's order;
+  `Wonder |er` in step 8's order;
 - B: `Wonder |` in step 8's order, and the caret still before
   `REMOTE` (the core half only) but the region cleared, so SwiftKey
   restarts over the joined text.
 
 The maintainer chose A. The caret stays before a remote insert exactly
-at it, and the word being typed keeps its suggestions. `Wonder er|` in
+at it, and the word being typed keeps its suggestions. `Wonder |er` in
 step 8's order is accepted.
 Keep's own behaviour was not checked for either case. Google Docs is
 believed to keep a collaborator's caret before text inserted at it;
@@ -120,7 +120,7 @@ D2_glue_rule_goes:
   rule: >-
     a change against either end of the composing word keeps the region;
     only a change reaching into it clears it
-  why: A keeps it on the caret's side (`Wonder er|` accepted); on the far
+  why: A keeps it on the caret's side (`Wonder |er` accepted); on the far
        side (`xWond|`, `headWond|`) a kept region loses nothing either — a
        suggestion replaces `Wond` and doubles no letter
   alternative: keep the rule on the side away from the caret
@@ -177,7 +177,7 @@ and the word being typed keeps its suggestions.
 - The core gates and the mobile gates in `CLAUDE.md` are clean.
 - Phone check: step 2 of `B070`'s phone check passes on the S23 with
   SwiftKey (`Wond|REMOTE`, "Wonder" suggested), and step 8's order
-  gives `Wonder er|`.
+  gives `Wonder |er`.
 
 # Evidence
 

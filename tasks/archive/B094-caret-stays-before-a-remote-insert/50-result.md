@@ -88,7 +88,7 @@ cairn context loro/document.rs:         lists "An anchor names the
                                         its line"
 ```
 
-### Phone check, for the maintainer (S23, SwiftKey; not run — no device)
+### Phone check (S23, SwiftKey)
 
 Build the core for the phone first (`doc/toolbox.md`, the cargo ndk row).
 
@@ -96,11 +96,16 @@ Build the core for the phone first (`doc/toolbox.md`, the cargo ndk row).
    device types `REMOTE` at the note's end. Expect `Wond|REMOTE`,
    SwiftKey still suggesting "Wonder".
 2. B070 step 8: phone types `Wond`; the other device types `er` at its
-   end; after the sync, tap the "Wonder" suggestion. Expect `Wonder er|`.
+   end; after the sync, tap the "Wonder" suggestion. Expect `Wonder |er`.
 3. D1: a checklist `milk`, `tea`; phone's caret at the start of `tea`
    (and, second run, on an empty row under `milk` just made by a
    return); the other device returns at the end of `milk`. Expect the
    phone's caret and focus to stay on `tea` (on the empty row).
+
+All three passed: by the maintainer on 2026-09-24 on a debug build of
+main at e6a87a6, and again on 2026-10-02 on dcb097b. Step 2 gave
+`Wonder |er`: the keyboard replaces `Wond` with `Wonder ` and leaves its
+caret after what it wrote, before the remote `er`.
 
 ## Documentation
 
@@ -120,4 +125,4 @@ Build the core for the phone first (`doc/toolbox.md`, the cargo ndk row).
 
 - D3's window: a keystroke typed between the pass and the reconcile
   lands after the remote text at the same offset and splits the word —
-  to be filed as its own finding.
+  filed as B115, since done.
