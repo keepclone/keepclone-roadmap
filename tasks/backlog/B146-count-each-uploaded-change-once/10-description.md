@@ -7,9 +7,9 @@ sent as delivered, even one it already marked when that change came back
 in a download. Such a change's size then counts twice toward the point
 where the app replaces a note's run of small changes with one full copy,
 so that full copy is uploaded early: more bytes sent, nothing lost. It
-cannot happen today only because the app refuses a second sync while one
-is running; this task removes the double count itself, so that rule is
-not the only protection.
+cannot happen today only because the app never runs two syncs at once
+(a second request joins the one running); this task removes the double
+count itself, so that rule is not the only protection.
 
 # Context
 
