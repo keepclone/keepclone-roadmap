@@ -67,3 +67,22 @@ rank stay undo steps. No message changed.
 ## Follow-up
 
 None found.
+
+## Device check
+
+```yaml
+date:    2026-09-24
+by:      the lead's agent
+build:   a debug build of main at e6a87a6, APK sha256
+         1db3685b2b597c9f6f9ea8ba6c74050a45f133bfbd6bae0cb724d5acd3171cc8
+device:  emulator-5554
+frames:  {keepclone}/screenshots/checks-e6a87a6
+```
+
+- **Restore from the open editor on a note trashed here: PASS.** A
+  trashed note opened from Trash: the snackbar's Restore keeps it
+  open; after typing and one Undo, Undo is disabled and the note stays
+  live. Frames: `B105-trashed-snackbar.png`,
+  `B105-restored-undo-state.png`, `B105-undo-after-restore.png`.
+- **The trash pulled from another device:** not walked. It goes
+  through the same stamp write, and the core's tests cover it.

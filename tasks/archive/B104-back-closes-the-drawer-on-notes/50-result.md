@@ -52,7 +52,8 @@ once it closes. `_stepBack` is unchanged and closes the drawer first.
   <false>`), green after; mutation `canPop: leaves` red again.
 - `fvm dart format .` no change; `fvm flutter analyze` clean;
   `fvm flutter test` all green (lines in 40-log.md).
-- Not run on a device (no emulator or adb in this execution).
+- Not run on a device in this execution (no emulator or adb); walked
+  on 2026-09-24, see Device check.
 
 ### Device steps for the maintainer's next APK check
 
@@ -73,3 +74,31 @@ once it closes. `_stepBack` is unchanged and closes the drawer first.
 ## Follow-up
 
 None found.
+
+## Device check
+
+```yaml
+date:    2026-09-24
+by:      the lead's agent (emulator); the maintainer (phone)
+build:   a debug build of main at e6a87a6, APK sha256
+         1db3685b2b597c9f6f9ea8ba6c74050a45f133bfbd6bae0cb724d5acd3171cc8
+devices: emulator-5554; the Galaxy S23
+frames:  {keepclone}/screenshots/checks-e6a87a6 (emulator only)
+```
+
+- **Step 1, Archive, the drawer, back: PASS (emulator).** The drawer
+  closed and Archive stayed; back again went to Notes.
+  Frames: `B104-archive-drawer-back.png`, `B104-archive-back-notes.png`.
+- **Step 2, Notes, the drawer by the menu button: PASS (emulator).**
+  Back closed the drawer and the app stayed; back again left the app
+  (the launcher took the top afterwards).
+  Frames: `B104-notes-drawer-open.png`, `B104-notes-drawer-back.png`.
+- **Step 2, the drawer by an edge swipe: NOT SHOWN on the emulator,
+  PASS on the phone.** On the emulator the injected swipe neither
+  opened the drawer nor went back. On the phone, back closed the
+  drawer and the app stayed open; back again closed the app.
+- **Step 3, `B095` step 7:** not walked here; it was accepted on
+  044e912 (`B095`'s Device check).
+- **Step 4, predictive back: PASS (phone).** With the drawer shut, a
+  slow back swipe showed the "back to home" preview; with the drawer
+  open, it showed none and closed the drawer.

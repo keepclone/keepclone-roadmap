@@ -62,11 +62,12 @@ New, each seen red first (`40-log.md`):
   one in the label trash sends its view home (widget, driven by
   `LabelsChanged`)
 
-The gate's result lines are in `40-log.md`. No emulator check; on a
-device: two phones signed into one account, each creating "work"
-offline, one showing its "work" view; sync both; the phone whose id
-lost stays on "work", now under the survivor's id and name, with the
-drawer's "work" tile marked and the list back at its top.
+The gate's result lines are in `40-log.md`. No emulator check; walked
+on 2026-09-24, see Device check. On a device: two phones signed into
+one account, each creating "work" offline, one showing its "work" view;
+sync both; the phone whose id lost stays on "work", now under the
+survivor's id and name, with the drawer's "work" tile marked and the
+list back at its top.
 
 ## Documentation
 
@@ -81,3 +82,20 @@ drawer's "work" tile marked and the list back at its top.
 ## Follow-up
 
 None found.
+
+## Device check
+
+```yaml
+date:    2026-09-24
+by:      the maintainer
+build:   a debug build of main at e6a87a6, APK sha256
+         1db3685b2b597c9f6f9ea8ba6c74050a45f133bfbd6bae0cb724d5acd3171cc8
+devices: the Galaxy S23 with SwiftKey, with emulator-5554 as the second
+         device on the same account
+frames:  none kept
+```
+
+- **Both devices create `work` offline, the phone on its view: PASS.**
+  Both devices online and synced: the phone stayed on `work` (now the
+  survivor's id) and did not go home, the drawer marked `work`, and
+  the list was back at its top.

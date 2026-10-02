@@ -114,7 +114,8 @@ agent does not enter. On the branch's debug APK the local paths the
 change reroutes were walked on the emulator: a return, typing into the
 new row, a join and backspaces in a checklist row. The caret went where
 the answer said each time. The phone steps below are therefore the only
-device check of the fix itself.
+device check of the fix itself; steps 1 to 4 were walked on 2026-09-24,
+see Device check at the end.
 
 ### Phone steps for the maintainer (T068 steps 1 and 2, composing)
 
@@ -158,3 +159,24 @@ true.
   caret by default; a checklist test that types and then reconciles
   without answering the insert as the core does cannot see this class
   of fault. The trap says so; the default was left (plan, default 3).
+
+## Device check
+
+```yaml
+date:    2026-09-24
+by:      the maintainer
+build:   a debug build of main at e6a87a6, APK sha256
+         1db3685b2b597c9f6f9ea8ba6c74050a45f133bfbd6bae0cb724d5acd3171cc8
+devices: the Galaxy S23 with SwiftKey, with emulator-5554 as the second
+         device on the same account
+frames:  none kept
+```
+
+- **Steps 1 to 3, an item added above a composing row: PASS.** With
+  `asd` added between `L1` and `L2` on the emulator, the caret
+  stayed after `Wond`, the keyboard stayed up and the strip still
+  offered the word; the same with the one-letter item `a`.
+- **Step 4, an item deleted above: PASS.** With `L2` deleted on the
+  emulator, the caret and the keyboard stayed in the word's row, and
+  `L4xx` did not take the caret.
+- **Step 5, the control:** not in this walk.

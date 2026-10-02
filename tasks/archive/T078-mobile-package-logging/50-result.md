@@ -74,7 +74,8 @@ doc/toolbox.md: Android row gains `adb logcat -d -s flutter:*` and a
   with the startup line removed.
 - `fvm flutter test`: all passed +1410 on the rebased tip. `fvm flutter analyze`: no
   issues. Format: 0 changed. `cairn arch check`: as the baseline.
-- **Not checked by hand — no device in this session.** For the next
+- **Not checked by hand in this session (no device); checked on
+  2026-09-24, see Device check.** For the next
   APK (toolbox's Android row): install the release build, start the
   app, `adb logcat -d -s flutter:*` should show
   `INFO main: keepclone 0.1.0 starting`.
@@ -93,3 +94,18 @@ is the frontend's and was left alone.
   free text and a label name; none of today's four points can see
   them, but a future log point that writes a `CoreRefused` from a
   label or core-internal path would carry it into logcat.
+
+## Device check
+
+```yaml
+date:    2026-09-24
+by:      the lead's agent
+build:   a debug build of main at e6a87a6, APK sha256
+         1db3685b2b597c9f6f9ea8ba6c74050a45f133bfbd6bae0cb724d5acd3171cc8
+device:  emulator-5554
+frames:  {keepclone}/screenshots/checks-e6a87a6
+```
+
+- **The startup line: PASS.** `adb logcat -d -s flutter:*` after
+  launch showed `INFO main: keepclone 0.1.0 starting`, on the debug
+  build rather than a release one. Frame: `T078-logcat.txt`.

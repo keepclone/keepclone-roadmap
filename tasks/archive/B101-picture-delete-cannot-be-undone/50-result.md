@@ -95,9 +95,10 @@ mobile/doc/architecture/pictures.md: "The viewer"
 - Gate on f14ed83 + B101: fmt, clippy clean; `cargo test` 1079
   passed (10 new), 39 ignored; `dart format` 0 changed; analyze clean; `flutter test`
   1400 (1 new); bindings/packages diff against f14ed83 empty.
-- Not run: no emulator. On a device, with the core rebuilt through
-  `cargo ndk`: open a note, type, attach a picture, open it, Delete —
-  the dialog shows "This cannot be undone."; confirm; press Undo in
+- Not run here: no emulator; walked on 2026-09-24, see Device check.
+  On a device, with the core rebuilt through `cargo ndk`: open a note,
+  type, attach a picture, open it, Delete — the dialog shows "This
+  cannot be undone."; confirm; press Undo in
   the editor — the tile does not come back (the first press may show
   nothing, see above); the next press takes the typing; Redo never
   brings the tile back.
@@ -113,3 +114,21 @@ unchanged.
   maintainer's call.
 - B112 (already filed): an undone attach loses a pending blob's
   bytes. Unchanged here.
+
+## Device check
+
+```yaml
+date:    2026-09-24
+by:      the lead's agent
+build:   a debug build of main at e6a87a6, APK sha256
+         1db3685b2b597c9f6f9ea8ba6c74050a45f133bfbd6bae0cb724d5acd3171cc8
+device:  emulator-5554
+frames:  {keepclone}/screenshots/checks-e6a87a6
+```
+
+- **Attach, delete, Undo and Redo: PASS.** A picture from the real
+  photo picker attaches; the viewer's Delete says "This cannot be
+  undone."; after the delete, neither Undo nor Redo brings the tile
+  back. The first Undo is the known dead press (`B113`).
+  Frames: `B101-picture-attached.png`, `B101-viewer-dialog.png`,
+  `B101-after-delete.png`, `B101-undo-1.png`, `B101-redo.png`.

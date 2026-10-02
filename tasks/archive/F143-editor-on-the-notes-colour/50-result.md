@@ -103,3 +103,19 @@ light and dark. The bottom bar is in every frame.
 - V5 and V6 held as defaults: the markup toolbar's active mark keeps
   `secondaryContainer`, and the sheet's tick does not follow a remote
   change while it is open.
+
+## Device check
+
+```yaml
+date:    2026-09-24
+by:      the lead's agent
+build:   a debug build of main at e6a87a6, APK sha256
+         1db3685b2b597c9f6f9ea8ba6c74050a45f133bfbd6bae0cb724d5acd3171cc8
+device:  emulator-5554
+frames:  {keepclone}/screenshots/checks-e6a87a6
+```
+
+- **Colour, then Coral: PASS.** Colour opens the palette over the
+  note; Coral paints the whole editor and both bars, and the sheet
+  stays up. Frames: `F143-colour-sheet.png`,
+  `F143-coral-picked-sheet-up.png`, `F143-editor-on-coral.png`.

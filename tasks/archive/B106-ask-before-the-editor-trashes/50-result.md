@@ -58,8 +58,8 @@ mobile/test/notes/editor/note_editor_screen_test.dart:
 - Gate: format no change, analyze clean, `fvm flutter test` all
   green, `cairn arch check` the baseline's 10 core notices only, the
   old path gone, `confirmTrashNotes(` three hits.
-- Not run on a device (no emulator here). Device steps, on a build
-  with this change:
+- Not run on a device here (no emulator); walked on 2026-09-24, see
+  Device check. Device steps, on a build with this change:
   1. Set the trash window in Settings to something other than 7. Open
      a note, More → Delete: "Delete note?" names that number.
   2. Cancel: the editor stays; back, and the note is still in the
@@ -81,3 +81,28 @@ list's own pages name no path of the dialog and were left alone.
 
 - No Undo after the editor trashes (the old client offered one) —
   already named out of scope in the task; not filed here.
+
+## Device check
+
+```yaml
+date:    2026-09-24
+by:      the lead's agent
+build:   a debug build of main at e6a87a6, APK sha256
+         1db3685b2b597c9f6f9ea8ba6c74050a45f133bfbd6bae0cb724d5acd3171cc8
+device:  emulator-5554
+frames:  {keepclone}/screenshots/checks-e6a87a6
+```
+
+- **Step 1: PASS.** More → Delete asks "Delete note?" with the window
+  read: 7, then 30 after changing Settings.
+  Frames: `B106-asks-first.png`, `B106-asks-with-30-days.png`.
+- **Step 2: PASS.** Cancel and a tap outside both keep the editor
+  open. Frame: `B106-outside-tap-stays.png`.
+- **Step 3: PASS.** Delete closes the editor and the note goes to
+  Trash. Frame: `B106-delete-leaves.png`.
+- **Step 4: PASS.** A trashed note's More offers Restore and Delete
+  forever, with no "Delete note?". Frame: `B106-trashed-more-sheet.png`.
+- **Step 5: PASS.** A selection's Delete in the list asks the same
+  words. Frame: `B106-list-same-question.png`.
+
+The trash window was set back to 7 days afterwards.

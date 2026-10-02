@@ -64,7 +64,8 @@ three and six pictures at both widths and three scales.
 - `note_card_hairline_test.dart` passes untouched.
 - Mutation check: packing the collage at `contentWidth` again turns the
   edge and clip tests red.
-- No device run (no emulator).
+- No device run here (no emulator); the emulator on 2026-09-24, see
+  Device check.
 
 ## Frames, and what the corners show
 
@@ -95,3 +96,17 @@ card's own order"), which `cairn context` hands out on
   (e.g. the card's border drawn by a wrapper over a clipped child), or
   clipping a pixel inside the stroke. Either is a change to T073's card
   shape, so it is a task, not a tweak.
+
+## Device check
+
+```yaml
+date:    2026-09-24
+by:      the lead's agent
+build:   a debug build of main at e6a87a6, APK sha256
+         1db3685b2b597c9f6f9ea8ba6c74050a45f133bfbd6bae0cb724d5acd3171cc8
+device:  emulator-5554
+frames:  {keepclone}/screenshots/checks-e6a87a6
+```
+
+- **A mixed list: PASS.** A card's collage is flush with its top and
+  sides. Frame: `B108-list-collage.png`.

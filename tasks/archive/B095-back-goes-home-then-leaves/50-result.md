@@ -94,3 +94,20 @@ Walked by the maintainer on a Galaxy S23.
 - Step 5: broken. Back with the drawer open on Notes closes the app; filed as B104.
 - Step 6: pass on Archive and Notes. A label view could not be tested because it showed no notes; filed as B102.
 - Step 7: skipped, and accepted.
+
+## Device check, 2026-09-24, build e6a87a6
+
+```yaml
+date:    2026-09-24
+by:      the lead's agent
+build:   a debug build of main at e6a87a6, APK sha256
+         1db3685b2b597c9f6f9ea8ba6c74050a45f133bfbd6bae0cb724d5acd3171cc8
+device:  emulator-5554
+frames:  {keepclone}/screenshots/checks-e6a87a6
+```
+
+- **Steps 6 and 3 on the label view `ug`: PASS.** Long-press a card:
+  back cleared the selection, back again went to Notes, and the drawer
+  marked Notes. Frames: `B095-label-selected.png`,
+  `B095-label-back-clears.png`, `B095-label-back-notes.png`,
+  `B095-label-back-drawer-marks-notes.png`.
