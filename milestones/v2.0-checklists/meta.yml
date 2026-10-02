@@ -1,10 +1,10 @@
 id: v2.0
 title: "the note model catches up with Keep's"
-status: backlog
+status: done
 goal: >-
   Finish what a note is - checkboxes as a view over one document, Keep's
   own markup, and attachments - and clear the defects v1 deliberately
-  postponed. v3 imports into the model this leaves behind.
+  postponed.
 target_date: null
 epics:
   - E01
