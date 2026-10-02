@@ -111,9 +111,9 @@ mobile/test/sync/sync_screen_test.dart: eight widget tests of the section
   (light offline, light account full, dark offline; two notes each).
   They come from a widget-test rendering, not the emulator.
 - **Phone steps:** none. The fake core covers the section, and the
-  core tests cover the list against the fake server. An emulator walk
-  of "attach while offline, open Sync" is still worth making once
-  someone holds the emulator lock.
+  core tests cover the list against the fake server. The emulator walk
+  of "attach while offline, open Sync" was made on 2026-09-25, see
+  Device check.
 
 ## Documentation
 
@@ -163,3 +163,26 @@ Findings to file:
 - **The regeneration gate line's `git -C ../../..` is refused** in an
   isolated agent worktree. The same `git status` run from the root
   answers it.
+
+## Device check
+
+```yaml
+date:    2026-09-25
+by:      the lead's agent
+build:   a debug build of main at 26eabe0, APK sha256
+         461aac5d51116b3d16fdd98ba1a854e723551fb84fd4b0cfcb24a382c685bcdd
+device:  emulator-5554
+frames:  {keepclone}/screenshots/26eabe0
+```
+
+Offline here is Wi-Fi and data switched off (`svc wifi`, `svc data`):
+with `adb reverse --remove` the emulator still reaches the stack
+through 10.0.2.2.
+
+- **Offline, a new note with a picture: PASS.** The sync screen lists
+  it under "Pictures waiting to go out" as "Note · d2f586ed", "Not
+  uploaded yet.", *Open note*. Frame: `B107-pictures-waiting-offline.png`.
+- **Open note: PASS.** It opens that note, and its tile says "Not
+  uploaded yet". Frame: `B107-open-note.png`.
+- **Back online: PASS.** The section is gone, and the screen reads
+  "Nothing is waiting to go out." Frame: `B107-online-section-gone.png`.

@@ -99,7 +99,8 @@ gate (40-log.md quotes each line):
 
 Phone step: none needed. Nothing in the shell changed and no
 composition is involved; the core's reply already drives the Undo
-button (`_answered` → `_canUndo`). On the emulator the change reads as:
+button (`_answered` → `_canUndo`). On the emulator the change reads as
+(Device check):
 type, attach a picture, Undo: the typing goes, the picture stays; on a
 fresh note the Undo button stays dark after an attach.
 
@@ -136,3 +137,20 @@ step: none left.
 ## Follow-up
 
 None beyond B113.
+
+## Device check
+
+```yaml
+date:    2026-09-25
+by:      the lead's agent
+build:   a debug build of main at 26eabe0, APK sha256
+         461aac5d51116b3d16fdd98ba1a854e723551fb84fd4b0cfcb24a382c685bcdd
+device:  emulator-5554
+frames:  {keepclone}/screenshots/26eabe0
+```
+
+- **Type, attach a picture, Undo: PASS.** The typing goes and the
+  picture stays; Undo is then dark and Redo lit. On a fresh note, no
+  Undo shows after an attach. Frames: `B112-typed-then-attached.png`,
+  `B112-undo-takes-typing-keeps-picture.png`,
+  `B120-picture-only-attached.png`.

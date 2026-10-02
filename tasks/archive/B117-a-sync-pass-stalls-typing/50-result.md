@@ -159,7 +159,8 @@ debug; after, 1.05.
 **For the maintainer's device batch (not a gate):** on the S23, a
 200-line note open, type for two minutes through the ticks; no hitch
 every five seconds. Host numbers do not carry to the phone; the shape
-(no decode of the open row in a tick) does.
+(no decode of the open row in a tick) does. Run on 2026-09-25, see
+Device check.
 
 ## Documentation
 
@@ -215,3 +216,18 @@ every five seconds. Host numbers do not carry to the phone; the shape
 - The "no reset waits" condition of the skip is a guard no test can turn
   red (a reset rewrites the row, which the byte and version checks
   already refuse); `40-log.md` says so.
+
+## Device check
+
+```yaml
+date:    2026-09-25
+by:      the maintainer
+build:   a debug build of main at 26eabe0, APK sha256
+         461aac5d51116b3d16fdd98ba1a854e723551fb84fd4b0cfcb24a382c685bcdd
+device:  the Galaxy S23
+frames:  none kept
+```
+
+- **A 200-line note, two minutes of steady typing: PASS.** The caret at
+  the note's end, typing through the five-second sync passes: no hitch
+  or stutter every five seconds.

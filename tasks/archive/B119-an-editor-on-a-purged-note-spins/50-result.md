@@ -118,7 +118,8 @@ grep "deleted forever" in say_why_disabled.dart: the sentence, both forms
 red_first: every pinning test seen failing under a mutation, quoted in
   40-log.md (round 2 adds the double-pop pair and the two low tests); a
   regression of the arm fails on the fakes' bound, not a hang
-device: not run — the emulator has no second client to purge from
+device: not run here — the emulator has no second client to purge
+  from; run on the phone on 2026-09-25, see Device check
 ```
 
 ### For the maintainer's phone batch
@@ -186,3 +187,20 @@ take_changed_open_notes_doc: the doc comment on take_changed_open_notes
 ## Follow-up
 
 The four findings above. Nothing else this uncovered.
+
+## Device check
+
+```yaml
+date:    2026-09-25
+by:      the maintainer
+build:   a debug build of main at 26eabe0, APK sha256
+         461aac5d51116b3d16fdd98ba1a854e723551fb84fd4b0cfcb24a382c685bcdd
+devices: the Galaxy S23, with emulator-5554 as the second client on
+         the same account
+frames:  none kept
+```
+
+- **1_copy: PASS, with a finding.** After Review on the banner, "The
+  kept copy" page offered *Keep both* though only the copy exists;
+  filed as `B145`.
+- **2_no_copy: PASS.**

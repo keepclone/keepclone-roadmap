@@ -64,7 +64,8 @@ gate:
   cairn arch check: 10 notices, as the baseline
   boundary diff against the base 6103f86 (core, packages, editor,
     test/support, frontend): empty
-emulator: skipped - no core library in the worktree (40-log.md)
+emulator: skipped - no core library in the worktree (40-log.md); walked
+  on main at 26eabe0 on 2026-09-25, see Device check
 phone: nothing a physical phone has to check
 ```
 
@@ -88,3 +89,23 @@ Findings to file:
   `showSnackBar` without removing the current one, so it queues behind
   a snackbar already showing (for instance a refused label's sentence)
   instead of replacing it. Editor territory.
+
+## Device check
+
+```yaml
+date:    2026-09-25
+by:      the lead's agent
+build:   a debug build of main at 26eabe0, APK sha256
+         461aac5d51116b3d16fdd98ba1a854e723551fb84fd4b0cfcb24a382c685bcdd
+device:  emulator-5554
+frames:  {keepclone}/screenshots/26eabe0
+```
+
+- **`+` in `ug`: PASS.** The empty editor shows the `ug` chip.
+  Frame: `F149-new-note-chip.png`.
+- **Back on that empty note: PASS.** "Empty note discarded", no card,
+  and the view stays `ug`. Frames: `F149-back-discards.mp4`,
+  `F149-back-discards-toast.png`.
+- **`+` in `ug`, type, back: PASS.** The note is in `ug` with its
+  chip. Frames: `F149-typed-with-chip.png`,
+  `F149-kept-in-label-view.png`.

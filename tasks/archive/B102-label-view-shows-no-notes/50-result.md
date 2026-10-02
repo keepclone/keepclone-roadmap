@@ -108,8 +108,8 @@ core/doc/architecture/application-api.md, mobile/doc/architecture/notes-list.md
   archived card selected there is offered `Unarchive` and `Delete`
   only. B095 step 6 on that label view passes: back clears the
   selection, back again shows Notes. Round 2's changes (the `Others`
-  heading rule, the short-list clamp) are pinned by tests; the next
-  APK batch from main carries them to a device.
+  heading rule, the short-list clamp) are pinned by tests; the
+  emulator walked main at 26eabe0 on 2026-09-25, see Device check.
 - Phone steps for the maintainer: none. Nothing here depends on the
   physical device; the emulator walk covers both device checks.
 
@@ -156,3 +156,23 @@ core/doc/architecture/application-api.md, mobile/doc/architecture/notes-list.md
 ## Follow-up
 
 None beyond the findings.
+
+## Device check
+
+```yaml
+date:    2026-09-25
+by:      the lead's agent
+build:   a debug build of main at 26eabe0, APK sha256
+         461aac5d51116b3d16fdd98ba1a854e723551fb84fd4b0cfcb24a382c685bcdd
+device:  emulator-5554
+frames:  {keepclone}/screenshots/26eabe0
+```
+
+- **The `ug` label view: PASS.** The archived notes that carry `ug`
+  stand under `Archive`, below `Others`.
+  Frame: `B102-label-view-archive-section.png`.
+- **An archived card selected there: PASS.** Offered `Unarchive` and
+  `Delete` only. Frame: `B102-archived-selected-overflow.png`.
+- **B095 step 6 on the label view: PASS.** Back cleared the selection,
+  and back again went to Notes. Frames: `B102-back-clears-selection.png`,
+  `B102-back-goes-to-notes.png`.

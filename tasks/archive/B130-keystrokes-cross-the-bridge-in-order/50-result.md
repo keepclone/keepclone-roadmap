@@ -147,7 +147,8 @@ host probe, release library, six runs each:
 **For the maintainer's device batch (not a gate):** an S23 typing
 smoke on a build with this change — fast typing, an autocorrect
 replacement, a paste, returns in a checklist; watch for felt lag and
-anything misplaced. Not run here (no device in this session). A
+anything misplaced. Not run here (no device in this session); run on
+2026-09-25, see Device check. A
 reorder not seen on a device proves nothing either way; the smoke is
 for latency.
 
@@ -204,7 +205,27 @@ record the reasoning of their day), `mobile/doc/slices/core/core.md`
 
 ## Follow-up
 
-- The S23 smoke above.
+- The S23 smoke above: run on 2026-09-25, see Device check.
 - (d), a one-worker frb handler inside the binding, remains the
   alternative if the maintainer wants the guarantee below the shell as
   the web binding has it; not built.
+
+## Device check
+
+```yaml
+date:    2026-09-25
+by:      the maintainer (the S23 smoke); the lead's agent (the
+         emulator burst)
+build:   a debug build of main at 26eabe0, APK sha256
+         461aac5d51116b3d16fdd98ba1a854e723551fb84fd4b0cfcb24a382c685bcdd
+devices: the Galaxy S23 with SwiftKey; emulator-5554
+frames:  {keepclone}/screenshots/26eabe0
+```
+
+- **The S23 smoke: PASS.** Fast typing for a few lines, an autocorrect
+  replacement from the strip, a pasted line, and returns at the end of
+  several checklist items: the text read as typed, nothing landed out
+  of place, and typing felt no slower than on e6a87a6.
+- **Emulator burst: PASS, order only.** An 82-character
+  `adb input text` burst read back exactly as spelled. Latency is the
+  phone's to show. Frame: `B130-burst-as-spelled.png`.

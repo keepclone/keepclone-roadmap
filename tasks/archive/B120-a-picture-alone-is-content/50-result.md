@@ -131,7 +131,7 @@ read after `CloseNote`. `note_editor_screen_test.dart`'s own `_Note`
 still answers any read, which does not change its discard tests' outcome
 (a new note with no attachments is discarded either way).
 
-**Emulator walk — to run in the next APK batch** (no core library in
+**Emulator walk — run on 2026-09-25, see Device check** (no core library in
 this worktree; the core in the APK is main's, nothing Rust changed).
 This is the first check against the real core's refusal rule, so the
 guard step matters as much as the fix:
@@ -192,3 +192,25 @@ in the same pass". The comment is the only change in that file.
 - **B121** (whitespace is not content) edits `_holdsNoWords` only; its
   own test "a new note of spaces with a picture is kept" guards this
   rule.
+
+## Device check
+
+```yaml
+date:    2026-09-25
+by:      the lead's agent
+build:   a debug build of main at 26eabe0, APK sha256
+         461aac5d51116b3d16fdd98ba1a854e723551fb84fd4b0cfcb24a382c685bcdd
+device:  emulator-5554
+frames:  {keepclone}/screenshots/26eabe0
+```
+
+The emulator's photo picker was empty, so the test picture was pushed
+to `/sdcard/Pictures/` first.
+
+- **Step 1, a picture and no words, back: PASS.** The card stays in
+  Notes with its picture, and no "Empty note discarded".
+  Frames: `B120-picture-only-attached.png`,
+  `B120-picture-only-kept.mp4`, `B120-picture-only-kept.png`.
+- **Step 2, guard, back at once: PASS.** "Empty note discarded", no
+  card. Frames: `B120-guard-back-at-once.mp4`,
+  `B120-guard-empty-note-discarded.png`.
