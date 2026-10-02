@@ -1,10 +1,16 @@
 id: B164
-title: "End an upload sent on a dead pooled connection without waiting out its whole grown bound"
+title: "Stop a picture upload hanging for minutes after the phone changes network"
 status: backlog
 epic: E01
 milestone: v2.1
 abstract: >-
-  Since F150 an upload's headers bound grows with its bytes at 16 KiB/s, and reqwest reuses an idle pooled connection with no connect phase to bound; an upload sent on one that died with a network change (Wi-Fi to mobile, a VPN dropping) waits the whole grown bound, about 11 minutes for 10 MiB, before it is Unreachable, and the transfer and every picture behind it wait with it
+  When the phone changes network (Wi-Fi to mobile data, or a VPN drops), the
+  next picture upload can go out on the connection the app kept open from its
+  last request, which has silently died. The app then waits the whole time it
+  allows a large picture to upload, about 11 minutes for 10 MiB, before it
+  treats the server as unreachable, and every picture queued behind it waits
+  too; note text keeps syncing. Before large pictures were given more time
+  (F150), the same wait was 2 minutes.
 components:
   - core
 depends_on:

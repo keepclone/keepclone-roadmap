@@ -1,13 +1,15 @@
-# Project an open view and the owed pictures from what changed, so a keystroke at 10,000 notes keeps a frame
+# Keep typing smooth in an account with 10,000 notes
 
 # Abstract
 
-`T027` gave every closed note an index entry, so a keystroke no longer
-decodes any note. What is left at 10,000 notes is a walk: each open
-view re-reads and parses every entry and projects them all, and the
-owed-picture list parses every entry once more. A steady keystroke
-costs 114-151 ms on the host there, seven to nine frames, where one note
-changed.
+In an account with 10,000 notes, each keystroke in a note costs 114-151
+ms of work on a development computer: seven to nine screen frames, so
+typing lags. Only one note changed, yet every open note list, even one
+hidden behind the editor, is rebuilt from all 10,000 notes, and the
+count of pictures still to download reads all 10,000 again. At 1,000
+notes a keystroke fits in one frame (9-10.5 ms), so this hits only very
+large accounts, unless the phone measurement (`T094`) shows 1,000 is
+already too slow there.
 
 # Context
 

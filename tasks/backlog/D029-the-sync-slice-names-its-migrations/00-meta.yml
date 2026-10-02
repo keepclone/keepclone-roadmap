@@ -1,10 +1,16 @@
 id: D029
-title: "Make the sync slice's page name the migrations and the files the crate has"
+title: "Bring the sync code's guide page back in line with the code"
 status: backlog
 epic: E06
 milestone: v2.1
 abstract: >-
-  core/doc/slices/sync/sync.md and its meta.yml say the sync tables are migrations 0002 and 0003 of keepclone-storage's list, stale since 0004: at d4517683 steps 0002-0007 are all keepclone-sync's tables, and B158 adds 0008. Widened 2026-09-27: the page's file list has drifted from the crate too; at 5bd312a6 it omits blobs.rs, transfer.rs, rejoin.rs, rebuild.rs, peer.rs, change_id.rs and error.rs (T048 adds limits.rs to it)
+  The page a developer opens to find their way into the core's sync code
+  (core/doc/slices/sync/sync.md, and its meta.yml) is wrong in two ways. It
+  says the sync tables are created by database migration steps 0002 and 0003,
+  but steps 0002 to 0007 are all sync's and B158 adds 0008; any list of step
+  numbers goes stale with the next migration. And its list of the code's files
+  misses seven of them (blobs.rs, transfer.rs, rejoin.rs, rebuild.rs, peer.rs,
+  change_id.rs, error.rs), so a reader who trusts it does not find that code.
 components:
   - core
 depends_on:

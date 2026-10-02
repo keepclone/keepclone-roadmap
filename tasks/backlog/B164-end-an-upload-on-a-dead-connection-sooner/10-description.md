@@ -1,15 +1,14 @@
-# End an upload sent on a dead pooled connection without waiting out its whole grown bound
+# Stop a picture upload hanging for minutes after the phone changes network
 
 # Abstract
 
-`F150` (D5) made an upload's headers bound grow with its bytes: the
-larger of the fixed 2-minute picture bound and the body at 16 KiB/s,
-about 11 minutes for 10 MiB. `reqwest` keeps an idle connection pooled
-for 90 s and sends the next request to the same server on it. One that
-died with a network change has no connect phase to bound, so an upload
-sent on it waits the whole grown bound before it is `Unreachable`. The
-transfer pass and every picture behind it wait with it; the record pass
-does not.
+When the phone changes network (Wi-Fi to mobile data, or a VPN drops),
+the next picture upload can go out on the connection the app kept open
+from its last request, which has silently died. The app then waits the whole
+time it allows a large picture to upload, about 11 minutes for 10 MiB,
+before it treats the server as unreachable, and every picture queued
+behind it waits too; note text keeps syncing. Before large pictures were
+given more time (`F150`), the same wait was 2 minutes.
 
 # Context
 

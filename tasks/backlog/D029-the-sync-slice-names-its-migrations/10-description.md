@@ -1,11 +1,15 @@
-# Make the sync slice's page name the migrations and the files the crate has
+# Bring the sync code's guide page back in line with the code
 
 # Abstract
 
-The sync slice's page and its registry say the sync tables are steps
-0002 and 0003 of `keepclone-storage`'s migration list. That has been
-false since step 0004: every step from 0002 to 0007 at d4517683 is
-`keepclone-sync`'s, and `B158` adds 0008.
+The page a developer opens to find their way into the core's sync code
+(`core/doc/slices/sync/sync.md`, and its `meta.yml`) is wrong in two
+ways. It says the sync tables are created by database migration steps
+0002 and 0003, but steps 0002 to 0007 are all sync's and `B158` adds
+0008; any list of step numbers goes stale with the next migration. And
+its list of the code's files misses seven of them (`blobs.rs`,
+`transfer.rs`, `rejoin.rs`, `rebuild.rs`, `peer.rs`, `change_id.rs`,
+`error.rs`), so a reader who trusts it does not find that code.
 
 # Context
 
