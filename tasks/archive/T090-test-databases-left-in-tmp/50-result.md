@@ -161,7 +161,7 @@ described the helpers; nothing else changed. No ADR.
 `/data/local/tmp` is no longer needed**: `what_a_view_costs_at_scale`
 removes each arm's file as the arm ends (host check below; no device
 was at hand for this execution). The next device batch can drop that
-step; the historic `phone-checks-dcb097b.md` was not edited.
+step; the dcb097b batch's check page was not part of the change.
 
 ## Follow-up
 

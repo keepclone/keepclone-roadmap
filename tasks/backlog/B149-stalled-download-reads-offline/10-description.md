@@ -113,7 +113,11 @@ say what happened, in whichever place ADR-0032 decides.
   and the Revisions entry of 2026-09-14 (a picture's trouble is the
   picture's to say)
 - Depends on `B144`: the stall outcome exists only once it lands
-- The device batch at dcb097b, `phone-checks-dcb097b.md`, Findings 2;
-  frame `B169-sync-screen-unreachable.png`, `B169-5-count-over-time.txt`
+- The device batch at dcb097b (a debug build of main, emulator-5554,
+  2026-09-27), B169 steps 2-5: 19 pictures owed at 160 kbit/s, online
+  throughout; for the first minutes the headline read "Offline. Your
+  changes are saved on this device." Frames in
+  `{keepclone}/screenshots/dcb097b`:
+  `B169-sync-screen-unreachable.png`, `B169-5-count-over-time.txt`
 - `core/crates/keepclone-core/src/application/sync.rs:103-105` (at
   dcb097b): offline is either pass's last ending

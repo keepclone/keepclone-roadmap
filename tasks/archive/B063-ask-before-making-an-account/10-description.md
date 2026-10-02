@@ -90,9 +90,12 @@ Both shapes, the maintainer's choice (2026-09-27):
 # Evidence
 
 - `F111`'s device checks — an orphan account made by a mis-tap
-- The device batch at dcb097b, `phone-checks-dcb097b.md`, Findings 3
-  (beside the frames in the batch's screenshots directory; no frame of
-  the tap was taken): a second orphan account, the API key filled
+- The device batch at dcb097b (a debug build of main, emulator-5554,
+  2026-09-27): a second orphan account. With the keyboard open the
+  fields moved up, and "Create a new account instead" took the place
+  where the recovery-code field was; a tap there created an empty
+  account with no question, although the API key field was filled. No
+  frame of the tap was taken
 - Preparation's frames, before and after an anchored column, in
   `{keepclone}/screenshots/B063-ff4cfbc`: with the
   keyboard open, the create control lands on y 1440-1503, inside the

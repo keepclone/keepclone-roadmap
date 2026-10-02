@@ -14,7 +14,7 @@ over USB.
 
 # Context
 
-Found in the lead's phone batch of 2026-09-27 (Finding 9, step 12).
+Found in the lead's phone batch of 2026-09-27, at dcb097b.
 A Galaxy S23 reached the host's stack as `http://127.0.0.1:8080`
 through `adb reverse tcp:8080 tcp:8080`.
 
@@ -22,11 +22,11 @@ through `adb reverse tcp:8080 tcp:8080`.
 seen:
   B145 step 9: reverse removed, the app said "Offline. Your changes
     are saved on this device." - the check held
-  F148 step 12's variant: reverse removed with a connection already
+  F148 step 5's variant: reverse removed with a connection already
     open; the phone kept pulling and said "Everything is synced"
   likely difference: whether a connection was already open (inferred,
     not proven)
-the emulator's recipe (the check page's "Verified on the emulator"):
+the emulator's recipe (the same batch, emulator-5554):
   offline = svc wifi and svc data switched off
 what is in the repository (ff4cfbc8):
   no page names svc wifi, svc data or adb reverse; doc/toolbox.md's
@@ -87,7 +87,9 @@ writing or running such a check will look.
 
 # Evidence
 
-- `{keepclone}/screenshots/phone-checks-dcb097b.md`,
-  *Phone batch (2026-09-27)*: B145 step 9, F148 step 12, Finding 9,
-  and *State after*; the emulator's recipe in *Verified on the emulator*
+- The phone batch at dcb097b (a debug build of main, Galaxy S23 with emulator-5554, 2026-09-27): B145 step 9 and
+  F148 step 5's variant, both with `adb reverse` removed, as under
+  *Context*. `adb -s {phone} reconnect` then dropped the
+  phone from `adb devices` while USB still listed it; it came back once
+  USB debugging was confirmed on the phone again.
 - `doc/toolbox.md`, the golden path row, at ff4cfbc8

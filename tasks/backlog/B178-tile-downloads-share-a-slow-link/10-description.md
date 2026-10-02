@@ -93,10 +93,13 @@ bound cuts them.
 
 # Evidence
 
-- The device batch at dcb097b, `phone-checks-dcb097b.md`, Findings 2
-  (B169 steps 2-5); frames `B169-4-typing-tiles-grey.png`,
-  `B169-5-list-filling-1.png`, `B169-5-list-filling-2.png`,
-  `B169-5-count-over-time.txt`
+- The device batch at dcb097b (a debug build of main, emulator-5554,
+  2026-09-27), B169 steps 2-5: a fresh join owed 19 pictures on `eth0`
+  shaped to 160 kbit/s. No tile filled for about 4 minutes, then about
+  one every 80 s; letters typed meanwhile showed at once and in order.
+  Frames in `{keepclone}/screenshots/dcb097b`:
+  `B169-4-typing-tiles-grey.png`, `B169-5-list-filling-1.png`,
+  `B169-5-list-filling-2.png`, `B169-5-count-over-time.txt`
 - `B169`'s `50-result.md` (`downloads_unbounded`) and `30-plan.md`
   ("unbounded concurrent downloads")
 - `mobile/lib/notes/pictures/blob_image.dart:50-51`,

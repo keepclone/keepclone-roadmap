@@ -25,7 +25,7 @@ pixels and input to the shell). Nothing is held for the maintainer.
 On the golden path's account again, on the dcb097b APK, `adb reverse
 tcp:8080 tcp:8080` in place, `show_ime_with_hard_keyboard` back to 0.
 To rejoin after the device step: server `http://10.0.2.2:8080`, the
-kit under *State after* in
+golden path account's kit under *Accounts* in
 `{keepclone}/screenshots/phone-checks-dcb097b.md`.
 
 ## Analysis

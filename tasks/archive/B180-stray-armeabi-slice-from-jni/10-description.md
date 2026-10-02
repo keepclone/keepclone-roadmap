@@ -15,8 +15,8 @@ engine, and a plugin that builds its own native code shows it.
 
 # Context
 
-Found on the device batch at dcb097b (its Findings 4), in the debug
-APK. Checked here in the release APK the main checkout last built
+Found on the device batch at dcb097b (2026-09-27), in the debug APK.
+Checked here in the release APK the main checkout last built
 (2026-09-22, `mobile/build/app/outputs/flutter-apk/app-release.apk`;
 its commit and flags are not recorded, but `libapp.so` only under
 arm64-v8a and x86_64 says `--target-platform` was used):
@@ -114,9 +114,11 @@ native code.
 
 # Evidence
 
-- The device batch at dcb097b, `phone-checks-dcb097b.md` (its build
-  section and Findings 4); the APK `keepclone-dcb097b-debug.apk` in the
-  batch's screenshots directory
+- The device batch at dcb097b (a debug build of main, 2026-09-27, built
+  with `--target-platform android-arm64,android-x64`): the APK held
+  `libkeepclone_flutter.so` and `libflutter.so` for arm64-v8a and
+  x86_64, and `lib/armeabi-v7a/libdartjni.so` alone; the APK is
+  `{keepclone}/screenshots/keepclone-dcb097b-debug.apk`
 - The main checkout's `app-release.apk` of 2026-09-22, listed above
 - `mobile/doc/architecture/android-build.md`: the pinned list (`abis`)
   and the `--target-platform` trap (at dcb097b)

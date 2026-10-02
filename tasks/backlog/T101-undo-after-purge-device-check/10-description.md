@@ -12,7 +12,7 @@ notice.
 
 # Context
 
-Found in the lead's phone batch of 2026-09-27 (step 12, Finding 8).
+Found in the lead's phone batch of 2026-09-27, at dcb097b.
 `F148` is done; this step is the one part of its device check never
 seen, on the emulator (one device) or on the phone.
 
@@ -69,8 +69,10 @@ reason it is left to the widget test.
 
 # Evidence
 
-- `{keepclone}/screenshots/phone-checks-dcb097b.md`,
-  *Phone batch (2026-09-27)*: F148 step 12, Findings 8 and 9
+- The phone batch at dcb097b (a debug build of main, Galaxy S23 with emulator-5554 as the second device, 2026-09-27),
+  F148 step 5: not shown. In the variant under *Context*, removing
+  `adb reverse` left the phone syncing through its open connection, so
+  the note was already gone. No frame was taken.
 - `F148`'s `50-result.md`, "Emulator step for the next APK batch", 5
 - `mobile/lib/notes/editor/note_editor_screen.dart:846-866` at ff4cfbc8
 - `mobile/test/notes/editor/note_editor_screen_test.dart:1191`

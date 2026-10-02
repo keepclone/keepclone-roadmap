@@ -99,8 +99,12 @@ than the removal's own delete takes.
 
 # Evidence
 
-- The device batch at dcb097b, `phone-checks-dcb097b.md`, Findings 1
-  and its U018 step 7 row; the frames above
+- The device batch at dcb097b (a debug build of main, emulator-5554,
+  2026-09-27), U018 step 7 at 16 kbit/s: for about 60 s the sync screen
+  read "Uploading your changes to the server" with no *Pictures waiting
+  to go out* section, then settled on its own. Not proven which
+  transfer it was. The frames above are in
+  `{keepclone}/screenshots/dcb097b`
 - `B138`'s `50-result.md`, Follow-up (the watch item); `U018`'s
   `30-plan.md` Risks ("The arrow never settles") and `50-result.md`
   step 7

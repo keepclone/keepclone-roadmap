@@ -73,12 +73,11 @@ write-ahead log from being read as a new database's own.
 "keystroke-over-a-session-<pid>-<n>.sqlite" under `temp_dir()`) is
 also T094's measurement, cross-built for arm64 and run over `adb` with
 `TMPDIR=/data/local/tmp`. The device batch at dcb097b saw each run
-leave its files there on the emulator (`phone-checks-dcb097b.md`,
-Findings 5), and the phone steps carry a by-hand `rm` of
-`keystroke-over-a-session-*` for it. Its `what_a_view_costs_at_scale`
-builds databases of 1,000 and 10,000 notes, so what one run leaves on
-a phone is not small. The same guard covers it; the
-criterion below makes the device run part of what is checked.
+leave its files there on the emulator, and its phone steps ran a
+by-hand `rm` of `keystroke-over-a-session-*` for it. Its
+`what_a_view_costs_at_scale` builds databases of 1,000 and 10,000
+notes, so what one run leaves on a phone is not small. The same guard
+covers it; the criterion below makes the device run part of what is checked.
 
 ## Shapes (for preparation)
 
@@ -140,5 +139,8 @@ fail.
   `keepclone-sync-*`, 1,798 `keepclone-storage-*`, 1,115
   `keepclone-live-*`; `/` at 94%.
 - The helpers at the lines above, at e185e52.
-- The device batch at dcb097b, `phone-checks-dcb097b.md`, Findings 5
-  and its T094 step 3 (the by-hand tidy-up).
+- The device batch at dcb097b (a debug build of main, 2026-09-27): on
+  emulator-5554 each run left its `keystroke-over-a-session-*.sqlite`
+  files in `TMPDIR`; on the Galaxy S23, five runs left
+  twenty, removed by hand with `adb shell rm -r /data/local/tmp/t094
+  /data/local/tmp/keystroke-over-a-session-*`.

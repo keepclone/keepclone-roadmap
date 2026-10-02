@@ -61,9 +61,11 @@ be scrolled clear of the system bars at font scale 2.0.
 
 # Evidence
 
-- `{keepclone}/screenshots/dcb097b/phone-B145-10-review-largest-font-scrolled.png`
-  (the last line under the bar) and `phone-B145-10-review-largest-font.png`
-- `{keepclone}/screenshots/phone-checks-dcb097b.md`,
-  *Phone batch (2026-09-27)*, B145 step 10 and Finding 7
+- The device batch at dcb097b (a debug build of main, Galaxy S23, 2026-09-27), B145 step 10: at `font_scale` 2.0 the
+  review is readable and scrolls to *Got it*, but its last line
+  ("…stops coming back.") ends under the navigation bar even fully
+  scrolled. Frames in `{keepclone}/screenshots/dcb097b`:
+  `phone-B145-10-review-largest-font-scrolled.png` (the last line under
+  the bar) and `phone-B145-10-review-largest-font.png`
 - `mobile/lib/sync/copy_review_screen.dart:24, 402-403, 464-465` at
   ff4cfbc8

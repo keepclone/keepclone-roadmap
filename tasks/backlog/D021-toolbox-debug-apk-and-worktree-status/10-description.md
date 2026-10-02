@@ -68,14 +68,18 @@ doc/toolbox.md, at ff4cfbc8:
     --test keystroke_over_a_session ...': the host run only
   693-717 the cargo ndk row: builds the binding's library, not a test
     binary
-the device steps (phone-checks-dcb097b.md, outside the repository;
-  T094's route test_binary_over_adb):
+the device steps, as run on the phone batch at dcb097b (T094's route
+  test_binary_over_adb):
   the binary cross-built for aarch64-linux-android (release), then
   adb push .../t094-keystroke_over_a_session-dcb097b-arm64 \
     /data/local/tmp/t094
+  adb shell chmod 755 /data/local/tmp/t094
   adb shell env TMPDIR=/data/local/tmp /data/local/tmp/t094 \
     what_a_view_costs_at_scale --ignored --exact --nocapture \
     --test-threads=1
+  five runs, one after another; then the tidy-up
+  adb shell rm -r /data/local/tmp/t094 \
+    /data/local/tmp/keystroke-over-a-session-*
 after T090: the by-hand `rm` of keystroke-over-a-session-* is no
   longer needed (T090's result); the binary's own `rm` still is
 ```
@@ -119,6 +123,9 @@ accept from an agent's worktree.
   `task-execute-B081`, `task-execute-T068`, `review-B087`,
   `review-B076` (`cairn friction store`).
 - `doc/toolbox.md:520-538, 772, 816-845` (at 0cddf6b)
-- `T090`'s `30-plan.md`, Open to veto row 7, 2026-09-27; `T094`'s
-  device steps in `phone-checks-dcb097b.md` (outside the repository)
+- `T090`'s `30-plan.md`, Open to veto row 7, 2026-09-27
+- `T094`'s device steps under *Widened*, as run on the phone batch at
+  dcb097b (Galaxy S23, 2026-09-27); raw output of the
+  five runs, `T094-phone.txt` and `T094-phone-run2.txt` to
+  `T094-phone-run5.txt`, in `{keepclone}/screenshots/dcb097b`
 - `doc/toolbox.md:212-266, 693-717` (at ff4cfbc8)

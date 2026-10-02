@@ -225,7 +225,7 @@ if one is at hand. The phone run is by hand where a device is at hand
 | 4 | `editor_write_cost`'s tmpfs arms ask the guard for `/dev/shm` directly instead of rewriting `/tmp/` | keep the rewrite, guard the rewritten path | the rewrite is what left files in `/dev/shm` uncleared; asking for the directory is the same line count |
 | 5 | A killed run still leaves its files; no sweep | sweep files whose pid is dead at the first helper call | the criteria are pass or fail; the toolbox line says where to look |
 | 6 | The acceptance counts in an empty `TMPDIR`, not `/tmp` before and after | the original count | other checkouts write to `/tmp` during the run; two prefixes do not start `keepclone-` |
-| 7 | The device check is by hand, not in the gate; the historic `phone-checks-dcb097b.md` is not edited | edit the page | the cross-built test binary has no toolbox row; the page records what ran |
+| 7 | The device check is by hand, not in the gate; the dcb097b batch's check page is not part of the change | edit that page | the cross-built test binary has no toolbox row |
 
 ## Risks
 
