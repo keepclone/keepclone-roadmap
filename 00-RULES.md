@@ -73,9 +73,8 @@ check:  "roady task check, and .githooks/pre-commit, which runs it"
 
 `organize` moves each task named on its command line, or every task that
 is out of place when none is named, and moving a task already in its tier
-does nothing. It is the only roadmap command with no precondition on the
-working tree: it follows an uncommitted status edit, which is how the two
-land in one commit.
+does nothing. It has no precondition on the working tree: it follows an
+uncommitted status edit, which is how the two land in one commit.
 
 The archive is where a finished task's text stops being edited, which is
 what makes it the guard's boundary. Living task files are scanned like
@@ -90,28 +89,56 @@ One source of truth. Not derived from commit footers — `git log` is an
 event store and status is state, and rebases rewrite events. The
 `Closes <ID>` footer is a cross-check, never a source.
 
+`roady task start <ID>` sets `in-progress` — from ready, review, blocked
+or in-progress already — and commits that task's directory alone in the
+store. It reads the tier as well as the status: a backlog task, or a
+directory in `backlog/` whatever its status says, is refused, naming
+`roady task ready <ID>`; a final status, or a directory in `archive/`,
+is refused as finished. Every task it takes is in the working set
+already, so it never moves a directory, and a refusal writes nothing.
+
+`ready` and `review` commit the same way, and move a directory found
+out of its tier even when the status is already the one asked for:
+`roady task ready <ID>` is the repair for a task left in `backlog/`.
+
 `roady task accept <ID>` performs the whole transition — status to `done`,
-move to the archive, amend onto the task's tip commit — and refuses unless:
+move to the archive, both committed in the store — and lands the task's
+branch on `main`. It refuses unless:
 
 ```yaml
 - status is review
 - the tip commit is not reachable from main
-- the working tree holds nothing else uncommitted, an untracked file
+- the working tree holds nothing uncommitted, an untracked file
   included
+- HEAD is a branch, and not behind main
+- the worktree's home branch exists, is checked out nowhere else, and
+  fast-forwards onto the task's branch
 ```
 
-An amend folds in whatever is staged, so the only tree in which what it
-folds in is known is an empty one. Every precondition is answered before
-the first write, so a refusal leaves the repository exactly as it found
-it, and exits 2 — an answer, not a failure.
+A tree with changes in it is one where "the tip commit is the work"
+cannot be checked. Every precondition is answered before the first
+write, so a refusal leaves both repositories exactly as it found them,
+and exits 2 — an answer, not a failure.
 
-A branch where no commit carries `Closes <ID>` **warns and proceeds**. A
-cross-check that blocked would be a second source of truth, which is the
-thing being avoided.
+Work `main` already holds is the exception. Where `HEAD` has nothing
+ahead of `main`, `roady task accept <ID> --sha <repo>@<hash>` records
+it: at least one entry names this repository, each that does names its
+commit by its hash — seven or more hex characters the commit's hash
+begins with, never a branch, a tag or `HEAD~n` — and `main` contains
+each such commit. Nothing is merged, switched or deleted, so that path
+refuses only a status other than review and an entry it cannot verify,
+never an unclean tree.
 
-Amending is what keeps a status-only commit out of the history: the commit
-being changed has not reached `main` yet. The merge that follows is
-printed, addressed at the worktree holding `main`, and never run.
+A branch where no commit carries `Closes <ID>` **warns and proceeds**, and
+so do commits named by `--sha` where none carries it. A cross-check that
+blocked would be a second source of truth, which is the thing being
+avoided.
+
+Landing only ever moves a pointer forward: `main` fast-forwards onto the
+branch, the worktree returns to its home branch, and the merged branch
+is deleted. A branch that cannot fast-forward is refused, never rebased.
+The store's commit is roady's own rather than an amend, because the
+commit that did the work is in another repository.
 
 ---
 
@@ -208,14 +235,16 @@ never:
     fields it knows and leaves the rest empty: a default score cannot
     be told apart from a judged one.
   - >-
-    stage what it wrote. `organize` stages a rename, because both
-    sides staged is what makes it a rename; nothing else here touches
-    the index, and two new files show up in `git status` anyway.
+    stage or commit outside its own paths. `organize` stages a rename,
+    because both sides staged is what makes it a rename; `new`,
+    `ready`, `start`, `review` and `accept` commit their one task's
+    directory in the store, limited by pathspec, so what another
+    worktree has staged stays staged.
   - >-
-    commit or push on the maintainer's behalf. `task accept` amends a
-    commit the maintainer already made, on a branch that has not
-    reached `main`, and prints the merge rather than running it: no
-    commit of its own, and nothing leaves the machine.
+    commit or push on the maintainer's behalf. A store commit is made
+    as roady, the identity in `roady.yml`; in the worked repository
+    `task accept` only moves pointers forward and deletes the merged
+    branch, and nothing leaves the machine.
 ```
 
 `cairn` is read-only over the roadmap entirely, and `roady` except for

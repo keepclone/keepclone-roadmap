@@ -157,7 +157,8 @@ Execution cannot continue.
 
 The reason MUST be documented in `40-log.md`.
 
-The task SHOULD return to `in-progress` once the blocker has been resolved.
+The task SHOULD return to `in-progress` once the blocker has been resolved,
+through `roady task start <ID>`.
 
 ---
 
@@ -524,11 +525,13 @@ A reviewer SHOULD verify:
 
 If changes are required:
 
-* move task back to `in-progress`
+* move task back to `in-progress`, through `roady task start <ID>`
 
 Only accepted work MAY transition to `done`, and `roady task accept
-<ID>` performs that transition — status, archive and the amend onto the
-branch's tip commit — then prints the merge for the maintainer to run.
+<ID>` performs that transition — status and archive, committed in the
+store — and lands the branch, fast-forwarding `main` onto it. Work
+`main` already holds is recorded with `--sha <repo>@<hash>` instead,
+and nothing is merged.
 
 ---
 
@@ -568,7 +571,9 @@ Allowed transitions:
 ```
 backlog
     → ready
-    → in-progress          (a small task executed without a separate prepare pass)
+    → in-progress          (a small task executed without a separate
+                            prepare pass, still through ready: `roady
+                            task start` refuses backlog)
     → cancelled
     → deprecated
 
