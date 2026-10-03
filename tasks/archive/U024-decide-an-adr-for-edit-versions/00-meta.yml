@@ -1,6 +1,6 @@
 id: U024
 title: "Decide that the rule for edits typed on an older version gets an ADR"
-status: review
+status: done
 epic: E02
 milestone: v2.1
 abstract: >-
