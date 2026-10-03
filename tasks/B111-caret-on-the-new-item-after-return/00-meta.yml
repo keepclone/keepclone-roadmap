@@ -23,4 +23,4 @@ created: 2026-09-24
 updated: 2026-10-03
 ai_confidence: 5
 ai_confidence_reason: >-
-  Grounded at 44dc3fab and re-read at 16f43eca (the gap unchanged); reproduced on 2026-10-03 on the emulator with the read-back delayed. The maintainer picked A1 and took V1-V9 on 2026-10-03, and ADR-0043 r5 records the rule; B084 has landed, so nothing orders it.
+  Grounded at 44dc3fab and re-read at 16f43eca (the gap unchanged); reproduced on 2026-10-03 on the emulator with the read-back delayed. The maintainer picked A1 and took the defaults V1-V9 on 2026-10-03, and ADR-0043 r5 records the rule; B084 has landed, so nothing orders it.

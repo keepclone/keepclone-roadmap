@@ -1,8 +1,8 @@
 # Plan: B111
 
 Prepared 2026-09-27 against main `44dc3fab`, the maintainer away.
-**Decided by the maintainer on 2026-10-03: A, as A1**, and V1-V9 taken
-as written. The same session recorded the rule as ADR-0043 r5: a caret
+**Decided by the maintainer on 2026-10-03: A, as A1**, and the
+defaults V1-V9 below, put to them in plain words the same day. The same session recorded the rule as ADR-0043 r5: a caret
 the app keeps across a remote edit is a marker the core holds. The
 section below keeps the options and why the others lost.
 
@@ -89,7 +89,7 @@ A_the_answer_carries_a_token:          # recommended
     (bindings.md, "api.rs and the two generated halves are a serial
     merge point"); B084 has landed, so this one lands alone and
     waits for no other
-  shape_inside_A (default taken, open to veto as V1):
+  shape_inside_A (A1 taken by the maintainer, 2026-10-03):
     A1_one_answered_anchor_per_note: >-
       every Edited that answers a caret carries a token; the core keeps
       at most one such anchor per open note, the next answer's
@@ -306,7 +306,7 @@ mobile/doc/architecture/editor.md:
   message changes in this task.
 - Nothing under `frontend/`.
 
-## Open to veto (defaults taken)
+## Defaults (taken by the maintainer, 2026-10-03)
 
 | # | Default | Why |
 |---|---|---|
