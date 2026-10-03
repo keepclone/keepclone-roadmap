@@ -1,6 +1,6 @@
 id: B188
 title: "Place notes where expected beside one ordered by another program"
-status: backlog
+status: deprecated
 epic: E11
 milestone: v2.1
 abstract: >-
@@ -18,7 +18,7 @@ consistency: 5
 derives_from:
   - ADR-0015
 created: 2026-09-27
-updated: 2026-09-27
+updated: 2026-10-03
 ai_confidence: 2
 ai_confidence_reason: >-
   Drafted from B085's preparation (Boundaries and Risks, at ff4cfbc8) and a read of rank.rs, views.rs and rank_above_every_note at eb105d44, widened by B085's result for the (None, None) move, whose reachability from a shell is unchecked; no test shows a case, the checklist's reading was not read at the line, and the one reading every path should share is a choice U021 may make for it. A test per reader and U021's answer raise it.

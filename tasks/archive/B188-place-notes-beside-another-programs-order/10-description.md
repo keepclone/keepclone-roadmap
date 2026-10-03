@@ -12,6 +12,14 @@ meant for the top lands among the other notes instead. A move that names
 no neighbouring note also puts the note in the middle of the order,
 whatever the account holds.
 
+**Deprecated, 2026-10-03.** `U021` was decided: every note has a rank,
+as a guarantee of the data model, and the core ranks a pulled note
+whose rank is missing or one it would never mint (ADR-0015 r4). No
+foreign rank then survives a pull, so none of the readings below can
+occur. Its one other part, a move naming neither neighbour, moves into
+`U023` unchanged, which builds the guarantee. The readings below stay
+as the record of what a foreign rank did.
+
 # Context
 
 Found in `B085`'s preparation, 2026-09-27 (its `30-plan.md`,

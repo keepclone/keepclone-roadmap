@@ -91,6 +91,34 @@ notes and copies always get a place), but admits pulled ones as in B.
 **Against Keep.** Keep has no note without a place: its order is the
 service's, and every note is in it from the moment it exists.
 
+## Answered by the maintainer on 2026-10-03
+
+**A, as a guarantee of the data model.** Every note has a rank from
+the commit that creates it: every path that creates a note writes one
+(a new note, a conflict copy, the "Keep mine" copy, a future importer,
+which may place notes where it likes but must rank them). When a pull
+is applied, a note whose rank is missing, or one the core would never
+mint (empty, outside `a`-`z`, ending in `a`), is given one, before
+every ranked note. Nothing past the intake meets a note without a
+usable rank, and the core's rank becomes a plain string.
+
+What changed the answer: no other build of this app exists and none
+has shipped, so only another program on the same account can write a
+note without a rank. The cost argued against A above (a write nobody
+asked for, sent back once per device) only arises for such a note, and
+`U023`'s answer (a change of place is not an edit) keeps the repair
+out of the Last edited sort. Read as a stand-in at the view, a missing
+rank stays a second case in every reader; held as a record that cannot
+be applied, the note disappears for the person. Both rejected.
+
+The middle and B are rejected with them. `B188` (foreign ranks) is
+absorbed: the intake repair removes every symptom it lists, and its
+move naming neither neighbour moves with it. The implementation is
+folded into `U023`, which it depends on.
+
+Recorded in ADR-0015 (r4, "Every note has a rank", its 2026-10-03
+revision), with `depends_on: ADR-0039#r22`.
+
 # Goal
 
 The maintainer's answer, recorded where the ordering rule lives, and

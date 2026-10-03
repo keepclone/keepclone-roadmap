@@ -1,0 +1,23 @@
+id: U021
+title: "Decide that every note has a place in the manual order"
+status: done
+epic: E11
+milestone: v2.1
+abstract: >-
+  It was settled earlier (F026) that every note has a place in the manual order, but the core accepted notes without one, showed them at the top of Notes above the notes the person arranged, and could make one itself. The maintainer decided on 2026-10-03 that every note has a place as a guarantee of the data model: every path that creates a note ranks it, and the core ranks a pulled note that arrives without a usable rank. Recorded in ADR-0015; U023 builds it.
+components:
+  - core
+depends_on: []
+impact: 3
+confidence: 5
+ease: 5
+ICE: 75
+evidence_confidence: 8
+consistency: 4
+derives_from:
+  - ADR-0015
+created: 2026-09-27
+updated: 2026-10-03
+ai_confidence: 5
+ai_confidence_reason: >-
+  Every open question was put to the maintainer and answered on 2026-10-03; the answer is recorded in ADR-0015 and checked against ADR-0039, which the same pass revised for U023.
