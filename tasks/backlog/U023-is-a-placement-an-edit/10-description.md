@@ -25,6 +25,11 @@ at intake is only harmless once a rank write leaves the edited time
 alone, and both change the same rank writes. The question as it was put
 follows unchanged, then the answers, then what was absorbed.
 
+**Builds on `T112`** (filed 2026-10-03): a note's registers become
+typed fields there, the rank an `Option<Rank>` that only a mintable
+rank can fill. This task turns it into `Rank`, and a stored edited
+time, if preparation chooses one, is a typed field added beside it.
+
 # Context
 
 Found in `B085`'s review, 2026-09-27 (its `40-log.md`, Defect 1 and

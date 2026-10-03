@@ -1,17 +1,22 @@
 id: T112
 title: "Give a note's pin, archive, colour, place and dates types the compiler checks"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E07
+milestone: v2.1
+abstract: >-
+  A note's pin, archive, colour, place in the manual order, dates and copy origin are held in the core as a map from a key to one of three loose value types, so nothing ties a key to its type and every key may be missing; every reader decides again what a missing or wrong-typed value means. After this task each is a field of the note with its own type, decided once where the note is read, the meta map is a storage detail of the document crate alone, and U023's "every note has a place" becomes a type the compiler checks.
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 7
+ease: 5
+ICE: 175
+evidence_confidence: 9
+consistency: 5
+derives_from:
+  - ADR-0039
 created: 2026-10-03
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The shape was settled with the maintainer on 2026-10-03 (typed fields on Note, every register, no meta concept left in the model, before U023, an ADR-0039 revision with it) and the sites are counted at 4ccf9873; five questions stay open in the description (created_at, the copy origin, colour's type, the tests' raw write, the index's re-read). Answering them in preparation makes it a 4.

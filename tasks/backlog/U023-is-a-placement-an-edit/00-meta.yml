@@ -7,7 +7,8 @@ abstract: >-
   Dragging a note counts as editing it: sorted by last edited, the dragged note and every note the drop re-placed jump to the top and read as edited just now, and a note open during the drop gains an Undo that sends its card to the front; Keep leaves the edited time alone. A note can also lack a usable place in the manual order and stand above everything the person arranged, or make a drag beside it fail. The maintainer decided on 2026-10-03 that a move is not an edit and that every note has a place (U021, B188 folded in).
 components:
   - core
-depends_on: []
+depends_on:
+  - T112
 impact: 4
 confidence: 6
 ease: 4
