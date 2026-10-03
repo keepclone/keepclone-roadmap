@@ -30,7 +30,7 @@ The canonical source of truth is:
 
 A task lives in one directory, `<id>-<slug>/`, in one of the three tiers under `tasks/` that `00-RULES.md` defines.
 
-The status stored in `00-meta.yml` is the only record of it. The tier is derived from that status, never the other way round: `roady task organize` moves the directory, in the same commit as the status edit, and `roady task check` reports a task whose location and status disagree.
+The status stored in `00-meta.yml` is the only record of it. The tier is derived from that status, never the other way round: `roady task organize` moves the directory and commits nothing, naming what will — the task's next transition, or for a finished task a pathspec commit — so the move and the status edit land in one commit; and `roady task check` reports a task whose location and status disagree.
 
 To see the board by status, use `roady roadmap status`.
 
@@ -475,7 +475,8 @@ Immediately update `00-meta.yml` whenever:
 * status changes
 * milestone changes — through `roady task place <ID> --milestone v2
   --after F026`, which writes the field and the milestone's `tasks:`
-  order together; editing one by hand leaves the other behind
+  order together, and commits them; editing one by hand leaves the
+  other behind
 * epic changes
 * dependencies change
 * impact changes

@@ -76,6 +76,12 @@ is out of place when none is named, and moving a task already in its tier
 does nothing. It has no precondition on the working tree: it follows an
 uncommitted status edit, which is how the two land in one commit.
 
+`organize` commits nothing. It stages each move and prints a `left` line
+for it naming the task's next transition, which commits the task's
+directory in every tier — both sides of the move in that one commit. A
+task in a final status has no next transition, and its line says so and
+prints the pathspec commit that would.
+
 The archive is where a finished task's text stops being edited, which is
 what makes it the guard's boundary. Living task files are scanned like
 any other file; a path reference inside the archive is the record of what
@@ -215,6 +221,11 @@ Every write is a line edit, so field order, `>-` block scalars and the
 section comments recording why an order is what it is all survive
 untouched.
 
+`place` commits both, in one commit in the store, `chore(roadmap): place
+<ID>`: the list the task leaves, the list it joins, and its
+`00-meta.yml` when the milestone changes — only the files whose text it
+changed. A placement that changes no file commits nothing, and says so.
+
 The check reports **both directions** — a task naming a milestone that
 does not list it, and a milestone listing a task that names another, or
 none, or no task at all — one line each. There is no exception for a
@@ -238,14 +249,23 @@ never:
     stage or commit outside its own paths. `organize` stages a rename,
     because both sides staged is what makes it a rename; `new`,
     `ready`, `start`, `review` and `accept` commit their one task's
-    directory in the store, limited by pathspec, so what another
-    worktree has staged stays staged.
+    directory in the store, in every tier, and `place` the milestone
+    lists it changed and the task's `00-meta.yml` when the milestone
+    changes — each limited by pathspec, so what another worktree has
+    staged stays staged.
   - >-
     commit or push on the maintainer's behalf. A store commit is made
     as roady, the identity in `roady.yml`; in the worked repository
     `task accept` only moves pointers forward and deletes the merged
     branch, and nothing leaves the machine.
 ```
+
+Every writer says what it left. One that commits prints, under its
+commit line, what the commit carried and what git still shows under the
+paths it wrote and the task's directory; `organize` prints a `left` line
+per move. Each left file is named with what commits it — the task's next
+transition, or, where no roady command does, the pathspec commit that
+would.
 
 `cairn` is read-only over the roadmap entirely, and `roady` except for
 the commands named here, each of which states its preconditions and refuses rather than
