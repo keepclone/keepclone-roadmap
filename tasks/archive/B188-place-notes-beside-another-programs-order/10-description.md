@@ -13,12 +13,12 @@ no neighbouring note also puts the note in the middle of the order,
 whatever the account holds.
 
 **Deprecated, 2026-10-03.** `U021` was decided: every note has a rank,
-as a guarantee of the data model, and the core ranks a pulled note
-whose rank is missing or one it would never mint (ADR-0015 r4). No
-foreign rank then survives a pull, so none of the readings below can
-occur. Its one other part, a move naming neither neighbour, moves into
-`U023` unchanged, which builds the guarantee. The readings below stay
-as the record of what a foreign rank did.
+as a type, and a pulled note whose rank is missing or one the core
+would never mint is a bug, logged and held (ADR-0015 r4); `T112` builds
+it. No foreign rank then reaches a reader, so none of the readings
+below can occur. Its one other part, a move naming neither neighbour,
+moves into `U023` unchanged. The readings below stay as the record of
+what a foreign rank did.
 
 # Context
 

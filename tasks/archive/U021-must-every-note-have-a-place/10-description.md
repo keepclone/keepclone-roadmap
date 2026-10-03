@@ -117,7 +117,15 @@ move naming neither neighbour moves with it. The implementation is
 folded into `U023`, which it depends on.
 
 Recorded in ADR-0015 (r4, "Every note has a rank", its 2026-10-03
-revision), with `depends_on: ADR-0039#r22`.
+revision).
+
+**Refined the same day.** Typing the note's registers (`T112`) made
+the maintainer choose one rule for every broken stored field: a pulled
+note without a valid rank is a bug, logged as an error and held
+(ADR-0024), not repaired at intake. The rank is a required type, and
+`T112` builds it all; `U023` keeps only its own change. ADR-0015 says
+the final form; its edge to ADR-0039 r22, which existed for the
+repair, became one to ADR-0024.
 
 # Goal
 

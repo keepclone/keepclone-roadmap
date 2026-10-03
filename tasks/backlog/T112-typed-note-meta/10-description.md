@@ -6,18 +6,19 @@ A note's pin, archive, colour, place in the manual order, dates and
 copy origin are held in the core as a map from a key to one of three
 loose value types, so nothing ties a key to its type and every key may
 be missing. Every reader decides again what a missing or wrong-typed
-value means, which is how a note without a place, or with a place
-stored as an empty text, came to be handled in a dozen spots. For the
-developer: after this task the compiler says what each field is, and
-U023's "every note has a place" becomes `rank: Rank`, not a convention.
+value means, which is how a note without a place in the manual order
+came to stand above everything the person arranged, and to be handled
+in a dozen spots. For the developer: after this task each is a field of
+the note with its own type, a note always has a place and a creation
+date, and a stored note that breaks that is a bug the device logs and
+holds, not a case every reader handles.
 
 # Context
 
 Raised by the maintainer on 2026-10-03, while settling `U021` and
 `U023`: the meta registers are key-value pairs that lose the domain's
-semantics, which is why a rank surfaces as optional. Agreed in the same
-session: every meta key gets a type, not the rank alone, since each
-would surface as a similar issue later.
+semantics, which is why a rank surfaces as optional. Settled in the
+same session, in several rounds (below).
 
 ```yaml
 read at 4ccf9873:
@@ -32,77 +33,102 @@ read at 4ccf9873:
   writes: NoteWrite::Meta { key, value: Option<MetaValue> }, and
     Account::set_note_meta (account/notes.rs:664) - Rank -> Bool(true)
     compiles
+  created_at: written by CreateNote alone (account/notes.rs:262); a
+    conflict copy inherits it; the list reads a missing one as 0
+    (views.rs:216)
+  forked_from + copy_cause: written together, by fork.rs:189-193 alone;
+    copy_cause is "horizon" or "deleted_elsewhere"
   uses of MetaKey:: / MetaValue:: outside tests, per file:
     account/notes.rs 13, model.rs 10, note_index.rs 9, fork.rs 8,
     views.rs 8, application.rs 7, loro/document.rs 6,
     editor/content.rs 4, application/notes.rs 4, copies.rs 3,
     checklist.rs 2, attachments.rs 2, five files with 1
-  keepclone-sync/src/note_index.rs:334 the device-local index stores
-    each Note as serde JSON (T027): its shape changes with Note's
 ```
 
-**Settled in the session (2026-10-03).**
+## Settled with the maintainer, 2026-10-03
 
 ```yaml
-the edge:   the Loro meta map stays as it is (a CRDT map holds whatever
-            any writer put there; the server cannot check a ciphertext).
-            The note is converted once, when the document is read, into
-            typed fields; writes go through a typed enum
-            (SetPinned(bool), SetRank(Rank), ...), never key + value
-all keys:   every register gets its type, not the rank alone
 no meta:    "meta" is how the document stores its last-writer-wins
-            registers, not a concept of the domain. Note carries
-            pinned, archived, colour, rank, trashed_at, created_at,
-            show_checkboxes and the copy origin as its own fields, with
-            no meta map or struct; MetaKey, MetaValue and the register
-            names are private to the document crate's Loro adapter
-Rank:       a newtype only rank_between or a check of a stored value
-            can make, so a rank this build would never mint (empty,
-            outside a-z, ending in 'a') cannot exist past the edge
-order:      this task first, no behaviour change; U023 then turns
-            rank: Option<Rank> into Rank with the intake repair, and,
-            if it stores the edited time, adds that field here
-record:     an ADR-0039 revision lands with this task: the meta
-            registers are converted into typed fields at the edge,
-            each with its rule for a missing or wrong-typed value
+            registers, not a concept of the domain. Note has no meta
+            map or struct; each register is a field of its own. MetaKey,
+            MetaValue and the register names are private to the document
+            crate's Loro adapter
+the edge:   the Loro map stays (a CRDT map holds whatever a writer put
+            there; the server cannot check a ciphertext). The stored
+            document is converted once, when it is read, into the typed
+            Note; writes go through a typed enum (SetPinned(bool),
+            SetRank(Rank), ...), never a key and a value
+one rule:   a stored note that breaks its types is a bug: logged as an
+            error and the record held (ADR-0024), never repaired or
+            read as a default. Colour alone is excepted (ADR-0033 r5)
+no data:    nothing has shipped; a device or emulator wipes its app
+            data. No migration, no reading of older shapes, the
+            note index's JSON included
+order:      this task before U023; a stored edited time, if U023
+            chooses one, is a field added here
 ```
-
-The rule per field, as proposed in the session (the preparation
-confirms each against what the readers do today, since this task
-changes no behaviour):
 
 ```yaml
-absent means the domain's default:
-  pinned, archived, show_checkboxes: false
-  colour: the default colour
-  forked_from + copy_cause: not a copy (one Option<CopyOrigin>?)
-absent has a meaning of its own:
-  trashed_at: Option<Timestamp>, not in the trash
-must exist:
-  rank: Option<Rank> here; U023 makes it Rank
-  created_at: what a note without one reads as today - to check
-wrong type under a known key: read as absent, the way meta() does now
+the fields:
+  pinned, archived, show_checkboxes: bool, always present in the model;
+    the stored form may encode false by leaving the register out, and
+    reads an absent one as false. Any other value: held
+  colour: Colour, as ADR-0033 says - Default (absent), a hex
+    (#RRGGBB, the light value), or Unreadable(String) kept and re-sent
+    verbatim and painted as nothing; never held
+  rank: Rank, required (ADR-0015 r4) - a newtype only rank_between or
+    a check of a stored value makes; absent, empty, outside a-z or
+    ending in 'a': held
+  created_at: Timestamp, required; absent or not an integer: held
+  trashed_at: Option<Timestamp>; absent is "not in the trash"; not an
+    integer: held
+  copy: Option<CopyOrigin { of: NoteId, cause: CopyCause }>, CopyCause
+    = Horizon | DeletedElsewhere; stored as two registers renamed
+    copy_of and copy_cause (from forked_from); absent both is "not a
+    copy"; one without the other, or an unknown cause: held
 ```
+
+## Taken over from U023 (U021's answer, B188)
+
+`U021` decided that every note has a rank (ADR-0015 r4); with the rank
+required here, the rest follows from the type, and `U023` keeps only
+its own change. What the type removes, read at eb105d44:
+
+```yaml
+views.rs:196-200        a note with no rank stands first, by id
+account/notes.rs:1021   rank_above_every_note: rank_between(None,
+                        lowest).ok() - a refused lowest leaves the new
+                        note unranked
+keepclone-sync/src/fork.rs:302-330  the conflict copy: the same .ok()
+a pulled note           admitted with its rank absent or not text
+B085 (done)             a drop beside unranked notes ranks the whole
+                        unranked run: unreachable once every rank is
+                        valid, so it goes
+B188 (deprecated)       a foreign rank sorted as text, a move beside it
+                        answering Internal, "" read as no bound: none
+                        can reach a reader past the edge
+```
+
+With every stored rank one the core can mint against,
+`rank_between(None, lowest)` should not fail; preparation shows it, and
+an `.ok()` that swallows a refusal goes.
 
 ## Open questions
 
-- `created_at`: is it written on every creating path today, and what
-  should a note without one read as?
-- `forked_from` and `copy_cause`: one `Option<CopyOrigin>`, or two
-  fields, given that one can be written without the other?
-- Colour: a `Colour` type (ADR-0033's hex) or `String` for now?
-- Tests that write a malformed register (`set_note_meta(.., Rank,
-  None)` and the like) need a raw write at the document edge, kept out
-  of the core's public surface: where it lives.
-- The index's JSON changes shape: confirm that a row which no longer
-  decodes is re-read from the record (T027's miss path), so no
-  migration is needed.
+- Where the hold is raised: the conversion fails with an error the
+  pull's apply already treats as "cannot apply" (ADR-0024 r5: the
+  owning domain declares it), or a new one. And what a note held this
+  way shows the person, if anything, beyond ADR-0024's "What the user
+  sees".
+- The one test of a broken stored note needs a document written past
+  the types (raw Loro), in test support only, never in the core's
+  public surface: where it lives.
 
 # Goal
 
-Every reader of a note's registers gets a typed field with one meaning,
-decided once at the document edge, and no writer can store a value of
-the wrong type under a key.
+A note's registers are fields with one type and one meaning each, every
+note has a rank and a creation date, and a stored note that breaks
+those types is logged and held, never read as a guess.
 
 # Acceptance Criteria
 
@@ -111,24 +137,28 @@ the wrong type under a key.
   crate's Loro adapter (no use in `keepclone-sync` or
   `keepclone-core`).
 - Writes name the field with a value of its type; a wrong-typed write
-  does not compile.
-- `Rank` can only be built by `rank_between` or by checking a stored
-  value; a stored rank this build would never mint reads as `None`.
-- Each field's rule for an absent or wrong-typed stored value has a
-  test at the edge.
-- No behaviour changes: every existing core test passes unchanged in
-  what it asserts (fixtures may change how they build a note).
-- ADR-0039 carries a revision stating the typed edge and the rule per
-  field, its model naming "meta" as the storage of the registers; the
-  `Note` description in `core/doc/architecture/document.md` lists the
-  fields.
+  does not compile, and no test writes a broken register through the
+  core's API.
+- `rank: Rank` and `created_at: Timestamp` are required; every path
+  that creates a note (a new note, a conflict copy, the "Keep mine"
+  copy) supplies both, and the unranked branches in the views, a move
+  and B085's run are gone.
+- At the edge, per field: a pulled note with that field broken (the
+  rules above) is held and an error is logged; an absent `pinned`
+  reads `false`; an unreadable colour is kept verbatim and paints as
+  nothing.
+- ADR-0039 carries a revision: the typed note, "meta" as the storage of
+  the registers only, the rule per field and the one rule for a broken
+  note. `core/doc/architecture/document.md` lists the fields; the
+  paragraph on notes nobody placed in `application-api.md` goes.
 - The `cd core` gates in `CLAUDE.md` are clean.
 
 # Evidence
 
 - `keepclone-document/src/model.rs:642-733`,
-  `loro/document.rs:443-455`, `account/notes.rs:664-671`,
-  `keepclone-sync/src/note_index.rs:334` at 4ccf9873
-- `U021`'s answer and ADR-0015 r4 ("Every note has a rank"),
-  2026-10-03
-- `B188`'s readings of a foreign rank (archived), 2026-09-27
+  `loro/document.rs:443-455`, `account/notes.rs:262` and `:664-671`,
+  `views.rs:216`, `keepclone-sync/src/fork.rs:189-193` at 4ccf9873
+- ADR-0015 r4 and "Every note has a rank" (2026-10-03); ADR-0024 r5;
+  ADR-0033 r5
+- `U021`'s answer (archived); `B188`'s readings of a foreign rank
+  (archived), 2026-09-27

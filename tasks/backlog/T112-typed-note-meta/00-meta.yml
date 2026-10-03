@@ -4,19 +4,20 @@ status: backlog
 epic: E07
 milestone: v2.1
 abstract: >-
-  A note's pin, archive, colour, place in the manual order, dates and copy origin are held in the core as a map from a key to one of three loose value types, so nothing ties a key to its type and every key may be missing; every reader decides again what a missing or wrong-typed value means. After this task each is a field of the note with its own type, decided once where the note is read, the meta map is a storage detail of the document crate alone, and U023's "every note has a place" becomes a type the compiler checks.
+  A note's pin, archive, colour, place in the manual order, dates and copy origin are held in the core as a map from a key to one of three loose value types, so nothing ties a key to its type and every key may be missing; every reader decides again what a missing or wrong-typed value means, which is how a note without a place came to stand above everything the person arranged. After this task each is a typed field of the note, a note always has a place and a creation date, and a stored note that breaks its types is logged and held as a bug.
 components:
   - core
 depends_on: []
-impact: 5
+impact: 6
 confidence: 7
-ease: 5
-ICE: 175
+ease: 4
+ICE: 168
 evidence_confidence: 9
 consistency: 5
 derives_from:
   - ADR-0039
+  - ADR-0015
 created: 2026-10-03
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  The shape was settled with the maintainer on 2026-10-03 (typed fields on Note, every register, no meta concept left in the model, before U023, an ADR-0039 revision with it) and the sites are counted at 4ccf9873; five questions stay open in the description (created_at, the copy origin, colour's type, the tests' raw write, the index's re-read). Answering them in preparation makes it a 4.
+  The shape and every field's rule were put to the maintainer and answered on 2026-10-03 (no meta concept, one CopyOrigin, colour per ADR-0033, rank and created_at required, one rule: a broken stored note is logged and held), and the sites are counted at 4ccf9873. Two implementation questions stay open (where the hold is raised, where the raw-Loro test helper lives); neither changes the outcome. Preparation answering them makes it a 5.
