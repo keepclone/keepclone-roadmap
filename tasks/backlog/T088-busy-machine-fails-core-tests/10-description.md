@@ -61,18 +61,18 @@ is a false kill, not only a red gate. And 2.05 sits just past the 2x
 bound, so a loosened bound would have held this one; the loosen option
 has one more data point for it and none against.
 
+## Decided, 2026-10-03
+
+Decided: `#[ignore]` both guards into the measurement row, as B118's
+reopen guard, and carry each claim in the ordinary run by a pin that
+counts work rather than time (the maintainer, in the workflow retro of
+2026-10-03). T024's executor already pinned one such claim by counting
+decodes instead of timing. The same failure kept arriving from other
+tasks: B050, T072's review, B180 and the B109 measurement each read a
+red timing guard at a host load between 9 and 30.
+
 ## Open questions
 
-- **Ignore or loosen** (the maintainer's call):
-
-  | Option | For | Against |
-  | --- | --- | --- |
-  | `#[ignore]` both, as B118's reopen guard; deterministic pins carry the gate | The gate never answers the host's load; matches the existing precedent | A regression in cost shows only when someone runs the measurement row; each claim needs a pin that fails when the kept copy is bypassed |
-  | Loosen the bound (e.g. 2x -> 3-4x) and keep them in the gate | Still catches a gross regression (B117's base was 3.49x) | Still load-dependent, just less often; a looser bound may no longer catch the regression it was written for |
-
-  A third is possible — keep them in the gate but retry once, or read
-  the load and skip above a threshold — at the price of a test that
-  sometimes does not test.
 - **The reopen guard's bound in the measurement row** (1.3x) failed at
   load 18: in scope, or left to the row's ±30% advice?
 
@@ -86,9 +86,8 @@ somewhere that fails when it breaks.
 # Acceptance Criteria
 
 1. No non-ignored test in the core's ordinary suite asserts a wall-clock
-   bound that load alone can break — or, if loosening is chosen, the
-   bound is one the observed loaded runs (table above) stay inside, with
-   the margin stated.
+   bound that load alone can break; the timed guards run in the
+   measurement row.
 2. Each guard's claim — the tick decodes nothing of the open note late in
    a session; the count after a keystroke reads the open note from the
    kept copy — has a deterministic test in the ordinary suite, seen red

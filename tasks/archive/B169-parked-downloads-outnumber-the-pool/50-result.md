@@ -135,7 +135,7 @@ build:     a debug build of main at dcb097b, APK sha256
 device:    emulator-5554, on the machine-wide stack
 slow link: eth0 shaped with tc under adb root to 160 kbit/s; `adb emu
            network speed gprs` does not throttle this emulator
-frames:    {keepclone}/screenshots/dcb097b
+frames:    artifacts-dcb097b/
 ```
 
 - **Steps 1-3: done.** The APK installed; a fresh join of an account

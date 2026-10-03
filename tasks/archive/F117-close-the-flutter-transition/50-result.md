@@ -326,7 +326,7 @@ build:   a debug build of main at dcb097b, APK sha256
          49ddb8285e58a70e77deacd39daff07c54d334b9d2cbab5806b97138aeb924b1
 devices: Galaxy S23 (SwiftKey); emulator-5554 as the second
          device
-frames:  {keepclone}/screenshots/dcb097b
+frames:  artifacts-dcb097b/
 ```
 
 - **Step 1, the stack: done.** The branch had merged, so the stack was

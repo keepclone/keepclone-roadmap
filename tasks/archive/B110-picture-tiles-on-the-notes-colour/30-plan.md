@@ -147,7 +147,7 @@ state:  on A, a note with pictures, synced; C then holds the note while
         and is not the state wanted
 frames: on C, card and editor, Coral and Fog (the binding contrast
         swatch) in light and dark, and Default in both; adb screencap
-out:    {keepclone}/screenshots/B110-<short sha>/
+out:    artifacts-<short sha>/
 ```
 
 If a state cannot be reached on the device, the frames for it come
@@ -197,7 +197,7 @@ cairn arch check                               # no mobile finding beyond baseli
 grep -rn "import.*colour/" mobile/lib/notes/pictures/        # nothing
 grep -n "controlSurfaceOf" mobile/lib/notes/list/widgets/note_card.dart   # >= 1 line
 grep -n "controlSurfaceOf" mobile/doc/architecture/pictures.md    # >= 1 line
-ls {keepclone}/screenshots/B110-*/                 # the frames
+ls artifacts-*/                 # the frames
 ```
 
 ## Risks

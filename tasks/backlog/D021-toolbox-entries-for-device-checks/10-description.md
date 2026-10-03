@@ -126,5 +126,5 @@ accept from an agent's worktree.
 - `T094`'s device steps under *Widened*, as run on the phone batch at
   dcb097b (Galaxy S23, 2026-09-27); raw output of the
   five runs, `T094-phone.txt` and `T094-phone-run2.txt` to
-  `T094-phone-run5.txt`, in `{keepclone}/screenshots/dcb097b`
+  `T094-phone-run5.txt`, in `T094`'s `artifacts-dcb097b/`
 - `doc/toolbox.md:212-266, 693-717` (at ff4cfbc8)

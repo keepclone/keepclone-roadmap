@@ -95,7 +95,7 @@ release APK on a stack of its own). `adb shell input text` refuses
 non-ASCII; ü, Ü and ß were typed through Gboard's long-press popup
 (`input motionevent DOWN`, then MOVE/UP onto the accent). `#` needs
 `KEYCODE_POUND` (the device shell reads it as a comment). Frames under
-`screenshots/B084-70f34118/`. Restored afterwards: test note deleted
+`artifacts-70f34118/`. Restored afterwards: test note deleted
 forever, the four labels trashed and deleted forever, the dcb097b APK
 reinstalled with `install -r`, `reverse tcp:8080` in place, the list
 shows the golden-path account synced.

@@ -216,7 +216,7 @@ build:   a debug build of main at dcb097b, APK sha256
          49ddb8285e58a70e77deacd39daff07c54d334b9d2cbab5806b97138aeb924b1
 devices: Galaxy S23 (SwiftKey) and emulator-5554, on one
          account on the machine-wide stack
-frames:  {keepclone}/screenshots/dcb097b
+frames:  artifacts-dcb097b/
 ```
 
 - **Every keystroke lands while another device's many edits come in:

@@ -166,7 +166,7 @@ B131's criteria, as tests:
   attach, so the route was still mounted when it answered. They pin
   the order; they are not the red evidence.
 
-**Frames:** `{keepclone}/screenshots/B132-b78fd52`
+**Frames:** `artifacts-b78fd52/`
 — `light-default.png`, `light-coral.png`, `dark-default.png`,
 `dark-coral.png`: the editor with a pick held, the bar under the app
 bar. Rendered by a widget test with the app's themes; the test font
@@ -239,7 +239,7 @@ by:      the lead's agent
 build:   a debug build of main at dcb097b, APK sha256
          49ddb8285e58a70e77deacd39daff07c54d334b9d2cbab5806b97138aeb924b1
 device:  emulator-5554
-frames:  {keepclone}/screenshots/dcb097b
+frames:  artifacts-dcb097b/
 ```
 
 - **Step 1, a note with words: PASS.** The bar under the app bar, the

@@ -98,7 +98,7 @@ cannot show the clip or the hairline lying over a picture. Include a
 one-picture card, a three-picture row and a two-row collage.
 
 ```yaml
-out:   {keepclone}/screenshots/B108-<sha>/  # sha: the
+out:   artifacts-<sha>/  # sha: the
        # commit the frames are drawn from, short
 files: light.png, dark.png (more if a frame gets crowded), and the
        scratch test beside them, prefixed B108-
@@ -144,7 +144,7 @@ cd mobile && fvm flutter test test/notes/list/note_card_metrics_test.dart
 grep -rn "attachmentGridGap" mobile/lib mobile/test mobile/doc  # nothing (D1)
 grep -n "clipBehavior" mobile/lib/notes/list/widgets/note_card.dart  # one line
 git diff --stat main -- frontend core backend mobile/lib/core   # nothing
-ls {keepclone}/screenshots/B108-*/    # light and dark PNGs
+ls artifacts-*/    # light and dark PNGs
 ```
 
 The red runs of step 2 and step 3 are quoted in `40-log.md` with their

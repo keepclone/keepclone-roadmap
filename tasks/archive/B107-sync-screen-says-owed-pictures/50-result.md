@@ -107,7 +107,7 @@ mobile/test/sync/sync_screen_test.dart: eight widget tests of the section
   | The grep lines | as expected |
   | ADR-0032 / keepclone-sync / frontend diff against `0cddf6b` | empty |
 
-- **Frames:** `{keepclone}/screenshots/B107-c8c60b3`
+- **Frames:** `artifacts-c8c60b3/`
   (light offline, light account full, dark offline; two notes each).
   They come from a widget-test rendering, not the emulator.
 - **Phone steps:** none. The fake core covers the section, and the
@@ -172,7 +172,7 @@ by:      the lead's agent
 build:   a debug build of main at 26eabe0, APK sha256
          461aac5d51116b3d16fdd98ba1a854e723551fb84fd4b0cfcb24a382c685bcdd
 device:  emulator-5554
-frames:  {keepclone}/screenshots/26eabe0
+frames:  artifacts-26eabe0/
 ```
 
 Offline here is Wi-Fi and data switched off (`svc wifi`, `svc data`):

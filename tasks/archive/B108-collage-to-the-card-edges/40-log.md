@@ -61,7 +61,7 @@ and in `notes-list.md`.
 
 ## Frames
 
-`{keepclone}/screenshots/B108-8b372fb`: `light.png` and
+`artifacts-8b372fb/`: `light.png` and
 `dark.png` (the real `NotesListScreen`, 360 dp at 2x, nine cards: pinned
 and not, coloured and uncoloured, one/two/three/five pictures, one
 selected card with pictures, real JPEG bytes decoded by the app's own
@@ -94,7 +94,7 @@ grep -rn attachmentGridGap mobile/lib mobile/test mobile/doc   (nothing; exit 1)
 grep -n clipBehavior mobile/lib/notes/list/widgets/note_card.dart
   322:          clipBehavior: Clip.antiAlias,
 git diff --stat 2b14a55 -- frontend core backend mobile/lib/core   (nothing)
-ls screenshots/B108-8b372fb/   light.png dark.png (+ corners, scratch test)
+ls artifacts-8b372fb/   light.png dark.png (+ corners, scratch test)
 ```
 
 The gate's `git diff --stat main` was run against `2b14a55`, which is

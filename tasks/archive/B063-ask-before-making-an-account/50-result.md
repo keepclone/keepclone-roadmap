@@ -117,7 +117,7 @@ devices screens' tests pass unchanged.
 Round 2 changed only tests and a doc, so the build and its frames still
 stand for ed6bec4d's code.
 
-Frames in `{keepclone}/screenshots/B063-ff4cfbc`.
+Frames in `artifacts-ff4cfbc/`.
 Gboard docked (`show_ime_with_hard_keyboard` 1) for steps 1-5, set back
 to 0 afterwards.
 

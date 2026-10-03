@@ -50,7 +50,7 @@ answer (`mobile/lib/notes/list/notes_destination.dart`,
 
 Reproduced on emulator-5554 with the debug APK of main 044e912, the
 build the maintainer walked, over nine ways of attaching a label
-(`40-log.md`, step 1; frames in `screenshots/B102-044e912/`,
+(`40-log.md`, step 1; frames in `artifacts-044e912/`,
 `B102-repro-<n>.png`): the view is empty exactly when the labelled
 note is archived, whichever came first; every path on a live note
 shows the note. The label filter admits only live, unarchived notes

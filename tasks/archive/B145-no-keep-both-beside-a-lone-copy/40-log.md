@@ -87,8 +87,8 @@ Rendered by a scratch widget test (not committed, deleted after) with
 Roboto and MaterialIcons loaded from the pinned SDK's material_fonts,
 at 1080x2400 physical and a device pixel ratio of 2.625, `AppTheme`
 light and dark, text scale 1.0 and 2.0; each at the top and scrolled to
-the end. 16 PNGs under `screenshots/B145-69df2bd/`, named
+the end. 16 PNGs under `artifacts-69df2bd/`, named
 `<gone|trashed>-<light|dark>-<1x|font2x>-<top|end>.png`.
 
 ## Lead, before accept
-- The lead amended the tip in agent1 (69df2bd -> 2b5d1bd): sync.md "Both notes kept" is said where two notes were on screen when it was pressed (the guard is evaluated at press time), and "Each is core commands" reworded. The frames stay under screenshots/B145-69df2bd/.
+- The lead amended the tip in agent1 (69df2bd -> 2b5d1bd): sync.md "Both notes kept" is said where two notes were on screen when it was pressed (the guard is evaluated at press time), and "Each is core commands" reworded. The frames stay under artifacts-69df2bd/.

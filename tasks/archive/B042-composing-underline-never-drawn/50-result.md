@@ -95,7 +95,7 @@ it — the read-only guard is a bare read-only `TextField` instead.
 
 ### Emulator (E0-E4)
 
-Frames in `{keepclone}/screenshots/B042-4e1429ee`.
+Frames in `artifacts-4e1429ee/`.
 Debug x86_64 APK of 58745c9f.
 
 | Step | Outcome | Frames |

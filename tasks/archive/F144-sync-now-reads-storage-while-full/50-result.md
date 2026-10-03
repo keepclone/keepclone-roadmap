@@ -145,7 +145,7 @@ sync_now_on_an_account_with_room_asks_what_a_due_pass_asks
 Walked in round 1, on `14fc68c8`; round 2 changed doc comments only.
 `emulator-5554`, a debug x86_64 APK of the branch, a new account on the
 branch's own stack (`keepclone-f144`, `http://10.0.2.2:8144`). Frames in
-`{keepclone}/screenshots/F144-14fc68c8`.
+`artifacts-14fc68c8/`.
 
 ```yaml
 before:     00-before.png — the dcb097b APK on the golden-path account

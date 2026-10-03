@@ -222,6 +222,8 @@ Should contain:
 * goals
 * acceptance criteria
 * evidence
+* open questions, until answered — under `# Open questions`, after
+  Context; an answered one moves into Context as `Decided: …`
 
 Should NOT contain:
 
@@ -311,12 +313,27 @@ reviewer needs is what is true now, plus what was learned and decided.
 
 Recommended sections:
 
-* Commit — the proposed message; the agent proposes, never commits
+* Commit — the message; the agent commits it only with the
+  maintainer's permission, and otherwise proposes it
 * Summary
 * Changes
 * Tests
 * Documentation
 * Follow-up
+
+---
+
+## Artifacts
+
+The store is a project-management record, not a file store. A task
+keeps its artifacts minimal: a few images that carry a decision may be
+committed. Anything else a task produces — videos, spike code, build
+outputs, measurement runs — is ignored by a `.gitignore` in the task's
+own directory, or kept somewhere better suited. The task records what
+each artifact showed and how to make it again; once its review is
+recorded, the artifact itself is not needed. `screenshots/` beside the
+checkouts is for material shown outside the work, such as a settled
+layout.
 
 ---
 
@@ -409,7 +426,7 @@ names evidence that either exists in the task directory or does not.
 | | Level | What produces it |
 | --- | --- | --- |
 | 5 | Settled | Every open question was put to the user and answered. Each answer was checked against `doc/adr/` and the architecture docs; where it contradicts one, the task names the ADR and says the change is intended. Acceptance criteria are testable. No design branch is left to the executor. |
-| 4 | Grounded | Grounded in the code and the docs, with no decision pending. What remains unknown is implementation detail that cannot change the outcome. |
+| 4 | Grounded | Grounded in the code and the docs, with no decision pending. What remains unknown is implementation detail that cannot change the outcome. A question closed by a default listed as open to veto lands here until the maintainer has read the list. |
 | 3 | Plausible | A real finding or request, but at least one open question could still move the scope or the shape of the result. Nothing contradicts the docs, and nothing confirms it either. |
 | 2 | Assumed | Drafted from a single source — a TODO, one sentence, an inventory row — without checking it against the code or the documentation. Intent is inferred. |
 | 1 | Speculative | Agent-proposed and never confirmed, or a design discussion abandoned with branches still open. |
@@ -418,7 +435,6 @@ names evidence that either exists in the task directory or does not.
 
 These are not guidance. A task that meets one cannot score above it:
 
-* no user interaction on this task — **3**
 * an unanswered question in `10-description.md` — **3**
 * contradicts an ADR without naming it — **2**
 

@@ -83,7 +83,7 @@ by:      the lead's agent (emulator); the maintainer (phone)
 build:   a debug build of main at e6a87a6, APK sha256
          1db3685b2b597c9f6f9ea8ba6c74050a45f133bfbd6bae0cb724d5acd3171cc8
 devices: emulator-5554; the Galaxy S23
-frames:  {keepclone}/screenshots/checks-e6a87a6 (emulator only)
+frames:  artifacts-e6a87a6/ (emulator only)
 ```
 
 - **Step 1, Archive, the drawer, back: PASS (emulator).** The drawer

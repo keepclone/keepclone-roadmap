@@ -115,7 +115,7 @@ say what happened, in whichever place ADR-0032 decides.
   2026-09-27), B169 steps 2-5: 19 pictures owed at 160 kbit/s, online
   throughout; for the first minutes the headline read "Offline. Your
   changes are saved on this device." Frames in
-  `{keepclone}/screenshots/dcb097b`:
+  `B169`'s `artifacts-dcb097b/`:
   `B169-sync-screen-unreachable.png`, `B169-5-count-over-time.txt`
 - `core/crates/keepclone-core/src/application/sync.rs:103-105` (at
   dcb097b): offline is either pass's last ending

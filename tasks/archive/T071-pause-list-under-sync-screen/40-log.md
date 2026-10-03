@@ -87,7 +87,7 @@ flickered on the way. `logcat -d -s flutter:*` carried the three
 start-up lines and no exception. The probe note was trashed and deleted
 forever before the network came back.
 
-Frames (`screenshots/T071-ca6cc0c6/`, the code tip; the docs commit
+Frames (`artifacts-ca6cc0c6/`, the code tip; the docs commit
 after it changes no code): 01-list-online, 02-new-note,
 03-list-offline-with-probe, 04-sync-screen, 05-editor-over-sync-screen,
 06-back-on-sync-screen, 07-list-on-return, 08-restored-dcb097b.

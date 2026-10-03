@@ -103,7 +103,7 @@ core/doc/architecture/application-api.md, mobile/doc/architecture/notes-list.md
   tests); codegen run twice, nothing moved; collision check silent;
   the doc grep prints nothing.
 - Emulator, debug APK of `651ae66`, the round-1 build (frames in
-  `screenshots/B102-651ae66/`): the `ug` label view draws the three
+  `artifacts-651ae66/`): the `ug` label view draws the three
   archived notes that carry `ug` under `Archive`, below `Others`; an
   archived card selected there is offered `Unarchive` and `Delete`
   only. B095 step 6 on that label view passes: back clears the
@@ -165,7 +165,7 @@ by:      the lead's agent
 build:   a debug build of main at 26eabe0, APK sha256
          461aac5d51116b3d16fdd98ba1a854e723551fb84fd4b0cfcb24a382c685bcdd
 device:  emulator-5554
-frames:  {keepclone}/screenshots/26eabe0
+frames:  artifacts-26eabe0/
 ```
 
 - **The `ug` label view: PASS.** The archived notes that carry `ug`

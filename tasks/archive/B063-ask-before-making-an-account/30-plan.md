@@ -63,7 +63,7 @@ docs: mobile/doc/architecture/auth.md - the SC "what routes on what"
 
 ## The rendering (made in preparation)
 
-Frames in `{keepclone}/screenshots/B063-ff4cfbc`, all
+Frames in `artifacts-ff4cfbc/`, all
 on emulator-5554 (1080x2400, Gboard docked):
 
 ```text

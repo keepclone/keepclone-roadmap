@@ -96,7 +96,7 @@ bound cuts them.
   2026-09-27), B169 steps 2-5: a fresh join owed 19 pictures on `eth0`
   shaped to 160 kbit/s. No tile filled for about 4 minutes, then about
   one every 80 s; letters typed meanwhile showed at once and in order.
-  Frames in `{keepclone}/screenshots/dcb097b`:
+  Frames in `B169`'s `artifacts-dcb097b/`:
   `B169-4-typing-tiles-grey.png`, `B169-5-list-filling-1.png`,
   `B169-5-list-filling-2.png`, `B169-5-count-over-time.txt`
 - `B169`'s `50-result.md` (`downloads_unbounded`) and `30-plan.md`

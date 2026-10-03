@@ -5,7 +5,7 @@
 Run on emulator-5554 with the debug APK of main 044e912, the build
 the maintainer walked. The device already held the reported state:
 label `ug` read "Nothing in ug" while Archive held one note, "1",
-carrying the `ug` chip (frames in `screenshots/B102-044e912/`:
+carrying the `ug` chip (frames in `artifacts-044e912/`:
 `B102-repro-0-ug-baseline.png`, `B102-repro-0-archive-baseline.png`).
 Each way of attaching a label was then tried on a note of its own,
 synced throughout, one frame each (`B102-repro-<n>.png`; 2a is
@@ -157,7 +157,7 @@ cairn arch check                                      10 notices (unused
 Built with the toolbox's `cargo ndk` row (main checkout's target) and
 `fvm flutter build apk --debug --target-platform android-arm64,android-x64`
 (the lead's protocol; the plan's checklist said release). Frames in
-`screenshots/B102-651ae66/`.
+`artifacts-651ae66/`.
 
 - Reproducing path: the device still held the state of the
   reproduction at 044e912 — notes "B102 repro 1" (path 1: archived,

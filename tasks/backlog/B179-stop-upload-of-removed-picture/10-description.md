@@ -101,7 +101,7 @@ than the removal's own delete takes.
   read "Uploading your changes to the server" with no *Pictures waiting
   to go out* section, then settled on its own. Not proven which
   transfer it was. The frames above are in
-  `{keepclone}/screenshots/dcb097b`
+  `U018`'s `artifacts-dcb097b/`
 - `B138`'s `50-result.md`, Follow-up (the watch item); `U018`'s
   `30-plan.md` Risks ("The arrow never settles") and `50-result.md`
   step 7

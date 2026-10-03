@@ -54,7 +54,7 @@ note_card_collage_test:
 
 The plan's device step was not run: the emulator was held by another
 agent's walk and this execution was told not to touch it or adb. Every
-frame in `screenshots/B110-941f06ac/` came from a throwaway widget test
+frame in `artifacts-941f06ac/` came from a throwaway widget test
 (the plan's own fallback) over the real `NoteCard` and
 `NoteEditorScreen`, with Roboto and Material Icons loaded from the
 pinned SDK; the test was deleted after the run and never committed.

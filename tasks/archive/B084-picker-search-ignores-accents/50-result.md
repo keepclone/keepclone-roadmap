@@ -101,7 +101,7 @@ before the rebase (on 44dc3fab): core 1445 -> 1451, mobile 1666 -> 1679
 Emulator walk (debug x86_64 APK of 70f34118, before the rebase, on
 emulator-5554; not repeated for round 2, which changes no Rust beyond a
 doc comment and in Dart only the sheet's notice; frames in
-`screenshots/B084-70f34118/`):
+`artifacts-70f34118/`):
 
 ```yaml
 1 labels made:  Zürich, Straße, Work; Zurzach trashed  02-labels-made

@@ -300,5 +300,5 @@ git diff --stat 0cddf6b -- ADR-0032 keepclone-sync frontend   empty
 
 Frames rendered again at the new tip, the same way (a throwaway widget
 test, deleted):
-`{keepclone}/screenshots/B107-c8c60b3`. `02` now reads
+`artifacts-c8c60b3/`. `02` now reads
 "waiting for space". The `B107-df94f9b` frames are out of date.

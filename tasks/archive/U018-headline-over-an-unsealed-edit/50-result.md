@@ -146,7 +146,7 @@ build:     a debug build of main at dcb097b, APK sha256
 device:    emulator-5554, on the machine-wide stack
 slow link: eth0 shaped with tc under adb root; `adb emu network speed
            gprs` does not throttle this emulator (measured at 37 MB/s)
-frames:    {keepclone}/screenshots/dcb097b
+frames:    artifacts-dcb097b/
 ```
 
 - **Step 1, the settled list: PASS.** The cloud with a check, no badge.

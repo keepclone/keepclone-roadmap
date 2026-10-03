@@ -103,7 +103,7 @@ by:      the lead's agent
 build:   a debug build of main at e6a87a6, APK sha256
          1db3685b2b597c9f6f9ea8ba6c74050a45f133bfbd6bae0cb724d5acd3171cc8
 device:  emulator-5554
-frames:  {keepclone}/screenshots/checks-e6a87a6
+frames:  artifacts-e6a87a6/
 ```
 
 - **The startup line: PASS.** `adb logcat -d -s flutter:*` after

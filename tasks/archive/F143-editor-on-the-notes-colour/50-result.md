@@ -77,7 +77,7 @@ registry:
   arch check with no mobile finding.
 
 Frames (by a throwaway widget test, not committed):
-`{keepclone}/screenshots/F143-4b82d19`. Coral in light
+`artifacts-4b82d19/`. Coral in light
 and dark, Default in dark and light, Fog in dark, Sand checklist with a
 row lifted in light and dark, and the colour sheet open over coral in
 light and dark. The bottom bar is in every frame.
@@ -112,7 +112,7 @@ by:      the lead's agent
 build:   a debug build of main at e6a87a6, APK sha256
          1db3685b2b597c9f6f9ea8ba6c74050a45f133bfbd6bae0cb724d5acd3171cc8
 device:  emulator-5554
-frames:  {keepclone}/screenshots/checks-e6a87a6
+frames:  artifacts-e6a87a6/
 ```
 
 - **Colour, then Coral: PASS.** Colour opens the palette over the

@@ -54,7 +54,7 @@ Per run, N = 1,000 (nothing owed / one picture owed):
 On emulator-5554 (x86_64 under KVM, not a phone) the same test gave
 10.8 / 13.4 ms and 190 / 193 ms in one run.
 
-Raw output, in `{keepclone}/screenshots/dcb097b`:
+Raw output, in `artifacts-dcb097b/`:
 
 ```text
 T094-phone.txt         run 1

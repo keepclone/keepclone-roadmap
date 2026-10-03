@@ -69,7 +69,7 @@ three and six pictures at both widths and three scales.
 
 ## Frames, and what the corners show
 
-`{keepclone}/screenshots/B108-8b372fb` — `light.png`,
+`artifacts-8b372fb/` — `light.png`,
 `dark.png` (the real list, mixed cards, one selected with pictures, real
 JPEG bytes), `*-corners.png` magnified corners, the scratch test beside
 them, and `savelayer-comparison/`.
@@ -105,7 +105,7 @@ by:      the lead's agent
 build:   a debug build of main at e6a87a6, APK sha256
          1db3685b2b597c9f6f9ea8ba6c74050a45f133bfbd6bae0cb724d5acd3171cc8
 device:  emulator-5554
-frames:  {keepclone}/screenshots/checks-e6a87a6
+frames:  artifacts-e6a87a6/
 ```
 
 - **A mixed list: PASS.** A card's collage is flush with its top and

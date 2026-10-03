@@ -60,7 +60,7 @@ git diff --stat 63f37ef -- core frontend mobile/lib/core mobile/packages
 - Red at the base screen: 9 tests, each on a missing *Got it* or a
   present *Keep both* (40-log.md has the lines).
 - Mutation: *Keep both* back on the lone case fails the same 9.
-- Frames: `{keepclone}/screenshots/B145-69df2bd`, 16
+- Frames: `artifacts-69df2bd/`, 16
   PNGs: the note-gone (DeletedElsewhere) and note-trashed (horizon)
   screens, light and dark, text scale 1.0 and 2.0, each at the top and
   scrolled to the end. Rendered with Roboto from the pinned SDK, so the
@@ -134,7 +134,7 @@ devices: Galaxy S23 (SwiftKey) and emulator-5554 as the
          second client, on one account on the machine-wide stack
 offline: the phone's `adb reverse` removed; the app said "Offline. Your
          changes are saved on this device."
-frames:  {keepclone}/screenshots/dcb097b
+frames:  artifacts-dcb097b/
 ```
 
 - **1_deleted_elsewhere: PASS.** The phone offline typed "offlineword"

@@ -101,7 +101,7 @@ at the tip (ac9fc79f): fvm dart format . - 0 changed
 
 ### Frames for the veto (V1, V3)
 
-`{keepclone}/screenshots/B110-941f06ac`, rendered at the
+`artifacts-941f06ac/`, rendered at the
 first round's tip; the second round changed a test and a page, no
 pixel. Every frame is from a **throwaway widget test** (not committed,
 deleted after the run), not from a device: the real `NoteCard` under a
@@ -149,7 +149,7 @@ state:  on A a note with two pictures and a note with one, synced; on
 frames: on C, card and editor, Coral and Fog in light and dark, Default
         in both; and the single full-width waiting picture on a card
         (no gap, no glyph) before the fill is judged; adb screencap
-        into screenshots/B110-<sha>/
+        into artifacts-<sha>/
 ```
 
 ## Documentation

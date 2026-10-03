@@ -97,7 +97,7 @@ Both shapes, the maintainer's choice (2026-09-27):
   account with no question, although the API key field was filled. No
   frame of the tap was taken
 - Preparation's frames, before and after an anchored column, in
-  `{keepclone}/screenshots/B063-ff4cfbc`: with the
+  `artifacts-ff4cfbc/`: with the
   keyboard open, the create control lands on y 1440-1503, inside the
   band the recovery field had just been drawn in (1368-1596)
 - `mobile/lib/auth/connect_screen.dart:231-234` (the centred column),

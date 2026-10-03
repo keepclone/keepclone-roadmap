@@ -196,7 +196,7 @@ build:   a debug build of main at dcb097b, APK sha256
          49ddb8285e58a70e77deacd39daff07c54d334b9d2cbab5806b97138aeb924b1
 devices: A, the Galaxy S23 (SwiftKey); C, emulator-5554;
          on one account on the machine-wide stack
-frames:  {keepclone}/screenshots/dcb097b
+frames:  artifacts-dcb097b/
 ```
 
 The emulator alone could not run it: a second instance of the AVD

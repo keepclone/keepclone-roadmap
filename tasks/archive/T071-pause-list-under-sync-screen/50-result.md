@@ -59,7 +59,7 @@ and batch's pauses, `_covered`'s counting.
   with an un-uploaded picture, sync screen from the indicator, Open
   note, typed a line, back, back — the card showed the line the moment
   the list was visible; no flutter exception in logcat. Frames under
-  `screenshots/T071-ca6cc0c6/`. Emulator restored to the dcb097b APK.
+  `artifacts-ca6cc0c6/`. Emulator restored to the dcb097b APK.
 - Not walked on the device: the systemic-hold banner and the copy
   notice (neither state was present on the account); both are covered
   by the widget tests.

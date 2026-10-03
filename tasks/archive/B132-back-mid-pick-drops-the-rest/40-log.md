@@ -217,5 +217,5 @@ cairn arch check                   10 findings (unused), the base's core notices
 Rendered by a scratch widget test (kept out of the tree, in the
 session's scratchpad as `B132-frames_test.dart`) with `AppTheme.light`
 and `.dark`, a note on Default and on Coral, a pick held:
-`{keepclone}/screenshots/B132-b78fd52`. The test font
+`artifacts-b78fd52/`. The test font
 draws glyphs as boxes.

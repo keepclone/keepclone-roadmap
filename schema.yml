@@ -548,6 +548,10 @@ files:
       - Goal
       - Acceptance Criteria
       - Evidence
+    optional_sections:
+      # After Context, until answered; an answered question moves into
+      # Context as "Decided: …".
+      - Open questions
 
   30-plan.md:
     purpose: >

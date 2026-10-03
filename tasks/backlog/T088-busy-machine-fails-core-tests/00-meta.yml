@@ -18,4 +18,6 @@ created: 2026-09-25
 updated: 2026-09-27
 ai_confidence: 3
 ai_confidence_reason: >-
-  The failures are logged in T084's and T086's executions and T048's review, so the problem is certain; the choice between ignoring and loosening is the maintainer's and is not made, and whether each guard's claim already has a deterministic pin is not yet checked. Both answered would raise it.
+  Ignore-and-pin was decided by the maintainer on 2026-10-03; whether each
+  guard's claim already has a deterministic pin, and the reopen guard's
+  bound in the measurement row, are still open.

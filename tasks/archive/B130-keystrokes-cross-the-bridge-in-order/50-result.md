@@ -219,7 +219,7 @@ by:      the maintainer (the S23 smoke); the lead's agent (the
 build:   a debug build of main at 26eabe0, APK sha256
          461aac5d51116b3d16fdd98ba1a854e723551fb84fd4b0cfcb24a382c685bcdd
 devices: the Galaxy S23 with SwiftKey; emulator-5554
-frames:  {keepclone}/screenshots/26eabe0
+frames:  artifacts-26eabe0/
 ```
 
 - **The S23 smoke: PASS.** Fast typing for a few lines, an autocorrect
