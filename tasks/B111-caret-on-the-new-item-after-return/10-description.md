@@ -9,8 +9,8 @@ size of that edit. For example, pressing return after "bread" just as
 another device adds "tea" at the top puts the caret inside "bread"
 instead of on the new empty item, so the next letters go into the word
 above. The fix needs the core to keep track of that caret across such
-edits; how is held for the maintainer, and a marker the core keeps for
-the caret is recommended.
+edits: the maintainer decided on 2026-10-03 that the core keeps a
+marker for that caret (ADR-0043 r5).
 
 # Context
 
@@ -56,17 +56,19 @@ above it; that is the target.
 
 Related, not dependencies: `B094` (a remote insert exactly at the
 caret, the anchor's tie), `B115`/`B129` (the typed insertion's tie),
-`T043` (anchors are never released), `B084` (the next message change,
-ready: the bindings are a serial merge point).
+`T043` (anchors are never released).
 
-## Held for the maintainer: where the answered caret becomes an anchor
+## Decided 2026-10-03: the core anchors the caret it answers (A1)
 
-`30-plan.md`, "Held for the maintainer", has the drawing and the
-options. In short: every shape that closes the window needs the core
-either to answer a token for the caret it answers (A, a message change
-and a regeneration, recommended) or to answer that caret in the shell's
-view so the shell can hold it (C, no message change, an inverse mapping
-through the view log). Leaving the window (D) is not recommended.
+`30-plan.md`, "Decided 2026-10-03", has the drawing and the options.
+The maintainer picked A1: the core holds a marker at the caret it
+answers, and `Reply::Edited` carries its number. C (an inverse mapping
+through the view log) and D (leave the window) lost. ADR-0043 r5
+records the rule for every app.
+
+Reproduced on 2026-10-03 on the emulator, with the app made to wait
+20 s before reading the note back: `Bread` became `BrXead`. At the
+real timing, 12 tries never hit it.
 
 # Goal
 

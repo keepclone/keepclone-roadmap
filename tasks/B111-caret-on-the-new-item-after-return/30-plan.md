@@ -1,11 +1,19 @@
 # Plan: B111
 
 Prepared 2026-09-27 against main `44dc3fab`, the maintainer away.
-**One fork is held for the maintainer** (below); every other phase is
-written for the recommended option, and the section says what changes
-if another is picked.
+**Decided by the maintainer on 2026-10-03: A, as A1**, and V1-V9 taken
+as written. The same session recorded the rule as ADR-0043 r5: a caret
+the app keeps across a remote edit is a marker the core holds. The
+section below keeps the options and why the others lost.
 
-## Held for the maintainer: where the answered caret becomes an anchor
+Checked on the devices on 2026-10-03, build dcb097b (a subagent): the
+gap is unchanged in the code; 12 tries at the real timing never hit
+it; with the app waiting 20 s before reading the note back after a
+return, the emulator showed it every time (`Bread` became `BrXead`
+when `X` was typed), and a remote line pulled before the return stayed
+correct.
+
+## Decided 2026-10-03: where the answered caret becomes an anchor
 
 ### What a person sees
 
@@ -79,8 +87,8 @@ A_the_answer_carries_a_token:          # recommended
     a message change: one reply field, a regeneration, the golden-path
     fixture. The bindings are a serial merge point
     (bindings.md, "api.rs and the two generated halves are a serial
-    merge point") and B084, ready, is the next message change: this one
-    lands after it, alone
+    merge point"); B084 has landed, so this one lands alone and
+    waits for no other
   shape_inside_A (default taken, open to veto as V1):
     A1_one_answered_anchor_per_note: >-
       every Edited that answers a caret carries a token; the core keeps
@@ -126,10 +134,10 @@ D_leave_the_window:
 does not depend on a mapping: the caret is anchored where it was
 computed. C buys the absence of a regeneration with a new inverse
 mapping in the code that has produced this area's last three tie bugs.
-The cost of A is sequencing (after B084), not design. Neither A nor C
-touches an ADR: ADR-0039 r7 (the input layer is the shell's) and r12
-hold, and where the caret lands after a merge stays a document rule
-(the anchor), carried to the shell as a token (U009/F113's rule that an
+B084 has landed, so A waits for nothing. ADR-0043 r5 records A1's
+rule; ADR-0039 r7 (the input layer is the shell's) and r12 hold, and
+where the caret lands after a merge stays a document rule (the
+anchor), carried to the shell as a token (U009/F113's rule that an
 anchor never crosses the bridge holds).
 
 ## Analysis
@@ -173,7 +181,7 @@ body without checkboxes: _answered reads no caret; not affected
    been written. Undo and redo go through `edited()` and follow the same
    rule. `close_note` and `close_every_editor` drop it as they drop
    every held caret.
-2. **Regeneration**, after B084 has landed, alone; the golden-path
+2. **Regeneration**, alone; the golden-path
    fixture and `mobile/test/support/golden_path.dart` gain the field.
 3. **Shell.** `_answered` keeps the token beside `_answeredCaret`, by
    the same rule (the deciding answer's, null otherwise). The reconcile
@@ -202,6 +210,9 @@ field (nothing in `messages.rs` uses one; the fixture is updated).
 ## Files to Modify
 
 ```yaml
+doc/adr/0043-an-edit-is-counted-in-the-note-the-app-showed.md:
+  built: full, the built_note removed (what B111 builds is its gap)
+doc/adr/README.md: the ADR-0043 row says "Accepted, built"
 core/crates/keepclone-core/src/application/messages.rs:
   Reply::Edited.anchor_id, its doc comment (a regeneration, D040)
 core/crates/keepclone-core/src/application/editor.rs:
@@ -260,7 +271,7 @@ mobile/doc/architecture/editor.md:
      answered (one per note)
    - closing the note drops the answered anchor
    - an edit that answers no caret answers no token
-4. Regenerate the bindings (after B084), fixture and decoder.
+4. Regenerate the bindings, fixture and decoder.
 5. Shell: `_answered`, `_reconcileNow`, the notOpen path; the tests of
    step 2 green.
 6. Docs: `application-api.md` (SD, the reply's caret, the trap below),
@@ -268,7 +279,9 @@ mobile/doc/architecture/editor.md:
    an edit answers is counted in the document, not in the view the
    edit named** — holding it with `HoldCaret` against that view moves
    it by every unseen change twice; binds `editor.rs` and
-   `open_note_editor.dart`.
+   `open_note_editor.dart`, and names ADR-0043 r5. ADR-0043 then says
+   `built: full`: its `built_note` goes, and so does the rest of its
+   row in `doc/adr/README.md`.
 7. Emulator walk and phone steps (below), then `50-result.md`.
 
 ## Boundaries
@@ -289,8 +302,8 @@ mobile/doc/architecture/editor.md:
   anchor is bounded by replacement, not released.
 - **`composing_region.dart`, `_writeRow` and the body path
   (`_showBody`) are not touched.**
-- **The regeneration lands alone and after B084** (the serial merge
-  point); no other message changes in this task.
+- **The regeneration lands alone** (the serial merge point); no other
+  message changes in this task.
 - Nothing under `frontend/`.
 
 ## Open to veto (defaults taken)
@@ -305,7 +318,7 @@ mobile/doc/architecture/editor.md:
 | V6 | The held anchor is still resolved at every reconcile | every token the reconcile holds is spent, as today |
 | V7 | No separate test for `_operation` and `_picture`: they reach the token through the same `_answered` | the path is shared; a test per caller pins the call, not the rule |
 | V8 | The trap goes on `core/doc/architecture/application-api.md`, beside "An offset is counted in the view the operation names" | that page is the reply's subject |
-| V9 | `depends_on` stays empty; the order after B084 is a boundary | B111 does not need B084's content, only its slot |
+| V9 | `depends_on` stays empty | B084, the message change it once waited for, has landed |
 
 ## Definition of done
 
@@ -367,5 +380,5 @@ regression check of the carry, not a reproduction:
   => 0`) would, with one rebase for every anchor, move the answered
   one too: the fake has to let the answered token and the held anchor
   move differently, or those tests lose their claim.
-- **The regeneration conflicts with B084's** if both are in flight: the
-  boundary orders them.
+- **The regeneration conflicts with another message change** if both
+  are in flight: the boundary keeps this one alone.

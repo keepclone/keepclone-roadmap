@@ -1,8 +1,7 @@
 # Decide whether the rule for edits typed on an older version gets an ADR
 
-**Held for the maintainer:** whether the contract between the core and
-every shell about which view an edit names is a decision on record. The
-options are below; this task does not answer it.
+**Answered by the maintainer on 2026-10-03: A, a new record.** Written
+the same day in a design session as ADR-0043. See "The answer" below.
 
 # Abstract
 
@@ -88,6 +87,29 @@ the core owns of editing).
 - Which of A, B, C.
 - If A: whether the floor (never a view number twice) belongs in the
   same record or stays API detail.
+
+## The answer, 2026-10-03
+
+**A**, a record of its own. The browser app (F099) has to follow these
+rules, and an author looks for binding rules in `doc/adr/`, not in an
+API page. B (a trap on the API page) leaves the reasons in done tasks;
+C (an ADR-0038 revision) puts one command's detail into a record about
+the split between core and apps.
+
+Settled in the same session:
+
+```yaml
+never a view number twice (the floor): in the record (r4); a
+  restarting browser worker would otherwise count from 0 again
+how wide: the whole set of rules for positions between core and app,
+  the caret coming back out included (r5); the maintainer picked B111's
+  option A1 in the same session
+line numbers: worded "refused when a change may have moved its line"
+  (r3), so T044's narrowing needs no revision
+refused typing: each app sends it again, once, over unchanged text
+  (r6, the maintainer's; r7); the core doing it was rejected
+left on the API page: the 64 bound, which changes count, the tie rules
+```
 
 # Goal
 

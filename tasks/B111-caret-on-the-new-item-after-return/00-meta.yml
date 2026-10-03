@@ -1,0 +1,26 @@
+id: B111
+title: "Keep the caret on the new item if another device edits just after a return"
+status: ready
+epic: E10
+milestone: v2.1
+abstract: >-
+  In a checklist, after a return, joining two items, or an item change that brings a line break, an edit from another device that arrives in the moment before the screen reads the note back moves the caret by the size of that edit. For example, pressing return after "bread" just as another device adds "tea" at the top puts the caret inside "bread" instead of on the new empty item, so the next letters go into the word above. The fix: the core keeps a marker for that caret, as decided on 2026-10-03 (ADR-0043).
+components:
+  - core
+  - mobile
+depends_on: []
+impact: 4
+confidence: 7
+ease: 4
+ICE: 112
+evidence_confidence: 7
+consistency: 6
+derives_from:
+  - ADR-0038
+  - ADR-0039
+  - ADR-0043
+created: 2026-09-24
+updated: 2026-10-03
+ai_confidence: 5
+ai_confidence_reason: >-
+  Grounded at 44dc3fab and re-read at 16f43eca (the gap unchanged); reproduced on 2026-10-03 on the emulator with the read-back delayed. The maintainer picked A1 and took V1-V9 on 2026-10-03, and ADR-0043 r5 records the rule; B084 has landed, so nothing orders it.
