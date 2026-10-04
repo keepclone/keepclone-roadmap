@@ -249,7 +249,23 @@ move:   "roady rfc state <ID> <state>, along schema.yml's rfc flow"
 check:  "roady rfc check"
 list:   "roady rfc waiting, the proposed RFCs a human has not answered"
 read:   "roady rfc show <ID>"
+review: "roady rfc review <ID> --perspective <p> --verdict <v> --comment <c>"
+count:  "roady rfc outcomes, how often an agent's review changed the outcome"
+human:  "roady rfc verdict <ID> --perspective <p> --verdict <v> --comment <c>
+         --recorded-by <who>, and --option <key> with accept"
+signed: "roady rfc signed, every verdict ever recorded in a human's name"
 ```
+
+**An agent's verdict is written by `rfc review` and by nothing else.**
+The lead names the perspectives by adding pending agent rows; the
+reviewing agent fills them and adds none. `rfc review` never writes a
+human's row, nor a row that already has a verdict.
+
+**A verdict in a human's name is written by `rfc verdict`, with
+`recorded_by` saying who wrote it.** `kind: human` is a trace, not a
+lock, and `rfc signed` lists every such verdict. A human's accept names
+the option it accepts, and an accepted RFC chooses that option. Every
+verdict ever recorded stays: a re-answer keeps the earlier one.
 
 **`state` is written by `rfc state` and by nothing else.** It refuses a
 move the flow does not list, and one after which the RFC would break a
@@ -277,7 +293,8 @@ never:
     `ready`, `start`, `review` and `accept` commit their one task's
     directory in the store, in every tier, and `place` the milestone
     lists it changed and the task's `00-meta.yml` when the milestone
-    changes, and `rfc new` and `rfc state` their one RFC's directory —
+    changes, and `rfc new`, `rfc state`, `rfc review` and `rfc
+    verdict` their one RFC's directory —
     each limited by pathspec, so what another worktree has staged
     stays staged.
   - >-
