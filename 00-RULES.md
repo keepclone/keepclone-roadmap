@@ -6,6 +6,7 @@ structure, its schema or its tooling — not before working a task.
 ```yaml
 working_a_task:      the task-execute skill     # roady skills path <name>
 preparing_a_task:    the task-prepare skill
+reviewing_a_task:    the task-review skill
 arguing_a_design:    the design-sparring skill  # cairn skills path <name>
 the_workflow:        instructions.md            # beside this file
 the_data_model:      schema.yml                 # beside this file

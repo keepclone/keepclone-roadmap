@@ -1,6 +1,6 @@
 # Roadmap Workflow Instructions
 
-Version: **2.0**
+Version: **3.0**
 
 This document defines how roadmap items are created, prepared, executed, reviewed and completed.
 
@@ -113,7 +113,7 @@ Required:
 Typical work:
 
 * improve the implementation plan
-* sharpen its boundaries and its done gate
+* sharpen its boundaries, its product checks and its assumptions
 
 ---
 
@@ -145,9 +145,10 @@ Required:
 
 Typical work:
 
-* review implementation
-* request changes
-* approve task
+* a reviewer who did not write the change judges the evidence against
+  the acceptance criteria (the `task-review` skill)
+* send it back to the executor for more evidence or an explanation
+* accept the task (the maintainer)
 
 ---
 
@@ -247,12 +248,18 @@ A good plan contains:
 * affected files
 * ordered checklist
 * **boundaries** — what must not be touched, and why
-* **definition of done** — runnable checks, scoped to what this task affects
+* **definition of done** — the product checks the paths imply, and the
+  preparer's assumptions about the current tree; never a check with its
+  expected output
 * identified risks
 
-Boundaries and the done gate are the plan's load-bearing halves. They come
-out of the preparation session with the user and are recorded nowhere else;
-without them the executor rediscovers the scope, and usually redraws it.
+Boundaries are the plan's load-bearing half. They come out of the
+preparation session with the user and are recorded nowhere else; without
+them the executor rediscovers the scope, and usually redraws it.
+
+The plan does not say how the task will be proven. The executor checks
+the assumptions against its own tree before the first edit, and gives
+the evidence after the change.
 
 Plans MAY evolve during execution. A plan that no longer describes the work
 is worse than no plan.
@@ -317,8 +324,9 @@ Recommended sections:
 * Commit — the message; the agent commits it only with the
   maintainer's permission, and otherwise proposes it
 * Summary
+* Acceptance Criteria — per criterion, the evidence and what it showed
 * Changes
-* Tests
+* Tests — the product checks that ran
 * Documentation
 * Follow-up
 
@@ -363,6 +371,8 @@ Before implementation:
 * understand the task
 * understand affected components
 * understand dependencies
+* check the plan's assumptions against the tree; a broken one is a line
+  in `40-log.md`, not an escalation
 
 During implementation:
 
@@ -370,6 +380,13 @@ During implementation:
 * append to `40-log.md`
 * update `30-plan.md` if necessary
 * keep documentation synchronized with code
+
+After implementation:
+
+* give evidence for each acceptance criterion in `50-result.md`: any
+  command, test or reading, with what it showed. Each piece MUST be able
+  to fail
+* run the product checks the diff touched
 
 If architecture changes:
 
@@ -514,19 +531,31 @@ If execution becomes impossible:
 
 # Review Rules
 
+A task in `review` is judged by a reviewer who did not write the change,
+through the `task-review` skill. It reads the criteria, the plan, the
+log, the result and the change with a fresh context.
+
 A reviewer SHOULD verify:
 
-* requirements satisfied
-* acceptance criteria fulfilled
-* implementation quality
-* tests
-* documentation
-* architectural consistency
-* result summary
+* each acceptance criterion is shown by evidence that could have failed
+* its own checks: tests fail when what they guard breaks, probes against
+  a real tool or environment, the rules on the paths changed
+* the documentation the change touched, and any it made false
+* implementation quality and architectural consistency
 
-If changes are required:
+The reviewer changes no file and no status. It ends in one of three
+exits, reported to whoever started it:
 
-* move task back to `in-progress`, through `roady task start <ID>`
+* **accept** — every criterion shown; the maintainer accepts the task
+* **back to the executor** — for more evidence or an explanation, each
+  finding with the command and the output that showed it. The executor
+  moves the task back to `in-progress`, through `roady task start <ID>`,
+  answers each finding in `40-log.md` under `Review round N`, and
+  updates `50-result.md` in place
+* **signal** — a question that needs someone who answers for the
+  product: users affected, hard to undo, wide scope, a written rule
+  broken, the direction of the product. Reported to the lead, or to the
+  maintainer where no lead runs
 
 Only accepted work MAY transition to `done`, and `roady task accept
 <ID>` performs that transition — status and archive, committed in the
@@ -543,7 +572,7 @@ Humans are responsible for:
 * prioritization
 * roadmap planning
 * architecture decisions
-* reviewing completed work
+* answering what a review or a lead brings to them
 * splitting or merging tasks
 * improving descriptions
 * accepting a task and merging it
@@ -559,6 +588,7 @@ Agents are responsible for:
 * maintaining `40-log.md`
 * keeping `30-plan.md` accurate
 * producing `50-result.md`
+* reviewing another agent's work, through `task-review`
 * updating relevant project documentation
 
 Agents SHOULD avoid modifying unrelated tasks.

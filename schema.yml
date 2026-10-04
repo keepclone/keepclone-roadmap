@@ -582,6 +582,7 @@ files:
     recommended_sections:
       - Commit
       - Summary
+      - Acceptance Criteria
       - Changes
       - Tests
       - Documentation
