@@ -235,6 +235,31 @@ does not contain it, and git history keeps the record of where it sat.
 
 ---
 
+## A question for the maintainer is an RFC
+
+`rfcs/` holds one directory per RFC, `<id>-<slug>/` with `00-meta.yml`
+and `10-body.md`, read against the `rfc:` section of `schema.yml`; the
+words its signals and perspectives use are in `rfcs/vocabulary.yml`.
+An RFC is a question that can stay open; an ADR is a lasting rule, and
+one possible result of an RFC.
+
+```yaml
+create: "roady rfc new --slug <slug> --title \"<title>\""
+move:   "roady rfc state <ID> <state>, along schema.yml's rfc flow"
+check:  "roady rfc check"
+list:   "roady rfc waiting, the proposed RFCs a human has not answered"
+read:   "roady rfc show <ID>"
+```
+
+**`state` is written by `rfc state` and by nothing else.** It refuses a
+move the flow does not list, and one after which the RFC would break a
+rule — `accepted` without an answer, or without every required
+reviewer's accept. A task waits for an RFC through the RFC's `blocks`,
+never through a field on the task, and the board's commands do not
+read `rfcs/`. `task check` and the hook do not run `rfc check`.
+
+---
+
 ## What the roadmap tooling may not do
 
 ```yaml
@@ -252,8 +277,9 @@ never:
     `ready`, `start`, `review` and `accept` commit their one task's
     directory in the store, in every tier, and `place` the milestone
     lists it changed and the task's `00-meta.yml` when the milestone
-    changes — each limited by pathspec, so what another worktree has
-    staged stays staged.
+    changes, and `rfc new` and `rfc state` their one RFC's directory —
+    each limited by pathspec, so what another worktree has staged
+    stays staged.
   - >-
     commit or push on the maintainer's behalf. A store commit is made
     as roady, the identity in `roady.yml`; in the worked repository
@@ -265,7 +291,8 @@ Every writer says what it left. One that commits prints, under its
 commit line, what the commit carried and what git still shows under the
 paths it wrote and the task's directory; `organize` prints a `left` line
 per move. Each left file is named with what commits it — the task's next
-transition, or, where no roady command does, the pathspec commit that
+transition, `rfc state <ID> <its state>` for a file in an RFC's
+directory, or, where no roady command does, the pathspec commit that
 would.
 
 `cairn` is read-only over the roadmap entirely, and `roady` except for
