@@ -1,6 +1,6 @@
 id: D033
 title: "Stop three decision records giving the old Dart client as their status"
-status: in-progress
+status: review
 epic: E06
 milestone: v2.1
 abstract: >-
