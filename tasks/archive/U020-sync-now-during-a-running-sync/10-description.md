@@ -1,5 +1,13 @@
 # Decide whether Sync now pressed during a sync also sends what was just typed
 
+**Answered by the maintainer (2026-10-06): accept as is in the core,
+and show the button busy while something moves.** *Sync now* skips the
+wait for the next sync. The button shows busy while the status reports
+activity, so a tap rarely joins a running pass; one that does is served
+by it, and an edit typed after its seal goes 5 s later while the screen
+says it waits. Recorded in ADR-0032's 2026-10-06 revision and
+`application-api.md`; `F153` builds the button.
+
 # Abstract
 
 Sync now pressed while a sync is running joins that sync instead of

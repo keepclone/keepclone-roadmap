@@ -70,10 +70,24 @@ rather than on the clock". So this task is sequenced after `F144`
   is unchanged: `F144` keeps the return to the front on `SyncPass`
   (its V3).
 
+## Widened, 2026-10-06: the tap ends every picture's wait (`U022`)
+
+The maintainer answered `U022` with A (ADR-0032 r10 and its 2026-10-06
+revision): the tap is the person's own try and is never refused or
+delayed. So *Sync now* tries every picture now: it ends each picture's
+wait - a failed transfer's (2 s up to 4 min) and a stalled download's
+(4 min up to 1 h) - and keeps the wait's length, so a picture that
+fails again waits as long as the schedule would have made it. The
+schedule's own retries keep the waits. With `SyncNow` in the core
+(`F144`, done), ending the waits is what the core does on `SyncNow`;
+whether the transfer pass is started by the core or by the clock stays
+this task's preparation's. The retry of one picture from its note, and
+what the screen says after a tap, are `F153`'s.
+
 # Goal
 
 A *Sync now* tap retries what failed, record pass and transfer alike,
-and the status it leaves reflects both.
+every picture's wait ended, and the status it leaves reflects both.
 
 # Acceptance Criteria
 
@@ -83,6 +97,10 @@ and the status it leaves reflects both.
 - A transfer-only failure that the tap's transfer clears leaves the
   status off `Blocked` when the button settles (widget test).
 - A refusal from either pass reaches the snack bar as today.
+- A core test: a picture inside its stall wait, and one inside a failed
+  transfer's wait; `SyncNow` -> each is asked for in that transfer
+  pass; a `SyncPass` -> neither is; a picture that fails again after
+  the tap waits twice its earlier length.
 - `application-api.md`'s connectivity paragraph and
   `mobile/doc/architecture/sync.md` say what the button runs.
 - `cd mobile && fvm dart format .`, `fvm flutter analyze` and

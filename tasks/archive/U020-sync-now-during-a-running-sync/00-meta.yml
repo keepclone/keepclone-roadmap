@@ -1,0 +1,30 @@
+id: U020
+title: "Decide whether Sync now pressed during a sync also sends what was just typed"
+status: done
+epic: E01
+milestone: v2.1
+abstract: >-
+  Decided by the maintainer on 2026-10-06: Sync now skips the 5-second wait
+  for the next sync, and the button shows busy while something is uploading
+  or downloading, so a tap rarely lands in a running sync. The core stays as
+  it is: a tap that does join one is served by it, and an edit typed after
+  that sync gathered its changes goes 5 seconds later, while the screen says
+  it waits. F153 builds the button.
+components:
+  - core
+  - mobile
+depends_on:
+  - F151
+impact: 2
+confidence: 5
+ease: 7
+ICE: 70
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0032
+created: 2026-09-26
+updated: 2026-10-06
+ai_confidence: 5
+ai_confidence_reason: >-
+  Answered by the maintainer on 2026-10-06 and recorded in ADR-0032's 2026-10-06 revision and application-api.md; F153 builds the busy button.

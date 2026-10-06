@@ -2,9 +2,10 @@
 
 Read at main 4f4693cf (U018 landed as 0881419). Mobile only under the
 recommendation; one ADR-0032 revision, which is the maintainer's and
-is **held**: nothing below is executed until the fork is answered.
+was held for the maintainer and is answered: **A, 2026-10-06**, the
+revision as drafted below, the badge grey (D3).
 
-## Held for the maintainer
+## The fork (answered 2026-10-06: A)
 
 ADR-0032's 2026-09-26 entry says the flag feeds "nothing ... of the
 badge, which goes on counting rows", and §1 says "the count on the
@@ -118,11 +119,12 @@ D2 predicate: isLabelVisible reads status.hasUndeliveredWork alone;
   label is the count when queued > 0, else null. "queued > 0 ||
   flag" rejected: the core sets the flag whenever a row is queued
   (account.rs:648-650), and the fixture follows (status_fixture.dart)
-D3 colour: the Badge's own default (colorScheme.error), the colour the
-  count already wears, so dot and number read as one mark. OPEN TO
-  VETO: a red dot over a calm offline icon is louder than r3 wants; a
-  scheme token (e.g. onSurfaceVariant) would be a second colour rule
-  for the same badge, and is the maintainer's to pick from a picture
+D3 colour: grey — a scheme token such as onSurfaceVariant, for the
+  dot and the number alike, so they read as one mark. The maintainer's
+  reason (2026-10-06): the badge is an indicator a person looks up
+  ("is anything unsent? can I close the app?"), not a call for
+  attention; red says "look here". A lead with a better reason for
+  another colour may choose it and say why in the result
 D4 semantics: unchanged. The dot adds no text to the tree; the
   sentence on the semantics value already says what waits online, and
   offline says the changes are saved on this device
@@ -303,8 +305,8 @@ ADR-0037, `frontend/`, ADR-0032's `binds:` and earlier entries.
   `_blockedSentence`'s offline sentence included — are not changed.
 - Health first stays: health, loudness, remedy and severity never read
   the flag.
-- The badge's colour stays the Badge's default unless the maintainer
-  vetoes D3.
+- The badge's colour is D3's grey, set on the Badge itself; no theme
+  change.
 - `frontend/` read only; ADR-0032's `binds:`/`detail:` and its earlier
   Revisions entries not edited.
 - `sync.md`'s other sections.
@@ -342,9 +344,9 @@ git diff --stat <base> -- core frontend mobile/lib/core mobile/packages
   seals the rows, so "•" becomes "n". Intended under A (the number
   counts rows); the device batch confirms it reads as progress, not a
   jump.
-- **Red on a calm icon** (D3): the default badge colour over a grey
-  crossed-out cloud. The screenshot in step 3 is what the maintainer
-  vetoes from.
+- **Grey too faint to see** (D3): a grey dot over a grey crossed-out
+  cloud. The screenshot in step 3 shows whether it stands out from the
+  glyph; if not, the result says so and proposes a token.
 - **A test outside the claims going red**: a test asserting no badge
   over a status the fixture derives as owed. The 46-53 test is the one
   known at 4f4693cf.

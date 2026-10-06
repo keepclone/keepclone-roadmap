@@ -68,12 +68,14 @@ sync. Still v2.1: it needs a link far below an ordinary phone's
 
 ## Open questions
 
-- Does a stall need to reach health at all? A picture that cannot come
-  down is the picture's to say (its tile, its viewer), as ADR-0032's
-  2026-09-14 revision decided for a picture too large. One option is a
-  transfer ending that sets neither `is_offline` nor
-  `last_attempt_failed` and marks the picture stalled. The other is a
-  new cause on the blocked axis with its own sentence.
+- ~~Does a stall need to reach health at all?~~ Answered 2026-10-06
+  (ADR-0032's revision of that date, with `U022`): no. A stall ends
+  neither offline nor failed; it marks the picture, and the sync
+  screen's picture line and the picture's tile say it in plain words
+  ("the connection stopped while they were downloading"). This task
+  is the core's mark and the status reading neither offline nor
+  failed; the words, the notes listed and the retry from the note are
+  `F153`'s, which depends on this task.
 - A stalled upload (`BodyLost` on a PUT) also ends `Unreachable`. Is
   it the same question? The upload's server may not have answered at
   all.
@@ -86,8 +88,8 @@ say what happened, in whichever place ADR-0032 decides.
 
 # Acceptance Criteria
 
-- The maintainer has chosen where a stall is said, and ADR-0032 has a
-  revision entry if its table changes.
+- A stall is said where ADR-0032's 2026-10-06 revision puts it: on
+  the picture, not on health.
 - A core test: a transfer pass whose only download stalls after the
   headers ends with the new outcome, and the status reads neither
   offline nor failed.

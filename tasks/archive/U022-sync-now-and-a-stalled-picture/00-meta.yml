@@ -1,0 +1,26 @@
+id: U022
+title: "Decide whether Sync now retries a picture whose download stalled"
+status: done
+epic: E01
+milestone: v2.1
+abstract: >-
+  Decided by the maintainer on 2026-10-06 (option A): Sync now tries every
+  picture now, one whose download stalled included, and is never refused;
+  the waits that protect a slow link govern only the app's own retries. A
+  picture can also be retried from its note. B114 builds the tap, F153 the
+  screen and the retry from the note.
+components:
+  - core
+depends_on:
+  - T048
+impact: 3
+confidence: 5
+ease: 6
+ICE: 90
+evidence_confidence: 8
+consistency: 5
+created: 2026-09-27
+updated: 2026-10-06
+ai_confidence: 5
+ai_confidence_reason: >-
+  Answered by the maintainer on 2026-10-06 and recorded in ADR-0032's 2026-10-06 revision and attachments.md; B114 and F153 build it.

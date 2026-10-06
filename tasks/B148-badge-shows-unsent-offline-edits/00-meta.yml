@@ -1,6 +1,6 @@
 id: B148
 title: "Show on the sync badge that edits typed offline have not gone out"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.1
 abstract: >-
@@ -10,11 +10,10 @@ abstract: >-
   or when the app is left. So the icon does not show that edits have not
   reached the server; the old client's badge showed their number about 5
   seconds after typing. The app knows from the first keystroke that something
-  is unsent, but the sync status decision (ADR-0032) keeps that off the badge,
-  and which mark to show is held for the maintainer.
+  is unsent, but the sync status decision (ADR-0032) keeps that off the badge;
+  the maintainer chose a grey dot while anything is unsent.
 components:
   - mobile
-  - core
 depends_on:
   - U018
 impact: 3
@@ -28,7 +27,7 @@ derives_from:
 tags:
   - maintainer-decision
 created: 2026-09-26
-updated: 2026-09-27
-ai_confidence: 3
+updated: 2026-10-06
+ai_confidence: 5
 ai_confidence_reason: >-
-  Prepared at 4f4693cf against the code, the core's pins, the old client's badge, ADR-0032 (with U018's 2026-09-26 revision) and the trap; the plan is complete for option A. Held: the mark reverses a sentence of ADR-0032's 2026-09-26 entry, and the maintainer, away, has not picked among A, A2, C and D, nor seen D3 (the dot's colour) or the drafted revision. Their answer for A, with D3 and the entry confirmed, makes it a 5 and drops core from components; C would rewrite the plan.
+  Prepared at 4f4693cf against the code, the core's pins, the old client's badge, ADR-0032 and the trap. The maintainer answered A on 2026-10-06, with the drafted ADR-0032 revision and a grey badge (D3); mobile only.

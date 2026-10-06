@@ -1,5 +1,14 @@
 # Decide whether Sync now retries a picture whose download stalled
 
+**Answered by the maintainer (2026-10-06): A.** The tap is the person's
+own try and is never refused: *Sync now* ends every picture's wait and
+tries it now, keeping its length for the schedule's retries. A picture
+can also be retried from its note. The middle (a network change) is
+rejected: the core is told nothing about connectivity. Recorded in
+ADR-0032's 2026-10-06 revision and `attachments.md`; `B114` builds the
+tap, `F153` the screen and the retry from the note; `B149` and `B114`
+updated.
+
 # Abstract
 
 A picture whose download stalled is not asked for again for four

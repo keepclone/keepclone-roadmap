@@ -1,9 +1,9 @@
 # Show on the sync badge that edits typed offline have not gone out
 
-**Held for the maintainer (2026-09-27):** which mark, and the ADR-0032
-revision it needs. `30-plan.md`, "Held for the maintainer", draws the
-options per status and recommends one; every other phase of the plan
-is written against that recommendation.
+**Answered by the maintainer (2026-10-06): option A**, with the
+ADR-0032 revision as drafted in `30-plan.md` (taken unread). The mark
+is grey, not red: it is an indicator a person looks up ("is anything
+unsent? can I close the app?"), not a call for attention (D3).
 
 # Abstract
 
@@ -14,7 +14,8 @@ sync or when the app is left. So the icon does not show that edits have
 not reached the server; the old client's badge showed their number about
 5 seconds after typing. The app knows from the first keystroke that
 something is unsent, but the sync status decision (`ADR-0032`) keeps
-that off the badge, and which mark to show is held for the maintainer.
+that off the badge; the maintainer chose a grey dot while anything
+is unsent.
 
 # Context
 

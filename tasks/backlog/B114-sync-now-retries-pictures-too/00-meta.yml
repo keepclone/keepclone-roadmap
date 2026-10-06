@@ -5,11 +5,11 @@ epic: E01
 milestone: v2.1
 abstract: >-
   Sync now retries the sync of notes but not the upload and download of
-  pictures. So when only a picture transfer failed, the status says the sync
-  is blocked or offline and points the person at Sync now, yet tapping it
-  changes nothing until the picture transfer's own timer retries, within about
-  five seconds in the foreground. The old client's Sync now retried pictures
-  too.
+  pictures, and a picture whose download stalled is not tried again for up to
+  an hour whatever the person taps. So when only a picture failed, the status
+  points the person at Sync now, yet tapping it changes nothing. The
+  maintainer decided on 2026-10-06 that the tap tries every picture now; the
+  old client's Sync now retried pictures too.
 components:
   - mobile
   - core
@@ -22,7 +22,7 @@ ICE: 280
 evidence_confidence: 9
 consistency: 6
 created: 2026-09-24
-updated: 2026-09-27
+updated: 2026-10-06
 ai_confidence: 3
 ai_confidence_reason: >-
-  Read in sync_clock.dart, sync_screen.dart and the old client's syncNow at f14ed83, and named in B100's result; whether the return to the front runs the transfer too is a shell choice not yet put to the maintainer, and whether the tap's transfer hangs on F144's SyncNow in the core or on the shell's clock is open until F144 lands (widened 2026-09-27). Those answers make it a 4.
+  Read in sync_clock.dart, sync_screen.dart and the old client's syncNow at f14ed83, and named in B100's result; whether the return to the front runs the transfer too is a shell choice not yet put to the maintainer, and whether the tap's transfer hangs on F144's SyncNow in the core or on the shell's clock is open until F144 lands (widened 2026-09-27). Those answers make it a 4. Widened 2026-10-06: the tap ends every picture's wait (U022, ADR-0032 r10).
