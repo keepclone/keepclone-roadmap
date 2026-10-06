@@ -2,7 +2,8 @@
 
 ## Commit
 
-`30b3ae7f`, shared with `D032`; its message is in `D032`'s result.
+`2681a4fd` and `37bf1931` (the review round), shared with
+`D032`; their messages are in `D032`'s result.
 
 ## Summary
 
@@ -14,10 +15,12 @@ index row for ADR-0027 now agrees with its `built_note`.
 ## Acceptance Criteria
 
 - **`built_note` values read as decided, `built` matches.** `git diff
-  b9304ba4 30b3ae7f -- doc/adr/0027-fork-detection-and-resolution.md
-  doc/adr/0041-note-payloads-are-padded.md`: each changes its
-  `built_note` to the decided text and nothing else; `built` stays
-  `partial` and `full`.
+  b9304ba4 -- doc/adr/0027-fork-detection-and-resolution.md
+  doc/adr/0041-note-payloads-are-padded.md` on the branch: each changes
+  its `built_note` and nothing else; `built` stays `partial` and
+  `full`. ADR-0041's is the decided text; ADR-0027's is the decided
+  text with its task ids corrected in review (the core's copy and
+  notice: `F098`; the Android review: `F127`).
 - **The 2026-09-16 entry loses the sentence and keeps the rest.** The
   same diff on ADR-0020: the entry's last sentence is gone, its first
   four lines unchanged.

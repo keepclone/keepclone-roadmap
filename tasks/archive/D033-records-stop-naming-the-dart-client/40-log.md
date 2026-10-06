@@ -20,3 +20,12 @@
 
 One commit for both in this repository; the ADR-0020 sentence removed
 here sits in the Revisions entry D032 adds an entry above.
+
+## Review round 1
+
+- ADR-0027's `built_note` credited `F127` with the core's notice; the
+  core's copy and notice came with `F098` (`git log -S "pub struct
+  ForkNotice"` gives 98c78d79, Closes F098), and `F127` built the
+  Android review (d04fe2ba touches only `mobile/` and ADR-0027). The
+  decided text named the wrong task, which the preparer proposed; the
+  ids are corrected and the rest of the wording kept.
