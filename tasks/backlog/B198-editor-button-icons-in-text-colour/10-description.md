@@ -43,8 +43,8 @@ On a Default note the controls sit on the scheme's
 pairing; the default taken is to leave Default alone, as `B110` does.
 
 Over a derived yellow in dark, `onSurface` on the control misses
-4.5:1 at hues 55-75 (`B196`); moving the icons to `onSurface` makes
-them readers of the pair `B196` fixes, which is what that task
+4.5:1 at hues 55-75 (`B197`); moving the icons to `onSurface` makes
+them readers of the pair `B197` fixes, which is what that task
 assumes they are.
 
 # Goal

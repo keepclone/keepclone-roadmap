@@ -1,24 +1,24 @@
 id: B197
-title: "Keep a note's text readable on an imported colour in light, as in dark"
+title: "Keep a note's text and buttons readable on an imported colour, in light and in dark"
 status: backlog
 epic: E11
 milestone: v2.1
 abstract: >-
-  In light mode a note colour from outside the eleven built-in ones is painted exactly as sent, so a dark or strong colour such as pure blue (#0000FF) puts the note's dark text at about 2:1 contrast, on the card and in the editor; in dark mode such colours are already adjusted to stay readable. No Keep import sends such a colour, but another importer or a future colour picker could. Every fix changes ADR-0033's rule for light mode, so the maintainer chooses first.
+  A note colour from outside the eleven built-in ones (an imported one) is painted exactly as sent in light, so a dark or strong colour such as pure blue (#0000FF) puts the note's text at about 2:1 and its buttons lower; in dark, such colours are set to one fixed shade, and on strong yellows the editor's round buttons then miss 4.5:1, down to 4.1:1. The fix is one rule for both: an imported colour keeps its hue and saturation and moves only as far as the text and buttons need to read.
 components:
   - mobile
-depends_on: []
-impact: 3
-confidence: 6
+depends_on:
+  - T098
+impact: 4
+confidence: 7
 ease: 6
-ICE: 108
-evidence_confidence: 8
+ICE: 168
+evidence_confidence: 9
 consistency: 7
 derives_from:
   - ADR-0033
-tags:
-  - maintainer-decision
 created: 2026-09-27
-ai_confidence: 2
+updated: 2026-10-06
+ai_confidence: 4
 ai_confidence_reason: >-
-  Found on paper in T098's preparation (the ratio computed, not rendered or tested), and the fix is a change to ADR-0033's "itself in light" rule whose shape nobody has chosen. A rendering, the maintainer's pick and a red test raise it.
+  The rule was decided by the maintainer from renderings, and both cases are measured against the app's own scheme; the two defaults (dark start 0.20, the control step 0.07) were shown beside the decision but not confirmed one by one, and the ADR-0033 revision is not drafted. Preparation, with the red test, raises it.

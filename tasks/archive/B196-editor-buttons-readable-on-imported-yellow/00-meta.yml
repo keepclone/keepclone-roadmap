@@ -1,8 +1,8 @@
 id: B196
 title: "Make the editor's buttons readable on an imported yellow note in dark mode"
-status: backlog
+status: deprecated
 epic: E11
-milestone: v2.1
+milestone:
 abstract: >-
   In dark mode, a note colour from outside the eleven built-in ones (an imported one) is darkened by a fixed rule, and on strong yellows and ambers the editor's round buttons then show their icons below the 4.5:1 contrast the app holds text to, down to 4.1:1. Every fix but accepting the shortfall changes ADR-0033's colour rule, so it waits for the maintainer to choose from a rendering; the recommended one darkens every imported colour a little more in dark (lightness 0.18 instead of 0.20).
 components:
@@ -17,9 +17,8 @@ evidence_confidence: 9
 consistency: 7
 derives_from:
   - ADR-0033
-tags:
-  - maintainer-decision
 created: 2026-09-27
+updated: 2026-10-06
 ai_confidence: 2
 ai_confidence_reason: >-
   The miss is measured (T098's run) and the options are costed, but which fill moves is the maintainer's call from a picture that does not exist yet, and every option but D edits ADR-0033 r4. The rendering, the maintainer's pick and the r4 revision it implies raise it.

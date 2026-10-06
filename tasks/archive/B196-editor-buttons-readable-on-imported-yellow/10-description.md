@@ -1,8 +1,14 @@
 # Make the editor's buttons readable on an imported yellow note in dark mode
 
-**Held for the maintainer.** Every fix but D changes ADR-0033 r4's
-number or its rule, and the maintainer picks a fill from a picture,
-never from a table. Nothing here is executed before their word.
+**Deprecated, 2026-10-06: merged into `B197`.** The maintainer chose
+one rule for a colour outside the eleven in both brightnesses: it keeps
+its hue and saturation and moves only as far as `onSurface` on the
+control needs to clear 4.5:1 — from the colour as sent in light, from
+0.20 down in dark. That is option C below, built as the same function
+as `B197`'s light case, so one change, one test and one ADR-0033
+revision carry both. The rendering this task asked for is
+`B197`'s `screenshots/options-dark.png`. The text below stays as the
+record of the options as they stood.
 
 # Abstract
 
