@@ -1,17 +1,34 @@
 id: F153
 title: "Say on the sync screen whether everything is here, and let a person retry a missing picture"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2.1
+abstract: >-
+  Online, with nothing left to send and 19 pictures not downloaded yet, the
+  sync screen's headline says "Everything is synced", so a person who opens a
+  note and finds a grey box where a picture should be has no reason why and
+  nothing to do. The screen should answer two questions in order, "is what I
+  made here on the server?" and "does this device have everything?", and say
+  "synced" only when both hold; where pictures are missing it says why in
+  plain words, names their notes, and a picture that failed can be retried
+  from its note.
+components:
+  - core
+  - mobile
+depends_on:
+  - B114
+  - B149
+impact: 5
+confidence: 7
+ease: 4
+ICE: 140
+evidence_confidence: 8
+consistency: 6
+derives_from:
+  - ADR-0032
+tags:
+  - maintainer-decision
 created: 2026-10-06
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The behaviour was argued with the maintainer on 2026-10-06 (U020, U022) and recorded in ADR-0032 r2026-10-06; the headline rule was read in sync_words.dart:254-265. Still open and able to move the shape: the words, the glyph for "not everything is here", how a picture that can never arrive is kept out, and what the core adds to the status. Not checked against Google Keep.
