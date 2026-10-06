@@ -1,6 +1,6 @@
 id: D032
 title: "Give a current reason why Argon2's parallelism stays at 1"
-status: ready
+status: in-progress
 epic: E05
 milestone: v2.1
 abstract: >-
