@@ -62,8 +62,10 @@ unlock gets about ×p slower, and a new dependency).
 
 Measured in preparation (a probe, not committed): the core's
 `stretch_passphrase` at m=65536, t=2, release build on the host,
-single-threaded: p=1 116 ms, p=4 96 ms. `cargo tree` shows no
-`rayon` and `argon2` with its default features only.
+single-threaded: about 95 ms at both p=1 and p=4 over repeated runs
+(review's measurement; preparation's single run, 116 ms against 96 ms,
+was a cold first call). `cargo tree` shows no `rayon` and `argon2`
+with its default features only.
 
 Decided: r5 is rewritten to that reason, with a Revisions entry,
 since the reasoning changes. The *Library* section keeps what holds
@@ -71,6 +73,23 @@ for the core: one implementation (ADR-0038), the cost stored in the
 wrap, the pin, the vectors. `doc/encryption.md` and `crypto.md` give
 the reason in a sentence and link r5. The last sentence of the
 2026-09-16 Revisions entry goes, under `D033`; the two land together.
+
+Decided in review (the maintainer, 2026-10-07):
+
+- **r5 keeps its id.** It answers the same question, why `p` is 1,
+  and the answer stands; the reason is revised, not removed. A new id
+  would leave superseded ADR-0037's `depends_on: ADR-0020#r5` dangling
+  and need that record edited. Accepted cost: `rests-on ADR-0020#r5`
+  lists ADR-0037 against a reason it did not rest on.
+- **Sodium's rejection is rewritten in the same pass.** Its reasons
+  were Dart's (little used in Dart; a native build against pinned
+  toolchains), and the core compiles C for every target already. It
+  stays rejected because no maintained Rust build of libsodium targets
+  the browser's `wasm32-unknown-unknown` (`libsodium-sys-stable`
+  reaches WebAssembly only through WASI; `sodiumoxide` is unmaintained,
+  RUSTSEC-2021-0137), so it would cost the one implementation. The
+  cost of RustCrypto is named: ChaCha20-Poly1305 audited by NCC Group
+  (2020), Argon2 not audited.
 
 # Goal
 

@@ -1,6 +1,6 @@
 id: D032
 title: "Give a current reason why Argon2's parallelism stays at 1"
-status: review
+status: done
 epic: E05
 milestone: v2.1
 abstract: >-
@@ -17,6 +17,4 @@ consistency: 5
 derives_from:
   - ADR-0020
 created: 2026-09-26
-ai_confidence: 4
-ai_confidence_reason: >-
-  The maintainer chose a reasoned p=1 and how the record carries it; the attacker half of the reason (more lanes make a guess cheaper on parallel hardware) was added in preparation from the measurement and the Argon2 design, after the answer. The maintainer's read of it makes it a 5.
+ai_confidence: 5

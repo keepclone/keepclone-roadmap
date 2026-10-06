@@ -26,3 +26,21 @@ preparation and confirmed before the record was edited.
   `core/crates/keepclone-core/src/account/keys.rs`: that is the one
   writer the trap warns, and `cairn context` on it named only the
   secret trap before.
+
+## Review round 1
+
+- The `p=1`/`p=4` timing (116 against 96 ms) did not reproduce: the
+  reviewer's repeated runs gave about 95 ms for both, and preparation's
+  single run had a cold first call. The record now says about 95 ms at
+  both.
+- `SETTLED_COST`'s comment now says whose guess gets cheaper.
+- r5 kept its id against `schema.yml`'s "never reused after a claim is
+  removed": the maintainer's call, recorded in `10-description.md`. A
+  new id was tried; `cairn adr check` then refuses ADR-0037's
+  `depends_on: ADR-0020#r5`.
+- The sodium rejection, a follow-up of the first round, was folded in
+  on the maintainer's word, after a check of what holds for the core
+  (recorded in `10-description.md`).
+- Not changed: the review's note that `00-RULES.md` does not mention
+  `## Revisions`; the rule is in `schema.yml` and the maintainer's
+  ruling, and the criteria's citation is a nit.
