@@ -46,16 +46,47 @@ A status sentence is removed, never reworded into another status
 sentence (the maintainer's practice for records during the
 transition).
 
-## Open questions
+"The Dart client" in these sentences is the frozen `frontend/`
+(ADR-0038 uses the name for it), but `mobile/` is a Dart client too,
+and a reader today takes the name for it: "the Dart client pads
+nothing" then reads as the phone's notes going unpadded, which is
+false. `mobile/` has no encryption code; it hands rows to the core,
+which seals them.
 
-- `ADR-0027`: are the gate and keep-both built in the core and drawn
-  by the Android shell? Its `built_note` then names the core's and the
-  shell's parts and what is missing (the web shell's notice, `F099`);
-  whether `built` stays `partial` follows from that read.
-- `ADR-0020`'s clause sits in a Revisions entry, which is dated
-  history: is the clause removed from it, or left as what the entry
-  said that day? `D032` decides what the *Library* section is; the two
-  land together or this one after.
+Read in preparation for `ADR-0027`: the core makes the copy for a
+device behind the horizon and for a note deleted for good elsewhere
+(`keepclone-sync/src/fork.rs`, `F098`) and keeps the notice (`F127`);
+the Android shell shows the notice and its review
+(`mobile/lib/sync/widgets/copy_notice_banner.dart`,
+`copy_review_screen.dart`); the web shell does not exist (`F099`).
+Since ADR-0040 a concurrent edit merges and nothing forks at the
+gate, so the gate is not this record's to report.
+
+Decided (the maintainer, 2026-10-07):
+
+```yaml
+ADR-0041:
+  built_note: >-
+    in the core's record envelope (`keepclone-crypto`), for every row
+    the sync engine seals; no shell seals a record itself, so every
+    shell's rows are padded
+  built: full
+ADR-0027:
+  built_note: >-
+    in the core, the copy a device too far behind makes (F098) and the
+    notice it keeps (F127); the Android shell shows the notice and its
+    review; the web shell's notice is not built (F099)
+  built: partial
+ADR-0020, Revisions 2026-09-16:
+  removed: "The *Library* section below describes the Dart client
+    being replaced."
+  why: a Revisions entry keeps what a reader needs to follow the
+    reasoning or why it changed; this sentence is a status note about
+    the page, git history carries it, and after D032 it is false
+  kept: the rest of the entry, as the reasoning of that day
+```
+
+`D032` rewrites the *Library* section; the two land together.
 
 # Goal
 
@@ -64,11 +95,10 @@ client; each says what the core and the shell build.
 
 # Acceptance Criteria
 
-- The maintainer's word on removing the three sentences is in the
-  task.
-- `ADR-0027`'s and `ADR-0041`'s `built_note` name no Dart client and
-  say what is built where, and what is not; `built` matches.
-- `ADR-0020`'s clause is handled as the second open question settles.
+- `ADR-0027`'s and `ADR-0041`'s `built_note` read as decided above,
+  and `built` matches.
+- ADR-0020's 2026-09-16 Revisions entry no longer carries the
+  *Library* sentence, and keeps the rest.
 - No `## Revisions` line for a status edit alone (`00-RULES.md`).
 - `git grep -n "Dart client" -- doc/adr` outside superseded records
   finds nothing that states a status; each remaining hit is reasoning

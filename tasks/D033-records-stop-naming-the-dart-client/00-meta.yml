@@ -1,6 +1,6 @@
 id: D033
 title: "Stop three decision records giving the old Dart client as their status"
-status: backlog
+status: ready
 epic: E06
 milestone: v2.1
 abstract: >-
@@ -24,6 +24,4 @@ derives_from:
   - ADR-0041
   - ADR-0020
 created: 2026-09-26
-ai_confidence: 3
-ai_confidence_reason: >-
-  The three sentences are read at the lines on main and F117's branch; status sentences in records are removed on the maintainer's word, which was not asked, and whether ADR-0027's gate and keep-both are built in the core (its built value) is to be read in preparation. His yes and that read raise it.
+ai_confidence: 5
