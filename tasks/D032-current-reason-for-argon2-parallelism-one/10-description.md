@@ -44,38 +44,49 @@ the core, at 0607bb0f:
     from the wrap; the pin is the writer's
 ```
 
-## Open questions (the maintainer's)
+Decided (the maintainer, 2026-10-07): **`p` stays 1 for a reason,
+not as a hard limit.** Every device opens every wrap, and the core
+computes Argon2's lanes one after another on every target: the
+`argon2` crate's `parallel` feature is off, and the browser's unlock
+runs in one Web Worker with no threads to give it. Lanes computed in
+sequence cost the device about the same time as one lane, so more
+lanes buy it nothing. An attacker with parallel hardware runs the
+lanes side by side and holds the memory for a shorter time per guess,
+so more lanes make each guess cheaper for them. A writer that ran
+lanes in parallel could afford a larger `t` in the same time, and the
+slowest reader would then pay that whole cost alone. Any reader still
+opens any `p` (`kdf.rs`); the choice is the writer's. Options
+rejected: a bare convention any writer may raise (it hides the
+slowest-reader cost), and raising `p` with `rayon` on Android (the web
+unlock gets about ×p slower, and a new dependency).
 
-- **Does `p = 1` keep a reason?** Candidates, none of them written
-  down: the browser's unlock runs in one Web Worker with no threads,
-  so lanes buy no speed there and only a memory layout; a
-  low-end phone's cores; nothing needing the lanes (the 2026-09-16
-  revision's own wording). Or the pin is only a convention now and a
-  writer could raise it.
-- **What the record does with it.** A new reason in r5 (and a
-  Revisions line, since the reasoning changes), or r5 and the
-  *Library* section left as history of a superseded implementation
-  with the current reason stated beside them. The 2026-09-16 revision
-  already calls the *Library* section the Dart client's; `D033` removes
-  that status clause, and this task decides what the section is.
-- Whether `doc/encryption.md` and `crypto.md` then carry the reason
-  or point at the record.
+Measured in preparation (a probe, not committed): the core's
+`stretch_passphrase` at m=65536, t=2, release build on the host,
+single-threaded: p=1 116 ms, p=4 96 ms. `cargo tree` shows no
+`rayon` and `argon2` with its default features only.
+
+Decided: r5 is rewritten to that reason, with a Revisions entry,
+since the reasoning changes. The *Library* section keeps what holds
+for the core: one implementation (ADR-0038), the cost stored in the
+wrap, the pin, the vectors. `doc/encryption.md` and `crypto.md` give
+the reason in a sentence and link r5. The last sentence of the
+2026-09-16 Revisions entry goes, under `D033`; the two land together.
 
 # Goal
 
 The reason `p` stays 1 is stated from the core and the clients that
-run it, in ADR-0020 and the two pages that repeat it; none of them
-rests the pin on `package:cryptography`.
+run it, in ADR-0020 and the pages and code comment that repeat it;
+none of them rests the pin, or the cost's timing, on
+`package:cryptography`.
 
 # Acceptance Criteria
 
-- The maintainer's answer to the first open question is recorded in
-  the task.
-- ADR-0020 states the current reason (or that the pin is a
-  convention), with a `## Revisions` line if the reasoning changed,
-  per `doc/adr/00-RULES.md`.
-- `doc/encryption.md:88-93` and `core/doc/architecture/crypto.md:107-117`
-  say the same reason, or link the record for it.
+- ADR-0020's r5 and *Library* section state the current reason, and a
+  `## Revisions` entry says why r5 changed (`doc/adr/00-RULES.md`).
+- `doc/encryption.md` (the `p` paragraph and the suite's cost
+  paragraph), `core/doc/architecture/crypto.md`'s `p` trap and the
+  comment on `SETTLED_COST` in `keepclone-core` say the same reason or
+  link r5, and none gives a pure-Dart timing as the cost's.
 - `cairn adr check` is clean.
 
 # Evidence
@@ -86,4 +97,7 @@ rests the pin on `package:cryptography`.
 - `doc/encryption.md:88-93`, `core/doc/architecture/crypto.md:107-117`
   (845a04b4)
 - `core/crates/keepclone-crypto/src/kdf.rs:16-37`
+- `core/crates/keepclone-core/src/account/keys.rs:21-31` (the
+  comment repeats the Dart reason), `doc/encryption.md:329` (the
+  pure-Dart timing), both found in preparation
 - Neighbour: `D033` (ADR-0020:318's status clause)
