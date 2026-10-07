@@ -1,17 +1,28 @@
 id: B207
 title: "Do not open the label sheet over a note that has just locked"
 status: backlog
-epic:
+epic: E02
 milestone:
-abstract:
-components: []
+abstract: >-
+  When a note locks ("this note cannot be edited") just after the person
+  tapped a label chip, the label sheet still opens, on top of the
+  sentence that explains the lock, and a tap in it changes nothing the
+  person can see. The window is one call to the app's core wide and the
+  core refuses the label change, so it is rare and loses nothing: a fix
+  for after v2.1, since it blocks no v2.1 task either.
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 2
+confidence: 7
+ease: 8
+ICE: 112
+evidence_confidence: 8
+consistency: 7
 created: 2026-10-07
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in note_editor_screen.dart and open_label_sheet.dart at
+  327f6ab2 and in B139's review; two open questions (whether the Delete
+  question, same shape, is in scope; whether every lock cause refuses
+  the label write) could still move the scope. Answering them raises it.
