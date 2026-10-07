@@ -30,3 +30,5 @@
 - The "other refusal" and "gone core" tests pass on the base too: they
   guard against the new arm catching more than `NoSuchNotice`, not the
   fix itself. The six tests of the fix fail on the base.
+
+Lead, review round 1: exit accept, 0 findings, no RFC; the reviewer ran its own mutations and checked the fakes against the core. Rebased by the lead onto main a9ad5609 (clean; sync.md hunks apart): tip 08302a20; mobile gate re-run by the lead: format 0 changed, analyze clean, fvm flutter test +1788 passed, arch check clean.

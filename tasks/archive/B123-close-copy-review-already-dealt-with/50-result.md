@@ -2,6 +2,8 @@
 
 ## Commit
 
+Tip 48c5f449 on b8eebf11; rebased by the lead onto main a9ad5609 as 08302a20.
+
 On branch `fix/B123-close-copy-review-already-dealt-with`, committed by
 this session under the lead's passed-on permission (the brief took over
 the commit, `roady task start` and `roady task review`; the status is
