@@ -1,6 +1,6 @@
 id: T081
 title: "Make the fake sync server's delete of an unknown record match the real one"
-status: backlog
+status: deprecated
 epic: E07
 milestone: v2.1
 abstract: >-

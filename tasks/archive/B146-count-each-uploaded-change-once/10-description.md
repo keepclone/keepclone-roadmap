@@ -42,6 +42,39 @@ What a double count costs: a checkpoint sealed before the tail weighs
 as much as the last one. More bytes uploaded and a record rewritten
 early; nothing lost, because a checkpoint holds the whole document.
 
+## Found at 80e25787: no path reaches it; recommend cancelling
+
+The double count needs a pull to retire a row between the push's send
+and its ack. Nothing at 80e25787 does that:
+
+```yaml
+second_pass: refused by the engine since F151 (done):
+  record_start while a pass is parked -> SyncError::RecordPassInFlight,
+  nothing moved (pass.rs test
+  a_second_record_pass_while_one_is_parked_is_refused_and_moves_nothing);
+  the application coalesces a SyncPass above it
+inside_one_pass: one call out at a time (RecordPlan.out); every pull,
+  fetch and retry runs before the push or after its ack; the retry
+  batch is read from the outbox again (push.rs retry_behind_checkpoint)
+commands_meanwhile: no command retires or deletes an outbox row; the
+  only callers of retire are push.rs record_ack and apply.rs
+  apply_pulled, and delete_outbox_row is called only by seal.rs, whose
+  callers are pass steps
+cancel: record_cancel drops the plan, so the old ack never reaches
+  record_ack; the next pass's pull or push retires each row once
+lost_ack: the next pass's pull retires the row (outbox row present),
+  and the push no longer holds it; a replayed push is acked once
+what_the_server_receives: each row once per push; no early checkpoint
+```
+
+The fix would also guard against one of four failures a second pass
+causes (`core/doc/architecture/sync.md`, "One record pass is in flight
+per device, and the engine refuses a second"); the other three — an
+echo imported as foreign work, and the pass state two passes would
+share — stay. The engine's refusal is what guards all four, and it is
+tested. So the task removes no reachable fault: cancelling it is the
+recommendation. If it is kept as hardening, `30-plan.md` is the shape.
+
 ## Open questions
 
 - Retire from the outbox (re-read each acked row in the ack's
@@ -78,3 +111,5 @@ exactly once, whichever of the ack or a pull retires it first.
   `engine.rs:97-101`, `seal.rs:377` (at 63f37ef)
 - `core/doc/architecture/sync.md`, the trap D022 landed
 - F151 (the one-pass guard that keeps it harmless meanwhile)
+
+Cancelled 2026-10-07 by the v2.1 lead on the preparer's evidence at 80e25787: the double count needs a download to mark a row delivered while an upload still waits for its answer; since F151 the engine refuses a second sync (a test pins it), one request is out at a time inside a sync, and no command deletes or marks an outgoing row, so the server gets each row once. The plan written for it stays in the directory in case the maintainer wants it as hardening.

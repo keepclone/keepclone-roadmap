@@ -58,3 +58,5 @@ sequence number spent, where no version was stored.
 - `core/crates/keepclone-sync/tests/support/fake_server.rs:1048-1063`
   (at 0cddf6b)
 - `backend/src/main/kotlin/com/keepclone/backend/sync/SyncService.kt:402-413`
+
+Deprecated 2026-10-07 by the v2.1 lead: B182 (accepted, keepclone 32f04583) made the fake sync server purge as the real backend does (its V11), which was this task.

@@ -1,6 +1,6 @@
 id: B140
 title: "Say why Delete does nothing on a note that has not opened"
-status: backlog
+status: deprecated
 epic: E02
 milestone: v2.1
 abstract: >-
@@ -12,10 +12,11 @@ impact: 2
 confidence: 8
 ease: 8
 ICE: 128
-evidence_confidence: 8
+evidence_confidence: 2
 consistency: 8
 derives_from: []
 created: 2026-09-25
-ai_confidence: 3
+updated: 2026-10-07
+ai_confidence: 2
 ai_confidence_reason: >-
-  Read in the code at 4c15ab2 in B133's preparation and review, not seen on a device. Open: whether Delete is withheld before the read (greyed, with a sentence) or asked and then said; filed without the maintainer.
+  Re-read at 688e613c in preparation: the failed-open case says the lock's sentence since B142, and the not-yet-answered case cannot be reached because the client answers in order (10-description.md). Recommended for deprecation; no plan written. Its one missing test goes to B141.

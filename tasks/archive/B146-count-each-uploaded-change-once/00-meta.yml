@@ -1,6 +1,6 @@
 id: B146
 title: "Count each uploaded change once, so a note's full copy is not sent early"
-status: backlog
+status: cancelled
 epic: E01
 milestone: v2.1
 abstract: >-
@@ -26,4 +26,7 @@ derives_from:
 created: 2026-09-26
 ai_confidence: 3
 ai_confidence_reason: >-
-  Read at the line at 63f37ef (D022's finding, confirmed); no user interaction, and the fix's shape (skip in the ack, or retire reporting what it deleted) is open. A red test at the base and the maintainer's pick would make it a 4.
+  Re-read at 80e25787: no path reaches the double count since F151's
+  engine refuses a second record pass (tested), so the recommendation
+  is to cancel; the fix's shape stays open if it is kept as hardening.
+  The maintainer's cancel, or a pick of the shape, settles it.
