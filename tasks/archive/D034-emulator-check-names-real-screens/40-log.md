@@ -85,3 +85,6 @@ screens.
 connect screen; the list filled with its notes. The release build of
 `80e25787` stays installed. Reverse `tcp:8080` in place, airplane mode
 off. The account D034 made stays on the shared stack, unjoined.
+D034 executor signal logged by the lead at review: the veto row 1 reason (R8 shrinks only release) is false (build.gradle.kts turns R8 off for release too); the row keeps its separation for the true reason (it relaunches the build that ships). Not an RFC.
+
+Lead, review round 1: exit accept, 0 findings, no RFC; the reviewer read every quoted string in the code and relaunched the app on the emulator. Nits: "nothing between the launch and the list stays long enough to catch" is not literal (frame 7 caught the launch screen); line 1148 is 83 columns like the debug row. Both noticed items confirmed (libdartjni.so missing from the release row list; the Flutter logo at launch).
