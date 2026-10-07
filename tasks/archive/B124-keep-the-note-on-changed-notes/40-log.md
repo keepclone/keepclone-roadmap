@@ -52,3 +52,8 @@
 - No `roady task start` / `roady task review`; the status stays
   in-progress. The commit was made here, on the lead's passed-on
   permission. The device step is left open for the lead's batch.
+
+Lead, review round 1: exit accept, 0 findings, no RFC; the reviewer ran four mutations, both gates and the regeneration. Nits: an 81-column divider comment in application_checked.rs (the file's habit); an orphan line in its module doc; ADR-0027 2026-09-24 entry still true. Rebase onto main 86281367 ordered before the accept; the executor re-runs every suite.
+
+Rebased onto 86281367 with no conflict; the two nits fixed and amended in: tip 53b2ef5c. Core fmt and clippy clean, cargo test 1525 passed, 0 failed, 55 ignored; mobile format 0 changed, analyze clean, 1852 passed; bindings package analyze clean, 19 passed; cairn adr and arch check no findings.
+Lead: rebased onto main f4628fca (clean; B173 mobile only, core identical to 86281367): tip 6efa77af; suites re-run by the lead: mobile format 0 changed, analyze clean, fvm flutter test +1857 passed; cargo test --no-fail-fast every suite ok on the keepclone target; adr and arch checks clean. The two nit fixes (comment lines in application_checked.rs) read by the lead in the diff.

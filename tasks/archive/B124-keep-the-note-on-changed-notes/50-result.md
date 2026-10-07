@@ -2,8 +2,9 @@
 
 ## Commit
 
-`d366f6d5` on `fix/B124-keep-the-note-on-changed-notes`, cut from
-`88afcfd0`. Committed under the lead's passed-on permission.
+`53b2ef5c (rebased by the lead onto main f4628fca as 6efa77af)` on `fix/B124-keep-the-note-on-changed-notes`, rebased onto
+`86281367` with no conflict. Committed under the lead's passed-on
+permission.
 
 ```text
 fix(sync): stop keep the note acting on a note that changed elsewhere
@@ -81,7 +82,7 @@ a widget test per case, each seen red first:
   4 of the new core tests fail (the three refusals and the race);
   restored, all pass.
 gates:
-  mobile analyze: No issues found; flutter test: 1829 passed.
+  mobile analyze: No issues found; flutter test: 1852 passed.
   core fmt, clippy -D warnings: clean; cargo test --no-fail-fast:
   1525 passed, 0 failed, 55 ignored.
 ```
@@ -134,9 +135,16 @@ bindings: generate run twice; the md5 of frb_generated.rs and every
         No issues found; package fvm flutter test (KEEPCLONE_CORE_LIB at
         this task's target dir): 19 passed.
 mobile: fvm dart format . 0 changed; fvm flutter analyze No issues
-        found; fvm flutter test 1829 passed.
+        found; fvm flutter test 1852 passed.
 cairn:  arch check no findings; adr check no findings.
 ```
+
+Every line above was run once more on the rebased tip `53b2ef5c`. The
+mobile count includes the tests main gained since `88afcfd0`. The
+bindings were not regenerated: no message or generated file changed on
+main. The review's two nits in `application_checked.rs` (the
+81-column divider, the module doc's orphan line) are fixed in the same
+commit.
 
 ## Device check
 
