@@ -2,6 +2,9 @@
 
 ## Commit
 
+Committed as `d33105ec` on `fix/B157-reload-after-conflict-fails`, on
+main's `688e613c`.
+
 ```text
 fix(sync): close an open note whose reload after a conflict fails
 
@@ -122,7 +125,9 @@ cargo clippy --all-targets -- -D warnings:       clean
 cargo test --no-fail-fast:                       1471 passed, 0 failed, 54 ignored
 ```
 
-The timing test passed on the first run. No bindings regeneration and
+The same three checks gave the same results on the rebased tip
+`d33105ec`, and `cairn arch check` and `cairn adr check` reported no
+findings. The timing test passed on the first run. No bindings regeneration and
 no mobile run: no message, binding or shell change (D5). Nothing run
 by hand or on a device.
 
