@@ -1,6 +1,6 @@
 id: B183
 title: "Keep notes in the trash for a fixed seven days, and empty it even offline"
-status: backlog
+status: ready
 epic: E09
 milestone: v2.1
 abstract: >-
@@ -19,14 +19,19 @@ depends_on:
   - B182
 impact: 6
 confidence: 8
-ease: 6
-ICE: 288
+ease: 5
+ICE: 240
 evidence_confidence: 6
 consistency: 6
 derives_from:
   - ADR-0013
 created: 2026-09-27
-updated: 2026-09-29
+updated: 2026-10-07
 ai_confidence: 4
 ai_confidence_reason: >-
-  Every question was put to the maintainer and answered on 2026-09-29 (a fixed window over the setting, 7 days, emptying offline, B182 first); what remains is how it is built - the clock the check runs on, and whether the shells still ask the core for the window or name 7 themselves - and the removal's reach is listed but not read at every line. Preparation reading it raises it.
+  Every product question was answered on 2026-09-29 and the plan reads the
+  removal's reach and the schedule at the line on main 32f04583; what is left
+  are defaults under a lead, open to veto in 30-plan.md (a fourth instant on
+  the schedule and a command the shell sends at it, TrashWindow kept, no
+  emptying at a pass's end, the instant held in memory). The maintainer reading
+  that table raises it.

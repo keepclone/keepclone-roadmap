@@ -195,32 +195,45 @@ Answered on 2026-09-29 by removing the window's variability.)
 - The window is a fixed 7 days: the settings record carries no
   `trash_window_days`, `SetTrashWindowDays` and `TrashDueUnder` are
   gone, and the settings screen has no trash entry and no shortening
-  prompt; the trash view and the sweep read the one constant.
+  prompt; the trash view, the emptying and `TrashWindow` (which the
+  shells still ask, and which answers 7) read the one constant, and a
+  settings record that still carries the old key changes nothing.
 - A note whose 7 days are up is deleted on the device with no network:
   a test advances the clock on a device that cannot reach the server,
-  and the note, its pictures (save one another live note shows) and
-  its trash entry are gone; the `DELETE` is owed and goes as `B182`
-  sends it once the device is back.
+  and the note and its trash entry are gone, its pictures leaving with
+  it as a Delete forever's do since `B182` (a picture another live note
+  shows stays; one whose only copy is here keeps its bytes until the
+  server takes the delete); no request is made; the `DELETE` is owed
+  and goes as `B182` sends it once the device is back.
 - The check depends on no pass: a note's time running out deletes it
   from the device with no network, and on an account told to upgrade,
-  as it does online.
+  as it does online — at start, and at the moment its 7 days are up
+  while the app is open.
 - A two-device test: device A, offline, empties a note; device B
   restores it and pushes; A comes back, its delete is refused
   (`B182`), and the note is on the account and on both devices,
   restored, with its pictures.
 - A note a session holds open, and a note the quarantine holds a row
-  of, are not emptied (`F126`'s tests stay green, the held-settings
-  one removed with the setting).
+  of, are not emptied; the open one is emptied once closed. `F126`'s
+  tests of both stay, moved off the pass; its tests of the window's
+  stored value and of which passes sweep go with the setting and the
+  pass rule.
 - `ADR-0013` gains a revision: the window is fixed at 7 days, the
   2026-08-13 setting and its accepted disagreement retired, and a
   device empties its own trash on its own timer, online or not.
 - Every doc that names the setting says 7 days: at least
   `doc/architecture/deletion.md`, `doc/architecture/account-records.md`,
   `doc/security.md` (what the settings record leaks),
-  `core/doc/architecture/application-api.md`,
+  `doc/prototype.md`, `core/doc/architecture/application-api.md`,
   `core/doc/slices/application/application.md`,
-  `mobile/doc/architecture/settings.md`, `notes-list.md`, `editor.md`
+  `mobile/doc/architecture/settings.md`, `notes-list.md`, `editor.md`,
+  `sync.md` (the schedule's instants), `mobile/doc/architecture.md`
   and `mobile/doc/slices/settings/`.
+
+(Sharpened 2026-10-07 in preparation: the pictures criterion follows
+`B182`, which landed after this task was written — a note's picture
+deletes now wait on its delete; `TrashWindow`, the shells' one read of
+the window, stays and answers the constant.)
 
 # Evidence
 
