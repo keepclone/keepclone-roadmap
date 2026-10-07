@@ -1,0 +1,24 @@
+id: D026
+title: "Correct where ADR-0028 says a waiting change is kept"
+status: ready
+epic: E06
+milestone: v2.1
+abstract: >-
+  ADR-0028, the decision on holding changes back, says a pulled change whose
+  predecessor has not arrived "waits inside the document"; it waits beside its
+  record on the device (B143), and ADR-0040's revision of 2026-09-26 already
+  says so. A developer reading ADR-0028 is told of a place the core does not
+  use. The reasoning does not change, and no revision entry is added.
+components:
+  - meta
+depends_on: []
+impact: 2
+confidence: 9
+ease: 10
+ICE: 180
+evidence_confidence: 10
+consistency: 7
+created: 2026-09-26
+ai_confidence: 4
+ai_confidence_reason: >-
+  The sentence is re-read at 484bc7cb and the wording fixed; the Revisions question is closed by default on the maintainer's D033 practice (a status-only fix gets no entry, no revised date), open to veto in 30-plan.md. The maintainer's approval of the ADR edit at acceptance raises it to 5.
