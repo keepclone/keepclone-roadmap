@@ -42,11 +42,14 @@ Google Keep has no copy review to compare against (unverified: Keep
 is not known to surface a sync conflict as a screen at all), so the
 reference is the old client.
 
-## Open questions
+## Decided (defaults under a lead, open to veto in `30-plan.md`)
 
-- The ending's words, per cause, now that there are three outcomes
-  (the old sentence names two).
-- The alone case: no ending, or one naming the single way out.
+- The words are the old client's ending, "Keep the one you want, or
+  keep both as separate notes.", one sentence for both causes: "the one
+  you want" covers both keep-ones, so it names all three outcomes.
+- It is a line under the lead, drawn only beside two notes; the copy
+  alone gets no ending, since its own sentence and *Got it*'s
+  explanation already say what is left.
 
 # Goal
 
@@ -56,8 +59,8 @@ choices it is not offered.
 
 # Acceptance Criteria
 
-- With both versions drawn, the lead for each cause ends in the choice
-  among the outcomes the screen offers.
+- With both versions drawn, the lead for each cause is followed directly
+  by the choice among the outcomes the screen offers.
 - With the copy alone, the lead names no keep-one.
 - A widget test pins both, by the words in `copy_words.dart`.
 - `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean.

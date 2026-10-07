@@ -1,6 +1,6 @@
 id: B125
 title: "Say at the top of the copy review what the person is choosing"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.1
 abstract: >-
@@ -20,6 +20,6 @@ ICE: 189
 evidence_confidence: 8
 consistency: 7
 created: 2026-09-25
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Both sentences and where each is drawn were read at 0cddf6b; the words are copy, not settled, and whether the alone case gets its own ending or none is a default not put to the maintainer. Wording confirmed raises it.
+  Re-read at 484bc7cb with the old client's lead; the words (the old client's ending, one for both causes) and the alone case (no ending) closed by defaults in 30-plan.md's veto table. The lead or maintainer reading the words raises it.
