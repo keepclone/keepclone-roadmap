@@ -14,3 +14,6 @@
 - A fresh worktree has no `.dart_tool`: the first `fvm dart format .`
   warned that `package:flutter_lints` did not resolve; `fvm flutter
   analyze` fetched the packages, and format was run again after it.
+
+Lead, review round 1: exit accept, 0 findings, no RFC; the reviewer ran its own mutations. Its nit (a missing word in copy_words.dart:62) fixed by the lead ("The words are the old client's."), amended, rebased onto main 9b6f86b7: tip b8eebf11; mobile gate re-run by the lead: format 0 changed, analyze clean, fvm flutter test +1770 passed. Reviewer asked for a re-check of the word and the rebase.
+Lead, review round 2: exit accept, 0 findings, no RFC.

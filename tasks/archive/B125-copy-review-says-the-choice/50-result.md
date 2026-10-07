@@ -3,7 +3,7 @@
 ## Commit
 
 Committed on `fix/B125-copy-review-says-the-choice` with the
-maintainer's permission, passed on by the v2.1 lead:
+maintainer's permission, passed on by the v2.1 lead, as 4a43b150; one word in a doc comment fixed by the lead and rebased onto main 9b6f86b7 as b8eebf11:
 
 ```text
 fix(sync): say under the copy review's lead what the person chooses
