@@ -40,3 +40,18 @@ wasm binding names no Session or Account:
 - Entries placed beside their neighbours in the list's reading order
   (rebuild and rejoin after fork, peer and change_id after records,
   blobs and transfer before limits, error after status), not appended.
+
+Lead, review round 1: exit back, 1 finding (the fork.rs entry omits the deleted-elsewhere copy), no RFC; the reviewer ran its own probes against the crate.
+
+## Review round 1
+
+- Finding 1 (fork.rs entry): fixed. The entry gains one line, "a note
+  deleted for good elsewhere: an owed edit's copy" (`fork.rs:11-15`,
+  `deleted_elsewhere`). This replaces the earlier reading of V3 above:
+  the third criterion asks what each file holds, and the entry left
+  out half of it.
+- Nit ("naming it" read two ways): taken. The sentence now says "where
+  each step this crate uses says so".
+- Amended into the one commit; rebased onto `327f6ab2` without
+  conflict. `cairn arch check` and `cairn adr check`: no findings;
+  `cairn context` on both files unchanged.
