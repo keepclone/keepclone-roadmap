@@ -102,3 +102,6 @@ Lead, review round 2: exit accept, 0 findings, no RFC. B139 then landed on main 
   not hit-testable, so the sheet covered it. "a More tap whose stamp
   read meets it…" went red with that mutation too. The check was
   restored.
+
+Lead, review round 3: exit accept, 0 findings, no RFC; the reviewer re-ran the three mutations after the B139 rebase.
+Lead: rebased onto main 7a9a5061 (clean, docs only since 327f6ab2): tip b01bcaf4; mobile gate re-run by the lead: format 0 changed, analyze clean, fvm flutter test +1803 passed.

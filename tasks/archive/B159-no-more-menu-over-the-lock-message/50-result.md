@@ -21,7 +21,7 @@ Closes B159
 ```
 
 Committed on `fix/B159-no-more-menu-over-the-lock-message` at
-7781abb6, on base 327f6ab2 (main with `B139`). The lead gave the maintainer's permission
+7781abb6 (rebased by the lead onto main 7a9a5061 as b01bcaf4), on base 327f6ab2 (main with `B139`). The lead gave the maintainer's permission
 to commit. The lead also took over the status changes and `roady task
 review`; this session ran no roady status command.
 
