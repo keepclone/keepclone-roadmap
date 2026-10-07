@@ -1,0 +1,26 @@
+id: B206
+title: "Keep a picture on a note that comes back after Delete forever, when another deleted note showed it too"
+status: ready
+epic: E01
+milestone: v2.1
+abstract: >-
+  A picture can be lost when two notes on a phone show the same stored picture, the person deletes both forever, and the server refuses the first-deleted one because another device changed or restored it: that note comes back, but the second note's delete was taken and has already removed the picture from the account, so no device that lacks its bytes can ever show it again. Two notes show one stored picture only for a while, on a phone that holds the note's half of another device's "Keep the copy" (the copy review) while the copy's half has not reached the account, so this is rare. It belongs in v2.1, whose closed scope still takes a found task that loses data, and the fix goes into B182's waiting picture deletes.
+components:
+  - core
+depends_on:
+  - B182
+impact: 4
+confidence: 7
+ease: 6
+ICE: 168
+evidence_confidence: 5
+consistency: 6
+derives_from:
+  - ADR-0014
+created: 2026-10-07
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in main 88afcfd0: the loss and the keep's window are traced
+  through the code, and the fix's shape is closed by defaults V1-V7 in
+  30-plan.md, open to veto. Not reproduced (no build ran); the
+  maintainer reading the veto table would raise it.
