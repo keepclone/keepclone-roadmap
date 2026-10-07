@@ -3,7 +3,7 @@
 ## Commit
 
 Committed under the lead's permission, on branch
-`doc/D026-correct-where-a-waiting-change-is-kept`, from 484bc7cb:
+`doc/D026-correct-where-a-waiting-change-is-kept`, from 484bc7cb as 4c6825cb, rebased by the lead onto main 2ac55037 as e0c09c62:
 
 ```text
 doc(adr): say a waiting change waits beside its record, as ADR-0040 does

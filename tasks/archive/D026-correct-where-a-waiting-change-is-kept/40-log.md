@@ -16,3 +16,6 @@ Assumptions in `30-plan.md`, checked at 484bc7cb:
   record: held (ADR-0040 lines 60-66).
 
 The sentence was replaced with the plan's text, word for word.
+
+Lead, review round 1: exit accept, 0 findings, no RFC; the reviewer ran its own probes and read the sync store to confirm the sentence.
+Rebased by the lead onto main 2ac55037 (clean, no shared file): tip e0c09c62; cairn adr check re-run, no findings.
