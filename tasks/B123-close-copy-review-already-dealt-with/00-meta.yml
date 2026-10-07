@@ -1,6 +1,6 @@
 id: B123
 title: "Close the copy review when the copy was already dealt with"
-status: in-progress
+status: review
 epic: E01
 milestone: v2.1
 abstract: >-
