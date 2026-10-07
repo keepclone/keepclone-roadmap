@@ -1,6 +1,6 @@
 id: B157
 title: "Keep an open note correct when its reload after a sync conflict fails"
-status: in-progress
+status: review
 epic: E01
 milestone: v2.1
 abstract: >-
