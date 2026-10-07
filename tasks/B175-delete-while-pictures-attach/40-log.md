@@ -52,3 +52,29 @@ depend on a dialog having just closed.
 `_Note` in `note_pictures_test.dart` now answers `TrashWindow`, sets
 `trashedAt` on `Trash`, clears it on `Restore`, and refuses an `Edit`
 on a trashed note with `NoteInTrash`, as the core's `notes.rs` does.
+
+Lead, review round 1: exit back, 2 findings (no test fails on the kept Undo itself without the fix, though a probe with a picture the picker cannot read shows one is in reach; the "more sheet not offered" absence check in the while-it-waits test cannot fail), no RFC; the reviewer ran three mutations. The picker that never answers holding the Trash for ever is the plan default the lead keeps.
+
+## Review round 1
+
+Rebased onto bed70a1f (B174, B141) with no conflict; the Delete table
+in `editor.md` keeps B174's Undo rows and this task's row.
+
+1. **The kept Undo now has a test that fails without the fix.** Added
+   "a picture that cannot be read, decoded after the Delete, leaves
+   the notice and its Undo showing": Delete answered while the picker
+   still holds its answer, with one picture it cannot read. Nothing
+   is in flight at the core, so without the wait the Trash answers at
+   once, the notice shows, and the pick's sentence lands after it.
+   With `_leaving`'s body put back to the base's it fails:
+   `Found 0 widgets with text "Note moved to trash"`. With the fix it
+   passes. It also covers Delete during the decode.
+2. **The more-sheet check moved to where it can fail.** In the
+   attach-held test the sheet's read waits behind the held attach, so
+   More's guard was never reached; the check and the claim are gone
+   from that test's name. A new test, "while it waits for the picker,
+   More opens no sheet", answers Delete before the picker answers, so
+   nothing is queued at the core and the read would answer. With
+   `finishing ||` removed from More's `onPressed` it fails
+   (`Found 1 widget with type "ListTile"`), as does B132's existing
+   "the more sheet is not offered while back waits for a pick".
