@@ -73,7 +73,7 @@ this task then reduces to what the person sees.
 **Against Keep.** Keep never purges a note someone has restored; its
 trash is emptied by the service holding the one copy.
 
-## Open questions
+## Decided, 2026-09-29: the questions as filed, each answered
 
 - **Where the gate sits** — answered 2026-09-29: *`DeleteForever`
   refuses over a held row*, before anything is deleted. As filed: the
@@ -120,10 +120,21 @@ holds a newer row of.
   device sends no `DELETE` for the note while the row is held.
 - A Delete forever on a note with no held row still purges it at the
   next pass, as now; the existing delete-forever tests stay green.
-- What this device shows for the note after the tap is stated and
-  pinned by a test.
-- The page that describes the record-delete stage says why a held row
-  stops it, as a heading stating the claim.
+- What this device shows after the tap, pinned by a core test and a
+  shell test: the note stays in the trash as this device last read it,
+  nothing is written, and the person is told it was not deleted
+  because another device changed it in a way this device cannot read
+  yet — for one card, and for the notes `Empty trash` could not delete
+  for that reason.
+- The page that describes Delete forever's refusals
+  (`core/doc/architecture/application-api.md`) says why a held row
+  refuses it, as a heading stating the claim; `ADR-0024` says its
+  outbound freeze covers a Delete forever.
+
+(Sharpened 2026-10-07 in preparation: the gate the maintainer picked
+sits on Delete forever, not on the record-delete stage, so the page is
+the one describing Delete forever; "what this device shows" is the
+answer the maintainer gave with the gate.)
 
 # Evidence
 
@@ -131,7 +142,11 @@ holds a newer row of.
   round 2 (`CheckedWrite::is_quarantined`), 2026-09-27
 - `core/crates/keepclone-sync/src/pass.rs:453-476`, `seal.rs:453`,
   `compact.rs:31`; `core/crates/keepclone-core/src/account/notes.rs:766`
-  at eb105d44
+  at eb105d44; `delete_forever` at `account/notes.rs:794` on
+  `32f04583`, still with no quarantine read
+- `B182`'s `deletes.rs`
+  `a_delete_over_a_row_held_in_the_quarantine_is_refused`: the server
+  refuses the purge; the rows the fetch brings back are held again
 - `ADR-0024` — a record that cannot be applied is held and frozen
   outbound; `ADR-0013` — a delete is never silently undone, and a
   Delete forever is the purge's act

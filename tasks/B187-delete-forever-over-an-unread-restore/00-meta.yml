@@ -1,0 +1,37 @@
+id: B187
+title: "Stop Delete forever wiping out a restore this device cannot read yet"
+status: ready
+epic: E09
+milestone: v2.1
+abstract: >-
+  If another device restored a note in a form this device cannot open yet (for
+  example under a newer key), the note still shows in this device's trash, and a
+  Delete forever tapped there takes it off this device. Since B182 the server
+  refuses that delete and nothing is lost from the account, but the note stays
+  gone here until an update lets the device read the restore. What is left is
+  that Delete forever refuses on this device, and says why, while it holds that
+  unread change.
+components:
+  - core
+  - mobile
+depends_on:
+  - F126
+  - B182
+impact: 4
+confidence: 7
+ease: 6
+ICE: 168
+evidence_confidence: 7
+consistency: 6
+derives_from:
+  - ADR-0013
+  - ADR-0024
+created: 2026-09-27
+updated: 2026-10-07
+ai_confidence: 4
+ai_confidence_reason: >-
+  Every product question was answered on 2026-09-29 (the gate on Delete forever,
+  saying why) and the plan is grounded in main 32f04583; the rest are defaults
+  under a lead, open to veto in 30-plan.md (the new Failure and so a message
+  change, the sentences, quarantine rows only, the post-tap race left as B182
+  left it, ADR-0024's revision). The maintainer reading that table raises it.
