@@ -4,10 +4,10 @@
 
 After the editor moves a note to the trash, an Undo the core refuses
 says "That note could not be restored. Try again." for every reason but
-a note deleted for good. On a device signed out of the account, trying
-again never works, while the list's own Undo and every other screen say
-"This device is no longer signed in to the account." for it, and the
-account-full sentence when the account is full.
+a note deleted for good. On a device the server has just signed out,
+the core refuses the Undo because the account has closed, and trying
+again never works; the list says "This device is no longer signed in
+to the account." for the same state.
 
 # Context
 
@@ -45,30 +45,42 @@ to fail. The shell's own rule is the reference here — every other
 refusal it says names the two classes a person can act on
 (signed out, account full) before a generic sentence.
 
-## Open question (for preparation)
+## Read in the core at 688e613c
 
-- The list's sentences (signed-out, account-full, the counted rest),
-  or a sentence of the editor's own per class. The list's are the
-  default: the notice lands over the list, and one screen saying two
-  things for one refusal reads as two apps.
+A `Restore` is a local write (`write_meta` of `TrashedAt`); it reaches
+no server. It can be refused `NoSuchNote` (the note purged),
+`NoAccount` (the phase gate once this device is signed out or dropped
+by the server), `AccountNotOpen`, or `Internal` (storage, a record
+that will not decode). Never `SignedOut` or `AccountFull`: only server
+calls raise those. `30-plan.md` names the lines.
+
+## Decided (defaults, open to veto in `30-plan.md`, 2026-10-07)
+
+- The account refusals (`NoAccount`, `AccountNotOpen`, and `SignedOut`
+  as the editor's lock groups them) say the list's words, "This device
+  is no longer signed in to the account."
+- No `AccountFull` arm: a `Restore` cannot meet it.
+- Any other refusal says "That note could not be restored. It is still
+  in the trash." The Undo cannot be pressed again, so "Try again" names
+  nothing to do.
 
 # Goal
 
 An Undo after the editor's trash that the core refuses says why in a
-sentence the person can act on, the same as the list's Undo says it
-for the same refusal.
+sentence the person can act on, in the list's words where the list
+has them.
 
 # Acceptance Criteria
 
 - The refusals a `Restore` can meet are read in the core's
   `application/` and named in the plan, not assumed.
-- A `Restore` refused `SignedOut` says "This device is no longer
-  signed in to the account."; one refused `AccountFull` says the
-  account-full sentence; `NoSuchNote` keeps "This note was deleted
-  forever."; a refusal a person cannot act on keeps a generic
-  sentence without "Try again" unless trying again can succeed.
+- A `Restore` refused `NoAccount` or `AccountNotOpen` says "This
+  device is no longer signed in to the account."; `NoSuchNote` keeps
+  "This note was deleted forever."; any other refusal says "That note
+  could not be restored. It is still in the trash.", without "Try
+  again".
 - A widget test per refusal class in `note_editor_screen_test.dart`'s
-  notice group, red at the base for `SignedOut`.
+  notice group, red at the base for `NoAccount`.
 - `mobile/doc/architecture/editor.md`'s outcome table for the notice
   says each sentence.
 - `cd mobile && fvm flutter analyze` is clean and `fvm flutter test`
@@ -80,3 +92,6 @@ for the same refusal.
   with `SignedOut` says 'That note could not be restored. Try again.',
   which is not something the person can do."
 - Read at 2f34edc0: the lines above.
+- Re-read at 688e613c, with the core's refusals of a `Restore`
+  (preparation, 2026-10-07): the filed `SignedOut` case is answered
+  `NoAccount` by the core.

@@ -1,0 +1,21 @@
+id: B174
+title: "Tell the person why undoing a trash failed, instead of \"Try again\""
+status: ready
+epic: E09
+milestone: v2.1
+abstract: >-
+  After the editor moves a note to the trash, an Undo the core refuses says "That note could not be restored. Try again." for every reason but a note deleted for good. On a device the server has just signed out, the core refuses the Undo because the account has closed, and trying again never works; the list says "This device is no longer signed in to the account." for the same state.
+components:
+  - mobile
+depends_on: []
+impact: 2
+confidence: 8
+ease: 9
+ICE: 144
+evidence_confidence: 9
+consistency: 7
+created: 2026-09-26
+updated: 2026-10-07
+ai_confidence: 4
+ai_confidence_reason: >-
+  The refusals a Restore can meet were read in the core at 688e613c (NoSuchNote, NoAccount, AccountNotOpen, Internal; never SignedOut or AccountFull) and the criteria rewritten to them; the sentences are defaults open to veto in 30-plan.md. The maintainer reading that list makes it a 5.
