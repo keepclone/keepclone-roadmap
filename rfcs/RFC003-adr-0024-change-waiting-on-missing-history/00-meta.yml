@@ -1,0 +1,13 @@
+id: RFC003
+title: "What should the app do with a downloaded change whose history never arrives?"
+why:
+signals: []
+state: draft
+tasks: []
+blocks: []
+related: []
+options: []
+recommendation:
+reviewers: []
+answer:
+becomes_artifact: []
