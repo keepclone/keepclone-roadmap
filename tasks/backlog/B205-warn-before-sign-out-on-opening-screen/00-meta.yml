@@ -1,0 +1,17 @@
+id: B205
+title: "Warn before signing out from the opening screen throws away changes not on the server"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-10-07
+ai_confidence:
+ai_confidence_reason:
