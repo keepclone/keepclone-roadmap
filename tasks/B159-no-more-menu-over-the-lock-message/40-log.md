@@ -36,3 +36,27 @@ decision.
   test: with More greyed, neither entry is reachable, so "trashes
   nothing" and "writes nothing" have no path left to cover; "reads
   nothing" is the new claim.
+
+Lead, review round 1: exit back, 1 finding (the two replaced tests guarded Delete and Labels on a sheet left open when the lock lands; nothing guards them now: both guards removed, the suite stayed green), no RFC; the reviewer ran its own mutations and probes. Noticed: readAgain doc comment still says the caller falls back on [note].
+
+## Review round 1
+
+- Finding 1 (the replaced tests' claims are lost): accepted. The
+  round-0 note above was wrong: a sheet opened before the lock lands
+  still reaches Delete and Labels. Two tests added in the lock group:
+  "Delete on a sheet opened before the lock says the lock and trashes
+  nothing" and "Labels on a sheet opened before the lock says the lock
+  and writes nothing". Green with the guards. With the `unreadable`
+  guards in `_trash` and `_openLabels` replaced by `if (false)`, both
+  went red: "Delete note?" found, and "Label note" found. The guards
+  were restored. The tests check the guard, not that the sheet stays
+  open: once `B139` closes such sheets when the lock lands, these two
+  tests have to reach the entries another way, and whoever lands
+  second rebases them.
+- Nit (`readAgain`'s doc comment): reworded in
+  `open_note_editor.dart`. It now says a refusal leaves the editor as
+  it was, no answer locks it, and the caller tells the two apart by
+  `unreadable`. This is a comment only; `readAgain`'s code is not
+  touched (Boundaries).
+- Amended into the one commit and rebased onto 5f247661 with no
+  conflict.
