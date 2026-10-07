@@ -34,3 +34,23 @@ Doc: the first wording said a never-drawn note's first read "met a core
 that did not answer"; that case throws out of `leave` at `CloseNote`
 until `B153`, so the sentence now says "brought no note, or has not
 answered yet", and names the gone note as only closed.
+
+Lead, review round 1: exit back, 1 finding (no test pins "no pick starts before the first draw", which the unread discard rests on), no RFC; the reviewer ran three mutations. Also: after the rebase B141 Delete test nearly duplicates B159 one; fold them keeping the TrashWindow check.
+
+## Review round 1
+
+- Finding 1 (no test pins "no pick starts before the first draw"):
+  fixed. New editor test "while the first read is out, no pick is held
+  and no picture is taken, so nothing can have put content into it":
+  the `Note` read held back, `holdLeaveFor` answers false,
+  `attachPicture` throws `NoteTakesNoPictures`, no `Edit` sent. Under
+  the reviewer's mutation (`holdLeaveFor` and `_takesPictures` checking
+  `!_trashed && !_gone && !unreadable` in place of `acceptsEdits`) the
+  suite went 1812 passed, 1 failed: this test, `Expected: false /
+  Actual: <true>` on `holdLeaveFor`. Mutation reverted.
+- Rebased onto 1e4679be (D029, D035, B159, B174): no conflict.
+- Fold: B159's "on a note whose first read was refused, the more
+  sheet's Delete…" (lock group) now also checks no `TrashWindow` is
+  sent, and is named "…Delete says the lock, and asks and trashes
+  nothing"; B141's near-copy in "backing out of a note this screen
+  made" is removed.

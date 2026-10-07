@@ -2,8 +2,9 @@
 
 ## Commit
 
-Committed as e791514b on `fix/B141-discard-an-unopened-empty-new-note`
-(parent d666ebff), under the permission the lead passed on:
+Committed as bed70a1f on `fix/B141-discard-an-unopened-empty-new-note`
+(parent 1e4679be, main's tip with D029, D035, B159 and B174), under
+the permission the lead passed on:
 
 ```text
 fix(editor): discard an empty new note that could not be opened
@@ -33,7 +34,12 @@ changed in two lines:
 The screen (`note_editor_screen.dart`) is unchanged: it already says
 "Empty note discarded" only on `true` and pops either way. Delete on a
 note that could not open already said the lock's sentence (since
-`B142`); a test now pins it.
+`B142`); B159's test of it now also checks that no trash window is
+read.
+
+The unread discard rests on no pick starting before the first draw;
+an editor test pins that: while the first read is out, `holdLeaveFor`
+answers false and `attachPicture` sends nothing.
 
 Steps the lead's brief took over: the status changes (`roady task
 start`, `roady task review`) are not run; the lead commits the store.
@@ -68,17 +74,19 @@ permission passed on by the lead.
   "Empty note discarded" found; the never-opened ones: a `Note` read
   first and no `Trash`).
 - **Delete in the More sheet of a note that could not open says the
-  lock's sentence and sends no `Trash`.** Screen test "the more sheet's
-  Delete on one that could not be opened says the lock, and asks and
-  trashes nothing": the lock's sentence shown, no "Delete note?", no
-  `TrashWindow`, no `Trash`, screen still up. Green at the base (the
-  behaviour is `B142`'s); see Tests for the check that it can fail.
+  lock's sentence and sends no `Trash`.** Screen test "on a note whose
+  first read was refused, the more sheet's Delete says the lock, and
+  asks and trashes nothing" (B159's test, with this task's
+  `TrashWindow` check folded in): the lock's sentence shown, no
+  "Delete note?", no `TrashWindow`, no `Trash`, screen still up. Green
+  at the base (the behaviour is `B142`'s); see Tests for the check
+  that it can fail.
 - **`editor.md`** — "A new note's pictures are read before it is
   closed, after the pick answers" now says the sentence follows the
   trash's answer, and has a paragraph "A new note never drawn is
   discarded without a read"; the lock section's "`B140`'s" clause now
   says what Delete does before the first draw and that back discards
-  the note unread. `git diff d666ebff -- mobile/doc/architecture/editor.md`.
+  the note unread. `git diff 1e4679be -- mobile/doc/architecture/editor.md`.
 - **Analyze clean, tests green.** See Tests.
 
 ## Changes
@@ -88,10 +96,12 @@ permission passed on by the lead.
   doc comment says both; `_readHoldsNothing`'s comment says it is asked
   only of a drawn note.
 - `mobile/test/notes/editor/open_note_editor_test.dart` — group "a new
-  note that never opened is discarded unread" (three tests), one test
-  for a drawn note's refused trash, and two command predicates.
-- `mobile/test/notes/editor/note_editor_screen_test.dart` — four tests
-  in "backing out of a note this screen made".
+  note that never opened is discarded unread" (four tests, one of them
+  that no pick or picture is taken while the first read is out), one
+  test for a drawn note's refused trash, and two command predicates.
+- `mobile/test/notes/editor/note_editor_screen_test.dart` — three
+  tests in "backing out of a note this screen made", and the
+  `TrashWindow` check added to B159's Delete test in the lock group.
 - `mobile/doc/architecture/editor.md` — the two places above.
 
 ## Tests
@@ -99,20 +109,29 @@ permission passed on by the lead.
 ```yaml
 cd mobile && fvm dart format .:     0 changed of 221 files
 cd mobile && fvm flutter analyze:   No issues found!
-cd mobile && fvm flutter test:      +1807, All tests passed!
+cd mobile && fvm flutter test:      +1813, All tests passed!
 cairn arch check:                   no findings
 ```
 
-At the base (d666ebff with only the new tests): 6 failures, the six
-tests named red above; the two pinning tests passed.
+All four at 1e4679be plus this commit.
 
-The two tests green at the base were run against a deliberate mutation,
-then reverted: `leave` discarding any never-drawn note, not only a new
-one (`(!justCreated && isOpen)`), failed "a note this screen did not
-make, never drawn, is closed and nothing more"; `_trash` saying the
-lock only on a drawn note (`unreadable && isOpen`) failed "the more
-sheet's Delete on one that could not be opened says the lock". The
-suite was 1805 passed, 2 failed under the mutations.
+At the first base (d666ebff with only the new tests): 6 failures, the
+six tests named red above; the pinning tests passed.
+
+The tests green at the base were run against deliberate mutations,
+each reverted:
+
+- `leave` discarding any never-drawn note, not only a new one
+  (`(!justCreated && isOpen)`): "a note this screen did not make, never
+  drawn, is closed and nothing more" failed.
+- `_trash` saying the lock only on a drawn note (`unreadable &&
+  isOpen`): the Delete test failed. These two ran together at d666ebff:
+  1805 passed, 2 failed.
+- `holdLeaveFor` and `_takesPictures` checking `!_trashed && !_gone &&
+  !unreadable` in place of `acceptsEdits` (the reviewer's mutation):
+  "while the first read is out, no pick is held and no picture is
+  taken, so nothing can have put content into it" failed, `Expected:
+  false / Actual: <true>`; 1812 passed, 1 failed, at 1e4679be.
 
 No device check: see below.
 
