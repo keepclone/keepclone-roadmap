@@ -15,10 +15,11 @@ says over the screen beneath what was not done.
 Closes B153
 ```
 
-Committed as 8e9c0705 on `fix/B153-leave-on-first-press-when-core-stopped`,
-by the lead's permission (the lead took over
-the commit, the status changes and `roady task review`; this session
-ran no roady status command).
+One commit, a5c10637, on `fix/B153-leave-on-first-press-when-core-stopped`,
+rebased onto main's 80e25787 (B114, B175, B154, D021), by the lead's
+permission (the lead took over the commit, the status changes and
+`roady task review`; this session ran no roady command). The rebase's
+conflicts and their merge are in `40-log.md`, "Review round 1".
 
 ## Summary
 
@@ -58,14 +59,16 @@ gets no answer stays and says the core sentence; a refused read keeps
 - **Window read with no answer stays, no "Try again"; refused keeps
   the old sentence.** "Delete whose window read gets no answer
   stays…": editor up, no question, the core sentence, no "Try again",
-  no `Trash`. Fails at base ("The trash could not be read. Try
-  again." shown). The existing "a window that cannot be read asks
+  no `Trash`, one severe record from the screen's logger. Fails at
+  base ("The trash could not be read. Try again." shown). The existing "a window that cannot be read asks
   nothing…" (a refused read) still passes with the old sentence.
 - **A wordless new note's back leaves without "Empty note
   discarded".** Screen test "back on a wordless new note leaves…",
   fails at base. Editor test: a drawn wordless new note whose core
   stops at `CloseNote` sends `Note, CloseNote, Trash` and `leave()`
-  answers false.
+  answers false; one whose core stops before the read is logged once
+  at severe, read and close together ("…logged once at severe, its
+  read and its close together"; two records before the review fix).
 - **A gone note whose `CloseNote` meets a stopped core raises no
   uncaught error.** `note_purged_elsewhere_test.dart`, "a note gone
   whose CloseNote meets a core that has stopped…": editor gone, "This
@@ -74,8 +77,9 @@ gets no answer stays and says the core sentence; a refused read keeps
 - **`_allButClose` is gone.** `git grep allButClose` finds nothing;
   its eight uses stop every command (`_everyCommand`) and pass. Before
   the change, five of them fail at base, from the teardown's `leave()`.
-- **editor.md says what a way out does.** New heading "A way out never
-  waits on, or throws for, a core that does not answer" with a `trap:`
+- **editor.md says what a way out does.** New heading "A way out leaves
+  on its first use, and throws nothing, when the core does not answer"
+  (`cairn context` prints it for both bound files) with a `trap:`
   block on `open_note_editor.dart` and `note_editor_screen.dart`; the
   lock's table row; the Delete section's two tables; the session-close
   section. `cairn arch check`: no findings.
@@ -85,18 +89,21 @@ gets no answer stays and says the core sentence; a refused read keeps
 
 - `mobile/lib/notes/editor/open_note_editor.dart` — `WayOutAnswer`;
   `_asked` answers it, logs once at severe (not where the lock logged
-  one), throws nothing; `leave()` answers true only for a taken
+  one), throws nothing; a new note's read before its discard logs
+  through the same once-flag; `leave()` answers true only for a taken
   discard; `trashIt`, `deleteForever`, `restore` answer `WayOutAnswer`.
-- `mobile/lib/notes/editor/note_editor_screen.dart` — `_leave` takes
-  the messenger first and says "not restored" after the pop; `_trash`
-  splits the window read's refusal from no answer and says "not moved
-  to the trash" after a `Trash` with no answer; `_confirmDeleteForever`
+- `mobile/lib/notes/editor/note_editor_screen.dart` — `_leave` (with
+  B154's messenger, navigator and route taken first) says "not
+  restored" after the pop; `_trash` splits the window read's refusal
+  from no answer, logs no answer at severe (`Logger('NoteEditorScreen')`)
+  and says "not moved to the trash" after a `Trash` with no answer;
+  `_confirmDeleteForever`
   takes the messenger first and says "not deleted" after the pop.
 - `mobile/lib/notes/editor/widgets/say_why_disabled.dart` — the three
   sentences, beside `sayItWasDeletedForever`, taking a messenger.
 - `mobile/test/notes/editor/open_note_editor_test.dart` — the group "a
   way out the core does not answer throws nothing and locks nothing"
-  (10 tests); `_allButClose` replaced by `_everyCommand`; `_stopsAt`;
+  (11 tests); `_allButClose` replaced by `_everyCommand`; `_stopsAt`;
   the severe-log test now checks after leaving.
 - `mobile/test/notes/editor/note_editor_screen_test.dart` — the group
   "a way out the core does not answer leaves on its first use" (6
@@ -107,11 +114,12 @@ gets no answer stays and says the core sentence; a refused read keeps
 
 ## Tests
 
-From `mobile/`: `fvm dart format .` (0 changed), `fvm flutter analyze`
-(No issues found), `fvm flutter test` ("+1830: All tests passed!";
-`test/notes/editor` alone, +652). From the root: `cairn arch check`
-(no findings). The suite ran before a one-line comment fix to
-`WayOutAnswer`'s doc; format and analyze ran after it.
+On the rebased tree, from `mobile/`: `fvm dart format .` (one line of
+the new log call rewrapped, then clean), `fvm flutter analyze` (No
+issues found), `fvm flutter test` ("+1844: All tests passed!"). From
+the root: `cairn arch check` (no findings); `cairn context` on
+`open_note_editor.dart` and `note_editor_screen.dart` prints the
+trap's new heading.
 
 ## Device check
 

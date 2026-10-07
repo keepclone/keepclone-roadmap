@@ -59,3 +59,33 @@ store", is the window-read test's teardown `leave()` throwing after it
 ended. The editor test does not compile at base (`WayOutAnswer` is
 new), so its claims have no base run; the screen tests drive the same
 paths.
+
+Lead, review round 1: exit back, 2 findings (one path logs twice where the trap says once: back on a wordless new note with the core stopped; the trap heading says a way out never waits on a core that does not answer while the text says it pops once it has answered), no RFC; the reviewer ran five mutations. Noticed: a window read that gets no answer is not logged. Rebase onto main needs one conflict resolved in open_note_editor.dart (trashIt and deleteForever signatures with B175 pick-wait sentence).
+
+## Review round 1
+
+- **Finding 1, a wordless new note's leave logged twice.** Fixed in
+  the code, not the doc: `_readHoldsNothing` now logs through
+  `_wayOutInTrouble`, so the read's failure sets the once-flag and
+  the `CloseNote` after it adds nothing. New editor test "a drawn
+  wordless new note left on a stopped core is logged once at severe,
+  its read and its close together". Run before the fix it failed:
+  "Expected: a List<LogRecord> that has length: <1> / Actual: … <2>".
+  The trap says so in one more clause.
+- **Finding 2, the heading contradicted the text.** Now "A way out
+  leaves on its first use, and throws nothing, when the core does not
+  answer"; `cairn context` on both bound files prints it.
+- **Noticed, the window read with no answer was not logged.** Folded
+  in: the screen has a `Logger('NoteEditorScreen')` and logs it at
+  severe; the window-read screen test checks one record. Three lines,
+  not one: the import, the logger, the call. editor.md's row says so.
+- **Rebase onto 80e25787.** Two files conflicted, not one.
+  `open_note_editor.dart`: `trashIt` and `deleteForever` — kept the
+  `WayOutAnswer` signatures and "Throws nothing", kept B175's
+  pick-wait sentence, dropped "A core that does not answer throws";
+  `_leaving` auto-merged with B175's wait before `_closeSession` and
+  `_asked`. `note_editor_screen.dart`: `_leave` — kept B154's
+  messenger, navigator and route taken first and its pop only while
+  the route is current, with my `restored` answer and the "not
+  restored" sentence after that pop; the two doc comments joined.
+  editor.md and the screen test merged without conflict.
