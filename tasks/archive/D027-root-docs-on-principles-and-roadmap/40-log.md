@@ -28,3 +28,5 @@ Deviations from the plan's exact text:
 Noticed, not changed (inside the plan's boundary on line 114):
 `traps/schema.yml:119-121` says "The store left this repository",
 a history sentence.
+
+Lead, review round 1: exit accept, 0 findings, no RFC; the reviewer ran its own probes. Nit from the review: CLAUDE.md:183-186 names two indexes then says "Read the index"; harmless either way.
