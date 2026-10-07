@@ -1,13 +1,70 @@
 id: RFC003
 title: "What should the app do with a downloaded change whose history never arrives?"
-why:
-signals: []
+why: >-
+  A change pulled from the server can wait for ever on history the
+  server will never send (another client, the server's purge call, or
+  a server restored from an older backup). Today the note is set aside
+  and this device's edits to it stop leaving the device, as ADR-0024
+  says; the person is told nothing and the sync screen says synced.
+  Changing that touches ADR-0024's outbound freeze, a written rule.
+signals:
+  - rule-broken
+  - users-affected
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - B147
+blocks:
+  - B147
+related:
+  - ADR-0024
+  - ADR-0040
+  - ADR-0032
+options:
+  - key: A
+    summary: >-
+      Set the note aside and stop it syncing, as ADR-0024 says today:
+      the sync screen names the note and says to report it, Delete
+      forever says why it cannot, and this device's edits to the note
+      stay here until the missing history arrives, which may be never.
+    gains: >-
+      No rule changes; the person is at least told.
+    costs: >-
+      Edits made on this device to that note are lost to every other
+      device for as long as the gap lasts, on every device that read
+      the row.
+  - key: B
+    summary: >-
+      Set the note aside and keep its edits syncing: the same report on
+      the sync screen and the same Delete forever answer, but deltas
+      keep going out; only the note's full copy (checkpoint) and its
+      trimming stay off. ADR-0024 gains a revision for this one error
+      type.
+    gains: >-
+      Nothing the person typed is held back; the freeze stays where it
+      protects something (a checkpoint could let the server drop the
+      history a delta needs; a delta lets it drop nothing).
+    costs: >-
+      One revision to ADR-0024 and one new sentence on the sync screen;
+      the note stays marked until the history arrives or the person
+      reports it.
+  - key: C
+    summary: >-
+      Leave it as it is and cancel B147; the trap says only another
+      client, the purge call or a restore from backup produces it.
+    gains: >-
+      No work.
+    costs: >-
+      The person sees a note that never updates, a Delete forever that
+      is refused and a sync screen that says synced, with no word why.
+recommendation: B
+reviewers:
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
