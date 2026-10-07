@@ -1,0 +1,27 @@
+id: B157
+title: "Keep an open note correct when its reload after a sync conflict fails"
+status: ready
+epic: E01
+milestone: v2.1
+abstract: >-
+  When a sync conflict splits a note that is open in the editor, the app keeps
+  this device's version as a copy, resets the note to the other device's
+  version, and reloads the open editor from it. If that reload fails, the
+  editor goes on working on the old version, the screen is not told, and every
+  change made to the note until a later reload succeeds is refused (the field
+  then says it could not be saved) and dropped when that reload lands.
+components:
+  - core
+depends_on:
+  - F151
+impact: 3
+confidence: 6
+ease: 6
+ICE: 108
+evidence_confidence: 7
+consistency: 6
+created: 2026-09-26
+updated: 2026-10-07
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded at f759ff94: the window is real, the fix shape (end the session, as a tombstone does) and four smaller defaults are listed open to veto in 30-plan.md; what the base answers to a pre-reset write is traced (BehindCheckpoint), not run. The maintainer reading the veto list raises it.
