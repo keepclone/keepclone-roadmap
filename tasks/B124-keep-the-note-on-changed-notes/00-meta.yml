@@ -1,6 +1,6 @@
 id: B124
 title: "Stop the copy review's Keep the note acting on notes that changed elsewhere"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.1
 abstract: >-
@@ -12,16 +12,18 @@ abstract: >-
   refusal (a note in the trash) has only the generic "try again" sentence, and
   a refusal arriving after the person pressed back is dropped without a word.
 components:
+  - core
   - mobile
 depends_on:
   - F127
+  - B123
 impact: 4
 confidence: 6
-ease: 7
-ICE: 168
+ease: 4
+ICE: 96
 evidence_confidence: 7
 consistency: 6
 created: 2026-09-25
-ai_confidence: 2
+ai_confidence: 4
 ai_confidence_reason: >-
-  Read at the line at 0cddf6b (copy_review_screen.dart, sync_words.dart, the core's Trash); the copy-gone refusal is inferred from the refusal mapping, not run, and the worse case (the note trashed elsewhere, Trash on the copy succeeding) may want a core answer rather than a shell re-read - not put to the maintainer. A test showing each case red, and the core-or-shell question answered, raise it.
+  The core-or-shell fork was closed by the lead from P001 (2026-10-07): one core command, KeepNote, checked and written in one transaction. Grounded at 484bc7cb in copies.rs, checked.rs, notes.rs and the review; the remaining defaults (name, refusal order, the sync crate's end_notice primitive, saying a refusal after back) wait on the maintainer's veto in 30-plan.md.

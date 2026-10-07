@@ -71,22 +71,22 @@ NoteInTrash reaching refusalSentenceFor:
   Restore do not raise it); latent, and wrong the day one does.
 ```
 
-## Open questions
+Decided (lead, 2026-10-07, by P001): option 1. *Keep the note* becomes
+one core command, `KeepNote { copy_id }`, that refuses `NoSuchNotice`,
+then `NoSuchNote` / `NoteInTrash` for the note and then the copy, and
+otherwise trashes the copy and ends the notice in one write. This task
+is core and mobile, and a message change.
 
-- The note-trashed case: a shell check before `Trash` (race-prone, the
-  same window), or a core command for *Keep the note* that refuses
-  `NoteInTrash` naming the note, as `KeepCopyContent` does and so
-  re-reads through the same arm. The second makes the core the one
-  that decides; it is a wire command, so it is a core change.
-- Whether a refusal after back is said on the page beneath (the
-  messenger was read before the await, as the success path uses it)
-  or stays silent on purpose; if silent, a comment says why.
-- The `NoteInTrash` sentence's words, and whether it belongs in
-  `sync_words.dart` or the notes slice's own map.
+## Decided (defaults under a lead, open to veto in `30-plan.md`)
 
-`B123` changes the same `_finish` for `NoSuchNotice` (close and drop
-the banner); whichever lands second works on the other's arm, and the
-two may be executed together. Neither needs the other.
+- A refusal after back is said on the page beneath, through the
+  messenger read before the await.
+- `NoteInTrash` is "That note is in the trash.", in `sync_words.dart`'s
+  `refusalSentenceFor`; a re-read refusal landing after back is the
+  path that reaches it.
+
+`B123` lands first and owns the `NoSuchNotice` arm of `_finish`; this
+task adds to it, not over it.
 
 # Goal
 
@@ -96,8 +96,10 @@ no outcome leaves both notes in the trash.
 
 # Acceptance Criteria
 
-- With the copy gone before *Keep the note* lands, the review redraws
-  from a fresh read (the notice alone) and says no refusal sentence.
+- With the copy gone before *Keep the note* lands, no refusal sentence
+  is said over the comparison: the review redraws from a fresh read
+  (the notice alone), or, where the notice went with the copy, closes
+  as `B123` closes it.
 - With the note in the trash before *Keep the note* lands, the copy is
   not trashed; the review redraws (the copy and its one button, *Got it*).
 - `NoteInTrash` has its own sentence wherever `refusalSentenceFor`
