@@ -3,8 +3,8 @@
 ## Commit
 
 Committed under the lead's passed-on permission, on
-`fix/B182-a-delete-never-wipes-a-restore` at `387c3d16`, on main's
-`a9ad5609`:
+`fix/B182-a-delete-never-wipes-a-restore` at `32f04583`, on main's
+`d33105ec`:
 
 ```text
 fix(sync): refuse a delete over a restore its device never saw
@@ -89,7 +89,7 @@ raises `applied_seq`; a record fetched back keeps `created_here`.
   `a_delete_after_this_devices_own_edit_names_that_edit_and_is_taken`,
   `application_delete_race.rs` `a_delete_forever_nobody_raced_still_purges_the_note_and_its_pictures`;
   every existing delete-forever, sweep, purge and attachment test is
-  green (`cargo test` 1492 passed, 0 failed). None relied on the fake's
+  green (`cargo test` 1497 passed, 0 failed). None relied on the fake's
   old tombstone; one, `application_trash_sweep.rs` `deletes_sent`,
   compared the whole request path and now strips the query.
 - **A retry answered as already deleted, and a fetch finding the note
@@ -191,8 +191,8 @@ docs:                  wire-contract, deletion, sync-loop, history,
 
 ```yaml
 core:     cargo fmt --check clean; cargo clippy --all-targets -D warnings
-          clean; cargo test --no-fail-fast 1492 passed, 0 failed,
-          55 ignored (on a9ad5609)
+          clean; cargo test --no-fail-fast 1497 passed, 0 failed,
+          55 ignored (on d33105ec)
 repeated: deletes.rs (with the fork case) and account_records.rs, and
           application_delete_race.rs with application_trash_sweep.rs,
           20 runs each, all green

@@ -137,3 +137,8 @@ Lead, review round 1: exit back, 3 findings (a fork-reset row with refetch_due c
   conflict. Main changed no core sync code, no migration and no backend
   source. The stack was rebuilt from the rebased tree for the live
   checks.
+
+Lead, review round 2: exit accept, 0 findings, no RFC; the reviewer re-ran the mutation for finding 1, the backend suite and the core gate (1492/0/55). Nit: deletion.md picture-bytes sentence wraps unevenly with one line over 80 columns. RFC001 (proposed) names B182 and says the work stands whichever way it is answered, so the accept is not held. Rebase onto main d33105ec ordered before the accept; the executor re-runs every suite.
+
+Executor, rebase: tip `32f04583` on `d33105ec`, no conflicts (ADR-0018 carries D024's built_note and this revision; the deletion.md sentence rewrapped, same words). Core fmt and clippy clean, `cargo test` 1497 passed 0 failed 55 ignored; backend 211 tests 0 failures; live on my own stack (down with -v) smoke 115/115 and 37 passed; `cairn adr check` and `cairn arch check` no findings.
+Lead: rebased tip 32f04583 on main d33105ec, no conflict (ADR-0018 holds D024 built_note and the B182 revision); every suite re-run by the executor: core 1497/0/55, backend 211/0, smoke 115/115, live 37/37, adr and arch checks clean. The deletion.md rewrap (same words) read by the lead.

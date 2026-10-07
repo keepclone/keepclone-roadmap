@@ -1,6 +1,6 @@
 id: B182
 title: "Never let a delete from one device wipe out a restore made on another"
-status: review
+status: done
 epic: E09
 milestone: v2.1
 abstract: >-
