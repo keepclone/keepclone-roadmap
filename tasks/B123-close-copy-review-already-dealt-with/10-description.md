@@ -38,22 +38,19 @@ test/sync/copy_notice_test.dart:498-516:
 The refusal is a fact, not a failure: the thing the screen exists to
 close is already closed. Staying open offers nothing a person can do.
 
-## Suggested fix shape (not decided)
+## Decided (defaults under a lead, open to veto in `30-plan.md`)
 
-On `NoSuchNotice`: re-read the notices (so the banner drops the copy),
-close the review, and say the sentence on the way out, or not. The
-other refusals and a gone core keep the say-and-stay.
-
-## Open questions
-
-- Whether the sentence is still said once the screen closes, or the
-  close alone says it.
-- Whether the re-read belongs in `SyncPresence.acknowledge` (read in a
-  `finally`, or on `NoSuchNotice` only) or in the screen. Preparation
-  picks; the presence is the one that owns the banner's list.
-- `F127`'s *Keep the copy* sends `KeepCopyContent`, which refuses
-  `NoSuchNotice` first - it goes through the same path and gets the
-  same answer.
+- On `NoSuchNotice` the review closes and "This copy has already been
+  dealt with." is said on the page beneath, also after back. The other
+  refusals and a gone core keep the say-and-stay.
+- The presence re-reads the notices whatever the command answered; it
+  owns the banner's list.
+- *Keep the note* sends `Trash` first: where that landed and the
+  acknowledgement answers `NoSuchNotice`, what was asked holds, so it
+  closes as a normal *Keep the note* ("Copy moved to trash", Undo).
+- *Got it* and *Dismiss this notice* are covered too. A purge forgets
+  the copy's notice, so *Dismiss* over a purged copy always met this
+  refusal.
 
 # Goal
 
@@ -63,14 +60,18 @@ the core no longer holds.
 
 # Acceptance Criteria
 
-- For each outcome the review offers (*Keep both*, *Delete the copy*,
-  and *Keep the copy* after `F127`): with the core refusing
-  `NoSuchNotice`, the tap pops the review, and the list's banner no
-  longer shows the copy.
+- For each way out the review offers (*Keep both*, *Keep the copy*,
+  *Keep the note*, *Got it*, *Dismiss this notice*): with the core
+  refusing `NoSuchNotice`, the tap pops the review, and the list's
+  banner no longer shows the copy.
+- What is said on the page beneath is the `NoSuchNotice` sentence,
+  except after a *Keep the note* whose trash landed, which says what a
+  *Keep the note* says.
 - Any other refusal, and a core that is gone, still say their sentence
   and leave the review open with its buttons live.
 - `copy_notice_test.dart`'s 'a refused acknowledgement is said, and the
-  screen stays' is rewritten to the new behaviour, not deleted.
+  screen stays' and 'a notice already dealt with is said, and the
+  screen stays' are rewritten to the new behaviour, not deleted.
 - `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean.
 
 # Evidence

@@ -1,6 +1,6 @@
 id: B123
 title: "Close the copy review when the copy was already dealt with"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.1
 abstract: >-
@@ -21,6 +21,6 @@ ICE: 224
 evidence_confidence: 8
 consistency: 6
 created: 2026-09-24
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Grounded in copy_review_screen.dart, sync_presence.dart and the shipped test at 1e2fb38, and in F127's V11; the fix shape (re-read, close, drop the banner) is a suggestion not yet put to the maintainer, and whether the sentence is still said on the way out is open.
+  Re-read at 484bc7cb against copy_review_screen.dart, sync_presence.dart, the two tests that pin the old behaviour and the core's notice removal; every open question closed by a default in 30-plan.md's veto table (say the sentence on close, re-read in the presence, Keep the note's landed trash counts as done). The lead or maintainer reading that table raises it.
