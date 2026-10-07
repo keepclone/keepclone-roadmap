@@ -2,7 +2,7 @@
 
 ## Commit
 
-Committed on `fix/B148-badge-shows-unsent-offline-edits` as 800f94b6,
+Committed on `fix/B148-badge-shows-unsent-offline-edits` as 800f94b6, rebased by the lead onto main f759ff94 as 6107205a,
 cut from main 37bf1931, with the permission the v2.1 lead passed on.
 
 ```text

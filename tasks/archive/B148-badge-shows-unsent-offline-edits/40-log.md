@@ -70,3 +70,5 @@ no host round trip in between) already shows the check, still fading
 back from the upload pulse. The online "arrow with a dot" exists for
 less than a second on this setup and was not caught; the widget test
 "an edit not sealed yet shows the arrow, with no number" pins it.
+
+Lead, review round 1: exit accept, 0 findings, no RFC; the reviewer ran its own probes and mutations. Two nits from the review: nothing tests the badge number colour (surface); ADR-0032 revised: line is 81 columns like ADR-0013 and ADR-0038. Rebased onto main f759ff94 (clean, no overlapping files): tip 6107205a; fvm flutter analyze clean, fvm flutter test +1741 passed on the rebased branch. The artifacts directory keeps its name from the first tip.
