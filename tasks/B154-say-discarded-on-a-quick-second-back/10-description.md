@@ -40,23 +40,22 @@ beforehand.
 
 Keep's back on an empty new note leaves and says "Empty note
 discarded" every time; there is no wait for a second press to cut
-short. The old client's discard was local and immediate.
+short. The old client's discard was local and immediate. (Keep's
+behaviour is as reported in filing; nothing in this repository records
+it.)
 
-## Shapes (for preparation)
+## Decided (defaults, open to veto in `30-plan.md`, 2026-10-07)
 
-- **The second back waits for the first**: `leave()` hands every
-  caller the first call's future, so the second back pops with the
-  first's answer and the snackbar is said once, by whichever caller is
-  still mounted (or by a messenger taken before the wait, as `B132`
-  does for the pick's sentence).
-- **The second back is ignored while the first is out**: the route
-  stays until the first leave pops it. Simpler; a stuck first leave
-  (a picker that never answers, `B132`'s risk) then holds the screen
-  for good, which is the reason `B132` kept the second back popping.
-- `B153` (the core stopped) relies on the second back popping today;
-  whichever lands second keeps both behaviours.
-
-# Goal
+- **The second back still pops at once**, as today, and the first
+  leave's "Empty note discarded" is said over a messenger `_leave`
+  takes before it waits — the way `B132` already says the pick's
+  sentence. A stuck first leave (a picker that never answers) still
+  lets the person out, which `B132` and `B153` rely on. Rejected:
+  handing every caller the first call's future, and ignoring the
+  second back; either holds the screen for good behind a stuck pick.
+- Re-read at 688e613c: `leave()` is `open_note_editor.dart:444-470`,
+  `_leave` is `note_editor_screen.dart:218-234`; the problem is as
+  described.
 
 ## A pop that is not the editor's own, while the Trash is out (F148)
 
@@ -82,7 +81,13 @@ mobile/lib/notes/editor/note_editor_screen.dart:814-846 _trash:
 
 `F148`'s reviewer judged it unreachable in practice: while the
 `Trash` is out the editor is the top route, and the account screen
-is reached only from the list's drawer. Folded here rather than
+is reached only from the list's drawer. Re-read at 688e613c:
+`account_screen.dart:215` is still the only pop of every route, the
+account screen is pushed only from the list's drawer (`main.dart:218`),
+and the editor pushes only the picture viewer
+(`note_pictures.dart:85`), so the editor is never beneath it. Decided
+(default, open to veto): shown unreachable in the result and said in
+`editor.md`; no code. Folded here rather than
 filed alone, because the question is the same as this task's — what
 the editor still says after a pop it did not make — and the answer is
 likely a sentence in the editor doc and a test, not a change.
