@@ -52,3 +52,6 @@ no test other than :296 pins a sheet staying up over the lock:
   viewer tests red, "Found 0 widgets with type AttachmentViewer".
 - Mutant `popUntil((top) => true)` (close nothing): the viewer's
   question test is red, "Delete this image?" still found.
+
+Lead, review round 1: exit accept with one signal, 0 findings; the reviewer ran its own mutations. Signal (the reviewer): "the plan's Risk is real: a label sheet whose read is held while the lock lands opens over the lock and a tap writes addLabel; the window is one round trip". Not an RFC: a narrow bug with no decision in it; the lead files it as a task after this accept. Noticed: the NoAccount fake answers CloseNote normally where the real core refuses it while signed out. B159 lands after this one and adjusts its two sheet tests and its editor.md sentence.
+Lead: rebased onto main b8f1968a (clean; main since d33105ec touched core, backend, docs and the copy review): tip 327f6ab2; mobile gate re-run by the lead: format 0 changed, analyze clean, fvm flutter test +1799 passed.
