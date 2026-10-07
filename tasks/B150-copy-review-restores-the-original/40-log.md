@@ -36,3 +36,15 @@ so the fake refuses what the core refuses there.
 The restore handler is its own method, not `_finish`: `_finish` pops on
 success and is where B123 and B124 change things, so keeping out of it
 keeps the merge with them textual.
+
+## Rebase onto B123 (08302a20), on the lead's request
+
+`git rebase 08302a20` applied cleanly: no textual conflict in
+`copy_review_screen.dart`, `copy_notice_test.dart` or `sync.md`. Both
+stand: B123's `NoSuchNotice` close lives in `_finish` and
+`_acknowledgeUnlessGone`, which the restore handler does not use. B123's
+`sync.md` paragraph says `NoSuchNotice` "from any way out" closes the
+review; `Restore` does not touch the notice and never answers that, so
+one sentence saying so was added to this task's restore paragraph.
+
+The plan's V4 cited "B124's V3"; corrected to V6 at the lead's request.

@@ -15,7 +15,7 @@ comment).
 | V1 | Label "Restore the note", outlined, under *Got it*; explanation "The note comes out of the trash, and the two can be compared." | *Got it* stays the filled, unchanged button; existing tests keep their geometry | Restore first and filled |
 | V2 | Drawn only where the note is in the trash, never beside a gone note | Only a trashed note can be restored | — |
 | V3 | On `Done` the screen stays and reads both notes again itself; nothing is said | The screen ignores `Local` changes (`_onEvent`, :99-107), so nothing else would redraw it; the redrawn comparison is the answer | A snackbar "Note restored" |
-| V4 | A refusal naming the note (`NoSuchNote`: purged meanwhile) re-reads, and draws the copy alone; any other refusal is said and the screen stays; after back, as B124's V3 | Same arms as *Keep the copy* | — |
+| V4 | A refusal naming the note (`NoSuchNote`: purged meanwhile) re-reads, and draws the copy alone; any other refusal is said and the screen stays; after back, as B124's V6 | Same arms as *Keep the copy* | — |
 | V5 | No undo | Trashing the note again is the undo, and the review's own buttons are what comes next | An Undo snackbar |
 | V6 | `copyOfTrashedNoteExplanation`'s words stay | They name both buttons now drawn | — |
 

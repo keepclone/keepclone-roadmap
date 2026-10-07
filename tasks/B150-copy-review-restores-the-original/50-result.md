@@ -15,8 +15,8 @@ the copy alone; any other refusal is said.
 Closes B150
 ```
 
-Committed on `fix/B150-copy-review-restores-the-original` under the
-lead's brief, which took over the commit and the status changes: no
+Committed as `569835f2` on `fix/B150-copy-review-restores-the-original`,
+on top of B123 (`08302a20`), under the lead's brief, which took over the commit and the status changes: no
 `roady task start` or `roady task review` was run by this session.
 
 ## Summary
@@ -36,7 +36,7 @@ stays; after back it is said on the page beneath.
 | Pressing Restore sends `Restore` and redraws the two-note review with its three outcomes | test "Restore the note sends Restore for the note, and the review stays to show both notes and the three outcomes" passes. With the re-read after `Done` removed (mutation run), it fails; see Tests |
 | A refused Restore redraws to the copy-alone case | test "a note purged before Restore the note lands leaves the copy alone, with nothing said over it": the fake refuses `NoSuchNote` itself, as the core does for a note it does not hold |
 | `sync.md`'s outcome table gains the button | `mobile/doc/architecture/sync.md`: a `Restore the note` row in the outcome table, a paragraph on its refusals, the trashed-note row, and the `Local` paragraph |
-| `fvm flutter analyze` and `fvm flutter test` are clean | analyze: "No issues found!"; test: "+1788: All tests passed!" |
+| `fvm flutter analyze` and `fvm flutter test` are clean | analyze: "No issues found!"; test: "+1794: All tests passed!" |
 
 Further tests: the button is drawn under *Got it*; nothing offers a
 restore beside a gone note or beside two notes; any other refusal is
@@ -55,21 +55,24 @@ on the page beneath.
   `trashedAt` on a held note and refuses `NoSuchNote` for one not held;
   six new tests; two trashed-note test titles no longer say "one
   button".
-- `mobile/doc/architecture/sync.md`: as in the table above.
+- `mobile/doc/architecture/sync.md`: as in the table above, and one
+  sentence saying `Restore` never answers `NoSuchNotice`, beside B123's
+  paragraph that a `NoSuchNotice` from any way out closes the review.
 
 ## Tests
 
+On the tip `569835f2`, after the rebase onto B123:
+
 - `cd mobile && fvm dart format .`: 0 files changed.
 - `cd mobile && fvm flutter analyze`: No issues found.
-- `cd mobile && fvm flutter test`: +1788, all passed.
+- `cd mobile && fvm flutter test`: +1794, all passed.
 - `cairn arch check`: no findings.
-- Mutation: with the `_reread()` after a `Done` replaced by only
-  clearing `_acting`, `fvm flutter test` gave "+1787 -1: Some tests
-  failed.", the one failure being "Restore the note sends Restore for
-  the note, and the review stays to show both notes and the three
-  outcomes". Reverted; the passing run above is of the final tree. On
-  the base, the new tests do not compile: `restoreTheNoteLabel` does
-  not exist there.
+- Mutation, before the rebase: with the `_reread()` after a `Done`
+  replaced by only clearing `_acting`, `fvm flutter test` gave "+1787
+  -1: Some tests failed.". The one failure was "Restore the note sends
+  Restore for the note, and the review stays to show both notes and the
+  three outcomes". Reverted. On the base, the new tests do not compile:
+  `restoreTheNoteLabel` does not exist there.
 
 ## Device check
 
