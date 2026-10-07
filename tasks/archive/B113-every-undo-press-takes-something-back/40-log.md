@@ -67,3 +67,8 @@ outside undo (`strip_labels` over a label the step added).
   off only ids the note carries, so the result is the same. The
   "keyed on the purge" reason moved to `purged_label_ids`'s doc.
 - clippy caught the `Labels` import left unused once the strip went.
+
+Lead, review round 1: exit accept, 0 findings, no RFC; the reviewer ran four mutations and the core gate (1478/0/54). Nit: the result does not name the two folded findings in one line each; the executor adds them. Rebase onto main 5f247661 ordered before the accept; the executor re-runs the core gate.
+
+Rebased onto main `5f247661` (B182, B150): no conflict, new tip `b8f1968a`. Gate on the tip: fmt, clippy, `cairn arch check`, `cairn adr check` clean; `cargo test --no-fail-fast` 1504 passed, 0 failed, 55 ignored.
+Lead: rebased tip b8f1968a on main 5f247661, no conflict; core gate re-run by the executor (1504/0/55, fmt, clippy, arch and adr checks clean); the result now names the three folded findings.

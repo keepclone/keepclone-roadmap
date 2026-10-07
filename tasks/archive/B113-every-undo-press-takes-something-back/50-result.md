@@ -16,7 +16,8 @@ hands it the purged ids to keep off after every step.
 Closes B113
 ```
 
-Committed on `fix/B113-every-undo-press-takes-something-back` (the lead
+Committed on `fix/B113-every-undo-press-takes-something-back`, tip
+`b8f1968a`, rebased onto main's `5f247661` with no conflict (the lead
 passed on the maintainer's permission). Steps the lead's brief took
 over: the status changes, `roady task review`, and the commit.
 
@@ -108,9 +109,10 @@ core/doc/architecture/application-api.md: the purge paragraph
 cd core && cargo fmt --check:                        clean
 cd core && cargo clippy --all-targets -- -D warnings: clean (the
   playground builds; it calls Session::undo/redo unchanged)
-cd core && cargo test --no-fail-fast: 1478 passed, 0 failed,
-  54 ignored (the live-sync and other #[ignore]d tests); the timing
-  test passed in the full run
+cd core && cargo test --no-fail-fast: 1504 passed, 0 failed,
+  55 ignored (the live-sync and other #[ignore]d tests) on the rebased
+  tip b8f1968a; 1478/0/54 before the rebase. The timing test passed
+  in both runs
 cairn arch check, cairn adr check:                   clean
 red on the base: seven of the new or rewritten tests, with their
   output in 40-log.md
@@ -126,6 +128,16 @@ undo would have taken is not spent" (trash section) uses "spent" in
 the plain sense and is still true; `messages.rs`'s `Edited` doc
 (boundary: untouched), whose "false for an operation the note was
 already in the state of" now also holds for Undo/Redo.
+
+## Folded in
+
+- `document.md`'s strip paragraph had one line run past the wrap
+  (old line 1386); rewriting the paragraph reflowed it.
+- The "keyed on the purge, not on resolving to nothing" reason moved
+  from the removed `strip_purged_labels` into `purged_label_ids`'s doc,
+  which now also names `edit_note` as a reader.
+- The `Labels` import in `account/notes.rs`, unused once the strip
+  went, is removed (clippy caught it).
 
 ## Follow-up
 
