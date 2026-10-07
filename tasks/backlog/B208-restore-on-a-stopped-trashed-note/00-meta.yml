@@ -1,0 +1,17 @@
+id: B208
+title: "Stop Restore on a trashed note doing nothing when the app's core has stopped"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-10-07
+ai_confidence:
+ai_confidence_reason:
