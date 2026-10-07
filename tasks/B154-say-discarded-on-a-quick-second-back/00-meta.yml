@@ -1,6 +1,6 @@
 id: B154
 title: "Still say \"Empty note discarded\" when back is pressed twice quickly"
-status: in-progress
+status: review
 epic: E02
 milestone: v2.1
 abstract: >-

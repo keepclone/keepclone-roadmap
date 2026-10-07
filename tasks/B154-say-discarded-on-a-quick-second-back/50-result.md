@@ -16,7 +16,10 @@ and pops only while its route is current, as _trash does.
 Closes B154
 ```
 
-Steps the lead's brief took over: the branch (cut from b01bcaf4), the
+Branch tip: e5b3bfe7, on bed70a1f.
+
+Steps the lead's brief took over: the branch (cut from b01bcaf4, then
+rebased onto bed70a1f by the lead's instruction), the
 commit (made on the branch with the maintainer's permission passed on
 by the lead), and every status change (`roady task start`/`review` not
 run; this file and `40-log.md` are uncommitted in the store).
@@ -35,8 +38,9 @@ stays mounted through its exit animation, and a read answering inside
 it popped the list too (`40-log.md`). The guard is now
 `route.isCurrent`, the check `F148` gave `_trash`.
 
-The sign-out case is shown unreachable by reading, with no code, as the
-plan's veto row decided.
+The sign-out case is shown unreachable by reading the code, with no
+code change, as the plan's veto row decided. The reason is the core's
+order of commands, not the order of the screens.
 
 ## Acceptance Criteria
 
@@ -49,10 +53,15 @@ plan's veto row decided.
   fails on the sentence (0 found), the second on `didPop` (2, not 1).
 - **After B132, a held pick: the refused picture is said, then the
   discard.** `note_pictures_test.dart`, "a new note with no words, back
-  pressed twice mid-pick and every picture refused": "3 pictures are
-  too large to attach." then "Empty note discarded", one `Trash`, one
-  `CloseNote`, the host screen up. At b01bcaf4 it fails on "Empty note
-  discarded" (0 found).
+  pressed twice mid-pick and every picture refused". The picker is held
+  (`holdsItsAnswer`), so the pick itself is what the first leave waits
+  on. No `Trash` before the picker answers; then "3 pictures are too
+  large to attach.", then "Empty note discarded", one `Trash`, one
+  `CloseNote`, the host screen up. With `_leave` at bed70a1f it fails
+  on "Empty note discarded" (0 found). With `await _picksAnswered();`
+  removed from `leave()` it fails too: the second back finds no back
+  button, because the first leave did not wait and had already
+  trashed the note and popped.
 - **`CloseNote` sent once.** Asserted in all four new tests; "leaving
   closes the session" and "the second back pops at once, and the pick
   finishes behind it" stay green. (`T082` has not landed.)
@@ -60,15 +69,20 @@ plan's veto row decided.
   that never answers holds the session open, and a second back still
   pops" stays green: the second back's `leave()` answers false at once,
   and its route is current, so it pops.
-- **The sign-out pop while the Trash is out.** Unreachable, by reading
-  at b01bcaf4: `account_screen.dart:215` is the only `popUntil` over
-  every route in `mobile/lib`; `AccountScreen` is built only at
-  `main.dart:219`, from the list's drawer; the editor pushes only the
-  picture viewer (`note_pictures.dart:85`); no `pushAndRemoveUntil`,
-  `pushReplacement` or `removeRoute` exists. So the editor is never
-  beneath the account screen. Said in `editor.md`'s Delete table.
+- **The sign-out pop while the Trash is out.** Unreachable, by
+  reading the code. `account_screen.dart:215` is the only `popUntil`
+  over every route in `mobile/lib`. That pop can still reach an editor:
+  the account screen has no `PopScope`, and the pop runs after
+  `await widget.core.signOut()` on a navigator taken before the wait
+  (`:176, 195`). So back during the sign-out, then opening a note,
+  leaves an editor under it. But no `Trash` can be out then. The core
+  runs `SignOut` to its end before it takes another command:
+  `session.rs:126-130` awaits every command that does not park, and
+  `SignOut` (`:183`) is not in `parks()` (`:659`). So the `TrashWindow`
+  that Delete asks first waits behind the sign-out. This reason is now
+  in the sign-out row of `editor.md`'s Delete table.
 - **Analyze clean, tests green.** `fvm flutter analyze`: "No issues
-  found!". `fvm flutter test`: "+1807: All tests passed!".
+  found!". `fvm flutter test`: "+1817: All tests passed!".
 
 A guard test beside them: "one whose words only the core holds, back
 pressed twice while its read is out: kept, and nothing said" — no
@@ -97,12 +111,16 @@ mobile/doc/architecture/editor.md:
 ## Tests
 
 ```yaml
-fvm dart format .:        one file reformatted (the screen test)
+fvm dart format .:        0 files changed (on bed70a1f)
 fvm flutter analyze:      No issues found!
-fvm flutter test:         +1807: All tests passed!
+fvm flutter test:         +1817: All tests passed!
 cairn arch check:         no findings
-red at b01bcaf4:          the four new tests named above, each failing
-                          as stated (lib change set aside, tests kept)
+red without the change:   the four new tests named above, each failing
+                          as stated (the base's _leave put back, tests
+                          kept); the screen tests at b01bcaf4, the pick
+                          test at bed70a1f
+mutation:                 the pick test with leave()'s pick wait
+                          removed: red, as stated above
 device:                   none; the plan names no device step
 ```
 
