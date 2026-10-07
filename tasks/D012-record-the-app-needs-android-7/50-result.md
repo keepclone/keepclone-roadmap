@@ -2,11 +2,11 @@
 
 ## Commit
 
-Committed on `doc/D012-record-the-app-needs-android-7` as `08ae1d4e`,
+Committed on `doc/D012-record-the-app-needs-android-7` as `f759ff94`,
 base `37bf1931`, under the permission the v2.1 lead passed on:
 
 ```text
-doc(mobile): say the app runs on android 7 and later, and why
+doc(mobile): record that the app needs android 7 or later, and why
 
 No page said which Android versions the app supports. The only text
 arguing about the floor was a comment in frontend/, a frozen tree that
@@ -21,7 +21,8 @@ Closes D012
 ## Summary
 
 The supported Android floor is recorded on the Android line of
-`doc/prototype.md`: Android 7.0 (API 24) and later, Android 6 out, set
+`doc/prototype.md`, as a requirement in a sentence of its own, apart
+from what was verified: Android 7.0 (API 24) or later, Android 6 out, set
 by the Flutter tool and not by a preference. It names
 `flutter.minSdkVersion` and the `mobile/.fvmrc` pin as where the number
 comes from, and links the build page's `minSdk` section for the
@@ -30,8 +31,9 @@ mechanism. That section links back with one sentence. No ADR (V1).
 ## Acceptance Criteria
 
 - **Floor and reason recorded in one root place.** `doc/prototype.md`
-  lines 73-79 say "Android 7.0 (API 24) and later, and Android 6 is out.
-  The Flutter tool sets that floor, not a preference". `git grep -E "API
+  lines 73-79 say "It needs Android 7.0 (API 24) or later, and Android 6
+  is out. The Flutter tool sets that floor, not a preference".
+  `git grep -E "API
   24|Android 6" 37bf1931 -- doc/prototype.md` finds nothing on the base.
 - **The build page links the record without restating it.**
   `android-build.md:128-129`, under "The Flutter tool rewrites a `minSdk`

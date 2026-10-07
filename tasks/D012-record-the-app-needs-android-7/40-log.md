@@ -22,3 +22,15 @@
   is within 80.
 - The sentence added to `android-build.md` names no version, so the
   number lives in one place only.
+
+Lead, review round 1: exit back, 1 finding (the Android line reads as a verified range), no RFC; the reviewer ran its own probes.
+
+## Review round 1
+
+- Finding 1 (the Android line read as if Android 7.0 and later had been
+  verified; the commit subject claimed the same): fixed. The floor is
+  its own sentence, "It needs Android 7.0 (API 24) or later", after
+  "verified on a device.", so it reads as a requirement. The commit was
+  amended to the subject "record that the app needs android 7 or later,
+  and why". `cairn adr check` and `cairn arch check` were re-run: no
+  findings.
