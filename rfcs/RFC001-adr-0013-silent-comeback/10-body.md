@@ -25,8 +25,11 @@ delete' is about a delete the account took." A reading of a user-owned
 rule is the maintainer's to give. The preparer flagged it; this RFC
 carries it.
 
-Keep, for reference: a note deleted forever on one phone while another
-phone edits it stays, and neither phone says anything.
+Keep, for reference, by reasoning and not observed: the service holds
+the one copy, so a note deleted forever on one phone while another
+phone changed it is whatever the service decided, and no phone says
+anything. Keep does not let a trashed note's text be edited, so the
+race may be narrower there than here.
 
 # Discussion
 
@@ -48,3 +51,10 @@ executor meanwhile: apply the ADR-0013 revision as drafted but without
 the sentence on r4; the sentence goes in when A is accepted.
 
 # Reviews
+
+No agent review was recorded on 2026-10-07: `roady rfc perspective`
+needs `doc/perspectives/<name>.md` in the repository, and keepclone has
+none. The agent rows stay pending; the question goes to the maintainer
+as the required reviewer. The reviewing agent's reading, not a verdict:
+ADR-0013's section "Why convergence must not depend on the purge"
+argues from what the account holds, which supports A.
