@@ -1,0 +1,28 @@
+id: B114
+title: "Make Sync now retry a failed picture transfer too"
+status: ready
+epic: E01
+milestone: v2.1
+abstract: >-
+  Sync now retries the sync of notes but not the upload and download of
+  pictures, and a picture whose download stalled is not tried again for up to
+  an hour whatever the person taps. So when only a picture failed, the status
+  points the person at Sync now, yet tapping it changes nothing. The
+  maintainer decided on 2026-10-06 that the tap ends every picture's wait and
+  tries it now; the old client's Sync now retried pictures too.
+components:
+  - mobile
+  - core
+depends_on:
+  - F144
+impact: 5
+confidence: 8
+ease: 8
+ICE: 320
+evidence_confidence: 9
+consistency: 6
+created: 2026-09-24
+updated: 2026-10-07
+ai_confidence: 4
+ai_confidence_reason: >-
+  Prepared 2026-10-07 at main 484bc7cb against U022's answer (ADR-0032 r10), F144's SyncNow and the waits in keepclone-sync's transfer.rs; the behaviour is the maintainer's, and the six shape and scope defaults (where the transfer starts, which waits end, the return to the front, the button, a tap during a transfer, D036) are open to veto in 30-plan.md. The maintainer reading that list makes it a 5.
