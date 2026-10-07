@@ -2,8 +2,8 @@
 
 ## Commit
 
-Committed as `b4e527bd` on `fix/B114-sync-now-retries-pictures-too`,
-on main `1e4679be`.
+Committed as `575d0e68` on `fix/B114-sync-now-retries-pictures-too`,
+on main `bed70a1f`.
 
 ```text
 fix(sync): let sync now try every picture again, not only the notes
@@ -27,7 +27,8 @@ Closes B114
 
 Taken over by the lead's brief: the status changes (`roady task start`,
 `roady task review`), the branch base (`5f247661`, not the plan's
-`484bc7cb`, then rebased onto `1e4679be` with no conflict) and the
+`484bc7cb`, then rebased onto `1e4679be` and `bed70a1f`, each with no
+conflict) and the
 commit, made on
 `fix/B114-sync-now-retries-pictures-too` with the maintainer's
 permission passed on by the lead.
@@ -166,7 +167,7 @@ regeneration, twice:                     the md5 of all 9 generated
 "randomly pick one" row:                 prints nothing
 fvm dart format .:                       0 changed
 fvm flutter analyze:                     No issues found
-fvm flutter test:                        1806 passed (the new clock
+fvm flutter test:                        1814 passed (the new clock
                                          test among them, confirmed by
                                          running its file with the
                                          expanded reporter)

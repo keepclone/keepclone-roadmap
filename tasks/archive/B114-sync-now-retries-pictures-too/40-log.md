@@ -71,3 +71,5 @@ Lead, review round 1: exit back, 1 finding (ADR-0032 built_note and README row s
   1515 passed, 0 failed, 55 ignored; dart format 0 changed; analyze
   no issues; flutter test 1806 passed; `cairn adr check` and
   `cairn arch check` no findings.
+Lead, review round 2: exit accept, 0 findings, no RFC; the reviewer re-ran both suites. Rebase onto main bed70a1f ordered before the accept; the executor re-runs every suite.
+- Rebased onto bed70a1f with no conflict; tip `575d0e68`: fmt and clippy clean, cargo test 1515 passed / 0 failed / 55 ignored, dart format 0 changed, analyze no issues, flutter test 1814 passed, `cairn adr check` and `cairn arch check` no findings.

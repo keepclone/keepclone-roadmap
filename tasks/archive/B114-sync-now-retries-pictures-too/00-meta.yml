@@ -1,6 +1,6 @@
 id: B114
 title: "Make Sync now retry a failed picture transfer too"
-status: review
+status: done
 epic: E01
 milestone: v2.1
 abstract: >-
