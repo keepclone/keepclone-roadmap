@@ -1,6 +1,6 @@
 id: B141
 title: "Discard an empty new note that failed to open"
-status: ready
+status: in-progress
 epic: E02
 milestone: v2.1
 abstract: >-
