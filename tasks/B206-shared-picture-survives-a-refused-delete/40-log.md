@@ -75,3 +75,31 @@ The plan's wasm build and browser check: the lead's brief names the
 three core lines and the two cairn checks only. Step 0010 is
 `CREATE TABLE`, `CREATE INDEX`, `INSERT ... SELECT` and a `DROP COLUMN`
 of a column in no index, which step 0006 already runs on both targets.
+
+Lead, review round 1: exit back, 1 finding (no test guards the free keeping the only copy of a picture while a wait names it, V5; the reviewer left a probe test in the scratchpad), no RFC; the reviewer ran four mutations, the wasm build and the browser check. Nits: the storage test copies the owed_deletes query instead of running it; attachments.md keeps "as before"; the B182 tests stay green under the first mutation.
+
+## Review round 1
+
+- **Finding 1 (V5 unguarded)** — fixed. The reviewer's probe is in
+  `deletes.rs` as
+  `a_wait_alone_keeps_the_only_copy_of_a_picture_no_note_names`,
+  unchanged but for its name and a doc comment. With `kept_deletes`
+  reading `blob_deletes` alone it fails, "freed while it waits"; the
+  other 28 tests in `deletes.rs` and all of `attachments.rs` stay green,
+  as the reviewer found. Reverted. 20 runs of `deletes.rs`, all green.
+- **The storage test copied the query** — fixed. The query now runs
+  where it lives: a unit test in `blobs.rs`
+  (`a_file_at_step_nine_sends_its_owed_delete_and_holds_its_waiting_one`)
+  rewinds a database to step 9, migrates it, and asks `owed_deletes`,
+  `kept_deletes` and `owe_deletes_waiting_on`. The storage test keeps
+  the schema claims only (renamed
+  `a_file_at_step_nine_moves_each_wait_to_a_row_of_its_own`).
+- **"as before" in attachments.md** — removed.
+- **The first mutation's count** — the result now says 9 (8 in
+  `deletes.rs` and the keep-window test).
+- **Rebase onto 6efa77af** — no textual conflict (`checked.rs` is not in
+  this change). One semantic one: B124 added a `delete_forever` helper
+  to `application_copies.rs` with the same body as the keep-window
+  test's; mine was removed and the test uses B124's. Afterwards
+  `cargo test` 1539 passed, 0 failed, 55 ignored; fmt, clippy,
+  `cairn adr check` and `cairn arch check` clean.

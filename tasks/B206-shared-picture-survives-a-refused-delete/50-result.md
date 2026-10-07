@@ -3,8 +3,8 @@
 ## Commit
 
 Committed under the lead's passed-on permission, on
-`fix/B206-shared-picture-survives-a-refused-delete` at `498af2ee`, cut
-from main `80e25787`:
+`fix/B206-shared-picture-survives-a-refused-delete` at `6f1391fb`, on
+main `6efa77af`:
 
 ```text
 fix(sync): keep a picture a returning note names after another's delete
@@ -80,16 +80,25 @@ that column is gone; what a picture's delete waits on is the table
   (reopened over its file; red on the base), and
   `the_only_copy_of_a_shared_picture_is_kept_while_a_note_may_come_back`
   (the free keeps a never-uploaded picture while both, then one, wait;
-  it is uploaded once the note is back; red on the base). Every
-  refused-note test runs one more pass before asserting that no DELETE
-  went. Can-fail check: with `drop_deletes_waiting_on` keeping the
-  debt, 8 of these fail; reverted.
-- **A file at step 9** — `storage.rs`
-  `a_file_at_step_nine_keeps_every_owed_delete_owed_and_every_wait`:
-  one owed and one waiting row; after step 10 the owed one is still
-  read as sent now (the query `owed_deletes` runs), the waiting one is
-  a wait on the same note, and the column is gone. Cannot pass without
-  step 0010 (it pins `LATEST_VERSION` at 10 and reads the new table).
+  it is uploaded once the note is back; red on the base).
+  `a_wait_alone_keeps_the_only_copy_of_a_picture_no_note_names`: the
+  first note deleted here, the laptop's edit taking the never-uploaded
+  picture off the second pulled, so only the wait keeps the bytes
+  through the free. Every refused-note test runs one more pass before
+  asserting that no DELETE went. Can-fail checks, each reverted: with
+  `drop_deletes_waiting_on` keeping the debt, 9 tests fail (8 in
+  `deletes.rs` and the keep-window test); with `kept_deletes` reading
+  `blob_deletes` alone (V5), the wait-alone test fails ("freed while it
+  waits").
+- **A file at step 9** — `blobs.rs`
+  `a_file_at_step_nine_sends_its_owed_delete_and_holds_its_waiting_one`:
+  a database rewound to step 9 with one owed and one waiting row,
+  migrated; `owed_deletes` answers the owed one alone, `kept_deletes`
+  both, and once the note's delete is answered (`owe_deletes_waiting_on`)
+  `owed_deletes` answers both. `storage.rs`
+  `a_file_at_step_nine_moves_each_wait_to_a_row_of_its_own`: both debt
+  rows stay, the wait is a row on the same note, the column is gone, and
+  `LATEST_VERSION` is 10.
 - **Docs** — `sync.md` ("A note's pictures wait for its delete", the
   SC diagram, the tables), `attachments.md` (the tables, the free, "A
   note deleted here owes its pictures' deletes", the pending row),
@@ -108,14 +117,14 @@ core/crates/keepclone-sync/src/blobs.rs: module doc; queue_delete no
   read the waits; owe_deletes_waiting_on removes the note's waits;
   drop_deletes_waiting_on removes the debt of its waited addresses and
   its waits; queue_deletes_of_note waits on every address a note
-  deleted here names
+  deleted here names; a unit test of a file at step 9
 core/crates/keepclone-sync/src/apply.rs: two doc comments
 core/crates/keepclone-sync/tests/deletes.rs: "a picture two notes
-  name", 11 tests
+  name", 12 tests
 core/crates/keepclone-core/tests/application_copies.rs: the keep's
-  window across two devices
+  window across two devices (it uses B124's `delete_forever` helper)
 core/crates/keepclone-storage/tests/storage.rs: the step-10 rewind, the
-  step-8 test reads the new table, the step-9 migration test
+  step-8 test counts the new table, the step-9 migration test
 core/doc/architecture/sync.md: the tables, the SC diagram of a record's
   way out, "A note's pictures wait for its delete"
 core/doc/architecture/attachments.md: the blob tables, the free, "A
@@ -129,9 +138,10 @@ doc/adr/0014-attachments-as-content-addressed-blobs.md: a new Revisions
 
 ```yaml
 core:     cargo fmt --check clean; cargo clippy --all-targets -D
-          warnings clean; cargo test --no-fail-fast 1527 passed,
-          0 failed, 55 ignored
-repeated: deletes.rs and application_copies.rs, 20 runs each, all green
+          warnings clean; cargo test --no-fail-fast 1539 passed,
+          0 failed, 55 ignored (on 6efa77af)
+repeated: deletes.rs and application_copies.rs, 20 runs each, all green;
+          deletes.rs again with the wait-alone test, 20 runs, all green
 existing: B182's deletes.rs, application_delete_race.rs,
           application_copies.rs and attachments tests unchanged and green
 not run:  the wasm build and the browser check the plan's Definition of
