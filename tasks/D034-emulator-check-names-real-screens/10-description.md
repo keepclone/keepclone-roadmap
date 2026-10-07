@@ -41,15 +41,22 @@ library answers; the keystore round trip survives a relaunch; a stale
 library stops the app on the content hash); what changed is what the
 screen shows when they hold.
 
-## Open questions
+Decided (preparation, 2026-10-07, at 484bc7cb, open to the lead's
+veto):
 
-- What a relaunch shows when both secrets came back: the notes list
-  of the account made before the force-stop, rather than
-  `enrolled, not open`. The row should name what the person sees.
-- Whether the row stays separate from the golden-path row
-  (`mobile/tool/golden_path_check.py`, which makes an account and
-  force-stops and relaunches too), or is cut to the two claims the
-  golden path does not check (the release library, the content hash).
+- A relaunch with both secrets back passes the start screen and the
+  opening screen by itself (`OpeningScreen` opens the account on
+  arrival, `mobile/lib/auth/opening_screen.dart:7-13`) and lands on
+  the notes list of the account made before the force-stop. A lost
+  secret lands elsewhere: the start screen's keystore sentence or the
+  connect screen. The row names the screens the run shows.
+- The row stays separate and keeps all three claims. The golden path
+  force-stops and relaunches too (`step_restart`), but only on a debug
+  build, which it needs for `run-as`. A release build is the only one
+  R8 shrinks (`mobile/doc/architecture/android-build.md`, "A Flutter
+  release build turns R8 on"), so the keystore round trip on a release
+  build has no other check. The row says the golden path covers the
+  same relaunch on a debug build.
 
 # Goal
 
