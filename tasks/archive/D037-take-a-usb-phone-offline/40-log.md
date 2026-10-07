@@ -61,3 +61,6 @@ sign-out and a join, more than the one extra step the row allows.
 `enable` is refused in a command, so the radios went back on through
 a script in the scratchpad (`svc wifi enable`, `svc data enable`), as
 the brief said. No other refusal.
+
+Lead, review round 1: exit accept, 0 findings, no RFC; the reviewer ran the recipe on the emulator and probed the reverse with nc. Nits: "over the USB cable" fits a phone only; phone step 5 lacks the adb -s shell prefix; phone step 2 could name the emulator as the second device.
+Lead: rebased onto main eeff67e3 (clean, editor files only since 22ac5e0a): tip ae5d984f; cairn arch check re-run, no findings.

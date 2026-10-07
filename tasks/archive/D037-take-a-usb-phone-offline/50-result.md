@@ -2,7 +2,7 @@
 
 ## Commit
 
-Committed on `doc/D037-take-a-usb-phone-offline` as `b20894d8`, from
+Committed on `doc/D037-take-a-usb-phone-offline` as `b20894d8 (rebased by the lead onto main eeff67e3 as ae5d984f)`, from
 main `22ac5e0a`, with the lead's pass of the maintainer's permission:
 
 ```text
