@@ -58,11 +58,12 @@ doc/adr/0032-what-the-app-says-about-sync.md, "Cost accepted" (263-282):
    account_screen.dart shows no pending count (not read further)
 ```
 
-## Open questions
-
-- What `mobile/`'s sign-out says about unsent work, if anything, and
-  so whether the "price of signing out" sentence has a subject in this
-  shell (it may be a finding for a mobile task instead).
+Decided (preparation, 2026-10-07): `mobile/`'s sign-out dialog says
+"Changes that have not reached the server yet are lost." every time,
+with no count (`account_screen.dart:178-189`), so the "price of
+signing out" sentence has a subject here. The old client counted and
+warned only when something waited; that missing count is a mobile
+finding, filed from this task, not an ADR sentence.
 
 ## Widened, 2026-09-27
 
@@ -102,14 +103,15 @@ names, with its reason, or a behaviour to change, which is a mobile
 task filed from here (the badge's colour is `B148`'s D3 if that task
 is answered first; whichever lands second follows the other).
 
-## Open questions (2026-09-27)
+Decided:
 
-- The offline sentence with nothing owed: named as a cost (one
-  sentence for offline, as the old client had), or split by
-  `has_undelivered_work` (a mobile change and a row in the table).
-- The badge's colour: named as a cost, or taken from the ladder or a
-  calm token; the maintainer picks colours from a picture, not a
-  table.
+- The badge's colour: the maintainer answered `B148`'s D3 on
+  2026-10-06 — grey, for the dot and the number — so once `B148` lands
+  the cost is gone and this task writes nothing about the badge.
+- The offline sentence with nothing owed (preparation, 2026-10-07,
+  open to veto in the plan): named as a cost, the app unchanged. The
+  sentence promises what holds for anything done on the device; what
+  waits is the badge's mark and the sync screen's outbound line.
 
 # Goal
 
@@ -123,13 +125,13 @@ icon carries is either named there or filed to be changed.
   sync screen, icon and account screen; no sentence describes a Sync
   tile, a `Sync now` on the account screen, or what an earlier client
   did.
-- The offline sentence said with nothing owed, and the badge's
-  error red over a calm glyph, are each either a *Cost accepted*
-  bullet with its reason or a filed mobile task; the result says
-  which, and the badge's colour agrees with `B148`'s D3 if that is
-  answered.
-- A `## Revisions` line is added only if the reasoning changes (a cost
-  that no longer exists, or a new one); rewording alone adds none.
+- The offline sentence said with nothing owed is either a *Cost
+  accepted* bullet with its reason or a filed mobile task; the result
+  says which. The badge's red is gone with `B148`'s grey, so it is
+  neither, and the result says so.
+- A `## Revisions` line is added only if the reasoning changes;
+  rewording, removed history, and naming a cost of a behaviour the
+  record's table already decides add none.
 - No `binds:` edit here (`F117`'s).
 - `cairn adr check` is clean.
 
