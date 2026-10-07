@@ -30,13 +30,13 @@ is left.
 Flutter tool rewrites a `minSdk` below 24 in this file", which is the
 mechanism. What is missing is the product fact the mechanism forces.
 
-## Open question
-
-Where the fact lives: a short ADR refining `ADR-0010` (which pins
-toolchains and is where a version floor would be read for), or
-`doc/prototype.md` (which is where product scope and what is
-deliberately out of it are written). The task-taker decides; both are
-defensible and the choice does not move the acceptance criteria.
+Decided (preparation, 2026-10-07, open to veto in the plan): the fact
+lives in `doc/prototype.md`, on its Android line. It is product scope,
+and nothing was decided that an ADR could record: the floor follows
+from Flutter (`ADR-0038`) and its pin (`ADR-0010`), and the maintainer
+has made no call on Android 6 that a `preference` claim could carry.
+The page names where the floor is set (`flutter.minSdkVersion`, from
+the Flutter `mobile/.fvmrc` pins) and writes no Flutter version.
 
 # Goal
 

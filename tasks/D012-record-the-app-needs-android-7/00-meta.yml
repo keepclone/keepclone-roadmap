@@ -1,6 +1,6 @@
 id: D012
 title: "Record that the app needs Android 7 or later"
-status: backlog
+status: ready
 epic: E06
 milestone: v2.1
 abstract: >-
@@ -21,6 +21,7 @@ consistency: 4
 derives_from:
   - ADR-0010
 created: 2026-09-21
-ai_confidence: 3
+updated: 2026-10-07
+ai_confidence: 4
 ai_confidence_reason: >-
-  The measurement is F106's and certain, but where the fact belongs — a short ADR refining ADR-0010, or doc/prototype.md — is left to the task-taker, and nobody has been asked whether dropping Android 6 is the product answer or merely the toolchain's.
+  Prepared at 37bf1931 against the build file, the trap and both candidate pages; the home (doc/prototype.md) and the wording that the tool, not a preference, sets the floor are defaults open to veto. The maintainer reading the veto list would raise it.
