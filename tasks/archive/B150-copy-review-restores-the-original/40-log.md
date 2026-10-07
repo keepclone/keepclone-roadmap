@@ -66,3 +66,5 @@ Lead, review round 1: exit back, 1 finding (the "never beside a live note" claim
   on each of the first four", which had the same fault, are rewrapped
   to 72 columns.
 - Rebased onto `d33105ec` with no conflict; tip `d3be564d`.
+
+Lead, review round 2: exit accept, 0 findings, no RFC. Rebased by the lead onto main 32f04583 (clean, no mobile file on main since): tip 5f247661; mobile gate re-run by the lead: format 0 changed, analyze clean, fvm flutter test +1794 passed.

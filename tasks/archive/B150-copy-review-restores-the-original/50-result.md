@@ -15,7 +15,7 @@ the copy alone; any other refusal is said.
 Closes B150
 ```
 
-Committed as `d3be564d` on `fix/B150-copy-review-restores-the-original`,
+Committed as `d3be564d (rebased by the lead onto main 32f04583 as 5f247661)` on `fix/B150-copy-review-restores-the-original`,
 on top of main's `d33105ec`, under the lead's brief, which took over
 the commit and the status changes: no `roady task start` or
 `roady task review` was run by this session.
