@@ -1,6 +1,6 @@
 id: B153
 title: "Leave the editor on the first press, and say so, when the core has stopped"
-status: backlog
+status: ready
 epic: E02
 milestone: v2.1
 abstract: >-
@@ -10,6 +10,7 @@ components:
 depends_on:
   - B132
   - B142
+  - B141
 impact: 4
 confidence: 7
 ease: 6
@@ -17,7 +18,7 @@ ICE: 168
 evidence_confidence: 8
 consistency: 7
 created: 2026-09-26
-updated: 2026-09-26
-ai_confidence: 3
+updated: 2026-10-07
+ai_confidence: 4
 ai_confidence_reason: >-
-  Read in the code at e185e52, not seen on a device; filed without the maintainer, and whether a way out pops regardless or stays and says why is open and moves the Acceptance Criteria. Answering it, once B142 has landed, would raise it.
+  Prepared at 688e613c under a lead, without the maintainer; still real (Restore now says the lock's sentence, the rest as filed). Closed by defaults listed under "Open to veto" in 30-plan.md (every way out leaves at once; an act not done is said over the screen beneath; Delete's window read stays). The maintainer reading that list raises it.
