@@ -1,6 +1,6 @@
 id: B175
 title: "Keep the trash's Undo when a note is deleted while its pictures attach"
-status: backlog
+status: ready
 epic: E09
 milestone: v2.1
 abstract: >-
@@ -19,6 +19,7 @@ ICE: 108
 evidence_confidence: 7
 consistency: 7
 created: 2026-09-26
-ai_confidence: 2
+updated: 2026-10-07
+ai_confidence: 4
 ai_confidence_reason: >-
-  Read in the code at 2f34edc0 from F148's review, not reproduced in a test or on a device; the shape (Delete disabled while a pick is out, the Trash waiting for the pick as back does, or the pick saying nothing once the note is trashed) is open and unasked. A red test and the maintainer choosing the shape make it a 4.
+  Re-read at 688e613c and still real (the Trash closes the session under a held pick); the shape, the Trash waiting for the pick as back does since B132, follows the editor doc's written rule for a held way out and is a default open to veto in 30-plan.md. A red test in execution and the maintainer reading that list make it a 5.

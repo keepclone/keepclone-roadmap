@@ -55,19 +55,26 @@ either: it runs on while the person reads it.
 
 Keep puts a picked picture on the note at once and uploads it in the
 background; there is no window in which a trash races the attach, and
-the trash's Undo is never replaced by a sentence about the pictures.
+the trash's Undo is never replaced by a sentence about the pictures. (As
+reported in filing; nothing in this repository records Keep's attach.)
 
-## Shapes (open, for preparation)
+## Decided (default, open to veto in `30-plan.md`, 2026-10-07)
 
-- **Delete waits for the pick**, as back does: the Trash is sent once
-  the pick has answered, so every picture is on the note and in the
-  trash with it, and the pick's sentence is said before the notice,
-  which then replaces it. Close to `B132`'s rule; a picker that never
-  answers holds the Trash (`B132`'s stuck-picker risk).
-- **The more sheet (or its Delete) is disabled while a pick is
-  out**: the simplest; the person waits for the bar to go.
-- **The pick says nothing once the note is trashed**: the notice
-  stands, but pictures the person picked are lost without a word.
+**The Trash waits for the pick, as back does.** `_leaving` (the trash
+and delete forever) waits for a held pick before it closes the
+session, the way `leave()` does since `B132`: every picture that can
+go on goes on and is trashed with the note, the pick's own sentence is
+said first, and "Note moved to trash" with Undo then replaces it. A
+picker that never answers holds the Trash as it holds back; back still
+pops. `editor.md` ("Back waits for the pick the person made") already
+names a Delete that closes the session under a pick as what a held way
+out must not do. Rejected: greying More while a pick is out (takes
+Labels and Delete away, and a stuck picker greys it for good), and the
+pick saying nothing once trashed (pictures lost without a word).
+
+Re-read at 688e613c: `_leaving` is `open_note_editor.dart:1908-1914`,
+unchanged in substance. Mobile only: the fix is the order the shell
+sends in, not the core's attach path.
 
 # Goal
 
@@ -77,13 +84,14 @@ picture of the pick lost without a word.
 
 # Acceptance Criteria
 
-- The shape is chosen with the maintainer and the plan says why.
+- The plan says which shape was taken and why (the default above,
+  open to veto).
 - A widget test holds a pick's attach (a withholding fake), trashes
   from the more sheet, and sees the notice with Undo still showing
   after the pick has answered, including a pick with one picture the
   core refuses as too large. Red at the base.
 - No picture of the pick is dropped without either landing on the
-  note or being said.
+  note or being said (said before the notice replaces it).
 - `mobile/doc/architecture/editor.md` (the Delete section, beside the
   pick's way out) says what a Trash during a pick does.
 - `cd mobile && fvm flutter analyze` is clean and `fvm flutter test`
