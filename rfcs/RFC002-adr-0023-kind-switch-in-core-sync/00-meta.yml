@@ -1,0 +1,13 @@
+id: RFC002
+title: "Does the core's sync crate break the rule against switching on a record's kind in the sync layer?"
+why:
+signals: []
+state: draft
+tasks: []
+blocks: []
+related: []
+options: []
+recommendation:
+reviewers: []
+answer:
+becomes_artifact: []
