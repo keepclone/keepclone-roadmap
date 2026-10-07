@@ -78,3 +78,5 @@ in `editor.md` keeps B174's Undo rows and this task's row.
    `finishing ||` removed from More's `onPressed` it fails
    (`Found 1 widget with type "ListTile"`), as does B132's existing
    "the more sheet is not offered while back waits for a pick".
+Lead, review round 2: exit accept, 0 findings, no RFC. Accept waits for B114 to land (its suites are running on the same main), then a rebase and the mobile gate.
+Lead: rebased onto main 575d0e68 (clean; B114 touched sync, not the editor): tip 88afcfd0; mobile gate re-run by the lead: format 0 changed, analyze clean, fvm flutter test +1822 passed.

@@ -16,7 +16,7 @@ note, and the notice with Undo is the last thing said.
 Closes B175
 ```
 
-Committed as b727b357 on `fix/B175-delete-while-pictures-attach`, based on
+Committed as b727b357 (rebased by the lead onto main 575d0e68 as 88afcfd0) on `fix/B175-delete-while-pictures-attach`, based on
 bed70a1f, with the maintainer's permission passed on by the lead (the
 brief took over the commit, the status changes and `roady task
 review`).
