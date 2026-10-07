@@ -3,7 +3,7 @@
 ## Commit
 
 Committed by this session on `doc/D013-sync-decision-names-this-apps-costs`
-at e1f073f8, from base 6107205a, with the lead's passed-on permission:
+at 3299e844, from base 6107205a, with the lead's passed-on permission:
 
 ```text
 doc(adr): name the sync costs of this app's screens, not an old one's
@@ -50,6 +50,9 @@ AC4 no binds: edit: same diff, frontmatter untouched
 AC5 cairn adr check: "no findings"
 ```
 
+Every line the change writes is at most 80 columns: `awk 'length > 80'`
+finds nothing past line 320; the long lines left are the base's.
+
 ## Changes
 
 - `doc/adr/0032-what-the-app-says-about-sync.md` — *Cost accepted*:
@@ -79,8 +82,12 @@ no behaviour changes.
 
 - `B204` (filed, `--milestone none` still to be placed by the lead):
   say how many changes signing out would lose, and only when there are
-  some. Its abstract places it after v2.1, since the dialog warns every
-  time.
+  some. Its abstract places the count after v2.1, since the account
+  screen's dialog warns every time.
+- `B205` (filed, placed in v2.1 after `B176`): signing out from the
+  opening screen after a failed open asks nothing and throws away
+  changes not on the server without a word. It loses data, so it comes
+  before `B204`.
 
 ## Under a lead
 

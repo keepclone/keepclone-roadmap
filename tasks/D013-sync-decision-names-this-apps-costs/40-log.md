@@ -33,3 +33,31 @@ The plan's bullet-4 claim "sync is said on the page the icon opens, and
 on no other" overclaims: the icon's tooltip and a note's picture tile
 say sync too. The bullet says "Sync is said by the icon and on the page
 it opens, not on the account screen" instead.
+
+Lead, review round 1: exit back, 2 findings (a 93-column line in ADR-0032; B204 abstract gives a false placement reason, and the opening screen Sign out after a failed Open wipes unsent changes with no dialog, which needs a task of its own in v2.1 because it loses data), no RFC; the reviewer ran its own probes.
+
+## Review round 1
+
+```yaml
+finding 1, 93-column line: my rewrap of the account-screen bullet left
+  "exists to prevent one layer up. Its sign-out dialog says ..." on one
+  line. Rewrapped to 80, same words; commit amended, tip 3299e844.
+  awk 'length > 80' now finds nothing past line 320 (the long lines
+  left are the base's frontmatter line 15 and the table). cairn adr
+  check: no findings
+finding 2, B204's placement reason: true. opening_screen.dart:73-84
+  calls core.signOut() with no confirmation, from the Sign out under
+  any failure to open (113-116), and auth.md:205-208 says the core
+  then empties the tables. B204's abstract now says the account
+  screen's dialog warns every time, so the count goes after v2.1, and
+  names the opening-screen path as B205's, in v2.1.
+  B205 filed ("Warn before signing out from the opening screen throws
+  away changes not on the server"); no duplicate: roadmap status and
+  search for "opening screen" and "without a word" found B040 (recover
+  a failed open, no sign-out), B176 (a database that will not open,
+  no session) and B184 (the screen's layout), none of them this.
+  Placed with roady task place B205 --milestone v2.1 --after B176,
+  next to the other opening-screen task; place commits 00-meta.yml and
+  the milestone's order itself (store 8b695a5), so only B205's
+  10-description.md and B204's two files are left uncommitted
+```
