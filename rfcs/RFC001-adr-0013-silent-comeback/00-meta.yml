@@ -1,13 +1,78 @@
 id: RFC001
 title: "Does the rule against silently undoing a delete cover a delete the server refused?"
-why:
-signals: []
+why: >-
+  ADR-0013's r4 is a preference the maintainer owns: silently undoing a
+  delete is not acceptable. B182's answer of 2026-09-29 says a note the
+  server would not let a device delete comes back with no notice. The
+  two sit together only under one reading of r4, and a reading of a
+  user-owned rule is the maintainer's to give, not a preparer's.
+signals:
+  - rule-broken
+  - users-affected
 state: draft
-tasks: []
+tasks:
+  - B182
 blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+related:
+  - ADR-0013
+  - ADR-0018
+options:
+  - key: A
+    summary: >-
+      r4 is about a delete the account accepted. A refused delete was
+      never taken, so the note's silent return undoes nothing; the
+      ADR-0013 revision says so in one sentence, as drafted in B182's
+      plan.
+    gains: >-
+      Matches the 2026-09-29 answer (silent comeback) and Keep, which
+      shows no notice when a note deleted on one phone is still there
+      because another phone changed it first. Nothing to build beyond
+      B182.
+    costs: >-
+      A person who tapped Delete forever and then sees the note in the
+      trash gets no word why. Rare: it needs another device to change
+      the note between the tap and the next sync.
+  - key: B
+    summary: >-
+      r4 covers every delete the person asked for. The note's return
+      gets a notice on the device that deleted it; the 2026-09-29
+      silent answer is reversed.
+    gains: >-
+      The person is told. r4 keeps its plain reading, no sentence
+      about accepted deletes.
+    costs: >-
+      A shell change and a core event B182 does not have (a new task,
+      core and mobile). The sweep's returns would need a notice too, or
+      a second rule for them; a notice after a sweep names a note the
+      person did not touch.
+    why_not: >-
+      The maintainer already weighed a notice on 2026-09-29 and chose
+      none; B182's plan records that. Reversing it costs a new task
+      for a rare case Keep does not announce either.
+  - key: C
+    summary: >-
+      Leave r4's reading open: B182 revises ADR-0013 for the refused
+      delete without the sentence on r4; the question stays an RFC.
+    gains: >-
+      No reading of a user-owned rule is written down before the
+      maintainer gives it.
+    costs: >-
+      ADR-0013 would carry a revision beside a preference it seems to
+      contradict, with no sentence saying why they hold together; the
+      next reader finds the gap.
+recommendation: A
+reviewers:
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
