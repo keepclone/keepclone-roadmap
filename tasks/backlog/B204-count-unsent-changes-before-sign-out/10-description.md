@@ -2,12 +2,13 @@
 
 # Abstract
 
-Before signing out, the app always says "Changes that have not reached
-the server yet are lost.", whether three edits are waiting or none. A
-person signing out cannot tell whether anything will be lost, so the
-warning is either ignored or makes them wait for nothing. It belongs
-after v2.1: the dialog does warn every time, so nothing is lost without
-a word.
+Before signing out from the account screen, the app always says
+"Changes that have not reached the server yet are lost.", whether three
+edits are waiting or none. A person signing out cannot tell whether
+anything will be lost, so the warning is either ignored or makes them
+wait for nothing. The count belongs after v2.1, because this dialog
+warns every time; signing out from the opening screen after a failed
+open warns of nothing, and that is `B205`'s, in v2.1.
 
 # Context
 
