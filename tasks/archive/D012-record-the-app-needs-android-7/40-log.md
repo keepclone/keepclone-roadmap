@@ -34,3 +34,4 @@ Lead, review round 1: exit back, 1 finding (the Android line reads as a verified
   amended to the subject "record that the app needs android 7 or later,
   and why". `cairn adr check` and `cairn arch check` were re-run: no
   findings.
+Lead, review round 2: exit accept, 0 findings, no RFC; the reviewer ran its own probes.
