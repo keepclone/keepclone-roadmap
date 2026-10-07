@@ -94,3 +94,5 @@ None filed. The plan's Risks still hold: a label sheet that opens in
 the moment between its own read and the lock stays up. A popup that
 is not the editor's, above it, would be closed too; there is none
 today.
+
+Landed on main as 327f6ab2 (the branch tip 27864934, rebased by the lead onto b8f1968a).
