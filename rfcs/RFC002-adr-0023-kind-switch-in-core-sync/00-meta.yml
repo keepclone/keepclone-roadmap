@@ -9,7 +9,7 @@ why: >-
 signals:
   - rule-broken
   - wide-scope
-state: draft
+state: proposed
 tasks:
   - D030
 blocks:
