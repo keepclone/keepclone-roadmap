@@ -224,7 +224,11 @@ from an edit and does not need to.)
   `core/doc/architecture/` says, as a heading stating the claim on
   the page that describes the pass, why a note's delete is stored
   state and not a step of the pass, and why its pictures wait;
-  `ADR-0018` gains the revision above.
+  `ADR-0018` gains the revision above, and `ADR-0013` (the `DELETE`
+  no longer always drops every row) and `ADR-0014` §5 (a note deleted
+  here owes its pictures' deletes once its delete is accepted) gain
+  theirs, as `00-RULES.md` asks of a change one record's reasoning
+  rests on.
 
 # Evidence
 

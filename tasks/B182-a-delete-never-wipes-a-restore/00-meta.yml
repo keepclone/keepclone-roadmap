@@ -1,6 +1,6 @@
 id: B182
 title: "Never let a delete from one device wipe out a restore made on another"
-status: backlog
+status: ready
 epic: E09
 milestone: v2.1
 abstract: >-
@@ -25,7 +25,7 @@ derives_from:
   - ADR-0013
   - ADR-0001
 created: 2026-09-27
-updated: 2026-09-29
+updated: 2026-10-07
 ai_confidence: 4
 ai_confidence_reason: >-
-  Every question was put to the maintainer and answered on 2026-09-29 (B, fetch back rather than keep locally, the stored-state constraint, the note back with no notice), and every piece was read at the line; no failing two-device test reproduces the gap yet. A red test raises it.
+  Every product question was answered by the maintainer on 2026-09-29; preparation (2026-10-07, at 37bf1931) read every path at the line and closed the implementation forks with defaults V1-V14 in 30-plan.md, which the maintainer has not read, and drafted ADR-0013 and ADR-0014 revisions beside ADR-0018's (the docs criterion widened to them, as 00-RULES asks). No failing two-device test reproduces the gap yet. The maintainer reading V1-V14 and the drafted ADR text raises it.
