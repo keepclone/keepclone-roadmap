@@ -5,11 +5,11 @@
 Device checks take a phone on USB "offline" by removing the `adb
 reverse` port forward, which does not reliably cut the app off: in the
 2026-09-27 phone batch a phone meant to be offline pulled a trash and a
-purge and said "Everything is synced". Nothing in the repository says to
-switch the phone's Wi-Fi and mobile data off instead, as the emulator's
-recipe does, nor that this only works for a phone that reaches the
-server by the host's network address, since the port forward runs over
-the USB cable.
+purge and said "Everything is synced". The toolbox says to do exactly
+that, and nothing in the repository says to switch the phone's Wi-Fi
+and mobile data off instead, nor that this only works for a device
+that reaches the server by a network address, since the port forward
+runs over the USB cable.
 
 # Context
 
@@ -54,17 +54,28 @@ be.
   rows ("No other row changes"), and neither is about going offline.
 - `T101`: F148's step 5 recipe, which needs this to run at all.
 
-## Open questions
+## Since, at 484bc7cb
 
-- Where the recipe goes: a paragraph in the toolbox's golden path row
-  (the one row about devices and their addresses), or a by-hand device
-  checks page under `mobile/doc/`. The repository has no page for
-  by-hand device steps yet.
-- Whether a phone on the reverse can be taken offline at all without
-  dropping the kept connection (removing the reverse and then
-  force-stopping the app is one way, but it restarts the app the check
-  is looking at), or whether an offline step simply requires the LAN
-  address.
+`512afc10` (2026-10-03) added "Driving the emulator by hand" to
+`doc/toolbox.md` (1021-1051), a page of by-hand device facts for the
+emulator and a phone. Its bullet "Offline means removing the reverse"
+says the opposite of this task's finding: that switching Wi-Fi and
+data off does not cut the app (true on the reverse) and that removing
+the reverse does (not for a connection already open, which the bullet
+half admits: "can go on syncing for a while"). `T071`'s execution met
+the first half on the emulator.
+
+Decided (preparation, 2026-10-07, open to the lead's veto):
+
+- The recipe replaces that bullet, in place. It is the page the next
+  person running a device step reads; no new page.
+- An offline step requires a device joined by a network address:
+  `10.0.2.2` on the emulator, the host's LAN address on a phone. On
+  the reverse there is no switch that keeps the app running: a removed
+  reverse leaves an open connection syncing, and a force-stop restarts
+  the screen under check. The server address is fixed when a device
+  joins, so a device joined on the reverse is joined again at its
+  network address before such a check.
 
 # Goal
 
@@ -79,9 +90,11 @@ writing or running such a check will look.
   and `svc data disable` (and back on), on a phone that reaches the
   stack by the host's LAN address; with why removing `adb reverse` is
   not enough, and why the radios do nothing to a phone on the reverse.
-- The recipe is run once on a phone on USB with an app already
-  syncing; the app reads "Offline. Your changes are saved on this
-  device." and pulls nothing until the radios are back.
+- The recipe is run once on the emulator joined at `10.0.2.2` with an
+  app already syncing; the app reads "Offline. Your changes are saved
+  on this device." and pulls nothing until the radios are back. The
+  same run on a phone on USB joined at the host's LAN address is left
+  as a phone step for the maintainer's next phone batch.
 - `doc/toolbox.md`'s row carries it, or links to where it lives.
 
 # Evidence
@@ -92,3 +105,6 @@ writing or running such a check will look.
   phone from `adb devices` while USB still listed it; it came back once
   USB debugging was confirmed on the phone again.
 - `doc/toolbox.md`, the golden path row, at ff4cfbc8
+- `doc/toolbox.md:1021-1051`, "Driving the emulator by hand", at
+  484bc7cb (added in `512afc10`); the friction reports
+  `task-execute-T071` and `task-execute-2026-09-27`

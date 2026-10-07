@@ -1,0 +1,27 @@
+id: D037
+title: "Say how a device check takes a USB phone offline"
+status: ready
+epic: E06
+milestone: v2.1
+abstract: >-
+  Device checks take a phone on USB "offline" by removing the adb reverse port
+  forward, which does not reliably cut the app off: in the 2026-09-27 phone
+  batch a phone meant to be offline pulled a trash and a purge and said
+  "Everything is synced". The toolbox says to do exactly that, and nothing in
+  the repository says to switch the phone's Wi-Fi and mobile data off instead,
+  nor that this only works for a device that reaches the server by a network
+  address, since the port forward runs over the USB cable.
+components:
+  - meta
+depends_on: []
+impact: 3
+confidence: 8
+ease: 9
+ICE: 216
+evidence_confidence: 8
+consistency: 4
+created: 2026-09-27
+updated: 2026-10-07
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded at 484bc7cb: the toolbox's offline bullet (512afc10) is the place and is wrong on the reverse, and joining by a network address is defaulted, open to veto. Whether switching the radios off cuts an emulator joined at 10.0.2.2 has never been run, and the answer can change the emulator's half of the recipe; the executor's first run settles it, and with the defaults read it is a 4.
