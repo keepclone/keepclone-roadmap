@@ -1,6 +1,6 @@
 id: B139
 title: "Stop label and colour sheets acting on a locked note"
-status: backlog
+status: ready
 epic: E02
 milestone: v2.1
 abstract: >-
@@ -16,6 +16,7 @@ evidence_confidence: 8
 consistency: 7
 derives_from: []
 created: 2026-09-25
-ai_confidence: 3
+updated: 2026-10-07
+ai_confidence: 4
 ai_confidence_reason: >-
-  Read in the code at 4c15ab2 and in B133's review, not seen on a device. Open: whether the lock closes every sheet over the editor (as the gone close does) or each sheet checks the lock on its own. Filed without the maintainer; his choice raises it.
+  Prepared at 688e613c under a lead, without the maintainer; still real after B156. Closed by defaults listed under "Open to veto" in 30-plan.md (the lock closes every popup over the editor, the picture viewer stays). The maintainer reading that list raises it.
