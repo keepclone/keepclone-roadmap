@@ -1,0 +1,24 @@
+id: D024
+title: "Make the decisions index match the decision records"
+status: ready
+epic: E06
+milestone: v2.1
+abstract: >-
+  The table of decisions in doc/adr/README.md is pasted by hand from what cairn
+  adr list --table prints, and eleven of its rows have drifted from it, so a
+  reader of the index sees what the records no longer say. One record, ADR-0018,
+  also says no shell syncs through the core, which the Android shell has done
+  since F100.
+components:
+  - meta
+depends_on: []
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 10
+consistency: 4
+created: 2026-09-26
+ai_confidence: 4
+ai_confidence_reason: >-
+  Drift re-measured at 484bc7cb and grounded in the schema and D033's ruling; the defaults (re-paste verbatim, fix only ADR-0018's false clause, leave ADR-0038's long built_note) are open to veto in 30-plan.md and become 5 once the maintainer has read them.
