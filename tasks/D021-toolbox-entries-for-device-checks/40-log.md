@@ -64,3 +64,19 @@ the rows are the same.
   says `install -r` does not go back. The emulator is left on that
   debug build; the lead's brief names the account, the network and the
   reverse, all three as found.
+
+Lead, review round 1: exit back, 1 finding (the test-binary row never says where the NDK is pinned, unlike the two cargo ndk rows already on the page), no RFC; the reviewer ran every row on the emulator and confirmed both outside findings (a stale core library passes the content-hash check; the release row claim about debug permissions is false).
+
+## Review round 1
+
+- **Finding 1 (NDK pin not named in the test-binary row):** fixed. The
+  row now says, after its first paragraph, that `cargo ndk` needs
+  `ANDROID_NDK_HOME` set in the shell to the NDK `flutter.ndkVersion`
+  names, as the `cargo ndk` row says. No version number. The command
+  line stays without the variable, as the two existing `cargo ndk`
+  rows' lines do: with it set in the shell the row runs as written,
+  which is what the literal prefix on the original runs stood for.
+  Amended into the one commit, rebased onto `99862a2d` (no conflict):
+  tip `80e25787`. `cairn arch check`: no findings. `cairn context
+  doc/toolbox.md`: outside every registry, no record or trap binds it.
+  Pre-commit hook: no findings.

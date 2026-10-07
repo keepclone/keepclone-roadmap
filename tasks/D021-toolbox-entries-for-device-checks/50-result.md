@@ -3,8 +3,8 @@
 ## Commit
 
 Committed under the lead's permission on
-`doc/D021-toolbox-entries-for-device-checks`, `48d24819`, from main
-`1e4679be`:
+`doc/D021-toolbox-entries-for-device-checks`, `80e25787`, on main
+`99862a2d`:
 
 ```text
 doc(mobile): give the debug walk's build and a phone measurement rows
@@ -20,18 +20,20 @@ Closes D021
 ```
 
 Steps the lead's brief took over: the branch (cut detached from
-`1e4679be`), the commit, and the status changes (no `roady task start`
+`1e4679be`, rebased onto `99862a2d` after review round 1), the commit,
+and the status changes (no `roady task start`
 or `roady task review` from here; the task stays `in-progress` for the
 lead to move).
 
 ## Summary
 
 Two new rows in `doc/toolbox.md`, each written from a run, and nothing
-else changed (103 lines added, 0 removed):
+else changed (107 lines added, 0 removed):
 
 - `cd core && cargo ndk -t arm64-v8a test --release -p keepclone-core
   --test keystroke_over_a_session --no-run`, after the keystroke row:
-  build the measurement for a phone, find the binary, push, run one
+  build the measurement for a phone with `ANDROID_NDK_HOME` set to the
+  NDK `flutter.ndkVersion` names, find the binary, push, run one
   measurement under `TMPDIR=/data/local/tmp`, remove it.
 - `cd mobile && fvm flutter build apk --debug`, after the release row:
   what the walk's build is for and what it does not prove, the release
@@ -47,7 +49,7 @@ else changed (103 lines added, 0 removed):
 | Bindings row's done check runs from an agent's worktree | Run from this worktree: generate (no change, `git status --porcelain` empty), `find … -exec md5sum {} +` (9 files), generate again, same line: `diff` of the two lists empty. No refusal. Row not edited (veto row 3) |
 | Debug row: `jniLibs/` per checkout, filled by `cargo ndk`, how a stale one shows | The row's third and fourth paragraphs. This worktree had no `jniLibs/` before the `cargo ndk` row ran. The stale symptom is the emulator row's `content hash` line; the row also says the hash stood through `9b6f86b7`, so not every stale library shows |
 | Test binary row: arm64 build, `adb`, `TMPDIR`; run once on the emulator as x86_64; arm64 built | x86_64: built, pushed, run: `test result: ok. 1 passed … finished in 72.37s`; `/data/local/tmp` held only the binary afterwards, and only what it held before once the `rm` line ran. arm64: built, `ELF 64-bit LSB pie executable, ARM aarch64`, sha256 `eeb3e0eb…b3a40f`; its phone run is under Device check |
-| No other row changes | `git diff --numstat 1e4679be`: `103 0 doc/toolbox.md` |
+| No other row changes | `git diff --numstat 99862a2d`: `107 0 doc/toolbox.md` |
 
 ## Changes
 
@@ -78,8 +80,9 @@ cairn context doc/toolbox.md: outside every registry, no record or
 pre-commit hook: no findings (three checks)
 ```
 
-The runs differ from the rows' text in one way: the build's target
-directory was `{keepclone}/agent2/core/target` (the
+Every `cargo ndk` run had `ANDROID_NDK_HOME` set to the NDK
+`flutter.ndkVersion` names, as both rows that run it now say. The runs
+differ from the rows' text in one way: the build's target directory was `{keepclone}/agent2/core/target` (the
 brief's), so the `ls -t` and push lines used that path for `target/`.
 
 ## Device check
