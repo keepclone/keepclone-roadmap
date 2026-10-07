@@ -44,3 +44,6 @@ the one function other editor tasks are not touching.
 screen's own sentence (`trash_actions.dart`, built from `done:
 'restored'`), not this one, and the Boundaries keep the list's
 sentences as they are.
+
+Lead, review round 1: exit accept, 0 findings, no RFC; the reviewer read the core restore path and ran three mutations. Noticed: the doc comment says Restore never meets SignedOut yet the arm lists it (the veto row allows it).
+Lead: rebased onto main b01bcaf4 (clean, no overlapping hunks): tip 1e4679be; mobile gate re-run by the lead: format 0 changed, analyze clean, fvm flutter test +1805 passed.

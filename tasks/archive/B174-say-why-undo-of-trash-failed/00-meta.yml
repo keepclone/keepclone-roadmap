@@ -1,6 +1,6 @@
 id: B174
 title: "Tell the person why undoing a trash failed, instead of \"Try again\""
-status: review
+status: done
 epic: E09
 milestone: v2.1
 abstract: >-

@@ -26,7 +26,7 @@ throw arm (`_coreIsGone`) is untouched. The plan's veto rows were
 taken as the lead's decision of 2026-10-07.
 
 Steps the lead's brief took over: the branch (cut from d666ebff), the
-commit (permission passed on by the lead; d60a1b80 on
+commit (permission passed on by the lead; d60a1b80 (rebased by the lead onto main b01bcaf4 as 1e4679be) on
 `fix/B174-say-why-undo-of-trash-failed`), and every roady status
 change — `roady task start` and `roady task review` were not run; the
 log and this file are left uncommitted in the store.
