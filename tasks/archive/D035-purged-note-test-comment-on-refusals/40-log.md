@@ -19,3 +19,5 @@ decision, read 2026-10-07; taken as drafted.
 - The page's terms moved: the paragraphs the plan cites at
   `application-api.md:2066-2086` are at 2114-2138 now; the wording
   ("the step that applied its tombstone drops its session") is the same.
+
+Lead, review round 1: exit accept, 0 findings, no RFC; the reviewer read the code the comment describes. Rebased by the lead onto main d666ebff (clean): tip 7a9a5061; cargo fmt --check and cargo test --no-fail-fast re-run by the lead on the agent2 target, every suite ok.

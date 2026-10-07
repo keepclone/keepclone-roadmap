@@ -1,6 +1,6 @@
 id: D035
 title: "Fix the purged-note test's comment on when commands are refused"
-status: review
+status: done
 epic: E06
 milestone: v2.1
 abstract: >-

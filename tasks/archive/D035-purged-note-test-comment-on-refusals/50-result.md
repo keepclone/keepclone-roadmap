@@ -15,7 +15,7 @@ the application_record.rs test that pins both sides of the step.
 Closes D035
 ```
 
-Committed as 73d5fb79 on `doc/D035-purged-note-test-comment-on-refusals`
+Committed as 73d5fb79 (rebased by the lead onto main d666ebff as 7a9a5061) on `doc/D035-purged-note-test-comment-on-refusals`
 by this session, with the permission the lead passed on; not pushed.
 
 ## Summary
