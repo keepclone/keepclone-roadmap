@@ -77,3 +77,22 @@ the failure logged whole (`$failure`) instead of its case:
   "the lock is logged once at severe, by its case and without the
   core's message" red; nothing else
 ```
+
+Lead, review round 1: exit back, 1 finding (three doc comments in open_note_editor.dart say every refusal leads to a read), no RFC; the reviewer ran its own probes and mutations. Nit from the review: the read-cures test expects acceptsEdits true after NoteInTrash, where the real core would show the trash lock.
+
+## Review round 1
+
+- Finding 1, fixed: the three doc comments now say a refusal leads to
+  the read or the lock `_afterRefusal` picks — `addLabel` ("after the
+  read or the lock its refusal leads to"), `_picture` ("go through
+  [_afterRefusal], as every act's does: a read where a read cures
+  them, the lock where none does"), `_changed` ("a refusal is
+  answered, after the read or the lock it leads to"). The grep the
+  review used now finds nothing.
+- Nit, folded in: the read-cures test sets the fake's `trashedAt` for
+  the `NoteInTrash` case, as the real core would have, and expects
+  the trash lock there (`trashed` true, `acceptsEdits` false) and no
+  write lock (`unreadable` false, `writeRefusal` null) in every case.
+- Commit amended; tip 8f63a153. `fvm dart format .` 0 changed,
+  `fvm flutter analyze` no issues, `fvm flutter test` "+1755: All
+  tests passed!".

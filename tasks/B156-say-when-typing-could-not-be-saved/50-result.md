@@ -47,7 +47,7 @@ learns the write case. Where to look first: `_afterRefusal`,
 | A read in flight when the lock lands does not take it away | "a read in flight when a button act locks the editor neither takes the lock away nor draws its answer"; red only under the guard-removed mutation (line 2680, after the release) |
 | One burst, one keystroke `Internal`, others `ViewOutOfDate`: locked, no read, every keystroke kept. Red at the base | "a burst in which one keystroke is refused as a fault and the rest for their view locks, and the field keeps all of it", both orders. B152's base test "a burst holding a keystroke refused otherwise is repainted" pinned the repaint; that test now claims OffsetOutOfRange only. Red under the default-arm mutation |
 | Widget: the sentence once, and again on a tap on the locked note | `a note the core could not save locks in place and says why`: said once with the lost clause; again on a tap on the field and on the greyed Pin; without the clause after a refused caret move. All three red at the base and under the "sentence's write case dropped" mutation |
-| Read-cured refusals and `NoAccount` still read once; B133, B142, B152 tests pass, save B152's Internal claim | "a keystroke refused for what a read cures is read, and the editor edits on" (ViewOutOfDate, NoteNotOpen, OffsetOutOfRange, NoteInTrash; red when those arms lock). B133's NoAccount test unedited and green. B152's two Internal claims turned: the single-keystroke test now claims OffsetOutOfRange alone, the burst test OffsetOutOfRange; the Internal halves moved into the new group as the lock |
+| Read-cured refusals and `NoAccount` still read once; B133, B142, B152 tests pass, save B152's Internal claim | "a keystroke refused for what a read cures is read, and the editor takes the note the read draws" (ViewOutOfDate, NoteNotOpen, OffsetOutOfRange, NoteInTrash — the last with the note in the trash, as the real core refuses it, so the trash lock and no write lock; red when those arms lock). B133's NoAccount test unedited and green. B152's two Internal claims turned: the single-keystroke test now claims OffsetOutOfRange alone, the burst test OffsetOutOfRange; the Internal halves moved into the new group as the lock |
 | `editor.md`'s lock section names the refused write as the third cause; its act row no longer says one read whatever the failure | heading now "A read no second read cures, a write the core will not store, or a core that does not answer, locks the editor"; a "third cause" paragraph; the act row lists which refusals read and that anything else locks. `grep -c "one read, whatever the failure" mobile/doc/architecture/editor.md` → 0 (1 at the base) |
 | The mobile gate is clean; nothing under `core/`, `mobile/packages/`, `mobile/lib/core/` changes | Tests below. `git diff --stat 37bf1931 -- core/ mobile/packages/ mobile/lib/core/ mobile/lib/sync/ frontend/` → empty |
 
@@ -60,7 +60,9 @@ mobile/lib/notes/editor/open_note_editor.dart:
   default: _cannotWrite); _cannotWrite logs the case once at severe
   and locks; _show clears it; _reconcileNow's guard; _rewind and
   _changed pass carriedAnAct so a refused undo or meta write is said
-  lost under this lock; docs of the fields it touches
+  lost under this lock; docs of the fields and paths it touches,
+  addLabel, _picture and _changed included (a refusal leads to the
+  read or the lock _afterRefusal picks)
 mobile/lib/notes/editor/widgets/say_why_disabled.dart:
   sayItCannotBeRead takes notSaved; the sentence "This note could not
   be saved, so it cannot be edited."
@@ -94,8 +96,8 @@ greps of the done gate:
   "one read, whatever the failure" in editor.md: nothing
 ```
 
-`cd mobile && fvm flutter test` on the final tree: "02:07 +1755: All
-tests passed!" (the base run, which compiled the new tests, had 1595
+`cd mobile && fvm flutter test` on the final tree (after review round
+1): "01:12 +1755: All tests passed!" (the base run, which compiled the new tests, had 1595
 passing and the 4 new-test failures in 40-log.md; the difference is
 mostly the editor test file, which did not compile in that run).
 
@@ -130,6 +132,8 @@ other two with a burst kept; the general guard is `B202`'s.
 - Fixed in the task: `NoSuchNote` naming another note was missing from
   the plan's read-cured arm; B119's test went red. Added there, so its
   outcome is unchanged (40-log.md).
+- Fixed in the task (review nit): the read-cures test's `NoteInTrash`
+  case now reads a trashed note, as the real core's refusal implies.
 - To file (milestone none, mobile editor): `_checklist` asks for an
   `automatic` reconcile after its operation even when that operation
   locked the editor, so a locked editor keeps a reconcile owed that
