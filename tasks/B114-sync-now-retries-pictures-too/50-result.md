@@ -2,7 +2,8 @@
 
 ## Commit
 
-Committed as `fbb39062` on `fix/B114-sync-now-retries-pictures-too`.
+Committed as `b4e527bd` on `fix/B114-sync-now-retries-pictures-too`,
+on main `1e4679be`.
 
 ```text
 fix(sync): let sync now try every picture again, not only the notes
@@ -26,7 +27,8 @@ Closes B114
 
 Taken over by the lead's brief: the status changes (`roady task start`,
 `roady task review`), the branch base (`5f247661`, not the plan's
-`484bc7cb`) and the commit, made on
+`484bc7cb`, then rebased onto `1e4679be` with no conflict) and the
+commit, made on
 `fix/B114-sync-now-retries-pictures-too` with the maintainer's
 permission passed on by the lead.
 
@@ -108,7 +110,10 @@ docs say what the tap does; ADR-0032's built_note and row drop B114:
   CoreSync.syncNow, SyncClock.syncNow, _SyncNowButton.
   grep -rn B114 doc core/doc mobile/doc: one hit, ADR-0032's
   2026-10-06 revision entry ("built by B114, B149, F153"), which
-  records the revision and is left as written.
+  records the revision and is left as written. The built_note now reads
+  "of the 2026-10-06 revision only Sync now's tries are built" and
+  names the busy button among F153's missing parts; the README row
+  matches the 0032 row `cairn adr list --table` renders.
 gates clean, bindings regenerated, cairn adr check clean:
   see Tests.
 ```
@@ -144,20 +149,24 @@ doc/adr/README.md (its row): docs
 ```yaml
 cargo fmt --check:                       clean
 cargo clippy --all-targets -- -D warnings: clean
-cargo test --no-fail-fast:               1508 passed, 0 failed, 55
-                                         ignored, on the final tree
+cargo test --no-fail-fast:               1515 passed, 0 failed, 55
+                                         ignored, on the rebased tip
   a_tick_costs_the_same_late_in_a_session failed once under load in an
   earlier full run ("costs 2.03 times the first"), passed re-run alone,
-  and passed in the final run
+  and passed in every run since
 regeneration, twice:                     the md5 of all 9 generated
                                          files identical after both
                                          runs; frb_generated.rs
                                          unchanged; one Dart file's
-                                         doc comment changed
+                                         doc comment changed. Not
+                                         rerun after the rebase: main
+                                         changed no message file and
+                                         no generated file since
+                                         5f247661
 "randomly pick one" row:                 prints nothing
 fvm dart format .:                       0 changed
 fvm flutter analyze:                     No issues found
-fvm flutter test:                        1795 passed (the new clock
+fvm flutter test:                        1806 passed (the new clock
                                          test among them, confirmed by
                                          running its file with the
                                          expanded reporter)

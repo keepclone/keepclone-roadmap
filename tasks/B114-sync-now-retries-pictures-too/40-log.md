@@ -52,3 +52,22 @@ line numbers:
 - `cd mobile && fvm flutter pub get` was run once: the fresh worktree
   had no package config, and `fvm dart format .` warned it could not
   resolve `flutter_lints`. It changed no tracked file.
+
+Lead, review round 1: exit back, 1 finding (ADR-0032 built_note and README row say Sync now is built while the busy button, F153 part, is not; schema asks a partial note to name the missing part), no RFC; the reviewer ran six mutations, both gates and the regeneration.
+
+## Review round 1
+
+- Finding 1 (built_note claims too much): fixed. The note now says
+  "only Sync now's tries are built" and names, among F153's missing
+  parts, the Sync now button showing busy while the status reports
+  activity. The README row was checked against
+  `cairn adr list --table`: the rendered 0032 row matches it exactly.
+- The fix was folded into the one task commit, so the branch keeps a
+  single `Closes B114` footer, and rebased onto main `1e4679be`
+  (B113, D029, D035, B139, B159, B174). No conflict. `messages.rs`
+  and the generated files are unchanged between 5f247661 and
+  1e4679be, so no regeneration.
+- On the rebased tip `b4e527bd`: fmt and clippy clean; cargo test
+  1515 passed, 0 failed, 55 ignored; dart format 0 changed; analyze
+  no issues; flutter test 1806 passed; `cairn adr check` and
+  `cairn arch check` no findings.
