@@ -1,17 +1,26 @@
 id: B204
 title: "Say how many changes signing out would lose, and only when there are some"
 status: backlog
-epic:
+epic: E03
 milestone:
-abstract:
-components: []
+abstract: >-
+  Before signing out, the app always says "Changes that have not reached the
+  server yet are lost.", whether three edits are waiting or none. A person
+  signing out cannot tell whether anything will be lost, so the warning is
+  either ignored or makes them wait for nothing. It belongs after v2.1: the
+  dialog does warn every time, so nothing is lost without a word.
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 7
+ease: 7
+ICE: 196
+evidence_confidence: 9
+consistency: 7
 created: 2026-10-07
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the mobile dialog, the old client's dialog and F111's veto 6; open
+  whether to give a number where no row holds the work, whether the dialog
+  follows the status while open, and whether sign-out tries one sync first.
