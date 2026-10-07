@@ -4,16 +4,20 @@ status: backlog
 epic: E01
 milestone: v2.1
 abstract: >-
-  A change downloaded from the server that builds on history this device does
-  not have waits until that history arrives; if it never arrives, the change
-  waits for good and nothing reports it. While it waits, the device never
-  condenses that note's history again, and for a note only this device edits,
-  the changes the server keeps for it grow without limit. Only a malformed
-  history can cause it (a faulty client, or a server that pruned too much),
-  and neither is known to happen.
+  A change downloaded from the server that builds on history the server no
+  longer has waits on the device for good, and nothing says so: the note
+  lacks that change (or never appears on a new device), Delete forever on it
+  is refused and the note comes back each time, and the server keeps every
+  later change to it until the change's writer condenses it. This app's own
+  writes cannot cause it; another client, the server's purge call or a
+  server restored from an older backup can. The fix makes such a change a
+  problem the sync screen names, instead of a wait nobody sees.
 components:
   - core
-depends_on: []
+  - mobile
+depends_on:
+  - B187
+  - T089
 impact: 4
 confidence: 6
 ease: 5
@@ -24,6 +28,10 @@ derives_from:
   - ADR-0040
   - ADR-0024
 created: 2026-09-26
-ai_confidence: 2
+ai_confidence: 3
 ai_confidence_reason: >-
-  Drafted from B143's review (its D6 and Follow-up) without a reproduction: no fixture yet produces a row whose predecessor is absent from the log, and the fix is a fork left to the maintainer. A test that produces the stuck row, and the maintainer choosing a remedy, make it a 4.
+  Grounded at 80e25787: two tests already produce the stuck row through
+  the fake server, its producers are named (another client, the purge
+  endpoint, a restore), and a drained pull bounds it soundly. The remedy
+  (A, B or C) is a product call still open; the maintainer's pick, with
+  the defaults V1-V9 read, makes it a 4.

@@ -2,13 +2,14 @@
 
 # Abstract
 
-A change downloaded from the server that builds on history this device
-does not have waits until that history arrives; if it never arrives, the
-change waits for good and nothing reports it. While it waits, the device
-never condenses that note's history again, and for a note only this
-device edits, the changes the server keeps for it grow without limit.
-Only a malformed history can cause it (a faulty client, or a server that
-pruned too much), and neither is known to happen.
+A change downloaded from the server that builds on history the server no
+longer has waits on the device for good, and nothing says so: the note
+lacks that change (or never appears on a new device), Delete forever on
+it is refused and the note comes back each time, and the server keeps
+every later change to it until the change's writer condenses it. This
+app's own writes cannot cause it; another client, the server's purge
+call or a server restored from an older backup can. The fix makes such a
+change a problem the sync screen names, instead of a wait nobody sees.
 
 # Context
 
@@ -65,15 +66,67 @@ checks.
   stores in the clear (seqs, kinds, `pulled_through`); whether that is
   enough to catch the malformed case is open.
 
+## Found at 80e25787
+
+```yaml
+reproduction: exists. The fake server's inject stores a delta whose
+  predecessor was never pushed; two tests already do it and pin
+  today's behaviour (notes.rs
+  a_row_waiting_on_its_history_neither_checkpoints_nor_compacts_its_note,
+  deletes.rs a_delete_over_a_row_waiting_below_an_applied_one_is_refused)
+what_produces_it:
+  - a client other than this app pushing such a delta (the server
+    cannot tell: it never reads content)
+  - POST /sync/snapshots:purge naming a delta no checkpoint covers:
+    the server keeps the endpoint (ADR-0016) and the core never calls it
+  - a server restored from an older backup (B163): a delta written
+    after the restore on history the restore lost
+  this core's own writes cannot (a checkpoint lets go only of what its
+  writer pulled, and is never sealed while a row waits or is held)
+well_formed_bound: after a pull that drains the log, and the refetch
+  after it, no row of a well-formed log still waits. A delta waits
+  because a checkpoint's compaction took its predecessor, and that
+  checkpoint was stored in the same transaction, above the delta, so
+  the drain has read it. A row still waiting then is stuck, unless a
+  row of its record is held in the quarantine (it may be the one that
+  carries the history)
+```
+
+What the person sees today, on every device that read the row except
+its writer:
+
+- the note lacks that change, and every later change its writer builds
+  on it; the sync screen says everything is synced;
+- on a device that held nothing of the note, a note none of whose rows
+  can apply never appears;
+- Delete forever on that note is refused by the server and the note
+  comes back, every time: the delete names a seq below the waiting row
+  (B182), and the fetch brings the row back to wait again. B187's
+  planned gate counts only quarantined rows, so it would not catch it;
+- the note is never checkpointed or trimmed here, so its rows on the
+  server grow with every edit until its writer checkpoints it.
+
 ## Open questions
 
-- Can a test produce the stuck row through the fake server (a delta
-  pushed with its predecessor withheld)? That is the reproduction
-  either fix needs.
-- Which fix, or both: the device-side one makes it visible, the
-  server-side one prevents it. The maintainer's call.
-- If it quarantines: what bound, what the error type is called, and
-  what the sync screen says (ADR-0032's broken axis, local severity).
+- **Which remedy** — a product call, put to the maintainer. Seen from
+  the person's side:
+  - **A, set the note aside and stop it syncing** (ADR-0024 as
+    written; ADR-0040 r7 already says such a row "is quarantined"):
+    the sync screen names the note and says to report it; Delete
+    forever says why it cannot (B187); but this device's edits to the
+    note stay on this device until the missing history arrives, which
+    may be never, on every device that read the row.
+  - **B, set it aside and keep the note syncing** (recommended): the
+    same report and the same Delete forever answer; edits keep going
+    out as they do today; only the full copy (checkpoint) and the
+    trimming stay off for that note, as today. ADR-0024's outbound
+    freeze exists for checkpoints (its r3); a delta lets the server
+    delete nothing. ADR-0024 gains a revision for this one error type.
+  - **C, leave it**: cancel, and say in the trap that only another
+    client, the purge endpoint or a restore produces it.
+  A server-side check is not an option on its own: the server cannot
+  tell a dangling delta from content it never reads (ADR-0001); and
+  closing the purge endpoint changes ADR-0016 and the wire.
 
 ## Neighbour
 
