@@ -27,6 +27,8 @@ old_client: its "dangling" screen offered Got it alone; no restore
 keep: no such surface
 ```
 
+Decided (lead, 2026-10-07): (a), the task's title says it.
+
 ## Options
 
 - **(a) A Restore button** beside *Got it* over a trashed original. It
@@ -47,15 +49,10 @@ names, or no longer names an action it does not offer.
 
 # Acceptance Criteria
 
-- The maintainer's choice is recorded here.
-- Under (a):
-  - A widget test: pressing Restore sends `Restore` and redraws the
-    two-note review with its three outcomes.
-  - A second test: a refused Restore redraws to the copy-alone case.
-  - `mobile/doc/architecture/sync.md`'s outcome table gains the
-    button.
-- Under (b): the sentence changes, and the copy-alone tests point at
-  it.
+- A widget test: pressing Restore sends `Restore` and redraws the
+  two-note review with its three outcomes.
+- A second test: a refused Restore redraws to the copy-alone case.
+- `mobile/doc/architecture/sync.md`'s outcome table gains the button.
 - `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean.
 
 # Evidence

@@ -1,23 +1,14 @@
 # Plan
 
-## Pending decision (not defaulted)
-
-Which of the description's options. It is a product choice the
-acceptance criteria hand to the maintainer.
-
-| Option | For | Against |
-| --- | --- | --- |
-| (a) Restore button (recommended) | The screen already says "Restore it first"; one tap and the comparison is back; `Restore` is already on the seam (`core_notes.dart:38`); mobile-only | A second handler that stays on the screen, a fake that restores, two tests and a doc row |
-| (b) Reword only: "…is in the trash. Restore it from the trash to compare the two, or keep the copy as a note of its own." | One string; nothing to get wrong | The person leaves, finds the trash, restores, and comes back through the banner |
-| (c) Leave it | Nothing to do; the case is rare (horizon only) and the sentence is true | The sentence still reads as an action the screen does not offer |
+Decided (lead, 2026-10-07): (a), the Restore button; the task's
+title says the screen restores the note.
 
 Neither the old client nor Keep offers this: the old client's lone-copy
 screen had *Got it* alone (`B145`'s plan), and Keep has no copy review
 (not grounded in the repository beyond `copy_words.dart`'s doc
-comment). The plan below is (a); under (b) it shrinks to the
-`copyOfTrashedNoteExplanation` string, its test and the `sync.md` row.
+comment).
 
-## Open to veto (defaults taken, under (a))
+## Open to veto (defaults taken)
 
 | # | Default | Why | Alternative |
 | --- | --- | --- | --- |
