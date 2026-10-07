@@ -2,6 +2,8 @@
 
 ## Commit
 
+Tip e1df3666 on e0c09c62; rebased by the lead onto main b8eebf11 as 07a4b0fd.
+
 ```text
 fix(notes): open one new note when + is tapped twice in quick succession
 

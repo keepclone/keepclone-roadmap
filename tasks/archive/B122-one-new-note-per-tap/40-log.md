@@ -39,3 +39,5 @@
   So `skipOffstage: false` does count the editor under the other.
 - Release removed (`finally {}`): all four release tests fail with
   `Expected ... CreateNote ... length: <2>`, `Actual ... <1>`.
+
+Lead, review round 1: exit accept, 0 findings, no RFC; the reviewer ran its own mutations and one probe of its own (no test holds the guard through the push animation; the criteria do not ask it). Nit from the review: "drawn as before" in the notes-list.md paragraph can read as history narration. Rebased by the lead onto main b8eebf11 (clean): tip 07a4b0fd; mobile gate re-run by the lead: format 0 changed, analyze clean, fvm flutter test +1776 passed.
