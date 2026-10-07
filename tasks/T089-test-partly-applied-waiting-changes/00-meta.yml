@@ -1,0 +1,33 @@
+id: T089
+title: "Test two paths for downloaded changes that wait on missing history"
+status: ready
+epic: E01
+milestone: v2.1
+abstract: >-
+  Two paths added in B143 have no test, so a change to the code could break
+  them unnoticed. One is a downloaded change that applies only in part and
+  waits for the rest, which happens on a device that already holds the note;
+  the other is a note split by a conflict, or an account record rebuilt,
+  dropping its waiting changes with its others, where a rebuild that kept
+  one would later make the device rewrite that record's history for nothing.
+  The docs say how both behave, and one sentence of them is wrong about the
+  rebuild.
+components:
+  - core
+depends_on: []
+impact: 3
+confidence: 7
+ease: 6
+ICE: 126
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0040
+created: 2026-09-26
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded at 80e25787: the partial apply is reachable on a device that
+  holds the note (traced, not yet run), the fork's drop is already
+  driven and its mutation is invisible through the contract, the
+  rebuild's is visible; the defaults V1-V6 are open to veto. The
+  maintainer reading them, or P1's fixture running, makes it a 5.
