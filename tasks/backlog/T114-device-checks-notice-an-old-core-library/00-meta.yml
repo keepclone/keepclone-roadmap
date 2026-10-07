@@ -1,17 +1,27 @@
 id: T114
 title: "Make the device checks notice an app built with an old core library"
 status: backlog
-epic:
+epic: E04
 milestone:
-abstract:
-components: []
+abstract: >-
+  A device check (the golden path script, or a task's walk on the emulator)
+  packs whatever core library the checkout's ignored jniLibs/ folder holds, and
+  nothing rebuilds it. The only guard is a content hash compared at launch, and
+  it does not move on every change to the bridge's encoding: it stayed the same
+  when the editor's answer gained a field (9b6f86b7). So a developer can walk
+  the app on a core older than the code under test, and the check says nothing.
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 7
+ease: 6
+ICE: 168
+evidence_confidence: 8
+consistency: 5
+derives_from:
+  - ADR-0038
 created: 2026-10-07
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in D021's log, result and review and in golden_path_check.py and the content hash's history at 99862a2d; a walk on a stale library was not run, and which check to add (file time, a stamp beside the library, or an identity the core reports) is open and changes where the work lands. The maintainer's pick raises it.

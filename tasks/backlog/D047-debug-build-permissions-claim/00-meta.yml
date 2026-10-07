@@ -1,17 +1,24 @@
 id: D047
 title: "Correct the toolbox's claim that a debug build asks for more permissions"
 status: backlog
-epic:
+epic: E06
 milestone:
-abstract:
-components: []
+abstract: >-
+  The toolbox's release APK row says "the debug manifest declares permissions
+  the release one does not". It does not: both APKs ask for the same two
+  permissions, because the app declares INTERNET for every build. A developer
+  who reads the sentence may doubt a debug walk for a reason that does not
+  exist, or look for a difference that is not there.
+components:
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 2
+confidence: 9
+ease: 10
+ICE: 180
+evidence_confidence: 9
+consistency: 6
 created: 2026-10-07
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in D021's aapt run and its review, the three AndroidManifest.xml files and android-build.md at 99862a2d; the replacement wording (drop the clause, or say what does differ: the debuggable flag) is a default open to veto. The maintainer reading it raises it.
