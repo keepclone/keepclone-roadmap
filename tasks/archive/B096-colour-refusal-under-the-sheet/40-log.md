@@ -70,3 +70,4 @@ reason is corrected: the question would cover the sentence and ask to
 trash a note already in the trash; the base never trashed it twice.
 
 Rebased onto 6efa77af with no conflict.
+Lead, review round 2: exit accept, 0 findings, no RFC; main 6efa77af is in the branch (two commits, one Closes footer).
