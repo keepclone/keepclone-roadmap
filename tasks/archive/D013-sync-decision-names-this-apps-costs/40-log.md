@@ -61,3 +61,5 @@ finding 2, B204's placement reason: true. opening_screen.dart:73-84
   the milestone's order itself (store 8b695a5), so only B205's
   10-description.md and B204's two files are left uncommitted
 ```
+
+Lead, review round 2: exit accept, 0 findings, no RFC; the reviewer ran its own probes. Rebased onto main abdcf19c (clean, docs only vs mobile only): tip 484bc7cb; cairn adr check re-run by the lead.

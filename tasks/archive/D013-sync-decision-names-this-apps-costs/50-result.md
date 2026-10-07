@@ -3,7 +3,7 @@
 ## Commit
 
 Committed by this session on `doc/D013-sync-decision-names-this-apps-costs`
-at 3299e844, from base 6107205a, with the lead's passed-on permission:
+at 3299e844 (rebased by the lead onto main abdcf19c as 484bc7cb), from base 6107205a, with the lead's passed-on permission:
 
 ```text
 doc(adr): name the sync costs of this app's screens, not an old one's
