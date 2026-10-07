@@ -1,0 +1,79 @@
+# B156 log
+
+## Execution, 2026-10-07
+
+Run under the v2.1 lead, in a worktree, on branch
+`fix/B156-say-when-typing-could-not-be-saved` cut at main `37bf1931`
+(the base). No device this round.
+
+### The plan's assumptions, checked at 37bf1931
+
+```yaml
+held:
+  - B152 has landed. `_typedRefused` (open_note_editor.dart:736-752)
+    keeps ViewOutOfDate/NoteNotOpen in the burst and sets
+    `_typedRefusedOtherwise` for any other refusal; `_burstSentAgain`
+    (:969-1004) repaints a burst with that flag set, and draws nothing
+    on a locked editor only where a burst is kept.
+  - `_afterRefusal` (:1270-1286): anything but NoSuchNote(this) wants
+    one read, NoteNotOpen a reopen. No lock on any act refusal.
+  - B152's tests pin the Internal claim being turned:
+    open_note_editor_test.dart "a keystroke refused Internal or
+    OffsetOutOfRange is repainted" and "a burst holding a keystroke
+    refused otherwise is repainted".
+  - `unreadable` (:288), `_lock` (:1359), `_cannotRead`, `_inTrouble`,
+    the screen's `_followTheLock` (:292) and `_sayItCannotBeRead`
+    (:334), and `sayItCannotBeRead` in say_why_disabled.dart are as
+    the plan describes.
+  - The core's AddLabel of a label purged elsewhere answers Done, not
+    NoSuchLabel (account/notes.rs `set_note_label`), so the plan's "no
+    act meets the default arm's other failures today" holds for it.
+did not hold:
+  - The plan's read-cured list missed one refusal an act meets today:
+    `NoSuchNote` naming another note. B119's test "NoSuchNote naming
+    another note leaves this one open" went red under the default arm.
+    The Boundaries keep `_endsWhenGone`'s outcome, so it is in the
+    read-cured arm (it was read before, and is read now).
+```
+
+### Baseline
+
+The first full `fvm flutter test` was started at the base but ran
+while the new tests were being written, so it compiled them:
+1595 passed, and the 4 failures were the new tests — the editor test
+file did not compile (`writeRefusal` undefined) and the three new
+screen tests were red ("Found 0 widgets with text 'This note could not
+be saved, so it cannot be edited...'"). Every other test passed at the
+base. `cairn arch check` at the base: no findings.
+
+### Decisions inside the plan
+
+- `_afterRefusal` takes `carriedAnAct`: `_rewind` and `_changed` did
+  not note a refused act before, and the lock's sentence needs the
+  lost clause for a refused undo or pin. Set only on the lock's arm,
+  so the account's read-then-lock (B133) says what it said before.
+- The in-flight guard is on the write lock only, in `_reconcileNow`
+  after its awaits. The same guard for the other two causes is B202's.
+
+### Mutations (step 5), each run on the file it claims and reverted
+
+```yaml
+the default arm back to a read (`_readAnswers(...) ?? refused`):
+  open_note_editor_test.dart: 15 red, every test of the new group but
+  the read-cured one (e.g. "a keystroke refused as a fault locks ...":
+  Expected: false, Actual: <true> on acceptsEdits)
+the in-flight guard removed:
+  "a read in flight when a button act locks the editor neither takes
+  the lock away nor draws its answer" red at the check after the
+  release (line 2680, unreadable Expected: true, Actual: <false>);
+  nothing else red
+the sentence's write case dropped:
+  note_editor_screen_test.dart: the three new screen tests red (Found
+  0 widgets with text "This note could not be saved, ...")
+the read-cured arms locking (all but NoAccount):
+  "a keystroke refused for what a read cures is read, and the editor
+  edits on" red, with 34 others (B152's and B119's read paths)
+the failure logged whole (`$failure`) instead of its case:
+  "the lock is logged once at severe, by its case and without the
+  core's message" red; nothing else
+```
