@@ -1,17 +1,26 @@
 id: B205
 title: "Warn before signing out from the opening screen throws away changes not on the server"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E03
+milestone: v2.1
+abstract: >-
+  When the account fails to open, the opening screen offers Try again and Sign
+  out. One tap on Sign out signs the device out at once, with no confirmation,
+  and the core empties this device's notes, so edits that had not reached the
+  server are gone without a word. It loses data, so it belongs in v2.1, before
+  B204, which only adds a count to the dialog that already warns.
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 8
+ease: 8
+ICE: 384
+evidence_confidence: 9
+consistency: 6
 created: 2026-10-07
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in opening_screen.dart, the account screen's dialog and auth.md;
+  open whether the two ways out share one dialog, and whether the opening
+  screen can read what waits while the account is not open.
