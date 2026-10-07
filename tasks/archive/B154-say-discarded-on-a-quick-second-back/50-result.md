@@ -16,7 +16,7 @@ and pops only while its route is current, as _trash does.
 Closes B154
 ```
 
-Branch tip: e5b3bfe7, on bed70a1f.
+Branch tip: e5b3bfe7 (rebased by the lead onto main 88afcfd0 as 99862a2d; one conflict in editor.md Delete table, both rows kept), on bed70a1f.
 
 Steps the lead's brief took over: the branch (cut from b01bcaf4, then
 rebased onto bed70a1f by the lead's instruction), the

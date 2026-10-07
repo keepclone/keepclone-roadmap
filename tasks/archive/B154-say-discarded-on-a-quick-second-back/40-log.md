@@ -82,3 +82,5 @@ one commit.
    red: the second `_pressBack` finds no back button (the first leave
    did not wait, trashed and popped). With `_leave` at bed70a1f it is
    red on "Empty note discarded" (0 found). Green with the change.
+Lead, review round 2: exit accept, 0 findings, no RFC. Rebased by the lead onto main 88afcfd0: one conflict in editor.md Delete table (B175 row and the sign-out row), both rows kept: tip 99862a2d; mobile gate re-run by the lead: format 0 changed, analyze clean, fvm flutter test +1826 passed, arch check clean. Reviewer asked to re-check the merged table.
+Lead, review round 3: exit accept, 0 findings, no RFC (the merged table checked).
