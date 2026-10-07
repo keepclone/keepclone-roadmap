@@ -1,6 +1,6 @@
 id: B134
 title: "Lead from the sync screen to the copy of a note deleted elsewhere"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.1
 abstract: >-
@@ -9,8 +9,8 @@ abstract: >-
   what the person had written. If the note was opened from the sync screen,
   the editor closes onto the sync screen, which has no such banner: the person
   reads that the note was deleted and sees no way to their copy. It is rare:
-  the note must be held back or owe a picture, be opened from the sync screen,
-  and be deleted elsewhere while open.
+  the note must hold a picture not uploaded yet or one refused as too large,
+  be opened from the sync screen, and be deleted elsewhere while open.
 components:
   - mobile
 depends_on:
@@ -24,6 +24,6 @@ consistency: 6
 derives_from:
   - ADR-0013
 created: 2026-09-25
-ai_confidence: 2
+ai_confidence: 4
 ai_confidence_reason: >-
-  Read from B119's result and the sync screen's Open note buttons at f39b230; B119's close has not landed, so what the person sees there is inferred, not run. Which fix (a banner on the sync screen, close to the list, or a sentence naming the list) is open. A run on B119's landed code and that choice make it a 3 or 4.
+  Read against B119's landed code at e0c09c62 (not run); the fix, the copy banner drawn on the sync screen whenever a notice stands, is a default open to veto in 30-plan.md and not yet read by the maintainer.
