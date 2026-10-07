@@ -1,13 +1,73 @@
 id: RFC002
 title: "Does the core's sync crate break the rule against switching on a record's kind in the sync layer?"
-why:
-signals: []
+why: >-
+  ADR-0023 rejects "a switch on the kind inside the sync layer" and is
+  marked built in full, yet the core's sync crate switches on a record's
+  kind in five files. Either the record is false about the core, or the
+  core breaks it; D030's one-clause fix to ADR-0013 rests on the same
+  reading, and the preparer could not settle it.
+signals:
+  - rule-broken
+  - wide-scope
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - D030
+blocks:
+  - D030
+related:
+  - ADR-0023
+  - ADR-0013
+  - ADR-0038
+options:
+  - key: A
+    summary: >-
+      ADR-0023 was decided for the old client's layering. The core
+      (ADR-0038) is one crate family that owns every record kind, so a
+      match on the kind inside keepclone-sync is the gateway, not the
+      branch ADR-0023 rejected. ADR-0023 gains a revision saying so;
+      D030 drops ADR-0013's clause as its plan drafts.
+    gains: >-
+      The code stands; no refactor. Two records become true of the
+      core in two short edits.
+    costs: >-
+      A rule written as "never inside the sync layer" is narrowed to
+      "never outside the core": a reader of the old wording may feel
+      the rule was moved to fit the code.
+  - key: B
+    summary: >-
+      The rule holds for the core too: keepclone-sync should ask the
+      notes, labels, settings and pictures domains through one gateway
+      and never match on the kind itself. A refactor task is filed and
+      placed by the maintainer; D030 rewords ADR-0013's clause to
+      describe that target.
+    gains: >-
+      ADR-0023's wording stays exact, and a new record kind adds no
+      branch in the sync crate.
+    costs: >-
+      A refactor across fork.rs, apply.rs, checked.rs, blobs.rs and
+      store.rs, with the sync engine's tests; not hardening, so it
+      falls outside v2.1's goal and waits for a milestone.
+    why_not: >-
+      Nothing a person sees changes either way, and v2.1 is closed to
+      work that neither loses data nor blocks a task here.
+  - key: C
+    summary: >-
+      Leave ADR-0023 and the code as they are; D030 drops the clause
+      as drafted and records.md keeps "Both are built".
+    gains: >-
+      No record changes beyond D030's one clause.
+    costs: >-
+      ADR-0023 stays false about the core, and the next reader of its
+      alternatives table finds a rejected design in the code.
+recommendation: A
+reviewers:
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
