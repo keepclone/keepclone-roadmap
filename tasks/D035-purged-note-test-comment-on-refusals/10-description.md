@@ -34,6 +34,8 @@ at 0607bb0f:
   core/crates/keepclone-core/tests/application_record.rs:544
     a_keystroke_after_the_step_that_purges_its_note_is_kept_nowhere
     pins both sides of the step
+at 484bc7cb (re-read 2026-10-07): the comment and the test unchanged;
+  the page's paragraphs are application-api.md:2066-2086
 ```
 
 # Goal
