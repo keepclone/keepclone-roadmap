@@ -53,3 +53,20 @@ closes the sheet only if it is still up.
 The editor test's `_Note` answered `SetColour` with Done on a trashed
 note. It now refuses `NoteInTrash`, as the core's
 `writes_into_the_note` does.
+
+Lead, review round 1: exit back, 1 finding (the renamed editor test "a note trashed elsewhere while it asks closes the question..." cannot fail: _tapIfStillUp taps Delete while the question is up, which closes it either way), no RFC; the reviewer ran five mutations and three probes.
+
+## Review round 1
+
+Finding 1, fixed. The test now checks "Delete note?" is up before the
+trash flip, and after it, before any tap, that the question is gone and
+the trash sentence can be tapped. The tap is dropped: once the question
+is gone it proves nothing. Renamed "a note trashed elsewhere while it
+asks closes the question as dismissed, says the trash where it can be
+seen, and stays open and locked". With `_closePopupsOverTheEditor()`
+removed from `_followTheTrash`, it fails at the question check (the
+question still found), next to the colour-sheet test. editor.md's
+reason is corrected: the question would cover the sentence and ask to
+trash a note already in the trash; the base never trashed it twice.
+
+Rebased onto 6efa77af with no conflict.

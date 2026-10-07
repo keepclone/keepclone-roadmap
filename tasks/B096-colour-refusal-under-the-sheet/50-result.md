@@ -2,7 +2,10 @@
 
 ## Commit
 
-Committed as `56ea68f2` on `fix/B096-colour-refusal-under-the-sheet`:
+On `fix/B096-colour-refusal-under-the-sheet`, rebased onto main
+6efa77af: `1e3139f4` below, then the tip `10a5fd34`, `test(editor):
+make the trash-under-the-question test able to fail` (review round 1;
+it names B096 without a closing keyword).
 
 ```text
 fix(notes): say a refused colour where it can be seen
@@ -84,7 +87,9 @@ mobile/lib/notes/editor/note_editor_screen.dart:
 mobile/test/notes/list/notes_list_selection_test.dart: four tests
 mobile/test/notes/editor/note_editor_screen_test.dart:
   two tests; the fake refuses SetColour on a trashed note; the more
-  sheet's Delete test now expects the question closed by the flip
+  sheet's Delete test now checks, before any tap, that the flip closed
+  the question and the trash sentence can be tapped (red with the
+  close removed from _followTheTrash)
 mobile/test/notes/colour/note_colour_sheet_test.dart:
   the opener answers; one test for a colour that did not take
 mobile/test/auth/no_secret_is_rendered_test.dart:
@@ -98,7 +103,7 @@ mobile/doc/slices/colour/colour.md: as above
 ```yaml
 fvm dart format .:   0 changed on the final tree
 fvm flutter analyze: No issues found
-fvm flutter test:    All tests passed, +1851
+fvm flutter test:    All tests passed, +1864, on the rebased tip
 cairn arch check:    no findings
 device:              none; the plan names no device step (the refusal
                      needs a second device and a race)
