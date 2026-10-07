@@ -1,6 +1,6 @@
 id: B159
 title: "Do not open the More menu over the locked editor's message"
-status: backlog
+status: ready
 epic: E02
 milestone: v2.1
 abstract: >-
@@ -15,6 +15,7 @@ ICE: 112
 evidence_confidence: 8
 consistency: 7
 created: 2026-09-26
-ai_confidence: 3
+updated: 2026-10-07
+ai_confidence: 4
 ai_confidence_reason: >-
-  Read in the code at 2ad2b39b from B142's review finding D3, not seen on a device and filed without the maintainer; whether the sheet stays shut or opens greyed, and whether More greys on any lock, are open and move the Acceptance Criteria. Answering them in preparation raises it.
+  Re-read at 688e613c and still real; the two shapes (no sheet after a locking read, More greyed on any lock after the draw) are defaults grounded in the editor's greyed-control rule and listed as open to veto in 30-plan.md. The maintainer reading that list makes it a 5.
