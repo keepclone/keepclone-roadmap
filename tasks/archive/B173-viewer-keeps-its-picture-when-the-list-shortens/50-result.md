@@ -2,6 +2,8 @@
 
 ## Commit
 
+Tip f62043b4 on ae5d984f; rebased by the lead onto main 86281367 as f4628fca.
+
 ```text
 fix(notes): keep the picture viewer on its picture when the list moves
 

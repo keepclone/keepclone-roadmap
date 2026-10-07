@@ -34,3 +34,6 @@ suite run: without the callback both zoom tests fail (the second with
 the pager stuck, as the plan predicted); without the guard the
 "stays zoomed and holds the pager" test fails. Both are in the trap on
 `pictures.md`.
+
+Lead, review round 1: exit accept, 0 findings, no RFC; the reviewer ran three mutations. Nits: the new trap heading states only the first claim (the pager reporting the viewer own jump is not in it); the result miscounts the viewer file tests (22, not 18; 17 before, not 13).
+Lead: rebased onto main 86281367 (clean): tip f4628fca; mobile gate re-run by the lead: format 0 changed, analyze clean, fvm flutter test +1850 passed.
