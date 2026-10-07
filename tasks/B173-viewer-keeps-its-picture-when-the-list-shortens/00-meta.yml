@@ -1,0 +1,20 @@
+id: B173
+title: "Keep the picture viewer on its picture when one before it goes"
+status: ready
+epic: E11
+milestone: v2.1
+abstract: >-
+  When a picture earlier in the note is removed, for instance deleted on another device, while the person looks at a later one in the picture viewer, the viewer silently moves on to the next picture: with the second of three on screen and the first deleted, it now shows the third, "Image 2 of 2". A picture added on another device does the same, since the newest comes first.
+components:
+  - mobile
+depends_on: []
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 8
+consistency: 8
+created: 2026-09-26
+ai_confidence: 4
+ai_confidence_reason: >-
+  Re-read at main eeff67e3, unchanged since 77dfd0f6; the collage order shows an add lands before every page, so growth is in scope. Growth, staying on the picture and keeping its zoom are defaults open to veto; Keep's own viewer is not checked. The maintainer reading the veto list makes it a 5.
