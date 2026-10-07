@@ -55,3 +55,4 @@ Lead, review round 1: exit back, 1 finding (the fork.rs entry omits the deleted-
 - Amended into the one commit; rebased onto `327f6ab2` without
   conflict. `cairn arch check` and `cairn adr check`: no findings;
   `cairn context` on both files unchanged.
+Lead, review round 2: exit accept, 0 findings, no RFC.
