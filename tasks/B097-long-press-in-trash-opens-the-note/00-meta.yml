@@ -1,0 +1,20 @@
+id: B097
+title: "Stop a long press on a card in the trash opening the note"
+status: ready
+epic: E09
+milestone: v2.1
+abstract: >-
+  In the trash, a long press on a note opens it as a tap does, where Keep selects the note instead. Until the trash has a selection of its own (B083, v4), a long press there does nothing.
+components:
+  - mobile
+depends_on: []
+impact: 3
+confidence: 7
+ease: 8
+ICE: 168
+evidence_confidence: 8
+consistency: 8
+created: 2026-09-23
+ai_confidence: 4
+ai_confidence_reason: >-
+  Re-read at main eeff67e3: no long-press recognizer on a trashed card, so the tap wins. "Nothing" over "select" is a default open to veto, grounded in B083 holding the select option in v4; the maintainer reading that list makes it a 5.
