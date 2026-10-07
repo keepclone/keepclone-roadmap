@@ -1,6 +1,6 @@
 id: D026
 title: "Correct where ADR-0028 says a waiting change is kept"
-status: ready
+status: in-progress
 epic: E06
 milestone: v2.1
 abstract: >-
