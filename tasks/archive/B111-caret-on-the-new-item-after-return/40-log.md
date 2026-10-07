@@ -90,3 +90,14 @@ Lead, review round 1: exit back, 3 findings (a 103-column comment in editor.rs; 
 - Gates on `dce8d540`: core fmt and clippy clean; `cargo test
   --no-fail-fast` 1466 passed, 0 failed, 54 ignored. Mobile format 0
   changed, analyze clean, `fvm flutter test` 1766 passed.
+
+Lead, review round 2: exit accept, 0 findings, no RFC; the reviewer ran its own probes and mutations (counts core 1466/0/54, mobile 1766). Rebase onto main e0c09c62 (docs only) ordered before the accept; the executor re-runs both gates on the rebased tip.
+
+- Rebased onto `e0c09c62` with no conflicts; the tip is `9b6f86b7`. Core:
+  fmt and clippy clean; `cargo test --no-fail-fast` 1465 passed,
+  1 failed, 54 ignored. The failure was the timing check
+  `a_tick_costs_the_same_late_in_a_session` (late tick 2.77 times the
+  first; the mobile suite was running at the same time), and it passed
+  run again alone (2 passed). Mobile: format 0 changed, analyze clean,
+  `fvm flutter test` 1766 passed. `cairn adr check`: no findings.
+Lead: rebased tip 9b6f86b7 on main e0c09c62, no conflicts; gates re-run by the executor: core 1465 passed, 1 failed (a_tick_costs_the_same_late_in_a_session, a timing check under load with the mobile suite running at the same time; passed when re-run alone; T088 covers that class), mobile 1766 passed, adr check clean.

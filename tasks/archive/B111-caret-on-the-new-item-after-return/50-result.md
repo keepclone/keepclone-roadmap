@@ -2,9 +2,9 @@
 
 ## Commit
 
-`dce8d540` on `fix/B111-caret-on-the-new-item-after-return`, rebased
-onto main `484bc7cb` without conflicts (the first base was
-`37bf1931`). Committed by this session under the lead's permission.
+`9b6f86b7` on `fix/B111-caret-on-the-new-item-after-return`, rebased
+onto main `e0c09c62` without conflicts (earlier bases `484bc7cb`, and
+first `37bf1931`). Committed by this session under the lead's permission.
 
 ```text
 fix(editor): keep the caret on the new item when another device edits at once
@@ -120,26 +120,42 @@ Where to look: `edited()` / `hold_answered()` in `editor.rs`;
 
 ## Tests
 
-Branch figures are from `dce8d540`, after the rebase onto `484bc7cb`.
+Branch figures are from `9b6f86b7`, after the rebase onto `e0c09c62`.
 The base figures are from `37bf1931`. Main since then changed no Rust.
-B156 added mobile tests; their count on `484bc7cb` was not measured
-here.
+B156 added mobile tests; their count on main was not measured here.
 
-| Check | Base `37bf1931` | Branch `dce8d540` |
+| Check | Base `37bf1931` | Branch `9b6f86b7` |
 |---|---|---|
 | `cd core && cargo fmt --check` | — | clean |
 | `cd core && cargo clippy --all-targets -- -D warnings` | — | clean |
-| `cd core && cargo test --no-fail-fast` | 1461 passed, 0 failed, 54 ignored | 1466 passed, 0 failed, 54 ignored |
+| `cd core && cargo test --no-fail-fast` | 1461 passed, 0 failed, 54 ignored | 1465 passed, 1 failed, 54 ignored; the failure is below |
 | `cd mobile && fvm dart format .` | — | 0 changed |
 | `cd mobile && fvm flutter analyze` | — | No issues found! |
 | `cd mobile && fvm flutter test` | 1736 passed | 1766 passed (this task adds 6) |
 | `cd mobile/packages/keepclone_core && fvm flutter analyze` | — | No issues found! |
 | `cd mobile && fvm flutter test tool/measure` | — | 5 passed before the rebase (debug library and release `second_device` from the shared target) |
 | regeneration, run twice | — | md5 of every generated file identical after the second run (before the rebase; main changed no message since) |
-| `git diff --stat 484bc7cb -- core/crates/keepclone-document …/view_log.rs mobile/lib/notes/editor/input frontend` | — | empty |
+| `git diff --stat e0c09c62 -- core/crates/keepclone-document …/view_log.rs mobile/lib/notes/editor/input frontend` | — | empty (checked at `484bc7cb`; main since changed only docs) |
 | `cairn arch check` | — | no findings |
 | `cairn adr check` | — | no findings |
 | `cairn context mobile/lib/notes/editor/open_note_editor.dart` | — | lists the new trap |
+
+The one core failure, in the full run on `9b6f86b7`, was a timing
+check:
+
+```text
+test a_tick_costs_the_same_late_in_a_session ... FAILED
+  the tick 10.69 ms -> 29.65 ms
+thread 'a_tick_costs_the_same_late_in_a_session' panicked at
+crates/keepclone-core/tests/keystroke_over_a_session.rs:456:5:
+the tick late in the session costs 2.77 times the first
+```
+
+It types straight into the account (`Device`), not through the editor
+code this task changed. The mobile suite was running at the same time.
+Run again alone with `cargo test -p keepclone-core --test
+keystroke_over_a_session`, it passed: 2 passed, 0 failed, 11 ignored.
+It also passed in both earlier full runs on this branch.
 
 No new test for a note without checkboxes: `_answered` reads no caret
 there, and that line did not change.
