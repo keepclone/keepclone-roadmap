@@ -103,3 +103,5 @@ Lead, review round 1: exit back, 1 finding (no test guards the free keeping the 
   test's; mine was removed and the test uses B124's. Afterwards
   `cargo test` 1539 passed, 0 failed, 55 ignored; fmt, clippy,
   `cairn adr check` and `cairn arch check` clean.
+Lead, review round 2: exit accept, 0 findings, no RFC; the reviewer re-ran the mutation and the core gate (1539/0/55). The ADR-0014 revision entry this task adds is for the maintainer to read at their leisure; nothing waits on it.
+Lead: rebased onto main 10a5fd34 (clean, mobile only since 6efa77af): tip d44b4da1; cargo fmt --check and cargo test --no-fail-fast re-run by the lead on the agent2 target, every suite ok; adr and arch checks clean.

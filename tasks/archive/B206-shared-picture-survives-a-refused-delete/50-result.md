@@ -3,7 +3,7 @@
 ## Commit
 
 Committed under the lead's passed-on permission, on
-`fix/B206-shared-picture-survives-a-refused-delete` at `6f1391fb`, on
+`fix/B206-shared-picture-survives-a-refused-delete` at `6f1391fb (rebased by the lead onto main 10a5fd34 as d44b4da1)`, on
 main `6efa77af`:
 
 ```text
