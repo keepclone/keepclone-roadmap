@@ -1,17 +1,25 @@
 id: D046
 title: "Name the record delete the backend really has, in its guide and the storage-limit decision"
 status: backlog
-epic:
+epic: E06
 milestone:
-abstract:
-components: []
+abstract: >-
+  backend/CLAUDE.md and ADR-0035, the decision that bounds an account's storage, both name `records:purge` as a call the storage limit must never refuse, but the backend has no such call: a record is deleted with `DELETE /sync/records/{recordId}`, so a developer checking that rule looks for an endpoint that is not there. It belongs in v2.1, whose goal includes docs that say what the code does. The guide's line is a developer's fix, but the decision's sentence changes only on the maintainer's word, so the task quotes it for them: "`records:purge`, `snapshots:purge` and deleting a blob, because they are how an account gets back under".
+components:
+  - backend
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 2
+confidence: 9
+ease: 10
+ICE: 180
+evidence_confidence: 10
+consistency: 6
+derives_from:
+  - ADR-0035
 created: 2026-10-07
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in the backend's controllers and both pages at a9ad5609; the
+  ADR wording is the maintainer's to approve, offered as a default
+  below. Their word on it would raise it to 5.
