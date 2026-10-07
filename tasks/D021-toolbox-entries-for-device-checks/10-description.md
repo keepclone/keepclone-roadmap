@@ -6,9 +6,10 @@ The device walk at the end of a task builds a debug app, and a phone
 measurement runs a test program built for the phone over `adb`, but the
 toolbox page lists neither, so the guard that allows only listed
 commands has nothing to allow, and each batch rebuilds the steps from
-the last task that ran them. And the entry for regenerating the bindings
-checks its result with a `git` command the guard refuses from an agent's
-worktree, as several executors have reported.
+the last task that ran them. The entry for regenerating the bindings
+checked its result with a `git` command the guard refuses from an
+agent's worktree; it was respelled on 2026-10-03 and has not been run
+from a worktree since.
 
 # Context
 
@@ -43,15 +44,32 @@ release build proves anything, and a debug row next to it has to say
 what a debug build is for (a walk that checks behaviour, not size or
 speed or the manifest) or it contradicts its neighbour.
 
-## Open questions
+Decided (preparation, 2026-10-07, open to the lead's veto):
 
-- Is the debug APK the walk's build by decision, or should the
-  protocol move to the release build the toolbox already has? If the
-  latter, the task is only the second half, and the protocol changes
-  instead.
-- The spelling that replaces `git -C ../../..`: the check run from the
-  repository root (`git status --porcelain core/bindings/flutter
-  mobile/packages`) as a second line, which is what the executors did.
+- The debug APK is the walk's build by decision, not by habit:
+  `mobile/tool/golden_path_check.py` builds `--debug` itself because
+  `run-as` reads an app's files only when it is debuggable, and the
+  golden path row says so. A debug APK packs the same release core
+  library `cargo ndk` wrote into `jniLibs/`; what is debug in it is the
+  Dart and the manifest. The new row says that, so it agrees with the
+  release row rather than contradicting it.
+- The `git -C ../../..` spelling is gone: `512afc10` (2026-10-03)
+  replaced it with an `md5sum` of the generated files from the
+  repository root, before and after a second run. What is left of
+  that half is one run from an agent's worktree.
+
+## Widened, 2026-10-07: the library the debug APK packs
+
+Found in `B148`'s execution (its `40-log.md`, "The device library",
+and `task-execute-B148` in the friction inbox). `jniLibs/` is ignored
+by `mobile/.gitignore`, so each checkout has its own copy or none.
+The main checkout's was from 2026-09-22, older than the bindings
+(last changed 2026-09-27); an APK packing it stops at launch on the
+content hash. The executor found that by reading the hash out of each
+`.so`, and packed a matching x86_64 library from a checkout's
+`core/target/` by hand. With no debug row, it built the release row
+instead. The debug row has to say that the library is per checkout
+and comes from the `cargo ndk` row, and how a stale one shows.
 
 ## Widened, 2026-09-27: the measurement cross-built for a phone
 
@@ -105,10 +123,15 @@ accept from an agent's worktree.
 - The bindings row's done check is spelled so that it runs from an
   agent's worktree without the guard refusing it; run once there to
   show it.
+- The debug row says that `jniLibs/` is per checkout and is filled by
+  the `cargo ndk` row, and how a library older than the bindings
+  shows on the device.
 - `doc/toolbox.md` has a row (or a paragraph in the
   `keystroke_over_a_session` row) for building that test binary for
-  arm64 and running it on a phone over `adb`, with `TMPDIR` set, run
-  once to show the spelling works and what it leaves on the phone.
+  arm64 and running it on a phone over `adb`, with `TMPDIR` set. It is
+  run once on the emulator, built for x86_64 by the same spelling, to
+  show the spelling works and what it leaves on the device; the arm64
+  build is made, and its run on a phone is left as a phone step.
 - No other row changes.
 
 # Evidence
@@ -128,3 +151,6 @@ accept from an agent's worktree.
   five runs, `T094-phone.txt` and `T094-phone-run2.txt` to
   `T094-phone-run5.txt`, in `T094`'s `artifacts-dcb097b/`
 - `doc/toolbox.md:212-266, 693-717` (at ff4cfbc8)
+- `B148`'s `40-log.md`, "The device library", and the friction report
+  `task-execute-B148`, 2026-10-07; `512afc10`, the bindings row's
+  respelling, 2026-10-03

@@ -1,6 +1,6 @@
 id: D021
 title: "Give the device checks' commands toolbox entries an agent can run"
-status: backlog
+status: ready
 epic: E06
 milestone: v2.1
 abstract: >-
@@ -8,9 +8,9 @@ abstract: >-
   measurement runs a test program built for the phone over adb, but the toolbox
   page lists neither, so the guard that allows only listed commands has nothing
   to allow, and each batch rebuilds the steps from the last task that ran them.
-  And the entry for regenerating the bindings checks its result with a git
-  command the guard refuses from an agent's worktree, as several executors have
-  reported.
+  The entry for regenerating the bindings checked its result with a git command
+  the guard refuses from an agent's worktree; it was respelled on 2026-10-03 and
+  has not been run from a worktree since.
 components:
   - meta
 depends_on: []
@@ -21,7 +21,7 @@ ICE: 256
 evidence_confidence: 9
 consistency: 5
 created: 2026-09-25
-updated: 2026-09-27
-ai_confidence: 3
+updated: 2026-10-07
+ai_confidence: 4
 ai_confidence_reason: >-
-  The first two rows were read at 0cddf6b and the refusals are in the friction inbox; the third (widened 2026-09-27 from T090's preparation) has no build line recorded anywhere, so its row has to be written from a run. Whether a debug build belongs in the toolbox at all, given the release row's claim, is the maintainer's call and was not put to them. Answered, it is a 4.
+  Grounded at 484bc7cb: the debug build is the golden path's by decision (run-as), the bindings check was respelled in 512afc10, and the jniLibs fact is B148's. Six defaults are open to veto, among them proving the phone row on the emulator; once the maintainer has read them, it is a 5.
