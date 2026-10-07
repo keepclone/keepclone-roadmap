@@ -15,7 +15,7 @@ says over the screen beneath what was not done.
 Closes B153
 ```
 
-One commit, a5c10637, on `fix/B153-leave-on-first-press-when-core-stopped`,
+One commit, a5c10637 (rebased by the lead onto main 22ac5e0a as eeff67e3), on `fix/B153-leave-on-first-press-when-core-stopped`,
 rebased onto main's 80e25787 (B114, B175, B154, D021), by the lead's
 permission (the lead took over the commit, the status changes and
 `roady task review`; this session ran no roady command). The rebase's

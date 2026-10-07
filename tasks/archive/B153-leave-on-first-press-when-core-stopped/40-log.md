@@ -89,3 +89,5 @@ Lead, review round 1: exit back, 2 findings (one path logs twice where the trap 
   the route is current, with my `restored` answer and the "not
   restored" sentence after that pop; the two doc comments joined.
   editor.md and the screen test merged without conflict.
+
+Lead, review round 2: exit accept, 0 findings, no RFC; the reviewer checked the merged code and re-ran the suite. Rebased by the lead onto main 22ac5e0a (clean, docs only since 80e25787): tip eeff67e3; mobile gate re-run by the lead: format 0 changed, analyze clean, fvm flutter test +1844 passed, arch check clean.
