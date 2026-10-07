@@ -96,3 +96,7 @@ Lead, review round 1: exit back, 1 finding (three doc comments in open_note_edit
 - Commit amended; tip 8f63a153. `fvm dart format .` 0 changed,
   `fvm flutter analyze` no issues, `fvm flutter test` "+1755: All
   tests passed!".
+
+Lead, review round 2: exit back, 1 finding (a 106-column doc comment in open_note_editor.dart), no RFC; the reviewer ran its own probes. The lead rewrapped the comment in agent1, amended, and rebased onto main 6107205a (clean): tip abdcf19c. Mobile gate re-run by the lead on that tip, see below.
+Mobile gate on abdcf19c (lead, agent1): format 0 changed, analyze no issues, fvm flutter test +1760 passed.
+Lead, review round 3: exit accept, 0 findings, no RFC; the reviewer re-checked the rewrap and rebase, not the suites (the lead ran them).
