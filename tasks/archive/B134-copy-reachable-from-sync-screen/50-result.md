@@ -2,6 +2,8 @@
 
 ## Commit
 
+Tip 4120dd56 on e0c09c62; rebased by the lead onto main 07a4b0fd as a9ad5609.
+
 ```text
 fix(sync): lead from the sync screen to the copy of a note deleted elsewhere
 

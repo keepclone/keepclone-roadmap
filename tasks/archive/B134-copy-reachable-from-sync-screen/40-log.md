@@ -37,3 +37,5 @@ banner handed a bare run instead of the screen's: 2 fail - the purge
 `note_purged_elsewhere_test.dart`'s `_World` now answers `HeldRows`
 with empty lists: the sync screen asks for them, and the fake's default
 `Done` is not a held-rows reply.
+
+Lead, review round 1: exit accept, 0 findings, no RFC; the reviewer ran its own mutations and read ADR-0032 (no sentence contradicted). Nits from the review: copy_notice_banner.dart class comment still says "at the top of the notes list" (outside the Boundaries); one short line in the slice page. Rebased by the lead onto main 07a4b0fd (clean): tip a9ad5609; mobile gate re-run by the lead: format 0 changed, analyze clean, fvm flutter test +1782 passed, arch check clean.
