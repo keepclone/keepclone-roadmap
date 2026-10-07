@@ -46,11 +46,43 @@ a Revisions line is theirs to say. The maintainer's ruling of 2026-09-23
 when things were done) suggests dropping the clause rather than
 rewording it into history.
 
-## Open questions
+## Re-read at 484bc7cb, 2026-10-07
 
-- Drop the clause, or reword it to the core's mechanism?
-- Or is the clause the intent, and the core should ask the domain
-  (then this is a core task, not a D)?
+`B158` has landed; the clause is unchanged, now
+`0013-deletion-via-tombstone-and-purge.md:276-280` in the entry that
+starts at :248. `store.rs:232-241` (`await_reread`) names the note
+type, and so do `fork.rs`, `apply.rs`, `checked.rs` and `blobs.rs`.
+Where the rule lives is already written where the code is described:
+`core/doc/architecture/sync.md`, "A rejoin finds a purge by absence",
+"**Only notes, and only stored ones**".
+
+`B182` (in progress) adds a Revisions entry at the top of ADR-0013's
+`## Revisions` and a `revised:` date; it does not touch the 2026-08-12
+entry. This lands after it.
+
+The third option reaches past ADR-0013: the clause echoes ADR-0023
+(the sync layer knows nothing of any domain; "a switch on the kind
+inside the sync layer" is a rejected alternative), and the core's sync
+crate switches on the kind in several places. Whether ADR-0023 holds
+for the core that way is a question about ADR-0023, ADR-0027 §3 and
+`doc/architecture/records.md:74-76` ("Both are built"), not about this
+clause; this task does not settle it.
+
+## Put to the maintainer (2026-10-07, through the lead)
+
+ADR-0013 holds preference claims (r4, r5), so under `00-RULES.md` a
+change to it is the maintainer's. The exact sentence and its
+replacement are in `30-plan.md`.
+
+- **A (recommended): drop the clause.** The record keeps the rule and
+  its reason; where it is enforced is the core's architecture page's,
+  which already says it. Matches the rulings of 2026-09-23 and
+  2026-10-07 (`D033`): a record states the target and why, and a
+  sentence that carries no reasoning goes, with no Revisions line.
+- **B: reword it to the core's mechanism.** Puts a "how" into the
+  record, and states as built the shape ADR-0023 rejects.
+- **C: the code is wrong; the core should ask the notes domain.** Then
+  this becomes a core task under ADR-0023, wider than the rejoin.
 
 # Goal
 
@@ -62,7 +94,8 @@ core contradicts.
 - The maintainer has chosen between dropping and rewording the clause
   (or ruled the code wrong, and this task is re-typed).
 - `ADR-0013`'s 2026-08-12 entry no longer claims the rule is expressed
-  "by asking the domain"; no history narration is added.
+  "by asking the domain"; no history narration is added, and no other
+  sentence of the record changes.
 - `cairn adr check` is clean.
 
 # Evidence
@@ -72,3 +105,7 @@ core contradicts.
 - `core/crates/keepclone-sync/src/store.rs:225-241` on `B158`'s branch
 - `B158`'s `40-log.md` (the ADR-0013 finding)
 - Depends on `B158`: `await_reread` lands there
+- Depends on `B182`: it edits the same record's Revisions and dates
+- `core/doc/architecture/sync.md` "A rejoin finds a purge by absence";
+  `doc/adr/0023-records-route-to-their-domain.md` (alternatives,
+  binds); `doc/architecture/records.md:74-76`, at 484bc7cb

@@ -15,6 +15,7 @@ components:
   - meta
 depends_on:
   - B158
+  - B182
 impact: 2
 confidence: 7
 ease: 9
@@ -24,6 +25,7 @@ consistency: 5
 derives_from:
   - ADR-0013
 created: 2026-09-26
+updated: 2026-10-07
 ai_confidence: 3
 ai_confidence_reason: >-
-  Read at d4517683 and on B158's branch; the ADR wording is the maintainer's to change (and whether the sentence goes, is reworded, or the code should ask the domain instead) was not put to them, which caps it at 3.
+  Re-read at 484bc7cb (prepared 2026-10-07 under a lead): still needed, the plan quotes the exact sentence and its replacement. Capped at 3: ADR-0013 holds preference claims, so the choice (A drop, recommended; B reword; C change the code) is the maintainer's and is not answered yet. Their answer raises it to 5.
