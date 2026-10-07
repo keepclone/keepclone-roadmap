@@ -27,3 +27,5 @@ verbatim.
 `cairn context doc/adr/README.md` lists B114 (ready) as an unfinished
 task on the README. When it lands it re-drifts ADR-0032's row; the
 plan's Risks already gives that row to B114.
+
+Lead, review round 1: exit accept, 0 findings, no RFC; the reviewer ran its own row diff and checks. Rebased by the lead onto main 08302a20 (clean, mobile only vs doc/adr): tip 688e613c; cairn adr check re-run, no findings.

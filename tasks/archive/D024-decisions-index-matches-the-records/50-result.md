@@ -3,7 +3,7 @@
 ## Commit
 
 Committed by this session on branch
-`doc/D024-decisions-index-matches-the-records`, tip `68807661`, from
+`doc/D024-decisions-index-matches-the-records`, tip `68807661 (rebased by the lead onto main 08302a20 as 688e613c)`, from
 base a9ad5609; the lead passed on the maintainer's permission.
 
 ```text
