@@ -80,3 +80,4 @@ Lead, review round 1: exit back, 1 finding (the test-binary row never says where
   tip `80e25787`. `cairn arch check`: no findings. `cairn context
   doc/toolbox.md`: outside every registry, no record or trap binds it.
   Pre-commit hook: no findings.
+Lead, review round 2: exit accept, 0 findings, no RFC; main 99862a2d is in the branch.
