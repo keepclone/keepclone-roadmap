@@ -47,21 +47,39 @@ the list and leaves the rest, so this lands after it and describes
 the list `T048` leaves. The same page, the same reader (the slice's
 index into its crate), so a widening rather than a task of its own.
 
+## Re-read at 484bc7cb, 2026-10-07
+
+`T048` and `B158` have landed; nothing since fixed the page. The step
+sentence is now `sync.md:60-62`, the registry's `meta.yml:26-28`; the
+crate has steps 0002 to 0008, and `B182` (in progress) adds 0009. The
+same seven files are missing from the list.
+
+Folded in, same page: `sync.md:74-75` says "No binding exposes the
+account yet (F099, F100)". The Flutter binding reaches the account
+through the facade's `Session` (`core/bindings/flutter/src/actor.rs`);
+the browser's binding does not (F099).
+
+Lands after `B182`: it changes what `blobs.rs`, `fetch.rs`, `pass.rs`
+and `checked.rs` hold, which the list describes.
+
 # Goal
 
 The sync slice's page and registry say where the sync tables' SQL lives
 without a step list that the next migration makes false, and the page's
-file list names every file the crate has.
+file list names every file the crate has. The page says truly which
+binding reaches the engine.
 
 # Acceptance Criteria
 
-- `core/doc/slices/sync/sync.md` and `meta.yml` name no step numbers
-  (or every step, if the executor argues for a list), and still say the
-  SQL is in `keepclone-storage`'s list under one `user_version`.
+- `core/doc/slices/sync/sync.md` and `meta.yml` name no step numbers,
+  and still say the SQL is in `keepclone-storage`'s list under one
+  `user_version`.
 - `grep -rn "0002 and 0003" core/doc` finds nothing.
 - The page's file list names every file under
   `core/crates/keepclone-sync/src/` (`lib.rs` aside), each with what
-  it holds.
+  it holds, as the code stands after `B182`.
+- "What reaches it" names the Flutter binding as reaching the engine
+  through the facade, and the browser's binding as not reaching it.
 - `cairn arch check` reports no new notice.
 
 # Evidence
@@ -73,3 +91,7 @@ file list names every file the crate has.
   `core/doc/slices/sync/sync.md:3-33` against
   `core/crates/keepclone-sync/src/` at `5bd312a6`, 2026-09-27
 - Depends on `T048`: it edits the same list
+- Depends on `B182`: it changes the modules the list describes
+- `core/bindings/flutter/src/actor.rs:49` (`keepclone_core::Session`);
+  `core/bindings/wasm/src/` names no `Session` or `Account`, at
+  484bc7cb

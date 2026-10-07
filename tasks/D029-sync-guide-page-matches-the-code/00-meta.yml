@@ -1,6 +1,6 @@
 id: D029
 title: "Bring the sync code's guide page back in line with the code"
-status: backlog
+status: ready
 epic: E06
 milestone: v2.1
 abstract: >-
@@ -13,6 +13,7 @@ components:
   - core
 depends_on:
   - T048
+  - B182
 impact: 2
 confidence: 9
 ease: 9
@@ -20,7 +21,7 @@ ICE: 162
 evidence_confidence: 10
 consistency: 6
 created: 2026-09-26
-updated: 2026-09-27
-ai_confidence: 3
+updated: 2026-10-07
+ai_confidence: 4
 ai_confidence_reason: >-
-  Read at d4517683 and on B158's branch, and the file list at 5bd312a6 and on T048's branch (widened 2026-09-27); the wording (list every step, or name none and point at migrations.rs) is the executor's, but no question was put to the maintainer, which caps it at 3.
+  Re-read at 484bc7cb (prepared 2026-10-07 under a lead): still needed; the step wording is drafted in 30-plan.md, and the one fold-in (which binding reaches the engine) is checked against the bindings. 4, not 5: defaults V1-V3 are open to the maintainer's veto, and the list's entries describe B182's code, which is not merged yet.
