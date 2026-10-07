@@ -1,0 +1,13 @@
+id: RFC001
+title: "Does the rule against silently undoing a delete cover a delete the server refused?"
+why:
+signals: []
+state: draft
+tasks: []
+blocks: []
+related: []
+options: []
+recommendation:
+reviewers: []
+answer:
+becomes_artifact: []
