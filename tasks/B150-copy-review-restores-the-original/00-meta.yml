@@ -1,6 +1,6 @@
 id: B150
 title: "Let the copy review restore the original it asks the person to restore"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.1
 abstract: >-
@@ -20,6 +20,6 @@ consistency: 8
 derives_from:
   - ADR-0027
 created: 2026-09-26
-ai_confidence: 2
+ai_confidence: 3
 ai_confidence_reason: >-
-  Drafted from one line of B145's preparation, read against copy_words.dart and copy_review_screen.dart; whether a button is wanted at all, or the sentence should instead say where the trash is, is open and not put to the maintainer. The maintainer's choice makes it a 4.
+  Re-read at 484bc7cb against copy_words.dart, copy_review_screen.dart (_onEvent ignores Local, _finish pops) and the test's _World; 30-plan.md plans option (a) with defaults to veto, but the choice among (a), (b) and (c) is the maintainer's by the acceptance criteria and is open. That choice raises it to 4.
