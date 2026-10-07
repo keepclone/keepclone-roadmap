@@ -1,6 +1,6 @@
 id: B111
 title: "Keep the caret on the new item if another device edits just after a return"
-status: review
+status: in-progress
 epic: E10
 milestone: v2.1
 abstract: >-
