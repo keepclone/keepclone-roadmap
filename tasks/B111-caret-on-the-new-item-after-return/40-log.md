@@ -57,3 +57,36 @@ Lead, 2026-10-07: the executor reported one signal: "ADR-0043 still says built: 
   asks for one only where a part is missing), its README row says
   "Accepted, built"; `cairn adr check`: no findings. The commit was
   amended; the tip is `121798e0`.
+
+Lead, review round 1: exit back, 3 findings (a 103-column comment in editor.rs; application-api.md vocabulary list misses anchor_id; no test for the V5 fallback on a missing or refused token), no RFC; the reviewer ran its own probes and mutations.
+
+## Review round 1
+
+- **Rebase.** Rebased onto main `484bc7cb` (D012, B148, B156, D013)
+  with no conflicts. B156 changed `open_note_editor.dart` and
+  `mobile/doc/architecture/editor.md`; both merged on their own. In
+  `_reconcileNow`, B156's `_writeRefusal` check now stands after
+  `_answeredNow` and `_resolvedCaret`. Main changed no Rust and no
+  message, so the bindings were not regenerated.
+- **Finding 1, the 103-column comment in `editor.rs`:** rewrapped, same
+  words. `awk 'length > 80'` over the changed files now prints only
+  `messages.rs` line 991. That line is also 98 columns on the base (line
+  980), is not this task's, and is a doc comment on a message, so
+  changing it means regenerating the bindings (D040). Left as it is.
+- **Finding 2, the vocabulary list in `application-api.md`:** `Edit`
+  now answers `Edited { changed, automatic, caret, anchor_id, can_undo,
+  can_redo }`, as the session drawing has it. The other list of these
+  fields is in `doc/design-notes/2026-09-20-working-over-the-bridge.md`,
+  a dated note, so it was left alone.
+- **Finding 3, no test for V5:** two widget tests, one for each case. A
+  return answered at 11 with no remote edit, and the held anchor forced
+  into `milk`. In one, the fake refuses the answered token
+  (`refusesAnswered`); in the other, the answer carries no token
+  (`holdsAnswered = false`). Both claim the new row has the focus with
+  the caret at 0, and `milk` does not. Under the reviewer's mutation
+  (`_answeredNow` returns null on `CoreRefused`), the refused case
+  fails: `Expected: true, Actual: <false>`, 1 failed of 90. The
+  no-token case cannot reach that line. The mutation was reverted.
+- Gates on `dce8d540`: core fmt and clippy clean; `cargo test
+  --no-fail-fast` 1466 passed, 0 failed, 54 ignored. Mobile format 0
+  changed, analyze clean, `fvm flutter test` 1766 passed.

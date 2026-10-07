@@ -2,8 +2,9 @@
 
 ## Commit
 
-`121798e0` on `fix/B111-caret-on-the-new-item-after-return`, base
-`37bf1931`. Committed by this session under the lead's permission.
+`dce8d540` on `fix/B111-caret-on-the-new-item-after-return`, rebased
+onto main `484bc7cb` without conflicts (the first base was
+`37bf1931`). Committed by this session under the lead's permission.
 
 ```text
 fix(editor): keep the caret on the new item when another device edits at once
@@ -81,6 +82,13 @@ Where to look: `edited()` / `hold_answered()` in `editor.rs`;
   checklist operation is the core's answer" gains a paragraph on the
   token; nothing in it became false.
 - **Gates clean for every component touched.** See Tests.
+- **V5, the fallback to the bare answer** (review round 1). "a marker
+  the core refuses: …" and "an answer with no marker: …": a return
+  answered at 11 with the held anchor forced into `milk`. Both draw the
+  new row with the focus and the caret at 0. Under the reviewer's
+  mutation (`_answeredNow` returns null on `CoreRefused`), the refused
+  case fails with `Expected: true, Actual: <false>` (1 of 90 in the
+  file). The no-token case never reaches that line.
 
 ## Changes
 
@@ -100,7 +108,9 @@ Where to look: `edited()` / `hold_answered()` in `editor.rs`;
   on the notOpen path.
 - `mobile/test/notes/editor/note_checklist_body_test.dart`: the fake
   answers a token with every caret, replaces it per answer, refuses a
-  replaced or spent one, moves it by `carry`; the four widget tests.
+  replaced or spent one, moves it by `carry`, and can refuse every
+  answered token (`refusesAnswered`) or answer none (`holdsAnswered`);
+  the six widget tests.
 - `mobile/test/support/golden_path.dart`: decodes `anchorId`.
 - `core/doc/architecture/application-api.md`,
   `mobile/doc/architecture/editor.md`: below.
@@ -110,18 +120,23 @@ Where to look: `edited()` / `hold_answered()` in `editor.rs`;
 
 ## Tests
 
-| Check | Base `37bf1931` | Branch |
+Branch figures are from `dce8d540`, after the rebase onto `484bc7cb`.
+The base figures are from `37bf1931`. Main since then changed no Rust.
+B156 added mobile tests; their count on `484bc7cb` was not measured
+here.
+
+| Check | Base `37bf1931` | Branch `dce8d540` |
 |---|---|---|
 | `cd core && cargo fmt --check` | — | clean |
 | `cd core && cargo clippy --all-targets -- -D warnings` | — | clean |
 | `cd core && cargo test --no-fail-fast` | 1461 passed, 0 failed, 54 ignored | 1466 passed, 0 failed, 54 ignored |
-| `cd mobile && fvm dart format .` | — | 0 changed (second run) |
+| `cd mobile && fvm dart format .` | — | 0 changed |
 | `cd mobile && fvm flutter analyze` | — | No issues found! |
-| `cd mobile && fvm flutter test` | 1736 passed | 1740 passed |
+| `cd mobile && fvm flutter test` | 1736 passed | 1766 passed (this task adds 6) |
 | `cd mobile/packages/keepclone_core && fvm flutter analyze` | — | No issues found! |
-| `cd mobile && fvm flutter test tool/measure` | — | 5 passed (debug library and release `second_device` from the shared target) |
-| regeneration, run twice | — | md5 of every generated file identical after the second run |
-| `git diff --stat 37bf1931 -- core/crates/keepclone-document …/view_log.rs mobile/lib/notes/editor/input frontend` | — | empty |
+| `cd mobile && fvm flutter test tool/measure` | — | 5 passed before the rebase (debug library and release `second_device` from the shared target) |
+| regeneration, run twice | — | md5 of every generated file identical after the second run (before the rebase; main changed no message since) |
+| `git diff --stat 484bc7cb -- core/crates/keepclone-document …/view_log.rs mobile/lib/notes/editor/input frontend` | — | empty |
 | `cairn arch check` | — | no findings |
 | `cairn adr check` | — | no findings |
 | `cairn context mobile/lib/notes/editor/open_note_editor.dart` | — | lists the new trap |
@@ -153,8 +168,8 @@ hand; these steps check that the carry does no harm, not that it fires.
 
 ## Documentation
 
-- `core/doc/architecture/application-api.md`: the session SD names
-  `anchor_id`; a paragraph after "An anchor never leaves the core" on
+- `core/doc/architecture/application-api.md`: the vocabulary list and
+  the session SD name `anchor_id`; a paragraph after "An anchor never leaves the core" on
   the answered marker (one per note, never refuses the edit, undo and
   redo the same); a new trap "The caret an edit answers is counted in
   the document, not in the view the edit named", binding `editor.rs`
@@ -177,3 +192,6 @@ hand; these steps check that the carry does no harm, not that it fires.
 - Noticed: a reconcile that returns early because the generation moved
   has already spent the answered token; the next reconcile draws the
   bare offset (V5's floor).
+- Noticed: line 991 of `messages.rs` is 98 columns, and was already that
+  long on the base. It is a doc comment on a message, so fixing it means
+  regenerating the bindings (D040). Not changed here.
