@@ -3,8 +3,8 @@
 ## Commit
 
 Committed under the lead's passed-on permission, on
-`fix/B182-a-delete-never-wipes-a-restore` at `dbe19ac6`, cut from
-`f759ff94`:
+`fix/B182-a-delete-never-wipes-a-restore` at `387c3d16`, on main's
+`a9ad5609`:
 
 ```text
 fix(sync): refuse a delete over a restore its device never saw
@@ -46,7 +46,10 @@ the same pass once it is taken. Where to look first: `store.rs`
 (`delete_here`, `delete_names`, `raise_applied_seq`), `pass.rs`
 (`record_delete_answered`), `fetch.rs` (`fetched`), `apply.rs`
 (`apply_pulled`'s drop and the raises), `push.rs` (`record_ack`), and
-`SyncService.purgeRecord`.
+`SyncService.purgeRecord` with the two refusals `SyncController` maps
+itself (ADR-0025: nothing points into `sync/`). A note deleted while it
+still owes a fork's refetch names 0, so its delete is refused and the
+note fetched back once.
 
 V1-V14: all taken as written, with these changes (each argued in
 `40-log.md`): V3 and V4 are kept in two columns (`applied_seq`,
@@ -86,7 +89,7 @@ raises `applied_seq`; a record fetched back keeps `created_here`.
   `a_delete_after_this_devices_own_edit_names_that_edit_and_is_taken`,
   `application_delete_race.rs` `a_delete_forever_nobody_raced_still_purges_the_note_and_its_pictures`;
   every existing delete-forever, sweep, purge and attachment test is
-  green (`cargo test` 1486 passed, 0 failed). None relied on the fake's
+  green (`cargo test` 1492 passed, 0 failed). None relied on the fake's
   old tombstone; one, `application_trash_sweep.rs` `deletes_sent`,
   compared the whole request path and now strips the query.
 - **A retry answered as already deleted, and a fetch finding the note
@@ -102,8 +105,14 @@ raises `applied_seq`; a record fetched back keeps `created_here`.
   each drops the engine at that point, reopens the same database file,
   and ends with the note back on both devices, live on the account, no
   notice, nothing held. Red under the unconditional fake.
+- **The named seq never passes a row the device lacks, a fork's reset
+  included** — `deletes.rs`
+  `a_delete_before_a_forks_refetch_lands_is_refused_and_the_note_returns`:
+  forked, a later row applied, the refetch cut off, then deleted; the
+  DELETE names 0, is refused, and the note comes back. Without the fix
+  it names the later row (4) and the purge is taken.
 - **The backend** — `SyncApiTest`: `a delete naming the newest live row
-  deletes and tombstones as before`, `a delete naming a seq below a live
+  drops every row and tombstones`, `a delete naming a seq below a live
   row is refused and drops nothing` (409 `record_changed`, both rows
   still there, no seq spent), `a sibling's push between the deleter's pull
   and its delete is what refuses it`, `a delete without an applied seq
@@ -134,13 +143,13 @@ red. Each mutation was reverted before the commit.
 
 ```yaml
 backend:
-  SyncController.kt:   applied_seq read as text; 400 when not a number ≥ 0
+  SyncController.kt:   applied_seq read as text; 400 when not a number ≥ 0;
+                       its own handlers map the 409 and the 400
+                       (config/ is unchanged: ADR-0025)
   SyncService.kt:      purgeRecord refuses over a live row above the seq;
                        the two exceptions
   SnapshotsRepository.kt: holdsLiveRowAbove (seq and deleted only)
   dto/SyncDtos.kt:     APPLIED_SEQ, RECORD_CHANGED, APPLIED_SEQ_INVALID
-  config/ApiExceptionHandler.kt: the 409 and the 400
-  doc/slices/config/meta.yml: the config -> sync edge
   tests:               ApiTestClient.purgeRecord takes the seq
                        (APPLIED_EVERY_ROW where the claim is not the
                        refusal); four new SyncApiTest claims
@@ -149,8 +158,9 @@ backend:
 core:
   keepclone-storage migrations.rs: step 0009 (applied_seq, unapplied_seq,
                        blob_deletes.waits_on)
-  keepclone-sync store.rs: the columns, delete_here, delete_names,
-                       deletes_owed, raise_applied_seq, is_tombstoned,
+  keepclone-sync store.rs: the columns, delete_here (a note owing a fork's
+                       refetch names 0), delete_names, deletes_owed,
+                       raise_applied_seq, is_tombstoned,
                        owe_fetch_of_deleted; refetch reads both states
   checked.rs, account_records.rs: both deletes through delete_here
   blobs.rs:            waiting deletes: queue, owe, drop; the free counts
@@ -165,13 +175,14 @@ core:
                        the fetch's one transaction; counted as received
   http.rs, wire.rs:    a refusal carries its body's code; the parameter
   fork.rs, engine.rs, keepclone-core notes.rs: doc comments
-  tests:               deletes.rs (17), application_delete_race.rs (6),
+  tests:               deletes.rs (18), application_delete_race.rs (6),
                        the V14 test in account_records.rs, the step-8
                        migration test, live_convergence.rs's live case;
                        fake_server.rs answers as the backend (T081)
 docs:                  wire-contract, deletion, sync-loop, history,
                        security, versioning, toolbox; backend api.md,
-                       slices.md, slices/sync/sync.md; core sync.md,
+                       slices/sync/sync.md, slices/config/config.md (the
+                       one refusal not mapped there); core sync.md,
                        attachments.md, application-api.md; ADR-0013,
                        ADR-0014, ADR-0018
 ```
@@ -180,14 +191,14 @@ docs:                  wire-contract, deletion, sync-loop, history,
 
 ```yaml
 core:     cargo fmt --check clean; cargo clippy --all-targets -D warnings
-          clean; cargo test --no-fail-fast 1486 passed, 0 failed,
-          55 ignored
-repeated: deletes.rs and account_records.rs, and
+          clean; cargo test --no-fail-fast 1492 passed, 0 failed,
+          55 ignored (on a9ad5609)
+repeated: deletes.rs (with the fork case) and account_records.rs, and
           application_delete_race.rs with application_trash_sweep.rs,
           20 runs each, all green
 backend:  ./gradlew test, 211 tests, 0 failures
-live:     a stack of my own (keepclone-B182, 8182/9182, maintenance every
-          2 s): smoke_test.py 115/115 checks passed; live_sync 6,
+live:     a stack of my own built from the rebased tree (keepclone-B182,
+          8182/9182, maintenance every 2 s): smoke_test.py 115/115 checks passed; live_sync 6,
           live_account 4, live_convergence 20 (the new case among them),
           live_session 2, live_attachments 5 — 37 passed, 0 failed;
           stack taken down with -v
@@ -198,9 +209,9 @@ not run:  Flutter, wasm, bindings, device (nothing under mobile/ or
 ## Documentation
 
 Updated as listed under Changes. Left alone: ADR-0013's rationale
-entries, ADR-0016's endpoint table and ADR-0027 (Boundaries); ADR-0025's
-"Nothing points back into `sync/`" (read as about its table of slice
-ports, see the log); `deletion.md`'s "the purge is garbage collection"
+entries, ADR-0016's endpoint table and ADR-0027 (Boundaries); ADR-0025
+and `backend/doc/architecture/slices.md`, whose "nothing points into
+`sync/`" holds as written; `deletion.md`'s "the purge is garbage collection"
 paragraph, which predates this task and still holds for convergence.
 
 ## Follow-up
@@ -221,4 +232,4 @@ paragraph, which predates this task and still holds for convergence.
 - `backend/CLAUDE.md` and ADR-0035 §4 name a `records:purge` endpoint
   that does not exist; the call is `DELETE /sync/records/{recordId}`.
 - `backend/doc/slices/config/config.md` says config has "seven edges";
-  the registry lists four slices before this change and five after.
+  the registry lists four slices.

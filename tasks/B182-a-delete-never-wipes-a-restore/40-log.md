@@ -93,3 +93,47 @@ Checks, and what they ran on:
   removed turns the waiting-row test red; a raise on any ack turns the
   interleaved-ack test red; no ack raise turns five `deletes.rs` tests
   and `record_steps.rs`'s own-rows-in-flight test red.
+
+Lead, review round 1: exit back, 3 findings (a fork-reset row with refetch_due can raise applied_seq over rows the reset dropped, so a Delete forever in that window is accepted; the config -> sync edge breaks ADR-0025 as written, backend/doc/slices/README.md:54 now false; a dead anchor in wire-contract.md) plus three small ones, no RFC; the reviewer ran its own mutations, the backend suite and the live checks on its own stack. The executor's ADR-0025 signal is answered by the lead without an RFC: the rule is kept as written (map the 409 and 400 inside SyncController, drop the config -> sync edge), because the smallest change keeps the rule and an ADR-0025 revision would be the maintainer's.
+
+## Review round 1
+
+- **Finding 1, a fork-reset note deleted before its refetch.** Fixed in
+  `store::delete_here`. The fix differs from the reviewer's in one way,
+  and here is why. A note deleted while it still owes a fork's refetch gets
+  `unapplied_seq = 1`, so its delete names 0. That holds whatever
+  `applied_seq` was or later becomes. Clearing `applied_seq` instead
+  would name 0 too, but the contiguous ack raise (V4) could lift it again
+  for a note deleted while its own row is out, e.g. an exit flush that
+  pushes a reset note's edit before its refetch. The cap cannot be
+  lifted. New test: `deletes.rs`
+  `a_delete_before_a_forks_refetch_lands_is_refused_and_the_note_returns`.
+  The laptop forks on the phone's checkpoint, and a tablet's row after
+  the checkpoint applies in the same pull. The refetch is cut off, and
+  the laptop then deletes the note. The DELETE names 0, is refused, and
+  the note comes back with the tablet's text. Without the fix the same
+  test sees the DELETE name the tablet's row (4), and the purge goes
+  through. It ran 20 times, all green. `core/doc/architecture/sync.md`
+  says so under "What the delete names".
+- **Finding 2, ADR-0025.** I took the lead's decision. `SyncController` now
+  maps `RecordChangedException` (409 `record_changed`) and
+  `AppliedSeqInvalidException` (400 `applied_seq_invalid`) with its own
+  `@ExceptionHandler`s, in the `{"error": ...}` shape. The `config ->
+  sync` edge is gone from `config/meta.yml` and `ApiExceptionHandler.kt`,
+  and both files are back to the base. `backend/doc/architecture/slices.md`
+  is back to the base. In `backend/doc/slices/sync/sync.md`, the opening
+  is back to the base, and its delete paragraph now says where the
+  mapping is and why. `config.md`'s rule ("every refusal ... has a case in
+  ApiExceptionHandler") now names this one exception, and `api.md` says
+  the same. `cairn arch check` reports no findings.
+- **Finding 3.** `wire-contract.md` now links `deletion.md#deletion`, its
+  "Purging" paragraph. `deletion.md` has no heading for purging.
+- **Small ones.** `RecordRow::refetch_due`'s doc now covers both states.
+  The backend test is renamed `a delete naming the newest live row drops
+  every row and tombstones`. `deletion.md` now says a picture whose only
+  copy is on the device keeps its bytes until the server takes the
+  delete, and that the others go with the next transfer's free.
+- Amended into the one commit, then rebased onto `a9ad5609` with no
+  conflict. Main changed no core sync code, no migration and no backend
+  source. The stack was rebuilt from the rebased tree for the live
+  checks.
