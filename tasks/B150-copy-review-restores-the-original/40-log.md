@@ -48,3 +48,21 @@ review; `Restore` does not touch the notice and never answers that, so
 one sentence saying so was added to this task's restore paragraph.
 
 The plan's V4 cited "B124's V3"; corrected to V6 at the lead's request.
+
+Lead, review round 1: exit back, 1 finding (the "never beside a live note" claim cannot fail: find.text skips offstage widgets, so a button below the fold passes findsNothing), no RFC; the reviewer ran its own mutations and checked the fake against the core. Nit: sync.md:432 is 87 columns.
+
+## Review round 1
+
+- Finding 1, fixed. Every claim that the Restore button is not drawn
+  now uses `find.text(restoreTheNoteLabel, skipOffstage: false)`: the
+  after-restore test, the purged-note test, the gone-note test and the
+  live-note test (four places, one claim). The reviewer's mutation, the
+  button drawn under the three outcomes, now fails two tests ("+1792
+  -2: Some tests failed."): the after-restore test and the live-note
+  test, each with "Found 1 widget with text "Restore the note"".
+  Reverted.
+- Nit, fixed. The line at sync.md:432 was long because of this task's
+  own rewrap; that paragraph, and the one beginning "The screen closes
+  on each of the first four", which had the same fault, are rewrapped
+  to 72 columns.
+- Rebased onto `d33105ec` with no conflict; tip `d3be564d`.

@@ -15,9 +15,10 @@ the copy alone; any other refusal is said.
 Closes B150
 ```
 
-Committed as `569835f2` on `fix/B150-copy-review-restores-the-original`,
-on top of B123 (`08302a20`), under the lead's brief, which took over the commit and the status changes: no
-`roady task start` or `roady task review` was run by this session.
+Committed as `d3be564d` on `fix/B150-copy-review-restores-the-original`,
+on top of main's `d33105ec`, under the lead's brief, which took over
+the commit and the status changes: no `roady task start` or
+`roady task review` was run by this session.
 
 ## Summary
 
@@ -39,7 +40,8 @@ stays; after back it is said on the page beneath.
 | `fvm flutter analyze` and `fvm flutter test` are clean | analyze: "No issues found!"; test: "+1794: All tests passed!" |
 
 Further tests: the button is drawn under *Got it*; nothing offers a
-restore beside a gone note or beside two notes; any other refusal is
+restore beside a gone note or beside two notes, counting widgets below
+the screen (`skipOffstage: false`); any other refusal is
 said and the button can be pressed again; a refusal after back is said
 on the page beneath.
 
@@ -61,7 +63,7 @@ on the page beneath.
 
 ## Tests
 
-On the tip `569835f2`, after the rebase onto B123:
+On the tip `d3be564d`:
 
 - `cd mobile && fvm dart format .`: 0 files changed.
 - `cd mobile && fvm flutter analyze`: No issues found.
@@ -73,6 +75,10 @@ On the tip `569835f2`, after the rebase onto B123:
   Restore for the note, and the review stays to show both notes and the
   three outcomes". Reverted. On the base, the new tests do not compile:
   `restoreTheNoteLabel` does not exist there.
+- Mutation, the reviewer's: the button also drawn under the three
+  outcomes. `fvm flutter test` gave "+1792 -2: Some tests failed.". The
+  after-restore test and the live-note test each failed with "Found 1
+  widget with text "Restore the note"". Reverted.
 
 ## Device check
 
