@@ -60,3 +60,45 @@ Lead, review round 1: exit back, 1 finding (the two replaced tests guarded Delet
   touched (Boundaries).
 - Amended into the one commit and rebased onto 5f247661 with no
   conflict.
+
+Lead, review round 2: exit accept, 0 findings, no RFC. B139 then landed on main (327f6ab2) and closes the sheets when the lock lands, so the two sheet tests and the editor.md sentence must be adjusted on a rebase; sent back for that, round 3 follows.
+
+## Review round 2: the rebase onto B139
+
+- Rebased onto 327f6ab2. The conflict was `editor.md`'s lock
+  paragraph. B139 kept "and so do the more sheet's Delete and Labels"
+  and added its paragraph "The lock closes every popup…". This branch
+  had replaced that clause and also carried a sentence about a colour
+  from a sheet left open, which B139 had rewritten. The resolution
+  keeps B139's paragraph whole. In front of it go this task's More
+  sentences, a sentence about a read still out when a lock lands, and
+  a sentence that Delete and Labels check the lock themselves: after
+  the first draw no sheet is left to reach them, and before it they
+  are what says the lock. `note_editor_screen.dart` and the tests
+  merged without conflict.
+- After the first draw, no tap can reach the guards in `_trash` and
+  `_openLabels`. B139 pops a sheet open when the lock lands, More is
+  greyed after it, and the label chips are read-only. One window was
+  left: a More whose read is out when a lock lands. This task already
+  closes it, because `_readStamps` checks the lock after the read. So
+  the two guard tests now take the one path that still reaches the
+  guards: a note whose first read was refused (`_CouldNotOpen`). There
+  More is live, and the sheet's Delete and Labels are what say the
+  lock (`editor.md`, "Before the first draw").
+  - "on a note whose first read was refused, the more sheet's Delete
+    says the lock and trashes nothing"
+  - "on a note whose first read was refused, the more sheet's Labels
+    says the lock and opens no label sheet"
+
+  With both guards replaced by `if (false)`, both went red: "Delete
+  note?" was found, and "Label note" was found. The guards were
+  restored. `B140` owns what Delete says before the first read; if it
+  changes that, it rewrites the Delete test.
+- New test for the window B139's reviewer found: "a More tap whose
+  read was out when a lock landed opens no sheet over the lock's
+  sentence". `_Gate` holds More's read, the lock lands elsewhere, then
+  the gate is released. With the `_lockedAfterTheDraw` check in
+  `_readStamps` replaced by `if (false)`, it went red: the sentence was
+  not hit-testable, so the sheet covered it. "a More tap whose stamp
+  read meets it…" went red with that mutation too. The check was
+  restored.

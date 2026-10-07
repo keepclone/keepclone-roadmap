@@ -21,7 +21,7 @@ Closes B159
 ```
 
 Committed on `fix/B159-no-more-menu-over-the-lock-message` at
-cb51c5f4, on base 5f247661. The lead gave the maintainer's permission
+7781abb6, on base 327f6ab2 (main with `B139`). The lead gave the maintainer's permission
 to commit. The lead also took over the status changes and `roady task
 review`; this session ran no roady status command.
 
@@ -37,8 +37,11 @@ review`; this session ran no roady status command.
   unreadable`, the same condition `_onDisabledTap` uses). `_readStamps`
   answers null when that holds after `readAgain`. A refused read gives
   null with no lock, and still falls back on the drawn note.
-- The `unreadable` guards in `_trash` and `_openLabels` stay. They
-  cover a sheet opened before the lock landed, and are now tested again.
+- The `unreadable` guards in `_trash` and `_openLabels` stay. After the
+  first draw no tap reaches them any more: `B139` closes a sheet open
+  when the lock lands, More is greyed after it, and a More whose read
+  was out when the lock landed opens nothing. Before the first draw
+  they are what says the lock, and they are tested there.
 
 ## Acceptance Criteria
 
@@ -48,14 +51,24 @@ review`; this session ran no roady status command.
 | `CoreRefused` stamp read still opens the sheet on the drawn note's stamp | Test "a stamp read the core refuses heads the sheet from the drawn note, and locks nothing". The drawn note says 3 hours ago and the core now says just now. The sheet says "Edited 3 hours ago", Delete is offered, the body still takes edits, and the one refusal was used up. The test would fail if a refused read skipped the sheet or locked |
 | Already locked after the draw: More greyed, a tap says the sentence, no read sent | Test "More on the locked note is greyed: a tap says the lock, opens no sheet and reads nothing". `onPressed` is null, the sentence is shown, there is no `BottomSheet` (`skipOffstage: false`), and the `Command_Note` count does not change. On the base it failed: `Expected: null`, `Actual: <Closure: () => void>` |
 | `editor.md`'s lock section says what More does on a locked editor | `mobile/doc/architecture/editor.md`, lock section: More is greyed, a tap says the sentence and sends no read, and a read that locks opens no sheet. "The more sheet says when the note last moved" says what a refused read and a locking read do |
-| analyze clean, tests green | `fvm flutter analyze`: "No issues found!". `fvm flutter test`: "+1797: All tests passed!" |
+| analyze clean, tests green | `fvm flutter analyze`: "No issues found!". `fvm flutter test`: "+1803: All tests passed!" |
 
-On a sheet opened before the lock lands, Delete and Labels still say
-the lock and do nothing. The tests are "Delete on a sheet opened before
-the lock says the lock and trashes nothing" and "Labels on a sheet
-opened before the lock says the lock and writes nothing". Each went red
-with its `unreadable` guard in `_trash` or `_openLabels` removed:
-"Delete note?" was found, and "Label note" was found.
+A lock from elsewhere that lands while More's read is out opens no
+sheet either. Test "a More tap whose read was out when a lock landed
+opens no sheet over the lock's sentence": `_Gate` holds the read. With
+the lock check in `_readStamps` removed, it went red, because the sheet
+covered the sentence.
+
+The guards on the sheet's Delete and Labels are tested on a note whose
+first read was refused:
+
+- "on a note whose first read was refused, the more sheet's Delete
+  says the lock and trashes nothing"
+- "on a note whose first read was refused, the more sheet's Labels
+  says the lock and opens no label sheet"
+
+Each went red with its `unreadable` guard in `_trash` or `_openLabels`
+removed: "Delete note?" was found, and "Label note" was found.
 
 A trashed, unlocked note's More still opens Restore and Delete forever.
 The existing tests "the more sheet's Restore puts the note back and
@@ -74,23 +87,30 @@ leaves" and "the more sheet becomes the trash's" still pass.
   read.
 - `mobile/test/notes/editor/note_editor_screen_test.dart`: the two
   tests that opened the sheet on a note already locked became one test
-  of the greyed More. Two new tests cover a sheet opened before the
-  lock: its Delete and its Labels. Two more cover the stamp read: a
-  read that locks, and a read the core refuses. There is a new `_reads`
-  helper.
-- `mobile/doc/architecture/editor.md`: the two paragraphs above.
+  of the greyed More. Three new tests cover the stamp read: a read that
+  locks, a read out when a lock lands, and a read the core refuses.
+  Two more cover the guards on the sheet's Delete and Labels before
+  the first draw. There is a new `_reads` helper.
+- `mobile/doc/architecture/editor.md`:
+  - The lock paragraph now says: More is greyed; a read that locks, or
+    that was out when a lock landed, opens no sheet; Delete and Labels
+    check the lock themselves. `B139`'s paragraph on closing popups
+    follows it unchanged.
+  - The heading section says what a refused read and a locking read
+    do.
 
 ## Tests
 
 - `cd mobile && fvm dart format .`: clean (0 changed).
 - `cd mobile && fvm flutter analyze`: No issues found.
-- `cd mobile && fvm flutter test`: 1797 passed, none failed.
+- `cd mobile && fvm flutter test`: 1803 passed, none failed.
 - `cairn arch check`: no findings.
 - Red runs:
   - The new More tests against the base code: two failed, as shown
     above. The refused-read test passed there, as the plan expects.
-  - The two sheet tests with the guards removed: both failed, as
-    shown above.
+  - With the lock check in `_readStamps` removed: both stamp-read
+    tests failed.
+  - With the guards removed: both guard tests failed, as shown above.
 
 ## Device check
 
@@ -109,6 +129,5 @@ section on the sheet's heading. Left as they are:
 
 ## Follow-up
 
-None. When `B139` lands it closes a sheet left open as the lock lands,
-so whichever of the two tasks lands second has to adjust the two
-sheet-before-the-lock tests.
+None. If `B140` changes what Delete says before the first read, it
+rewrites the Delete guard test.
