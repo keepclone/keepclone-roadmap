@@ -1,6 +1,6 @@
 id: B122
 title: "Open one new note when the list's + is tapped twice in quick succession"
-status: backlog
+status: ready
 epic: E11
 milestone: v2.1
 abstract: >-
@@ -16,6 +16,6 @@ ICE: 288
 evidence_confidence: 6
 consistency: 7
 created: 2026-09-24
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Grounded in notes_list_screen.dart at 1e2fb38 and in F149's plan, but not reproduced on a device and not put to the maintainer; how long the guard holds (to the push, or to the editor's return) is left to preparation.
+  Grounded in notes_list_screen.dart at e0c09c62 with F149 landed; how long the guard holds and that a second tap is ignored silently are defaults open to veto in 30-plan.md, not yet read by the maintainer. Not reproduced on a device.
