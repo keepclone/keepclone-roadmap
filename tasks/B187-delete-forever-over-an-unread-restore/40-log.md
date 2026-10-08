@@ -122,3 +122,28 @@ exit: back
 ```
 
 - 2026-10-09 lead: review round 1, exit back, 1 finding (the editor's Delete forever says nothing on the new refusal; fold in with a widget test), no signal; the reviewer ran every probe. Named for the maintainer at the accept: ADR-0024's 2026-10-09 entry (its reading of §2, and binds widened to all of account/notes.rs) and V4's sentences.
+
+### Round 1, answered by the executor
+
+- Fixed in `ee31a1dc` (fix(editor), B187 in the body, no footer).
+  `WayOutAnswer` gains `unreadChange`. `_asked` answers it for
+  `Failure_NoteHasUnreadChange` only. `_confirmDeleteForever` then says
+  V4's one-card sentence over the screen beneath, as it says a delete
+  the core did not answer. The trash's Delete treats it as `refused`,
+  since the core never answers it to a `Trash`.
+- The sentence is now one constant, `notDeletedOverAnUnreadChange`, in
+  `editor/widgets/say_why_disabled.dart`. `trash_actions.dart` imports
+  it, so the list and the editor cannot drift apart. The list slice's
+  registry already lets it reach that file; `cairn arch check` has no
+  findings.
+- The test is `note_editor_screen_test.dart` "Delete forever refused
+  over a change this device cannot read closes the editor, and the
+  screen beneath says why". With `_asked`'s new branch disabled it fails
+  on the sentence (0 widgets found, B187-editor-mutation.txt); reverted.
+- `editor.md` (the way-out table) and `notes-list.md` now name the
+  editor's sentence.
+- No file under `core/` changed, so the core gate was not run again.
+  Mobile: `fvm dart format .` 0 changed; `fvm flutter analyze` no
+  issues; `fvm flutter test` 1870 passed (B187-flutter-test2.txt).
+
+Branch tip: `ee31a1dc`.

@@ -4,7 +4,7 @@
 
 Committed under the lead's passed-on permission, on
 `fix/B187-delete-forever-over-an-unread-restore`, cut from main
-`f9a6ec26`. Tip: `c702ac18`.
+`f9a6ec26`. Tip: `ee31a1dc`.
 
 ```text
 b5d8d2b4 fix(notes): keep a note in the trash while another device's change is unread
@@ -12,6 +12,8 @@ b5d8d2b4 fix(notes): keep a note in the trash while another device's change is u
          tests, application-api.md, deletion.md, ADR-0024)
 c702ac18 fix(notes): say why a note changed elsewhere was not deleted forever
          (B187 in the body: the shell's sentences, their tests, notes-list.md)
+ee31a1dc fix(editor): say why delete forever from the editor left the note
+         (B187 in the body: review round 1's finding)
 ```
 
 Steps the lead's brief took over: the status changes (`roady task
@@ -25,9 +27,14 @@ the log are left uncommitted for the lead).
 inside the `checked_write` that would tombstone, and answers
 `DeletedForever::HasUnreadChange` with nothing written. The application
 maps it to the new `Failure::NoteHasUnreadChange { note_id }`. The shell
-says V4's sentences for one card and for Empty trash. Where to look
-first: `account/notes.rs` `delete_forever`, and `trash_actions.dart`
-`_actOn` and `_sentenceForRefused`.
+says V4's sentences for one card and for Empty trash. The editor's
+Delete forever on a trashed note gets its own answer,
+`WayOutAnswer.unreadChange`, and says the one-card sentence over the
+screen beneath. That sentence is one constant in `say_why_disabled.dart`,
+used by both. Where to look first: `account/notes.rs` `delete_forever`;
+`trash_actions.dart` `_actOn` and `_sentenceForRefused`;
+`open_note_editor.dart` `_asked` and `note_editor_screen.dart`
+`_confirmDeleteForever`.
 
 ## Veto table
 
@@ -66,7 +73,11 @@ first: `account/notes.rs` `delete_forever`, and `trash_actions.dart`
   is kept, and says why`), Empty trash with one and with two such
   notes: all three **red on the base**, green with the change. Mixed
   with `SignedOut`, and mixed with another refusal: guards, green on
-  both.
+  both. Editor, `note_editor_screen_test.dart`: "Delete forever refused
+  over a change this device cannot read closes the editor, and the
+  screen beneath says why". It checks one DeleteForever sent, the editor
+  closed and the sentence shown. **It fails with `_asked`'s new branch
+  disabled** (the sentence is not found); green with the branch.
 - **V1's order** — `a_held_note_outside_the_trash_answers_that_it_is_not_in_the_trash`.
   Can-fail check: the gate moved above the trash check made this test
   fail (`NoteHasUnreadChange` instead of `NoteNotInTrash`); reverted.
@@ -92,6 +103,15 @@ mobile/lib/notes/list/trash_actions.dart: the one-card arm, the Empty
   trash sentences, docs
 mobile/test/notes/list/trash_view_test.dart: the fake core refuses a
   held note; five widget tests
+mobile/lib/notes/editor/widgets/say_why_disabled.dart: the one-card
+  sentence as one constant, and the editor's way to say it
+mobile/lib/notes/editor/open_note_editor.dart: WayOutAnswer.unreadChange,
+  answered by _asked for that refusal alone
+mobile/lib/notes/editor/note_editor_screen.dart: Delete forever says it
+  over the screen beneath; the trash's Delete treats it as refused
+mobile/test/notes/editor/note_editor_screen_test.dart: the fake refuses
+  DeleteForever on demand; one widget test
+mobile/doc/architecture/editor.md: the way-out table names it
 core/doc/architecture/application-api.md: the command table row, the
   DeleteForever entry, the new section
 doc/architecture/deletion.md: one sentence in Purging, linking it
@@ -118,11 +138,14 @@ bindings:
     (B187-md5-1.txt, B187-md5-2.txt); mobile/.fvmrc unchanged
   'randomly pick one': only the four known names (Account, Enrolment,
     Storage, SecureStore); the perl filter prints nothing
-mobile:
-  fvm dart format .: 0 changed (B187-format.txt)
-  fvm flutter analyze: no issues (B187-analyze.txt)
-  fvm flutter test: 1869 passed, all (B187-flutter-test.txt)
-  red on the base: B187-shell-red.txt (3 failed)
+  (all on c702ac18; ee31a1dc changes no file under core/, so the core
+  gate was not run again)
+mobile, at ee31a1dc:
+  fvm dart format .: 0 changed (B187-format2.txt)
+  fvm flutter analyze: no issues (B187-analyze2.txt)
+  fvm flutter test: 1870 passed, all (B187-flutter-test2.txt)
+  red on the base: B187-shell-red.txt (3 failed); the editor test's
+    mutation: B187-editor-mutation.txt (1 failed)
 cairn adr check, cairn arch check: no findings
 not run: no device step (the plan names none)
 ```
