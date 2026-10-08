@@ -127,3 +127,24 @@ question goes to the maintainer as the required reviewer.
    updated; the records.md sentence; the ADR-0013 clause. All say why,
    not how. Going back is two text reverts and costs nothing, and
    ADR-0023's "To change" already calls the code side mechanical.
+
+### vision (agent) 2026-10-08
+
+1. Yes. A changes only records. The kind is read inside the core on the
+   person's device, after the record is opened, so the server still
+   sees only sealed bytes and holds no key. B and C keep the same
+   property, because none of the three options touches the wire, the
+   envelope or the keys.
+2. No option departs from Google Keep. The question is where the core's
+   code decides which part handles a record, which a person never
+   sees. The RFC says so in its first line ("Nothing a person sees
+   depends on the answer").
+3. No. A, B and C change no export, import, wire format or server
+   contract, so arriving with notes and leaving with them stay as hard
+   or as easy as today. A record kind added later, for sharing between
+   accounts for example, needs a branch in the sync crate under A and a
+   new handler under B; either is a code change inside the open-source
+   core and ties the person to nothing.
+4. No. The server reads nothing new and links nothing new under any
+   option, so a hosted operator and a self-hosted one stay in the same
+   position.

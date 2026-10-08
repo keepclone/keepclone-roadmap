@@ -78,7 +78,10 @@ reviewers:
   - perspective: vision
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-08
+    comment: |
+      None of A, B or C touches the wire, the envelope or the keys: the kind is read inside the core after a record is opened, so the server stays blind and no option ties the person to a server or makes leaving harder.
   - perspective: cost
     kind: agent
     role: optional
