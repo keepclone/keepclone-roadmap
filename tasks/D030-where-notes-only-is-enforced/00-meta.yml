@@ -1,6 +1,6 @@
 id: D030
 title: "Correct where the deletion decision says 'notes only' is enforced"
-status: in-progress
+status: review
 epic: E06
 milestone: v2.1
 abstract: >-
