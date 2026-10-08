@@ -1,0 +1,13 @@
+id: RFC006
+title: "May T115 drop the word gateway from ADR-0038's component diagram?"
+why:
+signals: []
+state: draft
+tasks: []
+blocks: []
+related: []
+options: []
+recommendation:
+reviewers: []
+answer:
+becomes_artifact: []
