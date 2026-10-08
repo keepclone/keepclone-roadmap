@@ -104,3 +104,62 @@ B is today's sending plus a report, and A adds a new stop.
 
 Verdict: accept. B is the only option under which the person's edits
 keep reaching their other devices and the problem is also named.
+
+### engineering (agent) 2026-10-08
+
+Sources beyond the RFC: ADR-0024, and B147's description and plan
+(its Files table and claims C1 to C9).
+
+1. What each option changes.
+   - All of A and B: no wire change, no schema change, no migration.
+     The quarantine and waiting tables keep their schemas. The core
+     status gains one error type, `missing-history`, which the shell
+     reads. `core/doc/architecture/sync.md`'s waiting-row trap
+     changes. ADR-0040 is not edited (its r7 already calls such a row
+     quarantined).
+   - A: no decision changes. ADR-0024 §2's freeze applies as written.
+     B147 says a waiting row is not a hold today, so A adds an
+     outbound stop these rows do not have today; the RFC's "why"
+     says the opposite and should be corrected.
+   - B: ADR-0024 gains a revision. B147's plan (V4) lifts two parts
+     of §2 for this error type, not one: no outbox row is gated
+     (`seal.rs` `gate_hold`), and no later row of the record is held
+     behind it (`apply.rs` `apply_pulled`). The RFC names only the
+     outbound part. The revision has to name both and give the reason
+     for each.
+   - C: only the trap text changes; B147 is cancelled.
+2. Core or shell, under B. The rule is in the core: the move to the
+   quarantine, the retry rule and the two narrowed reads are all in
+   `keepclone-sync`. The shell gains one sentence for the new error
+   type (`sync_words.dart`). That is the split P001 asks for.
+3. Where B's complexity sits. It stays in one slice, the core's sync
+   crate: `pass.rs`, `apply.rs`, `store.rs`, `seal.rs`, plus the
+   status code. It adds no dependency and no large file. The cost is
+   a second meaning of "held": a hold that freezes the note and one
+   that does not. Two readers exclude `missing-history` (the gate and
+   the inbound order); others (Delete forever, the trash sweep,
+   `lowest_unapplied`) keep reading it as held. Every future reader of
+   "held" must choose between the two. That is safe only if the
+   exclusion lives in one named store read, which B147's plan
+   provides ("held for a reason other than missing-history"). A has no
+   such split and is simpler here.
+4. The test that catches B built wrong. Claim C3: the device's own
+   edit to the note reaches the fake server as a delta and is never
+   held, and no checkpoint of the note is sealed or compacted. It
+   fails if the gate reads every held row (B built as A) or if the
+   checkpoint freeze is lost. C5 fails if the row never leaves the
+   quarantine once its history arrives. All run in `cargo test`
+   against the fake server, on the host. The shell sentence has a
+   unit test in `fvm flutter test`. No device is needed.
+5. Docs and the way back. Under B: an ADR-0024 revision saying why
+   the freeze is the checkpoint's alone for this code (r3: a
+   checkpoint lets the server delete a held row; a delta lets it
+   delete nothing), and why later rows need not wait behind it; and
+   the sync trap's new bound. Both state reasons, not mechanics. Going
+   back from B to A means removing the exception from the two reads
+   and writing a further revision. Nothing persisted differs: deltas
+   already sent are ordinary deltas, so nothing on the server or
+   device has to be undone.
+
+Verdict: accept. B keeps its rule in one core slice, behind one named
+read, and C3 on the host catches it built as A.

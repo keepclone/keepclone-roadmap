@@ -61,7 +61,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-08
+    comment: |
+      B keeps its rule in the core's sync crate behind one named read, adds no schema or wire change, and claim C3 on the host fails if it is built as A. The ADR-0024 revision must name both lifted parts of the freeze (outbox gate and inbound order), not only the outbound one the RFC names.
   - perspective: user
     kind: agent
     role: optional
