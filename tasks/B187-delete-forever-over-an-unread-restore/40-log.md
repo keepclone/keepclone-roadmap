@@ -54,3 +54,71 @@ cut from main's hash `f9a6ec26` as the lead's brief says (not from
   fixed it.
 
 Branch tip: `c702ac18` (two commits on `f9a6ec26`).
+
+## Review round 1, 2026-10-09
+
+Reviewer under the lead, fresh context, own worktree detached at
+`c702ac18`; base `f9a6ec26`. Outputs in the reviewer's scratchpad,
+prefixed `B187-review-`.
+
+```yaml
+criteria:
+  - criterion: AC1, the restore survives; no DELETE while held
+    shown: yes
+    by: gate removed -> a_delete_forever_over_a_restore_held_unread_sends_no_delete
+      fails (left 1, right 0 on the DELETE count); restored, green
+  - criterion: AC2, a note with no held row is still purged
+    shown: yes
+    by: a_note_with_no_held_row_beside_a_held_one_is_still_deleted_forever
+      green; the full core run green (a guard, green on the base too)
+  - criterion: AC3, what the device shows, core and shell
+    shown: partly
+    by: gate removed -> a_refused_delete_forever_leaves_the_note_in_the_trash_as_read_here
+      fails (Trash view empty); the shell arm and the held branch of
+      _sentenceForRefused removed -> exactly the three new widget tests
+      fail. The editor's Delete forever is not covered (finding 1).
+  - criterion: AC4, application-api.md heading; ADR-0024 revision
+    shown: yes
+    by: the heading and its trap block bind account/notes.rs; cairn
+      context lists it; the ADR entry is the plan's draft word for word,
+      appended last, revised and binds updated, no earlier entry touched;
+      cairn adr check and cairn arch check: no findings
+mutations:
+  - gate removed: C1 and C2 (AC1, AC3) fail; C3, C4 pass
+  - gate moved before the trash check: only C4 fails, across the whole
+    keepclone-core crate
+  - shell arm and held sentence removed: the three new widget tests fail
+    (one card, Empty trash with one, with two); the two mixed guards pass
+bindings: regenerated at the tip -> 0 changed lines, tree clean;
+  'randomly pick one' 4 reports, the perl filter prints nothing
+gate:
+  cargo fmt --check: clean
+  cargo clippy --all-targets -D warnings: clean
+  cargo test --no-fail-fast: 1543 passed, 0 failed, 55 ignored
+  fvm dart format .: 221 files, 0 changed
+  fvm flutter analyze: no issues
+  fvm flutter test: 1869 passed
+boundaries: the diff touches none of the bounded paths; V1 to V7 taken
+  as written; V4's three sentences match the plan exactly; V7's
+  sentence agrees with pass.rs record_delete_answered and
+  delete_forever's own doc; no history narration in added lines
+findings:
+  - what: >-
+      The note editor's Delete forever (the more sheet of a trashed
+      note) meets the new refusal in silence: _asked maps every
+      CoreRefused to WayOutAnswer.refused, the screen pops and nothing
+      is said; the person lands on a trash still holding the note.
+      Before this change that tap purged; now it does nothing, unsaid.
+      The plan's analysis names only the trash list's paths.
+    where: mobile/lib/notes/editor/open_note_editor.dart:585-597, 1975;
+      mobile/lib/notes/editor/note_editor_screen.dart:1047-1052
+    shown_by: >-
+      a throwaway widget test in note_editor_screen_test.dart (fake core
+      refusing DeleteForever with NoteHasUnreadChange; open a trashed
+      note, more sheet, Delete forever, Delete): one DeleteForever sent,
+      NoteEditorScreen gone, no SnackBar, no "cannot read" text --
+      passed (B187-review-editor-probe.txt); discarded
+exit: back
+```
+
+- 2026-10-09 lead: review round 1, exit back, 1 finding (the editor's Delete forever says nothing on the new refusal; fold in with a widget test), no signal; the reviewer ran every probe. Named for the maintainer at the accept: ADR-0024's 2026-10-09 entry (its reading of §2, and binds widened to all of account/notes.rs) and V4's sentences.
