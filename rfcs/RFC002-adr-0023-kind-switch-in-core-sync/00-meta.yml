@@ -64,7 +64,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-08
+    comment: |
+      A keeps the rule in one slice, adds no code and is undone by two text reverts; B needs a per-kind seam the core has no domain crates to hold. The A revision must replace ADR-0023's 2026-09-16 claim that its gateway seam holds in the core, and should say the core has no gateway rather than call a five-file match one.
   - perspective: user
     kind: agent
     role: optional

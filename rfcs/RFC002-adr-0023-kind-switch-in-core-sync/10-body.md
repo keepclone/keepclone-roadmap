@@ -80,3 +80,50 @@ question goes to the maintainer as the required reviewer.
 5. Not relevant: Google Keep has no equivalent of this choice. It is
    about how this project's records describe its own code, and Keep's
    behaviour is the same reference under A, B and C.
+
+### engineering (agent) 2026-10-08
+
+1. A changes three records and no code: an ADR-0023 revision, the
+   `doc/architecture/records.md` sentence at lines 74-76, and the
+   ADR-0013 clause through D030. No slice, wire field or schema
+   changes. B changes the `sync` slice in five files and needs a new
+   per-kind seam. The core has no notes, labels, settings or pictures
+   crate: `core/doc/slices/README.md` lists crypto, document, storage,
+   sync, application and three tools. The `document` crate depends on
+   nothing, so it cannot hold a handler that sync calls back into.
+   B's handlers would therefore live inside `keepclone-sync` itself,
+   or need a new crate and a new edge. B changes no wire or schema.
+   C changes only ADR-0013 and leaves ADR-0023 and records.md false.
+   ADR-0023's `binds` names `apply.rs` and `records.rs`, so under C
+   `cairn context` keeps handing a false rule to the next reader of
+   those files.
+2. Yes, for A. The rule stays in the core under every option, and no
+   option touches a shell. A records that the kind is resolved inside
+   `keepclone-sync`, and that what each kind means stays in the
+   `document` crate's views (`core/doc/slices/sync/sync.md`, "nothing
+   of what a record holds").
+3. A holds everything in one slice and adds no dependency or file.
+   Two points the A revision must get right. First, ADR-0023's own
+   2026-09-16 revision already says its seam, "one handler per domain,
+   in both directions, behind one gateway", is unchanged in the Rust
+   core. A's premise that ADR-0023 "was decided for the old client's
+   layering" contradicts that revision, so the new revision has to
+   replace that claim, not only add a reading; the RFC background does
+   not mention it. Second, A calls a `match` spread over five files
+   "the gateway". In ADR-0023, "gateway" names one registry in one
+   place, and its "Cost accepted" says more than one place is not the
+   mitigation. To keep one name for one concept, the revision should
+   say the core has no gateway and why it needs none, rather than
+   give "gateway" a second meaning.
+4. Under A no code changes, so no test can fail; only a wrong word in
+   the revision can be wrong, and nothing on the host checks the
+   meaning of a record. The format checks (`cairn` on the ADR schema)
+   run on the host. Under B the sync engine's tests against
+   `FakeServer` run on the host and would catch a broken apply or
+   fork; they are the right net for that refactor.
+5. Under A: the ADR-0023 revision, stating why a kind match inside the
+   sync crate is not the rejected design (the crate is the only code
+   that reads records, and it imports no feature module); `revised:`
+   updated; the records.md sentence; the ADR-0013 clause. All say why,
+   not how. Going back is two text reverts and costs nothing, and
+   ADR-0023's "To change" already calls the code side mechanical.
