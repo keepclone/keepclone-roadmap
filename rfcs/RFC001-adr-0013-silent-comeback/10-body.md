@@ -139,3 +139,28 @@ argues from what the account holds, which supports A.
    nothing is written and the gap stays for the next reader. Under B
    the core architecture would document the new event, and going back
    means removing the event and the shell notice.
+
+### vision (agent) 2026-10-08
+
+1. Yes for A. A adds only a sentence to ADR-0013; the server side is
+   B182's, which compares sequence numbers of rows and never reads
+   content (ADR-0001). No key leaves a device. B and C are the same
+   here: B's notice would be decided in the core on the device, from
+   the refusal the server already sends.
+2. A shows no notice, as Keep does by the RFC's reasoning. A departs
+   from Keep in one place: the delete reaches the server late, so the
+   server has to refuse it to keep the other device's restore. The
+   RFC and B182 give the reason: Keep's service holds the one copy, so
+   a restore that landed first wins there, and B182 makes the same
+   outcome hold here. B departs from Keep with a notice Keep does not
+   show; the RFC gives its reason (the person is told) and its why
+   not (a rare case, already weighed on 2026-09-29). C behaves as A.
+   The Keep behaviour is reasoned in the RFC, not observed; that is
+   stated, and it does not change which option matches Keep.
+3. Not relevant: no option touches which server, operator or app the
+   person uses, or how notes are imported or exported; the question is
+   only whether a refused delete is announced on the device.
+4. No option does. The refusal compares sequence numbers the server
+   already holds for ordering; it reads nothing, links nothing to a
+   person and adds nothing an operator could charge for that the
+   self-hosted server lacks.
