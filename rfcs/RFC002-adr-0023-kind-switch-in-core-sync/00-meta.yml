@@ -9,7 +9,7 @@ why: >-
 signals:
   - rule-broken
   - wide-scope
-state: proposed
+state: accepted
 tasks:
   - D030
 blocks:
@@ -99,4 +99,19 @@ reviewers:
       I dont have a stron opinion on this as I do not know the code details and architecture. So I would leave it to the reviewers, and trust the engineering perspective if the others accept it as well. If the rfc is accepted the refactor task can be filed and shall be placed in v2.1 together with the doc pass (one commit, same reason why)
     recorded_by: lead (agent1 session), the maintainer's chat words of 2026-10-09; engineering asked for A with a fold and user, vision and cost accepted it
 answer:
-becomes_artifact: []
+  chosen: A
+  rationale: >-
+    The core has one engine over two record classes and no per-domain
+    handler, so the match ADR-0023 rejected has no counterpart there;
+    ADR-0023 gains a revision saying so, replacing its 2026-09-16
+    claim that the seam holds in the core. On the engineering review's
+    condition, accepted by the other three perspectives and by the
+    maintainer, the knowledge sync has of a note's model is folded out:
+    class questions on RecordType, note reads behind the document
+    crate, a grep gate. T115 carries the fold and the revision in one
+    commit, in v2.1 on the maintainer's word. D030 drops ADR-0013's
+    clause as its plan drafts.
+  date: 2026-10-09
+becomes_artifact:
+  - T115
+  - ADR-0023

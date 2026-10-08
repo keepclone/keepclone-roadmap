@@ -201,3 +201,31 @@ core. If A is chosen, its revision must replace that 2026-09-16 claim,
 as the engineering answer says, not add to it. The vision comment in
 00-meta.yml is corrected in the vision answers above: the server reads
 the wire kind to compact by it; it stays blind to content.
+
+### lead's note 2026-10-09
+
+The maintainer's concern, in their words: the old rule was "to
+prevent scope creep. the sync scope started to know details about
+other domains (slices)", and in the core "the sync scope should not
+know too much about the actual models in the domains". The lead read
+the sites at main f9a6ec26: six "is this a note?" checks that split
+records into two classes (note, singleton account record), three
+places that open a note's document (index entry, picture addresses,
+the copy), and, found by the engineering reviewer, a match by name of
+the labels and devices records in account_records.rs. There are no
+per-domain handlers to put behind a gateway.
+
+Asked again, the engineering perspective holds its accept on A only
+with a fold: the class questions as methods on RecordType in one
+place, the note reads behind functions of the document crate, so sync
+names no model; engine policy stays in sync. It rejected a trait the
+kinds implement (option D, the lead's) because it would move engine
+policy into the document crate, and B because the models already live
+there. User, vision and cost accept A with the fold: user on the
+condition that the sync engine's tests pass with no assertion changed;
+cost finds the carrying cost lower than A alone and notes that a v2.1
+placement needs the maintainer's explicit word, which they gave.
+
+The maintainer left the shape to the reviewers and accepted A with the
+fold. T115 is the work, with the ADR-0023 revision in the same commit.
+D030 goes on under A's reading of ADR-0013.
