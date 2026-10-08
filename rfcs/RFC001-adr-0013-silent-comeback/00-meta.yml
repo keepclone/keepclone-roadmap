@@ -93,6 +93,11 @@ reviewers:
   - perspective: maintainer
     kind: human
     role: required
-    verdict: pending
+    verdict: accept
+    option: B
+    date: 2026-10-08
+    comment: |
+      A purge that the server refuses, whether from a Delete forever tap or the automatic purge after the trash window, brought a note back that the person expected gone, which breaks their privacy assumption if it is silent. The device shows a short in-session note, for example a toast with a link to the note. This is the easier build: one rule for every refused purge, raised by the core where the refusal is known. Refused means the server refused the delete and the note came back (409 record_changed, 400 applied_seq_invalid), never a retry after a temporary failure. The event carries the reason; only the 409 gets a wording for the person; the task's default for the 400 is to re-queue the delete once the owed download has landed, with a second wording as the fallback if that is not safe.
+    recorded_by: lead (agent1 session), phrasing read back to the maintainer in chat on 2026-10-08 and approved with 'yes accepted.'
 answer:
 becomes_artifact: []
