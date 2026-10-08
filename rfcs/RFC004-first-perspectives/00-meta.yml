@@ -1,5 +1,5 @@
 id: RFC004
-title: "Which three perspectives review an RFC, and what does each ask?"
+title: "Which perspectives review an RFC, and what does each ask?"
 why: >-
   An agent reviews an RFC from the perspectives its reviewer rows
   name, each read from doc/perspectives/<name>.md in the repository.
@@ -21,26 +21,28 @@ related:
 options:
   - key: A
     summary: >-
-      Three files, drafted by the lead on branch
-      doc/perspectives-first-set in keepclone: vision (data
-      sovereignty, open source with a fair business model, a hosted
-      service included, Keep as the measure, several people on one
-      note in, sharing a maybe, scale not a goal; wording from the
-      maintainer on 2026-10-08), user (a former Keep user on a phone,
-      often offline, who loses trust when a note goes missing or comes
-      back), engineering (rules in the core, slices and records
-      touched, a host test that can fail, the cost of going back).
-      Four questions each.
+      Four files, drafted by the lead on branch
+      doc/perspectives-first-set in keepclone, reworded on the
+      maintainer's words of 2026-10-08: vision (data sovereignty, open
+      source with a fair business model, a hosted service included,
+      Keep as the measure, several people on one note in, sharing a
+      maybe, arriving with one's notes as easy as leaving), user (a
+      former Keep user on a phone, often offline; predictability,
+      visible state, no surprises, errors that say what to do),
+      engineering (rules in the core, few dependencies between slices
+      and scopes, simple over clever, docs that say why, a host test
+      that can fail), cost (to build, to carry, to fail, to risk, to
+      wait). Four or five questions each.
     gains: >-
       RFC001 to RFC003 and every later RFC get an agent review from
-      three stances; the questions are short enough to read every time.
+      four stances; the questions are short enough to read every time.
     costs: >-
-      Three files to keep true as the product moves; each change is an
+      Four files to keep true as the product moves; each change is an
       RFC of its own.
   - key: B
     summary: >-
       The four files of cairn's fixture project copied as they are,
-      cost included, and adjusted later as reviews show what they miss.
+      and adjusted later as reviews show what they miss.
     gains: >-
       No drafting; a review runs today.
     costs: >-
