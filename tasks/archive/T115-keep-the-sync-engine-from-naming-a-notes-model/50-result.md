@@ -2,7 +2,7 @@
 
 Branch `refactor/T115-keep-the-sync-engine-from-naming-a-notes-model`,
 cut from 8d66d51a, one commit, tip
-**77c4783d97fbd99e71217bd07246ccb177da666f** (review round 1's two
+**3835d23d7ef0a4c5746b374627501f8e2bf45ac9** (review round 1's two
 text findings folded in with `git commit --amend`). Under a lead: the
 lead ran `ready` and `start`, holds `roady task review` and the store
 commit, and gave permission to commit on the task branch.
@@ -126,7 +126,7 @@ docs: ADR-0023, doc/architecture/records.md, doc/toolbox.md (the gate's
 
 ## Tests
 
-On the amended tip 77c4783d:
+On the amended tip 3835d23d:
 
 ```yaml
 cargo fmt --check: clean (T115-fmt-3.txt)

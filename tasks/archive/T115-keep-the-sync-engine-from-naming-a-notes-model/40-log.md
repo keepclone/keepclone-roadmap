@@ -115,3 +115,54 @@ not_run:
 - Mutation (b), the per-entry `commit()` taken out of `rewrite_attachments`' loop, `cargo test -p keepclone-sync --no-fail-fast`: **every sync test green**, `tests/attachments.rs`'s fork and re-seal tests and `notes.rs`'s copy tests included, against the plan's Risks line that said they show it. Run over `keepclone-document` too: one red, `copy.rs::a_rewrite_writes_each_entry_back_in_a_commit_of_its_own`. A finding for the reviewer, not fixed here.
 - Both mutations restored before the amend; `git status` clean of source changes.
 - Gates on 77c4783d: fmt clean, clippy clean, `cargo test --no-fail-fast` 95 binaries, 1563 passed, 0 failed, 55 ignored; arch and adr check no findings; the three greps empty.
+
+## Review round 2 (reviewer, under the lead, 2026-10-09)
+
+Checked out 77c4783d detached; base 8d66d51a. Code identical to
+bb272255 (`git diff --stat bb272255..77c4783d -- core/crates` empty);
+only sync.md, ADR-0023 and toolbox.md changed.
+
+```yaml
+exit: accept
+F1: closed. Rerunning the grep for gateway, registry, routing seam and
+  RecordHandler over doc/adr/*.md finds, outside ADR-0023, 0016, 0018,
+  0022, 0024, 0025, 0026, 0027, 0030, 0033, 0034, 0038. All are named
+  except 0022 (superseded) and 0025 (the backend's slice registry).
+F2: closed. sync.md:72-75 now says RecordType variant; the Edited
+  variants it names are at account_records.rs:235 and
+  checked.rs:108-109, as written. AC1 and the toolbox comment match.
+mutation_b (per-entry commit in the copy's picture rewrite):
+  base: fork.rs at 8d66d51a committed once per entry (line 281,
+    inside the loop; its doc comment says so)
+  probe: on 8d66d51a, commit moved out of the loop,
+    cargo test -p keepclone-sync --no-fail-fast: 19 binaries,
+    284 passed, 0 failed, 6 ignored;
+    a_horizon_copy_draws_its_pictures_in_the_order_the_note_had and
+    a_picture_both_notes_show_is_sealed_again_for_the_copy ok
+    (T115-review-base-mutant.txt); mutation discarded
+  judgement: the base pinned the per-entry commit nowhere in the sync
+    crate. The branch keeps the same calls. The new copy.rs test is
+    the first to pin it: a gain, not a finding. The plan's Risks line
+    expected the sync tests to show it; they do not.
+gates on the tip:
+  tests/ modified: none (--diff-filter=M empty)
+  fmt: clean; clippy -D warnings: clean
+  cargo test --no-fail-fast: 95 binaries, 1562 passed, 1 failed,
+    55 ignored; the one is a_tick_costs_the_same_late_in_a_session
+    (T088), passed run alone -> 1563
+  cairn adr check, cairn arch check: no findings
+  the three greps: empty
+noticed:
+  - ADR-0023's entry places ADR-0024's mention at §6. §6 says "router".
+    The gateway and handler words are in ADR-0024's revisions (256,
+    285).
+  - The reason given for the per-entry commit, that the tags then carry
+    the order they were written in, held under a single commit in the
+    base probe. The order test stayed green. The commit's own effect
+    is the copy's change count and its undo steps. copy.rs's module
+    comment and document.md's new section give that reason.
+not_run:
+  - the base mutation over keepclone-core's tests (sync crate only)
+```
+- 2026-10-09 lead: review round 2, exit accept, 0 findings, no signal; the reviewer ran the base mutation on the sync crate only. Named for the maintainer at the accept: ADR-0023's 2026-10-09 entry (its tension with r5, the third rejected alternative and the title; ADR-0024 cited as §6 whose own word is "router"). Rebased onto 4c3c7f6b (B187; no shared file); core gate re-run by the lead, see below.
+- 2026-10-09 lead: rebased tip 3835d23d; fmt clean, clippy clean, cargo test --no-fail-fast 1567 passed, 0 failed, 55 ignored; cairn adr check and arch check clean (agent2 target, run by the lead).
