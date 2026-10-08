@@ -26,3 +26,82 @@
 - `core/doc/slices/sync/sync.md`'s paragraph naming `MetaKey` and "a copy's `forked_from`" as what the engine reads had become false; rewritten beside the new paragraph. `core/doc/architecture/sync.md`: no sentence became false; untouched, T089's trap included.
 - First clippy over the new test file failed on `type_complexity` (the questions table); a `type Question` alias fixed it. The full suite ran before that edit, and the file was run again after it.
 - Committed on the branch with the lead's permission: tip bb2722551b42593b3816378003329c1279ef85ca. Log and result left uncommitted in the store for the lead. Friction: the report `task-execute-T115.md` in the friction store.
+
+## Review round 1 (reviewer, under the lead, 2026-10-09)
+
+Checked out bb272255 detached in the reviewer's own worktree; base 8d66d51a.
+
+```yaml
+exit: back (two low-severity text findings; no code finding)
+gates:
+  cargo fmt --check: clean
+  cargo clippy --all-targets -D warnings: clean
+  cargo test --no-fail-fast: 95 binaries, 1563 passed, 0 failed, 55 ignored
+  cairn arch check: no findings
+  cairn adr check: no findings
+  gate greps: branch 0/0/0; base (git archive 8d66d51a) 2/15/15, the
+    Analysis sites exactly, so each can fail
+constraints:
+  existing tests edited: none (--diff-filter=M on */tests/* empty; every
+    src hunk lies above its file's #[cfg(test)]: note_index 357,
+    engine 1329, blobs 674; no test module in the other changed files)
+  one commit, ADR-0023 with the code: yes
+  untouched: keepclone-core, bindings, mobile, keepclone-storage,
+    keepclone-sync lib.rs, keepclone-document Cargo.toml, ADR-0038,
+    core/doc/architecture/sync.md, document.md's import yaml
+re_derived (Note / Settings / Labels / Devices / unknown string):
+  apply.rs compact_due: old == "note" -> T F F F F;
+    new from_wire.is_some_and(compacts_to_horizon) -> T F F F F
+  store.rs await_reread: old one UPDATE for 'note'; new one UPDATE per
+    type in ALL with absence_is_delete -> the same single UPDATE 'note'
+  fork.rs deleted_elsewhere: old == "note" -> T F F F F;
+    new from_wire.is_some_and(forks) -> T F F F F
+  also: apply.rs 513 !cuts / 523 forks (enum, no unknown), checked.rs
+    is_many, blobs.rs names_pictures: same answers
+  fork.rs Kept::record_type: always "note" (apply.rs:496 holds a type
+    mismatch before NoteBehindHorizon; deleted_elsewhere checked forks)
+note_reads_call_for_call:
+  addresses: same attachments() read, same is_address filter on the
+    index side, none on the fork side
+  is_trashed: same meta(TrashedAt) Integer match
+  copy marks: set ForkedFrom, CopyCause, Rank (if any), one commit, same
+    order; the rank is read before the marks now, from the database
+    and open rows, not the copy, so the same value
+  reseal: one extra attachments() read for the any-shared check; then
+    remove all, per entry callback -> add -> commit, None skips both;
+    store_sealed still before that entry's add
+  rank: min by str Ord equals the old strict-less fold; Text only
+  merge_into: only reached for Labels/Devices (republish over
+    NAMED_BY_SETTINGS; adopted_id None for Settings/Note returns early)
+findings:
+  - F1 low, doc/adr/0023-records-route-to-their-domain.md:220: the
+    sentence naming the records that speak of the gateway, handler,
+    registry or routing seam leaves out ADR-0016 (297, 373, 384:
+    RecordGateway.markDirty, the gateway refusing a trigger, its
+    assembler), ADR-0018 (536, 603: the gateway; 634: RecordHandler)
+    and ADR-0030:324 ("ADR-0023's routing seam"). Shown by
+    grep -n -i 'gateway' doc/adr/*.md and
+    grep -n -i 'registry\|routing seam\|RecordHandler' doc/adr/*.md
+  - F2 low, core/doc/slices/sync/sync.md:72: "the type-to-document
+    mapping in records.rs and engine.rs is the one place a kind's
+    variant is named" is not true: account_records.rs:235
+    Edited::Labels(..), checked.rs:108-109 Edited::Note(..). The third
+    grep matches RecordType:: only, so it cannot see them. AC1's last
+    clause reads the same way. Shown by the awk of the third grep with
+    the pattern /::(Note|Labels|Devices|Settings)/
+noticed:
+  - r5 and the third alternative ("Hanging the per-kind attributes off
+    RecordKind") still read as rejected while r6 puts the class answers
+    on RecordType; the 2026-10-09 entry argues why. Worth the
+    maintainer's reading at the accept, with the title "one record
+    gateway" beside "the core has no gateway".
+  - the gate's known gap (records.rs, engine.rs skipped whole) holds
+    only mapping today; acceptable as documented.
+not_run:
+  - mutation probe (absence_is_delete flipped for labels; the per-entry
+    commit in rewrite_attachments moved out of the loop): the harness
+    refused the build into the shared target; both edits discarded.
+    The new tests' assertions read as catching both by inspection only.
+  - 20 repeated runs: not needed; both new test files use fixed ids.
+```
+- 2026-10-09 lead: review round 1, exit back, 2 findings (both low, text: the revision's sentence naming other records is incomplete; the sync slice page's "one place a kind's variant is named" is false), no signal. The reviewer could not run its mutation probes: the harness refused its builds into the shared target; the executor runs them in round 2 and records the output.
