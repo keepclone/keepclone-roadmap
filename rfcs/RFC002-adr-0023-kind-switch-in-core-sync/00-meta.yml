@@ -85,7 +85,10 @@ reviewers:
   - perspective: cost
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-08
+    comment: |
+      A is cheaper to build than B and carries none of B's risk of a lost or returning note; C is cheaper to build than A but keeps a false ADR-0023 that cairn context hands to every reader of apply.rs and records.rs. A takes the cheaper risk, not only the cheaper build.
   - perspective: maintainer
     kind: human
     role: required

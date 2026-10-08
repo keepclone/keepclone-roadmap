@@ -130,11 +130,13 @@ question goes to the maintainer as the required reviewer.
 
 ### vision (agent) 2026-10-08
 
-1. Yes. A changes only records. The kind is read inside the core on the
-   person's device, after the record is opened, so the server still
-   sees only sealed bytes and holds no key. B and C keep the same
-   property, because none of the three options touches the wire, the
-   envelope or the keys.
+1. Yes. A changes only records. The server sees a record's wire `kind`
+   beside its id today, because it compacts by it
+   (`core/doc/architecture/sync.md`); the content and the `type` in the
+   sealed header stay inside the ciphertext. Where the core branches on
+   the kind changes neither, and no key leaves the device. B and C keep
+   the same property, because none of the three options touches the
+   wire, the envelope or the keys.
 2. No option departs from Google Keep. The question is where the core's
    code decides which part handles a record, which a person never
    sees. The RFC says so in its first line ("Nothing a person sees
@@ -148,3 +150,42 @@ question goes to the maintainer as the required reviewer.
 4. No. The server reads nothing new and links nothing new under any
    option, so a hosted operator and a self-hosted one stay in the same
    position.
+
+The vision row's comment in `00-meta.yml` says the kind is read after a
+record is opened. That is wrong for the wire `kind`, which the server
+sees, as answer 1 now says. The verdict does not change, because no
+option changes what the server sees.
+
+### cost (agent) 2026-10-08
+
+1. A costs one docs task: an ADR-0023 revision and the records.md
+   sentence, plus D030's one clause; a few agent hours and one
+   maintainer reading at the accept. B costs a refactor across five
+   files of the sync crate with its tests, plus the design of a seam
+   the core has no domain crates to hold, plus D030's rewording and a
+   placement decision by the maintainer. It is the most expensive by
+   far. C costs only D030's clause and is the cheapest to build.
+2. A: the next reader must hold that ADR-0023's rule forbids a feature
+   module branching on the kind, not the sync crate, and that a new
+   kind adds a branch in up to five files of that one crate. B: the
+   reader pays the indirection ADR-0023 already accepts, a lookup where
+   a `match` was. C: the reader pays most, because `cairn context` on
+   `apply.rs` or `records.rs` hands them ADR-0023, which says the code
+   they are reading is a rejected design.
+3. A: no code changes, so no person is lost and nothing leaks. The only
+   failure is a revision worded so it reads as a rule moved to fit the
+   code; it is unlikely if the revision says why, and reverting it is a
+   text edit. B: a mistake in `apply.rs` or `fork.rs` could lose an edit
+   or bring back a deleted note on a second device. The host tests make
+   it unlikely, but a lost note on a device is not undone by reverting
+   the commit. C: a later agent that trusts ADR-0023 may "fix" the code
+   toward B inside some other task, or reject correct code in a review;
+   likely over time, because the false record is handed out with every
+   change to those files.
+4. A takes the cheaper risk as well as the cheaper build. It is cheaper
+   to build than B and carries none of B's data risk. C is cheaper to
+   build than A but keeps a false record in circulation, which is the
+   larger risk of the two.
+5. One task waits: D030, a v2.1 docs task (ease 9, impact 2). A week of
+   waiting keeps one false clause in ADR-0013 for that week and holds
+   nothing else on the board; the cost of waiting is small.
