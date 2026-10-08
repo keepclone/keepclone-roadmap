@@ -65,7 +65,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-08
+    comment: |
+      A changes one sentence in ADR-0013 and no code, wire or slice; the behaviour it describes is B182's, held in the core and the server and tested on the host. B would add a core event, a shell notice and a separate rule for the sweep across three scopes.
   - perspective: user
     kind: agent
     role: optional

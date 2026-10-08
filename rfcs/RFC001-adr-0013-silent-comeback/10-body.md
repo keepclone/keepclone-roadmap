@@ -97,3 +97,45 @@ argues from what the account holds, which supports A.
    first case, since nothing is lost. That difference is one the person
    would want. The unobserved Keep claim does not change this answer,
    because A shows no less than Keep in either case.
+
+### engineering (agent) 2026-10-08
+
+1. A changes one record: ADR-0013 gains one sentence in its
+   2026-10-07 revision, saying r4's "undoing a delete" is about a
+   delete the account took. No slice, trap, wire or schema contract
+   changes beyond what B182 already changed (the `DELETE` naming the
+   newest applied seq, and its refusal code). C changes nothing more:
+   ADR-0013's 2026-10-07 revision is already in without the sentence.
+   B changes the core's sync slice (an event when a refused delete is
+   fetched back), the core's interface to the shell (the event
+   crosses it), the mobile shell (a notice), ADR-0013's 2026-10-07
+   revision (its "says nothing" is reversed) and B182's criterion
+   "with no notice". B also needs a rule for the sweep's returns.
+   B changes no wire contract: the refusal code exists already.
+2. Yes for A. The rule (a refused delete is fetched back, and nothing
+   is said) lives in the core's per-note delete states and in the
+   server's refusal; the shell does nothing for it. B would also keep
+   the decision in the core, with only the sentence in the shell.
+3. A holds its complexity in one scope: one sentence in one record.
+   It adds no dependency, no file and no code. It does split one word
+   into two senses: the delete a person asks for on a device and the
+   delete the account takes. B182's state names already keep these
+   apart ("deleted here" and "gone"), so the sentence should use those
+   names and not add a third. B ripples across core sync, the core's
+   interface and the shell, and adds a second rule for the sweep.
+4. A is a doc sentence, so no test fails if that sentence is wrong.
+   The behaviour it describes is held by B182's criteria: the core's
+   two-device test (A owes a delete, B restores, A's pass is refused
+   and fetches the note back), the criterion that on A "nothing
+   distinguishes it from a restore arriving by sync", and backend
+   integration tests over Postgres. The core tests run on the host
+   with `cargo test`; the backend tests need a Docker daemon, not a
+   device. I did not read the tests themselves.
+5. Under A, one sentence in ADR-0013 says why r4 and the silent return
+   hold together: the account never accepted the delete. It states a
+   reason, not how the code works. Going back means removing that
+   sentence; if B is chosen later, it means a new ADR-0013 revision
+   and a core and shell task, with B182's code left as it is. Under C
+   nothing is written and the gap stays for the next reader. Under B
+   the core architecture would document the new event, and going back
+   means removing the event and the shell notice.
