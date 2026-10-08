@@ -1,17 +1,28 @@
 id: B209
 title: "Tell the person on their device when a purge the server refused brings a note back"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2.1
+abstract: >-
+  A note the person deleted forever, or that the trash purged after its window, can come back on their phone with no word why: the server refused the delete because another device changed the note first, and the core fetches it back. The person expected that content gone, so a silent return breaks what the app promised them. Decided in RFC001 (option B): the core raises an event where it maps the refusal, and the shell shows a short in-session note with a link to the note. Temporary failures retry and never bring a note back, so they show nothing.
+components:
+  - core
+  - mobile
+depends_on:
+  - B182
+  - B187
+impact: 6
+confidence: 8
+ease: 6
+ICE: 288
+evidence_confidence: 7
+consistency: 7
+derives_from:
+  - ADR-0013
 created: 2026-10-08
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 6
+ai_confidence_reason: >-
+  The refusal path and its two causes are B182's, tested on the host;
+  the shape (one event with a reason, toast in the shell) is the RFC001
+  review's reading of that code, not run. The 400 re-queue is a
+  default for the preparer to check against the fork refetch.
