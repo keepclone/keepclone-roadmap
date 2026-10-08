@@ -1,13 +1,79 @@
 id: RFC005
 title: "Does the note-is-back notice need a reason, when only one refusal brings a note back?"
-why:
-signals: []
+why: >-
+  RFC001's answer says the event behind the "a deleted note is back"
+  notice carries a reason that tells the server's two refusals apart
+  (409 and 400), that the 409 gets a wording, and that the 400 is sent
+  again after the fetch it owes. B209's preparer read the code at
+  f9a6ec26: this client never sends a delete the server answers with
+  400, and sending a refused delete again after a fetch would wipe a
+  restore the fetch brought, the loss B182 fixed. Building the verdict
+  as written builds a path no one reaches and one that loses data;
+  departing from it changes an answer the maintainer accepted.
+signals:
+  - rule-broken
+  - hard-to-undo
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - B209
+blocks:
+  - B209
+related:
+  - RFC001
+  - ADR-0013
+  - B182
+options:
+  - key: A
+    summary: >-
+      The event names the notes that came back and carries no reason.
+      The server has one refusal that brings a note back (409, the
+      record changed under the delete), and the fork case is that same
+      refusal, so the one wording ("changed on another device, so it is
+      back") is true everywhere it shows. No delete is sent again. A
+      400 stays as B182 left it: the record is forgotten as taken.
+    gains: >-
+      No field that always holds one value, no re-send that can wipe a
+      restore, one wording. A later cause adds the field then.
+    costs: >-
+      Departs from RFC001's answer in two words ("carries the reason",
+      "re-queued"). Adding a reason later is a message change.
+  - key: B
+    summary: >-
+      The event carries a reason field with one value today
+      (ChangedElsewhere), so the bindings and the shell already have the
+      place a second cause would fill. No re-send; a 400 stays as B182
+      left it.
+    gains: >-
+      Keeps RFC001's "carries the reason" word for word; a second cause
+      is a new value, not a new field.
+    costs: >-
+      A type with one value that the shell switches on nothing; a
+      field named for a distinction that does not exist today.
+  - key: C
+    summary: >-
+      Make the 400 a refusal that fetches the note back too, with its
+      own reason and its own wording, as RFC001's answer reads.
+    gains: >-
+      Nothing the answer named is dropped.
+    costs: >-
+      Builds a path this client never reaches (its deletes always name
+      a sequence of at least 0). The reason must survive a stop between
+      refusal and fetch, so it is stored: migration step 0011, for an
+      answer that does not occur. The re-send RFC001 asked for is not
+      built under any option: it loses data.
+recommendation: A
+reviewers:
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
