@@ -189,3 +189,15 @@ option changes what the server sees.
 5. One task waits: D030, a v2.1 docs task (ease 9, impact 2). A week of
    waiting keeps one false clause in ADR-0013 for that week and holds
    nothing else on the board; the cost of waiting is small.
+
+### lead's note 2026-10-08
+
+The engineering review is right that the Background leaves out
+ADR-0023's revision of 2026-09-16, which says the seam (one handler
+per domain, behind one gateway) is unchanged by the move into the Rust
+core. Option A's premise that the ADR was written for the old client's
+layering is therefore only half true: the ADR was re-affirmed for the
+core. If A is chosen, its revision must replace that 2026-09-16 claim,
+as the engineering answer says, not add to it. The vision comment in
+00-meta.yml is corrected in the vision answers above: the server reads
+the wire kind to compact by it; it stays blind to content.

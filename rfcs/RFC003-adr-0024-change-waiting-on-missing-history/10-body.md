@@ -254,3 +254,14 @@ penalise the person for using a second client or restoring a backup.
 Verdict: accept. B takes the cheaper risk for two reads and one
 revision more than A, and the wait costs little while B187 and T089
 are open.
+
+### lead's note 2026-10-08
+
+The user review says B147 claims edits go out today. The lead checked
+B147's plan: its V4 row and its code map say that today an outbox row
+behind a waiting row is held (`seal.rs` `gate_hold`,
+frozen-by-quarantine), so the RFC's "edits stop leaving the device" is
+today's behaviour, and B147's "edits keep reaching the other devices"
+describes option B. The 2026-10-07 paragraph above, which says no
+perspectives existed, describes that day; the four reviews below it
+came after RFC004 added the files.
