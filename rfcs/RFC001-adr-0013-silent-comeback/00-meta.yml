@@ -69,7 +69,10 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-08
+    comment: |
+      Under A nothing is lost and the note returns because of a restore or edit made on the same account, with no notice, as in Keep. B's notice would also fire after the trash's sweep for a note the person did not touch, which they cannot predict or act on.
   - perspective: vision
     kind: agent
     role: optional
