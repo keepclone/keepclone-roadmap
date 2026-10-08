@@ -1,13 +1,68 @@
 id: RFC004
 title: "Which three perspectives review an RFC, and what does each ask?"
-why:
-signals: []
+why: >-
+  An agent reviews an RFC from the perspectives its reviewer rows
+  name, each read from doc/perspectives/<name>.md in the repository.
+  keepclone has no such file, so RFC001, RFC002 and RFC003 reached the
+  maintainer with their agent rows pending and no second reader. What
+  a perspective asks decides what every later review looks for, so the
+  first set is a decision about the product and needs the maintainer.
+signals:
+  - direction
 state: draft
 tasks: []
 blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+related:
+  - RFC001
+  - RFC002
+  - RFC003
+  - P001
+  - ADR-0001
+options:
+  - key: A
+    summary: >-
+      Three files, drafted by the lead on branch
+      doc/perspectives-first-set at keepclone 3094bab6: vision (one
+      person's notes on their own devices, a blind server, Keep as the
+      measure, sharing, web and Keep import on the road, collaborative
+      editing, scale and hosting not), user (a former Keep user on a
+      phone, often offline, who loses trust when a note goes missing
+      or comes back), engineering (rules in the core, slices and
+      records touched, a host test that can fail, the cost of going
+      back). Three questions for vision, four each for the others.
+      The maintainer corrects the wording, the vision above all, before
+      the accept.
+    gains: >-
+      RFC001 to RFC003 and every later RFC get an agent review from
+      three stances; the questions are short enough to read every time.
+    costs: >-
+      Three files to keep true as the product moves; each change is an
+      RFC of its own.
+  - key: B
+    summary: >-
+      The four files of cairn's fixture project copied as they are,
+      cost included, and adjusted later as reviews show what they miss.
+    gains: >-
+      No drafting; a review runs today.
+    costs: >-
+      The questions are a generic notes app's: nothing about Keep as
+      the measure, the blind server, offline, or the core and shell
+      split. A cost file for a product nobody runs for others asks
+      about monthly storage and traffic.
+  - key: C
+    summary: >-
+      No perspective files: RFCs stay a question to the maintainer
+      alone, with no agent rows.
+    gains: >-
+      Nothing to maintain.
+    costs: >-
+      Every RFC's options and recommendation are the lead's alone, read
+      by no one before the maintainer.
+recommendation: A
+reviewers:
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
