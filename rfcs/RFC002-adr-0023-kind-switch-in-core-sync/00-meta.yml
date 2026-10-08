@@ -65,6 +65,18 @@ reviewers:
     kind: agent
     role: optional
     verdict: pending
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: vision
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: cost
+    kind: agent
+    role: optional
+    verdict: pending
   - perspective: maintainer
     kind: human
     role: required
