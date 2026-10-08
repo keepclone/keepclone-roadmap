@@ -1,13 +1,53 @@
 id: RFC006
 title: "May T115 drop the word gateway from ADR-0038's component diagram?"
-why:
-signals: []
+why: >-
+  T115 (RFC002, option A) revises ADR-0023 to say the core has one
+  sync engine over two record classes and no gateway between features
+  and sync. ADR-0038's component diagram lists the core's sync slice as
+  "gateway, engine, outbox, rungs, quarantine, rejoin, blobs". After
+  T115 that word names nothing in the core. ADR-0038 holds preference
+  claims, so doc/adr/00-RULES.md makes any edit to it the maintainer's,
+  and RFC002 authorised ADR-0023 only.
+signals:
+  - rule-broken
 state: draft
-tasks: []
+tasks:
+  - T115
 blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+related:
+  - RFC002
+  - ADR-0023
+  - ADR-0038
+options:
+  - key: A
+    summary: >-
+      T115's commit drops "gateway, " from that one diagram line in
+      ADR-0038, with no Revisions entry and no revised date: a word in
+      a component list, not a change of reasoning.
+    gains: >-
+      The diagram matches the code and ADR-0023 in the same commit
+      that changes both; no reader finds a part that does not exist.
+    costs: >-
+      An edit to a record with preference claims, by an agent, on the
+      maintainer's word given here rather than in RFC002.
+  - key: B
+    summary: >-
+      Leave ADR-0038 as it is. T115's ADR-0023 revision names the line
+      and says how to read the word there.
+    gains: >-
+      No edit to ADR-0038.
+    costs: >-
+      A diagram that lists a part the core does not have, explained in
+      another record.
+recommendation: A
+reviewers:
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
