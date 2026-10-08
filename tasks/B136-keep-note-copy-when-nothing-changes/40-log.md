@@ -1,0 +1,1 @@
+- 2026-10-09 lead: readied after reading the veto table, Boundaries and Definition of done. V1 to V6 are the lead's defaults, not reviewed; V2 folds in the read-only and pulled-note cases the preparer found at the same line. Core only; rebases onto T115 (engine.rs) and B183 (account/notes.rs, application_sync.rs).
