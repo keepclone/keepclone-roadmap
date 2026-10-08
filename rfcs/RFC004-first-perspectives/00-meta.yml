@@ -9,7 +9,7 @@ why: >-
   first set is a decision about the product and needs the maintainer.
 signals:
   - direction
-state: draft
+state: proposed
 tasks: []
 blocks: []
 related:
