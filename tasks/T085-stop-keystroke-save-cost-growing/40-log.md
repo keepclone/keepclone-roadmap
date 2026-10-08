@@ -1,0 +1,1 @@
+- 2026-10-09 lead: readied after reading the veto table, Boundaries and Definition of done. V1 to V7 are the lead's defaults, not reviewed. The phone run (V4) needs the maintainer's word for the S23 that day; until then the task is not launched. H1 becomes an RFC only if the phone figure is over V2's 2 ms.
