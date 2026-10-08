@@ -75,7 +75,10 @@ reviewers:
   - perspective: vision
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-08
+    comment: |
+      B keeps the server blind and adds nothing it must read; unlike A it does not stop a note syncing because a second client or a restored backup touched it. The RFC should say why Delete forever must be refused (B147 has it).
   - perspective: cost
     kind: agent
     role: optional

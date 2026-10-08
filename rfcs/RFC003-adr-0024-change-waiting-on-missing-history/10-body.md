@@ -163,3 +163,44 @@ Sources beyond the RFC: ADR-0024, and B147's description and plan
 
 Verdict: accept. B keeps its rule in one core slice, behind one named
 read, and C3 on the host catches it built as A.
+
+### vision (agent) 2026-10-08
+
+1. Server blind, keys on the device, under B. Yes. B sends the same
+   encrypted deltas the note sends today; the server learns nothing
+   new. The report the sync screen offers is ADR-0024 §9's detail
+   (record id, seq, kind, error type), which carries no payload. The
+   remedy is decided on the device; a server-side check was rejected
+   in B147 because the server cannot read the content it would have to
+   check (ADR-0001). A and C keep the server equally blind.
+2. Departures from Keep, and their reasons. Keep has no state where a
+   note waits on history it lacks.
+   - A departs twice: the person's edits stay on one device, and the
+     note is marked. The RFC's reason is that no rule changes, which is
+     a reason about the project, not about the person.
+   - B departs once: the note is marked and Delete forever is refused.
+     The reason the mark exists is stated (the history is gone from the
+     server and no client can supply it). Why Delete forever has to be
+     refused rather than allowed is not stated in the RFC; it is in
+     B147 (the delete names a seq below the waiting row, and the server
+     refuses it). The RFC would be clearer with that sentence.
+   - C departs by staying silent, with no reason beyond "no work".
+3. Lock-in. One of the three producers is "another client". Under A,
+   a note touched by a second app stops sending this device's edits,
+   so using another client with the same account costs the person
+   their sync for that note. That makes A a small push toward one app.
+   A server restored from an older backup is the second producer; it
+   is the normal way to move or recover a self-hosted server, and A
+   freezes notes after it where B does not. B ties the person to
+   nothing. Leaving with one's notes is the same under all three:
+   this device's own copy of the note stays readable.
+4. A fair hosted service. Not relevant to the choice in the main: no
+   option makes the operator read content or link it to a person. One
+   difference: under B, as today, every edit to such a note is one
+   more delta the server stores, because no checkpoint trims it until
+   the writer checkpoints. That storage is the same for a hosted and a
+   self-hosted server, and it is bounded by the writer's next
+   checkpoint, not by the operator.
+
+Verdict: accept. B keeps the server blind and, unlike A, does not
+penalise the person for using a second client or restoring a backup.
