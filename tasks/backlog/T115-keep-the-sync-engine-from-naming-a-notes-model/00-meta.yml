@@ -1,17 +1,26 @@
 id: T115
 title: "Keep the sync engine from naming a note's model"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E01
+milestone: v2.1
+abstract: >-
+  The core's sync crate asks "is this a note?" in six files and opens a note's document in three (its picture addresses, its index entry, its copy), and matches the labels and devices records by name in a seventh. That is the knowledge of other domains the old client's rule (ADR-0023) kept out of sync, and it grows unchecked. Decided in RFC002 (option A with the engineering fold): the class questions move onto RecordType in one place, the note reads go behind functions of the document crate, and ADR-0023 is revised in the same commit to say the core has one engine over two record classes. No behaviour changes; a developer reading sync then finds no model in it.
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 8
+ease: 6
+ICE: 192
+evidence_confidence: 8
+consistency: 8
+derives_from:
+  - ADR-0023
+  - ADR-0038
 created: 2026-10-09
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 7
+ai_confidence_reason: >-
+  The sites are read at main f9a6ec26 by grep and quoted in RFC002;
+  the fold is the engineering review's reading, not run. The risk is a
+  slip at a call site in apply.rs, fork.rs or blobs.rs; the sync
+  engine's host tests cover those paths and must pass unchanged.
