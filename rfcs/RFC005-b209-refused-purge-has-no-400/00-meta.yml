@@ -13,7 +13,7 @@ why: >-
 signals:
   - rule-broken
   - hard-to-undo
-state: draft
+state: proposed
 tasks:
   - B209
 blocks:
@@ -35,8 +35,8 @@ options:
       No field that always holds one value, no re-send that can wipe a
       restore, one wording. A later cause adds the field then.
     costs: >-
-      Departs from RFC001's answer in two words ("carries the reason",
-      "re-queued"). Adding a reason later is a message change.
+      Departs from RFC001's answer in "the event carries the reason".
+      Adding a reason later is a message change.
   - key: B
     summary: >-
       The event carries a reason field with one value today

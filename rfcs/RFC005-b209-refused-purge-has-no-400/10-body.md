@@ -43,9 +43,12 @@ comes back. Sending the delete again after the fetch would purge
 whatever the fetch brought, including a restore the laptop made that
 the phone never showed. That is the loss B182 closed.
 
-Why it is an RFC. The maintainer accepted RFC001's answer with those
-words in it. Dropping the reason field and the re-send is a change to
-an accepted answer, so it is not the lead's to make. B209 is prepared
+Why it is an RFC. The maintainer's own row on RFC001 reads "re-queue
+by default, with a second wording as the fallback if that is not
+safe", so dropping the re-send follows that fallback; the second
+wording would be for the 400, which never comes, so there is nothing
+for it to say. What departs from the accepted answer is "the event
+carries the reason", and that is not the lead's to drop. B209 is prepared
 for option A and held at backlog until this is answered.
 
 # Discussion
