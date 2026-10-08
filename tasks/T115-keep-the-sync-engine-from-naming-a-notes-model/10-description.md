@@ -23,23 +23,40 @@ shape to the reviewers and trusted the engineering perspective, which
 the other three accepted with conditions (under `# Reviews` and the
 lead's notes in the RFC).
 
-The sites, at main f9a6ec26, `core/crates/keepclone-sync/src`:
+The sites, at main c26b89cd (f9a6ec26 plus D030's ADR-0013 edit; no
+code between them), `core/crates/keepclone-sync/src`, test modules
+left out. The full list with line numbers is in `30-plan.md`:
 
 ```yaml
-class_questions (record_type == RecordType::Note.wire_name()):
-  apply.rs:        compact_due only for notes
+class_questions (a type compared with RecordType::Note):
+  apply.rs:        three: a note never cuts (behind-checkpoint hold);
+                   a note forks where an account record rebuilds;
+                   compact_due only for notes
   store.rs:        await_reread, an absence is no delete for a singleton
-  fork.rs:         only notes fork when deleted elsewhere
+  fork.rs:         three: only notes fork when deleted elsewhere; the
+                   held answer and the copy's row name the note type
   checked.rs:      is this a live note
   blobs.rs:        only notes name pictures
+  note_index.rs:   two SQL statements filter on the string 'note'
   header.rs:       the enum and its wire names (stays)
-note_reads (the document crate's Note opened in sync):
-  note_index.rs:   the whole Note into the side table
-  blobs.rs:        the note's picture addresses
-  fork.rs:         the copy note is built here
+note_reads (a note's registers and attachments read or written in sync):
+  note_index.rs:   the picture addresses of a document and of a Note
+  fork.rs:         the copy's addresses, its trash check, its marks
+                   (forked_from, copy_cause, rank), the rank above
+                   every note, and its pictures written again in order
 by_name:
-  account_records.rs:230: Labels and Devices matched to settings pointers
+  account_records.rs: Labels and Devices matched to settings pointers
+                   (and republished by name); the merge picks the
+                   labels or devices view by name
 ```
+
+Decided in preparation (defaults the maintainer may veto, `30-plan.md`
+"Open to veto"): the reads sync hands the facade —
+`CheckedWrite::note`, `note_meta`, `notes` and `HeldNote` — keep the
+document crate's `Note`, `MetaKey` and `MetaValue` in their signatures,
+because the sync crate's own tests call them and no test may change;
+sync passes those values through and reads nothing in them. A record's
+`updated_at` is a property every document has, not a note field.
 
 The fold, as the engineering review put it: a single place in sync
 answers the class questions, as methods on `RecordType` (`is_many`,
@@ -65,15 +82,19 @@ test observes changes.
 
 # Acceptance Criteria
 
-- No `Note` field, no `Note` type and no kind string ("note",
-  "labels", "devices", "settings") appears in `keepclone-sync` outside
-  `header.rs`'s `RecordType`; a toolbox row names the grep, and the
-  grep can fail.
+- Outside `header.rs` and its test modules, `keepclone-sync`'s source
+  names no kind as a string ("note", "labels", "devices", "settings",
+  in Rust or in SQL), reads or writes no note register or attachment,
+  and compares no record's type with a named kind; only the
+  type-to-document mapping in `records.rs` and `engine.rs` names a
+  kind's variant. The facade's pass-through reads keep their
+  signatures (Context). A toolbox row names the grep, and the grep can
+  fail.
 - The class questions are methods on `RecordType`, each with a one-line
-  reason; the six sites call them.
-- The three note reads call functions of `keepclone-document`; the
-  labels and devices match in `account_records.rs` goes through
-  `RecordType` too.
+  reason; every class-question site in the inventory calls them.
+- The note reads and writes call functions of `keepclone-document`;
+  both labels-and-devices matches in `account_records.rs` go through
+  `RecordType` and the type-to-document mapping too.
 - Every existing core test passes with no assertion changed; a test
   edit in the diff is a review finding. `cargo clippy --all-targets --
   -D warnings` clean; `cairn arch check` clean.

@@ -1,6 +1,6 @@
 id: T115
 title: "Keep the sync engine from naming a note's model"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.1
 abstract: >-
@@ -10,17 +10,18 @@ components:
 depends_on: []
 impact: 4
 confidence: 8
-ease: 6
-ICE: 192
-evidence_confidence: 8
+ease: 5
+ICE: 160
+evidence_confidence: 9
 consistency: 8
 derives_from:
   - ADR-0023
   - ADR-0038
 created: 2026-10-09
-ai_confidence: 7
+ai_confidence: 4
 ai_confidence_reason: >-
-  The sites are read at main f9a6ec26 by grep and quoted in RFC002;
-  the fold is the engineering review's reading, not run. The risk is a
-  slip at a call site in apply.rs, fork.rs or blobs.rs; the sync
-  engine's host tests cover those paths and must pass unchanged.
+  Grounded at main c26b89cd: every site read and listed in the plan, a
+  draft of the gate run on today's tree. Eleven defaults wait on the
+  maintainer's veto (30-plan.md), V1 among them, which narrows AC1 so
+  that no test changes; H1 (one word in ADR-0038) is held. Their
+  reading raises it to 5.
