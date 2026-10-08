@@ -10,7 +10,7 @@ why: >-
 signals:
   - rule-broken
   - users-affected
-state: proposed
+state: accepted
 tasks:
   - B147
 blocks:
@@ -96,4 +96,19 @@ reviewers:
       B
     recorded_by: lead (agent1 session), the maintainer's chat word of 2026-10-09 after the options were read back
 answer:
-becomes_artifact: []
+  chosen: B
+  rationale: >-
+    The freeze exists so a checkpoint cannot let the server drop
+    history a waiting row still needs; a delta drops nothing, so
+    sending deltas while the row waits costs the server nothing and
+    keeps the person's edits from being held on one device for ever.
+    The note stays set aside, named on the sync screen, Delete forever
+    refused with its reason; only the checkpoint and the trimming stay
+    off. All four agent perspectives accepted B; the engineering
+    review adds that the ADR-0024 revision must name both lifted parts
+    of the freeze, the outbox gate and the inbound order. B147 is the
+    work, prepared for B.
+  date: 2026-10-09
+becomes_artifact:
+  - B147
+  - ADR-0024
