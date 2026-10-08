@@ -1,6 +1,6 @@
 id: T089
 title: "Test two paths for downloaded changes that wait on missing history"
-status: in-progress
+status: review
 epic: E01
 milestone: v2.1
 abstract: >-
