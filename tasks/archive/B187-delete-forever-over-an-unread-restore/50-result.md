@@ -4,15 +4,15 @@
 
 Committed under the lead's passed-on permission, on
 `fix/B187-delete-forever-over-an-unread-restore`, cut from main
-`f9a6ec26`. Tip: `ee31a1dc`.
+`f9a6ec26`. Tip: `4c3c7f6b66ecce41c3f8e5078fb11106d83f958a`.
 
 ```text
-b5d8d2b4 fix(notes): keep a note in the trash while another device's change is unread
+46ede88e fix(notes): keep a note in the trash while another device's change is unread
          (Closes B187: the core gate, the message, the bindings, the core
          tests, application-api.md, deletion.md, ADR-0024)
-c702ac18 fix(notes): say why a note changed elsewhere was not deleted forever
+c1407b64 fix(notes): say why a note changed elsewhere was not deleted forever
          (B187 in the body: the shell's sentences, their tests, notes-list.md)
-ee31a1dc fix(editor): say why delete forever from the editor left the note
+4c3c7f6b66ecce41c3f8e5078fb11106d83f958a fix(editor): say why delete forever from the editor left the note
          (B187 in the body: review round 1's finding)
 ```
 
@@ -138,9 +138,9 @@ bindings:
     (B187-md5-1.txt, B187-md5-2.txt); mobile/.fvmrc unchanged
   'randomly pick one': only the four known names (Account, Enrolment,
     Storage, SecureStore); the perl filter prints nothing
-  (all on c702ac18; ee31a1dc changes no file under core/, so the core
+  (all on c1407b64; 4c3c7f6b66ecce41c3f8e5078fb11106d83f958a changes no file under core/, so the core
   gate was not run again)
-mobile, at ee31a1dc:
+mobile, at 4c3c7f6b66ecce41c3f8e5078fb11106d83f958a:
   fvm dart format .: 0 changed (B187-format2.txt)
   fvm flutter analyze: no issues (B187-analyze2.txt)
   fvm flutter test: 1870 passed, all (B187-flutter-test2.txt)

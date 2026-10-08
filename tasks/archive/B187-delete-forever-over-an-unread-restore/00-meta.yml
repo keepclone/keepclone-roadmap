@@ -1,6 +1,6 @@
 id: B187
 title: "Stop Delete forever wiping out a restore this device cannot read yet"
-status: review
+status: done
 epic: E09
 milestone: v2.1
 abstract: >-

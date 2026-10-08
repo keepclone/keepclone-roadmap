@@ -147,3 +147,38 @@ exit: back
   issues; `fvm flutter test` 1870 passed (B187-flutter-test2.txt).
 
 Branch tip: `ee31a1dc`.
+
+## Review round 2, 2026-10-09
+
+Reviewer, same worktree, detached at `ee31a1dc`. Outputs prefixed
+`B187-review-r2-`.
+
+```yaml
+finding_1_editor_silence: closed
+  by: >-
+    note_editor_screen_test.dart "Delete forever refused over a change
+    this device cannot read closes the editor, and the screen beneath
+    says why": one DeleteForever sent, the editor gone, the sentence
+    shown. With `_asked`'s new branch disabled, that test fails and no
+    other test in the file does (+114 -1); restored
+scope: >-
+  git diff c702ac18..ee31a1dc touches only mobile/ (lib, test, doc);
+  --stat -- core is empty, so the core gate was not re-run
+checks:
+  fake core: DeleteForever answered Reply.done() through the default
+    arm before; the new arm answers the same when unset
+  WayOutAnswer: every switch handles unreadChange; the == uses
+    (trashIt, restore) are unaffected
+  shared constant: the trash list's three round-1 tests pass
+    (trash_view_test.dart, 48 passed)
+  cairn arch check: no findings; say_why_disabled.dart is already a
+    declared port from list to editor (list/meta.yml)
+  narration: none in added lines
+gate:
+  fvm dart format .: 221 files, 0 changed
+  fvm flutter analyze: no issues
+  fvm flutter test: 1870 passed
+exit: accept
+```
+- 2026-10-09 lead: review round 2, exit accept, 0 findings, no signal; the reviewer ran every probe. Rebased onto 8d66d51a (D030, T089; no shared file); both gates re-run by the lead, see below.
+- 2026-10-09 lead: rebased tip 4c3c7f6b; core: fmt clean, clippy clean, cargo test --no-fail-fast 1548 passed, 0 failed, 55 ignored (keepclone target); mobile: format 0 changed, analyze no issues, flutter test 1870 passed. Run by the lead in agent1.
