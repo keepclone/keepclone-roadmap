@@ -19,14 +19,15 @@ later review looks for.
 # Discussion
 
 The drafts under option A are on branch `doc/perspectives-first-set`
-in keepclone, commit 3094bab6, three files:
+in keepclone, three files:
 
-- `doc/perspectives/vision.md`: drawn from `doc/prototype.md` (what
-  this is, out of scope, planned, business model) and the repository's
-  rule that Keep is the reference. It is the one file only the
-  maintainer can confirm: whether Keep is the default and a departure
-  needs a reason, and whether a hosted service stays outside the
-  vision.
+- `doc/perspectives/vision.md`: first drawn from `doc/prototype.md`,
+  then reworded on the maintainer's words of 2026-10-08: the vision is
+  data sovereignty, open source and a fair business model; a hosted
+  service is in it; several people editing one note is built and in
+  scope; sharing between accounts is a maybe. `doc/prototype.md` still
+  lists collaborative editing as out of scope and a hosted service as
+  not planned, and follows once this is accepted.
 - `doc/perspectives/user.md`: a former Keep user on a phone, often
   offline, sometimes with a second device; the questions ask what they
   see, what can be lost or come back, what they must learn, and what

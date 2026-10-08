@@ -22,16 +22,15 @@ options:
   - key: A
     summary: >-
       Three files, drafted by the lead on branch
-      doc/perspectives-first-set at keepclone 3094bab6: vision (one
-      person's notes on their own devices, a blind server, Keep as the
-      measure, sharing, web and Keep import on the road, collaborative
-      editing, scale and hosting not), user (a former Keep user on a
-      phone, often offline, who loses trust when a note goes missing
-      or comes back), engineering (rules in the core, slices and
-      records touched, a host test that can fail, the cost of going
-      back). Three questions for vision, four each for the others.
-      The maintainer corrects the wording, the vision above all, before
-      the accept.
+      doc/perspectives-first-set in keepclone: vision (data
+      sovereignty, open source with a fair business model, a hosted
+      service included, Keep as the measure, several people on one
+      note in, sharing a maybe, scale not a goal; wording from the
+      maintainer on 2026-10-08), user (a former Keep user on a phone,
+      often offline, who loses trust when a note goes missing or comes
+      back), engineering (rules in the core, slices and records
+      touched, a host test that can fail, the cost of going back).
+      Four questions each.
     gains: >-
       RFC001 to RFC003 and every later RFC get an agent review from
       three stances; the questions are short enough to read every time.
