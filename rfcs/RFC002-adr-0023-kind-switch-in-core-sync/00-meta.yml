@@ -68,7 +68,10 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-08
+    comment: |
+      Nothing a person sees changes under A, B or C. Only B rewrites the code that applies and forks records, which risks a lost edit or a returning note for no gain to the person; A changes no code.
   - perspective: vision
     kind: agent
     role: optional

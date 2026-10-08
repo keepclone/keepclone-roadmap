@@ -56,3 +56,27 @@ No agent review was recorded on 2026-10-07: `roady rfc perspective`
 needs `doc/perspectives/<name>.md` in the repository, and keepclone
 has none (RFC001 hit the same). The agent row stays pending; the
 question goes to the maintainer as the required reviewer.
+
+### user (agent) 2026-10-08
+
+1. Under A, B and C the person sees and does nothing different. A and
+   C change only records. B changes how the sync crate hands a record
+   to its owner, and its result on the wire and on screen is meant to
+   stay the same. The app has nothing new to tell the person under any
+   option.
+2. Under A and C nothing can be lost or come back, because no code
+   changes. Under B the refactor rewrites the code that applies and
+   forks records (`apply.rs`, `fork.rs`). A mistake there could lose an
+   edit or bring back a deleted note on a second device. The sync
+   engine's tests and the `live_sync` checks would have to catch it.
+   B is the only option with this risk, and it buys the person nothing.
+3. Under A the sync state and the failure messages stay exactly as
+   built today. The option changes no state the person sees and no
+   message. Not relevant beyond that, because A touches only text in
+   two records.
+4. No option asks the person to learn or decide anything. No option
+   does anything behind their back. The question is internal to the
+   code and its records.
+5. Not relevant: Google Keep has no equivalent of this choice. It is
+   about how this project's records describe its own code, and Keep's
+   behaviour is the same reference under A, B and C.
