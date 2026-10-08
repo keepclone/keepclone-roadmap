@@ -87,7 +87,8 @@ test observes changes.
   in Rust or in SQL), reads or writes no note register or attachment,
   and compares no record's type with a named kind; only the
   type-to-document mapping in `records.rs` and `engine.rs` names a
-  kind's variant. The facade's pass-through reads keep their
+  `RecordType` variant (an `Edited` variant, which types an edit by
+  its document, is named where that edit is handed in). The facade's pass-through reads keep their
   signatures (Context). A toolbox row names the grep, and the grep can
   fail.
 - The class questions are methods on `RecordType`, each with a one-line

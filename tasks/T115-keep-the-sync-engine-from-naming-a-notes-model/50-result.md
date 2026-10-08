@@ -2,8 +2,9 @@
 
 Branch `refactor/T115-keep-the-sync-engine-from-naming-a-notes-model`,
 cut from 8d66d51a, one commit, tip
-**bb2722551b42593b3816378003329c1279ef85ca**. Under a lead: the lead
-ran `ready` and `start`, holds `roady task review` and the store
+**77c4783d97fbd99e71217bd07246ccb177da666f** (review round 1's two
+text findings folded in with `git commit --amend`). Under a lead: the
+lead ran `ready` and `start`, holds `roady task review` and the store
 commit, and gave permission to commit on the task branch.
 
 ## Commit
@@ -50,14 +51,17 @@ AC1_no_kind_named_outside_header:
   can_fail: yes, each lists hits on the base
   note: the facade's pass-through reads keep Note, MetaKey and
         MetaValue in their signatures (V1); no `MetaKey::` or
-        `MetaValue::` path is left in sync's non-test source
+        `MetaValue::` path is left in sync's non-test source. A
+        `RecordType` variant is named only in records.rs and engine.rs;
+        an `Edited` variant is named where an edit is handed in
+        (account_records.rs, checked.rs), as AC1 now says
 AC2_class_questions_on_RecordType:
   evidence: header.rs gains ALL, MANY, NAMED_BY_SETTINGS, is_many,
             absence_is_delete, cuts, forks, compacts_to_horizon,
             names_pictures, adopted_id, each with its reason; every
             inventory site calls one (P3 above is empty); the new
             tests/record_type.rs pins every answer for all four types
-  can_fail: record_type.rs fails if any method flips for one type
+  can_fail: mutation (a) below
 AC3_note_reads_through_document_crate:
   evidence: fork.rs, note_index.rs and blobs.rs call
             attachment_hashes, is_trashed, rank, rank_before_all,
@@ -73,17 +77,16 @@ AC4_existing_tests_unchanged:
             added files (copy.rs +205, record_type.rs +99) and nothing
             else; --diff-filter=M lists no test file; every src hunk in
             a file with a test module sits above its #[cfg(test)]
-  cargo_test: 95 binaries, 1563 passed, 0 failed, 55 ignored
-              (T115-test-1.txt), a_tick_costs_the_same_late_in_a_session
-              passed in it
-  clippy: clean (T115-clippy-2.txt)
-  arch_check: no findings (T115-arch-check.txt)
+  cargo_test: see Tests
+  clippy: clean
+  arch_check: no findings
 AC5_ADR_0023_revision:
   evidence: new 2026-10-09 entry at the top of ## Revisions, saying it
             replaces the 2026-09-16 entry; r6 added; header.rs in binds;
-            revised gains 2026-10-09; names the gate. records.md,
+            revised gains 2026-10-09; names the gate and every other
+            record using the old client's words. records.md,
             core/doc/slices/sync/sync.md and meta.yml follow
-  adr_check: no findings (T115-adr-check.txt)
+  adr_check: no findings
 AC6_D030_not_this_task: ADR-0013 untouched
 ```
 
@@ -123,32 +126,55 @@ docs: ADR-0023, doc/architecture/records.md, doc/toolbox.md (the gate's
 
 ## Tests
 
+On the amended tip 77c4783d:
+
 ```yaml
-cargo fmt --check: clean (T115-fmt-2.txt)
-cargo clippy --all-targets -- -D warnings: clean (T115-clippy-2.txt)
-cargo test --no-fail-fast: 1563 passed, 0 failed, 55 ignored (T115-test-1.txt)
-  the record_type.rs file was edited for clippy after that run and run
-  again alone: 7 passed (T115-test-record-type.txt)
-cairn arch check: no findings
-cairn adr check: no findings
+cargo fmt --check: clean (T115-fmt-3.txt)
+cargo clippy --all-targets -- -D warnings: clean (T115-clippy-3.txt)
+cargo test --no-fail-fast: 95 binaries, 1563 passed, 0 failed,
+  55 ignored (T115-test-2.txt)
+cairn arch check: no findings (T115-arch-check-2.txt)
+cairn adr check: no findings (T115-adr-check-2.txt)
 the gate's three greps: empty on the branch, 2/15/15 hits on the base
 ```
 
 All outputs are in the scratchpad given by the lead, prefixed `T115-`.
 
+## Mutations
+
+Each run alone, the file restored after (outputs `T115-mutation-*.txt`).
+
+```yaml
+a_absence_is_delete_true_for_labels:
+  cargo test -p keepclone-sync --no-fail-fast: one red,
+    record_type.rs::only_a_note_is_many_forks_compacts_names_pictures_and_dies_by_absence
+  note: no existing test went red; only the new test sees it
+b_no_commit_per_entry_in_rewrite_attachments:
+  cargo test -p keepclone-sync --no-fail-fast: every test green,
+    attachments.rs's fork and re-seal tests and notes.rs's copy tests
+    included. A finding for the reviewer: the plan's Risks said those
+    tests show it; they do not
+  cargo test -p keepclone-document --no-fail-fast: one red,
+    copy.rs::a_rewrite_writes_each_entry_back_in_a_commit_of_its_own
+```
+
 ## Documentation
 
-- ADR-0023: the revision (V9), naming ADR-0024 §6, 0026 §5, 0027 §3,
-  ADR-0033's gateway carrying a colour twice, ADR-0034's
-  `RecordGateway.unknownFieldsIn` (the lead's addition) and ADR-0038's
-  `sync: gateway` line.
-- Left alone: ADR-0038 (H1, RFC006 unanswered), ADR-0013, 0016, 0018,
-  0024, 0026, 0027, 0030, 0033, 0034 (V10); `core/doc/architecture/sync.md`
-  (no sentence became false; T089's trap untouched); `document.md`'s
-  import yaml.
+- ADR-0023: the revision (V9). Its sentence on other records names
+  every one that speaks of the old client's gateway, handler, registry
+  or routing seam: ADR-0016, 0018, 0024 §6, 0026 §5, 0027 §3, 0030,
+  0033, 0034 and ADR-0038's `sync: gateway` line. ADR-0025's "registry"
+  (the backend's slice registry) and the ADR index are not about the
+  old client.
+- Left alone: every ADR but 0023 (V10; ADR-0038 is H1, RFC006
+  unanswered); `core/doc/architecture/sync.md` (no sentence became
+  false; T089's trap untouched); `document.md`'s import yaml.
 - `core/doc/slices/sync/sync.md`: the sentence that listed `MetaKey` and
   a copy's `forked_from` among what the engine reads had become false;
-  rewritten, and the new rule paragraph added.
+  rewritten, and the new rule paragraph added. It says the mapping in
+  `records.rs` and `engine.rs` is the one place a `RecordType` variant
+  is named, and an `Edited` variant is named where an edit is handed in.
+  AC1 in `10-description.md` says the same.
 
 ## Deviations from the plan
 
@@ -166,6 +192,8 @@ All outputs are in the scratchpad given by the lead, prefixed `T115-`.
 
 - If RFC006 is answered yes: drop `gateway, ` from ADR-0038:244 and the
   clause naming it from ADR-0023's 2026-10-09 entry (the lead's).
+- Mutation (b): no sync test sees the copy's per-entry commits; only
+  the document crate's new test does.
 - Noticed: the third grep skips `records.rs` and `engine.rs` whole, so
   a kind named elsewhere in those two files is not caught; the toolbox
   row says so.

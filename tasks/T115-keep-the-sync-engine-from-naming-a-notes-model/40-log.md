@@ -105,3 +105,13 @@ not_run:
   - 20 repeated runs: not needed; both new test files use fixed ids.
 ```
 - 2026-10-09 lead: review round 1, exit back, 2 findings (both low, text: the revision's sentence naming other records is incomplete; the sync slice page's "one place a kind's variant is named" is false), no signal. The reviewer could not run its mutation probes: the harness refused its builds into the shared target; the executor runs them in round 2 and records the output.
+
+## Review round 2 (executor)
+
+- F1: ADR-0023's 2026-10-09 entry now also names ADR-0016 (`RecordGateway.markDirty` and its assembler), ADR-0018 (the gateway and `RecordHandler` in its revisions) and ADR-0030's routing seam. A sweep of `doc/adr/*.md` for gateway, registry, "routing seam" and RecordHandler finds, outside ADR-0023: 0016, 0018, 0024, 0026, 0027, 0030, 0033, 0034, 0038, all named now; 0025 (its "registry" is the backend's slice registry, not the old client) and README.md (ADR-0023's own title in the index) are left out on purpose. No other ADR edited.
+- F2: `core/doc/slices/sync/sync.md` narrowed to "the one place a `RecordType` variant is named", and says an `Edited` variant is named where an edit is handed in (`account_records.rs`, `checked.rs`). AC1's last clause in `10-description.md` corrected the same way (store, uncommitted). The toolbox comment above the third grep now says "a RecordType variant" too.
+- Folded into the single commit with `git commit --amend`; new tip 77c4783d97fbd99e71217bd07246ccb177da666f.
+- Mutation (a), `absence_is_delete` true for labels, `cargo test -p keepclone-sync --no-fail-fast`: one red, `record_type.rs::only_a_note_is_many_forks_compacts_names_pictures_and_dies_by_absence`. No existing test (rejoin, deletes) went red: only the new test sees it.
+- Mutation (b), the per-entry `commit()` taken out of `rewrite_attachments`' loop, `cargo test -p keepclone-sync --no-fail-fast`: **every sync test green**, `tests/attachments.rs`'s fork and re-seal tests and `notes.rs`'s copy tests included, against the plan's Risks line that said they show it. Run over `keepclone-document` too: one red, `copy.rs::a_rewrite_writes_each_entry_back_in_a_commit_of_its_own`. A finding for the reviewer, not fixed here.
+- Both mutations restored before the amend; `git status` clean of source changes.
+- Gates on 77c4783d: fmt clean, clippy clean, `cargo test --no-fail-fast` 95 binaries, 1563 passed, 0 failed, 55 ignored; arch and adr check no findings; the three greps empty.
