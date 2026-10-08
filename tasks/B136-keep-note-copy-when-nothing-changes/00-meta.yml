@@ -1,0 +1,22 @@
+id: B136
+title: "Keep the open note's in-memory copy when a change changes nothing"
+status: ready
+epic: E02
+milestone: v2.1
+abstract: >-
+  While a note is open, the app keeps a ready-to-edit copy of it in memory so that each keystroke does not rebuild it from storage. A change to the open note that changes nothing, such as picking the colour it already has, throws that copy away, so the next keystroke rebuilds it; and a note opened only to be read never gets a copy, so every five-second sync tick rebuilds it several times. Each rebuild costs more the longer the note has been edited: about 3 ms after 1,600 keystrokes on a computer.
+components:
+  - core
+depends_on:
+  - B050
+impact: 5
+confidence: 8
+ease: 7
+ICE: 280
+evidence_confidence: 7
+consistency: 8
+created: 2026-09-25
+updated: 2026-10-09
+ai_confidence: 4
+ai_confidence_reason: >-
+  Prepared 2026-10-09 at main 4c3c7f6b under a lead, read from the code with nothing built or run; B050 (done) settled that !applied means nothing waits. Six defaults wait on the maintainer's veto (30-plan.md), V2 among them, which widens the Goal to the note opened only to read; the read-only tick's decodes are reasoned, not counted. The maintainer's reading of the veto table raises it to 5.
