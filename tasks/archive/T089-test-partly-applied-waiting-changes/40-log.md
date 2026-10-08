@@ -80,3 +80,40 @@ M3_forget_rows_of_keeps_sync_waiting: red: R1 (the edit after the
 R1's first version asserted that the laptop pushes nothing after a
 later delta of the record applies. It stayed green under M3 (see the
 plan correction above). Replaced.
+
+## Review round 1
+
+Reviewer, fresh context, detached at `57f87009`; base `f9a6ec26`.
+
+```yaml
+scope: git diff f9a6ec26..57f87009 touches two test files and two docs;
+  no product code. No assertion removed; F1 gains two lines after its
+  own. sync.md: only the trap's fork/rebuild sentence; document.md:
+  the import yaml and the blank-document sentence.
+mutations (each reverted with git checkout; whole sync crate run):
+  M1: apply_pulled keeps the waiting row only when !applied.
+    red: P1, P2, P3 (notes.rs:501), P4 (notes.rs:947); nothing else
+  M2: apply_pulled's Waiting arm keeps the row and never calls
+    import_waiting. red: P1 only (notes.rs:843 " tea in list milk jam")
+  M3: forget_rows_of deletes from sync_outbox, sync_quarantine only.
+    red: R1 only (account_records.rs:726, left Some("delta")); F1 green
+probes:
+  R1 under M3 without its checkpoint assertion: passes; end kinds
+    ["checkpoint"]. The leftover leaves quietly, as the log says
+  P4 with a cut checkpoint (horizon past every change): imports, note
+    whole, no fork, nothing held, an edit seals a checkpoint. The
+    Noticed item is a nit, nothing to file
+deviations: V1 holds (pass.rs: a Sync pass seals only after a drained
+  pull, which reads the checkpoint; an exit flush with a stopped pull
+  seals deltas regardless). V5 holds (probe above; rebuild.rs sets no
+  refetch_due, fork.rs does)
+gate: fmt clean; clippy clean; cargo test --no-fail-fast 93 binaries,
+  1544 passed, 0 failed, 55 ignored. New tests 20/20 green
+noticed: sync.md "The rebuild" paragraph (line 1120) names the outbox
+  and quarantine rows as going, not the waiting rows; outside this
+  task's boundary
+exit: accept
+```
+
+- 2026-10-09 lead: review round 1, exit accept, 0 findings, no signal; the reviewer ran every probe. Noticed by the reviewer, outside the task: sync.md "The rebuild" paragraph (near line 1120) does not mention that a rebuild drops waiting rows too. Rebased onto c26b89cd (D030, one ADR-0013 line, no shared file); core suite re-run by the lead, see below.
+- 2026-10-09 lead: after the rebase onto c26b89cd the tip is 8d66d51a; cargo fmt --check clean, clippy clean, cargo test --no-fail-fast 1544 passed, 0 failed, 55 ignored (93 binaries), run by the lead on the agent2 target.

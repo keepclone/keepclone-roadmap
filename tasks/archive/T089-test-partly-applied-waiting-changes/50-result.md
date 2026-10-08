@@ -1,7 +1,7 @@
 # T089 — result
 
 Branch `test/T089-test-partly-applied-waiting-changes`, tip
-`57f87009f85a24b54a620ddc456dbb7df2b6be5e`, cut from `f9a6ec26`.
+`8d66d51a449a1d0a4dc824078be9bdc7a2d8e269`, cut from `f9a6ec26`.
 
 ## Under a lead
 
@@ -14,7 +14,7 @@ on the task branch, below). The store is left uncommitted.
 ```text
 3c9c446f test(sync): pin a downloaded change that applies only in part,
          and the waiting rows a fork or a rebuild drops   (Closes T089)
-57f87009 doc(sync): say a rebuild's dropped waiting rows are their
+8d66d51a doc(sync): say a rebuild's dropped waiting rows are their
          writer's to replay                               (Part of T089)
 ```
 
