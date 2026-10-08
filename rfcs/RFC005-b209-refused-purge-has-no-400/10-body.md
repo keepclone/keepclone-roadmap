@@ -75,3 +75,56 @@ in B209's plan (its H2) and the maintainer reads them at B209's
 accept.
 
 # Reviews
+
+### engineering (agent) 2026-10-09
+
+The RFC's code claims hold at `c26b89cd` (the files it names are as at
+`f9a6ec26`): `store.rs:119-125` `delete_names`, `store.rs:372-374`
+`delete_here` (`refetch_due` gives `unapplied_seq` 1, so the delete
+names 0), `SyncController.kt:83-85` `appliedSeqOf`, and `pass.rs:521-538`
+`record_delete_answered`. One precision: the formula quoted is
+`delete_names`'s `Some` arm; its `None` arm is `applied` with no
+`.max(0)`. It is still never below 0, because `applied_seq` only rises
+from a server seq through `max(coalesce(applied_seq, 0), seq)`
+(`store.rs:415`). The path always carries the parameter
+(`wire.rs:102-103`). So no `DELETE` this core sends is answered 400.
+
+1. A changes the core's sync slice (`engine.rs`, `fetch.rs`: a set of
+   returned records), the core facade's message vocabulary (one
+   `CoreEvent` variant), the generated bindings, the mobile notes list,
+   and ADR-0013 (B209's H2). No wire or schema contract changes; B182's
+   refusal mapping stays. B changes the same, plus a one-value enum in
+   `messages.rs` and the bindings. C also changes `pass.rs`
+   `record_delete_answered` (a 400 owes a fetch, not "taken"), adds
+   migration step 0011 to store the reason across a stop, and a second
+   wording in the shell. None of A, B, C breaks a trap or principle.
+   Under A and B the re-send is not built; that matches the
+   maintainer's own row on RFC001 ("with a second wording as the
+   fallback if that is not safe"), which the RFC does not quote. The
+   answer's `rationale` drops that clause, so the departure on the
+   re-send is smaller than "two words" suggests: only "carries the
+   reason" departs from what the maintainer said.
+2. Yes for A. The core decides which notes came back, in `fetched`,
+   where the stored `refetch_due` state is; the shell only shows the
+   toast and opens the editor. B and C keep the decision in the core
+   too.
+3. A holds its complexity in the sync engine (one set beside
+   `received_records`, filled where `fetched` already computes it) and
+   one event variant; the shell adds one arm. No dependency, no large
+   file. B adds a second name for one concept: a reason
+   `ChangedElsewhere` that is always true of `DeletedNotesReturned`,
+   so the event's name and its field say the same thing. C ripples into
+   the store's schema, the refusal mapping, the fetch and the shell,
+   for an answer the core never causes.
+4. B209's C1-C9 in `application_delete_race.rs` and `deletes.rs`, run
+   by `cargo test` on the host, and S1-S3 as widget tests with the
+   fake core. C6 fails if a re-send is built (it asserts no second
+   `DELETE` after the fork case's refetch). Under A no test covers a
+   400, and none is needed: the mapping is B182's, unchanged.
+5. The variant's doc says when it is raised and that nothing is
+   stored; it should also say why it has no reason (one cause: the
+   record changed on another device), so a later reader does not add
+   one by symmetry with `Failure`. Going back from A, a reason is a
+   message change: an enum, regenerated bindings, a shell arm, no data.
+   Going back from C means a stored column a forward-only migration
+   cannot take back.

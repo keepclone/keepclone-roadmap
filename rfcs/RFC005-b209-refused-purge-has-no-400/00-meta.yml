@@ -66,7 +66,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-09
+    comment: |
+      A keeps the decision in the core and its complexity in the sync engine plus one event variant, with no wire or schema change; the code claims hold at c26b89cd. B names one concept twice (a reason that is always ChangedElsewhere) and C adds migration step 0011 and a new refusal mapping for an answer this core never causes.
   - perspective: user
     kind: agent
     role: optional
