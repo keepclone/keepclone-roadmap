@@ -10,7 +10,7 @@ why: >-
   and RFC002 authorised ADR-0023 only.
 signals:
   - rule-broken
-state: draft
+state: proposed
 tasks:
   - T115
 blocks: []
