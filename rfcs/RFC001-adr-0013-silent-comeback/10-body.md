@@ -164,3 +164,37 @@ argues from what the account holds, which supports A.
    already holds for ordering; it reads nothing, links nothing to a
    person and adds nothing an operator could charge for that the
    self-hosted server lacks.
+
+### cost (agent) 2026-10-08
+
+1. A: one sentence added to ADR-0013 by an agent, and the
+   maintainer's reading of this RFC; no code. C: nothing to build now,
+   but the RFC stays open and costs maintainer time again later.
+   B: a new task across core and mobile (an event, its crossing to
+   the shell, a notice, its tests), a decision on the sweep's returns,
+   an ADR-0013 revision reversing the 2026-10-07 text, and maintainer
+   time to reverse an answer given on 2026-09-29.
+2. A: the next reader holds one distinction, a delete asked for on a
+   device versus a delete the account took, and finds it written next
+   to r4. C: the next reader finds a silent return beside a rule
+   against silently undoing a delete, with no sentence joining them,
+   and has to work out the reading or ask. B: the next reader holds
+   when a notice fires, including a separate rule for the sweep.
+3. No option loses or leaks data: B182 keeps the note in all three.
+   Under A, the failure is a person on the deleting phone surprised by
+   a note that came back; it needs a change on another device inside
+   the window before the next sync, so it is rare, and the person can
+   delete the note again. A notice can be added later with no data
+   change. Under C, the likely failure is an agent reading the
+   revision against r4 as a violation and filing or building a fix;
+   ADR-0013 binds the paths B182 touches, so `cairn context` shows it
+   to every agent working there. Under B, the failure is a notice
+   after the sweep naming a note the person did not touch, which costs
+   trust; removing it later is a code change in two components.
+4. Both. A has the cheaper build, and its remaining risk (a rare,
+   silent return with nothing lost) is the cheapest to revert: a
+   notice task later, if the maintainer wants one. C's risk falls on
+   every later reader of ADR-0013, and B's on the person.
+5. None: the RFC blocks 0 tasks, and B182 is done. A week of waiting
+   costs only C's gap for that week: ADR-0013 carries the 2026-10-07
+   revision without the sentence on r4.

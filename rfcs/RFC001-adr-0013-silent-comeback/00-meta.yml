@@ -86,7 +86,10 @@ reviewers:
   - perspective: cost
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-08
+    comment: |
+      A is the cheapest to build (one ADR sentence, no code) and its remaining risk, a rare silent return with nothing lost, is the cheapest to revert by a later notice task. C leaves every later reader of ADR-0013 a gap to work out, and B adds a core and mobile task plus a sweep rule.
   - perspective: maintainer
     kind: human
     role: required
