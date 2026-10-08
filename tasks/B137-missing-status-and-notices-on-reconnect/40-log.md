@@ -1,0 +1,1 @@
+- 2026-10-09 lead: readied after reading the veto table, Boundaries and Definition of done. V1 to V6 are the lead's defaults, not reviewed. Lands in the message slot after B183 (both regenerate the bindings).
