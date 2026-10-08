@@ -114,6 +114,51 @@ The abstract's closing sentence ("A one-worker frb handler ... would
 close it") is kept as what was believed at filing, and no longer
 holds.
 
+## Decided: start() answers a Future, and the lane starts after it
+
+Default taken in preparation on 2026-10-09, open to the maintainer's
+veto (`30-plan.md`, "Open to veto" 1). It is the "Make `start()`
+answerable" shape above, at a lower price than the page assumed.
+
+frb 2.13.0 has an attribute for it. `#[frb(stream_dart_await)]` on a
+function with a `StreamSink` makes the Dart side
+`Future<Stream<CoreEvent>>`: the future completes once the Rust
+`start` has returned, and its `Err` is thrown from it
+(`flutter_rust_bridge_codegen-2.13.0`,
+`generator/wire/dart/spec_generator/misc/api_impl_body.rs:60-68`,
+`generator/api_dart/spec_generator/function.rs:262`). `actor::start`
+returns only once a re-subscribe has been served or the slot is
+filled. So a lane that starts from that future hands over no command
+before the new sink is installed, or before the slot holds the actor.
+Both cases close.
+
+```yaml
+the price:
+  - one attribute in api.rs, and the bindings regenerated
+  - CoreBindings.start answers a Future; BridgeCoreClient starts its
+    lane from it
+  - no new dependency, no hand-written frb handler, no message change
+rejected:
+  (d) a one-worker pool:  no longer orders anything since B169
+  an ordered handler:     a hand-written frb handler kept across frb
+                          bumps, for an order the shell can keep itself
+  announce on subscribe:  a second source of the announcement, and
+                          the cold start still answers NotStarted
+  #[frb(sync)] start:     blocks the UI isolate across the database
+                          open, and on a re-subscribe across whatever
+                          the actor is serving (T052)
+```
+
+**What `start()`'s refusal does today is not what the page says.** The
+generated `start` hands its call to frb unawaited, so a Rust `Err`
+completes that unawaited future with an error: an uncaught async error,
+not an event on the stream (`frb_generated.dart`, `crateApiStart`;
+`B049`'s evidence saw it escape on a phone). Once the client awaits the
+future, it handles that error, and the bindings page section "`start()`
+answers a `Stream`, and the error is its first event" is rewritten.
+Which `CoreUnavailable` a command throws after a failed start stays
+`B049`'s.
+
 ## Neighbours
 
 - `T052`: `start()` holds the `ACTOR` lock across the re-subscribe's
@@ -122,6 +167,9 @@ holds.
 - `B047`: a dead actor takes two `start()` calls to recover. It is the
   same slot, and the same test harness would drive both.
 - `B130`: the queue this leaves unordered, and option (d).
+- `B049`: the reason a failed start gives. Its context reads the
+  refusal as an event on the stream; after this task it is the error
+  of the future the client awaits, and `B049`'s preparer re-reads it.
 
 # Goal
 
@@ -131,18 +179,24 @@ announces reach the sink that the current shell listens on.
 
 # Acceptance Criteria
 
-- A shape is chosen with the maintainer, and `bindings.md` says what is
-  ordered afterwards. The "It does not order `start()`" paragraph
-  becomes true the other way or is removed.
-- A binding test drives `start()` and a dispatch posted right after it,
-  on a live actor, and asserts that the dispatch's events reach the new
-  sink. It fails at 26eabe0 if the race can be forced; if it cannot,
-  the log says so.
-- On a cold start, a dispatch posted right after `start()` is served,
-  not answered `NotStarted`. A test covers it, or the page says why the
-  answer stays.
-- The core gate and the mobile gate are clean. The bindings are
-  regenerated if the handler changes.
+- No command reaches the bindings before `start()` has answered, on a
+  cold start and on a re-subscribe. A shell test holds `start()`'s
+  answer and shows it; the test fails against the client at
+  `4c3c7f6b`.
+- On a re-subscribe through the real bindings, the events of the first
+  `Command.start` reach the new stream (`tool/measure`'s re-subscribe
+  test, run on the host). Whether the race could be forced at
+  `4c3c7f6b` on the real bridge is in the log.
+- A `start()` that fails leaves no uncaught async error, and the
+  shell's event stream carries no error. Commands after it still throw
+  `CoreUnavailable`.
+- `bindings.md` says what is ordered: the shell hands over no command
+  before `start()` has answered. The paragraph "It does not order
+  `start()`" and the section on `start()`'s `Stream` and its error say
+  what is true afterwards. The Dart doc comments on the seam say the
+  same.
+- The bindings are regenerated, and only `start`'s generated code
+  changes. The core gate and the mobile gate are clean.
 
 # Evidence
 
@@ -155,3 +209,8 @@ announces reach the sink that the current shell listens on.
 - `mobile/lib/main.dart:113-121`
 - `core/doc/architecture/bindings.md:453-551`
 - `T052`, `B047`: the same slot
+- `flutter_rust_bridge_codegen-2.13.0`: `stream_dart_await`
+  (`parser/mir/parser/function/real/mod.rs:230`,
+  `generator/wire/dart/spec_generator/misc/api_impl_body.rs:60-68`)
+- `mobile/packages/keepclone_core/lib/src/rust/frb_generated.dart`,
+  `crateApiStart`: the call handed to frb `unawaited`
