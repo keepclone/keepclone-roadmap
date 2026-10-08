@@ -1,0 +1,2 @@
+
+- 2026-10-09 lead: the preparer reported one signal, H1: "ADR-0038's diagram (line 244) lists sync: gateway, but the new ADR-0023 revision says the core has no gateway. ADR-0038 holds preference claims, so editing it is the maintainer's call". Filed as RFC006; it does not block T115, which lands without the ADR-0038 edit until it is answered. V1 to V11 stand as the lead's defaults, not reviewed; V1 narrows AC1 to keep the maintainer's rule that no test assertion changes.
