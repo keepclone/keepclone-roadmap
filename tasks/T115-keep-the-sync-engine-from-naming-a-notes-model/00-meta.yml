@@ -1,6 +1,6 @@
 id: T115
 title: "Keep the sync engine from naming a note's model"
-status: in-progress
+status: review
 epic: E01
 milestone: v2.1
 abstract: >-
