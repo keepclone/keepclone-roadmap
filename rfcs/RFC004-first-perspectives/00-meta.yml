@@ -9,7 +9,7 @@ why: >-
   first set is a decision about the product and needs the maintainer.
 signals:
   - direction
-state: proposed
+state: accepted
 tasks: []
 blocks: []
 related:
@@ -71,4 +71,19 @@ reviewers:
       write the perspective files. also commit the changes
     recorded_by: lead (agent1 session), from the maintainer's chat words of 2026-10-08
 answer:
-becomes_artifact: []
+  chosen: A
+  rationale: >-
+    The maintainer reworded the vision (data sovereignty, open source,
+    a fair business model, a hosted service in it, several people on
+    one note in scope, sharing a maybe, arriving as easy as leaving),
+    added predictability, visible state and actionable errors to the
+    user, code quality and few dependencies between scopes to
+    engineering, and asked for a cost perspective (build, carry, fail,
+    risk, wait). Landed on main at keepclone f9a6ec26 with the
+    product notes' out-of-scope list removed to match.
+  date: 2026-10-08
+becomes_artifact:
+  - doc/perspectives/vision.md
+  - doc/perspectives/user.md
+  - doc/perspectives/engineering.md
+  - doc/perspectives/cost.md
