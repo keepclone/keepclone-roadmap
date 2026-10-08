@@ -1,4 +1,4 @@
-# Which three perspectives review an RFC, and what does each ask?
+# Which perspectives review an RFC, and what does each ask?
 
 # Background
 
@@ -19,25 +19,31 @@ later review looks for.
 # Discussion
 
 The drafts under option A are on branch `doc/perspectives-first-set`
-in keepclone, three files:
+in keepclone, four files:
 
 - `doc/perspectives/vision.md`: first drawn from `doc/prototype.md`,
-  then reworded on the maintainer's words of 2026-10-08: the vision is
-  data sovereignty, open source and a fair business model; a hosted
+  then reworded on the maintainer's words of 2026-10-08: data
+  sovereignty, open source and a fair business model; a hosted
   service is in it; several people editing one note is built and in
-  scope; sharing between accounts is a maybe. `doc/prototype.md` still
+  scope; sharing between accounts is a maybe; arriving with one's
+  notes is as easy as leaving with them. `doc/prototype.md` still
   lists collaborative editing as out of scope and a hosted service as
   not planned, and follows once this is accepted.
 - `doc/perspectives/user.md`: a former Keep user on a phone, often
-  offline, sometimes with a second device; the questions ask what they
-  see, what can be lost or come back, what they must learn, and what
-  Keep does in the same situation.
+  offline, sometimes with a second device; predictability, visible
+  state, nothing behind their back, errors that say what to do. The
+  questions ask what they see, what can be lost or come back, whether
+  they can see the state and act on an error, what they must learn,
+  and what Keep does in the same situation.
 - `doc/perspectives/engineering.md`: P001 (rules in the core, pixels
-  in the shell), the slices and records an option touches, a host test
-  that can fail, and the cost of going back.
-
-Cost is left out on purpose: the server is run by the person for
-themselves, and the cost of waiting is already asked by `blocks:`.
+  in the shell), few dependencies between slices and between the
+  scopes inside one as a sign of fit, simple over clever, one name per
+  concept, docs that say why and stay few, a host test that can fail,
+  the cost of going back.
+- `doc/perspectives/cost.md`: what an option costs to build (tokens,
+  time, complexity), to carry (cognitive load), to fail (a lost user,
+  leaked data, reputation), to risk (likelihood, mitigation, revert)
+  and to wait (the tasks it blocks).
 
 The criterion that decides it: whether a review that answers these
 questions would have changed anything in RFC001 to RFC003. The user
