@@ -44,7 +44,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-09
+    comment: |
+      A keeps one name per concept at the cost of one line in one file, undone by a one-word revert; B leaves 'gateway' in ADR-0038 meaning a dispatch ADR-0023 says is not one. Under A the ADR-0023 revision drops its ADR-0038 clause in the same commit, and the box keeps its right border.
   - perspective: maintainer
     kind: human
     role: required
