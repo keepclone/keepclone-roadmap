@@ -128,3 +128,43 @@ from a server seq through `max(coalesce(applied_seq, 0), seq)`
    message change: an enum, regenerated bindings, a shell arm, no data.
    Going back from C means a stored column a forward-only migration
    cannot take back.
+
+### user (agent) 2026-10-09
+
+1. Under A and B the person sees the same: after a refused Delete
+   forever or a refused sweep, a toast "A deleted note was changed on
+   another device, so it is back." with **Open** (B209's V7), or a
+   count sentence for several. The fork case shows the same sentence,
+   and it is true there: the fork exists because another device wrote
+   past this one. B's reason field is never shown. Under C the person
+   sees the same in every case this app reaches; the 400's second
+   wording would never appear. RFC001's literal re-send, built under
+   no option, would show the note back and then gone again after the
+   fetch, with no word for the second step.
+2. Under A, B and C nothing is lost: the refused note is fetched back
+   with the other device's change, and no delete is sent over it. Each
+   return is told by the toast, so none is unasked and unexplained.
+   The re-send RFC001 asked for would lose a restore made on the
+   laptop that the phone never showed; every option drops it. A 400,
+   which this core never causes, stays as B182 left it under A and B:
+   the note leaves this device and stays on the server. Reaching it
+   needs a fault outside the app, so it does not bear on the choice.
+3. Under A the toast says what happened (changed elsewhere, so it is
+   back) and offers **Open**, which shows the note and where it sits.
+   Nothing failed from the person's side, so there is no error to
+   act on. If they still want it gone, they delete it again, and that
+   is taken because the device now holds the newest change. The
+   sentence does not say which device; the app cannot know that
+   without reading another device's content, so it says no more.
+4. None of A, B, C asks the person to learn or decide anything; there
+   is one sentence for one cause. Keep shows no message in this race
+   (RFC001's reasoning); the toast is RFC001's decision, not this
+   RFC's. The silent re-send was the one thing that would act behind
+   the person's back, and no option builds it.
+5. Keep, by RFC001's reasoning and not observed: the service holds
+   one copy, decides, and no phone says anything; its short message
+   about a note is the bottom snackbar with one action, the form B209
+   uses. A differs from Keep only by the toast the maintainer chose in
+   RFC001, and within that choice A gives the person the one true
+   sentence. A second wording for a case that never happens (C) would
+   add nothing they could see.

@@ -73,7 +73,10 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-09
+    comment: |
+      Under A the person sees one true sentence with Open for every refused purge, the fork case included, and nothing is lost because no delete is sent over a fetched-back restore. B and C differ only in what the person never sees: a hidden field, or a second wording for an answer this app never gets.
   - perspective: maintainer
     kind: human
     role: required
