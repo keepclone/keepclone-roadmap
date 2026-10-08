@@ -7,9 +7,10 @@ why: >-
   again after the fetch it owes. B209's preparer read the code at
   f9a6ec26: this client never sends a delete the server answers with
   400, and sending a refused delete again after a fetch would wipe a
-  restore the fetch brought, the loss B182 fixed. Building the verdict
-  as written builds a path no one reaches and one that loses data;
-  departing from it changes an answer the maintainer accepted.
+  restore the fetch brought, the loss B182 fixed. The maintainer's own
+  row on RFC001 allowed dropping the re-send ("a second wording as the
+  fallback if that is not safe"); what departs from the accepted answer
+  is only "the event carries the reason", for a reason with one value.
 signals:
   - rule-broken
   - hard-to-undo
