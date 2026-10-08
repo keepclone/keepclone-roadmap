@@ -204,3 +204,53 @@ read, and C3 on the host catches it built as A.
 
 Verdict: accept. B keeps the server blind and, unlike A, does not
 penalise the person for using a second client or restoring a backup.
+
+### cost (agent) 2026-10-08
+
+1. Cost to build.
+   - A: B147's plan without its two narrowed reads and without the
+     ADR-0024 revision. One step in the drained pull, one retry rule,
+     one error code, one shell sentence, the trap.
+   - B: A plus two narrowed reads (`gate_hold`, `apply_pulled`) and
+     one ADR revision. B147's plan is already written for B, so B
+     needs no new preparation. The difference to A is small: two reads
+     and their tests (C3), and a revision for the maintainer to read.
+   - C: cancel B147 and edit the trap. Almost nothing.
+2. Cost to carry.
+   - A: one more error code. No new concept.
+   - B: one more error code and a second meaning of "held": a hold
+     that freezes the note's sending and one that does not. Every
+     later reader of "held" in the sync crate must know which one they
+     want. One named store read keeps that choice in one place.
+   - C: a silent stuck state that the next reader learns only from the
+     trap, and that support questions will rediscover.
+3. Cost of a failure, per option. Likelihood: this app's client cannot
+   produce the state. Another client, the purge call (the core never
+   calls it) or a server restored from an older backup (B163) can. The
+   restore is the plausible one for a self-hosted server.
+   - C: the person sees a note that misses a change, cannot be deleted
+     and a sync screen that says synced. Likely to cost trust and a
+     user once it happens, hard to diagnose remotely, cheap to revert
+     (build A or B later).
+   - A: the person is told, but their edits to the note never reach
+     other devices while the gap lasts, which may be for ever. To them
+     that is lost work, the costliest failure here. It is reverted only
+     by building B; edits queued meanwhile then go out.
+   - B: the failure is a build error in the narrowed reads. ADR-0024 r3
+     shows a delta lets the server delete nothing, and C3 tests the
+     exemption on the host. Reverting to A needs no migration.
+   - No option leaks data: the report carries no payload (ADR-0024 §9).
+4. Cheaper risk or cheaper build. B takes the cheaper risk at a
+   slightly higher build cost than A. Its worst outcome is a marked
+   note that keeps syncing; A's worst outcome is a person's edits held
+   on one device for good. C is the cheapest build and the costliest
+   risk.
+5. What waits. One task, B147 (v2.1). It also depends on B187 and
+   T089, both ready and not yet done, so it cannot start before they
+   land whatever the answer. A week of waiting costs B147 nothing
+   while those two are open; after that it delays the v2.1 fix by the
+   same week.
+
+Verdict: accept. B takes the cheaper risk for two reads and one
+revision more than A, and the wait costs little while B187 and T089
+are open.
