@@ -46,3 +46,61 @@ No agent review was recorded on 2026-10-07: `roady rfc perspective`
 needs `doc/perspectives/<name>.md` in the repository, and keepclone has
 none (RFC001 and RFC002 hit the same). The agent row stays pending;
 the question goes to the maintainer as the required reviewer.
+
+### user (agent) 2026-10-08
+
+Read first: the RFC's "today" and B147's description disagree. The RFC
+says this device's edits to the note stop leaving it today. B147's
+Context says a waiting row is not a hold: only the checkpoint and the
+trimming are off, and edits "keep going out as they do today". The
+answers below follow B147, which traced the code. Under that reading,
+B is today's sending plus a report, and A adds a new stop.
+
+1. What the person sees, per option.
+   - A: the sync screen names the note and says to report it. Delete
+     forever says why it is refused. The note is held under ADR-0024,
+     whose "What the user sees" opens such a note read-only, so the
+     person cannot edit it; an edit queued before the hold is shown as
+     waiting, and may wait for ever.
+   - B: the same report and the same Delete forever answer. The note
+     stays editable and its edits reach the other devices. The note
+     still lacks the change whose history is missing, and on a new
+     phone a note none of whose rows apply still never appears.
+   - C: nothing. The note lacks a change, Delete forever is refused
+     and the note comes back, and the sync screen says synced.
+2. Loss or return without asking.
+   - A: this device's queued edits to the note never reach another
+     device while the gap lasts, which may be for ever. That is an
+     edit lost to every other device.
+   - B: no edit of this device is held back. The missing change stays
+     missing on every device that read the row, as under A and C;
+     no option recovers it, because the server no longer has its
+     history.
+   - C: as B for edits, and the note comes back after every Delete
+     forever with no reason given.
+   - Pictures and note order: the RFC does not say how a hold touches
+     a picture attached to the note. ADR-0024's freeze is per record,
+     so the order of other notes is not affected under any option.
+3. State under B. Yes, the sync screen names the note, and "synced"
+   stops being said while the row waits. What the person can do is
+   "report it", with the copyable detail ADR-0024 §9 gives. That is
+   the only action: nothing clears the mark, and Delete forever still
+   cannot remove the note. In a self-hosted app the person reporting
+   is often the person running the server, so the message should say
+   what the report is for (the server or another client lost history).
+4. Something Keep never asks. A and B both add a note that cannot be
+   deleted forever and a mark that only a report addresses; Keep has
+   neither. A also makes the person's edits stay on one phone with no
+   way to send them, which Keep never does. C acts behind the
+   person's back: it refuses a delete and restores the note without a
+   word, which Keep does not do.
+5. Google Keep. Keep's server holds each note's current state, so a
+   client never waits on history it lacks, and to my knowledge Keep
+   has no state where one device's edits to a note are held while the
+   app is online. An edit made on one phone reaches the other devices.
+   B matches that for the person's own edits; A does not. B's extra
+   mark and refused delete differ from Keep, but they say something
+   true that the person would want to know.
+
+Verdict: accept. B is the only option under which the person's edits
+keep reaching their other devices and the problem is also named.

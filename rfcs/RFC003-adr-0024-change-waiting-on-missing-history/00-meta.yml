@@ -65,7 +65,10 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-08
+    comment: |
+      Under B the person's edits keep reaching their other devices and the sync screen names the stuck note; under A they stay on one phone, possibly for ever. Note: the RFC says edits stop leaving today, B147 says they go out today.
   - perspective: vision
     kind: agent
     role: optional
