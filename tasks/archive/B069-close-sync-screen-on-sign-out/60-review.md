@@ -236,3 +236,62 @@ added lines over 80 in round 2: none
 back: finding 1 is closed. Finding 2 is in the class finding 1
 opened — a route pushed after the move from a context that outlives it
 — and in code the task's pop makes throw.
+
+# B069 review, round 3
+
+Tip reviewed: `4c500052`, one commit on `32480e07`
+(`git diff 32480e07..4c500052`). The more sheet, the editor's trash
+question, `openLabelSheet`, `showRecoveryKit` (account and settings)
+and `_keyForANewDevice` take their route before the await and open
+only while it is current; `auth.md` says so. Same worktree, detached;
+probe and mutations reverted with `git checkout`, tree clean at the end.
+
+```yaml
+- finding: 2, the more sheet over the connect screen, and its throw
+  closed: yes
+  by: >
+    the round-2 probe (P4: a new note through the real PhaseRoute, More
+    tapped, the Note read raising PhaseChanged(NoAccount(signedOut))
+    then refused, once NoAccount, once SignedOut) passes both variants:
+    no "Labels", no BottomSheet, the signed-out sentence on screen
+- mutation: the more sheet's isCurrent guard and openLabelSheet's
+    removed together, note_editor_screen_test.dart
+  red, exactly: "the more sheet, its read refused as the editor is
+    closed from outside, is not shown over the screen beneath";
+    "the label sheet, its read landing as the editor is closed from
+    outside, is not opened over the screen beneath"
+```
+
+## The kit no longer shown after back during the mint
+
+The obvious reading; it needs no lead. Before this commit the kit
+minted for a screen already left was shown only when the mint landed
+inside the ~300 ms exit animation, over whatever was beneath, and not
+when it landed later (`context.mounted` false). The change makes that
+one rule. Nothing new is lost: a minted key left unshown is the same
+case as a kit dialog dismissed, which `offer_recovery_kit.dart` already
+names, and the account row keeps saying the kit is not saved, so the
+person asks again.
+
+`openLabelSheet` called from the list reads the home route, which is
+current again after the phase's pop; there a refused read returns a
+sentence before any sheet, and a read answered before the move opens
+its sheet before the pop takes it. No gap.
+
+## Gates at 4c500052
+
+```yaml
+fvm dart format --output=none --set-exit-if-changed .:  exit 0
+fvm flutter analyze:          No issues found
+fvm flutter test:             1931 passed ("All tests passed!")
+cairn arch check:             no findings
+cairn adr check:              no findings
+added lines over 80 in round 3: none
+```
+
+## Exit, round 3
+
+accept. Findings 1 and 2 are closed; every acceptance criterion is
+shown, and each load-bearing guard has a test that fails without it.
+Rows 1-3 of the plan's veto table remain the lead's defaults, for the
+maintainer at the accept.

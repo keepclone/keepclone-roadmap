@@ -139,3 +139,4 @@ sites of the same shape.
   and names the five sites.
 
 - 2026-10-09 lead, round 3: executor guarded the More sheet and four more sites of the same shape (trash question, label sheet, showRecoveryKit on account and settings, the new-device key) at 4c500052, each with a claim red without its guard; 1931 passed. One behaviour change named for the reviewer: back during a kit mint no longer shows the minted kit afterwards (the row still says Not saved yet). Same reviewer re-checks at 4c500052.
+- 2026-10-09 lead, round 3: exit accept at 4c500052, 0 findings; the kit-after-back change judged the obvious reading; 1931 passed. Lead rebased onto e0130df0 (clean): f2e254fa, 5f97af99, 6ccc1c7e; re-ran format, analyze, 1931 tests, cairn checks. Accept at 6ccc1c7e; the maintainer reads veto rows 1-3 (the widened Goal) at the accept.

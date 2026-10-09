@@ -3,17 +3,19 @@
 ## Commit
 
 Committed under the lead's brief on branch
-`fix/B069-close-sync-screen-on-sign-out`, cut from `e5d8095f`.
+`fix/B069-close-sync-screen-on-sign-out`, cut from `e5d8095f`, rebased by the lead onto `e0130df0` (B166
+landed; no conflict; the lead re-ran format, analyze, 1931 tests and
+both cairn checks at the rebased tip).
 
-- The tip is `4c500052`.
-- `552687e2` carries the main change and the `Closes B069` footer.
+- The tip is `6ccc1c7e` (before the rebase `4c500052`).
+- `f2e254fa` (before the rebase `552687e2`) carries the main change and the `Closes B069` footer.
 - Two later commits name B069 in their body without a footer keyword:
-  - `32480e07`, "fix(auth): show no kit dialog once the account has
+  - `5f97af99` (was `32480e07`), "fix(auth): show no kit dialog once the account has
     closed".
-  - `4c500052`, "fix(editor): open no sheet or dialog over a screen
+  - `6ccc1c7e` (was `4c500052`), "fix(editor): open no sheet or dialog over a screen
     already closed".
 
-The message of `552687e2`:
+The message of `f2e254fa`:
 
 ```text
 fix(sync): close every screen over the notes when the account closes

@@ -1,6 +1,6 @@
 id: B069
 title: "Close every screen over the notes when the server signs this device out"
-status: review
+status: done
 epic: E01
 milestone: v2.1
 abstract: >-
