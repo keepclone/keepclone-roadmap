@@ -1,0 +1,21 @@
+id: T052
+title: "Measure what a hot restart waits for, and free the core's lock only if a command waits on it"
+status: ready
+epic: E07
+milestone: v2.1
+abstract: >-
+  On every hot restart the app reconnects to the core that is still running, and the Rust side holds the lock every command needs while it waits for the core to finish the step it is on. This task was filed on the belief that other commands wait on that lock for a whole sync; on current main no command reaches the lock during the reconnect, and a sync no longer keeps the core busy while it waits on the network. Nobody has measured how long the reconnect waits or whether any command meets the lock, so this task measures both and changes the code only if a command does.
+components:
+  - core
+depends_on: []
+impact: 2
+confidence: 7
+ease: 6
+ICE: 84
+evidence_confidence: 3
+consistency: 8
+created: 2026-09-22
+updated: 2026-10-09
+ai_confidence: 4
+ai_confidence_reason: >-
+  Re-grounded at f3c63e77: the lock, the mailbox order, the shell's chain on start() and frb's spawning were read at the line, and the Goal and criteria were rewritten around a measurement with a stated bar. The defaults in the plan's veto table have not been read by the maintainer; their reading raises it.
