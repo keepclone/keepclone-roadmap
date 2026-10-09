@@ -1,6 +1,6 @@
 id: T093
 title: "Open the app without a long wait when the note index is rebuilt"
-status: in-progress
+status: review
 epic: E04
 milestone: v2.1
 abstract: >-
