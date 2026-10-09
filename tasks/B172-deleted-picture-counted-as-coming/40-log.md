@@ -1,1 +1,2 @@
 - 2026-10-09 lead: readied after reading the veto table, Boundaries and Definition of done. V1 to V8 are the lead's defaults, not reviewed. Core only, no device, no message change; lands before F153 (its preparer was told to add the dependency). The copy-behind-the-horizon finding is filed, see the next line.
+- 2026-10-09 lead: the preparer's finding is filed as B212 (no milestone; v4 proposed, v2.1 if the maintainer reads "nothing stuck for good" as covering a device that keeps a picture the others lost).
