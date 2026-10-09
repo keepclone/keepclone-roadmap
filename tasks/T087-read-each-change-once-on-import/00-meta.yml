@@ -1,6 +1,6 @@
 id: T087
 title: "Stop the core reading each change twice when adding it to a note"
-status: in-progress
+status: review
 epic: E02
 milestone: v2.1
 abstract: >-
