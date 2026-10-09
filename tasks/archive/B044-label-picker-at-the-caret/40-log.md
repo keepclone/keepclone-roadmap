@@ -69,3 +69,32 @@ Not blocking:
 - Nit 2, fixed. The ticked test puts the typed item first of six ticked items; on `630c580d` the picker's top misses the line by 252 dp (692 against 440).
 - Signal: the lead's decision is applied to acceptance criterion 1 in 10-description.md; the layout did not change.
 - Amended into the one commit; the tip is now `20162d40`. Of the frames only frame 2 changed (0.06% of its pixels, the card's edge), so all four were drawn again under `artifacts-20162d40/`.
+
+## Review round 2 (reviewer, at 20162d40)
+
+Checks: `fvm dart format .` 0 changed; `fvm flutter analyze` no issues;
+`fvm flutter test` 2056 passed; `cairn arch check` no findings. The new
+file against base `mobile/lib/`: 13 of 13 fail, the ticked test among
+them.
+
+- Finding 1 closed. Without `_listenTo(_anchor.scrolls)` in
+  `performLayout`, the two probe tests and the 560 dp checklist test
+  fail; with it, all pass.
+- Side rule off (`under = true`): 6 fail, the three keyboard tests of
+  round 1, the two probe tests and the 560 dp checklist test.
+- The inset: removing it is right. Every scroll that moves the field,
+  the field's own caret scroll after the frame included, now re-decides
+  the side and height in the frame it draws, so in no frame is the
+  picker placed for a line position that is not the drawn one. In
+  round 1, the inset alone (no listening) failed the probe; the
+  listening alone (no inset) passes it.
+- `editor.md`'s "follows" row and the new trap bullet match
+  `at_the_caret.dart` and `caret_anchor.dart`. The side may now flip
+  during a slow scroll; `50-result.md` step 6 puts that to the
+  maintainer.
+- Frame 2 at `artifacts-20162d40/` still opens above the last line,
+  whole, clear of the strip.
+
+No findings. Exit: accept.
+
+- 2026-10-09 lead: review round 2 at 20162d40, exit accept, 0 findings, no RFC; the reviewer ran every probe itself. Then rebased by the lead onto c9c78988 (main after T044, core-only) with no conflict; the tip is 97c45d62 (the same change as 20162d40). On that tip the lead ran `fvm dart format` (0 changes), `fvm flutter analyze` (no issues), `fvm flutter test` (2056 passed) and `cairn arch check` from agent1; no new review, as the rebase had no conflict. The frames stay under artifacts-20162d40/. The side-flip during a slow scroll (result step 6) is a look question for the maintainer, open to veto. Accepted at 97c45d62.

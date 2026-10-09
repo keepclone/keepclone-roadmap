@@ -250,3 +250,5 @@ was raised as a look question in round 1 and decided by the lead.
 Rebased by the lead onto 464892b1 with no conflict; the tip put to
 review in round 1 was `8d4c3860` (the same change as `e963ed23`).
 Round 2 is amended into it as `20162d40`.
+
+Rebased by the lead onto c9c78988 with no conflict; the accepted tip is `97c45d62` (the same change as `20162d40`); format, analyze, 2056 tests and the architecture check were rerun clean on it.
