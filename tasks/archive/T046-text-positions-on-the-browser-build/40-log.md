@@ -75,3 +75,9 @@ Branch tip: `1d202007411ced28bd5c81db2565d3cb75ee42fd`.
 `cargo tree … -e features -i loro-internal` was going to be a code block
 in the trap; a toolchain command needs a toolbox row, so it went into
 the new row as its second line and the trap points there.
+
+- 2026-10-09 lead: the executor could not run the "feature on, reaching the assertions" probe: loro-internal's `wasm` feature pins wasm-bindgen 0.2.100 while the lock holds 0.2.128, so the configuration cannot compile today, and the harness refused the patched crate copies that would force it (recorded as friction, task-execute-T046.md). Lead's decision: the task is complete without that probe. The unit-break mutation (inserts counted in UTF-16 inside text_edit) shows the wasm run fails on a UTF-16 unit, which is the claim; the feature-on run is a guard for a Loro release that drops the pin, and the trap says so. Open to veto. Review round 1 starts at 1d202007 in slot agent2.
+
+- Rebased onto `f3c63e77` (T043) with no conflict; branch tip now `2654b76cae8fb5a8ed1a32df6a9c39559018b54e`. All checks clean again: native tests 1753 passed, 0 failed, 58 ignored; wasm run 11 passed.
+
+- 2026-10-09 lead: review round 1 at 1d202007, exit accept, 0 blocking findings, 1 nit (in the result's Noticed), no RFC; the reviewer ran every probe itself, confirmed the loro-internal pin from the cached manifests and wrote nothing in the store. Reviewed in slot agent2 detached at the tip. Then rebased by the executor onto f3c63e77 with no conflict and every suite rerun; no new review. Accepted at 2654b76c.

@@ -20,9 +20,9 @@ counts past astral characters, as one already did for an import.
 Closes T046
 ```
 
-Committed as `1d202007411ced28bd5c81db2565d3cb75ee42fd` on
-`test/T046-text-positions-on-the-browser-build`,
-cut from `1080c0f9` (main). Steps the lead took over: `roady task
+Committed as `2654b76cae8fb5a8ed1a32df6a9c39559018b54e` on
+`test/T046-text-positions-on-the-browser-build`, rebased onto
+`f3c63e77` (main, T043) with no conflict. Steps the lead took over: `roady task
 start`, `roady task review` and the store commit; the commit in the
 worked repository was made here, with the lead's permission.
 
@@ -133,7 +133,7 @@ core/CLAUDE.md:
 cd core && cargo fmt --check: clean
 cd core && cargo clippy --all-targets -- -D warnings: clean
 cd core && cargo test --no-fail-fast: >
-  99 test binaries, 1748 passed, 0 failed, 57 ignored
+  99 test binaries, 1753 passed, 0 failed, 58 ignored (after the rebase)
 cd core && cargo build --target wasm32-unknown-unknown -p keepclone-wasm: clean
 cd core && cargo clippy --target wasm32-unknown-unknown -p keepclone-wasm -- -D warnings: clean
 cd core && cargo clippy --target wasm32-unknown-unknown -p keepclone-document --tests -- -D warnings: >
@@ -161,3 +161,7 @@ same suite is a check of its own" stays true.
 None filed. Open for the lead: whether the feature-on run that reaches
 the assertions is wanted (AC3, `not_shown`); it needs the patch the
 permission check refused, or a permission to make it.
+
+## Noticed
+
+- `core/doc/architecture/document.md:388-393`: the trap names only the new `wasm-bindgen-test` pin as what keeps the lock off wasm-bindgen 0.2.100; `sqlite-wasm-vfs 0.2.0` already asks for 0.2.104, so the guard would hold without it. Incomplete, not false (reviewer's nit, not changed after the review).
