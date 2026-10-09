@@ -16,8 +16,7 @@ why: >-
   so it is the maintainer's call.
 signals:
   - wide-scope
-  - hard-to-undo
-state: draft
+state: proposed
 tasks:
   - T076
 blocks:
@@ -46,14 +45,17 @@ options:
     gains: >-
       Any number of agents at once, each isolated.
     costs: >-
-      About 20 GB per executor and reviewer while it lives, and a cold
-      build each; with five agents about 100 GB the disk does not
-      have, unless the debug profile is cut down.
+      A cold build per executor and reviewer, and its disk while it
+      lives (about 20 GB, or a few GB less with CARGO_INCREMENTAL=0 in
+      the agent's environment, which drops the incremental cache a
+      one-shot build never reuses); with five agents more than the
+      disk has.
   - key: C
     summary: >-
       Keep lending targets and make cargo rebuild the workspace's
       crates when the checkout changes: an environment variable naming
-      the checkout, read in every crate so cargo tracks it.
+      the checkout, set in core/.cargo/config.toml's [env] relative to
+      the checkout and read in every library crate so cargo tracks it.
     gains: >-
       Keeps today's sharing and drops the touch.
     costs: >-

@@ -47,6 +47,12 @@ stay as they are. The maintainer's checkout's target is theirs to
 keep or clean. Cleaning `agent2`'s target (about 70 GB of old builds)
 frees room for `agent3`'s.
 
+Options the reviews named and this RFC does not take: a target per
+worktree with a shared compiler cache (not installed; it saves
+compiling third-party crates, not disk); and a stronger touch
+(`cargo clean -p` on the workspace crates before each build), which
+is the forgotten touch again.
+
 If A is chosen, T076 lands as docs (a trap in `doc/toolbox.md` and a
 line in `core/CLAUDE.md`) and the lead's working notes change; if B,
 T076's doc says each checkout builds its own and the task needs a disk
