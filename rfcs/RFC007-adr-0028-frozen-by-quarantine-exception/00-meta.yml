@@ -1,13 +1,62 @@
 id: RFC007
 title: "Should ADR-0028's outbox-gate list say that a missing-history hold does not freeze the outbox?"
-why:
-signals: []
+why: >-
+  RFC003 (option B) has B147 set aside a downloaded change whose
+  history never arrives, with the error type missing-history, and lift
+  the outbox gate and the inbound order for that one hold: the note's
+  edits keep going out. ADR-0024 gains the revision that says so, as
+  RFC003 authorised. ADR-0028's list of why the outbox gate holds a
+  row still reads "frozen-by-quarantine (ADR-0024: the record is
+  quarantined on pull)", which after B147 is true of every hold but
+  this one. doc/adr/00-RULES.md asks that a record a change touches
+  is updated in the same pass; RFC003 named ADR-0024 only, and a lead
+  may not edit a record inside a review round. ADR-0028's claims are
+  all logical, so an agent may propose the wording; the maintainer
+  decides.
+signals:
+  - rule-broken
 state: draft
-tasks: []
+tasks:
+  - B147
 blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+related:
+  - RFC003
+  - ADR-0024
+  - ADR-0028
+options:
+  - key: A
+    summary: >-
+      One clause in ADR-0028's reason list, in a doc commit of its own
+      after B147 lands: "frozen-by-quarantine (ADR-0024: the record is
+      quarantined on pull; not for a missing-history hold, which keeps
+      only the checkpoint off)". No Revisions entry and no revised
+      date: a pointer to where the rule is written, not a change of
+      ADR-0028's reasoning.
+    gains: >-
+      A reader of the gate's reasons finds the exception where the
+      list is, with the record that explains it.
+    costs: >-
+      An edit to ADR-0028 on the maintainer's word given here rather
+      than in RFC003.
+  - key: B
+    summary: >-
+      Leave ADR-0028 as it is. ADR-0024's new entry carries the
+      exception; ADR-0028's line stays a pointer to ADR-0024.
+    gains: >-
+      No edit to ADR-0028.
+    costs: >-
+      The gate's reason list says the hold is for "the record
+      quarantined on pull" without saying one quarantined kind does
+      not hold the gate; the reader must follow the pointer.
+recommendation: A
+reviewers:
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
