@@ -88,3 +88,55 @@ commit (permission passed for the task branch) and `roady task review`
 Outputs are in the lead's scratchpad, prefixed `B099-`. With mutation
 1 applied, no core test failed: none depends on the read ending a pass
 any more.
+
+## Review round 1 (2026-10-09, reviewer, detached at 77b0c679)
+
+Outputs in the reviewer's scratchpad, prefixed `B099-review-`.
+
+```yaml
+gates:
+  cargo fmt --check: clean
+  cargo clippy --all-targets -D warnings: clean
+  cargo test --no-fail-fast: 1607 passed, 0 failed, 57 ignored
+  cairn adr check / arch check: no findings
+  model gate, three awk lines: no output
+  new and moved tests x20: 12 tests, 240 ok, 0 failed
+mutations run (each alone, restored, three test files):
+  m1 base rule back:            S1 (Err UnexpectedStatus 418), S2, S3
+  m2 engine record emptied:     S4
+  m3 moves only on Ok(Ended):   C1, C2, C5, C7, one-arrival test
+  m4 every open note on Err:    C1, C2, C3, C4
+  m5 refusal not recorded:      C6
+  m6 local fault reads offline: C6
+  m7 download not recorded:     C7, one-arrival test, and 7 sync
+                                attachments tests (the outcome reads
+                                the record)
+  m8 record not cleared:        C4, and 6 sync attachments tests
+  m9 (own) the read's cursor write error swallowed in
+     storage_answered: whole suite green
+```
+
+Findings:
+
+1. minor - Boundary "a storage fault inside the read still ends the
+   pass with an error" is pinned by no test (m9: whole suite green). A
+   test is cheap with the new support: a throwaway probe in
+   `keepclone-sync/tests/attachments.rs` drove `transfer_start` /
+   `transfer_answer` against the fake server, called
+   `refuse_writes(path, Update, "sync_cursor", None)` just before
+   answering the `/account/storage` call, and saw
+   `Err(SyncError::Storage(..REFUSAL..))`; green on the branch, red under
+   m9. About 30 lines; discarded.
+2. nit - `application-api.md:2304-2305` leaves "engine therefore" on a
+   line of its own (reflow).
+
+Checked and true: V1-V6; `record_answer_of` and `blob_answer`
+unchanged; 401/426 still recorded before the classifier; nothing under
+any `src/` serves the fault; no binding, mobile or migration change; the
+fault refuses the three index tables by assertion; the doc comment on
+`Account::transfer_pass` and the removed "an error the server answered"
+row (no transfer path yields `AccountError::Server` any more:
+`UnreadableResponse` is the record pass's only). C6 keeps its claim:
+failed and not offline; Blocked/SyncNow are what the full account used
+to mask.
+- 2026-10-09 lead: review round 1, exit back, 1 finding (minor: the Boundary "a storage fault inside the read still ends the pass with an error" has no test; the reviewer's 30-line probe pins it) and 1 nit (a stray line in application-api.md), no signal; the reviewer ran every probe.
