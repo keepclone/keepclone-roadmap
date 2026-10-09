@@ -1,6 +1,6 @@
 id: T079
 title: "Let the editor tests' fake cores move the cursor as the real core does"
-status: in-progress
+status: review
 epic: E07
 milestone: v2.1
 abstract: >-
