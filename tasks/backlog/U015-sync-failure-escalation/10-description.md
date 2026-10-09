@@ -7,8 +7,9 @@ but three cases may never get louder: a sync the server refuses every
 time, a lasting fault on the device itself (its storage, say) that only
 ever says "try again", and a failing streak that a restart forgets. So a
 person may keep seeing a calm message over a failure that will not fix
-itself. None of the three is checked in the code yet, and the old client
-also forgot the streak on restart.
+itself. Checked: the first two hold, and the old client went amber after
+a day and red after a week where this core stays grey; the third does
+not hold.
 
 # Context
 
@@ -29,6 +30,29 @@ neither did, it is new work for a later milestone.
 
 Depends on `B091`, which changes how a refused pass is recorded in the
 status (`status.rs`).
+
+Checked at `68bc4230`, after `B091` (`30-plan.md`, Analysis):
+
+1. Confirmed, and it never leaves calm: the windows count from the last
+   pull that drained, and the pull runs before the push. The old client
+   counted from the last completed sync, so it escalated: a v2 defect.
+   A picture the server refuses on every pass (`B100`, `B114`) reads
+   the same; the old client said nothing about it.
+2. Confirmed: a fault on this device is "try again" whatever it is. It
+   escalates on time only if it strikes before the pull drains. The old
+   client escalated every one, also with "try again".
+3. Dropped: both clocks the ladder reads are on disk. A restart forgets
+   only the two flags, until the first pass ends. The old client kept
+   its last sync on disk too.
+
+# Open questions
+
+1. When the server keeps refusing what this phone sends, while pulls
+   work: count from the last sync that worked both ways, and with
+   which words — or leave it calm? (`30-plan.md`, options 1A-1C)
+2. When this phone itself cannot finish a sync: the same clock and
+   words as point 1, or name the phone as the cause, or leave it?
+   (options 2A-2C)
 
 # Goal
 

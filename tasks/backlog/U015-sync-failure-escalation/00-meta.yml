@@ -8,9 +8,9 @@ abstract: >-
   three cases may never get louder: a sync the server refuses every time, a
   lasting fault on the device itself (its storage, say) that only ever says
   "try again", and a failing streak that a restart forgets. So a person may
-  keep seeing a calm message over a failure that will not fix itself. None of
-  the three is checked in the code yet, and the old client also forgot the
-  streak on restart.
+  keep seeing a calm message over a failure that will not fix itself.
+  Checked: the first two hold, and the old client went amber after a day and
+  red after a week where this core stays grey; the third does not hold.
 components:
   - core
 depends_on:
@@ -24,6 +24,6 @@ consistency: 7
 derives_from:
   - ADR-0032
 created: 2026-09-23
-ai_confidence: 1
+ai_confidence: 3
 ai_confidence_reason: >-
-  Unverified: taken from one line of B091's preparation findings, not checked in the code, and not compared with the old client for the first two points. Each point may need an ADR-0032 change, which is the maintainer's. Reading status.rs after B091 lands and the old client's escalation makes it a 2 or 3.
+  Checked against the core after B091 and the old client (30-plan.md): points 1 and 2 confirmed with one cause, point 3 dropped. Two open questions remain, each a change to ADR-0032 whose r3 is the maintainer's preference; the maintainer's answers to them (the RFC) make it a 5.
