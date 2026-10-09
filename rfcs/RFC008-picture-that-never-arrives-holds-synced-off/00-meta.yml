@@ -75,7 +75,10 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: reject
+    date: 2026-10-09
+    comment: |
+      Under a, the other device says 'not on this device yet' for good over a picture that will never come, and says nothing the person can do: the case ADR-0032 r9 names. c gives the reason for the common, refused case. a is fine as F153's interim step; c should follow in the working milestone.
   - perspective: maintainer
     kind: human
     role: required

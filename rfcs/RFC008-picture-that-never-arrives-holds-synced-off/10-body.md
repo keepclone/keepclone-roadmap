@@ -135,3 +135,55 @@ Conditions:
 - The gap is written into `attachments.md`.
 - The follow-up task weighs a server marker for the refused address
   against c. Its text drops "as B172 does".
+
+### user (agent) 2026-10-09
+
+1. **What the person sees under each option.**
+   - **a.** Device B's headline reads "Your changes are on the server.
+     Some pictures are not on this device yet." and never clears. The
+     note is listed as "Not downloaded yet.", and its tile is a plain
+     grey box. A 404 is not a stall, so F153's retry glyph and its
+     "connection stopped" lines do not appear (F153 rows 4 and 9).
+     Sync now changes nothing. Device A shows "Too large to upload"
+     (`delivery_mark.dart`:31).
+   - **b.** The same as a, then after N waits of 4 min the headline
+     comes back and the tile reads "Not uploaded from another device".
+     The count lives in memory, so this repeats after every app start.
+   - **c.** After A's next record pass, B's tile says the picture was
+     too large and B's headline comes back. The "Edited" time of the
+     note moves on every device, because A wrote an edit.
+2. **Can anything be lost or come back unasked?** Nothing is lost under
+   any option, because the bytes never reached the server.
+   - b can show "Not uploaded from another device" and then fill the
+     picture in later, unasked.
+   - c changes a note the person did not edit. Its "Edited" time moves,
+     and so does its place wherever notes sort by that time.
+   - A lost device leaves a counted for good under every option.
+3. **Under a, is the state visible, and does the message say what to
+   do?** The state is visible, but the message misleads. "Not on this
+   device yet" promises that the picture will come, and it never will.
+   Nothing says what helps: removing or replacing the picture on A, or
+   removing it from the note on B. This is the case ADR-0032 r9 names:
+   "a missing picture ... leaves the person with no reason and nothing
+   to do". c gives the reason for the refused case, and that is the
+   common case.
+4. **Does an option ask something Keep never asks?**
+   - a teaches the person that "yet" can mean "never".
+   - b guesses without saying so.
+   - c edits a note without asking.
+   - Of the three, c's cost is the smallest and the easiest to explain.
+5. **What Keep does.** Per the RFC, Keep shows a loading tile and has
+   no headline to hold off. I believe Keep shrinks a photo before
+   upload and so never refuses one as too large, but I could not
+   verify this. a differs from Keep by keeping a headline off for
+   good, with no way out. The person would not want that.
+
+**Verdict: reject a as the answer.** a fails answer 3 for the refused
+case, where c does not. a is fine as F153's interim step.
+
+Favoured: **c**, as its own task right after F153. Conditions:
+- The tile on the other device names the cause and what to do there,
+  for example "Too large to upload from another device".
+- The follow-up goes into the working milestone, not
+  `--milestone none`. A headline that never clears is permanent for
+  this person.
