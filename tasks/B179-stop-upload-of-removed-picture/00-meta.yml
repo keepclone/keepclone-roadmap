@@ -1,0 +1,28 @@
+id: B179
+title: "Stop uploading a picture removed before it went up"
+status: ready
+epic: E01
+milestone: v2.1
+abstract: >-
+  A picture deleted from its note while it is still going up keeps going up
+  to the end, on a slow link for minutes, and the account then refuses or
+  deletes the bytes. All that time the sync screen says "Uploading your
+  changes to the server" and "Changes made here have not reached the server
+  yet." with no picture listed to explain it, and every other picture waits
+  behind the upload. Example: on a 16 kbit/s emulator link the screen stayed
+  that way for about 60 s; a person on a slow or metered link pays that time
+  and data for a picture they threw away.
+components:
+  - core
+depends_on:
+  - F153
+impact: 3
+confidence: 7
+ease: 6
+ICE: 126
+evidence_confidence: 8
+consistency: 7
+created: 2026-09-27
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in the code at 494b8963, with the shape and nine other defaults taken under a lead and listed under "Open to veto" in 30-plan.md. The maintainer's read of that table makes it a 5.
