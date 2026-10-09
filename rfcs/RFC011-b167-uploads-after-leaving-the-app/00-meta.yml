@@ -1,13 +1,96 @@
 id: RFC011
 title: "Should a picture keep uploading after the person leaves the app, and how?"
-why:
-signals: []
+why: >-
+  B167 was built to stop the app cutting a picture upload off when the
+  person leaves it: the core keeps an upload call already out instead
+  of cancelling the pass. Its device step on Android 16 measured what
+  that gains: a few seconds. Android blocks a backgrounded app's
+  network (netpolicy APP_BACKGROUND) 5 to 10 seconds after it leaves
+  the front, with the process still running, and freezes the process
+  about 70 seconds later; the stalled upload does not resume at the
+  return and goes up whole again. So B167's Goal, a large picture going
+  up across ordinary short visits on a slow link, is not met by
+  anything the app can do while in the foreground only. ADR-0021 says
+  sync runs in the foreground and rejected background sync in part
+  because adopting it costs the strong form of the biometric lock;
+  ADR-0038 rejected handing sync to the OS scheduler on ADR-0021's
+  word. What the person sees today: a 4 MB photo on a 320 kbit/s
+  uplink needs about 110 seconds in front; every visit shorter than
+  that starts it from zero, and the sync screen says "Uploading" for
+  as long as the phone is used in short visits.
+signals:
+  - rule-broken
+  - users-affected
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - B167
+blocks:
+  - B167
+related:
+  - ADR-0021
+  - ADR-0038
+  - ADR-0014
+  - B213
+  - B211
+options:
+  - key: a
+    summary: >-
+      Nothing more than B167 as built: the kept call lands (it gains
+      the seconds Android allows, and more on a phone whose battery
+      setting is unrestricted), and the sync screen says the picture
+      uploads while the app is open. The app must be in front for a
+      large picture to go up.
+    gains: >-
+      No permission, no dependency, no ADR change; B167 lands now with
+      one sentence added.
+    costs: >-
+      The person has to hold the app open for minutes on a slow link,
+      which Google Keep never asks; a visit shorter than the upload is
+      wasted.
+  - key: b
+    summary: >-
+      Resumable uploads: the server keeps the bytes of a cut upload and
+      the next try sends the rest (a wire change under ADR-0014; the
+      same mechanism serves B213 for downloads).
+    gains: >-
+      Every visit keeps its progress on any shell, whatever cut it;
+      short visits add up; no permission, no platform job.
+    costs: >-
+      A wire and server change (partial blobs, their expiry, their
+      storage), a core change on both sides of the transfer; the app
+      still has to be in front, so a picture takes as many visits as
+      its size demands.
+  - key: c
+    summary: >-
+      A platform upload job on Android (a user-initiated data transfer
+      job or a foreground service with the data-sync type, or
+      WorkManager): the shell hands the sealed bytes and the device
+      token to a job the OS runs while the app is away; the core learns
+      the result at the next start. ADR-0021 is revised for uploads of
+      sealed pictures; ADR-0038's rejected alternative is narrowed.
+    gains: >-
+      The upload finishes while the person does other things, as Keep
+      does; a sealed picture needs only the device token, so the
+      biometric-lock trade ADR-0021 names does not arise.
+    costs: >-
+      A new Android permission (foreground service of the data-sync
+      type, or the job's own), a notification the OS shows while the
+      job runs, a new dependency or platform code in the shell, an ADR
+      revision, and a second path the core must reconcile with its
+      own transfer (the same address uploaded by both).
+recommendation: c
+reviewers:
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
