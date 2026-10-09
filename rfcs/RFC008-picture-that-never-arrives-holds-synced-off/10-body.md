@@ -212,3 +212,103 @@ Favoured: **c**, as its own task right after F153. Conditions:
 - The follow-up goes into the working milestone, not
   `--milestone none`. A headline that never clears is permanent for
   this person.
+
+### engineering (agent) 2026-10-09
+
+Second engineering pass, on option d. Checked at main `2c8dc2aa`.
+
+1. **What each option changes.**
+   - **a** changes nothing beyond F153 (first engineering pass).
+   - **d, the deleted answer reused.**
+     - Backend only. `AttachmentService.upload` would call
+       `blobs.markDeleted` where it throws `BlobTooLargeException`
+       (`AttachmentService.kt`:96, :216).
+     - No schema change. A V5 marker row holds an address and a flag,
+       and no note, device or time.
+     - No core change. The core reads any 410 as deleted
+       (`http.rs`:201), and the download arm calls `remember_deleted`
+       (`transfer.rs`:787-795). B172 then stops counting the picture.
+     - Records: ADR-0014 §5 says "two acts delete blobs, and nothing
+       else does", and the marker means "a device deleted". The wire
+       doc for a PUT's 413 changes too.
+     - The other device draws no tile at all
+       (ADR-0014, "What a device draws"; `blob_image.dart`:72-84).
+   - **d, a new answer.**
+     - It cannot be a 410 with another code, because the core maps a
+       410 by its status alone (`http.rs`:201). It needs another status
+       or a branch on the code.
+     - Backend: the boolean `deleted` becomes a state. That is a Flyway
+       migration that also rewrites V5's check constraint.
+     - Core: a new `BlobExchange` arm and a new `blobs` state. The CHECK
+       on `state` (`migrations.rs`:98) means the blobs table is rebuilt,
+       but the note index is not touched.
+     - Core and shell: `not_on_device` subtracts the new state, and
+       `cards.rs` needs a `Delivery` value. The shell needs one tile
+       sentence.
+     - Records: ADR-0014, the wire contract, and a line in
+       `doc/security.md`.
+   - **What d costs the server.**
+     - A marker lives for good. Markers are never swept, and they go
+       only with the account (V5 comment; V2 `on delete cascade`).
+     - With the answer reused, the server learns nothing new. A device
+       can already put a marker on an address that was never stored, by
+       sending a DELETE for it (`AttachmentService.kt`:136-140).
+     - The 413 is sent before the bytes are hashed (:96, :216), so the
+       server marks an address it never checked. That is harmless for
+       the same reason.
+     - The marker must not follow a 507 (account full), which is
+       retried. That is a separate exception already.
+   - **d against c.** d needs no note-format change, no migration that
+     empties the note index, and no edit the person did not make. Reused,
+     it touches one backend method. c reaches document, sync,
+     application, storage and shell.
+2. **Where a's rule lives.** a adds no rule, and the count is the core's
+   (first engineering pass). d with the answer reused adds no rule
+   anywhere in the core.
+3. **Complexity.** a: none. d reused stays inside one backend method. d
+   with a new answer reaches backend, wire, core storage, application
+   and shell: a smaller version of c.
+4. **Tests.**
+   - For a: the 404 host test from the first engineering pass.
+   - For d: a backend integration test, "a download after a 413 answers
+     410", which needs Docker but no device. The core side is the test
+     B172 already has: a 410 for an address a note names leaves the
+     headline at "synced".
+5. **Docs, and going back.**
+   - For a: one heading in `core/doc/architecture/attachments.md`.
+   - Going back from d reused means undoing one backend call. Its
+     markers stay, and they read as deletes, which is true for bytes
+     that were never stored.
+   - **The lost device has no answer under any option except b's
+     guess.** The server cannot know which pictures a note names
+     (ADR-0001; ADR-0014, "per note INCLUDING its blobs ✗"), and no
+     note says which device owes the bytes. The way out is by hand:
+     delete the picture on another device. I did not check whether
+     tapping a grey tile opens the viewer with its delete
+     (`attachment_viewer.dart`:138, `note_pictures.dart`:93).
+
+**Still wrong in the corrected text.**
+- `why` ends "b or c is a later task", and a's costs say "until b or c
+  lands". Both leave out d.
+- Background, "Why it is an RFC": "d changes the server and the wire".
+  With the answer reused, d changes only the server. The wire answer is
+  the existing 410.
+- d's costs say "the server learns nothing new". That holds only for the
+  reused answer. A new answer stores, for good, that an address was
+  once over the limit.
+- d's gains say "every device says the same true thing". With the
+  answer reused, the other device says nothing.
+- The Discussion's line on a, "a headline held off by another device's
+  refusal", now names the rare case. The ordinary one is a lost device.
+
+**Verdict: accept a, as F153's step.** The follow-up is d with the
+deleted answer reused rather than c, if the maintainer wants the
+refused case answered at all.
+
+Conditions:
+- F153 carries the 404 host test and the `attachments.md` heading from
+  the first engineering pass.
+- Any d task has a backend test that a download after a 413 answers
+  410, and it revises ADR-0014 §5.
+- The question of the grey tile's "remove" is decided apart from d. It
+  is the only exit for a lost device.
