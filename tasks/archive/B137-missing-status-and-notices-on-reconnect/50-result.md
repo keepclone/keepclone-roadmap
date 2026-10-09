@@ -1,7 +1,7 @@
 # B137 — result
 
 Branch `fix/B137-missing-status-and-notices-on-reconnect`, cut from
-40764c99. Tip: `8b1c660ec2cd89890d87c2f1bc6bb7f888ce6389`.
+40764c99. Tip: `eb990918f68f589afa40864b19e006759f2b2a23`.
 
 Under a lead. The lead took over: the status changes (`roady task
 ready`, `start`; `review` is not run here), the store commit (this file
@@ -13,9 +13,9 @@ permission for this branch only.
 Two commits on the branch:
 
 ```text
-997cd3b4 fix(mobile): send nothing to the core before it has started or re-subscribed
+19920815 fix(mobile): send nothing to the core before it has started or re-subscribed
          ... Closes B137
-8b1c660e doc(core): say the shell orders start() and that its refusal is thrown
+eb990918 doc(core): say the shell orders start() and that its refusal is thrown
          ... Part of B137.
 ```
 
@@ -160,10 +160,16 @@ over a stale release library, and the log says why. The cargo test
 
 ## Device check
 
-Not run: this session has no phone or emulator. The plan's two device
-steps remain open for whoever holds a device: a cold start and a hot
-restart, each drawing its phase and status line, and back at the root
-on API 30 or below. They show no regression, not the fix.
+Not run: this session has no phone or emulator. The two steps are open
+for the next APK batch. The race cannot be forced on a phone, so the
+phone shows no regression, not the fix:
+
+- Debug build on a phone: cold start, then a hot restart. Each time
+  the first screen draws its phase, and the status line appears
+  without a sync or an edit.
+- Android 11 or below (or the emulator at API 30): open the app, back
+  at the root, open it again. The status line appears, and a pending
+  copy review, if one is waiting, is offered again.
 
 ## Documentation
 

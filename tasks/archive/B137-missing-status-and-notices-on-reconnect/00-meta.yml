@@ -1,6 +1,6 @@
 id: B137
 title: "Stop the app missing its status and notices when it reconnects to the core"
-status: review
+status: done
 epic: E07
 milestone: v2.1
 abstract: >-
