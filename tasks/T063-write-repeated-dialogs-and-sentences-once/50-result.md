@@ -132,3 +132,7 @@ Noticed:
   editor. This is the same kind of copy, but outside V6, so it was left.
 - The plan's Risk still stands: `coreIsGone` says "Try again" to a
   stopped core. It is now a one-line change in `shared_words.dart`.
+
+# Noticed
+- mobile/doc/slices/sync/sync.md line 67: the added sentence was not reflowed, 103 characters (reviewer, nit; left as is).
+- Tip after the lead's rebase onto 42c76bb0: `b2d52235` (the same change; the frames were drawn at `1c6f8629`).

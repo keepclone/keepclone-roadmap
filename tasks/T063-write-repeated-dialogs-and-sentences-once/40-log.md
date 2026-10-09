@@ -17,3 +17,5 @@ Files the forecast missed: `core/doc/architecture/sync.md` (a trap binds the mov
 Frames: `artifacts-1c6f862/` in this task's directory. They are drawn from 1c6f8629 (the commit), with `-before-3d04d23` frames from the base. The scratch test is beside them.
 
 - 2026-10-09 lead: executor tip 1c6f8629 over 3d04d23a; rebased onto 42c76bb0 (main after T079) with no conflict, tip b2d52235; reviewed at b2d52235. The executor reported three signals (a plan assumption broke: note_purged_elsewhere_test also taps delete forever; a third copy of the labels' sentences in the editor's picker, folded in; three files edited outside the plan's forecast). Lead's judgment: all inside the task's goal and Boundaries, no decision open, no RFC. The frames under artifacts-1c6f862/ were drawn at the pre-rebase tip.
+
+- 2026-10-09 lead, review round 1: exit accept, 0 blocking findings, 1 nit (in the result under Noticed), no RFC; the reviewer ran every probe itself (golden_path_check.py not run: no device). Tip b2d52235, one commit over 42c76bb0 (main); accepted.
