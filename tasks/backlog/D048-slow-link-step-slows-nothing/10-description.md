@@ -11,6 +11,13 @@ bug; `B149` needed 24 kbit/s, at which every picture download stalls.
 Each emulator check on a slow link loses a session finding this out
 again.
 
+Once `B166` lands, a download has no fixed limit: it ends only when no
+byte has arrived for 30 seconds. A slow steady link then stalls no
+picture at any rate; only a link silent for over 30 seconds does. The
+step this task writes has to cut the link (drop every packet for
+longer than that window), not slow it, to show a stalled picture, and
+the rates above only decide how long a picture takes.
+
 # Context
 
 Found by `B149`'s executor on 2026-10-09, in its device check (its
