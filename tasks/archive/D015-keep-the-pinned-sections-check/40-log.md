@@ -41,3 +41,31 @@ fails only the new test; "flag alone" fails it and the test at :301.
 diff is wider than the change (`git diff -w`).
 
 Branch tip: a84dd2ea.
+
+## Review round 1
+
+Fresh reviewer, at a84dd2ea (detached), base 9436ff80. Exit: accept.
+
+- `git diff -w 9436ff80..a84dd2ea`: two files; the test change is
+  `_card` gaining `pinned` plus the new test; the doc adds the heading,
+  its `trap:` block and one sentence. Nothing under `mobile/lib/`.
+  The heading paragraph B127 changes (`notes-list.md:257-262`) and
+  `headsOthers` are untouched.
+- Mutation B (counted cards plus every flagged card go to Pinned):
+  only the new test fails, `Expected: a value < <112.0> Actual:
+  <192.0>`. Mutation A (flag alone): the new test and "Pinned and
+  Others come from the core's count" fail. Both reverted.
+- Own probe: the new test with card `a` six lines tall, `c` three, and
+  text scale 1.6. Under mutation B it still fails (Others 518 not
+  above b 124); on the real list it passes. The order checks hold
+  because the Pinned section is a sliver before the Others heading,
+  so card size cannot let a wrong split pass. Probe reverted.
+- `trap:` block matches `doc/architecture/traps/schema.yml`.
+  `cairn context` lists "A card's own `pinned` never sections the
+  list" for both `notes_list_screen.dart` and `open_notes_view.dart`.
+  The grep sentence is still true (one hit, `selection.dart:96`).
+- `fvm dart format .` 0 changed; `fvm flutter analyze` no issues;
+  `fvm flutter test` +2136 all passed; `cairn arch check` no findings.
+- Findings: none.
+
+- 2026-10-10 lead: review round 1 at a84dd2ea, exit accept, 0 findings, no RFC; the reviewer ran every probe itself, including one of its own on card height and text scale. Reviewed in the executor's worktree detached at the tip. Accepted at a84dd2ea; main at 9436ff80, no rebase needed.
