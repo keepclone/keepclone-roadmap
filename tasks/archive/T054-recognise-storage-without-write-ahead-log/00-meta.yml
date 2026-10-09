@@ -1,6 +1,6 @@
 id: T054
 title: "Let the app recognise storage that cannot keep a write-ahead log"
-status: review
+status: done
 epic: E07
 milestone: v2.1
 abstract: >-

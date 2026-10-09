@@ -1,7 +1,8 @@
 # Result
 
 Branch `fix/T054-recognise-storage-without-write-ahead-log`, tip
-`fc74e6a2`, cut from `9436ff80`.
+`d2f62a40`, rebased onto `fee5867e` without conflict (first cut
+from `9436ff80` as `fc74e6a2`).
 
 Under a lead: the lead set `in-progress`, runs `roady task review` and
 commits the store. The lead gave permission to commit in the worked
@@ -47,7 +48,7 @@ SQLite kept (`... it is on delete`). Where to look: the facade's
 | The `CoreStorage` handle's `open` refuses with the same kind | `tests/storage_handle.rs`, `the_handle_refuses_storage_without_the_log_by_its_own_kind`, passes; with the fold restored it failed `left: Database`. The package's Dart test `storage that cannot keep the log is refused by its own kind` passes over the built library (20 of 20) |
 | The facade's `StorageError` carries its own variant with the mode; `storage.rs` no longer folds it | `keepclone-core/tests/storage.rs`, `a_database_that_will_not_take_the_log_is_refused_by_its_own_name`, asserts `JournalModeRefused { granted: "delete" }`; it panicked at `tests/storage.rs:46` with the fold restored. The fold and its comment are gone from the diff |
 | Every other failure to open arrives as today | `a_file_that_cannot_be_created_is_still_cannot_open` (Storage::open's other errors, through the new mapping) passes, and failed when the mapping was widened to answer `JournalModeRefused` for every cause. `a_database_ahead_of_this_build_is_still_cannot_open` (Session::new's path) passes with `999` in the message; that path is unchanged code, so this one is a guard that also passes on the base. The handle's existing `Closed` test passes |
-| The start screen shows the same sentence | `git diff 9436ff80 -- mobile/lib mobile/test` is empty; `fvm flutter test` in `mobile`: all 2135 pass |
+| The start screen shows the same sentence | `git diff fee5867e -- mobile/lib mobile/test` is empty; `fvm flutter test` in `mobile`: all 2139 pass (the tests D015 and D031 added among them) |
 | `storage.md` and `bindings.md` say how the refusal reaches a shell | `storage.md`, after "The answer is read back, and a refusal is an error": the paragraph on the kind at each layer and on no fallback. `bindings.md`, "`start()` answers a `Future` of its `Stream`...": the kind is `CannotOpen` except `JournalModeRefused` |
 | Core checks, the regeneration check and the mobile checks are clean | See Tests |
 
@@ -99,7 +100,7 @@ mobile/packages/keepclone_core fvm flutter analyze: no issues
 mobile/packages/keepclone_core fvm dart format .: only the new test,
                                                   reflowed
 cd mobile && fvm flutter analyze:                 no issues
-cd mobile && fvm flutter test:                    2135 passed
+cd mobile && fvm flutter test:                    2139 passed
 cairn arch check:                                 no findings
 ```
 
@@ -118,3 +119,9 @@ change; the screen's words are B049's.
 None new. B049 carries the kind to the screen (sentence proposed in
 `30-plan.md`); B176 must not offer "clear this device" for
 `JournalModeRefused`.
+
+## Noticed
+
+- `core/doc/architecture/bindings.md:710` leaves "The stream exists" alone on a short line after the insert (reviewer's nit, not changed after the review).
+- `core/doc/architecture/storage.md:174-175` says the rollback journal costs "every keystroke about a hundredfold"; the page's own table gives about 130x per commit and about 50x per editor operation (reviewer's nit).
+- A read-only file or directory holding an existing database opens and migrates; that failure surfaces at the first write, not at start; the description's claim holds only for a new file (reviewer's observation, outside the task).

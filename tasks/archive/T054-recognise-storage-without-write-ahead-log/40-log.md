@@ -61,5 +61,14 @@ every cause: the missing-directory test failed (`left:
 JournalModeRefused, right: CannotOpen`). Both mutations were undone
 before the final runs.
 
-Committed on the branch as `fc74e6a2` (branch tip), with the lead's
-permission.
+Committed on the branch as `fc74e6a2`, with the lead's permission.
+
+After review: rebased onto `a84dd2ea` (D015) with no conflict; branch
+tip `cd05812c`. Every check was rerun on it and is clean; regenerating
+changed nothing.
+
+Rebased again onto `fee5867e` (D031) with no conflict; branch tip
+`d2f62a40`. Every check was rerun on it and is clean; regenerating
+changed nothing.
+
+- 2026-10-10 lead: review round 1 at fc74e6a2, exit accept, 0 blocking findings, 2 nits and 1 observation (in the result's Noticed), no RFC; the reviewer ran every probe itself and wrote nothing in the store. Reviewed in slot agent2 detached at the tip. Then rebased by the executor onto a84dd2ea and again onto fee5867e, both with no conflict and every suite rerun; no new review. Accepted at d2f62a40.
