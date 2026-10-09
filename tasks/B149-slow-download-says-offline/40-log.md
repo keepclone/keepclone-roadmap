@@ -140,3 +140,49 @@ branch24, tip core, 24 kbit/s: first transfer Unreachable 8 s after the
 ```
 
 The Risk did not materialise: no record pass timed out at either rate.
+- 2026-10-09 lead: the executor's two toolbox findings are filed as D048 (no milestone; v2.1 before F153, B164 and B166 proposed, the maintainer's call).
+
+## Review, 2026-10-09
+
+Reviewer at `1b5101f1` (detached, own worktree), base `5c730846`.
+Outputs in the lead's scratchpad, prefixed `B149-review-`.
+
+```yaml
+gates: fmt clean; clippy clean; cargo test --no-fail-fast 1621 passed,
+  0 failed, 57 ignored; cairn adr check and arch check no findings; the
+  three awk lines no output; stall tests 20 runs, 20/20 green (10 sync,
+  4 core per run)
+merge with main (0166a47b): a trial merge, aborted, has no conflict; a
+  stalled picture counts in B172's not-on-device rule (no bytes, not
+  answered deleted)
+base: the base transfer.rs under the new tests reddens S1, S2a, S2b,
+  C1, C2, C3; C4 is green. C2 is red on the base at its outcome
+  assertion (application_transfer.rs:819), not green as the result says
+mutations, run here:
+  m1 stall ends the transfer Unreachable: S1, S2a, S2b, C1, C2, C3 (the
+    same six as the base, so m1 behaves as the base)
+  m2 no put_off_stalled: S1, S2b, six of B144's sync tests, C4 and
+    a_transfer_after_anything_but_a_tap_asks_for_no_picture_waited_on
+  m3 a drawing told NotYetStored on a fresh stall: C4 only
+  m4 is_offline reads the transfer slot only: C2 only (that binary)
+boundaries: ports.rs, native.rs, status.rs untouched; http.rs comment
+  only; no hunk at put_off_stalled, stall_put_off, the two stall
+  constants, end_picture_waits, record_upload, blob_delete_answered,
+  TRANSFER_BUDGET_MILLIS, the queue; the ADR keeps its decision text
+device: not rerun. The executor's control (branch plus m1) stands in
+  for the base: same code path, same tests red. Its probe log shows
+  the first Unreachable transfer about 9.8 s after the record pass
+  that pulled the notes in both runs: a GET with no headers inside
+  the 10 s bound, a route ending by the rules. On the branch no stall
+  can end a transfer Unreachable, so it is not a misread stall
+residual: branch24 read "Offline" for about 2 minutes after the join
+  while every record pass completed: that route ending stands in the
+  transfer slot until the next transfer ends, and that one is held
+  120 s by a stall. Outside B149's boundaries; named for the lead
+nits: sync.md:309-311 "nothing reads offline" while a drawing is
+  refused Offline; sync.md:1338-1341 counts a delete's lost body as
+  ending a transfer (it ends the record pass); http.rs:84-85 names the
+  transfer only, not the drawing
+exit: signal; accept recommended once the residual is placed
+```
+- 2026-10-09 lead: review round 1, exit signal with 4 low findings (a wrong evidence claim: C2 is red on the base, only C4 green; three doc nits in sync.md and http.rs), no defect; the reviewer did not rerun the device check and read the executor's run instead. The signal, in the reviewer's words: "the screen still read Offline for about 2 minutes after the join, while every record pass completed ... outside B149's Boundaries": the lead files it as a task (B211's symptom), no RFC: no rule is broken and the task's work stands either way.
