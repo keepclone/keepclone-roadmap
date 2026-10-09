@@ -1,17 +1,29 @@
 id: B210
 title: "Pin, archive or colour a note without a hitch in an account with 10,000 notes"
 status: backlog
-epic:
+epic: E04
 milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+abstract: >-
+  In an account with 10,000 notes, pinning, archiving or colouring a note costs
+  34-43 ms of work on a development computer, and the sync that runs every five
+  seconds while a note is open costs 53-65 ms: two to four screen frames, felt
+  as a short hitch on each tap and a stall in typing every five seconds. Most
+  of it, 31-37 ms each time, is the app working out when the trash next has a
+  note to delete for good, by reading every note's trash date, though only the
+  notes just changed can move that time. Keep shows no such hitch, and the
+  cost grows with the account, so the largest accounts feel it most.
+components:
+  - core
+depends_on:
+  - T092
+  - B183
+impact: 3
+confidence: 7
+ease: 6
+ICE: 126
+evidence_confidence: 9
+consistency: 8
 created: 2026-10-09
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Filed from T092's measurement and read against trash.rs and notes.rs at main b1b0a395, not prepared; two open questions (where the due time is kept, and whether the tick's remaining 20-30 ms belongs here) could move the Goal or the criteria. A preparation that closes them against the code makes it a 4.
