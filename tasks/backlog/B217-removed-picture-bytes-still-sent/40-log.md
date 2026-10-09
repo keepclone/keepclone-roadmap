@@ -1,0 +1,1 @@
+- 2026-10-09 lead: added B179's reviewer's point that the send buffer grows and may hold a whole photo, with the run's samples.

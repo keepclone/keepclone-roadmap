@@ -180,3 +180,5 @@ going out over the following minute.
   hyper-util 0.1.20 `connect/http.rs`: `set_send_buffer_size`, no linger
 - `roady roadmap search` for "send buffer", "FIN-WAIT", "SO_LINGER",
   "cancelled upload": only `B179` holds them
+
+B179's reviewer, 2026-10-09: the phone's network stack grows a connection's send buffer as the connection runs, and the app attaches photos up to 2560 px, often 0.5 to 1.5 MB, so the 133 KB seen in one run is not a known limit and many real photos may still go out whole after the removal. The samples of that run: tc Sent 11,030 bytes at the upload's start, 56,408 at the delete, 189,609 at the end.
