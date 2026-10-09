@@ -26,7 +26,7 @@ signals:
   - rule-broken
   - users-affected
   - hard-to-undo
-state: draft
+state: proposed
 tasks:
   - U015
 blocks:
