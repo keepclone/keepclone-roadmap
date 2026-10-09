@@ -91,3 +91,14 @@ drawn by `F124-frames_test.dart` beside them (run from `mobile/test/`,
 then removed; system Roboto from the Flutter cache, no font kept).
 
 - 2026-10-09 lead: the description's two sentences saying only the copy is marked were older than the V3 override and are corrected to both cards; the executor built both, as briefed.
+
+## Rebase onto b2bd3f89 (T047)
+
+- 2026-10-10, lead's order: rebased `1bf6febe` onto `b2bd3f89`; tip now
+  `d6f3cb87`, the one commit amended. Git reported no conflict: rename
+  detection carried the old fixture's two `copyNotice` lines into
+  `fixtures/golden-path/typing.json`, and the Dart decoder merged
+  cleanly. The replay then failed on 11 steps across the walks; every
+  Card and Note reply in `checklist`, `labels`, `pictures`, `sync`,
+  `trash` and `typing` gained `"copyNotice": null`. Regenerating changed
+  0 generated files. The frames keep `artifacts-1bf6febe/`: same change.

@@ -2,8 +2,10 @@
 
 ## Commit
 
-Committed on `feat/F124-show-a-copy-is-a-copy`, tip `1bf6febe` (the
-lead's permission; not pushed):
+Committed on `feat/F124-show-a-copy-is-a-copy`, tip `d6f3cb87` (the
+lead's permission; not pushed). Rebased onto `b2bd3f89` (T047) from
+`1bf6febe`: no git conflict; every Card and Note reply in the six
+golden-path walks gained `"copyNotice": null`, amended into the commit.
 
 ```text
 feat(notes): say on both cards and in the editor which note is a kept copy
@@ -96,8 +98,8 @@ Where to look first: `application.rs` (`serves`, `project`,
 - **The core answers the mark; no shell works it out.** `Card` and
   `Note` carry it (`messages.rs`); the shell reads `card.copyNotice` and
   `note.copyNotice` only. `a_card_crosses_as_plain_data_and_carries_no_body`
-  pins `copyNotice` on the wire, null on an ordinary note; the golden
-  path's card and note carry `"copyNotice": null`.
+  pins `copyNotice` on the wire, null on an ordinary note; every card
+  and note in the golden-path walks carries `"copyNotice": null`.
 - **Frames of the mark, light and dark, list and editor.** Under
   `<store>/tasks/F124-show-a-copy-is-a-copy/artifacts-1bf6febe/`:
   `list-light.png`, `list-dark.png` (the chip beside the rejected line
@@ -125,7 +127,8 @@ core/crates/keepclone-core/src/application/editor.rs: read_note reads
 core/crates/keepclone-core/tests/application_copy_marks.rs: 13 tests
 core/crates/keepclone-core/tests/application.rs, application_copies.rs:
   the field list; content() leaves the notice out
-core/crates/keepclone-core/fixtures/golden-path.json: copyNotice null
+core/crates/keepclone-core/fixtures/golden-path/*.json: copyNotice null
+  on every Card and Note reply
 core/bindings/flutter/src/frb_generated.rs, third_party stub,
 mobile/packages/keepclone_core/lib/src/rust/**: regenerated
 mobile/lib/notes/list/widgets/note_card.dart: copyNoticeWords, _CopyChip
@@ -147,21 +150,23 @@ docs: below
 
 ## Tests
 
+All on the rebased tip `d6f3cb87`:
+
 ```yaml
 cd core && cargo fmt --check:                     clean
 cd core && cargo clippy --all-targets -- -D warnings: clean
-cd core && cargo test --no-fail-fast:             1767 passed, 0 failed,
+cd core && cargo test --no-fail-fast:             1771 passed, 0 failed,
                                                   58 ignored (live)
-regeneration: generated twice; md5 of frb_generated.rs and
-  lib/src/rust/** identical after the second run (0 lines moved); the
-  name-collision grep reports only Account, Enrolment, Storage,
+regeneration: md5 of frb_generated.rs and lib/src/rust/** identical
+  before and after a regeneration on the rebased tree (0 lines moved);
+  the name-collision grep reports only Account, Enrolment, Storage,
   SecureStore
 cd core && cargo build -p keepclone-flutter:      built
 cd mobile/packages/keepclone_core && fvm flutter test: 19 passed
   … fvm flutter analyze: no issues; fvm dart format .: 0 changed
 cd mobile && fvm dart format .:                   0 changed
 cd mobile && fvm flutter analyze:                 no issues
-cd mobile && fvm flutter test:                    2126 passed
+cd mobile && fvm flutter test:                    2132 passed
 cairn arch check:                                 no findings
 not run: the wasm build (bindings.md names no row a message change
   needs; messages.rs compiles there as plain serde), nothing on a device
@@ -184,10 +189,8 @@ not run: the wasm build (bindings.md names no row a message change
 
 ## Follow-up
 
-- Signal for the lead: `10-description.md`'s first criterion still says
-  "The note it was copied from … show no mark" and its Context says
-  "Only the copy is marked"; V3's override marks both. The task's text
-  is the lead's to bring in line.
+- The description's two sentences that marked only the copy were
+  brought in line with V3 by the lead (40-log.md, 2026-10-09).
 - The look waits on the maintainer's pick from the frames (V4's chip, or
   the line under the title drawn beside it). A veto is a follow-up task.
 
