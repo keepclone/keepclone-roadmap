@@ -1,17 +1,28 @@
 id: B211
 title: "Stop a slow picture upload making the app say it is offline"
 status: backlog
-epic:
+epic: E01
 milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+abstract: >-
+  On a slow link, a picture upload that runs past the time the app allows
+  it is cut off, and the sync screen then says "Offline" while notes keep
+  syncing. A 4 MiB photo on a 100 kbit/s uplink needs about 5.5 minutes and
+  is cut after about 4; the next try starts at once on the same photo, so
+  "Offline" stays for as long as the app is open on that link. A person
+  reads that their notes are not reaching the server when they are.
+components:
+  - core
+depends_on:
+  - B149
+impact: 4
+confidence: 5
+ease: 5
+ICE: 100
+evidence_confidence: 7
+consistency: 6
+derives_from:
+  - ADR-0032
 created: 2026-10-09
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Filed from B149's preparation (its 30-plan.md, veto row 3 and "Finding to file"), with the path read at main 4fcbb59f in http.rs, transfer.rs, ports.rs and application/sync.rs; not reproduced on a device, and the figures are computed from RequestBounds, not measured. How the core tells a slow upload from a dead route is open (four shapes listed). A device run on a link shaped below 16 KiB/s and a chosen shape raise it.
