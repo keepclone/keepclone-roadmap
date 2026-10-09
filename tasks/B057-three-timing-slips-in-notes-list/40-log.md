@@ -1,0 +1,1 @@
+- 2026-10-09 lead: prepared with no signal; the colour slip is B096's and dropped; the sort and layout taps before the settings read are folded in as a default (veto table). Ready and started the same day.

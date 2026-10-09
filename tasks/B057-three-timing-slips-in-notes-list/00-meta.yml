@@ -1,0 +1,21 @@
+id: B057
+title: "Stop the notes list bringing back a cleared selection, or opening a view in the wrong sort"
+status: ready
+epic: E11
+milestone: v2.1
+abstract: >-
+  Two rare timings on the notes list end in a state the person did not ask for. Pressing back while an action on selected notes is still running brings selection mode back when it ends, holding the notes it could not change; and a place picked from the drawer before this device's settings are read (or after the read failed, before Try again) opens in manual order instead of the chosen sort.
+components:
+  - mobile
+depends_on:
+  - F118
+impact: 3
+confidence: 8
+ease: 7
+ICE: 168
+evidence_confidence: 9
+consistency: 7
+created: 2026-09-22
+ai_confidence: 4
+ai_confidence_reason: >-
+  Both slips read at the line at e5cdb09b and the colour one found settled by B096; each fix's shape is a default in the plan's Open to veto table, not yet read by the maintainer. Their reading it raises the score.
