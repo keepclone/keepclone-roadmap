@@ -1,13 +1,106 @@
 id: RFC014
 title: "May the phone talk to a server over plain http://, and when?"
-why:
-signals: []
+why: >-
+  Today a person can type any http:// address on the connect screen.
+  A public host gets one caution line under the field and nothing
+  stops them; a private address (a LAN, a VPN range, localhost) gets
+  nothing at all. The core's HTTP client never checks the scheme and
+  the Android manifest allows cleartext. U011's check at b2d52235
+  spelled out what that costs: over plain http an attacker on the
+  same network reads the device token on every request, the API key
+  at every join, the account id and the wrapped keyring. With the
+  token or the key they can purge every record, which deletes every
+  note on every device for good, sign every device out, mint a key
+  for themselves or replace the keyring so the recovery code no longer
+  joins a new device. They cannot read a note. doc/security.md calls a
+  token holder "an adversary this model does not otherwise entertain";
+  over http the network is one. The old client accepted any http://
+  address with no warning. The default stack `docker compose up`
+  brings up is plain http on :8080, meant for a LAN or WireGuard. No
+  recorded decision answers this; any answer becomes a new ADR that
+  refines ADR-0042 and names the network as an adversary in
+  security.md. B046 (completing a bare server name) waits on it.
+signals:
+  - users-affected
+  - hard-to-undo
+  - rule-broken
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - U011
+  - B046
+blocks:
+  - U011
+  - B046
+related:
+  - ADR-0042
+  - ADR-0001
+  - F111
+  - F106
+options:
+  - key: a
+    summary: >-
+      https:// only. Any http:// address is refused on the connect
+      screen with a sentence saying why, and there is no way past. A
+      name typed without a scheme completes to https://. Debug builds
+      keep an exception for the emulator's stack.
+    gains: >-
+      No credential is ever sent in clear, whatever network the phone
+      is on; one simple rule a person can hold in their head; B046 is
+      trivial.
+    costs: >-
+      The stack `docker compose up` brings up cannot be used from a
+      release phone until a TLS proxy and its certificate authority
+      are set up on the phone; WireGuard and Tailscale users, whose
+      traffic is already encrypted, must add TLS anyway; the old
+      client allowed http:// and this takes it away.
+  - key: b
+    summary: >-
+      Allow http:// everywhere with a caution, as today, but with the
+      caution saying what is at stake: that the key and the token go
+      in clear and that whoever has them can delete every note. A
+      private address gets the same caution in a shorter form.
+    gains: >-
+      Nothing new to build beyond words; the default stack works; what
+      most self-hosted apps do (Nextcloud, Joplin, Bitwarden and Immich
+      accept http://, from memory, unverified).
+    costs: >-
+      A line under a field is the only thing between the person and a
+      permanent loss; http:// to a server on the internet sends every
+      credential across it in clear every few seconds.
+  - key: c
+    summary: >-
+      http:// is refused for a public host and allowed for a private
+      one (loopback, the private ranges, the VPN range 100.64/10,
+      link-local, .local and localhost), with one short line under the
+      field that the link is not encrypted. The rule lives in the core
+      and judges the address the name resolves to. A public name typed
+      without a scheme completes to https://; a private address is
+      offered http://.
+    gains: >-
+      Credentials never cross the internet in clear; the LAN, WireGuard,
+      Tailscale and the default stack keep working; the same line iOS
+      draws with its local-network exception to its https rule
+      (unverified).
+    costs: >-
+      A private address is not a trusted network: a phone with
+      http://192.168.1.10 saved, taken to a café or office Wi-Fi, sends
+      its token in clear to whatever machine holds that address there,
+      and anyone on the same LAN can read it; both stay open and are
+      written down in security.md. The rule needs the resolved address,
+      so it is a core change with a shell half.
+recommendation: c
+reviewers:
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
