@@ -125,3 +125,7 @@ Left alone: `confirm_step.dart` (Boundary, V6).
 - Noticed: the rename dialog's title "Name this device" is shown on
   every row, and on that screen "This device" means the phone in hand
   (Boundaries, out of this task).
+
+# Noticed
+- auth.md, "A dialog gives the focus back": "Android's own dialogs leave the keyboard as it was" reads two ways; only "as it was while the dialog was up" agrees with the fix (reviewer, nit).
+- The caution's colour test checks the token (scheme.error) under the test's default theme, not a rendered red (reviewer, note).
