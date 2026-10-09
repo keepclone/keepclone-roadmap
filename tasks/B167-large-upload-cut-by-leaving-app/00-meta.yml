@@ -1,0 +1,32 @@
+id: B167
+title: "Let a large picture upload on a slow link despite leaving the app often"
+status: ready
+epic: E01
+milestone: v2.1
+abstract: >-
+  Leaving the app, even for a moment, cuts off a picture upload in
+  progress, and the next try starts it again from the first byte. On a
+  slow link a person who switches away more often than a large picture
+  takes to go up never gets it up: a 4 MB photo at 20 kB/s needs about
+  3.5 minutes, so someone who opens the app for a minute at a time keeps
+  it on this phone only, and every other device shows an empty space. The
+  old client let an upload already on its way run on after the app was
+  left, and Google Keep keeps uploading in the background.
+components:
+  - core
+depends_on:
+  - F150
+  - F153
+impact: 4
+confidence: 5
+ease: 6
+ICE: 120
+evidence_confidence: 8
+consistency: 7
+derives_from:
+  - ADR-0014
+  - ADR-0021
+created: 2026-09-26
+ai_confidence: 4
+ai_confidence_reason: >-
+  Prepared under a lead at 58f8009c: the old client traced (it did not cut an upload off on hidden), the shape taken from ADR-0014 §7 (an upload already out runs on; nothing new starts while away), eight defaults listed open to veto (row 6, ADR-0014 left unedited, is the lead's decision, not reviewed), and whether to go further (resumable uploads or a platform job) left to a follow-up filed from the device step's run B. How long Android lets a left app run is not measured; the maintainer reading the veto table at the accept and run B's number raise it.
