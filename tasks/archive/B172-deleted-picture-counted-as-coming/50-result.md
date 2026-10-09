@@ -1,7 +1,7 @@
 # B172 — Result
 
 Branch `fix/B172-deleted-picture-counted-as-coming`, cut from main
-12d4cd62; tip 395af85d (fix 9c20b19a, docs 395af85d).
+12d4cd62; tip e5e25a1f90300740c43dbaa35de3da008f010c19 (fix af321f28, docs e5e25a1f90300740c43dbaa35de3da008f010c19).
 
 ## Steps the lead took over
 
@@ -16,7 +16,7 @@ reading: the lead's brief named core/CLAUDE.md, attachments.md,
 
 ## Commit
 
-Committed (9c20b19a), with the lead's permission:
+Committed (af321f28), with the lead's permission:
 
 ```text
 fix(sync): stop counting a deleted picture as still to come
@@ -36,7 +36,7 @@ deletion it learns or bytes it stores move the count at once.
 Closes B172
 ```
 
-plus 395af85d `doc(core): say the picture count leaves a deleted
+plus e5e25a1f90300740c43dbaa35de3da008f010c19 `doc(core): say the picture count leaves a deleted
 picture out` for the two architecture pages (B172 named in its body,
 no keyword).
 
