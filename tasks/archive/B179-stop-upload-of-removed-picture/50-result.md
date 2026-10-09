@@ -7,9 +7,13 @@ commit of the worked repository (permission passed on for this branch).
 ## Commit
 
 Branch `fix/B179-stop-upload-of-removed-picture`, cut from main
-`e5cdb09b`, tip `fce4772e`. Four commits, `3377b0f2`, `677a75df`,
-`b930631f` and `fce4772e` (a doc paragraph only; the gates below ran
-at `b930631f`):
+`e5cdb09b`, rebased by the lead onto `fd8b7c14` (T064 landed; no
+conflict), tip `68bc4230`. Four commits, `cdb665c2`, `9bc543c9`,
+`c76a4afa` and `68bc4230` (before the rebase `3377b0f2`, `677a75df`,
+`b930631f` and `bc356ad6`, the last amended by the lead after review
+round 1 with one corrected doc paragraph; the gates below ran at
+`b930631f`, and the reviewer ran them again at `bc356ad6` and at
+`68bc4230`):
 
 ```text
 fix(sync): stop uploading a picture removed before it went up
