@@ -146,3 +146,63 @@ Second commit `1f9302b9` on the branch.
 - 2026-10-09 lead: round-2 executor tip 1f9302b9 over b2d52235; rebased onto 69dc4fa2 (main after T030) with no conflict, tip 8180d51d (two commits); reviewed at 8180d51d. The frames under artifacts-335d7a8/ were drawn before the rebase.
 
 - 2026-10-09 lead, review round 1: exit back, 2 blocking findings (two old labels in passphrase_screen_test.dart lines 248 and 250 brought in by the lead's rebase, so the suite is red; the sideways position test taps fields off screen with warnIfMissed false and never focuses the API key), 2 non-blocking, no RFC; the reviewer ran every probe but a device. The lead fixed the rename criterion's wording in the description (finding 3) and hands round 2 to a fresh executor, the first one's context being spent.
+
+## Review round 1
+
+Fresh executor; third commit `6e5328ee` on `8180d51d`. Two blocking
+findings, both fixed in tests only. No lib change.
+
+- Finding 1, the suite red after the rebase: `passphrase_screen_test.dart`
+  lines 248 and 250 (B061's test) now type into "Current passphrase"
+  and "Repeat passphrase". A grep of `mobile/lib`, `mobile/test` and
+  `mobile/tool` for "or recovery code", "Repeat the new" and
+  "Recovery code or" finds only the refusal sentence "That passphrase
+  or recovery code did not open this account.", which is not a label.
+- Finding 2, the sideways position test never focused the API key:
+  each case now scrolls by as little as brings the field's input line
+  whole between the status bar and the keyboard (`_scrollIntoView`,
+  which checks that it got there), taps the input line where it is
+  drawn (`warnIfMissed` gone), and checks the field has the focus
+  before it checks positions. With the keyboard already up, the test
+  pumps after opening it, so `_scrollTo(end: true)` reaches the end
+  of the layout beside the keyboard. All 9 cases kept.
+
+Where the input line was drawn before the tap (dp, top to bottom),
+and how far the screen scrolled to get it there:
+
+```yaml
+API key, top, keyboard up:         102-150, scrolled 378
+API key, top, opening:             363-411, scrolled 117
+API key, end, keyboard up:          24-72,  scrolled -286
+API key, end, opening:              24-72,  scrolled -25
+Recovery code, top, keyboard up:   102-150, scrolled 490
+Recovery code, top, opening:       363-411, scrolled 229
+Recovery code, end, keyboard up:    24-72,  scrolled -174
+Recovery code, end, opening:       111-159, no scroll
+Recovery code, API key at the top: 176-224, no scroll
+```
+
+Evidence the cases can fail now:
+
+- Mutation, a `TextButton(onPressed: _connect, child: Text('Send'))`
+  under the API key field in `connect_screen.dart`: the four API key
+  cases fail, the five others pass (`+5 -4: Some tests failed.`).
+  Reverted.
+
+  ```
+  focusing API key from the top, keyboard already up [E]
+    Reason: a button at Rect.fromLTRB(247.1, 119.1, 667.1, 150.1), API key was at Rect.fromLTRB(247.1, 62.1, 667.1, 150.1)
+  focusing API key from the top, keyboard opening [E]
+    Reason: a button at Rect.fromLTRB(247.1, 119.1, 667.1, 150.1), Server address was at Rect.fromLTRB(247.1, 115.4, 667.1, 211.4)
+  focusing API key from its end, keyboard already up [E]
+    Reason: a button at Rect.fromLTRB(247.1, 100.0, 667.1, 148.0), Recovery code was at Rect.fromLTRB(247.1, 144.0, 667.1, 150.1)
+  focusing API key from its end, keyboard opening [E]
+    Reason: a button at Rect.fromLTRB(247.1, 100.0, 667.1, 148.0), Recovery code was at Rect.fromLTRB(247.1, 144.0, 667.1, 340.0)
+  ```
+
+- The focus check: with `_scrollIntoView` taken out of the 8 looped
+  cases, 7 fail on it (`Reason: API key` four times, `Reason:
+  Recovery code` three times); "Recovery code from its end, keyboard
+  opening" passes, its field being in view already. Restored.
+
+- 2026-10-09 lead: round-2 executor tip 6e5328ee over 69dc4fa2; rebased onto aea760ac (main after T032, core only) with no conflict, tip b3bf7035 (three commits); reviewed at b3bf7035.

@@ -2,12 +2,13 @@
 
 ## Commit
 
-Committed on `fix/B058-fit-the-largest-font-sideways`, tip `1f9302b9`
-(two commits on `b2d52235`):
+Committed on `fix/B058-fit-the-largest-font-sideways`, tip `6e5328ee`
+(three commits on `69dc4fa2`):
 
 ```
 fix(auth): let the kit, the auth dialogs and the join form fit the largest font sideways
 fix(auth): give the rename field room, and fit the last passphrase label
+test(auth): focus each join field where it is drawn, sideways
 ```
 
 Taken over by the lead's brief: the status changes (`roady task start`
@@ -54,7 +55,7 @@ The lead's three decisions:
 | other auth dialogs read to the last word, buttons on screen | four tests pass (could-not-open kit, offer question, "could not be made", passphrase removal). On the base the first three fail only because there is no scroll area: their words were already whole on this phone. The removal also passes on the base (T063) | yes |
 | every label and helper whole, upright and sideways | join form and passphrase screen, both orientations: four tests pass. The base fails on "Recovery code or passphrase" and "Current passphrase or recovery code". "Repeat the new passphrase" failed at `335d7a8a`. Frames `B058-4`, `B058-8`, `B058-device-0` | yes |
 | a widget test per screen and dialog at 2.0 sideways | `mobile/test/auth/largest_font_sideways_test.dart`: 22 tests, none skipped | yes |
-| focusing a join-form field moves no control that acts into a field's old place; B063's tests unchanged | 9 cases: each field from the top or the end, with the keyboard already up or opening, plus the recovery field focused with the API key at the top. No button outside a field lands on a field. B063's two position tests pass with only the label string changed. The recovery field and its eye do rise into the API key's place (`B058-device-2`/`-3`): accepted | yes |
+| focusing a join-form field moves no control that acts into a field's old place; B063's tests unchanged | 9 cases: each field from the top or the end, with the keyboard already up or opening, plus the recovery field focused with the API key at the top. Each case scrolls by as little as brings the field's input line whole between the status bar and the keyboard, taps it there, checks the field has the focus, then checks no button outside a field is drawn where a field was before the tap. A sending `TextButton` put under the API key field turns the four API key cases red; without the scroll, 7 cases fail on the focus check (40-log.md, Review round 1). B063's two position tests pass with only the label string changed. The recovery field and its eye do rise into the API key's place (`B058-device-2`/`-3`): accepted | yes |
 | analyze and test clean | below | yes |
 
 ## Changes
@@ -81,13 +82,18 @@ mobile/doc/architecture/auth.md:           two traps (a dialog that does
 ## Tests
 
 ```yaml
-fvm dart format .:    Formatted 232 files (0 changed)
+fvm dart format .:    Formatted 234 files (0 changed)
 fvm flutter analyze:  No issues found!
-fvm flutter test:     01:13 +1991: All tests passed!  (none skipped)
+fvm flutter test:     01:21 +2021: All tests passed!  (none skipped), on 6e5328ee
 cairn arch check:     no findings
-base run of the new file (labels mapped to the old strings):
-                      13 fail, 8 pass; the passes are the passphrase
-                      removal and 7 of the 8 button-position cases
+base run of the new file (labels mapped to the old strings, run
+                      at 1f9302b9, before the position cases focused
+                      their field): 13 fail, 8 pass; the passes are
+                      the passphrase removal and 7 of the 8
+                      button-position cases
+position cases at 6e5328ee: a sending button under the API key
+                      field fails the four API key cases; without the
+                      scroll into view, 7 fail on the focus check
 by hand:              B058_sideways AVD (1080 x 2400, 420 dpi, Gboard
                       docked, system font 200 %, sideways), debug build
                       of the branch with the core cross-built: join form
