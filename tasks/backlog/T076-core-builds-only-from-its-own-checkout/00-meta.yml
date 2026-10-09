@@ -13,12 +13,12 @@ components:
   - meta
 depends_on: []
 impact: 4
-confidence: 6
-ease: 7
-ICE: 168
-evidence_confidence: 7
+confidence: 7
+ease: 8
+ICE: 224
+evidence_confidence: 9
 consistency: 7
 created: 2026-09-23
-ai_confidence: 2
+ai_confidence: 3
 ai_confidence_reason: >-
-  Drafted from F125's execution log and the lead's note; how the shared target is set up (environment, a cargo config outside the repository) was not checked, so the fix may sit outside this repository. Finding where CARGO_TARGET_DIR is set makes it a 3.
+  Grounded at 47b4f5ec: no repository file shares a target; the lead's memory note lends two with CARGO_TARGET_DIR and touches sources, and F125's log gives the mechanism. Who builds where (the plan's H1: build only in a checkout that owns its target, against a target per worktree or a per-crate rebuild trigger) is held for the maintainer and decides the doc's advice; its answer and a read of the veto list raise it to 4.
