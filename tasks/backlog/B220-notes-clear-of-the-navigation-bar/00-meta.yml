@@ -1,17 +1,20 @@
 id: B220
 title: "Let the last note and the editor's text come clear of the navigation bar"
 status: backlog
-epic:
+epic: E14
 milestone:
-abstract:
-components: []
+abstract: >-
+  On Android 15 and later the app is drawn under the phone's navigation bar, and the notes list and the trash end there: scrolled to the bottom, the last cards stay under the bar, and in the list under the new-note button too. Turned sideways, the cards and the editor's text run under the bar on the side. Google Keep lets its notes scroll under the bar, but the last card comes to rest above the bar and the button, where it can be read and tapped.
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 7
+ease: 6
+ICE: 210
+evidence_confidence: 6
+consistency: 7
 created: 2026-10-09
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the three screens' code at 3d04d23a and B061's reading of how Flutter pads a scroll view, but not seen on a phone, and two open questions (how far the end clears; the editor's pictures sideways) can change the shape. A phone check and the maintainer's answers raise it.
