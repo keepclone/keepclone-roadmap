@@ -44,7 +44,8 @@ text note and in a checklist item, and stay with that word.
 # Acceptance Criteria
 
 - In a text note the list opens directly under the line being typed,
-  starting under the `#`. It stays there while the word grows, and moves
+  at the `#`, held inside the note area when it would not fit. It stays
+  there while the word grows, and moves
   down with the line when the word wraps onto the next line.
 - In a checklist item, ticked or not, the list opens the same way under
   the item's line.
