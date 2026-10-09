@@ -99,7 +99,10 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-09
+    comment: |
+      Under a the delete and the typed name both survive, the same whichever phone syncs first, and the label ends out of the drawer as in Keep but restorable as "chores"; b and c bring a deleted label back unasked in at least one order. No option tells the person what was dropped; that is shared and a task of its own.
   - perspective: engineering
     kind: agent
     role: optional

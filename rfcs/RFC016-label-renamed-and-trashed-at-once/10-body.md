@@ -138,3 +138,38 @@ this race; the "Labels" section of `doc/architecture/account-records.md`;
 T039's two rename tests, which then pin the winner.
 
 # Reviews
+
+### user (agent) 2026-10-09
+
+1. Under a, both phones show "chores" under "Deleted labels". The
+   renaming phone sees the label leave the drawer, and its chips leave
+   the notes, one sync after the rename. The deleting phone sees the
+   name in "Deleted labels" change to "chores". Under b, the deleting
+   phone sees the label come back in the drawer and on its notes as
+   "chores". Under c, the person gets one of those two outcomes,
+   chosen by which phone reached the server second. Under every
+   option no sentence says what happened; the list just changes.
+2. No note, edit, picture or note order is lost or brought back under
+   any option: a trash rewrites no note. Under b, and under c when the
+   deleting phone syncs first, a label the person deleted comes back
+   on its notes unasked. Under a nothing comes back unasked, and the
+   name the person typed is kept.
+3. Under a the state is visible: the label sits under "Deleted labels"
+   with the name last typed, and a restore brings it back with every
+   chip. Nothing fails, so no error message is due. The missing
+   "what was dropped" sentence is shared by all three options and is a
+   task of its own, as the RFC says.
+4. a and b ask the person to learn nothing: the result is the same
+   whichever phone syncs first. c asks them to know which phone
+   reached the server second, which Keep never asks and the app does
+   not show. b undoes a delete behind the person's back, which Keep
+   would not do.
+5. Google Keep has no label trash. A label renamed on one device and
+   deleted on another ends deleted there (from memory, unverified).
+   a matches that in effect: the label ends out of the drawer and off
+   the notes. The difference is that here it can be restored, and
+   under the new name. A person would want that: nothing is lost that
+   Keep would have kept, and the reversible step is kinder than Keep's.
+
+Verdict: accept. a is the only option where neither action is undone
+and the result does not depend on sync order.
