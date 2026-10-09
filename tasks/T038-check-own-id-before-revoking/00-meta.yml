@@ -1,0 +1,31 @@
+id: T038
+title: "Stop a device revoking itself by checking its own id"
+status: ready
+epic: E03
+milestone: v2.1
+abstract: >-
+  The check that keeps a person from revoking the device they are holding
+  trusts a flag the server sets on the device list, although the core holds
+  the id this device enrolled under and every row carries one to compare. A
+  server that set the flag wrongly would let a person remove the phone in
+  their hand; nothing has seen this happen. Comparing the ids makes the
+  answer the core's own.
+components:
+  - core
+depends_on: []
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 8
+consistency: 8
+derives_from:
+  - ADR-0001
+created: 2026-09-21
+updated: 2026-10-09
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in the guard, the held id, the move that leaves none, the
+  screen and the backend at the line; five questions are closed by
+  defaults listed open to veto in 30-plan.md, and the maintainer's read of
+  that list would raise it.
