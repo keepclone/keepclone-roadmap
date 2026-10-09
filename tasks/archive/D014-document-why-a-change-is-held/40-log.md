@@ -140,3 +140,39 @@ are "answered by one pull in the same pass", the same gap as R1-2. At
 the lead's word it is fixed in this task, not noted: the pull is in the
 same pass after the first batch when the pass may pull, otherwise in the
 next pass. Amended; tip 7f9cafa3 on 2654b76c.
+
+## Review round 2
+
+Reviewer, at 7f9cafa3. Exit: accept. Each sentence checked again
+against the code:
+
+```yaml
+R1-1: closed. sync-loop.md:167-171 matches superseding_base then
+      kind_for (seal.rs:219-220, 359-380). Nit, not blocking: the
+      checkpoint conditions leave out that a pass that may not write a
+      checkpoint (an exit flush without a pull) or a frozen record seals
+      a delta; the page's "Pull before a checkpoint" says the first.
+R1-2: closed. sync-loop.md:238-242 matches `delivered`
+      (push.rs:115-125): First with checkpoints allowed pulls; the exit
+      flush without a pull and Delivery::Retry go to push_done.
+step 10 (core sync.md:226-231): closed, same code.
+R1-3: closed. sync-loop.md:215-219 matches messages.rs:1420 and
+      1458-1464 (account_state, is_offline), 1579-1583 (SignedOut never
+      answered), application/status.rs:393 (UpgradeRequired mapped).
+R1-4: closed. core sync.md:219-222 matches gate() (seal.rs:73-85).
+R1-5: closed. sync-loop.md:139-145 names the four retry exits
+      (apply.rs:310-334; Reset is a fork or a rebuild, apply.rs:468-470);
+      the waiting row item matches apply.rs:18-22; its anchor resolves.
+R1-6: closed. The link is in a paragraph after the fence (core
+      sync.md:237-239). Every line of the text block is within 80.
+      Nit: two new link lines in sync-loop.md (rejoin, 82 characters;
+      waiting row, 92) run past 80; a link cannot wrap there, and four
+      older lines on the page do the same.
+```
+
+Checks: `git diff 2654b76c..7f9cafa3 --stat` touches the four files of
+round 1 only. `cairn adr check` and `cairn arch check`: no findings.
+`cairn context` on each of the six bound files names
+`sync-loop.md#a-held-row-has-one-of-three-reasons-and-nothing-else-is-a-hold`.
+
+- 2026-10-09 lead: review round 2 at 7f9cafa3, exit accept, 0 blocking findings, 2 nits (in the result's Noticed), no RFC; the reviewer ran its own probes (the cairn checks and the code). Accepted at 7f9cafa3; main at 2654b76c, no rebase needed.

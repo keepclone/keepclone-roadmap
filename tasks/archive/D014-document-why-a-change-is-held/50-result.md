@@ -118,3 +118,8 @@ None.
 Rebased by the lead onto 2654b76c with no conflict (cdd974ea). Review
 round 1's six findings, and step 10's same-pass sentence, are answered in
 the log and amended into the one commit, tip `7f9cafa3`.
+
+## Noticed
+
+- `sync-loop.md:167-171` leaves out that an exit flush without a pull, or a frozen record, seals a delta; the page's "Pull before a checkpoint" paragraph covers the first (reviewer's nit, not changed after the review).
+- Two new link lines in `sync-loop.md` run to 82 and 92 characters, as four older lines on the page do; a link cannot wrap (reviewer's nit).
