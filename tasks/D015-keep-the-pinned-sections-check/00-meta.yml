@@ -1,6 +1,6 @@
 id: D015
 title: "Keep the pinned-sections check where the next reviewer finds it"
-status: backlog
+status: ready
 epic: E06
 milestone: v2.1
 abstract: >-
@@ -8,8 +8,8 @@ abstract: >-
   by the card's own pinned flag, and the only check of that is a search one
   finished task ran by hand and nothing records. The next reviewer has no reason
   to run it, so a change that sorts by the flag in the app could pass unnoticed.
-  It becomes a test if one can be written, or else an entry in the toolbox page
-  of commands.
+  It becomes a widget test, and the list's architecture page gives the rule a
+  heading that `cairn context` names.
 components:
   - mobile
 depends_on:
@@ -19,9 +19,12 @@ confidence: 9
 ease: 9
 ICE: 243
 evidence_confidence: 10
-consistency: 7
+consistency: 9
 created: 2026-09-22
-updated: 2026-09-22
-ai_confidence: 3
+updated: 2026-10-10
+ai_confidence: 4
 ai_confidence_reason: >-
-  The command and its absence from doc/toolbox.md were both checked. Whether a grep belongs in the toolbox at all, or whether the invariant should be a test instead, is the open question - and a test would be the better answer if one can be written. F118's one allowed read of Card.pinned was checked on its branch and the expected count moved to one file.
+  Grounded in the code, the tests and the list's docs on main at 9436ff80;
+  the form of the check (a widget test plus a trap heading, no toolbox
+  row) is a default listed open to veto in 30-plan.md. The lead's reading
+  of that list raises it to 5.
