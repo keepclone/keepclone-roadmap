@@ -1,0 +1,13 @@
+id: RFC007
+title: "Should ADR-0028's outbox-gate list say that a missing-history hold does not freeze the outbox?"
+why:
+signals: []
+state: draft
+tasks: []
+blocks: []
+related: []
+options: []
+recommendation:
+reviewers: []
+answer:
+becomes_artifact: []
