@@ -1,17 +1,21 @@
 id: B218
 title: "Stop telling the person to try again when the app's core has stopped"
 status: backlog
-epic:
+epic: E14
 milestone:
-abstract:
-components: []
+abstract: >-
+  When the app's core (the part that stores the notes) stops answering, the list, the trash, the labels, the editor and the sync screen say "The app could not reach its own core. Try again." The person tries again and gets the same sentence, because nothing in the app starts a stopped core again; the advice cannot work.
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 6
+ease: 7
+ICE: 126
+evidence_confidence: 8
+consistency: 7
 created: 2026-10-09
-ai_confidence:
-ai_confidence_reason:
+updated: 2026-10-09
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the call sites at 3d04d23a and in B153's and editor.md's claim that nothing restarts a stopped core, which this filing did not re-check. Whether to change the words, what to say instead, what the panels' Try again button does, and whether every thrown call means a stopped core are open and decide the result; the maintainer's answers to the four questions would raise it.
