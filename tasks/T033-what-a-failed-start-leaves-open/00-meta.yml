@@ -1,6 +1,6 @@
 id: T033
 title: "Close every open note at start, even when one of them fails"
-status: ready
+status: in-progress
 epic: E02
 milestone: v2.1
 abstract: >-
