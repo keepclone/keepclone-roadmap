@@ -98,3 +98,5 @@ code: view_log.rs:313-319 at 464892b1, read, not run
 reference: Google Keep applies a tick or a drag made on one device
   while another device edits the same list; neither is lost
 reported_by: T044 preparation (plan, "Signal"), 2026-10-09
+
+- Noted by the lead on 2026-10-09 from T044's review: `messages.rs:845-847` (`Failure::ViewOutOfDate`, also in the generated `messages.dart`) still lists "a line or gap index" among the refusals with no body condition; since T044 a title-only change no longer refuses one. Fix the doc comment here, where the messages change anyway.
