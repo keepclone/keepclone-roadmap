@@ -1,21 +1,24 @@
 # T093 — Result
 
 Branch `fix/T093-first-note-list-without-a-wait`, cut from main's hash
-4fcbb59f (T092's tip), tip **2c5ee42b72ba7de2fa7c0c2cda240bb9c1d8afd3**. Committed under the lead's
-permission; the lead took over the status commands and `roady task
-review` (not run here), and which pages to read first.
+4fcbb59f (T092's tip) and rebased onto 2c8dc2aa after review round 1,
+tip **12d4cd62936cf9507a9e99c91c0d658ead2e37ab**. Committed under the
+lead's permission; the lead took over the status commands and `roady
+task review` (not run here), and which pages to read first.
 
 ## Commit
 
-Three commits on the branch; the first carries the footer.
+Four commits on the branch; the first carries the footer.
 
 ```text
-e9a27c51 fix(notes): open the app without a long wait when the note index
+5c82914a fix(notes): open the app without a long wait when the note index
          is rebuilt                                  (footer: Closes T093)
-8a454274 test(core): time the first Start over an emptied index and the
+7edcfa2a test(core): time the first Start over an emptied index and the
          list after
-2c5ee42b doc(core): say when the note index is empty over held notes, and
+8c98f470 doc(core): say when the note index is empty over held notes, and
          how it fills
+12d4cd62 doc(core): say the decode counter is shared by the fill's workers
+         (review round 1: engine.rs's comment, the cost table's note)
 ```
 
 ## Summary
@@ -112,26 +115,29 @@ notes, so the worker path; Start decodes 40, the list 0).
 - `core/doc/architecture/storage.md`: the trap says when the index is
   empty over held notes (not a sign-in) and how the fill runs on workers
   with only the owner on the file, and the browser's one-at-a-time.
+- `core/crates/keepclone-sync/src/engine.rs`: the comment on
+  `NoteRowDecodes` says the fill's worker threads count there at once.
 - `core/doc/architecture/application-api.md`: the cost table with the
-  two rows and the tip's figures; the paragraph on the first walk.
+  two rows and the tip's figures, and a note saying which rows are one
+  sample per run; the paragraph on the first walk.
 - `doc/toolbox.md`: the keystroke row names the two rows.
 
 ## Tests
 
 ```yaml
-cd core && cargo fmt --check:                       clean (T093-gate-fmt.txt)
-cd core && cargo clippy --all-targets -D warnings:  clean (T093-gate-clippy.txt)
-cd core && cargo test --no-fail-fast:               1608 passed, 0 failed,
-                                                    57 ignored (main: 1601,
-                                                    57; +7 new) (T093-gate-test.txt)
-keystroke_over_a_session release row:               above, and the record
-  pass below
-wasm-pack build bindings/wasm --release --target web: built (T093-wasm.txt)
+gate on the rebased tip 12d4cd62 (outputs T093-r1-*.txt):
+cd core && cargo fmt --check:                       clean
+cd core && cargo clippy --all-targets -D warnings:  clean
+cd core && cargo test --no-fail-fast:               1610 passed, 0 failed,
+                                                    57 ignored (main 2c8dc2aa:
+                                                    1603, 57; +7 new)
+wasm-pack build bindings/wasm --release --target web: built
 cargo clippy --target wasm32-unknown-unknown -p keepclone-wasm -D warnings:
-                                                    clean (T093-wasm-clippy.txt)
+                                                    clean
 node core/bindings/wasm/check/check.mjs --browser chromium:
                                                     passed: true, migratedTo 11
-                                                    (T093-browser.txt)
+keystroke_over_a_session release row:               above, and the record
+  pass below, taken at 2c5ee42b; the fill has not changed since
 cairn arch check:                                   no findings
 cairn adr check:                                    no findings
 the model gate's three awk lines:                   each printed nothing

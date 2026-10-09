@@ -112,3 +112,16 @@ findings:
 not run: the S23 (V6, optional); what_a_command_waits_behind_a_record_pass.
 ```
 - 2026-10-09 lead: review round 1, exit accept with 1 low finding (the NoteRowDecodes comment in engine.rs says nothing races; the workers now increment it) and 2 nits (the cost table's "median of 5" over one-sample rows; the cfg predicate written twice). The lead sends it back for the comment and the table note, with a rebase onto 2c8dc2aa (T101; no shared file). Named for the maintainer at the accept: the first threads a core crate starts (note_index.rs fill_misses to the end of mod on_workers; storage.md's new paragraph); ADR-0038 unchanged because the workers never touch the file.
+
+### Answers to review round 1
+
+Rebased onto 2c8dc2aa without conflict; the branch is now 5c82914a (fix, `Closes T093`), 7edcfa2a (test), 8c98f470 (doc), 12d4cd62 (doc, the answers below). Tip 12d4cd62936cf9507a9e99c91c0d658ead2e37ab.
+
+- **Low, the counter's comment: changed.** `engine.rs` is touched for this one comment, which is why the Boundaries allow it: the change in `note_index.rs` made the comment on `NoteRowDecodes` false, and the comment belongs to the type. It now says the counter is atomic because a walk filling many entries counts there from several worker threads at once, and that a `&` also reaches it from inside a transaction. No code change; `Relaxed` stays right, since the count is read only after the scope has joined every worker.
+- **Nit, the cost table: changed.** The note now says each range covers two runs, and both the nothing-owed and picture-owed cases. Status, SetPinned, Edit and SyncPass are each a median of 5 per run. The first Start, the OpenView after it, and the first and second OpenView are one sample per run.
+- **Nit, the predicate written twice: left as it is.** It cannot be one attribute without compiling the threaded half for the browser. One `cfg` on the module, with a call the browser build also compiles, needs one of these:
+  - an `on_workers` that exists on wasm too. Its `thread::scope` code would then be compiled for `wasm32-unknown-unknown`, which V10 rules out ("the threaded code never exists in the wasm build").
+  - a second, browser-only `on_workers` that falls back. That is the same predicate written twice again, negated.
+
+  The two spellings sit eight lines apart and name the same predicate. If they drift, either the wasm build breaks or dead code is left that falls back anyway, as the reviewer says. The wasm clippy line and the wasm-pack build in the gate catch the first case.
+- Gate on 12d4cd62: below and in `50-result.md`. The release rows were not run again; the fill is unchanged since 2c5ee42b.
