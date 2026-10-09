@@ -149,3 +149,22 @@ Nits: `sync.md` says the move is "the drained pull's last
 transaction"; `finish_pull`'s follows it. P4's name says "waits" where
 the row is held between the passes.
 - 2026-10-09 lead: review round 1, exit back, 1 finding (low: the "record owes a refetch" exception in rows_missing_history is unpinned; the reviewer's two-line probe on the fork test pins it), no new signal; the reviewer ran every probe but a device. Named for the maintainer at the accept: ADR-0024's last entry, and whether r6 should be typed preference rather than logical (RFC003 called the remedy a product call).
+
+## Review round 1, the executor's answer
+
+- Finding 1: done. New sibling test
+  `a_forks_refetch_is_not_set_aside_as_missing_history` (notes.rs),
+  built on the fork fixture with the tablet typing ` toast` after the
+  phone's checkpoint lands; the existing fork test is untouched. It
+  asserts one fork notice, nothing held, and the note whole after one
+  pass. Green 20 of 20 (B147-r1-twenty.txt). M6 (the exception dropped)
+  turns it alone red, with one row held as `missing-history` at seq 6
+  (B147-mutation-m6-refetch-not-excluded-2.txt). The first result's
+  Follow-up was wrong to say this needed a hand-made row.
+- Nit, `sync.md`: the move is now "a transaction of its own, after the
+  re-read is settled and before the drain is recorded"; the trap also
+  names the fork case and the new test.
+- Nit, P4's name: left as it is (a T089 test), as the lead asked.
+- Committed bb682dcc (test, B147 named in the body). Tip
+  bb682dcceeb3bb1c285c68188465e555aade871a. No file under mobile/
+  changed, so the Flutter gate was not re-run.

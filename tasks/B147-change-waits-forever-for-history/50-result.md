@@ -1,7 +1,7 @@
 # B147 — result
 
 Branch `fix/B147-change-waits-forever-for-history`, cut from 3835d23d.
-Tip: **3156cb1500f737cb7ccc5f21c5ed8a695d70aaf4**.
+Tip: **bb682dcceeb3bb1c285c68188465e555aade871a**.
 
 Under a lead. Steps the lead's brief took over: `roady task ready` and
 `roady task start` (the lead's), `roady task review` (not run), the store
@@ -16,6 +16,8 @@ a3669c9e fix(sync): hold a downloaded change whose history never comes
          (Closes B147: core, its tests, the docs, ADR-0024)
 3156cb15 fix(sync): say why a change missing its history is set aside
          (B147 in the body: the shell's sentence and its test)
+bb682dcc test(sync): pin that a fork's refetch is not set aside as
+         missing history   (B147 in the body: review round 1)
 ```
 
 ## Summary
@@ -87,16 +89,22 @@ AC2_the_remedy_holds:
 AC3_the_ordinary_case_is_unchanged:
   B143's surviving-delta tests (one page, two pages, a process ended,
   two writers, a device holding the note, held on arrival) unchanged and
-  green; C6 a_row_waiting_on_a_held_checkpoint_is_not_held_as_missing_history
+  green. C6 a_row_waiting_on_a_held_checkpoint_is_not_held_as_missing_history
   (a delta waiting on a checkpoint held under a key not held yet is not
-  moved; both apply once the key arrives) - green at the base too, a
-  guard; M5 turns it red
+  moved; both apply once the key arrives): green at the base too, a
+  guard; M5 turns it red.
+  a_forks_refetch_is_not_set_aside_as_missing_history: a note that forks
+  on a checkpoint leaves a later delta waiting at the drain, in a
+  well-formed log, and the refetch releases it: one fork notice, nothing
+  held, the note whole after one pass. 20 of 20 green
+  (B147-r1-twenty.txt); M6 turns it red
 AC4_the_trap_says_what_becomes_of_the_row:
   core/doc/architecture/sync.md, "A row waiting on its history is kept
   beside the document, never in it": three new paragraphs (the drained
-  bound and its producers, the move and its two exceptions, what the
-  hold freezes and what it does not, the retry, the neighbour V9);
-  binds gain pass.rs. cairn context on pass.rs lists the trap
+  bound and its producers, the move and its two exceptions with the fork
+  case, what the hold freezes and what it does not, the retry, the
+  neighbour V9); binds gain pass.rs. cairn context on pass.rs lists the
+  trap
 AC5_cargo_test_clean: see Tests
 ```
 
@@ -110,7 +118,7 @@ Mutations, each run alone and the file restored after (outputs
 | M3 | `gate_hold` reads every held row (B built as A, outbound) | C3, the updated compaction test, `a_delete_over_a_row_waiting_below_an_applied_one_is_refused` |
 | M4 | `apply_pulled` reads every held row (B built as A, inbound) | C5, T089's P4, the deletes test above |
 | M5 | the held-record exclusion dropped from `rows_missing_history` | C6 |
-| M6 | the refetch exclusion dropped | **nothing** (see Follow-up) |
+| M6 | the refetch exclusion dropped | `a_forks_refetch_is_not_set_aside_as_missing_history` alone: one row held, `missing-history`, seq 6 (`B147-mutation-m6-refetch-not-excluded-2.txt`, sync and core crates) |
 | M7 | the `Report` rung removed | both C8 |
 | M8 | the shell's `missingHistory` arm removed | the sentence's test |
 
@@ -130,11 +138,11 @@ keepclone-sync/src/seal.rs: gate_hold reads is_frozen_by_quarantine,
   with a doc saying why that is safe
 keepclone-core/src/application/status.rs: the Report rung
 keepclone-core/src/account/notes.rs: delete_forever's doc (one sentence)
-tests: keepclone-sync tests/notes.rs (C1, C2, C3, C5, C6; the compaction
-  test updated; T089's P4 edited, see the log), tests/deletes.rs (a doc),
-  tests/support/fake_server.rs (lose_row); keepclone-core
-  tests/application_sync.rs (C4, C8 x2), application_delete_forever_held.rs
-  (C9)
+tests: keepclone-sync tests/notes.rs (C1, C2, C3, C5, C6, the fork's
+  refetch; the compaction test updated; T089's P4 edited, see the log),
+  tests/deletes.rs (a doc), tests/support/fake_server.rs (lose_row);
+  keepclone-core tests/application_sync.rs (C4, C8 x2),
+  application_delete_forever_held.rs (C9)
 mobile/lib/sync/sync_words.dart: the missing-history sentence and code
 mobile/test/sync/sync_words_test.dart: its test
 docs: ADR-0024, core/doc/architecture/sync.md, application-api.md,
@@ -146,21 +154,21 @@ docs: ADR-0024, core/doc/architecture/sync.md, application-api.md,
 All outputs in the lead's scratchpad, prefixed `B147-`.
 
 ```yaml
-core, on the tree a3669c9e commits:
-  cargo fmt --check: clean (B147-fmt.txt)
-  cargo clippy --all-targets -- -D warnings: clean (B147-clippy.txt)
-  cargo test --no-fail-fast: 96 binaries, 1576 passed, 0 failed,
-    55 ignored (B147-cargo-test.txt); main's 1567 plus the 9 new.
+core, on bb682dcc's tree:
+  cargo fmt --check: clean (B147-r1-fmt.txt)
+  cargo clippy --all-targets -- -D warnings: clean (B147-r1-clippy.txt)
+  cargo test --no-fail-fast: 96 binaries, 1577 passed, 0 failed,
+    55 ignored (B147-r1-cargo-test.txt); main's 1567 plus the 10 new.
     a_tick_costs_the_same_late_in_a_session (T088) passed
-mobile, on 3156cb15's tree:
+mobile, on 3156cb15's tree (bb682dcc changes nothing under mobile/, so
+  this gate was not run again):
   fvm dart format .: 221 files, 0 changed (B147-dart-format.txt)
   fvm flutter analyze: no issues (B147-analyze.txt)
   fvm flutter test: 1871 passed, all (B147-flutter-test.txt)
   (fvm flutter pub get ran first: the fresh worktree had no package
   config, B147-pub-get.txt)
-cairn adr check: no findings (B147-adr-check.txt)
-cairn arch check: no findings (B147-arch-check.txt)
-T115's three greps: empty (B147-gate-p1.txt, -p2, -p3)
+cairn adr check, cairn arch check: no findings, on bb682dcc
+T115's three greps: empty, on bb682dcc
 not run: no device step, no backend (none changed; the plan names none)
 ```
 
@@ -177,19 +185,14 @@ not run: no device step, no backend (none changed; the plan names none)
 - `doc/architecture/sync-loop.md`: step 3, the held-row paragraph, the
   `frozen-by-quarantine` row.
 - Left alone: ADR-0040 (the lead's decision; r7 already says such a row
-  is quarantined), ADR-0028 (see Follow-up), the trash sweep's doc.
+  is quarantined), ADR-0028 (the lead filed RFC007), the trash sweep's
+  doc.
 
 ## Follow-up
 
 - **ADR-0028 §1** says `frozen-by-quarantine` holds a record "quarantined
-  on pull". ADR-0024's new entry carves `missing-history` out of it, and
-  `doc/adr/00-RULES.md` asks that records whose reasoning a change
-  touches be updated in the same pass. The plan and the lead named only
-  ADR-0024, so ADR-0028 is not edited; the lead decides.
-- **M6: no test fails without the refetch exclusion.** Without it, a row
-  of a record owing a fetch would be held for one pass and then released
-  by the retry; no lost data. Pinning it needs a hand-made row that
-  waits after a fork in the same drain. Not filed; one line here.
+  on pull"; ADR-0024's new entry carves `missing-history` out of it. Not
+  edited here; the lead filed it as RFC007.
 - A held row is released at the next pass's retry, not in the pull that
   brings its history, so the note shows the change one pass later than a
   plain waiting row would. The plan's design; P4 shows it.
