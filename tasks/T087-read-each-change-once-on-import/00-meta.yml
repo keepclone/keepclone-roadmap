@@ -1,6 +1,6 @@
 id: T087
 title: "Stop the core reading each change twice when adding it to a note"
-status: backlog
+status: ready
 epic: E02
 milestone: v2.1
 abstract: >-
@@ -18,6 +18,11 @@ consistency: 8
 derives_from:
   - ADR-0040
 created: 2026-09-25
-ai_confidence: 2
+ai_confidence: 4
 ai_confidence_reason: >-
-  Read in T084's preparation against loro-internal 1.16.0 and B118's f92ec12, nothing measured: the share of a reopen or a keystroke the second parse takes is unknown, and no remedy has been examined (a trusted import for bytes this document exported, reading the mode another way, or accepting it). A measurement after T084 and a shape put to the maintainer raise it.
+  Prepared under a lead against 40764c99: the paths, the shape (a
+  document merges another's changes without the cut check; the pull
+  keeps it) and the share that decides each path are fixed in the plan,
+  but as defaults open to veto (V1-V6), and the figures that pick the
+  outcome are still to be measured. The maintainer reading the veto
+  table raises it.
