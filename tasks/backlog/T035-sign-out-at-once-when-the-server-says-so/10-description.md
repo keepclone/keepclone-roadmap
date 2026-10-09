@@ -64,3 +64,6 @@ one event behind it — or the page says which does not, and why.
 - `core/doc/architecture/account.md` and
   `core/doc/architecture/application-api.md` — the phases and the
   commands
+
+
+Noted by T031's preparation (2026-10-09): a signed-out account's remedy still reads `SyncNow`; it only shows before the session drops to `NoAccount`, which is this task's window, so this task takes it.
