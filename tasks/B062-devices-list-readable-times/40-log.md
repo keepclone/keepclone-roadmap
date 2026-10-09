@@ -35,3 +35,5 @@ against a UTC-pinned clock, which no zone moves.
 `auth` → `editor` edge; with it, no findings.
 
 - 2026-10-09 lead: executor tip ad17f730, one commit over 1f65aa71 (main); reviewed there. No signal reported.
+
+- 2026-10-09 lead, review round 1: exit accept, 0 blocking, 2 non-blocking findings, no RFC; the reviewer ran every probe but the emulator check. The lead sends finding 1 back (auth.md and the auth slice meta.yml claim the words are "Last synced"'s, true only under a week) as a doc fix for a re-check.
