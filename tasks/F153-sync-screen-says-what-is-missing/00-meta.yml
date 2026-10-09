@@ -1,6 +1,6 @@
 id: F153
 title: "Say on the sync screen whether everything is here, and let a person retry a missing picture"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.1
 abstract: >-
@@ -18,10 +18,11 @@ components:
 depends_on:
   - B114
   - B149
+  - B172
 impact: 5
 confidence: 7
-ease: 4
-ICE: 140
+ease: 3
+ICE: 105
 evidence_confidence: 8
 consistency: 6
 derives_from:
@@ -29,6 +30,7 @@ derives_from:
 tags:
   - maintainer-decision
 created: 2026-10-06
-ai_confidence: 3
+updated: 2026-10-09
+ai_confidence: 4
 ai_confidence_reason: >-
-  The behaviour was argued with the maintainer on 2026-10-06 (U020, U022) and recorded in ADR-0032 r2026-10-06; the headline rule was read in sync_words.dart:254-265. Still open and able to move the shape: the words, the glyph for "not everything is here", how a picture that can never arrive is kept out, and what the core adds to the status. Not checked against Google Keep.
+  Prepared under a lead at 2c8dc2aa against status.rs, blobs.rs, transfer.rs, calls.rs, sync_words.dart, sync_screen.dart, attachment_tile.dart and ADR-0032 r2026-10-06, and against B149's and B172's plans (assumptions A1-A5, B1-B4 to re-check when they land). The words, the glyph, the status fields, the retry command and the busy rule are fourteen defaults under "Open to veto" in 30-plan.md; H1 (ADR-0032's built_note) and H2 (a picture that never reaches the account keeps other devices off "synced") wait on the maintainer. The maintainer reading both, and picking the words from the frames, make it a 5.
