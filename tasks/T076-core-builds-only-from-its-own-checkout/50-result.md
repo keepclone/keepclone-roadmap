@@ -2,8 +2,9 @@
 
 ## Commit
 
-Committed on `doc/T076-core-builds-only-from-its-own-checkout` as
-`cf60808e`, cut from `9f22fa4a`, under the lead's permission:
+Committed on `doc/T076-core-builds-only-from-its-own-checkout`, cut
+from `9f22fa4a`, under the lead's permission. Tip `ad0ce087`; the
+first commit, `cf60808e`, carries the footer:
 
 ```text
 doc(core): say why a core build trusts only its own checkout's target
@@ -21,6 +22,16 @@ The tool/measure release build was two lines, and running only the
 writes both.
 
 Closes T076
+```
+
+The second, `ad0ce087`:
+
+```text
+doc(core): say what a borrowed target's run prints, and that old builds return
+
+For T076. A plain cargo run prints no line for an up-to-date crate;
+only -v says Fresh. And a target's old outputs were called unread,
+while cargo reuses them whenever their inputs come back.
 ```
 
 Steps the lead's brief took over: the status changes (`roady task
@@ -81,7 +92,10 @@ B was cloned and edited first, A after; both carry an identical
   --offline -p itoa --precise 1.0.15`: `itoa`, `serde_json`,
   `keepclone_crypto` and the test binary each had a second file beside
   the first. Then `cargo +1.98.0` (the other installed 1.98): a third
-  `libkeepclone_crypto-87c49620…` beside the two.
+  `libkeepclone_crypto-87c49620…` beside the two. Old outputs are
+  reused when their inputs return (round 2, scratch clone C): a cold
+  build compiled 52 crates, the `itoa` downgrade 3, and `git restore
+  core/Cargo.lock` then a build 0.
 - **No row or line asks to name a target or touch sources.** `git grep
   -n -i -e CARGO_TARGET_DIR -e target-dir -e touch -- doc/toolbox.md
   core/CLAUDE.md`: the only hits are the trap's own explanation and

@@ -7,3 +7,12 @@
 - Fold-in: `core/CLAUDE.md:28` was 86 characters; rewrapped in the paragraph this task edits.
 - C3 found the mechanism behind `B137`'s stale library: `--examples` alone does recompile the library, all three crate types, under `target/release/deps/`, but does not put it at `target/release/libkeepclone_flutter.so`, which only a requested `--lib` target gets. The toolbox says so.
 - The cold release build of `keepclone-flutter` took about 2 minutes on a warm package cache, not the plan's twenty; the release target was under 1 GB.
+
+- 2026-10-09 lead, round 1: exit back at cf60808e, 3 findings (toolbox.md:99-101 "Fresh" needs -v; :135 old artifacts are read again when the input change is undone; :132-134 wording), no signal. The reviewer could not run its own build probes: the auto-mode permission classifier refused its cargo call in a scratch clone ("Modify Shared Resources", then "Interfere With Workloads"); C1-C4 judged from the executor's evidence, C5 run. Executor resumed with the findings.
+
+## Review round 2
+
+- Finding 1 (`Fresh` only with `-v`): changed. The trap says a plain run prints no `Compiling` line for the crate, and only `-v` shows `Fresh`. C1's borrowed run was the `-v` one, with no `Compiling` line in it.
+- Finding 2 (old outputs are read again when the input comes back): changed. The row says the old outputs stay and cargo reuses them when their inputs return, as on a switch back to a commit with the earlier `Cargo.lock`. Shown in a scratch clone C (debug, crypto tests, removed after): a cold build compiled 52 crates; `cargo update --offline -p itoa --precise 1.0.15` then a build compiled 3; `git restore core/Cargo.lock` then a build compiled 0.
+- Finding 3 (nit, "pins builds"): reordered to "the toolchain pinned in `core/rust-toolchain.toml`".
+- A second commit, `ad0ce087`, on `cf60808e`. It names T076 in its body without a keyword, so a footer scan finds one `Closes`.
