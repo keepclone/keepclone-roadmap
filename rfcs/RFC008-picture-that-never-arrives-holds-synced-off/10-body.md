@@ -45,3 +45,93 @@ that builds it revises ADR-0034 and ADR-0032 on the maintainer's
 word.
 
 # Reviews
+
+### engineering (agent) 2026-10-09
+
+Checked at main `2c8dc2aa`.
+
+1. **What each option changes.**
+   - **a** changes no slice, record or contract beyond F153. One
+     wording point: ADR-0032 does not say "must not hold that off".
+     It says "A picture that can never arrive stays the tile's to say,
+     as a picture too large is" (`doc/adr/0032-...md`:504-505). The
+     RFC's reading is fair, but it is a paraphrase.
+   - **b** changes the sync slice. `Wait` gains a count of longest
+     waits (`transfer.rs`:817-829, `LONGEST_WAIT_MILLIS` = 4 min at
+     :56). The status or `Delivery` gains a value, and the shell a
+     tile sentence. ADR-0014 §6's "not yet, never gone" gets a second
+     reading. `wanted_blobs` is in memory (`engine.rs`:447), so the
+     count would reset at every app start. The headline would then
+     leave the check again for N × 4 min after each start. Keeping the
+     count across starts means a migration.
+   - **c** changes ADR-0034's entry. In code that is the Loro map value
+     (`loro/document.rs`:402-432) and `AttachmentRef`
+     (`model.rs`:702-707). Changing `AttachmentRef` changes the cached
+     `Note`'s shape, which needs a migration that empties the note
+     index (`model.rs`:714-719). Under ADR-0040's add-wins set, a
+     refusal is a second add of the same hash with a newer value: the
+     newest add is the one read (`loro/document.rs`:463-476). The
+     application slice then has to write a document edit when a
+     transfer outcome arrives (`transfer_moved.refused`,
+     `transfer.rs`:670-673). That edit moves the note's `updated_at`
+     (`loro/document.rs`:479-486). It also needs a new `Delivery` in
+     `cards.rs` and revisions of ADR-0032 and ADR-0034.
+   - **A claim to correct.** c is not "as B172 does for a deletion".
+     B172 learns of a deletion from the server's 410 marker
+     (`remember_deleted`, `transfer.rs`:684-690 and :787-795; the row
+     becomes `deleted_on_account`). It then subtracts
+     `deleted_not_held` in `not_on_device`. It writes nothing into the
+     note, and its plan rejects any device writing a removal nobody
+     made. The two share only the subtraction step. B172's pattern
+     would be a server marker: the account remembers an address it
+     answered 413 and answers a GET for it the way it answers a deleted
+     one. The server learns nothing new from that, since it already
+     saw the address and sent the 413. No option lists this.
+   - **Verified.**
+     - B treats a 404 as "wait longer", for good. The `_` arm of
+       `downloaded` (`transfer.rs`:805-811) calls `wait_longer`. The
+       wait doubles up to 4 min and never stops.
+     - On A, a 413 is the persisted `blobs.too_large` column
+       (`mark_too_large`, `blobs.rs`:238; `transfer.rs`:670-673).
+       That row is never sent again (`blobs.rs`:253), and only
+       `confirm` clears it (`blobs.rs`:197).
+     - `refused_blobs` is something else. It holds downloaded bytes
+       that did not hash to their address, and lives in memory for one
+       process (`engine.rs`:451-454, `transfer.rs`:778-781). It plays
+       no part in a too-large refusal.
+     - Nothing today tells another device about a 413. The backend
+       throws `BlobTooLargeException` and stores nothing
+       (`AttachmentService.kt`:97, :216). A GET for that address
+       answers 404, "never stored" (ADR-0014's table).
+2. **Where a's rule lives.** a adds no rule. The count is F153's, read
+   in the core (`blobs::not_on_device`, `application/status.rs`). The
+   shell only renders words. This holds.
+3. **Complexity.** a adds no file, no dependency and no second name.
+   c would spread across document, sync, application, storage (the
+   index migration) and shell. b would spread across sync, status and
+   shell.
+4. **The test that would catch a built wrong.** None is named yet. It
+   would be a host test beside B172's in
+   `keepclone-core/tests/application_sync.rs`. The fake answers 404
+   for an address a note names. After several longest waits, the
+   status is still off "synced" and the note is still listed. A
+   second test: a too-large address on the attaching device does not
+   hold that device's headline (ADR-0032 2026-09-26). Both run on the
+   host.
+5. **Docs, and going back.** For a, the gap needs one heading in
+   `core/doc/architecture/attachments.md`: "A picture never stored
+   holds 'synced' off for good". The reason is that a 404 cannot be
+   told from "not yet" (ADR-0014 §6). The task result alone is not
+   enough, because long-term knowledge leaves the task. Nothing needs
+   undoing to go back. For c, going back would mean a note-format
+   field that devices have already written.
+
+**Verdict: accept a, as F153's step.** It costs nothing and breaks no
+contract.
+
+Conditions:
+- F153 adds the 404 host test from answer 4, so that b or c later turns
+  a test red instead of changing behaviour silently.
+- The gap is written into `attachments.md`.
+- The follow-up task weighs a server marker for the refused address
+  against c. Its text drops "as B172 does".
