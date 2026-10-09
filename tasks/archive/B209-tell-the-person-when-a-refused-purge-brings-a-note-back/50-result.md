@@ -2,10 +2,16 @@
 
 ## Commit
 
-Tip `85a04517` on branch
+Tip `7b99aff9` on branch
 `fix/B209-tell-the-person-when-a-refused-purge-brings-a-note-back`,
-cut from main `e5d8095f`: `bcc2a923` (the change, `Closes B209`) and
-`85a04517` (review round 1's answers, naming B209 without a keyword),
+cut from main `e5d8095f`, rebased by the lead onto `6ccc1c7e` (B166 and
+B069 landed; no conflict): `69f12dc1` (the change, `Closes B209`,
+before the rebase `bcc2a923`) and `7b99aff9` (review round 1's
+answers, naming B209 without a keyword; before the rebase `85a04517`,
+amended by the lead after round 2 with one rewrapped messages.rs
+paragraph and the regenerated bindings). The reviewer ran every suite
+at `7de4dd54` and `7b99aff9`: core 1680, mobile 1936, measure 5,
+bindings twice identical.
 both under the lead's permission. Taken over by the lead's brief: the
 task's start, `roady task review`, and the commits (made here, in the
 worked repository only; nothing committed in the store). The first

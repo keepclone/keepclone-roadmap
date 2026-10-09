@@ -115,3 +115,5 @@ Answered at `85a04517` (on `bcc2a923`):
 - **Nit.** notes-list.md: "emptied from the trash by its seven days" →
   "taken by the trash once its seven days are up".
 - 2026-10-09 lead, round 2: executor added the 400 test (mutation red), the V10 toast test (mutation red), the messages.rs retry sentence, the ADR-0013 draft line made true, at 85a04517; core 1671, mobile 1919, bindings twice identical. Lead rebased onto 6ccc1c7e (B166, B069; clean): 69f12dc1, 7de4dd54. Same reviewer re-checks at 7de4dd54 with every suite.
+- 2026-10-09 lead, round 2: exit back at 7de4dd54, 1 finding (messages.rs:133 at 98 characters; the generated messages.dart copies it); round-1 finding closed; every suite green (core 1680, mobile 1936, measure 5, bindings twice identical). Lead rewrapped the paragraph, regenerated the bindings twice (hashes equal), amended: tip 7b99aff9. Same reviewer re-checks at 7b99aff9.
+- 2026-10-09 lead, round 3: exit accept at 7b99aff9, 0 findings; core 1680, mobile 1936, bindings clean. Accept at 7b99aff9; the maintainer reads ADR-0013's reworded 2026-10-07 entry and the new 2026-10-09 entry (V9) at the accept.

@@ -151,3 +151,98 @@ to see which note. "Changed" covers a restore without naming one.
 ```yaml
 exit: back
 ```
+
+# Round 2
+
+Re-checked 2026-10-09 at `7de4dd54`. The branch was rebased onto main
+`6ccc1c7e`. `git range-diff` shows `69f12dc1` equals round 1's
+`bcc2a923`, and `7de4dd54` is the new commit. Read with
+`git diff 6ccc1c7e..7de4dd54` and `git show 7de4dd54`.
+
+## Round 1's finding
+
+Closed by the command. I re-ran the probe at `pass.rs:526`
+(`|| refusal.status == 400`):
+
+```text
+cd core && cargo test -p keepclone-core --test application_delete_race
+test a_delete_refused_as_malformed_is_forgotten_with_no_fetch_and_no_word ... FAILED
+  panicked at application_delete_race.rs:428 (deletes 1, fetches 0)
+```
+
+The fake server's `refuse_next_record_delete_as_invalid` answers 400
+`applied_seq_invalid`, as `SyncController` does. Reverted.
+
+V10 now has a test. Without `removeCurrentSnackBar`
+(`notes_list_screen.dart:521`), "a note back replaces the message
+already showing" goes red, and nothing else in the file does.
+Reverted.
+
+The two wording nits are fixed: the ADR-0013 entry says "when one
+came back", and notes-list.md:885 is reworded. The claim in the retry
+doc is true: `transfer.rs:869` doubles the wait up to
+`LONGEST_WAIT_MILLIS`.
+
+## Findings
+
+```yaml
+findings:
+  - what: a doc line runs to 98 columns. The 80-character rule in
+      CLAUDE.md applies. rustfmt does not wrap comments, so
+      `cargo fmt --check` cannot catch it. The generated Dart copies the
+      line.
+    shown_by: |
+      git diff 6ccc1c7e..7de4dd54 -- '*.rs' ... | grep -nE '^\+.{81,}'
+      core/crates/keepclone-core/src/application/messages.rs:133
+        /// until its wait is the longest. A transfer is then due at once: the schedule read after this
+      mobile/packages/keepclone_core/lib/src/rust/third_party/keepclone_core/application/messages.dart:432 (same line)
+    asks: rewrap the paragraph, then regenerate the bindings.
+```
+
+## Noticed
+
+- ADR-0013:537-540: the reflow leaves "told. A `DELETE` that" as a
+  short line, followed by the old wrap. Only the look is affected.
+- `7de4dd54` is titled `test(sync)`, but it also changes two docs and
+  ADR-0013. Its body says so.
+
+## Suites at 7de4dd54
+
+```yaml
+cargo fmt --check:                         clean
+cargo clippy --all-targets -D warnings:    clean
+cargo test --no-fail-fast:                 1680 passed, 0 failed, 57 ignored (97)
+dart format --set-exit-if-changed:         224 files, 0 changed
+flutter analyze:                           No issues found
+flutter test:                              1936 passed
+flutter test tool/measure:                 5 passed; release library and
+                                           second device, own stack
+                                           keepclone-b209-review (8219/9219),
+                                           taken down with down -v
+bindings, two runs:                        run 1 left git status clean;
+                                           md5 of 9 files identical;
+                                           collision filter prints nothing
+cairn adr check / arch check:              no findings
+```
+
+```yaml
+exit: back   # one rewrap and a regeneration; nothing else open
+```
+
+# Round 3
+
+At `7b99aff9`, the round-2 finding is closed. `git range-diff` against
+round 2 shows the only change is the rewrapped paragraph in
+messages.rs and messages.dart. No added line is over 80 columns,
+except the old link line in deletion.md. One regeneration left
+git status clean. Results:
+
+- `cargo fmt --check` and clippy: clean.
+- `cargo test --no-fail-fast`: 1680 passed, 0 failed, 57 ignored.
+- `flutter analyze`: no issues.
+- `flutter test`: 1936 passed.
+- `cairn adr check` and `cairn arch check`: no findings.
+
+```yaml
+exit: accept
+```
