@@ -145,3 +145,25 @@ Exit: back, for one line on the page. Everything else holds.
 - Amended into the one commit; new tip `4ce851e0`. fmt and clippy are
   clean, `cargo test --no-fail-fast` 1777 passed, 0 failed, and
   `cairn arch check` has no findings.
+
+## Review round 2 (2026-10-10, same reviewer, detached at 4ce851e0)
+
+Exit: accept.
+
+- `git diff 82f34e03..4ce851e0` changes only three passages of sync.md:
+  the date and the Loro version taken from `core/Cargo.lock`; the
+  "held at most" bound plus one delta; and the 1.58 against 1.59 example.
+  `git diff --stat d2f62a40..4ce851e0` still lists only the test arm,
+  sync.md and toolbox.md.
+- Finding 1 is closed: the page now gives the date and points to the
+  lock for the version.
+- Finding 2 is closed: the "plus one delta" sentence matches
+  `engine.rs:105` (`deltas_bytes >= size`). The tail stays below the
+  newest checkpoint until the delta that crosses it, so it passes that
+  checkpoint by less than one 941-character delta. The column prints
+  4 x sealed, as the page says.
+- Checks: fmt clean; clippy clean; `cargo test --no-fail-fast` 1777
+  passed, 0 failed, 58 ignored, 101 suites; `cairn arch check` no
+  findings. The arm was not rerun, because it did not change.
+
+- 2026-10-10 lead: review round 2 at 4ce851e0, exit accept, 0 findings, no RFC; the reviewer ran the arm itself in round 1 and every figure matched. Reviewed in slot agent3 detached at the tip. Accepted at 4ce851e0; main at d2f62a40, no rebase needed. The near miss is B224 (no milestone, v2.1 proposed, sparring first).
