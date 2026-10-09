@@ -1,13 +1,90 @@
 id: RFC012
 title: "Does a sub-item dragged below the last sub-item of its group stay a sub-item?"
-why:
-signals: []
+why: >-
+  F133 asks that a sub-item can be dragged, or moved down from a
+  screen reader, to the end of its own group. Today a sub-item dropped
+  in the gap below its group's last sub-item comes out as a top-level
+  item: the person has "tent" with "pegs" and "poles" under it, wants
+  "pegs" last, drags it below "poles", and gets "pegs" flat under the
+  whole list. Putting it last takes a drop and an Indent, or dragging
+  "poles" up instead. That is not an oversight: the maintainer settled
+  on 2026-08-25, in F065, that "the bottom of a family is level zero"
+  and that "the lifted row shows nothing of the level it will take",
+  and D11 in core/doc/architecture/document.md carries the first as a
+  maintainer decision. Every way of giving F133 its goal changes one of
+  those two sentences, so the choice is the maintainer's, not a
+  preparer's default. F133's plan is written for option a and waits.
+signals:
+  - rule-broken
+  - users-affected
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - F133
+blocks:
+  - F133
+related:
+  - F065
+  - ADR-0007
+options:
+  - key: a
+    summary: >-
+      A dragged line keeps its own level in the gap below a group's
+      last sub-item. A sub-item dropped there stays a sub-item, last in
+      that group; a top-level item dropped there stays top-level, with
+      its own sub-items. Every other gap keeps today's rule (the line
+      takes the level of the row below the gap). One landing per gap,
+      no change to the Drag message. "The bottom of a family is level
+      zero" becomes "the bottom of a family keeps the dragged line's
+      level"; the second F065 sentence stands.
+    gains: >-
+      The task's case works in one gesture, and the row the finger
+      holds already looks the way it will land: the shell draws a
+      dragged row at its own level until the core answers, so the
+      picture stops lying in this gap. No core message change, no
+      bindings regenerated, no second dimension for any shell to aim.
+    costs: >-
+      The reverse move changes: taking a sub-item out of its group to
+      top level at the group's bottom becomes a drop and an Outdent
+      (today putting it last is a drop and an Indent). F065's case
+      "A, B with C and D under it; C dragged below D lands flat" now
+      lands under B after D.
+  - key: b
+    summary: >-
+      Both landings in that gap, chosen by moving the finger sideways
+      during the drag: left of the column it was grabbed in lands
+      top-level, in place or right lands nested. This is how Google
+      Keep's handle sets the level while dragging (from memory of the
+      app, not checked on a handset today).
+    gains: >-
+      Every case, F065's and F133's, is one gesture, and the gesture
+      is Keep's.
+    costs: >-
+      Breaks the drag's axis lock (decided once per gesture today) and
+      the second F065 sentence, since the lifted row then has to show
+      the level it will take. The Drag message gains a level, so the
+      flutter bindings are regenerated and every shell has to aim a
+      second dimension; a far larger task than F133.
+  - key: c
+    summary: >-
+      Two drop targets stacked in that one gap: the upper half lands
+      nested, last in the group; the lower half lands top-level.
+    gains: >-
+      Vertical only, so the axis lock holds; both landings in one
+      gesture.
+    costs: >-
+      The two targets are half a row high each, so the drop is easy to
+      miss; the gap count or the Drag message changes; the hand has to
+      preview which half it is over, which is a level preview by
+      another name, against the second F065 sentence.
+recommendation: a
+reviewers:
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
