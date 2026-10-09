@@ -1,0 +1,1 @@
+- 2026-10-09 lead: readied after reading the veto table, Boundaries and Definition of done. V1 to V8 are the lead's defaults, not reviewed; V1 follows the maintainer's decision of 2026-10-03 as the description records it. Core only, host only; lands before T085, which rebases onto it.
