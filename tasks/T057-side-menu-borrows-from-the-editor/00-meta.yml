@@ -1,0 +1,22 @@
+id: T057
+title: "Stop the side menu and the trash borrowing words from inside the editor"
+status: ready
+epic: E07
+milestone: v2.1
+abstract: >-
+  The notes list imports a file inside the editor's code for two things that are not the editor's: the dialog the side menu's Help & feedback answers with, and the sentence the trash says when a delete forever is refused. The list's declared dependencies were widened to allow it while the rule beside the entry says the editor is reached through its screen and nothing under it, so the architecture check passes with the rule broken. Both pieces are said by more than one slice, which is what the shared slice holds.
+components:
+  - mobile
+depends_on: []
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 10
+consistency: 6
+derives_from:
+  - ADR-0022
+created: 2026-09-22
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded at b2bd3f89: the two imports, the via entry and the check's failure without it (probed). One question can still move the scope: whether the two questions T063 left in the editor move too (plan, row 1). The lead taking the recommendation makes it a 4.
