@@ -173,3 +173,59 @@ T039's two rename tests, which then pin the winner.
 
 Verdict: accept. a is the only option where neither action is undone
 and the result does not depend on sync order.
+
+### engineering (agent) 2026-10-09
+
+1. All three options change no slice boundary and no wire or schema
+   contract: a trash push becomes one more push marked `cuts_history`,
+   which the wire already carries. All three make a trash cut the
+   labels record, so all three change more records than the RFC lists:
+   ADR-0040 names the writes that cut ("Deleting a label for good,
+   renaming a label and renaming a device") and says a record cuts
+   "until a write removes a name"; `doc/architecture/history.md`, "A
+   removed name leaves the account", gives name removal as the only
+   reason to cut; and `account-records.md` says the same in its last
+   "Labels" paragraph. a also changes ADR-0018 and the "one whole entry"
+   sentence; b and c change ADR-0018 only to name the winner.
+2. Yes. Under a the rule sits in the core: `Labels::replay` in
+   `keepclone-document/src/account/labels.rs`, which `rebuild_on_cut`
+   calls through `records::replay`, plus the write kind of
+   `trash_label` in `keepclone-core`. The shell only draws the list it
+   is given.
+3. a stays in two places: `Labels::replay` and `trash_label`. The
+   combining branch is small, and `replay` holds both values it needs:
+   the cut's entry in the rebuilt record and this device's own in
+   `replayed`. Three costs the RFC does not name. First, `replay` has a
+   second caller, the merge of an adopted labels record
+   (`account_records.rs`), so the new branch runs there too; it should
+   be harmless, since two records' label ids differ, but it needs a
+   test. Second, `replay` sees values, not intents: a trash then
+   restore on this phone reads `active(errands)` against a cut's
+   `trashed(errands)` and would combine to trashed, so the restore
+   question the RFC defers has to be settled in the same branch.
+   Third, `Write::RemovesAName` and `write_records_removing_a_name`
+   would then name a trash that removes no name: a second meaning for
+   one name, so the enum and the engine method want a name for what
+   they mean now, a write that cuts. No new dependency and no large
+   file.
+4. T039's rename-against-trash test in
+   `core/crates/keepclone-core/tests/application_label_race.rs`, once
+   it pins `trashed(chores)` on both phones in all four cases, fails if
+   a is built wrong; it already runs every sync order and peer order on
+   the host, through the application API, without a device. Only this
+   one test changes: the rename-against-rename test pins no winner
+   under any option, and no option changes that race. A document-crate
+   test of `Labels::replay` against an adopted record would cover the
+   second caller.
+5. ADR-0018 gains a revision naming the winner and why (both actions
+   survive, no hidden number decides). ADR-0040, `history.md` and
+   `account-records.md` say a trash cuts too and why: to send the race
+   through the rebuild, not to remove a name. That is reasons, not
+   mechanism. Going back means a revision of ADR-0018, the trash write
+   kind reverted and the combining branch removed; nothing on the wire
+   or in stored data has to be undone, because a cut leaves no
+   different shape behind.
+
+Verdict: accept. a is buildable as the RFC says and stays in the core,
+in two places; the RFC's list of changed records misses ADR-0040,
+`history.md` and the write kind's name, which every option shares.

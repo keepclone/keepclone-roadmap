@@ -106,7 +106,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-09
+    comment: |
+      a is buildable in the core in two places: Labels::replay already holds the cut's entry and the device's own, and trash_label's write kind; T039's rename-against-trash test pins it on the host. Every option makes a trash cut, so ADR-0040, history.md and the Write::RemovesAName name change too, which the RFC's list of changed records misses; replay's second caller (adopted-record merge) and the deferred restore case need tests in the build task.
   - perspective: maintainer
     kind: human
     role: required
