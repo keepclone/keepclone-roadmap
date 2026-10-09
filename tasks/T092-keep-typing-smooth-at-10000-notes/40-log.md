@@ -162,3 +162,83 @@ Branch tip 50038e47. Gate: fmt and clippy clean; `cargo test
 --no-fail-fast` 1601 passed, 57 ignored; the wasm build and the
 Chromium check passed (schema 11); `cairn arch check` and `cairn adr
 check` no findings; the three awk lines print nothing.
+- 2026-10-09 lead: the executor's finding (the trash due time walks every note after a list command or a pass step) is filed as B210 (no milestone; v4 proposed, or v2.1 after T093 on the maintainer's word). T095 is re-read (task-update) once T092 lands.
+
+## Review, round 1 (2026-10-09, reviewer under the lead, at 50038e47)
+
+Exit: back, for doc text only. Every criterion is shown; the code holds.
+
+```yaml
+criteria:
+  1 steady Edit under 16.7 ms:  yes. Tip 3.34 / 3.16 ms (load 5.7);
+                                base 141.6 / 149.9 ms (load 2.6-2.9)
+  2 three queries, pinned:      yes. M4 reddens the pinning test
+  3 views equal a fresh one:    yes. M1, M2, M3, M7, M8 redden the named tests
+  4 failed view whole again:    yes (read; mutation c not rerun)
+  5 gate and docs:              gate yes; docs: finding 1
+gate: fmt clean; clippy clean; cargo test --no-fail-fast 1601 passed,
+  0 failed, 57 ignored; wasm build ok; Chromium check passed, migratedTo
+  11, read from the crate; cairn arch check and adr check: no findings;
+  the three awk lines print nothing; the three new test files 20 times:
+  60 of 60 runs green
+```
+
+Mutations, the whole suite each, restored after each:
+
+```yaml
+M1 views always walk:            a_keystroke_reads_no_closed_note (3 vs 0)
+M2 non-note write ignored:       a_label_renamed_trashed_and_purged_...
+M3 gone notes kept:              the pull test, each_list_command_...,
+                                 and two older application_index tests
+                                 (a_note_deleted_for_good[_elsewhere]_...)
+M4 count reads no miss:          the_status_answers_... (2 vs 3) and the
+                                 older a_closed_note_is_counted_beside_...
+M5 step 0011 seeds nothing:      a_file_at_step_ten_... ([] vs two)
+M6 the read writes a row:        a_full_file_still_says_what_changed
+                                 (DiskFull)
+M7 moved standing ignored:       a_picture_attached_and_uploaded_... (at
+                                 "the upload": the fixed test holds)
+M8 no trash ageing:              the_trashs_days_passing_...
+M9 (own) tombstone not numbered: only every_write_of_a_record_numbers_...;
+                                 no production path tombstones in place
+                                 (delete_here deletes and inserts)
+```
+
+Timing, release, host, ms (median of 5), 10,000 notes, nothing owed /
+one owed:
+
+```yaml
+tip, load 5.7:   Edit 3.34 / 3.16  Status 1.95 / 2.10
+                 SetPinned 40.2 / 34.6  SyncPass 57.9 / 51.0
+base, load 2.7:  Edit 141.6 / 149.9  Status 13.7 / 49.8
+                 SetPinned 139 / 182  SyncPass 184 / 248 (the tick arm
+                 added to the base's scale_arm as an uncommitted probe)
+first sync, two views / none: tip 7.2 s, 144 ms / 7.5 s, 119 ms (load
+  1.9); base 12.7 s, 254 ms / 8.3 s, 144 ms (load 2.5). Two tip runs at
+  load 2.5-5 gave a longest step near 500 ms, once with no view open; a
+  per-step probe at load 1.9 found no step over 200 ms: load.
+```
+
+Findings:
+
+1. Low, docs. History narration, which the maintainer's rule forbids
+   before release: `application-api.md` 762 ("as every write did
+   before"), 775-778 (the rows "at 7284e180, before a view followed the
+   writes"), 1467-1468 ("Before, this was a second walk ... 40 ms"),
+   1472 (the base figures in brackets), 1717-1718 ("when each step
+   walked every note ... about a third"), 1727-1729 (the base rows).
+   The base doc cited no base commit. The before-figures belong in
+   50-result.md, where they already are.
+2. Nit. The two `CROSS JOIN` comments (`changed_records.rs:150`,
+   `blobs.rs:668`) say SQLite "may" walk `sync_records` but not what it
+   did. `EXPLAIN QUERY PLAN` (sqlite3 3.37.2) shows the count's plain
+   JOIN as `SCAN sync_records` and the CROSS JOIN as `SCAN
+   note_index_addresses`; for `misses` both plans were the same there.
+   The log's 5.7 and 3 ms are the evidence; one clause in each comment
+   would let a reader check it.
+
+The five steps beyond the plan's letter: all within the Boundaries.
+The change table naming every miss puts a rule on future migration
+steps; storage.md's trap and the module doc say it.
+B183's trash walk is untouched (no trash file in the diff).
+- 2026-10-09 lead: review round 1, exit back, 1 finding (low: history narration in application-api.md, six places) and 1 nit (the CROSS JOIN comments say "may" instead of what SQLite did), no signal; the reviewer ran every probe but one mutation (read instead). Named for the maintainer at the accept: the rule on future migration steps (a step that empties the note index must number every note in the change table), in storage.md's trap.
