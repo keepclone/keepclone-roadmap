@@ -1,13 +1,78 @@
 id: RFC009
 title: "Where does an agent build the core, so no build picks up another checkout's compiled code?"
-why:
-signals: []
+why: >-
+  T076 found what makes a core build pick up another checkout's
+  compiled code: nothing in the repository shares a build directory;
+  the sharing is the lead's practice. A lead gives an agent a fresh
+  worktree and lends it one of two built targets through
+  CARGO_TARGET_DIR (agent2/core/target and the maintainer's own
+  keepclone/core/target), and the agent touches every .rs file before
+  each build so cargo does not reuse the other checkout's binaries. A
+  forgotten touch gives a test run that passes or fails on code that
+  is not in the tree. The two lent targets hold 90 GB and 85 GB, most
+  of it old builds; the disk is at 98 percent with 25 GB free; a built
+  target is about 20 GB. Changing this reaches every core task's
+  executor and reviewer and uses the maintainer's checkout and disk,
+  so it is the maintainer's call.
+signals:
+  - wide-scope
+  - hard-to-undo
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - T076
+blocks:
+  - T076
+related:
+  - ADR-0010
+options:
+  - key: A
+    summary: >-
+      A target is used only from the checkout it sits in. An agent that
+      builds the core works in a checkout that already has a built
+      target (a slot: agent2, agent3), switched to its commit with git
+      switch --detach; no CARGO_TARGET_DIR, no touching. Preparers and
+      filers keep working from agent1.
+    gains: >-
+      cargo's own change tracking is enough, so no build can pick up
+      another checkout's code; no new mechanism to read; the
+      maintainer's target is no longer lent.
+    costs: >-
+      agent3 needs a target of its own (about 20 GB), so agent2's
+      target is cleaned first; at most as many core builds at once as
+      there are slots (two today); the lead's working notes change.
+  - key: B
+    summary: >-
+      Each worktree builds its own target, cold.
+    gains: >-
+      Any number of agents at once, each isolated.
+    costs: >-
+      About 20 GB per executor and reviewer while it lives, and a cold
+      build each; with five agents about 100 GB the disk does not
+      have, unless the debug profile is cut down.
+  - key: C
+    summary: >-
+      Keep lending targets and make cargo rebuild the workspace's
+      crates when the checkout changes: an environment variable naming
+      the checkout, read in every crate so cargo tracks it.
+    gains: >-
+      Keeps today's sharing and drops the touch.
+    costs: >-
+      A line in every crate for a build-time trick a reader would not
+      guess, and a dependence on how cargo tracks environment
+      variables; still lends the maintainer's target.
+recommendation: A
+reviewers:
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: cost
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
