@@ -46,3 +46,4 @@ steps and assertions are unchanged.
 - 2026-10-09 lead: the executor reported as a signal that the abstract names "told to try again, hits the same bug" while veto row 5 keeps "Try again" because the wording is T063's. Lead's judgment: no decision is open, the plan already places the wording in T063; no RFC.
 
 - 2026-10-09 lead, review round 1: exit accept, 0 blocking findings, 2 nits (in the result under Noticed), no RFC; the reviewer ran every probe itself.
+- 2026-10-09 lead: tip 1b7450d6 on fix/T062-log-a-bug-opening-the-account-screen, one commit over 68bc4230 (main); accepted.
