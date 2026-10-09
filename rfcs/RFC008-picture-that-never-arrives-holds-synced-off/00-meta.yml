@@ -55,14 +55,31 @@ options:
     summary: >-
       The attaching device writes the refusal ("too large") into the
       note's entry for that picture, so every device reads it and
-      leaves the picture out, as B172 does for a deletion. A lost
-      device still leaves a picture counted for good.
+      leaves the picture out. A lost device still leaves a picture
+      counted for good.
     gains: >-
-      Every device says the same true thing; the refused case is the
-      common one.
+      Every device says the same true thing, and the tile can name
+      the cause; the refused case is the common one.
     costs: >-
-      A note-format change (ADR-0034's picture entry) and a message
-      change; the lost-device case stays as a.
+      A note-format change (ADR-0034's picture entry), so a migration
+      that empties the note index; the write is an edit the person did
+      not make, so the note's "Edited" time moves on every device; a
+      message change; the lost-device case stays as a.
+  - key: d
+    summary: >-
+      The server remembers an address it refused as too large and
+      answers a download for it the way it answers a deleted one, so
+      every other device leaves the picture out as B172 does for a
+      deletion. A lost device still leaves a picture counted for good.
+    gains: >-
+      No note-format change and no edit the person did not make; the
+      pattern B172 already uses (the server's marker for a deleted
+      picture); every device says the same true thing.
+    costs: >-
+      A backend change and a wire change (a new marker, or the deleted
+      one reused, which would read as "deleted" on the tile); the
+      server learns that an address was refused, which it knows
+      already from the 413 it sent; the lost-device case stays as a.
 recommendation: a
 reviewers:
   - perspective: engineering
