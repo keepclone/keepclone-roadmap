@@ -14,7 +14,7 @@ why: >-
 signals:
   - rule-broken
   - hard-to-undo
-state: proposed
+state: accepted
 tasks:
   - B209
 blocks:
@@ -88,4 +88,19 @@ reviewers:
       A
     recorded_by: lead
 answer:
-becomes_artifact: []
+  chosen: A
+  rationale: >-
+    The server has one refusal that brings a deleted note back, the
+    409 when the record changed under the delete, and the fork case is
+    that same refusal; no delete this client sends is answered 400. So
+    the event names the notes that came back and carries no reason, and
+    the one wording is true everywhere it shows. No refused delete is
+    sent again: after a fetch it would wipe a restore the fetch
+    brought, the loss B182 closed, which the maintainer's RFC001 row
+    already allowed dropping. A 400 stays as B182 left it. The
+    variant's doc says why it has no reason, so a later reader does
+    not add one by symmetry (engineering's condition). Both agent
+    perspectives accepted A. B209 is the work, prepared for A.
+  date: 2026-10-09
+becomes_artifact:
+  - B209
