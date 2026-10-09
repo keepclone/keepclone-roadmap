@@ -2,7 +2,7 @@ id: T095
 title: "Spend less battery refreshing note lists while pictures sync"
 status: backlog
 epic: E04
-milestone: v2.1
+milestone:
 abstract: >-
   In an account with 10,000 notes, each picture this device uploads, and each
   picture it learns the account deleted, rebuilds every open note list from all
