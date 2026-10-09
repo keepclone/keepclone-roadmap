@@ -8,6 +8,9 @@ status changes: the lead ran `roady task start T038` and runs `roady task
                 committed in the store.
 commit:         committed on the task branch by this session, with the
                 lead's permission; no message proposed separately.
+                Two commits over 100a68b7; the branch tip is 4e21bade
+                (the second carries the round-1 test, the task id in its
+                body, no second Closes footer).
 escalation:     to the lead, not the maintainer. None was needed.
 ```
 
@@ -56,6 +59,11 @@ asks.
   passes on the base by design (the base is the flag everywhere). Against
   a mutant whose no-id arm answers false it fails: "left: Done, right:
   Refused { ThisDeviceCannotBeRevoked }".
+  The other half, that such a database still revokes other devices:
+  a_database_holding_no_id_still_revokes_another_device — the other
+  device's row, not flagged, is revoked (Done, row gone). Against a
+  mutant whose no-id arm answers true it fails: "left: Refused {
+  failure: ThisDeviceCannotBeRevoked }, right: Done".
 4 the list a shell receives keeps the server's flag:
   both id tests assert the listed `current` is the server's wrong flag
   ("the list keeps the server's wrong flag"). Against a mutant that
@@ -83,7 +91,7 @@ core/crates/keepclone-sync/tests/support/fake_server.rs:
   flag_as_current(device_id): the device list flags that device, and no
   other, whoever asks.
 core/crates/keepclone-core/tests/application_account.rs:
-  the three tests above; Installation::moved_beside (a database that
+  the four tests above; Installation::moved_beside (a database that
   held another account joins this one without a sign-out) and
   Installation::own_device_id; a listed_row helper.
 core/doc/architecture/application-api.md:
@@ -96,8 +104,13 @@ core/doc/architecture/application-api.md:
 ```yaml
 cd core && cargo fmt --check:                        clean
 cd core && cargo clippy --all-targets -- -D warnings: clean
-cd core && cargo test:                               clean; 98 test
-                                                     binaries ok, 0 failed
+cd core && cargo test:                               clean at ed6e325c;
+                                                     98 test binaries ok,
+                                                     0 failed
+cd core && cargo test -p keepclone-core --test application_account:
+                                                     at 4e21bade, 44 passed,
+                                                     0 failed
+fmt, clippy and cairn arch check:                    clean again at 4e21bade
 cairn arch check (root):                             no findings
 by hand / device:                                    none; no shell change
 ```
