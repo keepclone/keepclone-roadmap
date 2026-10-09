@@ -19,6 +19,8 @@ the maintainer says otherwise.
 | 8 | The lead's working notes are not read or edited by the executor. They already carry A2 and the 50 GB line; the lead compares them with the new toolbox text at the accept | The notes are the lead's and outside the repository and the store | The result carries a replacement for the notes' lines |
 | 9 | No ADR and no ADR edit. `ADR-0010` (toolchains pinned in the repository) is untouched: no pin moves | Where a build lands on one machine is a working practice, not a decision about the system (RFC009's engineering review) | An ADR "a cargo target serves one checkout" |
 | 10 | `components` stays `meta`; the two Dart files of row 5 change comments and one failure message only | No Dart behaviour changes | Add `mobile` |
+| 11 | Executor: the single release line is `cargo build --release -p keepclone-flutter --lib --examples`, and the `cargo clean` row names a toolchain change beside a profile and `Cargo.lock`, each shown in C4 | `--lib` is the smallest flag that makes cargo write `target/release/libkeepclone_flutter.so` (C3); the toolchain case cost one small build to show | `--all-targets`, which also builds tests and benches; a row naming only what the plan named |
+| 12 | Executor: the `core/CLAUDE.md` pointer sits under the three gate lines, as a short paragraph naming the toolbox heading | Those lines are what builds into the target | A line in the Layout section |
 
 ## Analysis
 
