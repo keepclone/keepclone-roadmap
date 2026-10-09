@@ -1,6 +1,6 @@
 id: B164
 title: "Stop a picture upload hanging for minutes after the phone changes network"
-status: ready
+status: in-progress
 epic: E01
 milestone: v2.1
 abstract: >-
