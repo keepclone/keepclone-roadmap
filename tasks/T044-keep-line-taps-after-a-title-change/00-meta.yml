@@ -1,6 +1,6 @@
 id: T044
 title: "Keep a tap on a line when another device only changed the title"
-status: backlog
+status: ready
 epic: E02
 milestone: v2.1
 abstract: >-
@@ -9,15 +9,16 @@ components:
   - core
 depends_on: []
 impact: 5
-confidence: 6
-ease: 6
-ICE: 180
+confidence: 7
+ease: 8
+ICE: 280
 evidence_confidence: 10
-consistency: 9
+consistency: 8
 derives_from:
   - ADR-0039
+  - ADR-0043
 created: 2026-09-22
-updated: 2026-09-27
-ai_confidence: 3
+updated: 2026-10-09
+ai_confidence: 4
 ai_confidence_reason: >-
-  The rule and the refusal were read at the line and B041 accepted the coarseness deliberately. Whether it is worth narrowing at all is the open half - it needs a case seen in use, or a count from the golden path, rather than the argument that it is possible. The 2026-09-27 widening (a row-start backspace is line-indexed, read at b79caf1f) adds a second open question: whether a body change that did not move the named line should let the join through too.
+  Grounded in the code at ae32cfc7 and in ADR-0043, which names the narrowing as allowed. Every open question was closed by a default listed under Open to veto in 30-plan.md, not by the maintainer; reading that list raises it to 5.
