@@ -1,6 +1,6 @@
 id: B064
 title: "Fix five small faults on the connect and account screens"
-status: backlog
+status: ready
 epic: E03
 milestone: v2.1
 abstract: >-
@@ -16,12 +16,12 @@ depends_on:
   - B063
 impact: 3
 confidence: 9
-ease: 8
-ICE: 216
+ease: 7
+ICE: 189
 evidence_confidence: 10
 consistency: 8
 created: 2026-09-22
-updated: 2026-09-27
-ai_confidence: 3
+updated: 2026-10-09
+ai_confidence: 4
 ai_confidence_reason: >-
-  Each seen on the device and read at the line (the fifth on emulator-5554 in B063's step 4, widened 2026-09-27). The replacement hint and the caution's icon and colour are small wording and colour choices nobody has made; the maintainer picks a colour from a rendering.
+  Prepared at 3d04d23a: all five read at the line and still present, Flutter's next-field and focus-restore paths read in the pinned SDK, the shared hunks with T063, B058, B061, B062 and B059 named. Each open choice (the hint's words, the caution's icon and colour, where focus is dropped, two fold-ins) is a default in 30-plan.md's veto table V1-V7. It rises to 5 when the maintainer has read the table and picked the caution from its rendering.
