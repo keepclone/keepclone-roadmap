@@ -71,3 +71,4 @@ the store.
   prune and a hold are not the person's change"; green after revert.
 - Nit: the layout paragraph reflowed; no line over 80.
 - 2026-10-09 lead, round 2: executor fixed both findings and the nit at 8d61bb13 (the fake refuses a trashed note; the mutation still red); 1948 passed. Same reviewer re-checks at 8d61bb13.
+- 2026-10-09 lead, round 2: exit accept at 8d61bb13, 0 findings; the prune mutation red; 1948 passed. Accept at 8d61bb13; the maintainer reads the veto table (the colour slip dropped, the sort and layout taps folded in) at the accept.

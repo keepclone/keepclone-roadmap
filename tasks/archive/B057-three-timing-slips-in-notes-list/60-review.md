@@ -125,3 +125,45 @@ signals: none
 
 exit: back
 ```
+
+## Round 2
+
+Re-checked at `8d61bb13` (one commit over `11df7cdc`), in the same
+detached worktree; left clean.
+
+```yaml
+finding 1 (doc says "nothing is sent"):
+  closed: >
+    notes-list.md:657 now says "and no view is opened", which is what
+    `_show` holds back; TrashWindow and Labels are not denied.
+finding 2 (fake pins a trashed note):
+  closed: >
+    `_Keep` routes SetPinned, SetArchived and SetColour through
+    `_writeLive`, which answers `NoteInTrash` for a trashed note, as
+    the core's `writes_into_the_note` does. Trash and Restore stay on
+    `_write` and answer Done on a note already in that state, as the
+    core does (`trash` returns Done when it stands in the trash;
+    `Restore` is a plain meta write). Every other command falls to
+    `Done`; none of those is sent for a trashed note in this file
+    (the two tests that trash a note, 432 and 715, send only pins).
+    The guard now also expects "2 notes could not be pinned. Try
+    again."
+  mutation: >
+    keepOnly counted as the person's change: selection_test "a prune
+    and a hold are not the person's change" and the widget guard "a
+    run nobody touched leaves the refused notes in view selected,
+    though a note left the view meanwhile" both red; restored.
+noticed (re-flow):
+  closed: the layout paragraph is re-flowed; no changed line is over 80.
+
+gates:
+  dart format --set-exit-if-changed: 0 changed of 224
+  flutter analyze: No issues found
+  flutter test: 1948 passed, 0 failed
+  cairn arch check: no findings
+  cairn adr check: no findings
+
+signals: none
+
+exit: accept
+```
