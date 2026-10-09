@@ -99,3 +99,9 @@ body line as `spans: []`; `lineSaying('')` and `noteSaying('')` in
   of the typing walk's bold word. The result now says the typing diff
   rewords the `about` lines.
 - Rerun: core 1757 passed, mobile 2078 passed, the rest clean.
+
+Rebased onto main 295fee67 (D014, T050) after review round 2, no
+conflict; new tip b2bd3f89. Every check rerun clean: core 1758 passed,
+mobile 2078 passed.
+
+- 2026-10-09 lead: review round 2 at 75323eef, exit accept, 0 findings, no RFC; the reviewer ran every probe itself, including the binding's event order (one statusChanged before the reply, the rest after, actor.rs:405-428). Then rebased by the executor onto 295fee67 with no conflict and every suite rerun; no new review. Reviewed in slot agent3 detached at the tip. Accepted at b2bd3f89.

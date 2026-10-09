@@ -1,8 +1,8 @@
 # Result: T047
 
-Branch `test/T047-record-the-other-walks`, one commit on main 2654b76c
-(rebased with no conflict, review round 1 amended in); tip
-`75323eef417614a6573f1174f8f3066fafde22e8`.
+Branch `test/T047-record-the-other-walks`, one commit on main 295fee67
+(rebased there after review round 2, no conflict); tip
+`b2bd3f89c838f0cec50e98f25daffe8f3c352636`.
 
 Steps the lead took over: the status changes, the store's commits and
 `roady task review`. The commit in the repository was made here, with
@@ -100,7 +100,7 @@ arrangements), `golden_path.dart` (the decoder and the lookup by name),
 core:
   cargo fmt --check: clean
   cargo clippy --all-targets -- -D warnings: clean
-  cargo test --no-fail-fast: 1757 passed, 0 failed, 58 ignored (on 2654b76c)
+  cargo test --no-fail-fast: 1758 passed, 0 failed, 58 ignored (on 295fee67)
   golden_path: 7 tests (3 on the base)
 mobile:
   fvm dart format .: clean (0 changed)
