@@ -1,17 +1,31 @@
 id: B212
 title: "Stop a copy showing a removed picture on one device only"
 status: backlog
-epic:
+epic: E01
 milestone:
-abstract:
-components: []
+abstract: >-
+  When a device comes back after a very long time offline with an unsent
+  edit, it keeps that edit as a separate copy of the note; if another device
+  removed a picture from the note meanwhile, the copy shows that picture on
+  the returning device for good and on no other device. Example: phone B is
+  offline for months with an unsent edit of a note holding photo P; laptop A
+  removes P; when B comes back, B's copy shows P on B, while every other
+  device shows the same copy without P and can never fetch it. The person
+  sees two versions of one note depending on the device, which Google Keep
+  never shows.
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 7
+ease: 6
+ICE: 126
+evidence_confidence: 7
+consistency: 7
 created: 2026-10-09
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Mechanism read in fork.rs, blobs.rs and cards.rs at main 2c8dc2aa, not
+  run. Open question 1 (seal P again, leave it off, or seal every picture)
+  can move the shape and the ADR-0014 §4 edit; the maintainer answering it
+  and a fake-server test reproducing the gap raise it.
