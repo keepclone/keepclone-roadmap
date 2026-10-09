@@ -135,8 +135,11 @@ permission.
   Android's not-responding dialog after a few restarts, and input is
   lost from then on: a key event in flight when the isolate is swapped
   is never answered. The toolbox's hot-restart row does not say so.
+- bindings.md puts "host load about 9" on all of run 2; the log puts it only on the 33 restarts after the not-responding dialog (reviewer's nit, not changed after the review).
 
 ## Follow-up
 
 None. B047 builds the slot's test seam itself (plan: "builds the
 slot's test seam if T052 ends in 2A").
+
+Rebased by the lead onto 4ce851e0 with no conflict; the accepted tip is `6f0ea8a6` (the same change as `3a45aecd`, docs only); `cairn arch check`, `cairn adr check` and `cairn context` on actor.rs were rerun clean on it.

@@ -159,3 +159,33 @@ same of the runs; new tip 3a45aecd.
   the step that sealed 500 owed notes.
 
 `cairn arch check`: no findings. No device, no stack this round.
+
+## Review round 2 (2026-10-10, at 3a45aecd, base d2f62a40)
+
+Exit: accept. Both findings closed; both nits closed.
+
+```yaml
+git diff --stat d2f62a40..3a45aecd:  core/doc/architecture/bindings.md alone
+git diff bfe1e0bf 3a45aecd:          bindings.md text only, :609-717
+cairn arch check:                    no findings
+cairn context core/bindings/flutter/src/actor.rs:
+  lists "`start()` is idempotent, and a hot restart is what makes it so"
+Rust checks:  not rerun; no Rust file differs from round 1, where fmt,
+              clippy and test (1777 passed, 58 ignored) were clean
+```
+
+- Finding 1, closed: run 1 now says typing stopped 0.3 s after the
+  signal and the swap came 1.1 s or more after it, as this log says
+  at :72-73.
+- Finding 2, closed: run 2 says 9 restarts typed through the swap, then
+  the dialog and 33 with little or no typing, and that the old
+  isolate's teardown case rests on those 9 only. Matches :67-71. The
+  page puts "host load about 9" on all of run 2; this log puts it on
+  the 33 after the dialog. Not blocking.
+- Nit :692, closed: "met that lock in 62 restarts", and reason 2 ends
+  "an order in time, not a guarantee". True against actor.rs:213-215:
+  the lock is taken in `dispatch`'s first statement.
+- Nit :686, closed: 390 ms is named as the slowest keystroke's wait
+  behind the seal step, as application-api.md:1963 says.
+
+- 2026-10-10 lead: review round 2 at 3a45aecd, exit accept, 0 blocking findings, 1 nit (in the result's Noticed), no RFC; the reviewer could not rerun the device measurement and judged it from the log, which it says. Then rebased by the lead onto 4ce851e0 (T053, other pages) with no conflict; the tip is 6f0ea8a6; docs only, so the lead reran the cairn checks and no test suite. Accepted at 6f0ea8a6. The emulator holds this branch's debug build (the same shell code as main) and an account on a stack that is gone.
