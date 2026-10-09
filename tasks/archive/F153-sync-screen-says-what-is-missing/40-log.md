@@ -289,3 +289,4 @@ equal hashes, no collision). Gates: core 1660 passed, 0 failed, 57
 ignored; fmt and clippy clean; dart format 0 changed; analyze clean;
 flutter 1914; tool/measure 5 on keepclone-f153, removed with -v.
 - 2026-10-09 lead, round 2 done: tip e5d8095f; new Status field trashed_notes_with_pictures_not_stored (row R-f), bindings regenerated twice identical; core 1660, mobile 1914, measure 5. Same reviewer re-checks at e5d8095f.
+- 2026-10-09 lead, round 2: exit accept at e5d8095f, 0 findings; 4 mutations red; core 1660, mobile 1914, measure 5, bindings twice identical. Accept at e5d8095f; the maintainer reads at the accept: ADR-0032's built note, R-a, R-c, R-f and the two card sentences.

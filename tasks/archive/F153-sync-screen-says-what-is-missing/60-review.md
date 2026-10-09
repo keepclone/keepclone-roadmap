@@ -142,3 +142,71 @@ No difference from the RFC's words is a finding. The trashed-note case
 
 back: findings 1 to 3 are small and inside the task's files. Every
 criterion is otherwise shown; nothing found breaks an ADR or RFC008.
+
+# F153 review, round 2
+
+Tip reviewed: `e5d8095f`, two commits on `5f38c737`
+(`git diff 5f38c737..e5d8095f`, 20 files). It fixes the three findings
+and adds the lead's fold-in: `Status.trashed_notes_with_pictures_not_stored`
+and a sentence of its own for a trashed card (plan row R-f, the lead's
+waiver of "the status reads no note it does not read today"). No ADR
+changed in this round.
+
+```yaml
+- finding: 1, per-note list untested for two indexed notes
+  closed:  yes
+  by: >
+    two_indexed_notes_naming_one_picture_not_stored_are_both_listed
+    (keepclone-sync tests/attachments.rs). The round-1 mutation
+    (blobs.rs:728, keep the first indexed note only) is now red on it:
+    81 passed, 1 failed.
+- finding: 2, bring_due_forward's doc on notes_naming
+  closed:  yes
+  by: engine.rs:1380-1382, the doc is back above bring_due_forward.
+- finding: 3, picture_arrivals.dart:15 over 80
+  closed:  yes
+  by: >
+    rewrapped. No added line in the round is over 80 outside tables
+    (awk over the diff). The attachments.md:359 nit is gone as well.
+```
+
+## Mutations, round 2 (each restored with git checkout)
+
+```yaml
+trashed mark, every not-stored note marked (account/attachments.rs:581,
+  `|| true`): red, a_trashed_note_whose_picture_was_not_stored_is_marked_until_restored
+trashed mark, none marked (`&& false`): red, the same test
+shell, the trash sentence chosen when the trashed set is empty
+  (sync_words.dart:195): red, 4 tests (sync_words "…the way out; any
+  other says not downloaded", sync_screen's trashed-note test and two
+  more of the section)
+```
+
+## Keystroke guard
+
+`a_steady_keystroke_with_pictures_missing_decodes_no_note_row` now
+holds a not-stored note while it types, and asserts that note is listed
+as not stored, so `trashed_among` runs on each restate: 0 note rows
+decoded, passes.
+
+## Gates at e5d8095f
+
+```yaml
+cargo fmt --check:                        clean
+cargo clippy --all-targets -D warnings:   clean
+cargo test --no-fail-fast:                1660 passed, 0 failed, 57 ignored
+fvm dart format --set-exit-if-changed .:  223 files, 0 changed
+fvm flutter analyze:                      No issues found
+fvm flutter test:                         1914 passed
+fvm flutter test tool/measure:            5 passed; release library and
+  second_device built at the tip; stack keepclone-f153-review on :8154,
+  removed with down -v
+bindings: generated twice; md5 of the generated files equal across the
+  runs and git status clean after each; the perl line prints nothing
+cairn adr check / cairn arch check:       no findings
+```
+
+## Exit, round 2
+
+accept. R-f and the trashed sentence are the lead's decisions, for the
+maintainer at the accept with R-a to R-e and H1.
