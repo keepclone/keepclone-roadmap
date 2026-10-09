@@ -49,3 +49,66 @@ outputs: scratchpad T093-base-scale-probe-1.txt (load 11-13),
 - The tests cannot go red at the base: they call the new fill, and their walk-level claims (same answers as one at a time) hold at the base by construction. Each was shown to fail by a mutation of the worker path instead (`50-result.md`).
 - Measurement noise: a base run at load 5-13 gave a first sync at 10,000 of 22.4 s (longest step 1.8 s) against 7.9 s at load 6-9 a minute later; the figures in the result are the lower-load runs, each beside its load.
 - `application_index.rs` gained one test (the plan allowed it): the claim "after Start over an emptied index, OpenView decodes no row and answers the full index's cards" is only visible through the application.
+
+## Review round 1
+
+2026-10-09, reviewer (fresh context), own worktree detached at 2c5ee42b, base 4fcbb59f. Exit: **accept**, one low finding and two nits. Outputs in the session scratchpad, prefixed `T093-review-`.
+
+```yaml
+gate (tip):
+  cargo fmt --check:                  clean
+  cargo clippy --all-targets -D warnings: clean
+  cargo test --no-fail-fast:          1608 passed, 0 failed, 57 ignored
+  wasm-pack build bindings/wasm --release --target web: built
+  check.mjs --browser chromium:       passed: true
+  cairn arch check / adr check:       no findings / no findings
+  the three awk lines:                each printed nothing
+  repeated 20 times:                  application_index's new test (random ids) 20/20;
+                                      note_index's unit tests (threads) 20/20
+one writer (read line by line):
+  workers get a Decoder (peer, &NoteRowDecodes, a bool) and &[Vec<u8>];
+  no Storage, Connection, Statement or transaction reaches them. The
+  DOCUMENT statement, every read and every write_entry_if_it_fits run on
+  the owner, in id order, after thread::scope has joined every worker.
+panic (probe, not committed): a worker asserting on one row of 300
+  misses (the second batch): the panic is re-raised on the owner
+  (resume_unwind), the scope joins the rest, and the walk's transaction
+  is rolled back by its drop on unwind, so the 256 entries of batch 1
+  are gone: 298 decodes, index empty after. The savepoint plays no part;
+  the outcome is the base's for a panic on the owner.
+V10 (probe): compile_error! inside mod on_workers and a wasm-only one in
+  one_by_one, cargo check --target wasm32-unknown-unknown -p
+  keepclone-wasm: only the one_by_one probe fires.
+mutations (run here, each restored; sync and core packages):
+  shares joined in reverse:       6 red (5 note_index, the application test)
+  no entry on the worker path:    4 red (3 note_index, the application test)
+  Decoder entries always true:    1 red (a_full_file_answers_many_misses...)
+  undecodable row skipped:        1 red (a_row_that_does_not_decode...)
+  worker path without savepoint:  1 red (a_refused_fill_over_many_misses...)
+  naming's open check dropped:    9 red (2 note_index, 7 application/sync)
+  at the base: the new note_index tests do not compile (they call the new
+  fill); the application test passes there (a behaviour guard).
+timing, release, what_a_view_costs_at_scale, 10,000, together
+(Start + OpenView after; nothing owed / picture owed):
+  base, load 6.3-5.6:   1588 / 1586 ms   old cold OpenView 1561 / 1551
+  tip,  load 5.1-4.5:    443 /  494 ms   old cold OpenView  594 /  408
+  tip,  load 8.4-8.0:    497 /  458 ms   old cold OpenView  377 /  381
+  tip,  load 3.5-3.3:    534 /  468 ms   old cold OpenView  390 /  417
+  tip,  load 9.6-10.7:  1080 /  516 ms   (B099 running; load, discarded)
+  split probe on the base, Start at 10,000, load 9.5-8.9: read 239,
+  decode 946, Note 154, JSON 41, statements 240 = 1620 ms; decode + Note
+  + JSON 70 % (the executor's 69 %).
+findings:
+  - low: engine.rs:191-192 says NoteRowDecodes is atomic "only so a &
+    reaches it ...; nothing races". Worker threads now increment it at
+    once (note_index.rs:571); the comment is false. engine.rs was out of
+    bounds (T087); a one-line fix when that allows.
+  - nit: application-api.md's cost table says "median of 5", but the two
+    new rows, like the old first-OpenView row, are one sample each
+    (cold_start, cell(&[started])).
+  - nit: the predicate twice (note_index.rs:428, :450) is one switch in
+    effect: a drift breaks the wasm build or leaves dead code that falls
+    back anyway (available_parallelism errs on wasm32-unknown-unknown).
+not run: the S23 (V6, optional); what_a_command_waits_behind_a_record_pass.
+```
+- 2026-10-09 lead: review round 1, exit accept with 1 low finding (the NoteRowDecodes comment in engine.rs says nothing races; the workers now increment it) and 2 nits (the cost table's "median of 5" over one-sample rows; the cfg predicate written twice). The lead sends it back for the comment and the table note, with a rebase onto 2c8dc2aa (T101; no shared file). Named for the maintainer at the accept: the first threads a core crate starts (note_index.rs fill_misses to the end of mod on_workers; storage.md's new paragraph); ADR-0038 unchanged because the workers never touch the file.
