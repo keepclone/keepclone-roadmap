@@ -1,5 +1,14 @@
 # Keep the kept-copy review's last line clear of the navigation bar
 
+**Deprecated, 2026-10-09: replaced by `B061`.** The lead's decision in
+preparing B061, not reviewed by the maintainer: the kept-copy review's
+last line sits under the navigation bar for the same reason as the
+passphrase and devices screens' buttons (the screen body drops the
+system bars' padding), and the fix is the same one line per screen, so
+B061 takes this screen and the sync screen with its own. The text below
+stays as the record of what was seen.
+
+
 # Abstract
 
 At the largest font size, the screen that reviews a kept copy of a note,
