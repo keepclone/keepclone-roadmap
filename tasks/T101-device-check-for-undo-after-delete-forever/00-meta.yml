@@ -1,6 +1,6 @@
 id: T101
 title: "Find a way to run the device check for Undo after delete forever"
-status: backlog
+status: ready
 epic: E04
 milestone: v2.1
 abstract: >-
@@ -13,14 +13,16 @@ abstract: >-
   existing widget test stands as the check.
 components:
   - mobile
+  - core
 depends_on: []
 impact: 3
 confidence: 7
-ease: 8
-ICE: 168
+ease: 6
+ICE: 126
 evidence_confidence: 9
 consistency: 7
 created: 2026-09-27
-ai_confidence: 2
+updated: 2026-10-09
+ai_confidence: 3
 ai_confidence_reason: >-
-  Drafted from one batch's finding; no order was tried to the end on a device, and whether the notice can be held for a check (TalkBack, an accessibility timeout) without changing the app is unread. A recipe run once on two devices, and the maintainer's pick among the candidates, raise it.
+  Prepared under a lead at b1b0a395, grounded in the editor, the pinned Flutter's snack bar timer, the core's pass rules and tombstone path. Criteria 2-4 were reworded or added by defaults open to veto, and one question is held (H1: may it land with the two-device run owed). The maintainer answering H1 and reading the veto list, and the emulator rehearsal of the held pull, raise it.
