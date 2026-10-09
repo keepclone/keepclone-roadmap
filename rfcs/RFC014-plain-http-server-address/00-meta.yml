@@ -25,7 +25,7 @@ signals:
   - users-affected
   - hard-to-undo
   - rule-broken
-state: draft
+state: proposed
 tasks:
   - U011
   - B046
