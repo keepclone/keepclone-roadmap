@@ -2,7 +2,7 @@
 
 Branch `refactor/T087-read-each-change-once-on-import`, cut from
 743eb61b (main, B136's merge), one commit, tip
-**1eb085b693b0f4cd790392c8375c4b34546dcdb8**. Under a lead: the lead
+**f5d6354c**. Under a lead: the lead
 ran `roady task ready` and `start` and holds `roady task review` and
 the store commit; the commit on the task branch is made here with the
 lead's permission. The branch name is the lead's (`refactor/`); the
@@ -146,3 +146,5 @@ branch was made here with the lead's permission.
 Noticed: `Session::import` of an arrived edit costs 0.4 ms at the
 start of a session and 2.3 ms after 1,600 keystrokes typed in it; it
 is paid once per arrival.
+
+Branch tip after the lead's doc commit and the rebase onto 7284e180: b1b0a395 (the task's own commit is f5d6354c).

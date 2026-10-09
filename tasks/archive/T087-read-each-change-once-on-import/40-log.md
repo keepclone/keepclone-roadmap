@@ -195,4 +195,122 @@ clean, `cargo clippy --all-targets -- -D warnings` clean, `cargo test
 base; the tick guard passed in the full run, at load up to 11.7),
 `cairn adr check` and `cairn arch check` no findings, the model gate's
 three awk lines nothing. The commit hook's checks printed no findings.
-- 2026-10-09 lead: the executor reported two signals. (1) "Against the plan's denominator (export + import) the read is 11-13
+- 2026-10-09 lead: the executor reported two signals. (1) "Against the plan's denominator (export + import) the read is 11-13 percent ... Counting just that decode, the share is 3.0-6.5 percent": the lead's call under V1, no signal present: what the person waits for on an arrived edit is the whole refresh, decode included, so outcome 1 (documentation only) stands. (2) a compacted note's kept copy fed another device's edits directly slows per keystroke in the probe; the executor says the engine does not feed a pull in that way: the reviewer judges whether any engine path reaches it, and it is filed only if one does.
+
+## Review round 1 (reviewer, under the lead)
+
+Detached at 1eb085b6 in a worktree of my own; base 743eb61b.
+`git diff 743eb61b..1eb085b6 --stat`: `core/doc/architecture/document.md`
+alone, 48+ 5-. No Rust file, no Cargo.lock.
+
+### The probe, again (throwaway, deleted after)
+
+`keepclone-document/tests/t087_review_probe.rs`, release,
+`--test-threads=1`, the executor's recipe: the 200-line note on peer
+11, compacted at START + 100 for the shallow arm, session and kept copy
+opened for editing, 1,650 keystrokes, median of 50 per mark; a second
+device (peer 12, opened at the mark) types one character per keystroke
+in each window. Runs 1, 3 and 4 at load 6.6, 4.6 and 2.5; run 2 at
+9.7 discarded as load. Run 4 (load 2.5), µs, N = 0 / 1,600:
+
+```text
+                              fresh            shallow
+keystroke read (no remote)    10.8 / 15.1      16.5 / 16.0
+keystroke read (remote)       13.8 / 21.4      18.2 / 21.3
+arrived export + import       455 / 2,402      467 / 2,489
+  read of the arrived         13.2 / 14.2      12.8 / 14.3
+pull, held.import             313 / 2,475      253 / 2,733
+  read of the pulled          13.5 / 14.8      14.0 / 15.5
+kept.import, remote fed in    40 / 48          146 / 999
+```
+
+Runs 1 and 3 within 20% of run 4 on every cell but run 1's last arm
+at N >= 1,200 (doubled; load).
+
+Toolbox row, `what_a_keystroke_costs_over_a_session` alone, release
+(load 4.3 to 3.1): steady Edit A 1,006-1,145, D 1,123-1,332. The
+executor's A 843-1,067, D 1,114-1,420: within the row's ±30% band.
+
+Shares on my figures: keystroke 1.1-2.1%; arrived edit, typed session,
+0.6-2.9%; pull 0.5-5.5%. V1 picks outcome 1 on every path measured.
+
+### The arrived edit into a note nobody typed in
+
+`refresh_open_note` (notes.rs:530-554) is one unit: `read_note`
+(a counted `from_local` of the row), the export, `Session::import`,
+then `engine.write_note`, whose `merge_edit` (engine.rs:1237-1289)
+finds the kept copy stale (the pull rewrote the row), decodes the row
+again, imports the session's delta (a second metadata read) and, in
+either branch, opens that decode for editing (`held_as` or
+`keep_unchanged`). The probe timed that whole sequence, 50 arrivals
+into an untyped session: fresh 498-504 µs, shallow 1,162-1,810 µs, the
+read of the arrived 15-21 µs: 1.4-3.0%. So the whole refresh is what
+the person waits for, and the lead's call stands on figures.
+
+### A compacted note's kept copy fed another device's edits
+
+Reproduced: fed directly, its keystroke import grows 146 to 999 µs.
+No engine path does that. The pull imports into its own decode of the
+row (`apply.rs:557-563`), never the kept copy; the copy then no longer
+matches the row, so the next `merge_edit` (the refresh's `write_note`,
+or a keystroke) rebuilds it as `for_editing` of the row, the other
+device's changes inside its updates since the root. Probe of that
+path: an arrival every 33 keystrokes, the other device one tick behind
+(concurrent with this device's last tick of typing), the rebuild as
+above: the shallow kept copy's keystroke import is 33-35 µs over 0-1,600
+keystrokes, against 33-34 µs with no other device. Not filed.
+
+### Gate at 1eb085b6, probe deleted
+
+`cargo fmt --check` clean; `cargo clippy --all-targets -- -D warnings`
+clean; `cargo test --no-fail-fast` 96 binaries, 1587 passed, 0 failed,
+55 ignored (load up to 11.7); the model gate's three awk lines print
+nothing; `cairn adr check`, `cairn arch check` no findings;
+`cairn context` lists the trap for `loro/document.rs`, `engine.rs` and
+`account/notes.rs`. Outputs: scratchpad, `T087-review-*`.
+
+Exit: accept, with the nits in the report to the lead.
+- 2026-10-09 lead: review round 1, exit accept with 2 nits (the arrived-edit row read two ways; the garbled lead line, repaired). The lead edited the trap: the row now quotes the whole refresh (the reviewer's 498-1,810 us, 1.4-3.0 percent) and a paragraph says the rebuild keeps a compacted copy fast (the reviewer's probe). Round 2 checks those lines. Signal 2 is not filed: no engine path feeds a pull into the kept copy.
+
+## Review round 2 (reviewer, under the lead)
+
+Detached at 8304c292. `git range-diff 743eb61b..1eb085b6
+7284e180..f5d6354c`: the executor's commit unchanged (`=`).
+`git diff 7284e180..8304c292 --stat`: `document.md` alone, 55+ 5-.
+
+The lead's commit, read against round 1's figures and the code:
+
+- The new paragraph (document.md:2091-2097) holds: the pull imports
+  into its own decode (`apply.rs:557-563`); the next `merge_edit`
+  opens the row for editing (`held_as`, or `keep_unchanged` with a
+  decode); fed directly 146-999 µs, rebuilt 33-35 µs. It is under the
+  trap's heading, before the next one. No history narration.
+- Row 2073: the whole refresh 498-1,810 µs is mine. Its share should
+  read 1.1-3.0%, not 1.4-3.0%: round 1's run 3 paired a 20.5 µs read
+  with the 1,810 µs refresh (1.1%). The 1.4% was my own slip in the
+  round-1 report. The read's "9-21" joins the executor's 9-12 (read
+  against export + import) with my 14-21. Both nits.
+- No line over 80 in the trap but 2018 (91), which is on the base.
+
+On the tip: `cairn adr check`, `cairn arch check` no findings; the
+model gate's three awk lines print nothing; `cairn context
+core/crates/keepclone-sync/src/engine.rs` lists "Loro's blob metadata
+is a decode of the blob". No `cargo test`: no `.rs` file differs from
+round 1, where the gate ran clean.
+
+Exit: accept.
+- 2026-10-09 lead: review round 2, exit accept with 1 nit (the row's figures: 14-21 us, 1.1-3.0 percent); the lead corrected the row in its own commit, round 3 checks it.
+
+## Review round 3 (reviewer, under the lead)
+
+Detached at b1b0a395; its parent is f5d6354c, the executor's commit,
+unchanged. `git diff f5d6354c..b1b0a395`: the table row and the two
+paragraphs of round 2, nothing else. Row 2073 now reads 14-21 µs of
+498-1,810 µs, 1.1-3.0%: the reads (14.2-20.5 µs) and the refreshes
+(498-1,810 µs) of round 1's runs 3 and 4; run 1's 474 µs, at load
+6.6, is left out, which changes no share.
+The share column starts at character 66 on every row (awk `index`).
+`cairn adr check`: no findings.
+
+Exit: accept.
+- 2026-10-09 lead: review round 3, exit accept, 0 findings. Tip b1b0a395 on 7284e180 (current main); the gate at 1eb085b6 (1587 passed, 0 failed, 55 ignored) covers it, no .rs file changed since.
