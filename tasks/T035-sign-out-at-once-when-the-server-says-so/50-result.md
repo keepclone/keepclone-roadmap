@@ -132,3 +132,6 @@ it says the drop is not refused by a seal), the `Command::Start` row
 ## Follow-up
 
 None filed.
+
+# Noticed
+- application-api.md line about 2853 is 89 characters after a rewrap; the page already has many long lines (reviewer, nit).

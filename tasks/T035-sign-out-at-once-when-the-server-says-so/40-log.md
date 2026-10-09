@@ -101,3 +101,5 @@ not moved.
   `cargo clippy --all-targets -- -D warnings` clean, `cargo test -p
   keepclone-core --test session` 53 passed, `cairn arch check` no
   findings, `fvm flutter analyze` no issues.
+
+- 2026-10-09 lead, review round 2: exit accept, 0 findings, 1 nit (in the result under Noticed), no RFC; the reviewer regenerated the binding clean and re-ran the session tests, analyze and the arch check. Tip 4afd7c60, two commits over 100a68b7.
