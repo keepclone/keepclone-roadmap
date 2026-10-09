@@ -85,6 +85,17 @@ resolved at once 0 KB, both runs.
   the core'". That is a bold paragraph, not a heading, so the toolbox
   link and the shell doc point at the section, "The editor session".
 
-Committed on the branch as c6f2afb6 (tip
-c6f2afb62d10a092e2ef8a2b18d25c70320eddd6), under the lead's
-permission.
+Committed on the branch as c6f2afb6, under the lead's permission.
+
+Rebased onto 1080c0f9 (B044, B043) at the lead's word; tip
+f3c63e772092d5f25574d0256dc15eb943802897. One conflict:
+`tests/application_editor.rs`, B043's "which marks are on" section
+against this task's "one held caret per note" section at the same
+place; both kept whole, B043's first. `messages.rs` and the generated
+`messages.dart` merged on their own; a regeneration then changed 0
+lines, and so did a second one. B043's
+`asking_which_marks_are_on_changes_nothing` asserts `next_anchor ==
+first_anchor + 1`, which still holds: a hold replaces the previous
+anchor, but the token counter still counts up.
+
+- 2026-10-09 lead: review round 1 at f3c63e77 (rebased onto 1080c0f9 over B043; one conflict at a test insertion point, both sections kept whole), exit accept, 0 blocking findings, 1 nit (in the result's Noticed), no RFC; the reviewer ran every probe itself and wrote nothing in the store. Reviewed in slot agent3 detached at the tip. `Application::carets_held()` as test-only surface beside `note_rows_decoded()` is accepted as such. Accepted at f3c63e77; main at 1080c0f9.

@@ -1,6 +1,6 @@
 id: T043
 title: "Free old cursor markers instead of keeping one per keystroke"
-status: review
+status: done
 epic: E02
 milestone: v2.1
 abstract: >-

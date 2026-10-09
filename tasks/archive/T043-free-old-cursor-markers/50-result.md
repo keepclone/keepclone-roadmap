@@ -1,7 +1,9 @@
 # Result — T043
 
 Branch `refactor/T043-free-old-cursor-markers`, tip
-`c6f2afb62d10a092e2ef8a2b18d25c70320eddd6`, one commit on c9c78988.
+`f3c63e772092d5f25574d0256dc15eb943802897`, one commit on 1080c0f9.
+Rebased from c9c78988 over B044 and B043; one conflict, in
+`tests/application_editor.rs`, where both sides' test sections were kept.
 
 Under a lead: the lead set `in-progress`, runs `roady task review` and
 commits the store. The commit in the worked repository was made here,
@@ -41,8 +43,9 @@ of 64 KB. After the change: 0 KB, two runs each.
 a superseded anchor is let go, decided with a measurement:
   evidence: >
     what_held_carets_keep_while_a_note_stays_open (new, ignored,
-    release): kept 1352 KB / 1232 KB before, 0 KB / 0 KB after; the
-    control (each hold resolved at once) 0 KB in all four runs.
+    release): kept 1352 KB / 1232 KB before, 0 KB / 0 KB after on
+    c9c78988 and 0 KB on the rebased tip; the control (each hold
+    resolved at once) 0 KB in all five runs.
     The decision (the session drops the previous hold) is V1; the
     figure is twenty times the bar.
 the reconcile and remote-edit paths still resolve; B041's rules
@@ -61,9 +64,10 @@ a core test drives a thousand holds and asserts what is retained:
     "left: 1001, right: 2".
 cargo test, and flutter test if the shell changes:
   evidence: >
-    cargo test --no-fail-fast: 1741 passed, 0 failed, 58 ignored.
-    The shell's logic does not change (one doc comment); fvm flutter
-    test: 2043 passed; the binding package's test: 19 passed.
+    cargo test --no-fail-fast on the rebased tip: 1752 passed, 0
+    failed, 58 ignored. The shell's logic does not change (one doc
+    comment); fvm flutter test: 2072 passed; the binding package's
+    test: 19 passed.
 ```
 
 The other four new tests pass on the old code as well, because they
@@ -107,22 +111,25 @@ New tests:
 
 ## Tests
 
+All on the rebased tip f3c63e77:
+
 ```yaml
 core:
   cargo fmt --check: clean
   cargo clippy --all-targets -- -D warnings: clean
-  cargo test --no-fail-fast: 1741 passed, 0 failed, 58 ignored
-  measurement row, the new arm only, release: before and after above
+  cargo test --no-fail-fast: 1752 passed, 0 failed, 58 ignored
+  measurement row, the new arm only, release: kept 0 KB, resolved 0 KB
 binding:
-  flutter_rust_bridge_codegen generate: messages.dart changed, doc
-    comments only; frb_generated.rs and frb_generated.dart unchanged
+  flutter_rust_bridge_codegen generate: against main, messages.dart
+    differs by the two doc comments only; frb_generated.rs and
+    frb_generated.dart unchanged; after the rebase it changed 0 lines
   a second regeneration: every md5 identical, 0 lines changed
   cargo build -p keepclone-flutter: ok
   mobile/packages/keepclone_core fvm flutter test: 19 passed
 mobile:
   fvm dart format .: 0 changed
   fvm flutter analyze: no issues
-  fvm flutter test: 2043 passed
+  fvm flutter test: 2072 passed
 repository:
   cairn arch check: clean
 not run:
@@ -146,3 +153,4 @@ None.
 - `resolve_caret` removes a token before it checks the note, so a
   token handed back under another note's id is spent by the refusal.
   No shell does that; left as it was.
+- `application-api.md:1008` says "Every hold kept costs about 130 bytes each": "every" and "each" together (reviewer's nit, not changed after the review).
