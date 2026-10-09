@@ -1,13 +1,81 @@
 id: RFC008
 title: "How does a picture that can never arrive stop holding every other device off 'Everything is synced'?"
-why:
-signals: []
+why: >-
+  F153 makes the sync screen's "Everything is synced" wait for every
+  picture to be on this device. ADR-0032's 2026-10-06 revision says no
+  surface says "synced" while a picture is missing, and that a picture
+  that can never arrive must not hold that off. ADR-0014 section 6 says
+  the server's 404 for a picture means "not yet, never gone", so a
+  device cannot tell a picture still on its way from one that will
+  never come. Two ordinary cases never come: the attaching device's
+  upload was refused as too large, or that device was lost before its
+  picture went up. Under F153 as prepared, every other device then
+  shows "Some pictures are not on this device yet" for good, which
+  breaks ADR-0032's sentence. F153 builds option a whatever the
+  answer; b or c is a later task.
+signals:
+  - rule-broken
+  - users-affected
 state: draft
-tasks: []
+tasks:
+  - F153
 blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+related:
+  - ADR-0032
+  - ADR-0014
+  - ADR-0034
+  - B172
+  - B211
+options:
+  - key: a
+    summary: >-
+      Keep counting it. The other device lists the note under
+      "Pictures not on this device yet" with a plain grey tile and
+      never says "Everything is synced" while that note keeps the
+      picture. True as far as that device knows.
+    gains: >-
+      Nothing false is said, no new rule, no note-format change. What
+      F153 builds.
+    costs: >-
+      A device can be kept off "synced" for good by another device's
+      refused upload or by a lost device; ADR-0032's "must not hold
+      that off" stays broken until b or c lands.
+  - key: b
+    summary: >-
+      After the picture's wait has reached its longest length (about
+      four minutes) some number of times, the device stops counting it
+      and the tile says "Not uploaded from another device".
+    gains: >-
+      No note-format change; the headline comes back on its own.
+    costs: >-
+      A guess: a slow uploader behind a bad link is dropped from the
+      headline too, and the tile then says something that may be
+      false. A new rule on how many waits.
+  - key: c
+    summary: >-
+      The attaching device writes the refusal ("too large") into the
+      note's entry for that picture, so every device reads it and
+      leaves the picture out, as B172 does for a deletion. A lost
+      device still leaves a picture counted for good.
+    gains: >-
+      Every device says the same true thing; the refused case is the
+      common one.
+    costs: >-
+      A note-format change (ADR-0034's picture entry) and a message
+      change; the lost-device case stays as a.
+recommendation: a
+reviewers:
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
