@@ -1,6 +1,6 @@
 id: B166
 title: "Let a large picture download on a slow link"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.1
 abstract: >-
@@ -15,6 +15,8 @@ components:
   - core
 depends_on:
   - F150
+  - B149
+  - F153
 impact: 4
 confidence: 7
 ease: 6
@@ -24,7 +26,7 @@ consistency: 7
 derives_from:
   - ADR-0014
 created: 2026-09-26
-updated: 2026-09-27
-ai_confidence: 3
+updated: 2026-10-09
+ai_confidence: 4
 ai_confidence_reason: >-
-  From F150's result and D5, read on its branch, and T048's raised-cap finding (widened 2026-09-27); the old client had the same fixed bound (not a regression). The shape (grow the body bound with Content-Length, with the published cap, or a no-progress bound shared with B164) and the put-off's new sizing are open. A chosen shape raises it.
+  Prepared under a lead at main 5c730846 against ports.rs, http/native.rs, transfer.rs, reqwest 0.13's chunk(), and B149's and F153's plans; the shape (a 30 s no-progress bound, no whole-body bound) and the put-off (at least twice the stall's cost) are defaults listed under "Open to veto" in 30-plan.md. The maintainer reading that list makes it a 5.
