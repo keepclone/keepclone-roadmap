@@ -1,0 +1,1 @@
+- 2026-10-09 lead: re-scoped (task-update) after T092 landed: the page part is done by T092; what stays is the walk of every open list when a picture's standing moves. Kept in v2.1 where the maintainer placed it; the updater proposed placing it in no milestone beside B210, which is the maintainer's call, not taken by the lead.
