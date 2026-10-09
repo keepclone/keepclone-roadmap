@@ -1,3 +1,42 @@
 # Log
 
 - 2026-10-09 lead: T079 landed (42c76bb0). Readied and launched from 42c76bb0. Lead's decision: T117 does not wait for F133 (blocked by RFC012, open) and takes note_checklist_body_test.dart now; F133 rebases over it. T063 is executing on the same two test files on different lines; whichever lands second rebases.
+
+## Execution (executor, from 42c76bb0)
+
+- Assumption "every decorator in the inventory asks its wrapped core at
+  once and delays only the answer": held. Each of the 22 calls
+  `send` on the wrapped core first and wraps only `sent.reply`. Two
+  test fakes outside the inventory do not: `_InOrder`
+  (note_pictures_test) delays the send itself, and `_HeldStart`
+  (phase_route_test) is a whole fake, not a decorator. Both stay.
+- Inventory re-read at 42c76bb0: unchanged since 3d04d23a; F134, T062
+  and T079 left every decorator in place.
+- The shared fake is generic over what it wraps
+  (`WithholdingCore<C extends CoreClient>`, `final C inner`).
+  open_note_editor_test reads `core.client.commands` on 82 lines,
+  most of them assertions; a typed `inner` let a three-line extension
+  in that file keep them as they are.
+- `_MintAfter` (account, devices): kept the tests' `mintAfter` future;
+  `_pump` wraps the fake and calls `release()` when the future
+  completes. No test body changed.
+- `_HoldingPass` (sync_clock): the six tests now set
+  `core.client.withholds = _isPass` and call `core.client.release()`
+  in place of setting and completing `holdingPass`. `holdingStatus`
+  stays: it delays the fixture's status read, not a core answer.
+- `_HeldReply` (copy_notice_test) stays: it holds the first send of
+  one command and not a second equal one. A predicate would hold every
+  equal send; keeping it also leaves the file to T063's import change.
+- checklist_editor_test's `_Core.release()` uses `letThrough()`, not
+  `release()`: its hold follows the `holdsReads` flag, which the
+  shared `release()` would have switched off for good.
+- Timing risk from the plan (a picked command sent after `release()`
+  answering a microtask later in the list copies) did not show: every
+  file stayed green as it was swapped.
+- Files outside Files to Modify: note_pictures_test.dart (its
+  `_InOrder` comment named `open_note_editor_test`'s `_Holding` as the
+  example; now names why it is not the shared one),
+  mobile/doc/slices/core/core.md and mobile/doc/architecture.md (both
+  list what is in test/support/).
+
+- 2026-10-09 lead: executor tip 9d1ee67d over 42c76bb0; rebased onto b2d52235 (main after T063) with no conflict, tip 68d04e7f; reviewed at 68d04e7f.
