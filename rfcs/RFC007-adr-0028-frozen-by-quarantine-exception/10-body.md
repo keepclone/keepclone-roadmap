@@ -49,3 +49,58 @@ the gate holds for a typed reason, and nothing forks at the gate), so
 no Revisions entry is proposed under A.
 
 # Reviews
+
+### engineering (agent) 2026-10-09
+
+Checked against `main` 3835d23d and B147's branch tip 3156cb15.
+ADR-0028's claims r1-r5 are all `logical`, so an agent may propose
+the wording (00-RULES, "What an agent may change"). Line 104 is the
+`frozen-by-quarantine` line. The proposed clause is true of B147's
+code: `seal.rs` `gate_hold` asks `store::is_frozen_by_quarantine`,
+which skips rows whose `error_type` is `missing-history`; the
+checkpoint stays off because `Sealer::kind_for` → `frozen` still asks
+`is_quarantined` and `is_waiting`, which count every held row.
+
+1. **Records and contracts touched.** A: one line of ADR-0028's
+   decision 1; no slice, no trap, no wire or schema contract. B:
+   nothing. Neither option breaks a record. B147 already put the
+   exception in ADR-0024 (2026-10-09 revision) and in
+   `doc/architecture/sync-loop.md`'s gate list, so under B ADR-0028's
+   reason list is the one place left that reads as if every
+   quarantine hold freezes the outbox. ADR-0028's Revisions entries
+   need no clause: 2026-09-17 records that the core's gate holds for
+   three reasons, and after B147 it still holds for those three (a
+   missing-history hold adds no reason, it removes one case); the
+   2026-09-25 entry (lines 255-264, not 265-290) is about
+   `record_deleted` and does not touch the quarantine. Both are dated
+   accounts of that day's change, and editing them would rewrite
+   history. The motivating paragraph (lines 89-92) and "To change"
+   (line 238) describe ADR-0024 §2 as it was decided; they also need
+   nothing.
+2. **Core or shell.** A: not relevant to code placement; it is a doc
+   line. The rule it points at lives in the core's sync crate, behind
+   one store read, as RFC003 asked.
+3. **Scope of complexity.** A: one clause in one file, no new name.
+   It reuses `missing-history`, the error type B147 introduces, and
+   "checkpoint", ADR-0040's word, so no second name for either. No
+   Revisions entry is right: ADR-0028's reasoning does not change, and
+   the record that changed (ADR-0024) carries the why.
+4. **Test.** A: no test fails if the clause is worded wrong; it is
+   prose, and `cairn adr check` reads only the format. The behaviour
+   it describes is covered on the host by B147's tests in
+   `core/crates/keepclone-sync/tests/notes.rs` and
+   `keepclone-core/tests/application_sync.rs`. A wrong clause is found
+   only by reading it against `gate_hold`, which this review did.
+5. **What is documented, and undoing it.** A documents where the
+   exception is written (ADR-0024), not how it works: a pointer, as
+   decision 1's own "a surface does not re-derive the reason" asks of
+   a reader of the list. Going back is reverting one line. One nit,
+   not a condition: "keeps only the checkpoint off" is exact for the
+   outbox; the hold also keeps local compaction and Delete forever
+   off, which ADR-0024 says and this list need not.
+
+Conditions for A: land it only after B147 merges, as its own doc
+commit; if B147's review changes `gate_hold` or the store read it
+asks, re-check the clause against the merged code first.
+
+Verdict: accept.

@@ -53,7 +53,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-09
+    comment: |
+      A is one true clause in one file, matching B147's gate_hold (is_frozen_by_quarantine skips missing-history; kind_for still keeps the checkpoint off); ADR-0024 and sync-loop.md already carry the exception, so under B ADR-0028 is the one list left short. Revisions 2026-09-17 and 2026-09-25 need no clause; land A only after B147 merges, re-checked against the merged gate_hold.
   - perspective: maintainer
     kind: human
     role: required
