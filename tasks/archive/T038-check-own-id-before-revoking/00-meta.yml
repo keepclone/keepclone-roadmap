@@ -1,6 +1,6 @@
 id: T038
 title: "Stop a device revoking itself by checking its own id"
-status: review
+status: done
 epic: E03
 milestone: v2.1
 abstract: >-
