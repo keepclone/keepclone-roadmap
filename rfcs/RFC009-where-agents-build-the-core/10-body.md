@@ -337,3 +337,81 @@ slot, if that slot's `core/target` is over 50 GB, the lead runs
 Verdict: accept, option A2, with agent3's own target removed before
 the move, the move after the last lent use, and the 50 GB per-slot
 cleaning rule.
+
+### cost (agent) 2026-10-09
+
+This review judges A2 against A and names a cleaning rule; the review
+above it, from before A2 existed, stands for B and C. It uses the
+measurements in the engineering review of the same date (27 GB free,
+keepclone 83 GB, agent2 90 GB, agent3 1.7 GB of rust-analyzer output,
+one build about 19 GB), and adds:
+
+```yaml
+growth: agent2's target 90 GB since 2026-09-16, keepclone's 83 GB
+  since 2026-09-22: about 4-5 GB a day each, while lent
+keepclone's newest builds: 09:28 today, written by a lent agent (B164,
+  a core change, still running), so they hold that branch's code
+cold build: about 20 minutes, not verified; no build was run, and the
+  store records only "over 10 minutes" (B117's log)
+other disk users: mobile/build dirs 0.05-2 GB each
+```
+
+1. To build.
+   - A2: T076's docs, as under A. The lead, once: wait until no agent
+     has keepclone's target lent, remove agent3's own target (1.7 GB;
+     otherwise `mv` nests keepclone's target inside it), move
+     keepclone's, touch agent3's `.rs` files, build once (warm, minutes,
+     not a cold build). Then the cleaning rule below runs once on agent2:
+     one clean and one cold build. Maintainer time: this answer; their
+     editor rebuilds a check-only target in keepclone, about 2 GB.
+   - A: one clean of agent2 and two cold builds (agent2, agent3).
+     keepclone keeps its 83 GB, unread by any agent, until the
+     maintainer cleans it.
+   - B and C: as answered above.
+2. To carry. A2: the same as A afterwards. One rule in the repository;
+   in the lead's notes the list of slots and the cleaning rule, which
+   costs one `df` before each start. The move is done once and then
+   forgotten.
+3. To fail. As above: no user, data or reputation is at stake; the
+   failure is a test verdict on code not in the tree. A2 adds one
+   chance of it, once: a forgotten touch after the move. Its cost is
+   high for a one-time step: agent3's tests would run against B164's
+   branch code, the last thing built into keepclone's target, for every
+   crate a later switch does not change; and it is silent, because
+   keepclone's checkout still exists, so the crypto tests find their
+   vectors at the compiled-in path instead of panicking. Mitigation is
+   cheap: the first build after the move must list every workspace
+   crate as `Compiling`. Revert: one clean of agent3.
+4. A2 takes the cheaper build and, with that one check, an equal risk.
+   Against A it saves one cold build and frees keepclone's 83 GB
+   instead of leaving it on disk; its one extra risk is a one-time step
+   with a check that costs nothing. Without the check, A's risk is the
+   lower one.
+5. One task waits: T076. A week of waiting is costlier than the RFC
+   says: the lending goes on (B164 is building in keepclone's target
+   now), and at 4-5 GB a day per lent target the 27 GB free reach the
+   maintainer's 10 GB line in two to four days, whatever the answer.
+
+Cleaning rule. Recommended: before the lead starts a core agent in a
+slot, if free disk is under 50 GB, the lead runs `cargo clean` in the
+larger slot no agent is building in. 50 GB is the maintainer's 10 GB
+floor plus a full rebuild of about 20 GB in each of the two slots, so
+two lock or toolchain builds started at once still end above the floor.
+Why this and not the two proposed:
+
+- 25 GB free costs a run that fails partway. Both slots can start at
+  27 GB free and need 40 GB between them; one build alone already ends
+  near 5 GB, under the maintainer's line.
+- 50 GB per slot costs two cold builds now and, at the growth above,
+  one per slot every six to seven days. It also throws away A2's warm
+  start, the reason to pick A2 over A.
+- 50 GB free fires now once, on agent2 (90 GB, the larger, which A
+  cleans anyway): one cold build, agent3 stays warm, and about 97 GB
+  are free afterwards. At the growth above it fires again in about five
+  days and cleans one slot: about one cold build a week instead of two.
+  It cleans build caches first when anything else fills the disk, which
+  are the cheapest files on it to lose.
+
+Verdict: accept, option A2, with the move after the last lent use,
+agent3's own target removed first, the `Compiling` check after the
+touch, and the 50 GB free-disk cleaning rule.

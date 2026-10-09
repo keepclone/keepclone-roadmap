@@ -109,7 +109,11 @@ reviewers:
   - perspective: cost
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    option: A2
+    date: 2026-10-09
+    comment: |
+      A2 saves A's second cold build and frees keepclone's 83 GB; its one extra risk, a forgotten touch after the move, is silent but caught for free by checking that the first build compiles every workspace crate. Cleaning rule: before starting a core agent, if free disk is under 50 GB (10 GB floor plus a 20 GB rebuild in each slot), cargo clean the larger idle slot; it fires now only on agent2 and keeps agent3 warm, where 25 GB free lets two concurrent builds run out of disk and 50 GB per slot costs two cold builds now.
   - perspective: maintainer
     kind: human
     role: required
