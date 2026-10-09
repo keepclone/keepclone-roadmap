@@ -63,7 +63,10 @@ Decided (under the v2.1 lead, open to veto in `30-plan.md`):
 - Only the device that kept the copy shows the mark, because only it
   holds the notice (ADR-0027 §4: the person who was there is the one
   told).
-- Only the copy is marked. One mark is enough to tell the two apart.
+- Both cards are marked: the copy's says it is a kept copy, the note's
+  that a kept copy exists. The old client marked both, and an old
+  client feature is never dropped; the look may change, the fact shown
+  may not (lead's decision of 2026-10-09, plan row V3).
 - From the copy's editor the person can open the note it was copied
   from, while that note is still in the account. This is the half of
   the review the editor was missing, as the old client had it. It is
@@ -81,8 +84,9 @@ editor. The editor also leads to the note it was copied from.
 # Acceptance Criteria
 
 - While a copy's notice stands, its card shows a mark that says it is a
-  kept copy. This includes after *Not now*. The note it was copied from
-  and every other note show no mark.
+  kept copy, and the card of the note it was copied from shows that a
+  kept copy exists. This includes after *Not now*. Every other note
+  shows no mark.
 - Once the review is answered (*Keep both*, *Keep the copy*, *Keep the
   note*, *Got it*, *Dismiss this notice*), the copy's card shows no
   mark. An undo from the trash does not bring it back.
