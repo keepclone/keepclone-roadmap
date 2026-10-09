@@ -112,3 +112,5 @@ F111 saw on the device. The device check in the lead's batch is what
 shows it at the phone's own settings.
 
 - 2026-10-09 lead: executor tip 3f0405c7, one commit over b2d52235 (main); reviewed there. The executor reported, marked logged not escalated, that the passphrase frames show no defect at font scale 1.0 (the form fits the S23 screen); the phone check at the S23's own settings goes to the maintainer's batch. Lead's judgment: no decision open, no RFC.
+
+- 2026-10-09 lead, review round 1: exit accept, 0 blocking findings, 2 nits, no RFC; the reviewer ran every probe but the phone check (no device). The lead sends the trap-wording nit back as a one-row doc fix for a re-check, since a trap is read as true.
