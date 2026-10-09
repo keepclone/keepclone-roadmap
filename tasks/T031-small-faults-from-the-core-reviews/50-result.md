@@ -220,3 +220,11 @@ passes `this` (it passes `applicationContext`). `Card.pinned`'s doc in
 None filed. Noticed: `storage.md:94` says "nothing here had chosen
 them" of SQLite's defaults, a mild past-tense line outside this
 task's list.
+
+# Noticed
+- S9's new preview test passes with continue or break: once the preview is full it stays full, and ticked_count is counted after the loop (reviewer, nit).
+- tests/live_session.rs header: "Nothing here uses a crate but keepclone-core" sits beside sentences saying tokio runs the tests (reviewer, nit).
+- The is_offline doc (messages.rs, copied into the Dart) names the record and transfer passes but not a flush, which last_ending also records (reviewer, nit; a fix regenerates the binding).
+- storage.md line 161 has a short line from the X2 rewrap (reviewer, nit).
+
+Tip after the lead's rebase onto 6ee846ce: `100a68b7` (three commits, the same change as 708a804f).
