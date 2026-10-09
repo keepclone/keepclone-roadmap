@@ -1,0 +1,38 @@
+id: T035
+title: "Sign the app out at once when the server says this device is signed out"
+status: ready
+epic: E03
+milestone: v2.1
+abstract: >-
+  A phone removed from the account while the app was closed (from a laptop,
+  or by the server after 90 days without a call) opens onto its notes as if
+  nothing happened: the sync icon says "Everything is synced" or "check the
+  connection", no sync runs, and only Sync now, a screen that asks the server,
+  or leaving the app brings up "This device was signed out". The same happens
+  when the phone cannot remove its stored token or close a note as the server
+  signs it out. Every path that meets the server's sign-out should land on
+  that sentence in the same answer.
+components:
+  - core
+  - mobile
+depends_on:
+  - T033
+impact: 6
+confidence: 8
+ease: 6
+ICE: 288
+evidence_confidence: 9
+consistency: 6
+derives_from:
+  - ADR-0038
+  - ADR-0032
+created: 2026-09-21
+updated: 2026-10-09
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the code at aea760ac (session.rs open and the drop, the
+  engine's signed_out record, the status words) and in B069's result, but
+  the Goal was narrowed from "drop or document" to "drop" and eight
+  questions were closed by defaults under "Open to veto" in 30-plan.md that
+  no maintainer has read; the store caps a changed Goal at 3. The maintainer
+  reading V1-V8 with no veto raises it to 4.
