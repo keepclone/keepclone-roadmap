@@ -1,0 +1,1 @@
+- 2026-10-09 lead: readied after reading the veto table, Boundaries and Definition of done. V1 to V5 are the lead's defaults, not reviewed. Mobile only, no device, no target; shares no file with the work in flight.
