@@ -1,0 +1,33 @@
+id: T036
+title: "Test that a command refused in the wrong state changes nothing"
+status: ready
+epic: E03
+milestone: v2.1
+abstract: >-
+  The core refuses a command that does not fit the device's state (no
+  account, set up but not open, open), and that refusal must leave nothing
+  behind, yet no test checks the database after one, the secure storage is
+  compared by entry names only, and a device the server signed out is not
+  tested at all. Separately, creating an account is accepted while an
+  account is open, though no app sends it then and the account it makes
+  cannot be joined without signing out.
+components:
+  - core
+  - mobile
+depends_on: []
+impact: 4
+confidence: 8
+ease: 6
+ICE: 192
+evidence_confidence: 9
+consistency: 6
+derives_from:
+  - ADR-0038
+created: 2026-09-21
+updated: 2026-10-09
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in session.rs, the four T026 tests, the API page, account.md and
+  the connect screen; CreateAccount refused while open and the meaning of
+  "nothing moved" are defaults listed open to veto in 30-plan.md, and the
+  maintainer's reading of them would raise it.
