@@ -67,8 +67,10 @@ m3 a drawing told NotYetStored on a stall: red C4 only
 m4 is_offline reads the transfer's slot alone: red C2
 ```
 
-C2 and C4 are green on the base, as the plan expects: they pin what
-does not change.
+Only C4 is green on the base: it pins what does not change. C2 is red
+there, at its outcome assertion (`application_transfer.rs` line 819:
+the transfer ends `Unreachable`); its `is_offline` claim alone would
+hold on the base (corrected in review round 1).
 
 ### Boundary file left stale (for the lead)
 
@@ -186,3 +188,22 @@ nits: sync.md:309-311 "nothing reads offline" while a drawing is
 exit: signal; accept recommended once the residual is placed
 ```
 - 2026-10-09 lead: review round 1, exit signal with 4 low findings (a wrong evidence claim: C2 is red on the base, only C4 green; three doc nits in sync.md and http.rs), no defect; the reviewer did not rerun the device check and read the executor's run instead. The signal, in the reviewer's words: "the screen still read Offline for about 2 minutes after the join, while every record pass completed ... outside B149's Boundaries": the lead files it as a task (B211's symptom), no RFC: no rule is broken and the task's work stands either way.
+
+## Review round 1
+
+```yaml
+finding 1, C2 green on the base: wrong. Corrected above and in
+  50-result.md: C2 is red on the base at application_transfer.rs:819;
+  only C4 is green there
+finding 2, sync.md "nothing reads offline": now "the status does not
+  read offline", and a drawing of that picture is still refused
+  Offline, inside the put-off too
+finding 3, sync.md had a delete's lost body ending a transfer: now an
+  upload's ends the transfer and a blob delete's ends the record pass
+finding 4, http.rs BodyLost comment: now names both readers of a
+  download: a transfer goes on, a drawing is answered unreachable
+commit: 6b27dc08 (docs and comments only); fmt, clippy, cairn adr check,
+  cairn arch check clean (B149-fmt3.txt, B149-clippy3.txt,
+  B149-adr3.txt, B149-arch3.txt; load 0.8). No test run: nothing
+  compiled changed
+```

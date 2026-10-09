@@ -1,7 +1,7 @@
 # B149 result
 
 Branch `fix/B149-slow-download-says-offline`, cut detached from main's
-`5c730846`, tip `1b5101f1e432c2a149cfa28503581d71c5dfac48`.
+`5c730846`, tip `6b27dc08f1cb235a5c5dce69d15c41da92e018cc`.
 
 Taken over by the lead: `roady task ready`, `roady task start`, the
 commits (permission passed for the task branch; made here), and
@@ -12,6 +12,7 @@ commits (permission passed for the task branch; made here), and
 Committed on the branch:
 
 ```text
+6b27dc08 doc(sync): say where a stalled or lost blob body still reads offline   (B149; review round 1)
 1b5101f1 doc(sync): say what a lost blob body does to each kind of call   (B149; the lead allowed this comment edit in http.rs)
 3ad5e36b doc(sync): say a stalled picture download is the picture's, not offline   (B149)
 9623b7b7 fix(sync): stop a stalled picture download saying the device is offline   (Closes B149)
@@ -57,8 +58,10 @@ Where to look first: `download_step` and `downloaded` in
    offline.** C2
    `a_stalled_transfer_after_an_unreachable_record_pass_leaves_it_offline`:
    the GET went out, the transfer ended `Completed`, `is_offline` true.
-   Green on the base (it pins what does not change); red under m4
-   (`is_offline` reading the transfer's slot alone). C3
+   Red on the base, at its outcome assertion (`application_transfer.rs`
+   line 819: `Unreachable`, not `Completed`); its `is_offline` claim
+   alone would hold there. Red under m4 (`is_offline` reading the
+   transfer's slot alone) and m1. C3
    `a_stalled_transfer_clears_the_offline_an_unreachable_transfer_left`:
    the transfer's own offline clears; red on the base and under m1.
 3. **A drawing's answer, and a `PUT`'s or `DELETE`'s lost body, are
@@ -192,8 +195,11 @@ Wi-Fi and mobile data on (never switched), no tc filter left.
 
 As under criterion 4, and `http.rs`'s doc of `BlobExchange::BodyLost`
 (comment only, allowed by the lead in a Boundary file; fmt, clippy and
-`cairn arch check` clean after it). Left alone: `doc/toolbox.md` (see
-Follow-up).
+`cairn arch check` clean after it). Review round 1 (`6b27dc08`):
+`sync.md` says a drawing of a stalled picture is still refused
+`Offline`, and that a blob delete's lost body ends the record pass,
+not a transfer; `BodyLost`'s comment names the drawing's answer too.
+Left alone: `doc/toolbox.md` (see Follow-up).
 
 ## Follow-up
 
