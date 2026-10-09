@@ -44,3 +44,29 @@ Also corrected, outside the plan's file list: the doc comment on `a_refused_sign
 - 2026-10-09 lead: rebased onto aea760ac (main after T032) with no conflict, tip b10fca5c; reviewed at b10fca5c in the agent3 slot.
 
 - 2026-10-09 lead, review round 1: exit accept, 0 blocking, 1 non-blocking finding (the test helper's doc says only a close brings a record forward, which a pass also does; the sealed-at-once assertion cannot tell the two apart), no RFC; the reviewer ran every probe itself in agent3. The lead sends the finding back as a fold-in for a re-check.
+
+## Review round 1
+
+Finding (accepted by the lead, folded in): the helper doc on `three_notes_being_written` said only a close that seals a note brings its edit forward. False: every pass also brings every engine-open record due (`seal_open_records`, called from `pass.rs`'s `refetched`). The Start test proved the seal through a pass, so it could not tell a seal at close from the pass's own seal; a close that dropped the later sessions without sealing them passed all three tests.
+
+Changed (in the agent2 slot, on the branch rebased by the lead onto aea760ac):
+
+- The helper doc now says both a seal and a pass bring the date forward, so a test of the seal reads the date before any pass.
+- New helpers `due_at_of` (reads `sync_records.due_at` off the file) and `sealed_after_the_refused_one`, called in the Start and the sign-out test right after the refusal and before any pass: the two later notes' `due_at` must be earlier than the refused one's, which stays a cadence away.
+- The pass assertion in the Start test stays, reworded: it shows the pass sends what the seals made due and not the refused note's edit.
+
+Mutation, applied to `close_open_notes` and reverted: once a close has failed, remove the later notes from `open_notes` without calling `close_note`. Result:
+
+```text
+test a_refused_close_has_closed_the_note_and_restates_the_status ... ok
+test a_start_refused_by_one_seal_still_closes_every_note ... FAILED
+test a_sign_out_refused_by_one_seal_still_closes_every_note ... FAILED
+panicked at crates/keepclone-core/tests/session.rs:1912:5:
+the two sealed notes owe their edit at once and the refused one on its cadence: [Some(1700000005000), Some(1700000005000), Some(1700000005000)]
+(the same for the sign-out test)
+test result: FAILED. 1 passed; 2 failed
+```
+
+`git checkout` of `notes.rs` reverted it; the diff of the second commit is `tests/session.rs` only.
+
+- 2026-10-09 lead: round-2 executor tip 9135b01b over aea760ac; rebased onto b3bf7035 (main after B058, mobile only) with no conflict, tip ce56ee9c (two commits); reviewed at ce56ee9c in agent3.
