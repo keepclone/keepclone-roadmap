@@ -102,3 +102,23 @@ then removed; system Roboto from the Flutter cache, no font kept).
   Card and Note reply in `checklist`, `labels`, `pictures`, `sync`,
   `trash` and `typing` gained `"copyNotice": null`. Regenerating changed
   0 generated files. The frames keep `artifacts-1bf6febe/`: same change.
+
+- 2026-10-10 lead: review round 1 at d6f3cb87, exit accept with 1 small finding (no test pins that a note which is both a copy and another notice's original gets KeptCopy, cards.rs:52) and 1 harmless note (a delete-forever of the original from another device while the copy's editor is open leaves "Open the note" until the copy re-reads), no RFC; the reviewer ran every probe itself and wrote nothing in the store. The lead sends it back for one round: the test is small, in code the task touches and inside its Boundaries. The reviewer's frame reading (the dark chip looks muddy on dark red and teal cards, legible) is for the maintainer's veto, in the result.
+
+## Review round 1
+
+- Rebased `d6f3cb87` onto `ea74b9fa` (T057): no conflict, the editor
+  files merged cleanly. Tip now `9436ff80`, the one commit amended.
+- The finding: added
+  `a_copy_that_another_copy_was_made_from_is_marked_as_a_kept_copy` to
+  `tests/application_copy_marks.rs`. It forks the copy a second time
+  through the horizon, so the copy is one notice's copy and the other's
+  note, and asserts its card is `KeptCopy`, the first note's
+  `HasKeptCopy` and the second copy's `KeptCopy`. With `kept_copies`
+  writing the copies first and the notes over them it fails (left
+  `HasKeptCopy`, right `KeptCopy`), alone among the file's 14; reverted.
+- The harmless note is under "Noticed" in the result, and the frame
+  reading under "Follow-up", beside the maintainer's pick.
+- Checks on `9436ff80`: core 1772 passed, 0 failed, 58 ignored; shell
+  2135 passed; package 19; fmt, clippy, analyze, format and `cairn arch
+  check` clean; regenerating changed 0 generated files.

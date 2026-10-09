@@ -2,10 +2,12 @@
 
 ## Commit
 
-Committed on `feat/F124-show-a-copy-is-a-copy`, tip `d6f3cb87` (the
+Committed on `feat/F124-show-a-copy-is-a-copy`, tip `9436ff80` (the
 lead's permission; not pushed). Rebased onto `b2bd3f89` (T047) from
 `1bf6febe`: no git conflict; every Card and Note reply in the six
 golden-path walks gained `"copyNotice": null`, amended into the commit.
+Rebased again onto `ea74b9fa` (T057) from `d6f3cb87`: no conflict; the
+review's test of the both-sides rule amended in.
 
 ```text
 feat(notes): say on both cards and in the editor which note is a kept copy
@@ -62,7 +64,11 @@ Where to look first: `application.rs` (`serves`, `project`,
   marked, every other note not. Core:
   `the_copys_card_is_marked_kept_and_the_notes_card_has_a_kept_copy`,
   `the_trash_marks_a_copy_in_it`,
-  `a_device_holding_no_notice_marks_neither_card`. Shell:
+  `a_device_holding_no_notice_marks_neither_card`, and
+  `a_copy_that_another_copy_was_made_from_is_marked_as_a_kept_copy`
+  (a copy forked again is `KeptCopy`, its note `HasKeptCopy`, the second
+  copy `KeptCopy`; with `kept_copies` preferring `HasKeptCopy` it fails,
+  left `HasKeptCopy`, right `KeptCopy`, and only it). Shell:
   `notes_list_copy_mark_test.dart` — the two marks and none on a third
   note; `Not now leaves both marks`. Two list tests fail with the chip
   not drawn.
@@ -124,7 +130,7 @@ core/crates/keepclone-core/src/application.rs: Reading and Drawing carry
   AcknowledgeNotice in notes_written, the new names exported
 core/crates/keepclone-core/src/application/editor.rs: read_note reads
   copy_notice; note_of takes a Read
-core/crates/keepclone-core/tests/application_copy_marks.rs: 13 tests
+core/crates/keepclone-core/tests/application_copy_marks.rs: 14 tests
 core/crates/keepclone-core/tests/application.rs, application_copies.rs:
   the field list; content() leaves the notice out
 core/crates/keepclone-core/fixtures/golden-path/*.json: copyNotice null
@@ -150,12 +156,12 @@ docs: below
 
 ## Tests
 
-All on the rebased tip `d6f3cb87`:
+All on the rebased tip `9436ff80`:
 
 ```yaml
 cd core && cargo fmt --check:                     clean
 cd core && cargo clippy --all-targets -- -D warnings: clean
-cd core && cargo test --no-fail-fast:             1771 passed, 0 failed,
+cd core && cargo test --no-fail-fast:             1772 passed, 0 failed,
                                                   58 ignored (live)
 regeneration: md5 of frb_generated.rs and lib/src/rust/** identical
   before and after a regeneration on the rebased tree (0 lines moved);
@@ -166,7 +172,7 @@ cd mobile/packages/keepclone_core && fvm flutter test: 19 passed
   … fvm flutter analyze: no issues; fvm dart format .: 0 changed
 cd mobile && fvm dart format .:                   0 changed
 cd mobile && fvm flutter analyze:                 no issues
-cd mobile && fvm flutter test:                    2132 passed
+cd mobile && fvm flutter test:                    2135 passed
 cairn arch check:                                 no findings
 not run: the wasm build (bindings.md names no row a message change
   needs; messages.rs compiles there as plain serde), nothing on a device
@@ -193,8 +199,15 @@ not run: the wasm build (bindings.md names no row a message change
   brought in line with V3 by the lead (40-log.md, 2026-10-09).
 - The look waits on the maintainer's pick from the frames (V4's chip, or
   the line under the title drawn beside it). A veto is a follow-up task.
+  The reviewer's reading of the frames: in dark, the chip looks muddy on
+  the dark red and teal cards but stays legible. Open to veto.
 
 ## Noticed
 
 - `fake_core_client.dart` is stateless, so the plan's "the fake answers
   from its notices" is the new list test's own core, not the shared fake.
+- From the review, harmless: when sync from another device deletes the
+  original for good while the copy's editor is open, the copy hears no
+  `NoteChanged`, so "Open the note" stays until the copy reads itself
+  again on return; tapping it opens an editor that closes on the gone
+  note.
