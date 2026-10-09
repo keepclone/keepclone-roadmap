@@ -249,3 +249,5 @@ refusal.
   file", 5, the editor fake's `Restore` (and `Trash`) for any id
   (`mobile/test/notes/editor/note_editor_screen_test.dart:1649-1656`,
   at 2f34edc0)
+
+- Noted by the lead on 2026-10-09 from T047's result: the core answers an empty body line as `spans: []`, while `lineSaying('')` and `noteSaying('')` in `mobile/test/notes/editor/note_fixture.dart` build one span with empty text. The recorded trash walk (`fixtures/golden-path/trash.json`, `trashedNote`) shows the core's shape; make the fakes match it here.
