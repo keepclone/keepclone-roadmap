@@ -48,3 +48,16 @@ Scratch edits to show the claims can fail (each reverted with `git checkout -- <
 ## Rebase (lead's request)
 
 Rebased onto ae32cfc7 (T036 landed), no conflict; the tip moved from `586a6b69` to `464892b1`. fmt, clippy, `cargo test` and `cairn arch check` rerun on the new tip: all clean, 1730 passed, 0 failed, 57 ignored.
+
+## Review round 1 (2026-10-09, fresh reviewer, tip `464892b1`, base ae32cfc7)
+
+Exit: accept.
+
+- Checks rerun: fmt and clippy clean; `cargo test --no-fail-fast` 99 binaries, 1730 passed, 0 failed, 57 ignored; `cairn arch check` no findings; the new file 5 runs, 4 passed each.
+- Mutations rerun, each reverted: trashed labels drawn as chips fails both trash races on "the laptop's chips"; both purge defences off fails "the account keeps chores" (phone syncs first, laptop peer 1); `announce_labels` comparing counts fails all four on "... and it was not told".
+- "What the code does today" checked twice: derived from `pass.rs` (pull, then seal, then push), `seal.rs` (the cut is made at seal), `apply.rs`/`rebuild.rs` (a cut pulled before one's own seal is rebuilt on; a delta pulled before it merges by Loro's order), and printed per case in a scratch run. Both agree with the result.
+- The byte search can fail (the purge mutation) and reads only the client's own database; no server content is read in clear.
+- V2 holds: no winner in the module doc, `application-api.md` or the slice page.
+- Nit: `core/doc/slices/application/application.md:102` leaves a short line ("over the phases and") after the insert.
+
+- 2026-10-09 lead: review round 1, exit accept, 0 blocking findings, 1 nit (in the result's Noticed), no RFC from the review; the reviewer ran every probe itself. Reviewed in slot agent3 detached at the tip 464892b1 (rebased onto ae32cfc7 before the review, no conflict). The preparer's signal S1 (rename against trash) is now RFC016, drafted from the result's "What the code does today"; it blocks nothing, T039 pins no winner. Accepted at 464892b1; main at ae32cfc7.

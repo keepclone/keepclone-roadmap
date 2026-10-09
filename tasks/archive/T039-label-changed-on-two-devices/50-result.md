@@ -122,3 +122,5 @@ untouched: no sentence names a winner (lead's decision on S1).
   `support/two_devices.rs`. F109's `a_label_operation_loses_no_name_and_brings_none_back`
   checks only that one checkpoint is left, which a name written back
   under a purged id would pass.
+- `core/doc/slices/application/application.md:102` is left as a short
+  line after the insert (reviewer's nit, not rewrapped after the review).
