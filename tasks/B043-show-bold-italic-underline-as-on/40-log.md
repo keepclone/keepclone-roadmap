@@ -67,3 +67,43 @@ Where the work left the plan's forecast:
   `Done`; the reconcile threw `CoreAnsweredOtherwise` and locked the
   editor, which the remote-edit test caught as a missing second ask.
   The fake now refuses it as a spent token.
+
+- 2026-10-09 lead: rebased onto 464892b1 (main after T039) with no conflict; the tip is now 6cd0ae05 (the same change as b15c8a59). Review round 1 starts at 6cd0ae05; a second rebase onto B044's landing is expected, since both change the editor screen.
+
+## Review round 1
+
+Reviewer at 6cd0ae05 (base 464892b1). Exit: back, for one finding.
+
+```yaml
+R1-1:
+  what: >
+    `asking_which_marks_are_on_changes_nothing`
+    (core/crates/keepclone-core/tests/application_editor.rs:1224-1245)
+    compares a part of the state, `(view, can_undo)`, not the whole.
+    It cannot see the ask hold an anchor, raise an event or end the
+    typing step (the test sends CaretMoved before the press, so a
+    typing step the ask ended looks the same). The code is right; the
+    test does not prove the Boundaries' "the ask writes nothing".
+  shown_by: >
+    Mutation: in `marks_on`, after the offsets are read, hold an anchor
+    (`self.editors.hold(note_id, self.account.note_anchor(..))`).
+    `cargo test -p keepclone-core --test application_editor`: all 79 of
+    the task's tests pass. A scratch test catches it: hold a caret,
+    read the note, send MarksOn through `send_as`, read again, hold
+    again; assert `after == before` (the whole Note), no events, and
+    the second anchor id is the first + 1. Fails: `left: <first + 2>`.
+    A second scratch test (type "oa", ask twice, type "t", one Undo
+    leaves "") passes on the change and fails when the ask runs
+    CaretMoved; its control (a real CaretMoved between) leaves "oa".
+  asked: >
+    Make the C3 test compare the whole Note, the events the ask raised,
+    the next anchor id, and the typing step (or add a test beside it
+    for the step). Show it failing under the anchor mutation.
+blocks: yes (the brief asks the whole state compared)
+
+noticed (no change asked):
+  - 50-result.md says removing the strip-shown check fails 7 shell
+    tests. Rerun: 6 fail in marks_on_test.dart, 9 across
+    test/notes/editor (3 more in open_note_editor_test.dart and
+    note_pictures_test.dart, which count log lines or commands).
+```

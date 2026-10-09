@@ -167,3 +167,5 @@ by hand or on a device: nothing (the brief says no device)
   does.
 - Typing lag on a long note with the strip open (one more read per
   keystroke) is for the device hand check; not run here.
+
+Rebased by the lead onto 464892b1 with no conflict; the tip put to review is `6cd0ae05` (the same change as `b15c8a59`).
