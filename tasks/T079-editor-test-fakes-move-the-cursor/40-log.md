@@ -65,3 +65,20 @@ character's caret.
 - 2026-10-09 lead: executor tip 029345d2 over 1b7450d6; rebased onto 3d04d23a (main after F134) with no conflict, tip c2624c3e. Reviewed at c2624c3e.
 
 - 2026-10-09 lead, review round 1: exit back and signal, 1 blocking finding (editor.md trap claims every editor fake answers the caret; four do not), 1 non-blocking (answered_caret.dart does not name the forward-delete case at a row end). The signal: "V4's premise no longer holds since F134 landed: note_editor_hashtag_test.dart now runs checklists and its fake answers no caret". Lead's judgment: no decision for the maintainer; the Boundary kept T079 out of that file only to avoid a conflict with F134, which has landed, so T079 extends to that fake (V4 amended), no RFC. The reviewer could not run one probe: the harness refused its edit of mobile/lib for a mutation.
+
+## Review round 1
+
+- **Blocking, the trap sentence claims every editor fake answers the
+  caret.** Fixed: `editor.md` now names the four fakes that run
+  checklists and says the text-note fakes answer none, since the shell
+  reads none there. `open_note_editor_test` counts among the four: it
+  runs checklists (`_Core.checklist`).
+- **Non-blocking, the forward delete at a row's end.** Fixed:
+  `answered_caret.dart`'s doc names it, with the reason it does not
+  matter (a forward delete never decides the caret).
+- **Extension (the lead's decision), the hashtag fake.**
+  `note_editor_hashtag_test.dart`'s `_Account` takes `caretFor =
+  answeredCaret`, additions only. V4 and the Boundaries in `30-plan.md`
+  amended. No test there turned red (24 of 24). Forcing the rule to
+  answer none leaves them green too: no test there yet reads an
+  answered caret, so the rule guards the next one that does.

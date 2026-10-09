@@ -15,15 +15,21 @@ The lead's brief took over three steps of `task-execute`:
 
 ## Commit
 
+Branch `test/T079-editor-test-fakes-move-the-cursor`, two commits over
+3d04d23a (main after F134), tip 42c76bb0:
+
 ```text
 test(editor): let the editor tests' fake cores answer the core's caret
+test(editor): give the # picker tests' fake core the core's caret
 ```
 
 ## Summary
 
-The three editor test fakes that answer a checklist's edits now answer
+The four editor test fakes that answer a checklist's edits now answer
 the caret the real core answers, by default, through one function,
-`answeredCaret`. Before, they answered none unless a test asked, so a
+`answeredCaret`: the three the criteria name, and the `#` picker
+tests' fake, which runs checklists since F134 (V4, amended in review
+round 1). Before, they answered none unless a test asked, so a
 test that typed and then reconciled ran against a core unlike the
 device's (B103's fault was invisible). A test that needs a different
 answer names its operations and falls back to the rule for the rest.
@@ -36,9 +42,10 @@ count.
 "the three fakes answer the five operations by default, in scalars, one rule":
   evidence:
     - "`caretFor = answeredCaret` is the field's default in _Checklist
-       (note_checklist_body_test.dart), and in both _Core fakes
-       (checklist_editor_test.dart, open_note_editor_test.dart); each
-       answers `caretFor(operation)`"
+       (note_checklist_body_test.dart), in both _Core fakes
+       (checklist_editor_test.dart, open_note_editor_test.dart) and in
+       _Account (note_editor_hashtag_test.dart); each answers
+       `caretFor(operation)`"
     - "the rule forced to answer none (the old fakes): 4 tests of the
        three files turn red - the three 'a gesture on a row still
        composing ... in a note made this session' tests, which run on
@@ -58,13 +65,19 @@ count.
        answering null; every one ends in `answeredCaret(operation)`"
 "every red test corrected or reported":
   evidence: "none turned red when the default was flipped (281 of 281
-    in the three files on the first run); nothing to correct, nothing
-    to report"
+    in the three files on the first run; 24 of 24 in
+    note_editor_hashtag_test.dart); nothing to correct, nothing to
+    report. The hashtag tests stay green with the rule forced to answer
+    none too: none of them reads an answered caret yet"
 "the editor.md trap's sentence says what the fake now does":
   evidence: "'A typed character's answer carries a caret the row
-    already has', last sentences: the fakes answer the core's caret by
-    default through answeredCaret; a test sets caretFor only for its
-    operations. Before, it said the fake answers no caret"
+    already has', last sentences: the four fakes that run checklists,
+    named, answer the core's caret by default through answeredCaret; a
+    test sets caretFor only for its operations; the text-note fakes
+    answer none, as the shell reads none there. Before, it said the
+    fake answers no caret. `grep -c checklistOf` is 0 in
+    note_editor_screen_test, note_pictures_test and
+    note_purged_elsewhere_test, which bears out the last clause"
 "analyze and test are clean":
   evidence: "see Tests"
 ```
@@ -75,8 +88,11 @@ count.
 mobile/test/notes/editor/answered_caret.dart (new):
   answeredCaret - the core's caret for insert, delete, backspace,
   forward delete and return, in scalars; none for every other
-  operation. Its doc names the core functions it copies, where it is
-  exact (checkboxes shown) and why a join and an added item answer none
+  operation. Its doc names the core functions it copies, the cases it
+  misses (a forward delete at a row's or the body's end with
+  checkboxes shown; a backspace or a list return with them hidden) and
+  why the shell reads none of them, and why a join and an added item
+  answer none
 note_checklist_body_test.dart:
   _Checklist.caretFor defaults to the rule; nine overrides end in it;
   _composedWond's override and _Typed.caretAfter removed (each equalled
@@ -86,6 +102,9 @@ checklist_editor_test.dart:
 open_note_editor_test.dart:
   _Core: answersInsertCarets and _caretAfter replaced by caretFor; the
   two tests that set the flag no longer set it (their titles hold)
+note_editor_hashtag_test.dart:
+  _Account.caretFor defaults to the rule and its edit answer carries
+  it; additions only, no test changed
 mobile/doc/architecture/editor.md:
   the trap's last sentences, as above
 ```
@@ -95,19 +114,17 @@ mobile/doc/architecture/editor.md:
 ```yaml
 fvm dart format .:    0 changed
 fvm flutter analyze:  No issues found!
-fvm flutter test:     "+1952: All tests passed!"
+fvm flutter test:     "+1960: All tests passed!"
 cairn arch check:     no findings
 ```
 
 ## Documentation
 
 Updated: the one trap sentence about the fakes in `editor.md`. Left
-alone: F134's `#` picker trap in the same file; the four text-note
+alone: F134's `#` picker trap in the same file; the three text-note
 fakes (V4); `note_fixture.dart`, `test/support/`.
 
 ## Follow-up
 
-None. The rule does not model two core edges (a forward delete at a
-row's end with checkboxes shown answers none; a backspace at a line's
-start answers the end of the line above); neither is sent by a typed
-character inside a row, and the log names them.
+None. The rule does not model a few core edges, named in its doc;
+the shell reads the answer in none of them.
