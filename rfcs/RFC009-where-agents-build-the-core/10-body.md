@@ -127,3 +127,65 @@ itself.
      `--detach` alone is the reviewer's case.
 
 Verdict: accept, option A, with the two notes in answer 5.
+
+### cost (agent) 2026-10-09
+
+Measured on 2026-10-09: `df -h /` 913 GB, 25 GB free, 98 percent;
+`agent2/core/target` 90 GB (`debug/deps` 66 GB, `debug/incremental`
+17 GB), `keepclone/core/target` 85 GB (63 GB, 16 GB), `agent1` 2.4 GB,
+`agent3` 1.7 GB (not built). Not verified: "about 20 GB and twenty
+minutes" for one cold build; no build was run, and the store records
+only "over 10 minutes" for one debug build (`B117`'s log). This session
+ran two core builds at once. `sccache` is not installed.
+
+1. To build.
+   - A: T076's executor writes docs and runs its host checks C1-C4. The
+     lead, once: `cargo clean` in `agent2` (frees about 90 GB), then two
+     cold builds, `agent2` and `agent3`, about 40 GB and 20 minutes each,
+     which can run at once after the clean. Maintainer time: this
+     answer only.
+   - B: the same docs, then a cold build per executor and per reviewer
+     (two per task), about 20 GB each; two at once need 40 GB, so
+     `agent2` has to be cleaned under B as well.
+   - C: Rust in every crate, an `[env]` entry, proof on the pinned
+     toolchain, and T076 re-prepared: one more preparation round and
+     one more maintainer read before any of it lands.
+2. To carry.
+   - A: one rule, "build in the checkout that owns the target", and for
+     the lead a list of slots and when to clean one. A slot's target
+     regrows, about 70 GB over the weeks `agent2`'s took, so the
+     cleaning rule is a recurring cost the RFC does not count.
+   - B: a disk budget per agent, read before each launch.
+   - C: a line in every crate, and a new crate silently missing it is
+     the old bug back for that crate.
+3. To fail. No user, data or reputation is at stake: nothing has
+   shipped and this is a build on one machine. The failure is a test
+   verdict on code not in the tree: a review that passes untested code
+   onto main, or a run that fails on another checkout's code and costs
+   an agent's session (`F125` hit it three times). Today it is likely:
+   one forgotten touch. Under A and B it cannot happen by cargo's rules
+   unless a target is lent again; under C, not if the `[env]` entry
+   sets the variable, and after every forgotten export if it does not.
+   Reverting any option costs one rebuild at most; a cleaned target
+   holds no data.
+4. A takes the cheaper risk, not only the cheaper build: it removes the
+   failure instead of guarding it, and its residual risk (a lead lends
+   a target again) is one line in the lead's notes. Its real price is
+   waiting: at most two core-building agents at once. That equals what
+   this session ran, so nothing waits today; a third waits for a slot,
+   or costs about 20 GB and a cold build to add one. B never waits on a
+   slot but makes every executor and reviewer wait through a cold
+   build. C never waits on disk, but builds in one target queue behind
+   cargo's lock on it, and each switch between two checkouts rebuilds
+   every workspace crate. Unlisted and not cheaper today: a target per
+   worktree with `CARGO_INCREMENTAL=0` (drops the 16-17 GB incremental
+   cache per target) and a shared `sccache` (saves recompiling
+   third-party crates, whose paths are the same in every checkout; not
+   the workspace crates; adds a cache on disk and a tool to install). It
+   shortens B's wait but does not solve B's disk.
+5. One task waits: T076; no task depends on it. A week of waiting
+   costs every core executor and reviewer that week one more forgotten
+   touch to risk, and keeps the maintainer's target lent.
+
+Verdict: accept, option A. Condition: the lead's notes set the size at
+which a slot's target is cleaned, so the 90 GB does not come back.
