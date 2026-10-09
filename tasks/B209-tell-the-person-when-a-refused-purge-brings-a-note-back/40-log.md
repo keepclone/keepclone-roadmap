@@ -84,3 +84,4 @@ the session scratchpad):
 
 Committed `bcc2a923` on the task branch under the lead's permission;
 the gates on that tree are in 50-result.md. Status left to the lead.
+- 2026-10-09 lead: B166 found messages.rs:132 and :229 say a retried picture "waits twice as long", false at the hour cap (the longer of twice the stall's cost and twice the last wait, capped at the hour). Fold in if this task comes back from review; else the next message change carries it.
