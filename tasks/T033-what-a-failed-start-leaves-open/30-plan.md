@@ -11,6 +11,7 @@ is a default taken where the task left a choice.
 | V2 | Does `Start` still refuse when a seal failed? | Yes, as today | The shell already handles it (start screen, Try again); a store that refused a write is a fault the person hears of; sign-out needs the error anyway | Answering `Started` and dropping the error, as the trash emptying does: the core would fail silently and `Start` would change contract |
 | V3 | Does the refusal name the notes it could not seal? | No; no core message changes | Nothing stays open, so there is nothing for a shell to act on; the bindings are not regenerated | A `Failure` carrying note ids: a message change for a case no screen draws |
 | V4 | Sign-out shares the function. In scope? | Yes: its comment and the API page's sentence are made true, and a test holds it | One function, one rule; leaving the sign-out comments false is the same fault | A second task for the sign-out half |
+| V5 | A refused single-note `CloseNote` has the same flaw: `Account::close_note` drops the session before the seal write, yet `close_note_and_restate` says "a close that was refused moved nothing" and restates nothing. In scope? | Yes (the lead's addition): the claim follows the code as V1 does for the loop — the note's session is gone, the seal failed, the status is restated, and the refusal is the answer. Its own test in `tests/session.rs`; the doc on `close_note_and_restate` and the API page say so | Same flaw, same file, same fix shape; a refused close that restates nothing leaves a trashed note that waited for being open unnamed by the schedule until another write reads the trash | Keeping the session until the seal commits: changes `Account::close_note`'s order and needs the store to refuse twice before a person can leave the note; a separate task |
 
 ## Analysis
 
@@ -161,10 +162,11 @@ No mobile file changes: the start screen already treats a refused
 
 ## Boundaries
 
-- **Do not change `Account::close_note`** (notes.rs:402-405) or the
-  single-note `CloseNote` path (`application/editor.rs:172-196`). A
-  refused `CloseNote` has the same "session dropped, seal not written"
-  shape; it is reported to the lead, not changed here.
+- **Do not change `Account::close_note`'s code** (notes.rs:402-405).
+  The single-note `CloseNote` path (`application/editor.rs:172-196`) is
+  changed only as V5 says: `close_note_and_restate` restates after a
+  refused close too. (This row first kept the whole path out; the
+  lead's V5 took it in.)
 - **Do not change `SyncEngine::close` or `bring_due_forward`**
   (keepclone-sync `engine.rs:850-856`, `:1406-1419`). T032 holds them
   as a boundary too, and T031 edits the doc next to them.

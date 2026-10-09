@@ -92,10 +92,14 @@ no editor session open — and a test holds the core to it.
 - The `Start` is still refused, and the next `Start` answers `Started`.
 - A sign-out refused the same way also leaves no editor session open,
   and the next sign-out goes through.
+- A refused single-note `CloseNote` has closed the note and restates
+  the status, as a close that went through does (V5): a trashed note
+  left out of the trash's instant for being open is named again.
 - The doc comments on `start`, `close_every_editor` and
   `close_open_notes`, the two comments in `session.rs`, and the two
   passages of `application-api.md` say what a refused `Start` and a
-  refused sign-out leave.
+  refused sign-out leave; the doc on `close_note_and_restate` and the
+  API page say what a refused `CloseNote` leaves.
 - `cd core && cargo fmt --check`, `cargo clippy --all-targets -- -D
   warnings` and `cargo test` are clean.
 
