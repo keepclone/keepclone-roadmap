@@ -36,7 +36,7 @@ why: >-
 signals:
   - rule-broken
   - users-affected
-state: draft
+state: proposed
 tasks:
   - B045
 blocks:
@@ -130,8 +130,8 @@ options:
       counted in the old text: dropped at the end of the note, placed
       on the next line elsewhere. The flag needs a field in the edit's
       answer and the binding; `automatic` changes what backspace does
-      next. B045's first criterion then fails, and the question comes
-      back.
+      next. B045's first criterion then fails unless a handset shows
+      the stale line cannot be seen, and the question comes back.
     why_not: >-
       It keeps a flash Keep does not show, and the lost letter with it.
 recommendation: a
