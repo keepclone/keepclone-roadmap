@@ -1,6 +1,6 @@
 id: T034
 title: "Test that conflict detection still works while a note is open in the editor"
-status: ready
+status: in-progress
 epic: E01
 milestone: v2.1
 abstract: >-
