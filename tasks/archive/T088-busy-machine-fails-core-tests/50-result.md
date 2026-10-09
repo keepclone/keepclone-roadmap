@@ -3,7 +3,7 @@
 ## Commit
 
 Branch `test/T088-busy-machine-fails-core-tests`, cut from main
-`eb990918`; tip `56c0539d`. Committed by the executor under the lead's
+`eb990918`; tip `e29d5ae6`. Committed by the executor under the lead's
 permission, for the task branch only.
 
 ```text
@@ -131,3 +131,5 @@ Noticed: in release the tick guard's ticks are about 1 ms and each of
 its two windows is five ticks, so one stall of a millisecond decides
 the ratio. The row still fails it on a loaded host; it no longer fails
 the gate.
+
+Branch tip after the lead's doc commit and the rebase onto 743eb61b: 7284e180 (T088's own commit is e29d5ae6).

@@ -1,6 +1,6 @@
 id: T088
 title: "Stop a busy machine failing the core's ordinary test run"
-status: review
+status: done
 epic: E07
 milestone: v2.1
 abstract: >-

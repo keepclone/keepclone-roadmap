@@ -124,3 +124,96 @@ byte compare against the kept copy, the store's export) is held by no
 ordinary test; the plan's Risks accept it.
 
 Exit: back for the one phrase, and the signal to the lead.
+- 2026-10-09 lead: review round 1, exit back, 1 finding (low, one phrase in the toolbox row; fixed by the lead) and 1 signal (the measurement row's tick guard passes when every tick decodes the open note: filed, see below), no probe refused. Rebased onto 743eb61b (B136; no shared file); round 2 re-checks the rebased tip.
+- 2026-10-09 lead: the rebase onto 743eb61b conflicted in application-api.md (B136 and T088 both extended the decode-count paragraph); the lead kept both sentences in one paragraph. Tip 9446ff21; round 2 checks the merged paragraph and re-runs the gate.
+- 2026-10-09 lead: the reviewer's signal is filed as T116 (no milestone; v4 proposed).
+
+## Review round 2, 2026-10-09
+
+Reviewer, same worktree, detached at `9446ff21` (base `743eb61b`).
+Outputs in the reviewer's scratchpad, prefixed `T088-review-r2-`.
+
+```yaml
+round-1 finding: closed. doc/toolbox.md:330 reads "a test that counts
+  work rather than time"; true for all three rows of the table.
+diff 743eb61b..9446ff21: the same three files, 67+/18-.
+task commit: git range-diff eb990918..56c0539d 743eb61b..e29d5ae6
+  differs only in application-api.md's merged hunk; the test file and
+  toolbox hunks are unchanged.
+gate (load 16.0 before, 11.4 after):
+  cargo test --no-fail-fast: 1585 passed, 0 failed, 57 ignored
+  fmt --check, clippy --all-targets -D warnings: clean
+  cairn adr check, cairn arch check: no findings; the three awk lines:
+  empty
+the merged paragraph, application-api.md:1592-1601, each mutation
+  over application_index, application_sync, account_sync, reverted:
+  transfer walk kept None: T088's three tick pins red, and B136's
+    read-only and pulled-note tests; the colour test green
+  kept_copy_of answers None: T088's three tick pins red; all three of
+    B136's tests green
+  kept_note_is_current false: as the transfer walk
+```
+
+Finding (low): `core/doc/architecture/application-api.md:1599-1601`.
+After the merge, "Those run in every `cargo test`, and each fails
+when the seal, the refresh or the transfer's walk decodes the open
+note" covers B136's three tests too. The colour test fails under none
+of the three bypasses. The read-only and pulled-note tests fail under
+the refresh and the transfer's walk, not the seal, since they type
+nothing. The sentence is true of the three tick pins T088 named. It
+reads as one paragraph and narrates no history.
+
+Noticed: the lead's commit `9446ff21` has the subject "doc: ..." with
+no scope; the format asks for `<type>(<scope>)`.
+
+Exit: back for the one sentence.
+- 2026-10-09 lead: review round 2, exit back, 1 finding (low: the merged paragraph's "Those" covered B136's tests too; fixed by the lead, and the doc commit given its scope). Tip 9446ff21 -> see round 3.
+
+## Review round 3, 2026-10-09
+
+Reviewer, same worktree, detached at `5fc77a98`.
+
+```yaml
+git diff e29d5ae6..5fc77a98: the toolbox phrase and the one sentence
+  in application-api.md:1599-1601; nothing else
+git diff 9446ff21..5fc77a98: application-api.md only, 3+/3-
+cairn adr check, cairn arch check: no findings
+cargo fmt --check: clean
+cargo test: not run again; no .rs file changed since 9446ff21, where
+  it gave 1585 passed, 0 failed, 57 ignored
+commit: scope and body present; e29d5ae6 unchanged
+```
+
+Finding (low): `core/doc/architecture/application-api.md:1599`, "The
+three tick tests", reads two ways. The paragraph names five ticks:
+three in `application_sync.rs` (the tick that moves nothing, the
+note open only to be read, the note a pull reached), one in
+`application_index.rs`, one in `account_sync.rs`. Read as the three
+in `application_sync.rs`, the sentence is false. In round 2, the
+read-only and pulled-note tests stayed green with the seal
+bypassed. It is true only for the tick that moves nothing in each of
+the three files. One wording that says so: "A tick that moves nothing,
+in each of the three files, fails when the seal, the refresh or the
+transfer's walk decodes the open note; all of them run in every
+`cargo test`."
+
+Exit: back for that sentence. Nothing else is open.
+- 2026-10-09 lead: review round 3, exit back, 1 finding (low: "the three tick tests" was ambiguous; the lead took the reviewer's wording, amended in the same doc commit). Round 4 checks the sentence.
+
+## Review round 4, 2026-10-09
+
+Reviewer, same worktree, detached at `7284e180`.
+
+```yaml
+git diff e29d5ae6..7284e180: the toolbox phrase and the sentence in
+  application-api.md:1599-1601; nothing else. e29d5ae6 unchanged.
+the sentence: true of the tick that moves nothing in application_sync,
+  application_index and account_sync (round 1 and round 2 mutations);
+  every line under 80 columns
+cairn adr check, cairn arch check: no findings
+cargo test: not run; no .rs change since 9446ff21 (1585 passed,
+  0 failed, 57 ignored)
+```
+
+Exit: accept. No finding open.
+- 2026-10-09 lead: review round 4, exit accept, 0 findings. Tip 7284e180 on 743eb61b (current main); the gate at 9446ff21 (1585 passed, 0 failed, 57 ignored) covers it, no .rs file changed since.
