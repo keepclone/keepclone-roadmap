@@ -1,17 +1,33 @@
 id: B217
 title: "Stop sending a removed picture's bytes as soon as it is removed"
 status: backlog
-epic:
+epic: E01
 milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+abstract: >-
+  When a picture is removed while it is still going up, the app stops the
+  upload, but the phone has usually already handed most of the picture to
+  its network stack, which sends it anyway. On an emulator link of
+  16 kbit/s, about 133 KB of a 154,607-byte picture went out in the 70 s
+  after the delete, nearly the whole picture. A person on a slow or
+  metered link pays that data and link time for a picture they threw
+  away, and everything else the app sends meanwhile shares the link with
+  it.
+components:
+  - core
+depends_on:
+  - B179
+impact: 3
+confidence: 6
+ease: 5
+ICE: 90
+evidence_confidence: 8
+consistency: 8
 created: 2026-10-09
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The finding is measured once on an emulator (tc and ss in B179's device
+  check) and the drop path read in native.rs at e5cdb09b. Which mechanism
+  to use is open and moves the criteria (a small buffer adds a speed
+  criterion, a reset does not), and whether reqwest 0.13.5 lets the core
+  set either option without a connector of its own is not checked;
+  answering both in preparation makes it a 4.
