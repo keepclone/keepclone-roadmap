@@ -1,10 +1,28 @@
 # Result — T100
 
 Branch `chore/T100-golden-path-names-an-overloaded-host`, cut from
-main's hash b1b0a395, tip **d78782a8**. Committed by the executor under
-the lead's permission.
+main's hash b1b0a395, tip **82fd15b7**: two commits, d78782a8 and
+82fd15b7. Committed by the executor under the lead's permission.
 
 ## Commit
+
+The second commit, after review round 1:
+
+```text
+chore(mobile): name a screen with no window, and which fields read back
+
+Since the dump file is removed before each dump, three dumps that find
+no window ended a run with adb's own words ("command adb pull ...
+exited 1"). The run now fails saying there was no window to read,
+quoting uiautomator, with the load beside it like the other causes.
+
+The toolbox said every typed field is read back; the hashtag is not,
+so it now names the server address, the title and the body.
+
+Review round 1 of T100.
+```
+
+The first:
 
 ```text
 chore(mobile): make the golden path say when a loaded host failed it
@@ -71,6 +89,10 @@ Folded in, both in the script:
   the pull read the old file. Run D1 printed "connect screen is up"
   from the previous run's dump while the app was still starting. The
   file is now removed before each dump; the retry count is unchanged.
+  When all three tries write no file, the run fails as "no window to
+  read on the device", quoting uiautomator's own words, with the load
+  beside it. Before review round 1 this case ended in adb's raw pull
+  error.
 - `main` did not catch the `ET.ParseError` that `dump_ui` re-raises,
   so that failure printed a traceback and no load. It is now reported
   like the others.
@@ -100,7 +122,8 @@ script has none of these functions, so every claim fails there.
 | Connection-test failure says what the field held and whether the server still answers the host | run B (server stopped after preflight): "the address field reads 'http://10.0.2.2:8191'; the server does not answer the host at http://127.0.0.1:8191/server/info either (... Connection refused)". Run C (`--server-url http://127.0.0.1:8191`, which the emulator cannot reach without a reverse): "the address field reads 'http://127.0.0.1:8191'; the server still answers the host at ..." | right both ways. Mutation: a dead port reported as answering turns red |
 | Connect step reads the field back before reporting; a wrong field is retyped (bounded) or fails as typing | runs B, C, D2: `[ok] the address field holds <url>` after a read-back. Probe with a fake device: a mangled address never prints `[ok]`, fails with "the address field would not take 'http://10.0.2.2:8191'" after two attempts; a dropped first character is cleared and retyped, then reported | holds. Mutation: `_set_server_url` typing without the helper turns three claims red |
 | Each retry bounded, checks its own state, fails when the state never comes right | probe: typing at most 2 attempts; focus at most `FOCUS_ATTEMPTS` (3) taps per attempt, then types anyway and leaves the decision to the read-back; the wait at most 180 s. No other count changed (`tap_until`, `wait_for_ui`, the timeouts, `step_label`) | holds |
-| Toolbox says what a loaded host does and how to read a failure; no row says the messages name the server | `grep -n "rather than the" doc/toolbox.md`: nothing on the branch; line 1243 on main | holds |
+| Toolbox says what a loaded host does and how to read a failure; no row says the messages name the server | `grep -n "rather than the" doc/toolbox.md`: nothing on the branch; line 1243 on main. The row names only the address, the title and the body as read back, which is what the script does (`step_label` is unchanged) | holds |
+| (review round 1) A screen with no window fails naming the cause, with the load | app's process paused after a cold launch; `T100-nowindow-probe.py` calls the script's `Device.dump_ui` and `report_failure`. Branch: "no window to read on the device: 3 screen dumps in a row wrote nothing (uiautomator: ERROR: null root node returned by UiTestAutomationBridge.) ...", load 19.5, starved emulator named (`T100-nowindow-paused.txt`). d78782a8 in the same state: a raw `CalledProcessError` from `adb pull` (`T100-nowindow-paused-base.txt`) | holds; fails on the reviewed tip |
 | A quiet-host run passes end to end on the emulator | run D2: `GOLDEN PATH: ALL CHECKS PASSED`, `uptime` 11.17 before (the check waited it down to 6.7), 1.00 after | holds |
 
 ## Runs
@@ -115,10 +138,14 @@ emulator at `10.0.2.2:8191` unless said otherwise.
 | C | 4.20 | `--skip-build`, `--server-url http://127.0.0.1:8191` | failed at the connection test: server still answers the host | `T100-runC-device-cannot-reach.txt` |
 | D1 | 1.70 | full build | failed at the address step: a stale dump said the connect screen was up (fixed, above) | `T100-runD-full.txt`, `T100-runD-logcat.txt` |
 | D2 | 11.17 | full build | **passed**, after waiting the load from 18.9 to 6.7 | `T100-runD2-full.txt` |
+| F (round 1, at 82fd15b7) | 6.86 | `--skip-build` | **passed**, load 6.3 at the check, 2.39 after | `T100-r2-runF-full.txt` |
 
-`--help`: `T100-help.txt`, shows `--max-load` and the docstring
-paragraph. `cairn arch check`: `T100-arch-check.txt`, "no findings".
-The commit's pre-commit hook printed "no findings" three times.
+`--help`: `T100-help.txt` and, after round 1, `T100-r2-help.txt`; both
+show `--max-load` and the docstring paragraph. `cairn arch check`:
+`T100-arch-check.txt` and `T100-r2-arch-check.txt`, "no findings". The
+scratch probe after round 1: all 27 claims hold
+(`T100-r2-probe-out.txt`). Each commit's pre-commit hook printed "no
+findings" three times.
 
 ## Changes
 
@@ -128,11 +155,13 @@ The commit's pre-commit hook printed "no findings" three times.
   the system dialog's package among the named constants; the
   connection test's two facts; the address through the read-back
   helper with the focus wait and field names; the dump file removed
-  before each dump; `ET.ParseError` reported. The docstring has the
+  before each dump, and a dump that writes no file named as "no
+  window to read"; `ET.ParseError` reported. The docstring has the
   flag and a paragraph on load.
 - `doc/toolbox.md`: "Host load causes ANRs" no longer says the
   messages name the server; the script's row has a paragraph on a
-  loaded host and how to read a failure, and a `--max-load` line.
+  loaded host and how to read a failure (naming the address, the title
+  and the body as the fields read back), and a `--max-load` line.
 
 ## Tests
 
@@ -152,14 +181,17 @@ device-check recipes (T101) were left alone.
 
 ## Device check
 
-- Build on emulator-5554: the **debug** build that run D2 made from
-  this branch. The branch changes no app code, so it is the app of
-  b1b0a395, with an x86_64 core library built from b1b0a395. It
-  replaced the release build of main 80e25787.
-- Account: the one run D2 created on my own stack at
-  `http://10.0.2.2:8191`. That stack has been taken down with `down -v`,
-  so the app is joined to an account whose server no longer exists. It
-  holds one note, `GpTitle`, in the trash.
+After review round 1:
+
+- Build on emulator-5554: the **debug** build of this branch, the APK
+  run D2 made and run F reinstalled (`--skip-build`). The branch
+  changes no app code, so it is the app of b1b0a395, with an x86_64
+  core library built from b1b0a395. It replaced the release build of
+  main 80e25787.
+- Account: the one run F created on my own stack at
+  `http://10.0.2.2:8191`, since run F passed. That stack has been taken
+  down with `down -v`, so the app is joined to an account whose server
+  no longer exists. It holds one note, `GpTitle`, in the trash.
 - `adb reverse --list`: `tcp:8080 tcp:8080`, put back. Radios on
   (`wifi_on` 1, `mobile_data` 1), never switched.
 - The release build of main was not reinstalled, as the lead said.

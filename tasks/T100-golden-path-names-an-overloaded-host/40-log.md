@@ -135,3 +135,45 @@ Findings:
 
 Exit: back, for the two above.
 - 2026-10-09 lead: review round 1, exit back, 2 findings (low: the toolbox sentence names the label as read back; an empty app window for three dumps ends the run with adb's words, not the cause), no signal; the reviewer ran every probe but a full "still answers the host" device run (shown by calling the function). Emulator after the review: the branch's debug build, joined to no account, on its connect screen; reverse 8080 and radios on.
+
+## Review round 1
+
+Tip after the round: **82fd15b7**, one more commit on d78782a8 (type
+chore, scope mobile, T100 named in the body, no `Closes` footer, as the
+lead asked).
+
+1. Toolbox sentence: changed. It now names the server address, the
+   title and the body as read back and retyped once. The hashtag stays
+   unread, as the Boundaries keep `step_label`.
+2. No-window message: changed. `dump_ui` keeps its three tries; one try
+   is now `_dump_once`, which pulls with `check=False` and raises
+   `NoScreenDump` (carrying uiautomator's stdout and stderr) when no
+   file was written. After the third such try the run fails with a
+   `GoldenPathError`: "no window to read on the device: 3 screen dumps
+   in a row wrote nothing (uiautomator: ...), so the app drew nothing
+   -- still launching, stopped, or starved". `main` adds the load and,
+   above the threshold, the starved emulator, as for every other cause.
+   Any other pull or parse failure is raised as before.
+   - Dead end: the first version quoted uiautomator's stdout only, and
+     the message read "(uiautomator: nothing)". The "null root node"
+     line goes to stderr; both are quoted now.
+   - Shown with the app's process paused (`run-as ... kill -STOP`)
+     after a cold launch, through a scratch probe that calls the
+     script's own `Device.dump_ui` and `report_failure`
+     (`T100-nowindow-probe.py`). The branch printed the new message
+     with "ERROR: null root node returned by UiTestAutomationBridge."
+     quoted, load 19.5 at failure, starved emulator named
+     (`T100-nowindow-paused.txt`). The same probe on d78782a8, the app
+     still paused, ended in the raw
+     `CalledProcessError: ... 'pull', '/sdcard/gp_dump.xml' ... exit
+     status 1` (`T100-nowindow-paused-base.txt`). Not shown by a whole
+     run: the reviewer's R4 depended on timing under load, and pausing
+     the app gives the same three empty dumps on demand.
+
+Checks after the round: `--help` (`T100-r2-help.txt`); `cairn arch
+check`, no findings (`T100-r2-arch-check.txt`); the scratch probe, all
+27 claims hold (`T100-r2-probe-out.txt`). Run F, `--skip-build`, full
+path against my own stack on 8191, after waiting for the host (loads
+13-19 from other work for about ten minutes): `uptime` 6.86 before,
+host load 6.3 at the check, **ALL CHECKS PASSED**, 2.39 after
+(`T100-r2-runF-full.txt`). Stack taken down with `down -v`.
