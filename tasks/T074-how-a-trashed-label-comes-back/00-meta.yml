@@ -1,0 +1,22 @@
+id: T074
+title: "Say how a trashed label comes back; test trash and restore of a deleted one"
+status: ready
+epic: E08
+milestone: v2.1
+abstract: >-
+  A label in the label trash leaves it by Restore, by a create under its name, or by a rename; the core's docs do not name the rename, and say the label comes back under its old name, which is wrong when another name is typed. No test covers a rename of a trashed label, nor Trash, Restore or Rename of a label already deleted for good. The next developer is left without the rule and without a check of it.
+components:
+  - core
+depends_on: []
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 9
+consistency: 7
+derives_from:
+  - ADR-0018
+created: 2026-09-23
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in Labels::create/rename, the application's label commands, the API doc and the label tests at e5e25a1f; the rename rule, the doc home and the widened criteria are defaults under a lead, listed in 30-plan.md's Open to veto. The maintainer reading that list makes it a 5.
