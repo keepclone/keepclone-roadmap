@@ -11,8 +11,8 @@ the status says something false.
 
 # Context
 
-Found in `B144`'s execution, 2026-09-26 (its Follow-up; `B144` is at
-review).
+Found in `B144`'s execution, 2026-09-26 (its Follow-up; `B144` is
+done).
 
 ```yaml
 path:
@@ -66,42 +66,50 @@ minutes of a false headline while the device is online and its notes
 sync. Still v2.1: it needs a link far below an ordinary phone's
 (`B166`'s "Why v2.1"), the sentence is calm, and nothing is lost.
 
-## Open questions
+## Decided
 
-- ~~Does a stall need to reach health at all?~~ Answered 2026-10-06
-  (ADR-0032's revision of that date, with `U022`): no. A stall ends
-  neither offline nor failed; it marks the picture, and the sync
-  screen's picture line and the picture's tile say it in plain words
-  ("the connection stopped while they were downloading"). This task
-  is the core's mark and the status reading neither offline nor
-  failed; the words, the notes listed and the retry from the note are
-  `F153`'s, which depends on this task.
-- A stalled upload (`BodyLost` on a PUT) also ends `Unreachable`. Is
-  it the same question? The upload's server may not have answered at
-  all.
+- **A stall reaches no health** (ADR-0032's revision of 2026-10-06,
+  with `U022`, the maintainer's). A stall ends neither offline nor
+  failed. The picture keeps its mark, the stall's put-off that `B144`
+  built, and the sync screen's picture line and the picture's tile say
+  it in plain words. This task is the core's half: the transfer pass's
+  ending and the status reading neither offline nor failed. The words,
+  the notes listed, what the status carries about a stalled picture and
+  the retry from the note are `F153`'s, which depends on this task.
+- **A stalled upload stays as it is** (the preparer's default, open to
+  veto in `30-plan.md`). An upload that runs out of time is cut before
+  any status comes back, so nothing says the server answered; the core
+  cannot tell it from a dead route. A lost answer body after a `PUT`'s
+  status is rare and leaves the row owed. Both still end `Unreachable`.
+- **Google Keep** shows a picture that has not come down yet as a
+  placeholder in its note, and says nothing about the whole app being
+  offline because one picture is slow. This task brings the headline
+  in line with that: a stall is the picture's to say.
 
 # Goal
 
 A picture download that stalls after the server answered no longer
-reads as this device being offline. The status and the sync screen
-say what happened, in whichever place ADR-0032 decides.
+reads as this device being offline, or as a failed sync. The picture
+stays owed and put off, as `B144` made it.
 
 # Acceptance Criteria
 
-- A stall is said where ADR-0032's 2026-10-06 revision puts it: on
-  the picture, not on health.
-- A core test: a transfer pass whose only download stalls after the
-  headers ends with the new outcome, and the status reads neither
-  offline nor failed.
-- If the shell gains a sentence or a mark, a widget test pins it.
-- `core/doc/architecture/sync.md`'s bounds trap and
-  `core/doc/architecture/attachments.md`'s download answers say how a
-  stall is reported.
-- A device check, the batch's reproduction: a fresh join owing many
-  pictures on a shaped slow link does not read "Offline" while the
-  record pass reaches the server.
-- The core and mobile gates are clean; the bindings are regenerated if
-  the message changed.
+- A transfer pass whose download stalls after the headers ends
+  `Completed`, the picture still owed and put off; the status read
+  after it says neither `is_offline` nor `last_attempt_failed`, and
+  its health is `Healthy` where nothing else holds it back.
+- The same stall after the record pass found the server unreachable
+  leaves the status offline: the record pass's ending is not cleared.
+- A drawing's own download of a stalled picture answers as it does
+  today, and what a lost body on a blob `PUT` or `DELETE` does is
+  unchanged.
+- `core/doc/architecture/sync.md`, `attachments.md` and
+  `application-api.md` say how a stall is reported, and ADR-0032's
+  `built_note` and its index row no longer name a stall as offline.
+- On the emulator, a fresh join owing many pictures on a link shaped
+  slow (`B169`'s batch) does not read "Offline" while the record pass
+  reaches the server.
+- The core gates are clean. No message, binding or migration change.
 
 # Evidence
 
@@ -110,8 +118,10 @@ say what happened, in whichever place ADR-0032 decides.
 - `core/crates/keepclone-sync/src/ports.rs`, `http.rs`, `transfer.rs`
   (at B144's tip)
 - `doc/adr/0032-what-the-app-says-about-sync.md`: section 1, section 2,
-  and the Revisions entry of 2026-09-14 (a picture's trouble is the
-  picture's to say)
+  and the Revisions entries of 2026-09-14 (a picture's trouble is the
+  picture's to say) and 2026-10-06 (a missing picture is said on the
+  screen and the tile, in plain words), with the `built_note` naming
+  "a stall still reads as offline" as unbuilt; `U022`'s `50-result.md`
 - Depends on `B144`: the stall outcome exists only once it lands
 - The device batch at dcb097b (a debug build of main, emulator-5554,
   2026-09-27), B169 steps 2-5: 19 pictures owed at 160 kbit/s, online

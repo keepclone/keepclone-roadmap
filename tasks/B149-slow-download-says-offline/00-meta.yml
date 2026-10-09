@@ -1,6 +1,6 @@
 id: B149
 title: "Stop a stalled picture download making the app say it is offline"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.1
 abstract: >-
@@ -12,19 +12,18 @@ abstract: >-
   something false.
 components:
   - core
-  - mobile
 depends_on:
   - B144
 impact: 4
 confidence: 6
-ease: 6
-ICE: 144
+ease: 7
+ICE: 168
 evidence_confidence: 9
 consistency: 7
 derives_from:
   - ADR-0032
 created: 2026-09-26
-updated: 2026-10-06
-ai_confidence: 2
+updated: 2026-10-09
+ai_confidence: 4
 ai_confidence_reason: >-
-  Drafted from B144's follow-up and widened with the dcb097b device reproduction, whose cause (the transfer pass's stalled download) is inferred from the screen, not traced in a log; what the person should be told (a new health cause, or a sentence on the picture only) is an ADR-0032 question not put to the maintainer. A traced log and the maintainer's choice make it a 4.
+  Prepared under a lead at 4fcbb59f against transfer.rs, http.rs, application/sync.rs and status.rs, B144's result and ADR-0032's 2026-10-06 revision; the pass's ending, the interim headline, the mark, uploads left as they are and the test's file are defaults listed under "Open to veto" in 30-plan.md. The device's cause is still inferred, not traced. The maintainer reading that list, and the emulator check showing no "Offline", make it a 5.
