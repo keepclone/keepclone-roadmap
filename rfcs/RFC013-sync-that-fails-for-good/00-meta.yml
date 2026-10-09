@@ -102,7 +102,11 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    option: a
+    date: 2026-10-09
+    comment: |
+      a holds in the core's application slice (the instant set where sync.rs records endings, read in status.rs, kept in device meta) plus one Status field and the shell's words, with no wire or schema change, and a host test with pushes answered 500 over a moved clock catches it. The follow-up must give the instant one name and let the core, not the shell, say which way is stuck.
   - perspective: maintainer
     kind: human
     role: required

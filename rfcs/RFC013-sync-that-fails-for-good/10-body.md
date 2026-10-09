@@ -131,3 +131,54 @@ half, b the second, a passes both.
    phone is what costs them notes.
 
 Verdict: accept **a**.
+
+### engineering (agent) 2026-10-09
+
+1. **a**: the core/application slice (`status.rs` for the ladder's
+   clock, `sync.rs` where the record and transfer endings are recorded,
+   `messages.rs` for one new fact on `Status`), the generated Flutter
+   bindings, and the shell's sync slice (`sync_words.dart`, its tests
+   and `status_fixture.dart`). Records: ADR-0032's §2 staleness
+   sentence and its "What the user sees" blocked row, a dated revision;
+   `application-api.md`'s status facts; `mobile/doc/architecture/sync.md`.
+   No wire contract and no server schema move. The instant lives on
+   disk; in device meta beside `watching_since` it needs no storage
+   migration. **b**: the same core files without a new message field,
+   but `last_synced_at` changes meaning, so `application-api.md`'s
+   "Last synced" paragraph and §6's inbound answer change. **c**: one
+   "Cost accepted" bullet in ADR-0032 and a §2 sentence that has to
+   say it does not hold.
+2. Yes, if the follow-up keeps the deciding in the core. The core
+   should state which way is stuck as a fact (or a loudness reason),
+   and the shell only map it to words. If the shell instead compares
+   the new instant with `last_synced_at` itself to choose the
+   sentence, that is a rule in the shell, and the web shell would
+   repeat it. The loudness already stays in `loudness_of`.
+3. Mostly held in one slice: the instant is set where `sync.rs`
+   already records each ending, and read only in `status.rs`. It
+   crosses to the shell as one field. No dependency and no large file
+   are added. One naming risk: the RFC calls the instant both "the
+   last sync that worked both ways" and "when changes last went out".
+   These differ when nothing is owed or when a fault comes after a
+   push that worked. The follow-up should pick one name, set it on a
+   completed record pass (the exit flush included) and a transfer that
+   completes with nothing rejected, and not let it read as a second
+   "last synced".
+4. A core test on the host, in `tests/application_sync.rs` beside
+   `a_failed_attempt_is_calm_until_a_day_then_warns_then_alarms`:
+   pulls answered, pushes answered with a 500 (the fake server's
+   `answer_pushes_with`), the clock moved a day and a week, expecting
+   Warn then Alarm. A second one with a picture refused on every pass,
+   and one where the push recovers and the loudness falls back to Calm.
+   Shell sentences are covered by `sync_words_test.dart` on the host.
+   No device is needed.
+5. ADR-0032 gets a revision saying why the ladder counts from the
+   last sync that worked both ways (a pull that drains says nothing
+   about the push after it), and the blocked row gains the new
+   sentence. `application-api.md` names the new fact and why it is on
+   disk. A trap on `status.rs` is worth writing: "the pull runs before
+   the push, so the pull's time cannot measure an outbound failure".
+   To go back: drop one status field and one device-meta key and
+   revert the revision; nothing on the wire or the server to undo.
+
+Verdict: accept **a**.
