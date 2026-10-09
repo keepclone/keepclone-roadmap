@@ -1,0 +1,28 @@
+id: B172
+title: "Stop the sync screen counting a deleted picture as still to come"
+status: ready
+epic: E01
+milestone: v2.1
+abstract: >-
+  The sync screen's "N pictures are not on this device yet" also counts a
+  picture the account has deleted and this device never downloaded. That
+  picture will never arrive, so the line, which answers "can I go offline
+  now", says no when nothing is coming. Usually it corrects itself within one
+  sync; after a note is copied behind the horizon it stays wrong for good on
+  every device that never held the picture.
+components:
+  - core
+depends_on: []
+impact: 4
+confidence: 8
+ease: 8
+ICE: 256
+evidence_confidence: 8
+consistency: 7
+created: 2026-09-26
+ai_confidence: 4
+ai_confidence_reason: >-
+  Prepared at main 2c8dc2aa under a lead: grounded in blobs.rs, calls.rs,
+  fork.rs and ADR-0032 r2026-10-06, with open question 2 answered by reading
+  fork.rs (not run). Eight defaults wait in the plan's Open to veto table;
+  the maintainer reading them raises it to 5.
