@@ -135,3 +135,27 @@ Not blocking:
   this log only: it logged on `start_held_at_entry` or a wait of 50 µs
   or more, and 9 waits outside a hold were logged, so a dispatch inside
   a hold would have shown.
+
+- 2026-10-10 lead: review round 1 at bfe1e0bf, exit back, 2 blocking doc-text findings (the page says the counted restarts typed "without pause" while the log says typing stopped 0.3 s after the signal; the page does not say which run typed through the swap) and 2 wording nits, no RFC; the reviewer could not rerun the device measurement and judged it from the log. Round 2 to the same executor.
+
+## Round 2 (2026-10-10)
+
+Doc text only, amended into the one commit, whose body now says the
+same of the runs; new tip 3a45aecd.
+
+- Finding 1: the yaml block now has two runs, each saying what it did.
+  Run 1 (the 20 counted) types 3 s, sends the restart and stops typing
+  0.3 s later, so no key is typed when `start()` runs.
+- Finding 2: run 2 (42 restarts) is the one that typed through the
+  swap: 9 restarts so, then the not-responding dialog and 33 with
+  little or no typing. The block says why run 1 stopped, and that a
+  dispatch from the old isolate during its teardown was measured in
+  those 9 restarts only.
+- Nit :692: now "No command met that lock in 62 restarts, and the
+  timing leaves no room for one in practice"; the heading and the
+  sentence at :609 say "in 62 hot restarts" too, and reason 2 says it
+  is an order in time, not a guarantee.
+- Nit :686: 390 ms is now named as the slowest keystroke's wait behind
+  the step that sealed 500 owed notes.
+
+`cairn arch check`: no findings. No device, no stack this round.
