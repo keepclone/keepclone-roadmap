@@ -15,7 +15,7 @@ why: >-
   decides.
 signals:
   - rule-broken
-state: proposed
+state: accepted
 tasks:
   - B147
 blocks: []
@@ -67,4 +67,17 @@ reviewers:
       A
     recorded_by: lead
 answer:
-becomes_artifact: []
+  chosen: A
+  rationale: >-
+    ADR-0028's decision 1 says a held row carries its reason so no
+    surface downstream re-derives it, and a reader of the reason list
+    is such a surface. After B147 the frozen-by-quarantine line is
+    true of every hold but missing-history, so it gains one clause
+    pointing at ADR-0024, which carries the why. No Revisions entry:
+    the gate still holds for the same three reasons. Landed after
+    B147, checked against main's gate_hold and
+    is_frozen_by_quarantine (engineering's condition). The
+    engineering perspective accepted A.
+  date: 2026-10-09
+becomes_artifact:
+  - ADR-0028
