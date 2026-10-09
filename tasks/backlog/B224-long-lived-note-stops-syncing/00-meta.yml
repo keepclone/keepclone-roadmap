@@ -1,17 +1,36 @@
 id: B224
 title: "A list edited every day stops reaching the other devices after about three months, for good"
 status: backlog
-epic:
+epic: E01
 milestone:
-abstract:
-components: []
+abstract: >-
+  A note that keeps growing every day, such as a shopping list whose
+  ticked items stay on it and which gains about 2,000 characters a day,
+  stops reaching the person's other devices after about three months
+  (101 days). Its checkpoint then exceeds the server's size limit for one
+  row, the server refuses it every time, and the note's later edits stay
+  on the one device where they were typed. The sync screen shows the
+  server's code and offers Report, nothing the person can do to get the
+  note syncing again.
+components:
+  - core
+  - backend
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 7
+confidence: 6
+ease: 3
+ICE: 126
+evidence_confidence: 8
+consistency: 5
+derives_from:
+  - ADR-0039
+  - ADR-0012
+  - ADR-0040
 created: 2026-10-10
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The figures are T053's measurement and the refusal path is read from
+  the code at d2f62a40, but which mechanism ends the stop is a product
+  decision still open (three options, no choice), and the Goal is written
+  to hold for any of them. A design-sparring round that picks one, and
+  the acceptance criteria rewritten for it, raise it to 4 or 5.
