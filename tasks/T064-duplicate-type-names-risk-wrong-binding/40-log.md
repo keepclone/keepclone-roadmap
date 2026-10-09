@@ -49,3 +49,4 @@ named `["Heading", "Line", "Mark", "Note"]` and not `Phase` or
 `NoAccountCause`. Reverted before the gate.
 
 B179's `30-plan.md` names none of the files this change touches.
+- 2026-10-09 lead: executor hand-back at 2c9d5f4e (1696 passed; guard red with the old re-export; regeneration twice equal to the base). Review round 1 at 2c9d5f4e in agent2.
