@@ -10,7 +10,7 @@ why: >-
   and RFC002 authorised ADR-0023 only.
 signals:
   - rule-broken
-state: proposed
+state: accepted
 tasks:
   - T115
 blocks: []
@@ -58,4 +58,16 @@ reviewers:
       A
     recorded_by: lead
 answer:
-becomes_artifact: []
+  chosen: A
+  rationale: >-
+    The line lists parts, and after T115 the core has no gateway; a
+    word in a parts list is not reasoning, so it is dropped without a
+    Revisions entry and one word keeps one meaning. T115 landed
+    before the answer, so the drop is a doc commit of its own: ADR-0038
+    loses "gateway, " with its box border kept, and ADR-0023's T115
+    revision loses its clause naming that line (engineering's
+    conditions). The engineering perspective accepted A.
+  date: 2026-10-09
+becomes_artifact:
+  - ADR-0038
+  - ADR-0023
