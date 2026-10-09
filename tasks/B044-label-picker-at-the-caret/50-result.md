@@ -216,4 +216,4 @@ Noticed:
   narrower card should follow the `#` further is a look question for
   the maintainer, seen in the frames.
 
-Rebased by the lead onto 464892b1 with no conflict; the tip reviewed and accepted is `8d4c3860` (the same change as `e963ed23`).
+Rebased by the lead onto 464892b1 with no conflict; the tip put to review is `8d4c3860` (the same change as `e963ed23`).

@@ -27,3 +27,37 @@ Where the plan's mechanism needed more than it says:
 - Frames: the scratch test runs from the worktree's `mobile/` against an absolute path in the task directory, importing the test support by absolute path, with `--update-goldens`. They show the card held at the right margin in all four cases (D1's clamp); named under "Noticed" in the result, not changed.
 
 - 2026-10-09 lead: rebased onto 464892b1 (main after T036 and T039, core-only changes) with no conflict; the tip is now 8d4c3860. The frames stay under artifacts-e963ed23/, drawn at the pre-rebase tip, the same tree for mobile/. Review round 1 starts at 8d4c3860.
+
+## Review round 1 (reviewer, at 8d4c3860)
+
+Checks: `fvm dart format .` 0 changed; `fvm flutter analyze` no issues;
+`fvm flutter test` 2053 passed; `cairn arch check` no findings. The new
+file against base `mobile/lib/`: 10 of 10 fail. Mutations rerun, each
+failing as `50-result.md` says: side rule off (3 keyboard tests), left
+at the caret (first, wrap, checklist), no `markNeedsLayout` in `update`
+(another-device test only), rows read through the body's anchor (3
+checklist tests), picker in `IgnorePointer` (tap + 3 rows-in-reach).
+
+Finding 1 (blocks, AC4). The side and the height are decided only when
+the screen redraws. When the field's own caret-keeping scroll after the
+frame moves the line by more than the 20 dp inset, the picker keeps the
+height it was given for the old position and the clip cuts it at the
+app bar until the next keystroke. Reached by: caret line scrolled out of
+view, then typing `#l`, in a small area. Probe (scratch, reverted): in
+the keyboard test, after typing at the end, `jumpTo(0)`, then one
+`updateEditingValue` to `...milk #l`, `pumpAndSettle`,
+`_checkEveryRowInReach`; sideways (2400 x 1080, 200 dp keyboard):
+`Reason: Rect.fromLTRB(98.7, 31.9, 378.7, 123.3)` (top above the app
+bar's 56). Same with a 560 dp keyboard upright:
+`Rect.fromLTRB(98.7, 46.1, 378.7, 266.1)`. The same probe passes at the
+test's 300 dp keyboard, and sideways when the line is in view before
+`#` is typed.
+
+Not blocking:
+- The 20 dp inset (`keptClear`) is guarded by no test: set to 0, all 10
+  pass. With a 560 dp keyboard, 0 fails the checklist keyboard test and
+  20 passes it, so it is needed; a test at a smaller area would pin it.
+- "a ticked item opens it the same way" puts the ticked item last, so
+  on the base it misses by only 12 dp (440 vs 452).
+
+- 2026-10-09 lead: review round 1 at 8d4c3860, exit back, 1 blocking finding (the picker keeps its side and height after the field scrolls the caret line back into view), 2 nits, 1 signal; the reviewer ran every probe itself. The signal (the 280 dp card is held at the right margin and starts left of the `#` unless the `#` is in the first third of the line) is a layout default, decided by the lead, not an RFC: D1's clamp stands, since Android's popups and Keep's suggestions shift a popup left to fit the screen rather than cut it; the frames under artifacts-e963ed23/ show it for the maintainer's veto. Acceptance criterion 1's words change from "starting under the #" to "at the #, held inside the note area when it would not fit". The result's line "reviewed and accepted" at the rebase note was the lead's wrong wording, corrected to "put to review".
