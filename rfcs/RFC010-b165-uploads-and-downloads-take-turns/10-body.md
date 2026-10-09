@@ -33,3 +33,40 @@ picture as a grey box until every upload has gone up, and after F153
 the sync screen says a picture is not uploaded when it is.
 
 # Reviews
+
+### engineering (agent) 2026-10-09
+
+1. **What each option changes.** a: `keepclone-sync`'s transfer only
+   (`TransferPlan`, `next_call`, `after_upload`), ADR-0014 §8's sentence
+   with `revised:` and a revision entry, and the budget paragraph of
+   `core/doc/architecture/attachments.md`; no wire, schema, message,
+   binding or migration. ADR-0032's alternative "the core already
+   uploads before it downloads" stays true, since a pass still starts
+   with an upload. b: the same, plus a field on `SyncEngine` that lives
+   across passes, and attachments.md's "each return to the app tries
+   again first" becomes false. c: the same ADR revision, a split of the
+   budget, and still a second rule to make one download per pass on a
+   slow link. d: no record changes; only the failing-upload half of
+   attachments.md and sync.md.
+2. **Core or shell.** a puts the order in the core's sync engine, where
+   it already is; the native adapter and the Flutter shell do not change.
+   The same holds for b, c and d.
+3. **Where a's complexity sits.** In one file and one struct: a turn on
+   the plan, and a budget check that moves. One subtlety: "after an
+   upload, only when no download is owed" needs to know whether a
+   download is owed before sending one, and `next_download` pops its
+   queue; the owed address must be kept for the next call, not dropped.
+   No dependency, no large file, no second name for an existing concept.
+4. **The test.** B165's T6 (one pass owing a budget-spending upload and
+   a download makes both; red at the base) and T7 (every pass starts
+   with an upload, every upload goes) on `FakeServer` with the manual
+   clock, both on the host. T8 keeps the two existing budget tests
+   unedited, which catches a check moved too far.
+5. **Docs and going back.** The ADR-0014 entry, §8's sentence and
+   attachments.md's budget paragraph say why: a download per pass so a
+   backlog does not hide another device's picture. Going back is one
+   field and one check in `transfer.rs` and a further revision entry;
+   nothing is stored or sent differently, so no data needs undoing.
+   Missing from a's costs in the RFC: with `B166` a download has only a
+   no-progress bound, so the "at most one download between two uploads"
+   can be minutes on a slow downlink; B165's plan names it under Risks.
