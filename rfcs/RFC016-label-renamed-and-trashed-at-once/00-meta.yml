@@ -18,7 +18,7 @@ why: >-
 signals:
   - users-affected
   - direction
-state: draft
+state: proposed
 tasks:
   - T039
 blocks: []
@@ -52,7 +52,8 @@ options:
       list changing; the person must look under "Deleted labels" to
       find it. Core work: a trash cuts history as a rename does, and
       the step that writes a device's own value back after a rebuild
-      combines a trash and a rename of one label instead of choosing.
+      (`Labels::replay`, in keepclone-document) combines a trash and a
+      rename of one label instead of choosing.
   - key: b
     summary: >-
       The rename always wins. Both phones end with "chores" as an

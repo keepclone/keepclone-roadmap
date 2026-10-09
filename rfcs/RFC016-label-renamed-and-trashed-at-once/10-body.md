@@ -55,7 +55,9 @@ race. The question is which rule to write.
 
 T039 is not blocked. Its tests pin that both phones agree on one entry
 and that the losing phone is told; they pin no winner. Whatever the
-answer, the build task changes those two tests to pin it.
+answer, the build task changes only T039's rename-against-trash test, to
+pin the winner. The rename-against-rename race changes under no option,
+so its test stays as it is.
 
 # Discussion
 
@@ -81,8 +83,8 @@ c (the later sync wins):
 ```
 
 In every option the losing phone is told only that the list changed,
-as today. None adds a sentence saying what was dropped; that would be a
-task of its own.
+as today. No option tells the person what was dropped. That is a task
+of its own, not part of this question.
 
 - **a** keeps both actions. It is the only option where the entry is
   not one phone's whole value: the state comes from one phone and the
@@ -113,8 +115,9 @@ The likely mechanism, read from the code and not built:
 - c needs nothing more: the rebuild already writes the second phone's
   change back.
 - a and b: the step that writes a phone's own change back after a
-  rebuild (`rebuild_on_cut`, in `keepclone-sync`, through the labels
-  record's own rules) sees both values for the entry. For a trash and a
+  rebuild is `Labels::replay`, in
+  `core/crates/keepclone-document/src/account/labels.rs`. It is where
+  the phone's own value for an entry meets the value the cut holds. For a trash and a
   rename of one label it writes `trashed(<typed name>)` under a, or
   `active(<typed name>)` under b, instead of the phone's own value.
 - Whether a restore should also cut, so that a restore against a
@@ -133,9 +136,19 @@ What stays as it is under every option:
   creating one name (F098, B081, B051), two phones deleting different
   labels forever (B037).
 
-Records the answer changes: a revision of ADR-0018 naming the winner of
-this race; the "Labels" section of `doc/architecture/account-records.md`;
-T039's two rename tests, which then pin the winner.
+Records every option changes, since every option makes a trash cut:
+
+- a revision of ADR-0018 naming the winner of this race;
+- ADR-0040, which lists the writes that cut an account record (delete
+  forever, rename a label, rename a device), gains the trash;
+- `doc/architecture/history.md`, "A removed name leaves the account",
+  says a trash cuts although it removes no name, and why;
+- `doc/architecture/account-records.md`, "Labels": the winner, and the
+  list of writes that cut;
+- `Write::RemovesAName` in `core/crates/keepclone-core/src/account/
+  labels.rs` is named for writes that remove a name; a trash using it
+  needs the name or its doc changed;
+- T039's rename-against-trash test, which then pins the winner.
 
 # Reviews
 
