@@ -206,3 +206,41 @@ next start).
      the app open, provided it is silent and goes away by itself.
 
 Verdict: accept, option c, in the c-keep shape.
+
+### engineering (agent) 2026-10-09
+
+On the reworked RFC (store ba2ec22), option c in its one shape.
+
+1. Records and contracts: c changes the mobile shell's sync slice (a
+   hold port, an Android job and a service, manifest entries) and the
+   core's `application/transfer.rs`; ADR-0021 and ADR-0014 §7 revised,
+   ADR-0038's rejected alternative narrowed. No wire or schema contract
+   changes. a changes nothing; b changes the attachment wire contract
+   and the server's storage.
+2. Rule in the core: yes for c. What is owed, in which order, and what
+   each answer means stay in the core (P001); the shell only holds the
+   process while the core says an upload is owed.
+3. Complexity: held in two scopes, the shell's hold and one core rule
+   beside B167's `away`. **One correction:** c says "the core sends as
+   it does today, from B167's kept call", and it does not. B167 keeps
+   only the call already out, and the step after its answer cancels the
+   pass (`after_step` with `away`). A second owed picture, or an upload
+   not yet taken at the departure, is not sent. c needs a core change:
+   while the shell holds the process, the pass goes on through every
+   owed upload, and still downloads nothing. No new package.
+4. Tests on the host: a core test "an upload owed while the app is away
+   and held goes on to the next upload, and nothing downloads"; B167's
+   K tests for "away and not held cancels"; a Dart test with a fake
+   hold port "an owed upload starts the hold while visible, and the
+   pass's end releases it". The job, the service and the notification
+   need a device check like B167's run A.
+5. Documentation: the two revisions say why (a sealed picture's upload
+   needs no key; a held process is not scheduled delivery of edits),
+   and `mobile/doc/architecture/sync.md` says when the hold starts and
+   ends. Going back: remove the shell's hold and the core rule, and
+   revert the revisions; nothing stored needs migrating.
+
+**One more correction:** the Discussion still says c costs "a second
+upload path"; the option now has none.
+
+Verdict: accept, option c.
