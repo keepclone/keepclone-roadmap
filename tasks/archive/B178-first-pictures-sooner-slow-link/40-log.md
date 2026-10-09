@@ -175,3 +175,4 @@ gates at e5cdb09b: fmt and clippy clean; cargo test 1692 passed, 0
   Emulator not touched (B167 holds it)
 ```
 - 2026-10-09 lead, round 2: executor fixed the four findings at e5cdb09b (mid-pass hold test, m8 and m9 red); 1692 passed. Same reviewer re-checks at e5cdb09b.
+- 2026-10-09 lead, round 2: exit accept at e5cdb09b, 0 findings; m8 red; 1692 passed. Accept at e5cdb09b; the maintainer reads veto rows 2 and 10-13 and the "Noticed" line on tile order (B216) at the accept.

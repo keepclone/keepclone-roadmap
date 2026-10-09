@@ -166,3 +166,27 @@ visible screen filled later as a whole than on the base (305 s against
 264 s), though the first tile came no later. Whether to keep row 2,
 take its alternative (first asked first), or have the shell say which
 tiles are visible is a product choice for the maintainer.
+
+## Round 2, 2026-10-09, at `e5cdb09b`
+
+A re-check of round 1's four findings, in agent3 detached at the tip.
+The signal is filed by the lead as a follow-up and not judged here.
+
+```yaml
+exit: accept
+finding 1 (hold per step untested): closed.
+  a_drawing_asked_mid_pass_stops_the_passs_next_download asks while the
+  pass's first download is out. Own m8 (transfer_answer_beside drops
+  `drawings`, transfer.rs:389): that test red, 41 passed, 1 failed;
+  restored
+finding 2 (application-api.md TryPictureAgain row): closed; it now says
+  "asks without waiting them out, before every drawing asked earlier"
+finding 3 ("as before", attachments.md:823): closed; dropped
+finding 4 (long asserts): closed; no added line in
+  `git diff 1b191318..e5cdb09b` is over 80 characters
+cargo fmt --check: clean
+cargo clippy --all-targets -- -D warnings: clean
+cargo test --no-fail-fast: 1692 passed, 0 failed, 57 ignored (97 suites)
+cairn adr check / cairn arch check: no findings
+agent3: detached at e5cdb09b, no uncommitted change
+```
