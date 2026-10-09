@@ -51,3 +51,23 @@ The lead's brief took over the status changes, `roady task review` and
 the commit (permission given for this repository); nothing committed in
 the store.
 - 2026-10-09 lead: executor hand-back at 11df7cdc (1948 passed; mutations red; a guard test the plan wrote could not fail and was replaced by one that can). Review round 1 at 11df7cdc.
+- 2026-10-09 lead, round 1: exit back at 11df7cdc, 2 findings (notes-list.md:657 "nothing is sent" is false for Trash and Labels; the test fake _Keep._write pins a trashed note the real core refuses) and 1 nit (notes-list.md:719-720 reflow); no signal; probes ran (four mutations red), 1948 passed. Executor resumed.
+
+## Review round 2
+
+- Finding 1 (notes-list.md "nothing is sent"): changed to "no view is
+  opened". Choosing Trash still reads `TrashWindow`, and the drawer
+  reads `Labels`; only the `OpenView` waits for the settings read.
+- Finding 2 (`_Keep._write` pins a trashed note): `SetPinned`,
+  `SetArchived` and `SetColour` now go through `_writeLive`, which
+  answers `NoteInTrash` for a trashed note, as the core does. `Trash`
+  and `Restore` keep `_write`. The guard is now true to the core: `c`'s
+  pin is refused too, so the test also checks "2 notes could not be
+  pinned", and its title says "the refused notes in view". The
+  selection still ends as `b` alone: the hold puts `b` and `c` in, and
+  the redraw it triggers prunes `c`, which is not in the view.
+  Mutation re-run (`keepOnly` counted as the person's): the guard is
+  red (no "1"; two notes stay selected), and so is the unit test "a
+  prune and a hold are not the person's change"; green after revert.
+- Nit: the layout paragraph reflowed; no line over 80.
+- 2026-10-09 lead, round 2: executor fixed both findings and the nit at 8d61bb13 (the fake refuses a trashed note; the mutation still red); 1948 passed. Same reviewer re-checks at 8d61bb13.

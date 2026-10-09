@@ -3,8 +3,10 @@
 ## Commit
 
 Committed on `fix/B057-three-timing-slips-in-notes-list` (from
-`e5cdb09b`), under the lead's permission, as two commits: `7441c4b9`
-and `11df7cdc` (tip).
+`e5cdb09b`), under the lead's permission, as three commits:
+`7441c4b9`, `11df7cdc` and `8d61bb13` (tip, the review's round 2:
+"fix(notes): refuse a write into a trashed note in the list's test
+core", `Part of B057`).
 
 ```text
 fix(notes): leave a selection the person changed while a batch ran
@@ -61,9 +63,11 @@ holds exactly the refused notes, in every view:
   evidence:
     - "a selection made while a batch is out is the one left when it
       ends": red on the base (the refused `b` was selected, not `c`).
-    - "a run nobody touched leaves exactly the refused note selected,
+    - "a run nobody touched leaves the refused notes in view selected,
       though a note left the view meanwhile": green on the base, red
-      under the mutation that counts the prune, green after.
+      under the mutation that counts the prune, green after. The test
+      fake refuses a write into a trashed note with `NoteInTrash`, as
+      the core does, so the trashed note's pin is refused too.
     - "an archive nobody touched while it ran leaves exactly the refused
       note selected" (Notes, notes leaving the view) and the existing "a
       refused note is said and left selected" (Notes, pin) stay green;
@@ -103,7 +107,9 @@ mobile/lib/notes/list/selection.dart: changesByPerson, moved only by
 mobile/lib/notes/list/notes_list_screen.dart: _run's hold checks the
   counter; _settingsRead, set in _start; _show, _chooseSort and
   _toggleLayout respect it; doc comments on each
-mobile/test/notes/list/notes_list_selection_test.dart: five batch tests
+mobile/test/notes/list/notes_list_selection_test.dart: five batch tests;
+  the fake `_Keep` refuses pin, archive and colour on a trashed note
+  with `NoteInTrash`
 mobile/test/notes/list/selection_test.dart: three counter tests
 mobile/test/notes/list/notes_list_screen_test.dart: _SettingsHeld,
   helpers, four tests
