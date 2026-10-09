@@ -1,0 +1,1 @@
+- 2026-10-09 lead: readied after reading the veto table, Boundaries and Definition of done. V1 to V8 are the lead's defaults, not reviewed. Core only, no device, no message change; lands before F153 (its preparer was told to add the dependency). The copy-behind-the-horizon finding is filed, see the next line.
