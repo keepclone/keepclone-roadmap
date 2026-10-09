@@ -1,0 +1,22 @@
+id: T033
+title: "Close every open note at start, even when one of them fails"
+status: ready
+epic: E02
+milestone: v2.1
+abstract: >-
+  When the app's screen restarts while the core keeps running, the core closes every note left open; if the database refuses the write that closes one, the core stops there, so some notes stay open and others are closed, and nothing says which. Five statements in the code and the core's API page describe a different outcome, for a restart and for a sign-out alike. A developer writing an app on the core cannot know what state the core is in after such a refusal; the person sees "keepclone did not start. Try again." and may need a tap per failing note.
+components:
+  - core
+depends_on: []
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 10
+consistency: 5
+derives_from:
+  - ADR-0038
+created: 2026-09-21
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in the code at 12fc8927 (the loop at account/notes.rs:412, its two callers, the seal that is the one write that can fail) and in the five false statements; the shape — close every session, keep refusing, no message change — and the sign-out half are defaults listed under "Open to veto" in 30-plan.md. The maintainer reading that list raises it to 5.
