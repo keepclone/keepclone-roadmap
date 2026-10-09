@@ -6,13 +6,13 @@ Defaults taken in preparation, under a lead, without the maintainer.
 
 | # | Default | Why | The other way |
 | --- | --- | --- | --- |
-| V1 | Every auth dialog is `AlertDialog(scrollable: true)`: title and words scroll, the buttons stay fixed below | Android's own `AlertDialog` has this shape (a scrolling body over a fixed button bar), so Keep's confirmations do too; `confirmStep` already does it | The whole dialog, buttons too, in one scroll; or a full-screen dialog when sideways |
+| V1 | Every auth dialog is `AlertDialog(scrollable: true)`: title and words scroll, the buttons stay fixed below. **Except the rename dialog** (lead, 2026-10-09): its buttons scroll with its field, so the field is seen first and Save is reached by scrolling or the keyboard's action | Android's own `AlertDialog` has this shape (a scrolling body over a fixed button bar), so Keep's confirmations do too; `confirmStep` already does it. The exception: Risk 2 came true — beside Gboard sideways, fixed buttons left the title and field about 30 dp, less than the field's one line | The whole dialog, buttons too, in one scroll; or a full-screen dialog when sideways |
 | V2 | The kit keeps its place under the words; the dialog does not open scrolled to it | Same order upright and sideways; nothing changes upright | Put the kit box first, or open scrolled to the kit |
-| V3 | A label names the field in a few words and the rest goes into helper text that wraps: "Recovery code" with helper "Your passphrase works here too. Leave empty when creating a new account."; "Current passphrase" on the passphrase screen | Flutter draws a label on one line and reserves one line's height, so a wrapped label overlaps the field; Material's Android text field also keeps its label to one line and wraps its helper; the passphrase screen already says "The recovery code works here too" in its helper | Keep the long labels and float them always (scaled to 0.75: a third more room, still cut upright); a label as a `Text` above the field (a second look, and the field loses its spoken name) |
+| V3 | A label names the field in a few words and the rest goes into helper text that wraps: "Recovery code" with helper "Your passphrase works here too. Leave empty when creating a new account."; "Current passphrase" on the passphrase screen; "Repeat passphrase" for "Repeat the new passphrase" (lead, 2026-10-09: cut at 2.0 both ways) | Flutter draws a label on one line and reserves one line's height, so a wrapped label overlaps the field; Material's Android text field also keeps its label to one line and wraps its helper; the passphrase screen already says "The recovery code works here too" in its helper | Keep the long labels and float them always (scaled to 0.75: a third more room, still cut upright); a label as a `Text` above the field (a second look, and the field loses its spoken name) |
 | V4 | Hints (`kc_…`, `XXXX-XXXX-…`, `http://192.168.1.10:8080`) stay one line and may be cut at 2.0 | An example cut short still shows its shape; Flutter keeps a field as tall as its hint (`maintainHintSize`), so a hint that wraps makes the field a line taller for good, a line the keyboard leaves few of sideways | Let the hints wrap, and the fields grow |
 | V5 | The passphrase screen's label and the four other auth dialogs are fixed here | The Goal is every auth screen; each is the same one-line fault in the same slice; `F111`'s walk did not open them | Only the three named; file the rest |
 | V6 | Tests use the tree's test phone (1080 × 2400 px at 2.625) turned sideways, `TextScaler.linear(2.0)`, and a keyboard as tall as Gboard's sideways on that emulator, measured there | `B063`'s position tests use that phone; linear 2.0 is harsher than Android 14's non-linear scale for large text | The Galaxy S23's size |
-| V7 | If a focused field's scroll does bring a control into a field's old place, the fix is the space under the field above it; a fix needing more (turning off Flutter's reveal, a separate sideways layout) stops and goes to the lead | Keeps the anchored column and the reveal both | — |
+| V7 | Only a control that acts (a button that sends, saves or creates) must stay out of a field's old place; a field, or its eye, moving into another field's place is accepted (lead, 2026-10-09): a stray tap there only focuses or reveals a field and sends nothing. If a focused field's scroll does bring a control that acts into a field's old place, the fix is the space under the field above it; a fix needing more (turning off Flutter's reveal, a separate sideways layout) stops and goes to the lead | Keeps the anchored column and the reveal both | — |
 
 ## Analysis
 
@@ -219,7 +219,8 @@ A veto from a frame becomes a follow-up task, not a reopening.
   line is `B059`'s), what `MarkRecoveryKitSaved` is sent for, the
   words, and the order of title, words and kit (V2).
 - **No dialog's words change**, and no button's. The only words that
-  change are the two labels and the recovery field's helper (V3).
+  change are the three labels and the recovery field's helper (V3;
+  the third, "Repeat passphrase", added by the lead on 2026-10-09).
 - **`confirm_step.dart` is not touched**: it is already scrollable, and
   where it lives is `T063`'s.
 - **Hints are not touched** (V4), nor the rename hint "Pixel 8"

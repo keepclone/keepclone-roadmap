@@ -107,8 +107,8 @@ At font scale 2.0, on a phone held sideways:
   `TextScaler.linear(2.0)` on a landscape phone size, shows no overflow
   and the words reachable.
 - On the connect screen with the keyboard up, focusing each field of
-  the join form moves no control into a place a field occupied before
-  the focus (a widget test comparing positions, and one device frame
+  the join form moves no control that acts (a button that sends, saves
+  or creates) into a place a field occupied before the focus (a widget test comparing positions, and one device frame
   per field). `B063`'s anchored column is kept: its position tests
   pass with what they assert unchanged.
 - `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean.
