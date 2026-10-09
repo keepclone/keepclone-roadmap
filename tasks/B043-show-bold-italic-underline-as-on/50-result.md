@@ -1,7 +1,8 @@
 # Result — B043
 
-Branch `fix/B043-show-bold-italic-underline-as-on`, tip `b15c8a59`, one
-commit on ae32cfc7.
+Branch `fix/B043-show-bold-italic-underline-as-on`, tip `1080c0f9`, one
+commit on 97c45d62 (rebased from 90313a40 after T044 and B044 landed,
+with no conflict).
 
 Taken over by the lead, per its brief: `roady task start` and
 `roady task review` (no status command run here), and the commit of
@@ -56,8 +57,12 @@ Where to look first: `application/editor.rs` (`marks_on`,
   is bold, a second press shows off, a caret move drops it.** Core
   `a_press_under_a_caret_answers_on_before_anything_is_typed`,
   `a_press_under_a_caret_in_bold_text_answers_off`,
-  `asking_which_marks_are_on_changes_nothing` (the `x` typed after the
-  ask is bold), `a_caret_move_drops_the_press_from_the_answer`. Shell
+  `asking_which_marks_are_on_changes_nothing` (the whole `Note` equal
+  before and after the ask, no event raised, the next anchor held takes
+  the next token, and the `x` typed after the ask is bold),
+  `an_ask_between_two_keystrokes_leaves_them_one_undo_step` (`oa`, ask,
+  `t`, one undo leaves ""; the control with a `CaretMoved` between
+  leaves `oa`), `a_caret_move_drops_the_press_from_the_answer`. Shell
   `a press with nothing selected is followed by an ask whose answer is
   drawn` (Edit, Note, MarksOn in that order; Bold drawn on).
 - **With a selection, on only when every character carries it.** Core
@@ -86,15 +91,24 @@ Where to look first: `application/editor.rs` (`marks_on`,
   `an_ask_of_a_note_no_session_holds_is_note_not_open`.
 
 **Each can fail.** On ae32cfc7 none of these tests compiles: there is
-no `MarksOn` and no `markIsOn`. Three mutations, each run and reverted:
+no `MarksOn` and no `markIsOn`. Mutations, each run and reverted:
 
 - the core's mapping replaced by the raw range:
   `a_selection_is_read_in_the_view_the_shell_drew` fails (78 passed, 1
-  failed in `application_editor`);
+  failed in `application_editor`, before round 2's test);
+- `marks_on` holds an anchor: `asking_which_marks_are_on_changes_nothing`
+  fails (79 passed, 1 failed). The typing-step test passes there, as
+  it should: holding an anchor does not end a typing step;
+- `marks_on` runs `CaretMoved` first: both
+  `asking_which_marks_are_on_changes_nothing` and
+  `an_ask_between_two_keystrokes_leaves_them_one_undo_step` fail, with
+  the two press tests (76 passed, 4 failed);
 - the shell's newest-answer check removed: `an older ask's answer
   landing after a newer one's is not drawn` fails alone;
-- the strip-shown guard removed: seven of the shell tests fail, the
-  closed-strip one among them.
+- the strip-shown guard removed: 6 tests fail in `marks_on_test.dart`,
+  the closed-strip one among them, and 9 across `test/notes/editor`
+  (the reviewer's count; 3 more in `open_note_editor_test.dart` and
+  `note_pictures_test.dart` count log lines or commands).
 
 ## Changes
 
@@ -108,7 +122,7 @@ core/crates/keepclone-core/src/application/editor.rs:
 core/crates/keepclone-core/src/application/view_log.rs:
   `over` is pub(super), so the ask reads a range as ToggleMark does
 core/crates/keepclone-core/src/account/notes.rs: note_mark_is_on
-core/crates/keepclone-core/tests/application_editor.rs: C1-C6, 10 tests
+core/crates/keepclone-core/tests/application_editor.rs: C1-C6, 11 tests
 core/crates/keepclone-core/tests/session.rs:
   MarksOn added to the account commands a device with no account refuses
 core/bindings/flutter/src/frb_generated.rs, mobile/packages/keepclone_core/lib/src/rust/:
@@ -132,17 +146,18 @@ core/doc/architecture/application-api.md, mobile/doc/architecture/editor.md: see
 core:
   cargo fmt --check: clean
   cargo clippy --all-targets -- -D warnings: clean
-  cargo test --no-fail-fast: 1736 passed, 0 failed, 57 ignored
+  cargo test --no-fail-fast: 1747 passed, 0 failed, 57 ignored (on 97c45d62)
 binding:
   flutter_rust_bridge_codegen generate: run after the last messages.rs edit
-  second regeneration: md5 of frb_generated.rs and lib/src/rust/ identical
-    before and after; 0 lines changed
+  regeneration check: md5 of frb_generated.rs and lib/src/rust/ identical
+    before and after a fresh run, in round 1, at 90313a40 and again at
+    1080c0f9; neither round 2 nor the rebase needed a regeneration
   'randomly pick one' check: prints nothing
   cargo build -p keepclone-flutter, then packages/keepclone_core fvm flutter test: 19 passed
 mobile:
   fvm dart format .: 0 changed
   fvm flutter analyze: no issues
-  fvm flutter test: 2059 passed
+  fvm flutter test: 2072 passed (on 97c45d62)
 cairn arch check: no findings
 by hand or on a device: nothing (the brief says no device)
 ```
@@ -167,5 +182,3 @@ by hand or on a device: nothing (the brief says no device)
   does.
 - Typing lag on a long note with the strip open (one more read per
   keystroke) is for the device hand check; not run here.
-
-Rebased by the lead onto 464892b1 with no conflict; the tip put to review is `6cd0ae05` (the same change as `b15c8a59`).

@@ -107,3 +107,29 @@ noticed (no change asked):
     test/notes/editor (3 more in open_note_editor_test.dart and
     note_pictures_test.dart, which count log lines or commands).
 ```
+
+- 2026-10-09 lead: review round 1 at 6cd0ae05, exit back, 1 blocking finding (C3 `asking_which_marks_are_on_changes_nothing` compares only view and can_undo; an ask that holds an anchor passes all 79 tests), 1 nit (the strip-shown mutation count), no RFC; the reviewer ran every probe itself. Reviewed in slot agent2 detached at the tip.
+
+### Answer to round 1
+
+On the lead's rebase (6cd0ae05, base 464892b1), amended into the one
+commit; tip `90313a40`.
+
+- R1-1: changed. `asking_which_marks_are_on_changes_nothing` now holds
+  a caret before the ask and another after it, sends the ask through
+  `send_as`, and asserts the whole `Note` is equal before and after, no
+  event was raised, and the second token is the first + 1. Beside it,
+  `an_ask_between_two_keystrokes_leaves_them_one_undo_step`: `oa`, ask,
+  `t`, one undo leaves ""; the control with a `CaretMoved` between
+  leaves `oa`. Mutations, each reverted: an ask that holds an anchor
+  fails the C3 test (79 passed, 1 failed); an ask that runs
+  `CaretMoved` fails both new assertions' tests and the two press
+  tests (76 passed, 4 failed). The typing-step test passes under the
+  anchor mutation, since an anchor does not end the step; C3 is the
+  one that sees it.
+- Nit: the result now gives the reviewer's count, 6 in
+  `marks_on_test.dart` and 9 across `test/notes/editor`.
+- No regeneration: only a test changed; the hash check matched.
+- Rebased 90313a40 onto 97c45d62 (after T044 and B044) with no
+  conflict; tip `1080c0f9`. Every check reran green there, and the
+  hash check matched with no regeneration.
