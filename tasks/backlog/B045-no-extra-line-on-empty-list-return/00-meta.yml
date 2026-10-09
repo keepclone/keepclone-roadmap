@@ -10,8 +10,8 @@ components:
 depends_on: []
 impact: 4
 confidence: 7
-ease: 6
-ICE: 168
+ease: 4
+ICE: 112
 evidence_confidence: 9
 consistency: 8
 derives_from:
@@ -19,4 +19,4 @@ derives_from:
 created: 2026-09-22
 ai_confidence: 3
 ai_confidence_reason: >-
-  The divergence and the repair are both documented and were read at the line; nobody has watched it on a handset, so how visible the flash is - and therefore whether the answer is a test, a suppressed frame or a core change - is open.
+  Grounded in the code on main (the flash is there, and typing inside the round trip is refused); the fix is a fork with no default - a synchronous core question (recommended), holding every return, or accepting a measured flash - put to the maintainer as a signal in 30-plan.md. Seven defaults are open to veto. The maintainer's answer to the signal raises it to 4 or 5.
