@@ -1,17 +1,32 @@
 id: B216
 title: "Fill the pictures on screen before the ones below it"
 status: backlog
-epic:
+epic: E01
 milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+abstract: >-
+  On a slow link, the notes list seems to fetch pictures for tiles just
+  below the screen before the visible ones, so a person sees the top row,
+  then a grey screen for about 136 s, then the bottom row before the
+  middle. With B178 (160 kbit/s, 19 pictures of 389 KB) the first tile came
+  sooner (74 s against 76 s, 68 s against 187 s), but all six visible tiles
+  took 305 s against 264 s without it. Google Keep fills what is on screen
+  first; here the person waits longest for exactly what they are looking at.
+components:
+  - core
+  - mobile
+depends_on:
+  - B178
+impact: 4
+confidence: 5
+ease: 5
+ICE: 100
+evidence_confidence: 4
+consistency: 7
+derives_from:
+  - ADR-0014
 created: 2026-10-09
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The cause is a reviewer's inference from B178's frames, not measured, and
+  which of the three orders to take is the maintainer's choice; the
+  measurement in the description and an answer on the options raise it.
