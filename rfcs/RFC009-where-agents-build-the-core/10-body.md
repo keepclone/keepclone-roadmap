@@ -47,13 +47,44 @@ stay as they are. The maintainer's checkout's target is theirs to
 keep or clean. Cleaning `agent2`'s target (about 70 GB of old builds)
 frees room for `agent3`'s.
 
+A2 starts A from what is already built. The maintainer builds no core
+in `keepclone`, so its target moves to `agent3` instead of a new one
+being built there. `keepclone` cannot be a slot itself: it holds
+`main`, the lead merges there, and a slot is switched to every agent's
+commit. Moving a target is safe once and only once: cargo marks a
+workspace file as built when the file is older than the last build,
+and `agent3`'s files are older than every build in the moved target.
+So the lead touches `agent3`'s `.rs` files once after the move and
+builds once; after that, git's switches give the changed files a new
+modification time and cargo's own tracking holds. One build is about
+19 GB: the newest copy of each file in `agent2`'s `debug/deps`, measured
+on 2026-10-09.
+
+The cleaning size is part of the answer under A and A2, and still
+open. cargo never deletes an output it built: a `Cargo.lock` update, a
+toolchain bump or a feature change writes about 20 GB of new files
+beside the old ones, which is how both targets reached 85-90 GB. The
+size is the point at which the lead runs `cargo clean` in a slot before
+starting a core agent there. Two rules are on the table:
+
+- 50 GB per slot: one current build, its incremental cache and one
+  older build. It fires at once on both moved targets, so A2 then costs
+  two cold builds (about 20 minutes each, at the same time) and frees
+  about 135 GB.
+- Clean the larger slot when free disk falls under 25 GB, one build's
+  worth, so no build runs out of disk partway. It fires at the next
+  lock update or toolchain bump; the other slot stays near 90 GB.
+
+The maintainer's earlier line of 10 GB free is too low as a trigger: a
+toolchain bump writes about 20 GB into a slot in one build.
+
 Options the reviews named and this RFC does not take: a target per
 worktree with a shared compiler cache (not installed; it saves
 compiling third-party crates, not disk); and a stronger touch
 (`cargo clean -p` on the workspace crates before each build), which
 is the forgotten touch again.
 
-If A is chosen, T076 lands as docs (a trap in `doc/toolbox.md` and a
+If A or A2 is chosen, T076 lands as docs (a trap in `doc/toolbox.md` and a
 line in `core/CLAUDE.md`) and the lead's working notes change; if B,
 T076's doc says each checkout builds its own and the task needs a disk
 budget; if C, T076 becomes core code and is re-planned.
@@ -195,3 +226,114 @@ ran two core builds at once. `sccache` is not installed.
 
 Verdict: accept, option A. Condition: the lead's notes set the size at
 which a slot's target is cleaned, so the 90 GB does not come back.
+
+### engineering (agent) 2026-10-09
+
+This review judges A2 against A and names a cleaning rule; the review
+above it, from before A2 existed, stands for B and C. Read-only checks
+on 2026-10-09, no build run:
+
+```yaml
+disk: 913 GB, 27 GB free, 97 percent (df -h /)
+keepclone/core/target: 83 GB (debug/deps 63, debug/incremental 14);
+  last written 09:28 today, while B164, a core change in a worktree
+  under keepclone/.claude/worktrees with no target of its own, runs
+agent2/core/target: 90 GB (debug/deps 66, debug/incremental 17)
+agent3/core/target: exists, 1.7 GB, made 2026-10-08 22:47 by
+  rust-analyzer's check (flycheck2), never a cargo build
+rust-analyzer: one editor has all four checkouts open; flycheck0-3
+  last ran 07:24 today in agent1, agent2, agent3 and keepclone
+one build: newest file per name in debug/deps, 19.0 GB in agent2,
+  15.7 GB in keepclone (test binaries of deleted tests included)
+agent3 vs keepclone: agent3 at f9a6ec26, same core/Cargo.lock and
+  rust-toolchain.toml as main; newest .rs in agent3 2026-10-09 00:12,
+  older than keepclone's newest build (09:28), so the moved builds'
+  hashes match agent3 and cargo would take them as fresh
+lock or toolchain changes: 8 commits 09-16 to 09-26, none since
+non-.rs build inputs: none; the only include_str! reads .rs files,
+  the crypto vectors are read at run time from env!("CARGO_MANIFEST_DIR")
+```
+
+Three things in A2's text are wrong or missing:
+
+- `mv keepclone/core/target agent3/core/target` does not do what it
+  says: `agent3/core/target` exists, so `mv` puts keepclone's target
+  inside it, as `agent3/core/target/target`, where cargo never looks.
+  The 83 GB would stay on disk unread and agent3 would build cold. The
+  lead removes agent3's own target (1.7 GB) first.
+- "keepclone holds no target" will not stay true. The maintainer's
+  editor runs rust-analyzer's check in keepclone and recreates
+  `keepclone/core/target` with check output, about 2 GB as in agent1
+  (2.4 GB). Small, and harmless: nobody borrows it.
+- keepclone's target is lent now (written 09:28 today, B164 running).
+  The move waits until no running agent has it in `CARGO_TARGET_DIR`;
+  moving it under a running build fails that build or makes it write
+  a fresh target in keepclone.
+
+And one sign A2 should not rely on: under A2 a forgotten touch is
+silent. The crypto tests read their vectors from the path compiled in,
+`keepclone/core/crates/keepclone-crypto/vectors`, which still exists,
+so they pass on keepclone's files instead of panicking.
+
+1. Slices, records, contracts.
+   - A2: the same as A. No slice, no code, no wire or schema contract.
+     T076 lands as words: a trap in `doc/toolbox.md` binding
+     `core/.cargo/config.toml` and a line in `core/CLAUDE.md`.
+     `ADR-0010` is untouched. The move, the touch and the cleaning rule
+     are lead steps and belong in the lead's notes, outside the
+     repository.
+   - A: the same, without the move.
+   - B and C: as answered in the review above; A2 changes nothing
+     for them.
+2. Not relevant to A2 or any option: this decides where a build lands
+   on one machine, not a product rule, so P001's core and shell split
+   does not apply.
+3. A2 holds its complexity in one scope, as A does: one rule in the
+   repository ("build in the checkout that owns the target") and a
+   one-time sequence in the lead's notes (remove agent3's target, move
+   keepclone's, touch, build once). It adds no dependency, no file and
+   no Rust; "slot" stays a word of the lead's notes. The cleaning rule
+   below keeps the same shape: it reads and cleans only the slot about
+   to be used, never another scope.
+4. No product test can fail on A2: it changes no code. T076's host
+   checks C1-C3 cover the rule. The one step A2 adds that can go wrong,
+   the touch, has no test, and its usual sign is gone (see above). The
+   host check for it: the first build in agent3 after the move lists
+   every workspace crate as `Compiling`; one that finishes without
+   compiling `keepclone-core` used keepclone's code. Under the cleaning
+   rule below the clean comes first, so the touch and this check are
+   not needed at all.
+5. To document, in the repository: why a target belongs to one
+   checkout (cargo matches workspace files by relative path and
+   modification time) and why git's switches keep that true. In the
+   lead's notes: the move sequence and the cleaning rule with its
+   reason. Going back: lending a target again is a paragraph and a
+   note; the move cannot be undone, but it loses only build time.
+
+Cleaning rule. Recommended: before the lead starts a core agent in a
+slot, if that slot's `core/target` is over 50 GB, the lead runs
+`cargo clean` in that slot. Why:
+
+- It touches one scope. The slot about to be used is idle, so the clean
+  never runs under another agent's build. "Clean the larger slot" can
+  pick the slot an agent is building in, and the rule then needs a
+  second branch for that.
+- It bounds the disk without reading the rest of the machine: two slots
+  at most 50 GB plus one build's 20 GB each, 140 GB, against 200 GB the
+  two slots and the free space hold today.
+- The free-disk rule at 25 GB does not keep its own promise. A check
+  before each start lets free disk fall to about 5 GB after one lock or
+  toolchain build, under the maintainer's 10 GB line, and two slots
+  that both start at 27 GB need 40 GB: the second build runs out of
+  disk partway.
+- What it costs A2: it fires at once on both moved targets. A2 then
+  gives up its warm start, and costs two cold builds, like A. A2 still
+  beats A: keepclone's 83 GB is freed instead of kept, and the clean
+  makes the mandatory touch moot. Any per-slot size that bounds the disk
+  fires now as well: with 200 GB for two slots and a 10 GB floor, a
+  slot can be at most about 75 GB before its build, and both targets
+  are over 80.
+
+Verdict: accept, option A2, with agent3's own target removed before
+the move, the move after the last lent use, and the 50 GB per-slot
+cleaning rule.

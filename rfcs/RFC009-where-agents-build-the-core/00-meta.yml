@@ -39,6 +39,25 @@ options:
       agent3 needs a target of its own (about 20 GB), so agent2's
       target is cleaned first; at most as many core builds at once as
       there are slots (two today); the lead's working notes change.
+  - key: A2
+    summary: >-
+      A, with the maintainer's target moved instead of a new one built.
+      The maintainer builds no core in keepclone, so
+      keepclone/core/target is moved to agent3/core/target (mv, one
+      filesystem). The lead touches agent3's .rs files once after the
+      move and builds once; from then on agent2 and agent3 are slots
+      as in A. keepclone itself is no slot: it holds main, the lead
+      merges there, and switching it would move the maintainer's
+      checkout.
+    gains: >-
+      Everything A gains; both slots start warm: no cold build, no
+      cleaning, no new disk; keepclone holds no target.
+    costs: >-
+      The one-time touch after the move is mandatory: agent3's files
+      are older than the moved builds, so without it cargo takes
+      keepclone's builds as agent3's. The old builds stay (175 GB in
+      both slots) until the cleaning size is reached; the lead's
+      working notes change.
   - key: B
     summary: >-
       Each worktree builds its own target, cold.
@@ -62,7 +81,7 @@ options:
       A line in every crate for a build-time trick a reader would not
       guess, and a dependence on how cargo tracks environment
       variables; still lends the maintainer's target.
-recommendation: A
+recommendation: A2
 reviewers:
   - perspective: engineering
     kind: agent
@@ -80,6 +99,17 @@ reviewers:
     date: 2026-10-09
     comment: |
       A removes the failure instead of guarding it, costs one clean and two cold builds once, and caps concurrent core builds at two, which is what this session ran; B makes every executor and reviewer wait through a cold build on disk the machine lacks. Condition: the lead's notes set a size at which a slot's target is cleaned, since targets regrow to 85-90 GB.
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: accept
+    date: 2026-10-09
+    comment: |
+      A2 is A plus freeing keepclone's 83 GB, at no new code or scope; the mv needs agent3's own 1.7 GB target removed first or it nests, and waits for keepclone's target to stop being lent. Cleaning rule: before starting a core agent in a slot, cargo clean that slot if its target is over 50 GB; it reads and cleans only the idle slot, bounds both slots at 140 GB, fires now on both (two cold builds, touch moot), while the 25 GB-free rule lets two concurrent builds run out of disk.
+  - perspective: cost
+    kind: agent
+    role: optional
+    verdict: pending
   - perspective: maintainer
     kind: human
     role: required
