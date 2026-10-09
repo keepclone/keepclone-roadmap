@@ -1,6 +1,6 @@
 id: B099
 title: "Keep an unexpected storage answer from failing the whole transfer run"
-status: ready
+status: in-progress
 epic: E15
 milestone: v2.1
 abstract: >-
