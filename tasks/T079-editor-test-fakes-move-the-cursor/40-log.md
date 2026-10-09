@@ -82,3 +82,5 @@ character's caret.
   amended. No test there turned red (24 of 24). Forcing the rule to
   answer none leaves them green too: no test there yet reads an
   answered caret, so the rule guards the next one that does.
+
+- 2026-10-09 lead, review round 2: exit accept, 0 blocking findings, 1 nit (in the result under Noticed), no RFC; the reviewer ran every probe itself. Tip 42c76bb0, two commits over 3d04d23a (main); accepted.

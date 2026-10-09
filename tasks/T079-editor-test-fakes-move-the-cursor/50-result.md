@@ -128,3 +128,6 @@ fakes (V4); `note_fixture.dart`, `test/support/`.
 
 None. The rule does not model a few core edges, named in its doc;
 the shell reads the answer in none of them.
+
+# Noticed
+- editor.md trap, "the fake cores of the editor tests that run checklists": note_editor_colour_test.dart also runs a checklist but answers no edit at all, so it is in neither group the sentence describes (reviewer, nit; left as is).
