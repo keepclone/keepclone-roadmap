@@ -133,3 +133,35 @@ commit; tip `90313a40`.
 - Rebased 90313a40 onto 97c45d62 (after T044 and B044) with no
   conflict; tip `1080c0f9`. Every check reran green there, and the
   hash check matched with no regeneration.
+
+## Review round 2
+
+Reviewer at 1080c0f9 (base 97c45d62). Exit: accept.
+
+```yaml
+diff_scope: >
+  git range-diff 464892b1..6cd0ae05 97c45d62..1080c0f9 differs only in
+  tests/application_editor.rs: C3 rewritten, the helper
+  `undone_after_typing_around` and the test
+  `an_ask_between_two_keystrokes_leaves_them_one_undo_step` added.
+  No other file differs from round 1.
+R1-1: closed.
+  ask holds an anchor: application_editor 79 passed, 1 failed
+    (asking_which_marks_are_on_changes_nothing)
+  ask runs CaretMoved: 76 passed, 4 failed (both press tests, C3,
+    an_ask_between_two_keystrokes_leaves_them_one_undo_step)
+  both reverted
+merged editor: >
+  open_note_editor.dart after B044: the edits are still sent before the
+  ask in _bodyReported (701, 703), _rowReported (1904, 1909) and
+  _caretMoved (800-801); _askMarksOn is still unawaited; the screen
+  writes _formatting only through its setter (221-222, 309, 356, 391,
+  947, 966).
+checks: >
+  cargo fmt --check clean; clippy -D warnings clean; cargo test
+  --no-fail-fast 1747 passed, 0 failed, 57 ignored; dart format 0
+  changed; flutter analyze no issues; flutter test 2072 passed; binding
+  package 19 passed; cairn arch check no findings.
+```
+
+- 2026-10-09 lead: review round 2 at 1080c0f9 (rebased onto 97c45d62 over B044, no conflict), exit accept, 0 findings, no RFC; the reviewer ran every probe itself. Reviewed in slot agent2 detached at the tip. Accepted at 1080c0f9; main at 97c45d62. The device hand check (typing lag with the strip open) is the maintainer's, in the result.
