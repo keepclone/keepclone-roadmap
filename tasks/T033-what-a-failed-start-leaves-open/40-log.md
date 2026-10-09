@@ -40,3 +40,5 @@ The two notes after the refused one stayed open on the old loop; the refused clo
 Also corrected, outside the plan's file list: the doc comment on `a_refused_sign_out_leaves_the_transfer_in_flight` ("writes nothing" became "leaves the transfer in flight"), which said the old all-or-nothing outcome.
 
 - 2026-10-09 lead: executor tip 7cd52048, one commit over 69dc4fa2 (main). The executor reported a plan conflict (a Boundaries row kept the single-note close out, V5 brought part of it in) and resolved it by rewording the row for close_note_and_restate only; lead's judgment: that is what V5 meant, no RFC. Review waits for a core slot: T032 is reviewed first in agent3 (detached at T032's tip; T033's branch stays as a ref), then T033 in agent2 after T032 lands.
+
+- 2026-10-09 lead: rebased onto aea760ac (main after T032) with no conflict, tip b10fca5c; reviewed at b10fca5c in the agent3 slot.
