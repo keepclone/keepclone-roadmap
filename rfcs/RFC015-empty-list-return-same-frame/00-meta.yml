@@ -153,7 +153,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-09
+    comment: |
+      Option a now says the shell asks the re-read after drawing the core's text, through the same path a rewritten title insert uses (open_note_editor.dart:712-716, run once nothing is in flight, _showBody then takes the view and redraws only on a difference); the facts on lines.rs:50, :870 and the dropped letter hold on main. One overstatement: option c's 'B045's first criterion then fails' is true only if a handset shows the flash.
   - perspective: maintainer
     kind: human
     role: required

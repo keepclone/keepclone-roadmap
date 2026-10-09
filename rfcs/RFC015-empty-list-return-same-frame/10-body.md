@@ -245,3 +245,69 @@ edit's answer, or the shell asking a read after a return the core did
 not do as asked. Without it, option a's safety claim ("a disagreement
 is redrawn from the core") does not hold, and the extra line under c
 lasts until the next keystroke rather than one or two frames.
+
+### engineering (agent) 2026-10-09
+
+Facts checked against main at 464892b1. The reworked RFC states them
+right. `split_line`'s marker-only branch returns `finish(document,
+true)` with no `automatic` (`lines.rs:50`), pinned by
+`tests/operations.rs:308`. `_answered` asks a reconcile only on
+`automatic` (`open_note_editor.dart:870`). `_raised` drops the change
+event of the editor's own command (`:1360`). An offset-out-of-range
+refusal takes `_typedRefused`'s default branch, so no burst is kept
+and the read draws the note without the letter. Making the answer
+`automatic` would arm the next backspace (`session.rs:124`). The files
+changed since 630c580d touch none of these lines.
+
+1. Option a changes the binding's contract (the first synchronous
+   call; none is `#[frb(sync)]` today), ADR-0038 (the browser shell
+   must load the function into the page), `application-api.md`'s
+   "every command: asynchronous" (`:39`), `bindings.md`, the
+   hand-written core interface and its fake, and the contract F099
+   inherits. No wire or schema contract changes. Option b changes the
+   editor slice only and breaks editor.md's "No keystroke waits for
+   the core". Option c changes the edit's answer and the binding (a
+   flag), or what backspace does next (`automatic`), or the editor
+   slice alone (a re-read after every return).
+2. Yes for option a. What a marker is and when a return ends a list
+   stay in one Rust function that `split_line` also calls. The shell
+   asks, draws, and asks the re-read. The re-read needs no rule: the
+   shell asks it because it drew text ahead of the answer, not
+   because it knows the marker. The checkbox check stays in
+   `split_line`, which is right, since the body field is used only
+   while checkboxes are hidden.
+3. Option a's re-read adds no new mechanism. It is the one the title
+   path already uses: `_wants(ReconcileReason.automatic)` before the
+   send (`open_note_editor.dart:712-716`), run once nothing is in
+   flight (`_reconcileWhenReady`). The read then sets `_view` and
+   writes the field only where text or caret differ (`_showBody`,
+   `moved`). That is what option a says. The rest of the plumbing
+   still spans the core function, the binding, the generated Dart,
+   the core interface and its fake, and `_bodyReported`. It adds no
+   dependency and no large file. The function still has no name in
+   the RFC; it needs one used the same in Rust and Dart.
+4. On the host, for option a: a `cargo test` that the function and
+   `split_line` agree for every marker kind; widget tests with the
+   fake answering the question as data, asserting no extra line on
+   the first frame, a read sent after the return's answer, and a
+   letter typed next landing on the emptied line. The read assertion
+   fails if the shell forgets to ask it, which is what the first
+   review found missing. The Gboard input restart shows only on a
+   handset.
+5. To document under option a: in ADR-0038, which calls may be
+   synchronous (pure, no account, no storage) and why (an answer
+   before the next frame); the exception line in `application-api.md`;
+   the mechanics in `bindings.md`; and `editor.md:285-290`, which
+   still says this return answers `automatic`. To go back: one
+   function, one binding entry, one interface method, one branch in
+   `_bodyReported`, and the ADR revised again.
+
+Option c is honest. It names all three askers and what each costs.
+One sentence is too strong: "B045's first criterion then fails".
+That criterion also passes if a handset measurement shows the round
+trip cannot be seen. The Discussion says it right ("unless a handset
+shows nothing").
+
+Verdict: accept. The recommendation follows from the facts: only
+option a removes the line on every frame, and its re-read is asked by
+the shell through a path the code already has.
