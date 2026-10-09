@@ -1,0 +1,21 @@
+id: B062
+title: "Show when a device was last seen as a time a person reads"
+status: ready
+epic: E03
+milestone: v2.1
+abstract: >-
+  The Devices screen shows Last seen, Created and Last used as the server's raw ISO timestamps with microseconds, where the old client said how long ago
+components:
+  - mobile
+depends_on: []
+impact: 4
+confidence: 9
+ease: 8
+ICE: 288
+evidence_confidence: 10
+consistency: 8
+created: 2026-09-22
+updated: 2026-10-09
+ai_confidence: 4
+ai_confidence_reason: >-
+  Read at the line in both clients, the core, the server's docs and the slice registry; every question is closed by a default in 30-plan.md's Open to veto (a date after a week, the parse in auth, the edge to relative_time.dart). The maintainer reading that list raises it to 5.
