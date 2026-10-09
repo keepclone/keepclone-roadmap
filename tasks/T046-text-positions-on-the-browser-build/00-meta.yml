@@ -1,6 +1,6 @@
 id: T046
 title: "Test how the editor counts text positions on the browser build too"
-status: in-progress
+status: review
 epic: E07
 milestone: v2.1
 abstract: >-
