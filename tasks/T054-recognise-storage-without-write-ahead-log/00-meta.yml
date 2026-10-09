@@ -1,0 +1,20 @@
+id: T054
+title: "Let the app recognise storage that cannot keep a write-ahead log"
+status: ready
+epic: E07
+milestone: v2.1
+abstract: >-
+  If the storage the app runs on cannot hold the database's write-ahead log (the file every change is written to first), the app will not open its notes and says only that it could not. Inside the app the refusal looks like any other database error, so no screen can say the storage is the problem, or that clearing the app's data would not help.
+components:
+  - core
+depends_on: []
+impact: 3
+confidence: 8
+ease: 6
+ICE: 144
+evidence_confidence: 9
+consistency: 9
+created: 2026-09-22
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded at 295fee67: the fold, the actor's open, both kind enums and the shell's swallow were read at the line, and SQLite's answer was probed. The kind's place, no fallback, the test's stand-in and no screen change are defaults open to veto in 30-plan.md; the maintainer's reading of that table would raise it.
