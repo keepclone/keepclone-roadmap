@@ -131,3 +131,5 @@ Exit accept with nits; the lead sent two back.
 
 Checks at 1f65aa71: dart format 0 changed, flutter analyze no issues,
 flutter test +1984 all passed, cairn arch check no findings.
+
+- 2026-10-09 lead, review round 2: exit accept, 0 findings, no RFC; the reviewer ran its probes itself; the phone check is left to the maintainer's batch (in the result). Tip 1f65aa71, two commits over b2d52235 (main); accepted.

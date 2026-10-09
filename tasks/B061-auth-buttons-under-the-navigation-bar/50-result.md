@@ -164,3 +164,5 @@ six after (light), with `B061-frames_test.dart` beside them.
   screens without a `SafeArea` (account, settings, labels): `ListTile`
   takes the larger of its 24 dp margin and the inset, not both. Clear
   of the bar, with no margin.
+- Sideways, a ListTile row's button sits flush against a side bar on the account, settings and labels screens: not under the bar, but no margin (executor, nit).
+- Two mint tests on the account and devices screens pass whether or not the mint is held (from T117's review, noted here because the screens are these; nit).
