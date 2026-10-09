@@ -52,3 +52,6 @@ Frames: `artifacts-1119783/` in this task's directory, drawn from
 `11197839` with the scratch test beside them.
 
 - 2026-10-09 lead: the executor reported, marked no escalation, that one plan assumption held only in part (a second focus move with nothing typed reached no listener) and added a focus notification with nothing new sent to the core. Lead's judgment: inside the plan's Boundaries ("a signal for focus may be added"); no RFC.
+
+- 2026-10-09 lead, review round 1: exit accept, 0 blocking findings, 1 nit (in the result under Noticed), no RFC; the reviewer ran every probe itself.
+- 2026-10-09 lead: rebased onto 1b7450d6 (main after T062) with no conflict; tip 3d04d23a on feat/F134-label-picker-in-a-checklist-row. The frames under artifacts-1119783/ were drawn at the pre-rebase tip 11197839, the same change. After the rebase: dart format 0 changed, flutter analyze clean, flutter test +1959 all passed, cairn arch check no findings. Accepted.

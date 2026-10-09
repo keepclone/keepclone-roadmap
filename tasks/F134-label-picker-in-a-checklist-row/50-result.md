@@ -99,3 +99,6 @@ ticked section, away from the row typed in. That is `B044`'s.
 
 None filed. `B044`'s preparation has to place the picker for a row too
 (already noted in the log by the lead).
+
+# Noticed
+- mobile/doc/architecture/editor.md, the # picker paragraph: one line left unwrapped at 94 characters (reviewer, nit; left as is, not re-reviewed).
