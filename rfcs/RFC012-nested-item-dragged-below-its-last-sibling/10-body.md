@@ -56,3 +56,49 @@ second F065 sentence and a wider change.
   is broken; that is a core message task, not F133.
 
 # Reviews
+
+### user (agent) 2026-10-09
+
+1. What changes for the person:
+   - a: "pegs" dragged below "poles" lands where the held row already
+     shows it, nested and last under "tent". Nothing moves on release.
+     With a screen reader, Move down is now offered on "pegs". Taking a
+     sub-item out to top level right after its group becomes a drop and
+     an Outdent; a drop between two top-level items still flattens it
+     in one gesture. Nothing is announced in any option; the row's
+     place is the message.
+   - b: the person moves the finger sideways while dragging to pick the
+     level, and the held row shows the level it will take.
+   - c: the person aims at the upper or lower half of one gap; a miss
+     gives the other level.
+   - today: the held row shows "pegs" nested, and on release it jumps
+     flat. That is the one surprise in this gap, and a removes it.
+2. Not under any option. a, b and c change only where a line sits and
+   its level, both inside `content_json`; no text is written, and one
+   undo puts a drag back (D11). Offline and on a second device the drag
+   travels as an ordinary edit. Concurrent moves of one family stay
+   whole (D19); a is a new landing for the same placement write, and
+   F133's plan names a convergence test for it.
+3. a: yes. The held row is drawn at its own level and lands at that
+   level, so the screen is right before and after the drop. A drag has
+   no failure message in any option, and needs none: a refused move is
+   a row that does not move. On the group's last sub-item, Move down
+   stays not offered and Outdent is the way out, which a screen reader
+   lists beside it.
+4. a asks nothing new: one rule, "it lands where it looks". The only
+   cost is the reverse move needing Outdent, a control Keep also has.
+   c asks for something Keep never asks: aiming at half a row, with
+   two results in one gap. b asks nothing Keep does not, but is the
+   bigger change. No option does anything behind the person's back;
+   today's rule does, in this gap.
+5. Keep sets the level with a sideways move during the drag and shows
+   it on the held row, which is b. Whether a sub-item dragged straight
+   down past its last sibling stays a sub-item in Keep is not checked
+   on a handset, and F133's plan asks for that look. a differs from
+   Keep in that the level cannot be changed mid-drag, but the sideways
+   handle and Indent/Outdent still set it. Against today, a is the
+   difference a person would want: what they hold is what they get,
+   and keeping an item in its group is the common case for a packing
+   or shopping list. a does not fail this perspective where b or c
+   passes; b is closer to Keep at a far larger cost, and can come later
+   without undoing a.

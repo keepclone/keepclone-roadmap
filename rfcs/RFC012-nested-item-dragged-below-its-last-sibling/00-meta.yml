@@ -81,7 +81,10 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-09
+    comment: |
+      Option a makes the drop land where the held row already shows it (nested, last in the group), removing today's jump to top level on release; nothing can be lost, and the only cost, Outdent to take an item out at a group's bottom, is a control Keep also has. b is closer to Keep's sideways gesture but far larger, and c asks the person to aim at half a row.
   - perspective: maintainer
     kind: human
     role: required
