@@ -1,6 +1,6 @@
 id: B057
 title: "Stop the notes list bringing back a cleared selection, or opening a view in the wrong sort"
-status: ready
+status: in-progress
 epic: E11
 milestone: v2.1
 abstract: >-
