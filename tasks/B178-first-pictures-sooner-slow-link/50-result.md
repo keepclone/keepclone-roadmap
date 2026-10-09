@@ -2,8 +2,15 @@
 
 ## Commit
 
-On `fix/B178-first-pictures-sooner-slow-link`, one commit on main
-`e0130df0`, committed under the lead's permission:
+On `fix/B178-first-pictures-sooner-slow-link`, tip `e5cdb09b`: two
+commits, committed under the lead's permission. The second is review
+round 1's fixes:
+
+```text
+e5cdb09b test(sync): pin that a drawing asked mid-pass stops the next download
+```
+
+The first:
 
 ```text
 1b191318 fix(sync): show the first pictures sooner on a slow link
@@ -64,7 +71,11 @@ the transfer downloads nothing while an ask is queued or out:
   stored, the next transfer downloads the other picture); red at the
   base, m5, and m6 for the out case. S1 in keepclone-sync:
   a_pass_beside_a_waiting_drawing_uploads_and_downloads_nothing, red
-  under m7
+  under m7. Read again at every step:
+  a_drawing_asked_mid_pass_stops_the_passs_next_download (an ask made
+  while the pass's first download is out: the pass ends with 1
+  download, no second GET); red under m8 (transfer_answer_beside
+  ignores its argument), alone
 stall counted from when it went out:
   a_drawing_that_waited_its_turn_is_put_off_from_when_it_went_out:
   queued 10 min, stalled, asked again after FIRST_STALL_WAIT_MILLIS and
@@ -109,11 +120,11 @@ docs: core/doc/architecture/attachments.md, bindings.md,
 ```yaml
 cargo fmt --check: clean
 cargo clippy --all-targets -- -D warnings: clean
-cargo test --no-fail-fast: 1680 passed, 0 failed, 57 ignored
-  (B178-test.txt; 11 tests added: 9 in application_transfer.rs, D9,
-  S1)
+cargo test --no-fail-fast: 1692 passed, 0 failed, 57 ignored at
+  e5cdb09b on main 7b99aff9 (B178-r2-test.txt; 12 tests added: 10 in
+  application_transfer.rs, D9, S1)
 cairn adr check / cairn arch check: no findings
-mutations: m1-m7 as in 40-log.md, each red on its test
+mutations: m1-m9 as in 40-log.md, each red on its test
 not run: wasm build, mobile gates, binding regeneration, backend, live
   tests (no port, message or shell change)
 ```
@@ -151,5 +162,11 @@ load asks the account at once"), still true of the load. No ADR edit.
   the base's first tile is sometimes as early as the branch's. Whether
   the gain is real on a phone's slow link is for the maintainer's
   judgement (risk row "two is chosen, not measured").
-- Noticed: a queued ask's ticket is listed by `calls_in_flight` before
-  any call carries it; harmless (no binding holds a call of it).
+## Noticed
+
+- A queued ask's ticket is listed by `calls_in_flight` before any call
+  carries it; harmless (no binding holds a call of it).
+- The newest ask first may serve tiles below the screen before the
+  visible ones (the reviewer's observation; the lead files it): all six
+  visible tiles filled at 305 s on the branch against 264 s on the base
+  in the first pair.

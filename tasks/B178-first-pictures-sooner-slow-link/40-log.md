@@ -145,3 +145,33 @@ first tile is not always late. The branch's later tiles were no
 sooner than the base's.
 - 2026-10-09 lead: executor hand-back at 3d437a91 (1680 passed, 8 tests red at base, m1-m7 red; device check: first tile 74 s and 68 s on the branch against 76 s and 187 s on the base, connections 3-4 against 10). Executor's signal, in its words: "under this policer the base's downloads did not share the link evenly ... Whether the gain is worth it on a real slow link is your call or the maintainer's." Lead: the criteria held and the cap is shown on the device; the numbers stay in the result for the maintainer; no RFC. Rows 10-13 are the executor's defaults.
 - 2026-10-09 lead: rebased onto 7b99aff9 (B209 landed; clean): tip 1b191318. Review round 1 at 1b191318, every suite again.
+- 2026-10-09 lead, round 1: exit back at 1b191318, 4 findings (the hold never re-checked mid-pass is untested: transfer_answer_beside ignoring drawings keeps every test green; application-api.md:91-93 still says "ask at once"; attachments.md:823 "as before"; two test lines at 91-92 characters); probes ran (m1-m7 plus two of the reviewer's, all red; 1691 passed; wasm clean). Reviewer's signal, in its words: "the newest-ask-first order (row 2) seems to send tiles built below the visible screen ahead of visible ones ... my inference from the frames, not measured ... a product call for the maintainer." Lead: not decided here; the criterion as written held, the work lands as built, and the question is filed as a follow-up with the measurement to make and the options (keep newest first, oldest first, the app says which tiles are on screen); the maintainer reads it at the accept. Executor resumed.
+
+## Review round 1 (fixed at e5cdb09b, on 1b191318)
+
+```yaml
+finding 1 (the hold read mid-pass, untested): new test
+  a_drawing_asked_mid_pass_stops_the_passs_next_download. A pass with
+  3 pictures owed takes its first GET; a drawing of another picture is
+  asked while it is out; that answer's step downloads nothing and the
+  pass ends with 1 download.
+  m8, transfer_answer_beside ignoring its argument (transfer.rs:389):
+    the new test red, alone (41 of 42; B178-mutation-8.txt). The D5
+    tests stayed green: their hold is set at the pass's start and the
+    plan keeps it
+  m9, the application handing NoneWaiting at transfer_arrived
+    (application/transfer.rs:86): the new test and both D5 tests red
+    (B178-mutation-9.txt). Both reverted
+finding 2: application-api.md's TryPictureAgain row now says the next
+  AttachmentBytes asks without waiting the waits out, before every
+  drawing asked earlier
+finding 3: attachments.md "go at once, as before" -> "go at once"
+finding 4: the keystroke guard's two asserts rewrapped through a small
+  closure; no line over 80
+noticed (lead's instruction): the newest-first order and the six
+  visible tiles' times, one line in 50-result.md's Noticed
+gates at e5cdb09b: fmt and clippy clean; cargo test 1692 passed, 0
+  failed, 57 ignored; cairn adr check and arch check no findings.
+  Emulator not touched (B167 holds it)
+```
+- 2026-10-09 lead, round 2: executor fixed the four findings at e5cdb09b (mid-pass hold test, m8 and m9 red); 1692 passed. Same reviewer re-checks at e5cdb09b.
