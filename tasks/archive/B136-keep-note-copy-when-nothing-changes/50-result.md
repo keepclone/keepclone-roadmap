@@ -2,8 +2,8 @@
 
 Branch `fix/B136-keep-note-copy-when-nothing-changes`, cut from
 31194dff (main, B147's merge), two commits, tip
-**2f72f6572df1ed3b8c05bba32de7cdca8135f79c**. c838369c adds AC4's
-test, which holds on the base; 2f72f657 is the fix and carries
+**743eb61b11f539b37608fca081157db3c79b9a1f**. d1a49036 adds AC4's
+test, which holds on the base; 743eb61b is the fix and carries
 `Closes B136`. Under a lead: the lead ran `roady task ready` and
 `start`, holds `roady task review` and the store commit, and gave
 permission to commit on the task branch.

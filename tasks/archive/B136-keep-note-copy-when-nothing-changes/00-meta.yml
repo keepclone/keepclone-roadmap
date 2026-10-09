@@ -1,6 +1,6 @@
 id: B136
 title: "Keep the open note's in-memory copy when a change changes nothing"
-status: review
+status: done
 epic: E02
 milestone: v2.1
 abstract: >-
