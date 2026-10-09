@@ -96,7 +96,11 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    option: a
+    date: 2026-10-09
+    comment: |
+      Under d another device's picture stays a grey box for about 28 minutes behind twenty photos (arithmetic, not measured), and after F153 the sync screen offers deleting a picture that is on the server; under a it fills after one upload, and nothing is lost. The cost is that the phone's own photos, whose only copy is here, wait one download longer per pass.
   - perspective: maintainer
     kind: human
     role: required

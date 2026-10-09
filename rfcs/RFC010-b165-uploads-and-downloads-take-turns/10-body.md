@@ -70,3 +70,40 @@ the sync screen says a picture is not uploaded when it is.
    Missing from a's costs in the RFC: with `B166` a download has only a
    no-progress bound, so the "at most one download between two uploads"
    can be minutes on a slow downlink; B165's plan names it under Risks.
+
+### user (agent) 2026-10-09
+
+1. **What the person sees.** Example (arithmetic from the bounds, not
+   measured): a phone with twenty 1 MiB photos to send on a 100 kbit/s
+   uplink, and a picture added on the laptop. Under d the laptop's
+   picture is a grey box on the phone for about 28 minutes, and *Sync
+   now* does not help; after F153 the sync screen lists it as not
+   uploaded and offers deleting it while it is on the server. Under a it
+   fills in the first pass, after one photo (about 1.5 minutes), and the
+   phone's photos take one download longer per pass. b looks like a
+   except that a pass may start with a download, so a just-attached
+   photo can wait behind one. c looks like d on a slow uplink. The app
+   says nothing new under any option; a failed upload reads as today.
+   Checked in the shell: a failed tile load is cached for the process and
+   only the transfer's `AttachmentsArrived` makes it ask again, so the
+   grey box really waits on the transfer.
+2. **Loss.** No option loses a note, an edit or the order of notes, and
+   none brings anything back. A photo whose only copy is on this phone
+   is lost if the phone is lost before it goes up; a and b make that
+   window longer by one download per pass, and with B166 that download
+   can last minutes on a slow downlink. d makes no copy less safe, but
+   leaves a picture that is on the server missing on this device.
+3. **Seeing the state under a.** The status says uploading while photos
+   go, and F153's list drops the laptop's picture in the first pass
+   after its wait ends, so the screen stops telling the person to
+   delete a picture that is on the server. A failing upload reads as it
+   does today; what a cut upload should say is B211's, not this RFC's.
+4. **Nothing to learn.** None of the options adds a choice or a
+   setting; ADR-0032 already rejected separate upload and download
+   buttons. a does nothing behind the person's back that Keep would
+   show.
+5. **Google Keep.** Keep shows a picture added on another device as
+   soon as it can fetch it, and does not hold it behind the phone's own
+   uploads; it shows no upload queue at all. a matches that within one
+   upload per pass; d differs in a way the person would not want, since
+   they see a grey box with nothing they can do about it.
