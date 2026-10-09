@@ -82,3 +82,56 @@ The sentence at :606-613 no longer names T052; it says why the case is
 not reached.
 
 Branch tip: bfe1e0bf.
+
+## Review round 1 (2026-10-10, at bfe1e0bf, base d2f62a40)
+
+Exit: back. Two findings, both on the page's description of the run.
+
+Checks run by the reviewer at bfe1e0bf:
+
+```yaml
+git diff --stat d2f62a40..bfe1e0bf:  core/doc/architecture/bindings.md alone
+cargo fmt --check:                   clean
+cargo clippy --all-targets -- -D warnings:  clean
+cargo test --no-fail-fast:           1777 passed, 0 failed, 58 ignored
+cairn arch check:                    no findings
+cairn context core/bindings/flutter/src/actor.rs:
+  lists "`start()` is idempotent, and a hot restart is what makes it so"
+device measurement:                  not rerun (no device in review)
+```
+
+The three reasons, read against actor.rs at bfe1e0bf: true. The loop
+awaits `serve` for each envelope before the next `recv` (:383-387).
+`dispatch` locks the slot only in its first statement, to clone the
+actor (:213-215). `actor_slot()` is called from `start()` (:194) and
+`dispatch()` (:213) only. `BridgeCoreClient` chains both the lane and
+the three outside it on `_lastAnswered`, which starts as `started`
+(bridge_core_client.dart:38-42, :124-138).
+
+Finding 1 (blocks): bindings.md:675-677 describes the 20 counted
+restarts as "a new note typed into without pause". This log (:72-73)
+says the counted run stopped typing 0.3 s after the signal, more than
+a second before the swap. At the moment `start()` ran, nothing was
+being typed. The page should say what the run did.
+
+Finding 2 (blocks, same fix): the plan's third Risk names a dispatch
+the old isolate sends during its teardown as "what the count
+measures". The counted 20 restarts avoided typing at the swap, so that
+case rests on the earlier run: 9 restarts typed through the swap, then
+33 with little or no input landing. The page lists those 42 only as
+"the host loaded". It should say which run typed through the swap,
+and why the counted one did not (the not-responding dialog).
+
+Not blocking:
+
+- bindings.md:692 "No command can meet that lock in the app": reason 2
+  is an order in time (the task takes the lock within microseconds; the
+  new `start()` runs about a second later), not a guarantee. The page
+  states it as such; the heading reads stronger than the reason.
+- bindings.md:686: 390 ms is the slowest keystroke's wait behind the
+  seal step (application-api.md:1963), not the step's own measured
+  length. Close enough to stand.
+- The probe was removed before review, so its placement is judged from
+  this log only: it logged on `start_held_at_entry` or a wait of 50 µs
+  or more, and 9 waits outside a hold were logged, so a dispatch inside
+  a hold would have shown.
