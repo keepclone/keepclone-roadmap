@@ -1,0 +1,3 @@
+
+- 2026-10-09 lead: preparer signal H1, in its words: "fixing the case where many uploads are waiting rewrites ADR-0014 §8 ... the ADR rules send such a change to the maintainer". Filed as RFC010, which blocks B165; the plan is written for either answer, recommendation a. B165 stays at backlog until RFC010 is answered.
+- 2026-10-09 lead: preparer finding not filed: "one upload that fails on every pass also holds back every upload behind it. B211 is the nearest task." Under either RFC010 answer the later uploads stay behind the failing one every pass; what fails on every pass is a refused or proxy-cut body, which B211 and B195 are about. Not filed; re-judged when B165 is executed.

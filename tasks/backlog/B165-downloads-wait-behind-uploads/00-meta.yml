@@ -4,27 +4,30 @@ status: backlog
 epic: E01
 milestone: v2.1
 abstract: >-
-  Each picture sync sends every waiting upload before any download and starts
-  with the uploads again next time, so a device with more uploads waiting than
-  one round carries (pictures attached offline, a slow link) brings down no
-  picture from other devices until they are all up. Worse, an upload that
-  loses its connection ends the round before any download and is tried first
-  again, so on a link where that picture never gets up, no picture from
-  another device ever arrives and the person sees placeholders. This second
-  case is read from the code, not run.
+  A phone with pictures of its own waiting to go up brings down no picture
+  another device stored until all of its own are up, and none at all while one
+  of its uploads keeps failing. Example: on a 100 kbit/s uplink, 20 photos of
+  1 MiB take about 28 minutes to go up (arithmetic, not measured), and all
+  that time a picture added on the laptop stays a grey box in the note, and
+  Sync now does not help. Once F153 lands, the sync screen can say of that
+  picture that the laptop never uploaded it and offer deleting it, while it
+  sits on the server.
 components:
   - core
 depends_on:
   - F150
-impact: 4
-confidence: 6
+  - F153
+  - B166
+impact: 5
+confidence: 7
 ease: 6
-ICE: 144
-evidence_confidence: 7
+ICE: 210
+evidence_confidence: 8
 consistency: 7
 derives_from:
   - ADR-0014
 created: 2026-09-26
+updated: 2026-10-09
 ai_confidence: 3
 ai_confidence_reason: >-
-  From F150's result, and the second half (an ending upload blocks every download) read from transfer.rs on F150's branch, not run; the fix (interleave, a share of the budget for downloads, or go on to the downloads after an upload fails) is open, and ADR-0014 §7's order (free, uploads, downloads) may need a revision. A red test and a chosen order raise it.
+  Prepared under a lead at main 9f22fa4a against transfer.rs, http.rs, the application's transfer and calls, attachments.md, ADR-0014 and ADR-0032, RFC008 and the F153, B164 and B166 plans and branches; read, not run. H1 (may a pass take turns between uploads and downloads, an ADR-0014 §8 revision) is open and held for the maintainer, which caps it at 3; its answer makes it a 4, and the maintainer reading "Open to veto" a 5.
