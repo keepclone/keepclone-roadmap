@@ -84,6 +84,7 @@ commit (permission passed for the task branch) and `roady task review`
 | 6 | a local fault with no earlier ending reads offline | C6 | `B099-m6.txt` |
 | 7 | a landed download left out of the engine's record | C7, and the existing one-arrival test | `B099-m7.txt` |
 | 8 | the record not cleared as a pass starts | C4 | `B099-m8.txt` |
+| 9 | the storage read's cursor write put into `let _ =` (review round 1) | S5 alone, over the full suite | `B099-m9.txt` |
 
 Outputs are in the lead's scratchpad, prefixed `B099-`. With mutation
 1 applied, no core test failed: none depends on the read ending a pass
@@ -140,3 +141,22 @@ row (no transfer path yields `AccountError::Server` any more:
 failed and not offline; Blocked/SyncNow are what the full account used
 to mask.
 - 2026-10-09 lead: review round 1, exit back, 1 finding (minor: the Boundary "a storage fault inside the read still ends the pass with an error" has no test; the reviewer's 30-line probe pins it) and 1 nit (a stray line in application-api.md), no signal; the reviewer ran every probe.
+
+### Answers to review round 1 (executor)
+
+1. Fixed. S5
+   `a_storage_read_whose_figure_cannot_be_saved_ends_the_pass_in_an_error`
+   (`keepclone-sync/tests/attachments.rs`): a 507 on an empty-room
+   account, the steps driven by hand against the fake server, and just
+   before the `/account/storage` answer `refuse_writes(path, Update,
+   "sync_cursor", None)`; it expects `Err(SyncError::Storage(..))`
+   naming `REFUSAL`. The reviewer's m9 (`let _ =` on the transaction,
+   `Ok(())` returned) over the full suite: S5 the only failure
+   (`B099-m9.txt`); restored. 20 runs green (`B099-r1-repeat20.txt`).
+2. Fixed: the paragraph rewrapped, in the same commit.
+
+Commit `d56531b7` (test(sync), B099 named in the body, no Closes
+footer). Gates on it: fmt clean, clippy clean, `cargo test
+--no-fail-fast` 1608 passed, 0 failed, 57 ignored (`B099-r1-test.txt`),
+`cairn adr check` and `arch check` no findings, the three awk lines no
+output (`B099-r1-*.txt`).

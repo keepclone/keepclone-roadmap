@@ -1,10 +1,10 @@
 # B099 result
 
 Branch `fix/B099-unexpected-storage-answer-fails-the-run`, cut from
-`2c8dc2aa`, tip `77b0c679d7e749851b3d7d12e12b6efdf3ee0f5f`.
+`2c8dc2aa`, tip `d56531b7761241027f8903159f2d54feac372daa`.
 
 Taken over by the lead: `roady task ready`, `roady task start`, the
-commits (permission passed for the task branch; three commits, made
+commits (permission passed for the task branch; four commits, made
 here), and `roady task review` (not run here).
 
 ## Commit
@@ -12,6 +12,7 @@ here), and `roady task review` (not run here).
 Committed on the branch, as the lead asked:
 
 ```text
+d56531b7 test(sync): pin that a storage read this device cannot save still errs   (review round 1)
 77b0c679 test(core): say what the large test picture is for now
 7ab9f53a fix(sync): let the transfer go on when the storage read answers oddly   (Closes B099)
 a3dda919 test(core): let a test make this device's storage refuse a write
@@ -33,7 +34,8 @@ a3dda919 test(core): let a test make this device's storage refuse a write
   tables by assertion. Included by `#[path]` into both test supports;
   the core's gains `TwoDevices::shell_over_a_file`.
 - B092's refused-transfer tests move onto the fault; one new test shows
-  a picture that landed before a fault is still announced.
+  a picture that landed before a fault is still announced, and one
+  shows a storage fault inside the read still ends the pass in an error.
 
 Where to look first: `push.rs` (the rule), `storage_fault.rs`, the
 "a refused transfer" section of `keepclone-core/tests/application_sync.rs`.
@@ -50,7 +52,12 @@ Where to look first: `push.rs` (the rule), `storage_fault.rs`, the
    (the queued deltas go as one checkpoint, state stays `Full`) and S3
    `a_baseline_read_answered_with_an_unread_status_ends_the_pass_as_usual`
    (`Completed`, `Full`, the delta queued), both in `server_states.rs`.
-   Mutation 1 (the base rule back) turns S1 to S3 red.
+   Mutation 1 (the base rule back) turns S1 to S3 red. The Boundary that
+   a storage fault inside the read still errs: S5
+   `a_storage_read_whose_figure_cannot_be_saved_ends_the_pass_in_an_error`
+   (`Err(SyncError::Storage(..))` when the cursor write is refused), red
+   alone over the full suite under mutation 9 (the write's error
+   swallowed).
 2. **A local storage fault still ends a transfer `Refused`, failed, not
    offline.** C6 `a_transfer_refused_with_an_error_is_a_failed_attempt`:
    `PassFinished { Refused }`, then `assert_a_failed_attempt` (failed,
@@ -68,7 +75,7 @@ Where to look first: `push.rs` (the rule), `storage_fault.rs`, the
    refused-transfer paragraph and the "transfer ends" table), and the
    doc on `Account::transfer_pass` say the new behaviour.
 5. **No message, binding or migration change; gates clean.**
-   `git diff --stat 2c8dc2aa..77b0c679` touches only `core/crates/*`
+   `git diff --stat 2c8dc2aa..d56531b7` touches only `core/crates/*`
    and `core/doc/architecture/*`; nothing under `core/bindings`,
    `mobile/`, a migration, or `keepclone-storage/src`. Gates below.
 
@@ -82,7 +89,7 @@ core/crates/keepclone-storage/tests/support/storage_fault.rs: new, the fault
 core/crates/keepclone-sync/tests/support/mod.rs: includes the fault
 core/crates/keepclone-core/tests/support/two_devices.rs: includes the
   fault; shell_over_a_file
-core/crates/keepclone-sync/tests/attachments.rs: S1; S4 on the fault
+core/crates/keepclone-sync/tests/attachments.rs: S1, S5; S4 on the fault
 core/crates/keepclone-sync/tests/server_states.rs: S2, S3
 core/crates/keepclone-core/tests/application_sync.rs: C1 to C6 on the
   fault, C7
@@ -93,18 +100,19 @@ core/doc/architecture/sync.md, attachments.md, application-api.md: docs
 
 All with `CARGO_TARGET_DIR={keepclone}/agent2/core/target`,
 sources touched first; outputs in the lead's scratchpad, prefixed `B099-`.
+On the tip `d56531b7`:
 
 ```yaml
-cargo fmt --check: clean (B099-fmt.txt), and again after the third commit
-cargo clippy --all-targets -- -D warnings: clean (B099-clippy.txt)
-cargo test --no-fail-fast: 1607 passed, 0 failed, 57 ignored
-  (B099-test.txt); main 1603/57, plus S1, S2, S3, C7
-cairn adr check: no findings (B099-adr.txt)
-cairn arch check: no findings (B099-arch.txt)
-model gate, the three awk lines: no output (B099-awk1..3.txt)
+cargo fmt --check: clean (B099-r1-fmt.txt)
+cargo clippy --all-targets -- -D warnings: clean (B099-r1-clippy.txt)
+cargo test --no-fail-fast: 1608 passed, 0 failed, 57 ignored
+  (B099-r1-test.txt); main 1603/57, plus S1, S2, S3, S5, C7
+cairn adr check: no findings (B099-r1-adr.txt)
+cairn arch check: no findings (B099-r1-arch.txt)
+model gate, the three awk lines: no output (B099-r1-awk1..3.txt)
 twenty runs of the new and moved tests (random ids and addresses):
-  20/20 green (B099-repeat20.txt)
-mutations: eight, each red as listed in 40-log.md (B099-m1..8.txt)
+  20/20 green (B099-repeat20.txt; S5: B099-r1-repeat20.txt)
+mutations: nine, each red as listed in 40-log.md (B099-m1..9.txt)
 ```
 
 No device check: core only, as the plan says.
@@ -116,6 +124,4 @@ test support, not a command (T101's file).
 
 ## Follow-up
 
-None filed. Noticed: no test pins that a storage fault inside the
-storage read itself still ends the pass with an error (the rule keeps
-it; the plan names no claim for it).
+None.
