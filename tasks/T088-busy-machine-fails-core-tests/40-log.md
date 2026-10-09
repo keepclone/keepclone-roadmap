@@ -76,3 +76,51 @@ pins are green, so this is the load failure the task moves out of the
 gate, now met where V7's advice applies. Not loosened (Risks). In
 release a tick of the guard's setup is about 1 ms and each window five
 ticks, so one stall of a millisecond decides the ratio.
+
+## Review round 1, 2026-10-09
+
+Reviewer, fresh context, own worktree at `56c0539d` (base `eb990918`).
+Outputs in the reviewer's scratchpad, prefixed `T088-review-`.
+
+```yaml
+diff: three files; two #[ignore] attributes, comments, the two toolbox
+  rows, two application-api.md passages. Bounds, WINDOW, MARKS,
+  STROKES, STROKES_PER_TICK, setups, the reopen guard (1.3, its reason)
+  unchanged. No production code; application_sync.rs, account_sync.rs,
+  engine.rs, request_bounds.rs untouched. No line over 80 columns.
+gate (load 10.0 before, 13.9 after):
+  cargo test --no-fail-fast: 1579 passed, 0 failed, 57 ignored
+  fmt --check, clippy --all-targets -D warnings: clean
+  cairn adr check, cairn arch check: no findings; T115 awk lines: empty
+guards by name, release, --ignored (load 10.9 before, 9.1 after):
+  tick: 1.15 -> 1.18 ms, ratio 1.03, passed
+  count: 60 -> 62 us, ratio 1.03, passed
+mutations, pins over application_index, application_sync, account_sync:
+  count walk kept None (engine.rs): a_steady_keystroke_decodes_no_note_row
+    2 vs 0; also both application tick pins and two picture pins
+  transfer walk kept None (transfer.rs): all three tick pins, [1,1], 1, 1
+  kept_copy_of answers None (seal.rs): all three tick pins, [1,1], 1, 1
+  kept_note_is_current answers false (engine.rs): all three, [8,8], 14, 15
+  each reverted; git status empty after
+the guards under the same mutations (load 7-21):
+  count guard, release, count walk kept None: 13.83x, red
+  tick guard, transfer walk kept None: release 1.39 (green), debug 1.12
+    (green)
+  tick guard, kept_note_is_current false: release 1.20 (green), debug
+    1.25 (green)
+```
+
+Finding (low): `doc/toolbox.md:330` says a test "that counts the note
+rows decoded" holds each guard's claim. The reopen guard's pin,
+`reopened_for_editing.rs`, counts pieces a keystroke adds, not note
+rows decoded. The module comment's "counts work rather than time" is
+true for all three.
+
+Signal: the tick guard did not go red, in release or in debug, with
+the open note decoded once or eight times a tick. It fails on a busy
+host and passes the regression it names; the decode pins are what
+hold the claim. Cost that grows without a decode (the row read and the
+byte compare against the kept copy, the store's export) is held by no
+ordinary test; the plan's Risks accept it.
+
+Exit: back for the one phrase, and the signal to the lead.
