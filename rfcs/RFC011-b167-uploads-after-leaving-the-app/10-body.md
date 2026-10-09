@@ -21,7 +21,10 @@ run B (Settings in front):
 ```
 
 Before B167 the call was dropped at Home; B167 keeps it, so the core's
-part holds; Android's part does not. The whole record is in B167's
+part holds; Android's part does not. The readings (the netpolicy
+block, the freeze, the kill) come from one emulator image under heavy
+host load, not from a phone; a phone's battery settings may differ,
+and nothing about them is measured. The whole record is in B167's
 50-result.md ("Device check") and `artifacts-b7ca4469/` in its task
 directory.
 
@@ -35,8 +38,17 @@ it costs the strong form of the biometric lock permanently. A sealed
 picture's upload needs only the device token and the sealed bytes, not
 the account key, so that reason does not reach option c; the other
 reasons (a device that never comes back hears nothing) are about
-deletions, not uploads. ADR-0038 rejected handing sync to the OS
-scheduler because ADR-0021 stands.
+deletions, not uploads. ADR-0014 section 7 says leaving the foreground
+starts no transfer and waits for none. ADR-0038 rejected handing sync
+to the OS scheduler because ADR-0021 stands.
+
+Option c has one shape here, after the engineering review: the shell
+holds the process and its network while the core's own pass sends, so
+every answer to an upload (507, 413, 410, 400) stays in the core
+(principle P001) and nothing is uploaded twice. The other shape, a job
+that uploads by itself with the sealed bytes and the device token, is
+not offered: it moves those answers out of the core and adds a second
+path to reconcile.
 
 # Discussion
 
@@ -47,9 +59,12 @@ B213; it does not answer the Goal on its own. c is the only option that
 meets the Goal, at the cost of a permission, a notification and a
 second upload path.
 
-If c is chosen, B167's kept call still lands (it is correct and
-harmless), B167 is re-scoped to what it built, and the platform job is
-a new task with its own ADR-0021 revision drafted in it. If a or b,
+If c is chosen, B167's kept call still lands (it is correct, and the
+`away` state it adds to the transfer is where the held process ends
+its wait), B167 is re-scoped to what it built, and the platform job
+is a new task that drafts the ADR-0021 and ADR-0014 revisions, says
+what the notification says and shows on a failure, and names the
+fallback below Android 14. If a or b,
 B167's Goal and acceptance criteria are narrowed by task-update and
 the task lands as built, with the sentence a asks for.
 
