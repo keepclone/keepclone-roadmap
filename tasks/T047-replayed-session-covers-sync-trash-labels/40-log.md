@@ -70,3 +70,32 @@ Finding (not fixed, outside the Boundaries): the core answers an empty
 body line as `spans: []`; `lineSaying('')` and `noteSaying('')` in
 `note_fixture.dart` build it as one empty span. Seen in the trash walk's
 `trashedNote`.
+
+- 2026-10-09 lead: review round 1 at 497a0510, exit accept with 2 small findings and 3 nits, no RFC; the reviewer ran every probe itself and wrote nothing in the store (its findings are in the lead's brief for round 2). The lead sends it back for one round: the two findings (the no-secret and no-bytes tests look at command and reply but not at events; the replaying fake sends a pass's events before the reply while the real binding sends them after) are small, in files the task touches and inside its Boundaries, so they are fixed in the task.
+
+## Review round 1 (answered at tip 75323eef, amended into the one commit)
+
+- No-secret and no-bytes looked only at command and reply. Both now go
+  through `Step::values`: command, reply, `events` and `eventsAfterReply`
+  (the holes test too). A planted `"bytes": [1], "secret": "s"` failed
+  both tests, once in a trash `events` entry and once in a pictures
+  `eventsAfterReply` entry. Both plants were removed.
+- The fake sent a pass's events before its reply. The binding sends
+  what `serve` raised before the reply and what each arrival raised
+  after it (`actor.rs` Dispatch and Arrived). So a step now records the
+  two apart: the replay keeps `dispatch`'s events in `events` and the
+  drained calls' events in `eventsAfterReply`. The four pass steps
+  (sync 2 and 6, pictures 2 and 4) split as one `statusChanged` before
+  the reply and the rest after it. The fake raises `eventsAfterReply`
+  on a `Timer.run` after the reply completes. A first version used the
+  reply future's `then`, and its order test also passed against the old
+  order: a broadcast stream hands over one event per microtask,
+  interleaved with the caller resuming. With the timer, the test fails
+  against the old order (`Expected [statusChanged]`, actual all five).
+- Nits: pictures step 3's `what` now says the device lacks the bytes
+  while the account holds them (hence `delivered`). The checklist walk
+  gained step 13, `marksOnPlainText`: `marksOn` over the first row,
+  answered all false. The screen test answers `MarksOn` with it instead
+  of the typing walk's bold word. The result now says the typing diff
+  rewords the `about` lines.
+- Rerun: core 1757 passed, mobile 2078 passed, the rest clean.
