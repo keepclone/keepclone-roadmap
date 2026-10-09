@@ -1,0 +1,3 @@
+# Log
+
+- 2026-10-09 lead: prepared; the preparer reported signal S1, "which should win when one device renames a label and another trashes it at the same time?" (ADR-0018 names no winner; the code appears to let the trash win and lose the typed name on both devices). Lead's handling: not decided and no RFC yet; V2 stands (the tests pin no winner for rename vs rename and rename vs trash, only that both devices converge on one whole entry), and no sentence naming a winner goes into account-records.md. What the tests show the code does is written in the result for the maintainer; whether that is the wanted rule is their question, raised in the kickoff. Readied; core slot after T036 and T038.

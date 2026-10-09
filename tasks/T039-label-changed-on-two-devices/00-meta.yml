@@ -1,0 +1,20 @@
+id: T039
+title: "Test what the app is told when two devices change a label at once"
+status: ready
+epic: E08
+milestone: v2.1
+abstract: >-
+  No test of the core's commands has two devices change the same label before either has seen the other's change, for four races: a rename against a rename, a rename against a move to the trash, a rename against a delete for good, and a move to the trash against a note gaining the label. These are the cases where a name a person typed can be lost or a deleted one can come back, and what the app then reads back (the label list, the chips on the notes that carry the label, and whether it is told the labels moved) is untested.
+components:
+  - core
+depends_on: []
+impact: 4
+confidence: 7
+ease: 7
+ICE: 196
+evidence_confidence: 8
+consistency: 8
+created: 2026-09-21
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in the code, ADR-0018/ADR-0040 and the existing tests; which races are covered and by which task is known. Six defaults are open to veto, and S1 (which of a rename and a concurrent trash should win) is with the lead; the plan pins only the documented claim, so neither moves the scope. The maintainer reading the veto table and answering S1 would raise it to 5.
