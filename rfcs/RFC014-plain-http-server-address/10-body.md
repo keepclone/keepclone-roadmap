@@ -84,3 +84,104 @@ the simpler rule.
   then also depends on the core follow-up that gives the verdict.
 
 # Reviews
+
+### user (agent) 2026-10-09
+
+1. What the person sees.
+   - a: `http://192.168.1.10:8080` is refused with a sentence and no way
+     past. To use the default stack they must set up a TLS proxy and
+     install its certificate authority on the phone first. A Tailscale
+     or WireGuard user must do the same, although their link is
+     already encrypted.
+   - b: every http:// address joins. A public host shows the caution
+     with new words (the key and token go in clear; a holder can
+     delete every note); a private one shows a shorter form.
+   - c: `http://notes.example.com` is refused with "use https:// for
+     this address"; `http://192.168.1.10:8080` joins with one line
+     that the link is not encrypted. A bare public name is completed
+     to https://, a private address is offered http://, shown first.
+2. No option loses or brings back a note by itself. The loss comes
+   through a stolen token or key: a listener can purge every record,
+   so every note is gone on every device for good, delete pictures,
+   and replace the keyring so the recovery code no longer joins a new
+   device. Under b anyone on the path to the server can do this,
+   internet included. Under c only someone on the same LAN, or on a
+   network the phone is carried to that answers at the same private
+   address. Under a nobody can. Offline does not protect: a device
+   applies the purge the next time it syncs.
+3. Under c the state is shown once, at the connect screen; after that
+   nothing on the sync status says the link is unencrypted. A refusal
+   at join says what to do (use https://). One case is not covered by
+   the RFC: a saved name that later resolves to a public address is
+   refused by the core on a request. If that comes back as an
+   ordinary `Unreachable`, the app shows it as offline, which is a
+   normal state here, and the person never learns why sync stopped.
+   The follow-up has to show it as a refusal with its sentence.
+4. Keep never asks a person anything about servers. a asks the most,
+   and the work is outside the app (a proxy, a certificate, a CA on
+   the phone). b asks the person to weigh a permanent loss from one
+   line of text. c asks the least: it decides for them on the
+   internet and leaves one line on their own network. Nothing in c is
+   done behind their back, as long as the completion is shown and not
+   applied silently, which the RFC says.
+5. Keep has no server setting; every request goes to Google over TLS,
+   so a Keep user's credentials never cross any network in clear.
+   Option a matches that outcome; c does not on the LAN. A self-hoster
+   on the default stack would want c's difference: their notes sync
+   today rather than after a TLS setup, and the exposure is limited to
+   their own network and the roaming case, which the line under the
+   field must name.
+
+### engineering (agent) 2026-10-09
+
+1. Records, all options: a new ADR that refines ADR-0042 and derives
+   from ADR-0001; `doc/security.md` gains a network adversary. The
+   server wire contract changes under none.
+   - a: core `sync` slice (`http/native.rs`: `https_only` plus a
+     debug-build exception), mobile `auth` (refusal, hint),
+     `golden_path_check.py`.
+   - b: mobile `auth` only (the caution's words; 100.64/10 as local).
+   - c: core `sync` (the check where the connection is made, and the
+     redirect policy), the `Http` port's failure type (`Unreachable`
+     has only `BeforeHeaders`/`AfterHeaders`, so a refusal by rule
+     needs its own variant, and every match on it changes), core
+     `application` (a typed refusal at enrolment, a verdict command),
+     `bindings-flutter`, mobile `auth`. The check lands in
+     `core/crates/keepclone-sync/**`, which ADR-0042 binds; ADR-0042
+     is not edited.
+2. Yes for the phone: c puts the rule in the core (P001) and leaves the
+   shell the sentence and the field. Two gaps. The browser's adapter
+   (F099) will fill the `Http` port from `fetch`, which never exposes
+   the resolved address, so "the core judges the resolved address"
+   cannot hold there; the ADR has to say what the browser does instead
+   (the typed text, or the browser's own mixed-content refusal). And
+   `server_address.dart`'s `isLocalHost` is a second definition of
+   "private" in Dart; under c it should give way to the core's verdict
+   so there is one.
+3. c ripples through four layers (adapter, port type, application
+   commands, shell), each change small; a is one builder call and a
+   debug exception. No new crate should be needed. Two traps in
+   building c, both unstated in the RFC: `reqwest`'s resolver hook
+   sees neither the scheme nor an IP literal (unverified against
+   reqwest 0.13), so the likely shape is a second client for http://
+   with a filtering resolver, a literal check and a redirect policy
+   that refuses a move to http://; and a check that resolves the name
+   separately before sending is not enough, because the client
+   resolves again and the second answer can differ. A name with both
+   private and public addresses must be filtered, not judged by its
+   first answer.
+4. On the host, no device: a table test of the classifier (each range,
+   100.64/10, IPv6 `fc00::/7` and `fe80::/10`, a public address); an
+   adapter test with a fake resolver mapping a name to `203.0.113.4`
+   that is refused with no connection made; a name mapped to
+   `127.0.0.1` that reaches the fake server; a local server answering
+   302 to `http://203.0.113.4`, refused. Not on the host: whether the
+   phone's resolver answers a `.local` name at all, which nobody has
+   measured; if it does not, `.local` never reaches the check.
+5. To document: the ADR says why the line is the kind of network and
+   not the scheme, and names the roaming case as a cost accepted;
+   `security.md` the network adversary; a trap on `native.rs` that the
+   check runs on the connected address, never the typed host or a
+   separate lookup; the operator docs what the app accepts. Going back
+   is cheap: c to a tightens one rule, c to b removes the check, and
+   nothing has shipped, so no saved address needs migrating.

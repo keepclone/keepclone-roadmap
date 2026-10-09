@@ -93,7 +93,10 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-09
+    comment: |
+      c keeps the default stack syncing on a home network and refuses the one case where every credential crosses the internet in clear; a would demand a TLS proxy and a CA on the phone first. The roaming hole stays, so the line must say a token holder can delete every note, and an address the core refuses must show as refused, not as offline.
   - perspective: engineering
     kind: agent
     role: optional
