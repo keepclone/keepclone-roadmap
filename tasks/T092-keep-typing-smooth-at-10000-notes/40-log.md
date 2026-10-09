@@ -264,3 +264,43 @@ B183's trash walk is untouched (no trash file in the diff).
   `.rs`: fmt and clippy clean; `cairn adr check` and `cairn arch check`
   no findings; the three awk lines print nothing. Tests not rerun (no
   code changed).
+
+## Review, round 2 (2026-10-09, reviewer under the lead, at 3485b48c)
+
+Exit: back, for two comments. The narration finding is closed.
+
+- Closed. `git diff 50038e47..3485b48c` changes only comments in the
+  three `.rs` files and the six narration places in
+  `application-api.md`. A grep of every added line of `7284e180..3485b48c`
+  for before, no longer, now, used to, was, were, previously and instead
+  finds only text about what the code does when it runs.
+- Gate on the tip: fmt and clippy clean; `cairn arch check` and
+  `cairn adr check` no findings; the three awk lines print nothing.
+  I agree that a full `cargo test` and the browser check are not needed
+  for comment-only changes.
+- Finding (low): the two `CROSS JOIN` comments contradict a measurement
+  with the SQLite the core bundles (libsqlite3-sys 0.38.2). I put each
+  query back to a plain JOIN in turn (probe, restored) and ran
+  `what_a_view_costs_at_scale` in release at load 6.6-7.3. At 10,000
+  notes, steady Edit and Status (ms), nothing owed / one owed:
+
+  ```yaml
+  tip, both CROSS JOIN, round 1 (load 5.7): Edit 3.34 / 3.16
+                                            Status 1.95 / 2.10
+  count (blobs.rs) as plain JOIN:           Edit 6.27 / 6.23
+                                            Status 4.56 / 4.74
+  misses (changed_records.rs) as JOIN:      Edit 6.66 / 9.26
+                                            Status 5.61 / 7.23
+  ```
+
+  - `blobs.rs:668-670` says the count took 5.7 ms with a plain JOIN. I
+    measure about 3 ms. The log's "5.7 and 3 ms" lists the misses
+    query first, so 5.7 is that query's figure.
+  - `changed_records.rs:150-152` says a plain JOIN "also chose" this
+    order. That holds on the sqlite3 3.37.2 CLI. With the bundled
+    SQLite a plain JOIN adds 3.5-6 ms a keystroke, so it did not choose
+    this order.
+
+  Fix: give each comment its own figure, and say that the bundled
+  SQLite picked the other order for `misses`.
+- 2026-10-09 lead: review round 2, exit back, 1 finding (low: the two CROSS JOIN comments do not match the bundled SQLite; the reviewer measured each plain JOIN), narration closed.
