@@ -102,3 +102,5 @@ None filed. `B044`'s preparation has to place the picker for a row too
 
 # Noticed
 - mobile/doc/architecture/editor.md, the # picker paragraph: one line left unwrapped at 94 characters (reviewer, nit; left as is, not re-reviewed).
+
+Tip after the rebase onto 1b7450d6: `3d04d23a` (the same change; the frames were drawn at `11197839`).
