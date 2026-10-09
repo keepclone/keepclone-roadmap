@@ -1,6 +1,6 @@
 id: B172
 title: "Stop the sync screen counting a deleted picture as still to come"
-status: ready
+status: in-progress
 epic: E01
 milestone: v2.1
 abstract: >-
