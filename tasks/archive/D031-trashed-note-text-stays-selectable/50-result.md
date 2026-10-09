@@ -117,3 +117,6 @@ None.
 
 - ADR-0024 (line 320) still calls a quarantined note "a frozen note";
   it is a record outside this task's lines.
+- The comment on `_Trashed` in the test (around :147) still says "and the commands it took", though no check reads those commands now (reviewer's nit, not changed after the review).
+
+Rebased by the lead onto a84dd2ea with no conflict; the accepted tip is `fee5867e` (the same change as `73030dee`); format, analyze, 2139 tests and the architecture check were rerun clean on it.

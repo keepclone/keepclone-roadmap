@@ -103,3 +103,23 @@ Finding 1, fixed:
   fails at Copy. Every probe reverted.
 - Gate clean (format, analyze, 2138 tests, `cairn arch check`).
   Amended into the one commit: tip 73030dee.
+
+### Reviewer, round 2 re-check (2026-10-10, at 73030dee)
+
+Exit: accept. Finding 1 is closed by the commands that showed it.
+
+- I re-ran the probes with the body field set `readOnly: false`. With
+  the keyboard check removed, "in the body" fails at
+  `_checkTheToolbarOffersNoCutOrPaste` (test file :99): 'Found 1
+  widget with text "Cut"'. With the Cut check removed as well, it fails
+  at Paste: 'Found 1 widget with text "Paste"'. Both probes reverted.
+- `git diff --stat 9436ff80..73030dee` touches only the test file,
+  `doc/differences-from-keep.md` and `mobile/doc/architecture/editor.md`.
+  The doc pages are the same as at 9ad8bd1b.
+- Gate: `fvm dart format .` 248 files, 0 changed; `fvm flutter analyze`
+  "No issues found!"; `fvm flutter test` +2138 "All tests passed!";
+  `cairn arch check` "no findings".
+- Noticed: the comment on `_Trashed` (test file :147) still says "and
+  the commands it took". No check reads those commands now.
+
+- 2026-10-10 lead: review round 2 at 73030dee, exit accept, 0 blocking findings, 1 nit (in the result's Noticed), no RFC; the reviewer ran every probe itself. Then rebased by the lead onto a84dd2ea (D015, list files only) with no conflict; the tip is fee5867e. The lead reran format, analyze, the mobile suite (2139 passed) and the architecture check from agent1; no new review. Accepted at fee5867e.
