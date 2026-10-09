@@ -1,0 +1,29 @@
+id: B164
+title: "Stop a picture upload hanging for minutes after the phone changes network"
+status: ready
+epic: E01
+milestone: v2.1
+abstract: >-
+  When the phone changes network, the next picture upload can go out on a
+  connection that has silently died. F150 read that the app then waits up to
+  about 11 minutes for 10 MiB; on Android the HTTP library already ends such
+  a connection after 30 s, by a default nobody set, tested or described. The
+  task pins that limit in the core's figures, tests it, corrects the doc and
+  measures it once on the emulator.
+components:
+  - core
+depends_on:
+  - F150
+impact: 3
+confidence: 7
+ease: 8
+ICE: 168
+evidence_confidence: 4
+consistency: 6
+derives_from:
+  - ADR-0038
+created: 2026-09-26
+updated: 2026-10-09
+ai_confidence: 4
+ai_confidence_reason: >-
+  Prepared under a lead at 5c730846 against native.rs, ports.rs, request_bounds.rs, sync.md's bounds trap and reqwest 0.13.5's source, with a host probe of the kernel limit; the shape, the 30 s figure, iOS and the browser left out, keeping the task and the emulator run are defaults under "Open to veto" in 30-plan.md. The maintainer reading that list, and the emulator run, make it a 5.
