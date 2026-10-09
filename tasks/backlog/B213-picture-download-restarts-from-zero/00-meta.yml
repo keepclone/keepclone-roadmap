@@ -1,17 +1,36 @@
 id: B213
 title: "Let a large picture arrive on a link that drops before it finishes"
 status: backlog
-epic:
+epic: E01
 milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+abstract: >-
+  When the connection drops partway through a picture download, every byte
+  already received is thrown away and the next try starts from zero. On a
+  link that drops more often than the picture takes to download, that
+  picture never arrives on this device: a 5 MB photo at 50 kB/s takes
+  about 100 s, so on a link that drops every minute each try ends with
+  about 3 MB received and discarded. A person on a train or at the edge of
+  coverage sees the picture's space empty for good, though the other
+  device uploaded it.
+components:
+  - core
+  - backend
+depends_on:
+  - B166
+impact: 4
+confidence: 6
+ease: 4
+ICE: 96
+evidence_confidence: 7
+consistency: 8
+derives_from:
+  - ADR-0014
 created: 2026-10-09
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The mechanism is read in the code at main 5c730846 (native.rs reads the
+  body whole, the port carries no partial bytes, the backend returns a
+  ByteArray and so ignores Range). Three open questions can still move
+  the shape: where partial bytes are kept, how a ranged answer is checked,
+  and whether a drop that made progress keeps today's put-off. Answering
+  them in preparation makes it a 4.
