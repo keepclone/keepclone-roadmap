@@ -42,3 +42,30 @@
 - 2026-10-09 lead: executor tip 9d1ee67d over 42c76bb0; rebased onto b2d52235 (main after T063) with no conflict, tip 68d04e7f; reviewed at 68d04e7f.
 
 - 2026-10-09 lead, review round 1: exit accept, 0 blocking findings, 5 non-blocking, no RFC; the reviewer ran every probe itself. The lead sends finding 1 back as a fold-in (a held failing answer is reported as uncaught while held) with a test of the fake that also guards the selective release (finding 2), and allows a doc-comment-only edit to fake_core_client.dart (finding 4) as a keep-docs-true exception to the Boundary, lead's decision.
+
+## Review round 1
+
+The lead rebased the branch onto b2d52235 (main after T063) with no
+conflict; the reviewed tip is 68d04e7f. Fixes in a second commit,
+599210f4.
+
+- Finding (a held answer that fails is reported as uncaught while it
+  is held): fixed. `send` calls `ignore()` on the reply at once, so
+  the zone does not see the failure as unhandled. The future the
+  caller gets still fails on release. The class doc says what happens
+  to a failed held answer.
+- The fake's own tests: put in `test/core/withholding_core_test.dart`,
+  not beside the fake. mobile/CLAUDE.md does not say where a test of
+  test support goes. `test/core/` is where `golden_path_test.dart`
+  already tests `test/support/golden_path.dart`, and the core slice's
+  page calls `test/core/` "what this slice claims". Four tests: a
+  failed answer, `letThrough(which)`, `releaseOldest()`, `release()`.
+  Each of the first three fails against its mutation: no `ignore()`
+  ("Bad state: gone" reported as uncaught), `letThrough` ignoring
+  `which`, `releaseOldest` releasing the newest.
+- Exception to the Boundary on `fake_core_client.dart`, allowed by the
+  lead: only its doc comment changed. It called itself "the one shared
+  fake in this tree"; it now names the harness and `WithholdingCore`
+  as part of the same exception, as mobile/CLAUDE.md does.
+
+- 2026-10-09 lead: round-2 executor tip 599210f4 over b2d52235; rebased onto 1f65aa71 (main after B061) with no conflict, tip 7d57e193 (two commits); reviewed at 7d57e193.

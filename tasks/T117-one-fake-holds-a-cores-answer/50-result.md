@@ -3,7 +3,9 @@
 ## Commit
 
 Committed on `test/T117-one-fake-holds-a-cores-answer` (the lead's
-brief gave permission), one commit over `42c76bb0`:
+brief gave permission), rebased by the lead onto `b2d52235`. Tip
+`599210f4`; two commits: `68d04e7f` (reviewed) and the review round 1
+fixes.
 
 ```text
 test(mobile): hold a core's answer in tests through one shared fake
@@ -16,6 +18,19 @@ beside the shared fake. copy_notice_test keeps _HeldReply, which holds
 one command once.
 
 Closes T117
+```
+
+```text
+test(mobile): keep a held failed answer from the test runner
+
+A held reply that failed was reported as an uncaught error while it
+was still held, since nothing listened to it until the gate opened.
+It is now marked handled at once and reaches the caller on release.
+The fake gets its own tests, which also pin that letThrough hands
+over only what it picks and releaseOldest the oldest answer.
+FakeCoreClient's comment no longer calls itself the one shared fake.
+
+Review round 1 of T117.
 ```
 
 Steps the lead's brief took over from the skill:
@@ -32,7 +47,9 @@ Steps the lead's brief took over from the skill:
 `CoreClient` over any other that sends each command on at once and
 holds the answer when its settable `withholds` predicate picks the
 command. `letThrough([which])`, `releaseOldest()` and `release()` hand
-answers over; `holding` counts them. 21 of the 22 decorators in the
+answers over; `holding` counts them. A held answer that fails reaches
+the caller on release and never the test runner while it is held.
+`test/core/withholding_core_test.dart` tests the fake itself. 21 of the 22 decorators in the
 inventory are replaced by it. Test titles, assertions and expected
 values are unchanged; only the arrangement changed: which class is
 built, and which call lets an answer through.
@@ -67,6 +84,11 @@ Where to look:
       (note_pictures_test) delays the send itself, the bridge's order;
       _HeldStart (phase_route_test) is a whole fake; _Silent
       (open_notes_view_test) never answers"
+    - "test/core/withholding_core_test.dart, 4 tests. Each of the
+      first three fails against one mutation of the fake: without the
+      reply's ignore() ('Bad state: gone' reported as uncaught), with
+      letThrough ignoring which, with releaseOldest releasing the
+      newest"
   showed: met
 
 - criterion: No test changes what it asserts
@@ -79,7 +101,8 @@ Where to look:
     - "check( and expect( counted per changed file, base against
       branch: equal in every changed file"
     - "`fvm flutter test --reporter json` on 42c76bb0 and on the
-      branch: the same 1960 tests by file and name, every one success
+      branch's first commit (before the rebase): the same 1960 tests by
+      file and name, every one success
       on both (`diff` of the two sorted lists is empty)"
   showed: met
 
@@ -93,8 +116,8 @@ Where to look:
 
 - criterion: cd mobile && fvm flutter analyze and fvm flutter test are clean
   evidence: >-
-    analyze: "No issues found!"; test: "+1960: All tests passed!", on
-    the commit
+    analyze: "No issues found!"; test: "+1973: All tests passed!", at
+    599210f4, the fake's 4 new tests among them
   showed: met
 ```
 
@@ -102,6 +125,10 @@ Where to look:
 
 ```yaml
 mobile/test/support/withholding_core.dart: new; the shared holding fake
+mobile/test/core/withholding_core_test.dart: new; the fake's own tests
+mobile/test/support/fake_core_client.dart: doc comment only (the lead
+  allowed this exception to the Boundary); it no longer calls itself
+  the one shared fake
 mobile/test/notes/list/:
   notes_list_drag_test, trash_view_test, notes_list_label_test,
   notes_list_selection_test: the copied _Withholding replaced
@@ -140,9 +167,9 @@ mobile/doc/slices/core/core.md, mobile/doc/architecture.md: the
 ## Tests
 
 ```yaml
-cd mobile && fvm dart format .:      226 files, 0 changed
+cd mobile && fvm dart format .:      233 files, 0 changed (at 599210f4)
 cd mobile && fvm flutter analyze:    No issues found!
-cd mobile && fvm flutter test:       +1960: All tests passed! (1960 on the base too)
+cd mobile && fvm flutter test:       +1973: All tests passed!
 cairn arch check (repository root):  no findings
 by hand or on a device:              none; test-only change
 ```
@@ -151,10 +178,9 @@ by hand or on a device:              none; test-only change
 
 Updated: `mobile/CLAUDE.md` (the testing rule),
 `mobile/doc/slices/core/core.md` and `mobile/doc/architecture.md`
-(what `test/support/` holds). Left alone: `FakeCoreClient`'s doc
-comment, which still calls it the one shared fake. It is a Boundary
-file, and the sentence still holds: `WithholdingCore` decorates that
-fake and does not answer on its own.
+(what `test/support/` holds), and `FakeCoreClient`'s doc comment,
+which named itself the one shared fake (the lead allowed this one
+change to a Boundary file).
 
 ## Follow-up
 
