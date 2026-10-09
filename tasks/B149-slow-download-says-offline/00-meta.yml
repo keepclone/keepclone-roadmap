@@ -1,6 +1,6 @@
 id: B149
 title: "Stop a stalled picture download making the app say it is offline"
-status: ready
+status: in-progress
 epic: E01
 milestone: v2.1
 abstract: >-
