@@ -120,3 +120,5 @@ Noticed: none.
 - _copyFromToolbar skips bringIntoView and clipboardStatus.update, which do not matter for a read-only field (reviewer, nit).
 - The auth.md trap says "a fixed word"; the label is two words (reviewer, nit).
 - Handset steps, from the reviewer: step 1 should say what to record if One UI shows no copy preview; step 3's "if nothing arrives" is really "the older clipboard content comes back"; step 5's long-press selects a word and "repeat 1-4" means the observations; no step covers the keyboard shortcut (needs a hardware keyboard or DeX).
+
+Tip after the lead's rebase onto 26e11664: `4a1dca4d` (the same change as aecfdfa0).
