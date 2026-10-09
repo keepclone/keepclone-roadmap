@@ -6,7 +6,8 @@ On `fix/B166-large-picture-download-slow-link`, from main `e5d8095f`,
 committed under the lead's permission:
 
 ```text
-e32183b3 fix(sync): let a large picture download on a slow link
+e0130df0 fix(sync): let a large picture download on a slow link
+         (amended by the lead after review round 2: two lines rewrapped)
 
 A picture download had 2 minutes for its whole body, so a 10 MiB
 picture under about 85 kB/s, or a 50 MiB one at a raised cap under
@@ -133,7 +134,7 @@ core/doc/architecture/application-api.md: SyncNow's sentence on what a
 ```yaml
 cargo fmt --check: clean
 cargo clippy --all-targets -- -D warnings: clean
-cargo test --no-fail-fast (committed tree, e32183b3): 97 test binaries,
+cargo test --no-fail-fast (committed tree, e32183b3; the reviewer's run at e0130df0 gave the same counts): 97 test binaries,
   1669 passed, 0 failed, 57 ignored (the live tests, run below)
 cargo build --target wasm32-unknown-unknown -p keepclone-wasm: exit 0
 cargo clippy --target wasm32-unknown-unknown -p keepclone-wasm: exit 0

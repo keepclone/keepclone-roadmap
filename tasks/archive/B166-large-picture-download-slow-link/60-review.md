@@ -140,3 +140,69 @@ browser:            no Http adapter in the tree yet; ports.rs compiles
 
 back: findings 1 and 2 are doc sentences inside the task's files. Every
 other criterion is shown; no ADR or written rule is broken.
+
+# B166 review, round 2
+
+Tip reviewed: `e32183b3`, the round-1 commit amended (`9148b6e7` is gone
+from the branch). `git diff 9148b6e7 e32183b3`: transfer.rs,
+tests/attachments.rs, application-api.md, attachments.md; 25 lines in,
+17 out. `messages.rs:132, :229` ("waits twice as long") are B209's, as
+the lead says, and are not a finding here.
+
+```yaml
+- finding: 1, the wait after Sync now
+  closed:  yes
+  by: >
+    attachments.md:762-765 and application-api.md:241-245 now say the
+    longer of twice the stall's cost and twice the last wait, the
+    doubling capped at the hour. That is put_off_stalled's
+    max(min(2 x last, hour), 2 x cost). A probe test (40-minute stall,
+    end_picture_waits, a cheap stall) was not asked 1 s short of 60 min
+    and was asked at 60 min: passed. The probe was then removed.
+    end_picture_waits' doc (transfer.rs:924-927) says the same.
+- finding: 2, "at least the 30 s window"
+  closed:  yes
+  by: >
+    transfer.rs:61-65 and attachments.md:715-719: next to nothing when
+    the server cuts the body, the window when it goes silent, plus how
+    long the picture came before. Matches the round-1 probe
+    (AfterHeaders in 0.8 ms on a short body) and the stops-one-window
+    test.
+- nit: the ragged test comment, tests/attachments.rs:1160-1164
+  closed:  yes
+```
+
+## New in this round
+
+3. `core/crates/keepclone-sync/src/transfer.rs:927` is 99 characters,
+   and the project's limit is 80 (`awk 'length > 80'` on the file
+   prints `927: 99`). The round-2 rewrap of `end_picture_waits`' doc
+   joined "...when that is longer." with the next line of the old
+   paragraph. rustfmt does not wrap comments, so the gate passes. The
+   fix is a reflow of that one paragraph.
+
+Nit: `application-api.md:245-246` leaves "at once" on a short line of
+its own before "and the shell sends".
+
+## Gates at e32183b3
+
+```yaml
+cargo fmt --check:                       clean
+cargo clippy --all-targets -D warnings:  clean
+cargo test --no-fail-fast:               97 binaries, 1669 passed,
+                                         0 failed, 57 ignored
+cairn adr check / cairn arch check:      no findings
+```
+
+## Exit, round 2
+
+back: findings 1 and 2 are closed. Finding 3 is one doc paragraph over
+the 80-character rule. Nothing else is open.
+
+# B166 review, round 3
+
+Tip `e0130df0` (`e32183b3` amended): finding 3 and the "at once" nit
+are closed. No line added since `e5d8095f` is over 80 characters except
+the round-1 link line. Gates: fmt and clippy clean; cargo test: 97
+binaries, 1669 passed, 0 failed, 57 ignored; cairn adr and arch check:
+no findings. Exit: accept.

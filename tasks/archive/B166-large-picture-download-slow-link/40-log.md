@@ -89,3 +89,5 @@ Gates on e32183b3: fmt and clippy clean; `cargo test --no-fail-fast`
 97 binaries, 1669 passed, 0 failed, 57 ignored; `cairn adr check` and
 `cairn arch check` no findings.
 - 2026-10-09 lead, round 2: executor fixed the three findings, amended: tip e32183b3; 1669 passed. messages.rs:132 and :229 carry the same false "waits twice as long" (B209 holds that file; the next message change carries the sentence, noted in B209's log). Same reviewer re-checks at e32183b3.
+- 2026-10-09 lead, round 2: exit back at e32183b3, 1 finding (transfer.rs:927 at 99 characters after the rewrap) and 1 nit (application-api.md:246 reflow); sentences hold against the reviewer's probe; 1669 passed. Lead rewrapped both and amended: tip e0130df0. Same reviewer re-checks at e0130df0.
+- 2026-10-09 lead, round 3: exit accept at e0130df0, 0 findings, 1669 passed. Accept at e0130df0; veto rows 11-13 are the executor's defaults, judged obvious by the reviewer.
