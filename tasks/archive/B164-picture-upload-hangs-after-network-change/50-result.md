@@ -3,14 +3,17 @@
 ## Commit
 
 On branch `fix/B164-picture-upload-hangs-after-network-change`, tip
-`30c05f56`, two commits over base `378ec21f`, committed by the
-executor under the lead's permission:
+`58f8009c`, three commits over base `9f22fa4a` (rebased by the lead from
+`378ec21f`, no conflict), the first two committed by the executor under
+the lead's permission and the third by the lead after the review:
 
 ```text
-a464e15a fix(sync): end an upload on a dead connection by a figure the core owns
+5a8cebc9 fix(sync): end an upload on a dead connection by a figure the core owns
          (ports.rs, native.rs, request_bounds.rs; footer "Closes B164")
-30c05f56 doc(sync): say what ends an upload on a dead pooled connection
+8b0c1bb0 doc(sync): say what ends an upload on a dead pooled connection
          (sync.md; body names B164 without a keyword)
+58f8009c doc(sync): say which bound is the kernel's, and on which systems
+         (sync.md, native.rs; the review's four text nits)
 ```
 
 ## Summary

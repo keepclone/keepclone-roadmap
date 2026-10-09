@@ -128,3 +128,96 @@ it changes nothing a person sees on Android today.
   Closes B164) and 30c05f56 (doc). Branch tip 30c05f56. Not run:
   `roady task review` (the lead's).
 - 2026-10-09 lead: the executor handed back at tip 30c05f56 (gates green, emulator run at the base and the tip in 50-result.md). The maintainer stopped this lead before a reviewer was launched; the task stays in-progress, its worktree and branch kept, for the next lead to run roady task review and a fresh reviewer. Emulator after the run: a debug build of the tip (with an uncommitted log-line probe in its APK), signed in to an account on a gone stack, 3 notes with noise pictures; reverse 8080 and radios on, unrooted, no shaping.
+
+## Review, 2026-10-09
+
+Reviewer at `30c05f56` (detached, own worktree agent2), base
+`378ec21f`. Outputs in the reviewer's scratchpad, prefixed `B164-`.
+
+```yaml
+gates: fmt clean; clippy --all-targets -D warnings clean; cargo test
+  --no-fail-fast 1631 passed, 0 failed, 57 ignored (97 suites); cairn
+  adr check and arch check exit 0. wasm build not rerun
+criteria:
+  AC1 (Linux and Android): shown. Host U1 green. Android, beyond the
+    executor's evidence: request_bounds cross-built (cargo ndk -t
+    x86_64 test --release --no-run) and run on emulator-5554 over adb:
+    11 passed, U1 included. So the core's figure (1 s in WATCHED),
+    not reqwest's 30 s, ends the upload on Android's kernel too
+  AC2: shown. U2 and the growing pair green on host and emulator
+  AC3: shown by the executor's run (base and tip alike, ~30.6-30.7 s
+    against a 257 s grown bound; blob stored whole). Not rerun here;
+    on its own it cannot tell the core's figure from reqwest's default,
+    which the Android U1 run above does
+  AC4: shown. "is not built" at sync.md:1371 on the base, absent at the
+    tip; no other doc says a dead pooled connection waits its grown
+    bound (git grep pooled, "stream. feature", "network change")
+  AC5: shown (gates above)
+mutations, run here, each restored:
+  r-m1 cfg'd tcp_user_timeout line removed (reqwest's 30 s default
+    left): U1 red "took 10.002024527s" on host; same on the emulator,
+    "took 10.001779195s"; nothing else red
+  r-m2 an upload's headers bound set to bounds.unacknowledged: U2 red
+    (unwrap of Err at :288), with five older bound tests; U1 green
+  r-m3 Default 29 s: U3 red (left 29s, right 30s); nothing else red
+reading:
+  reqwest 0.13.5 client.rs:307-308, 927-928, 1806-1813 and hyper-util
+    0.1.20 http.rs:901-906: the option is set on every new socket under
+    the same cfg the adapter uses, so a pooled connection carries it.
+    No other reqwest client is built in core (git grep)
+  no history narration in the added lines
+nits (text only, no criterion broken):
+  sync.md:1303-1304 and :1329: "every adapter bounds every phase" and
+    "The adapter enforces them" now head a list holding a figure the
+    kernel enforces and the browser never does; ports.rs:52-58 was
+    qualified for this, sync.md was not
+  sync.md:1323 "On Android and Linux only" where every other line
+    says Android, Linux and Fuchsia
+  sync.md:1297 is 88 characters, left from the reflow of :1294-1296
+  native.rs:96 "the only bound on a pooled connection that died": the
+    grown headers bound also bounds it; "the only one that does not
+    grow" is what the next clause means
+emulator: left as found (reverse tcp:8080, wifi_on 1, mobile_data 1);
+  the pushed test binary removed
+exit: accept
+```
+
+- 2026-10-09 lead, round 1: exit accept at 30c05f56, 0 findings, 4 text nits; probes ran (three mutations, an Android cross-built run on emulator-5554), gate 1631 passed. Lead rebased onto 9f22fa4a (clean, 8b0c1bb0) and fixed the four nits (46c6d004); round 2 re-check and a full gate run by the same reviewer at 46c6d004.
+
+## Review round 2, 2026-10-09
+
+Reviewer at `46c6d004` (agent2, detached), rebased onto `9f22fa4a`.
+Outputs prefixed `B164-r2-`.
+
+```yaml
+rebase: git range-diff 378ec21f..30c05f56 9f22fa4a..8b0c1bb0 shows
+  both commits "=" (identical patches)
+gates: fmt clean; clippy --all-targets -D warnings clean; cargo test
+  --no-fail-fast 1631 passed, 0 failed, 57 ignored (97 suites); cairn
+  adr check and arch check exit 0
+nits of round 1, git diff 8b0c1bb0..46c6d004: all four now say what
+  the code does (list intro, enforcement sentence, Fuchsia in the row,
+  :1297 rewrapped, native.rs "the only bound that does not grow")
+finding:
+  native.rs:98 is 92 characters, against core/CLAUDE.md's 80-character
+    rule: the fix rewrapped two lines of the comment and joined the
+    third onto "It is set on every new socket,". Shown by
+    awk 'length > 80' over native.rs and ports.rs: "native.rs: 98: 92";
+    fmt does not wrap comments, so the gate passes
+nit: sync.md:1331-1332 "the connection bound is the kernel's" can be
+  read as the list's `connect` row, which the adapter enforces; naming
+  it `unacknowledged` would not
+exit: back, for the one rewrap; no probe rerun (the diff is text only)
+```
+- 2026-10-09 lead, round 2: exit back at 46c6d004, 1 finding (a 92-character comment line left by the lead's fix) and 1 nit (name the bound in sync.md); gate 1631 passed; no probes, text only. Lead amended the fix commit (58f8009c); round 3 re-check and gate by the same reviewer at 58f8009c.
+
+## Review round 3, 2026-10-09
+
+- reviewer at `58f8009c` (agent2, detached): `git diff 46c6d004
+  58f8009c` is the native.rs rewrap and `unacknowledged` named at
+  sync.md:1330-1331; no line over 80 in native.rs or ports.rs, and in
+  sync.md's bounds section only the two link lines that were long on
+  the base; fmt clean, clippy clean, cargo test --no-fail-fast 1631
+  passed, 0 failed, 57 ignored (97 suites; outputs `B164-r3-*`).
+  Exit: accept.
+- 2026-10-09 lead, round 3: exit accept at 58f8009c, 0 findings, gate 1631 passed; the tip in 50-result.md updated by the lead to 58f8009c (the rebase and the four-sentence fix).
