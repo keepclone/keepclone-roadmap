@@ -1,26 +1,28 @@
 id: T032
 title: "Send an open note's edits in the sync that brought them due"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.1
 abstract: >-
   A sync reads the clock, then marks the open note's edits due using a second,
   later reading, and sends only what was due by the first. If the clock ticks
   a millisecond between the two, the note's edits miss that sync and go out
-  with the next one; nothing is lost. Tests with a manual clock cannot see it,
+  with the next one, about five seconds later in the foreground; nothing is
+  lost. Tests with a manual clock cannot see it,
   since it answers both readings the same.
 components:
   - core
 depends_on: []
-impact: 4
+impact: 2
 confidence: 8
-ease: 8
-ICE: 256
+ease: 9
+ICE: 144
 evidence_confidence: 9
 consistency: 8
 derives_from:
   - ADR-0016
 created: 2026-09-21
-ai_confidence: 3
+updated: 2026-10-09
+ai_confidence: 4
 ai_confidence_reason: >-
-  Both clock reads and the filter between them were read at the line, but nobody has been asked whether a one-pass delay is worth changing at all, and which of the two shapes the fix takes is open.
+  Grounded at 12fc8927: both readings, the filter and the only caller read at the line, and no task has fixed it. Whether to fix it at all, the shape, the test's clock and the doc page are defaults open to veto under a lead; the maintainer reading that list raises it to 5.
