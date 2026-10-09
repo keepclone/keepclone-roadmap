@@ -67,9 +67,11 @@ options:
       transfer job (Android 14 and later) or a data-sync foreground
       service (the fallback below 14), started while the app is
       visible, that holds the process and its network until the pass
-      ends, with the notification the OS requires. The core sends as it
-      does today, from B167's kept call; no second upload path, and
-      the answers to an upload stay in the core. ADR-0021 is revised
+      ends, with the notification the OS requires. The core sends from
+      its own pass: B167's kept call is the start, and one core rule is
+      added so a held pass goes on to every owed upload instead of
+      ending after the one that was out. No second upload path; the
+      answers to an upload stay in the core. ADR-0021 is revised
       for the upload of a sealed picture, ADR-0014 section 7's
       "leaving the foreground starts no transfer and waits for none"
       with it, and ADR-0038's rejected alternative is narrowed.
@@ -82,7 +84,8 @@ options:
       service's two), a notification the OS shows while it runs (what
       it says, and what it shows on a failure, is the task's to write),
       platform code in the shell (no new package: WorkManager is not
-      needed), two ADR revisions, and a fallback for Android below 14.
+      needed), one core rule (a held pass sends every owed upload), two
+      ADR revisions, and a fallback for Android below 14.
       The data-sync service type is capped at 6 hours a day on
       Android 15 and may be deprecated by Google.
 recommendation: c

@@ -56,8 +56,8 @@ What decides it: whether a large picture may demand that the phone is
 held in front for minutes (a, b), or must go up on its own as it does
 in Keep (c). b is the cheaper half of the problem and also answers
 B213; it does not answer the Goal on its own. c is the only option that
-meets the Goal, at the cost of a permission, a notification and a
-second upload path.
+meets the Goal, at the cost of a permission, a notification, the
+shell's hold and one core rule.
 
 If c is chosen, B167's kept call still lands (it is correct, and the
 `away` state it adds to the transfer is where the held process ends
