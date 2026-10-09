@@ -1,17 +1,21 @@
 id: B219
 title: "Hide a copied passphrase or recovery code from keyboards and clipboard history"
 status: backlog
-epic:
+epic: E05
 milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+abstract: >-
+  A person who reveals a passphrase or recovery code they typed can copy or cut it, and the app puts it on the clipboard unmarked, so a keyboard's suggestions and the phone's clipboard history can offer it back in any app. For example: type a new passphrase, tap the eye, long-press, Copy, and SwiftKey offers that passphrase as a paste in the next app. The recovery kit's copy gets Android's sensitive mark in B059; the typed fields need the same.
+components:
+  - mobile
+depends_on:
+  - B059
+impact: 4
+confidence: 7
+ease: 8
+ICE: 224
+evidence_confidence: 8
+consistency: 8
 created: 2026-10-09
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in secret_field.dart and the pinned SDK's toolbar code at 3d04d23a, not seen on a handset; two open questions (Share and the text actions; copy at all) can change the scope. The maintainer answering them, and B059's handset check showing what SwiftKey does with the mark, raise it.
