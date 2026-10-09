@@ -55,3 +55,5 @@ no task in flight edits the four code files:
   reverted. Commit 4e21bade, on top of ed6e325c, the task id in its body.
 
 - 2026-10-09 lead, review round 2: exit accept, 0 findings, no RFC; the reviewer re-ran the test file, fmt and the arch check (the executor ran clippy on the tip). Tip 4e21bade, two commits over 100a68b7.
+
+- 2026-10-09 lead: rebased onto 6aaa2ebd (main after T042, mobile only) with no conflict; tip 8ce89dee. After the rebase: cargo fmt clean, clippy clean, cargo test 1722 passed 0 failed. Accepted.

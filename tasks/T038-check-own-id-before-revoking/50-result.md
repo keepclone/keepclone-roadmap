@@ -135,3 +135,5 @@ None filed.
 - `Device.current`'s doc in `messages.rs` could say it is the server's
   word, as `DeviceListing.current` now does; left for whoever next edits
   `messages.rs`, which this task may not touch.
+
+Tip after the lead's rebase onto 6aaa2ebd: `8ce89dee` (two commits, the same change as 4e21bade).
