@@ -150,3 +150,67 @@ return and breaks the editor's keystroke rule, so the lead recommends a.
    Keep's. Option a asks nothing and hides nothing.
 5. Keep ends the list on that line with no extra line at any moment.
    Option a matches it. The person would want that.
+
+### engineering (agent) 2026-10-09
+
+A fact first, because three answers rest on it. The core does not
+answer this return as automatic. `split_line`'s marker-only branch
+returns `finish(document, true)`, which is `Edit::changed()` with
+`automatic: false` (`keepclone-document/src/editor/lines.rs:50`), and
+a core test pins that: `return_on_a_line_of_only_spaces_and_a_marker_
+ends_the_list` asserts `!edit.automatic` (`tests/operations.rs:308`).
+The editor asks a re-read only on `automatic`
+(`open_note_editor.dart:870`), and ignores the `NoteChanged` its own
+command raised (`_raised`, `:1360`). So today no re-read follows this
+return. The core's view log does take the change as unseen
+(`application/editor.rs`, `account_for`), "which is what the shell
+reconciles on anyway", but nothing in the shell reconciles on it. The
+RFC's "the repair", option c's "today's repair" and option a's "the
+re-read still runs" describe a read that is not asked.
+`mobile/doc/architecture/editor.md:285-290` says the same wrong thing.
+Making the answer `automatic` is not free: `automatic` also arms the
+next backspace to take the edit back (`session.rs:124`).
+
+1. Option a changes the binding's contract (the first
+   `#[frb(sync)]`; every Dart call is a `Future` today), ADR-0038 (the
+   browser shell must load the function into the page as well),
+   `core/doc/architecture/application-api.md`'s "every command:
+   asynchronous" rule, `bindings.md`, the hand-written core interface
+   in `mobile/lib/core/` with its fake, and the contract F099 inherits.
+   No wire or schema contract changes. Option b changes the editor
+   slice only and breaks editor.md's "No keystroke waits for the core".
+   Option c changes nothing.
+2. Yes. Under a, what a marker is and when a return ends a list stay
+   in Rust, in one function `split_line` also calls. The shell asks
+   and draws. One detail: the core skips markers while a note shows
+   checkboxes; the function takes only the line's text, so that check
+   stays in `split_line`. That is correct, because the body field is
+   only used while checkboxes are hidden.
+3. The rule is held in one pure function. The plumbing ripples
+   through five places: the core function, the binding, the generated
+   Dart, the core interface and its fake, and `_bodyReported`. It adds
+   no dependency and no large file. It does add a second kind of
+   call, which is the precedent the RFC names. The function needs one
+   name used the same in Rust and Dart; the RFC gives none.
+4. On the host: a `cargo test` that the function and `split_line`
+   agree for every marker kind, and widget tests in which the fake
+   answers the question as data the test sets. They would catch a
+   wrong answer and a field that does not use it. The Gboard input
+   restart is visible only on a handset. A test that a read follows
+   this return would fail today (see above); B045's phase 1 claim 1,
+   "pin today's repair", would therefore fail as written.
+5. To document under a: in ADR-0038, which calls may be synchronous
+   (pure, no account, no storage, answered from the arguments) and
+   why (an answer before the next frame); the exception in
+   `application-api.md`; the binding mechanics in `bindings.md`; and
+   editor.md:285-290 corrected. To go back: remove one function, one
+   binding entry, one interface method and one branch in
+   `_bodyReported`, and revise the ADR again. That is small.
+
+Verdict: questions. The RFC has to say what asks the re-read after
+this return, under a and under c: the core answering it as automatic
+(and what that does to the next backspace), a separate flag in the
+edit's answer, or the shell asking a read after a return the core did
+not do as asked. Without it, option a's safety claim ("a disagreement
+is redrawn from the core") does not hold, and the extra line under c
+lasts until the next keystroke rather than one or two frames.

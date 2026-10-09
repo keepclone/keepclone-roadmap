@@ -118,7 +118,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: questions
+    date: 2026-10-09
+    comment: |
+      The core answers the marker-only return with automatic: false (lines.rs:50, pinned by operations.rs:308), and the editor re-reads only on automatic, so the re-read options a and c rely on is never asked today. The RFC has to say what asks it (automatic, which also arms the next backspace; a new flag; or the shell) before a's safety claim holds.
   - perspective: maintainer
     kind: human
     role: required
