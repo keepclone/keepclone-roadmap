@@ -1,7 +1,8 @@
 # Result — T050
 
-Branch `fix/T050-an-attachment-failure-names-no-note`, tip `ee0047bd`,
-cut from main at 2654b76c. Committed under a lead, which takes over
+Branch `fix/T050-an-attachment-failure-names-no-note`, tip `295fee67`:
+cut from main at 2654b76c as `ee0047bd`, rebased onto 7f9cafa3 with no
+conflict and every check rerun clean. Committed under a lead, which takes over
 `roady task start`, `roady task review` and every store commit.
 
 ## Commit

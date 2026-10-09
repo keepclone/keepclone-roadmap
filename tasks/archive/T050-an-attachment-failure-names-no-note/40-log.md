@@ -51,3 +51,10 @@ sealed under epoch 2, which this keyring does not hold" }`. The message
 confirms the test reaches the download-then-open path.
 
 Committed as `ee0047bd`, the branch tip.
+
+After review: rebased onto main at 7f9cafa3 (D014, docs only), no
+conflict; the tip is now `295fee67`. fmt, clippy, `cargo test
+--no-fail-fast` (1754 passed, 0 failed, 58 ignored) and `cairn arch
+check` clean again.
+
+- 2026-10-09 lead: review round 1 at ee0047bd, exit accept, 0 blocking findings, 1 note (no test protects the CreateNote mapping; the result says so and the plan's V6 allows it), no RFC; the reviewer ran every probe itself and wrote nothing in the store. Reviewed in slot agent2 detached at the tip. Then rebased by the executor onto 7f9cafa3 with no conflict and the suite rerun; no new review. Accepted at 295fee67.
