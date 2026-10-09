@@ -47,30 +47,27 @@ reworded on this decision. `B182`'s test
 `the_note_comes_back_as_a_restore_pulled_would_with_no_notice` splits
 into the event's presence after a refusal and its absence after a
 retry. The existing stored notice (`NoticeRaised`, kept until
-acknowledged) does not fit; this is a new event, so the task takes the
-message slot (`core/doc/architecture/bindings.md`), after `B187` and
-`B183`. `B187` stops Delete forever over a change this device cannot
-read yet, so that case sends no `DELETE` and never reaches this task.
+acknowledged) does not fit; this is a new event, so the task is a
+message change, which lands alone (`core/doc/architecture/bindings.md`,
+"`api.rs` and the two generated halves are a serial merge point"):
+after `F153`, which holds that place now. `B187` (done) stops Delete
+forever over a change this device cannot read yet, so that case sends
+no `DELETE` and never reaches this task.
 
 **Against Keep.** Keep shows no message when a note comes back this
 way (`RFC001`, option A's reasoning); its form for a short message about
 a note is the snackbar at the bottom with one action ("Note archived"
 · Undo), which is the form used here.
 
-# Open questions
+Decided: the event names the notes and carries no reason; the fork
+case raises the same event with the same wording; nothing is sent
+again; a 400 stays handled as `B182` left it (`RFC005`, option A,
+accepted 2026-10-09).
 
-Held for the maintainer; the plan (`30-plan.md`, "Held for the
-maintainer") gives each with an example and a recommendation.
-
-- **H1** — The event's reason, and the 400: the RFC asked for a
-  reason that names the 409 and the 400 apart, and a re-queue for the
-  400. Only the 409 occurs, and the re-queue is unsafe (Context). The
-  recommendation: the event names the notes and carries no reason; the
-  fork case raises the same event; a 400 stays handled as `B182` left
-  it.
-- **H2** — ADR-0013's wording. `RFC001` decides the substance; the
-  text that lands in the ADR is proposed in the plan for the
-  maintainer to approve.
+Decided: ADR-0013's wording is the plan's draft (`30-plan.md`, V9),
+taken by the lead as a default open to veto; the maintainer reads the
+landed words at the accept. `RFC001` authorises the change in
+substance and the reword of the 2026-10-07 entry.
 
 # Goal
 
@@ -82,7 +79,8 @@ devices, nothing stored, nothing after a retry.
 
 - The core raises one event naming the notes a refused delete brought
   back, in the pass step whose fetch applied them; one rule for a
-  Delete forever and the trash's sweep. (Its reason field: H1.)
+  Delete forever and the trash's emptying. It carries no reason
+  (`RFC005`).
 - A note deleted while it owes a fork's refetch, refused and fetched
   back, raises the same event, and its delete is not sent again.
 - A temporary failure of a delete raises nothing and leaves the delete
@@ -93,9 +91,8 @@ devices, nothing stored, nothing after a retry.
 - The wording says the note was changed on another device and is
   back; it names no internal state.
 - ADR-0013 says a note a refused purge brings back is shown on that
-  device, in session, in the wording the maintainer approves (H2); r4
-  keeps its plain reading. The change in substance is authorised by
-  `RFC001`.
+  device, in session, in the plan's drafted wording (V9); r4 keeps its
+  plain reading. The change in substance is authorised by `RFC001`.
 - Bindings regenerated (a second run changes 0 lines).
 
 # Evidence
@@ -103,7 +100,7 @@ devices, nothing stored, nothing after a retry.
 - `RFC001` (`roady rfc show RFC001`): the question, the four agent
   reviews, the maintainer's verdict.
 - `B182`'s result, Summary: the refusal and the fetch-back.
-- At `f9a6ec26`: `store.rs` `delete_names` (`.max(0)`) and
+- At `f9a6ec26`, and unchanged at `9f22fa4a`: `store.rs` `delete_names` (`.max(0)`) and
   `delete_here` (a note owing a fork's refetch names 0);
   `SyncController.appliedSeqOf` (400 only for a missing, non-numeric
   or negative value); `pass.rs` `record_delete_answered` (any refusal

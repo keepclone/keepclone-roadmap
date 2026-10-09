@@ -1,6 +1,6 @@
 id: B209
 title: "Tell the person on their device when a purge the server refused brings a note back"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.1
 abstract: >-
@@ -11,6 +11,7 @@ components:
 depends_on:
   - B182
   - B187
+  - F153
 impact: 6
 confidence: 8
 ease: 6
@@ -21,10 +22,9 @@ derives_from:
   - ADR-0013
 created: 2026-10-08
 updated: 2026-10-09
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Grounded in main f9a6ec26 and B187's plan; two questions are held for
-  the maintainer (H1: the RFC's 400 case does not occur and its re-queue
-  is unsafe, so the event's reason field is in question; H2: ADR-0013's
-  wording), and V1-V8 are defaults open to veto. Answering H1 and H2
-  raises it to 4; the maintainer reading the veto table, to 5.
+  Re-checked at 9f22fa4a with B182, B187 and B183 landed; RFC005 answered
+  H1 (option A, no reason field) and the lead took H2's ADR-0013 draft as
+  a default (V9). V1-V10 are defaults open to veto; the maintainer reading
+  them, and V7's and V9's words, raises it to 5.
