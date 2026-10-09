@@ -79,6 +79,16 @@ the simpler rule.
 - The answer becomes a new ADR that refines ADR-0042 and derives from
   ADR-0001; ADR-0042 itself is not edited (doc/adr/00-RULES.md).
   Google Keep has no server setting, so there is no precedent there.
+- Gaps the agent reviews named, for the ADR and the follow-up under c:
+  a saved name the core later refuses (it now resolves to a public
+  address) must show as refused, not as offline, so the refusal needs
+  its own failure type; the check runs where the connection is made,
+  on every address the name resolves to (a name with both private and
+  public addresses is filtered, not judged by its first answer), and
+  not as a separate lookup that a second resolution can undo; the
+  browser client (F099) cannot see the resolved address, so the ADR
+  says what it does; whether the phone resolves .local names at all
+  is unmeasured.
 - B046 under c: a public name completes to https://, a private
   address is offered http://, shown and never applied silently; B046
   then also depends on the core follow-up that gives the verdict.

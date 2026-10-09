@@ -2,10 +2,11 @@ id: RFC014
 title: "May the phone talk to a server over plain http://, and when?"
 why: >-
   Today a person can type any http:// address on the connect screen.
-  A public host gets one caution line under the field and nothing
-  stops them; a private address (a LAN, a VPN range, localhost) gets
-  nothing at all. The core's HTTP client never checks the scheme and
-  the Android manifest allows cleartext. U011's check at b2d52235
+  A public host, a private name such as nas.lan or a Tailscale
+  address gets one caution line under the field and nothing stops
+  them; a private IP address, .local or localhost gets nothing at all.
+  The core's HTTP client never checks the scheme, and Android's own
+  cleartext rule does not apply to the core's connections (ADR-0042). U011's check at b2d52235
   spelled out what that costs: over plain http an attacker on the
   same network reads the device token on every request, the API key
   at every join, the account id and the wrapped keyring. With the
@@ -70,8 +71,9 @@ options:
   - key: c
     summary: >-
       http:// is refused for a public host and allowed for a private
-      one (loopback, the private ranges, the VPN range 100.64/10,
-      link-local, .local and localhost), with one short line under the
+      one (loopback, the private ranges, the shared-NAT range
+      100.64/10 that Tailscale and some carriers use, link-local,
+      .local and localhost), with one short line under the
       field that the link is not encrypted. The rule lives in the core
       and judges the address the name resolves to. A public name typed
       without a scheme completes to https://; a private address is
