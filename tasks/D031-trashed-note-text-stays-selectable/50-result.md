@@ -1,11 +1,11 @@
 # Result: D031
 
-Branch `doc/D031-trashed-note-text-stays-selectable`, tip `9ad8bd1b`,
+Branch `doc/D031-trashed-note-text-stays-selectable`, tip `73030dee`,
 one commit on 9436ff80.
 
 ## Commit
 
-Committed under the lead's permission (9ad8bd1b):
+Committed under the lead's permission (73030dee):
 
 ```
 doc(editor): say a locked note's text stays selectable, and pin it
@@ -55,16 +55,21 @@ a person's gesture selects and copies, nothing can be typed, a test fails withou
     mobile/test/notes/editor/note_editor_trash_selection_test.dart,
     group "a trashed note's text can be selected and copied, and
     nothing can be typed": "in the body", "in the title", "in a
-    checklist row". Each long-presses a character inside a word, taps
-    the toolbar's Copy, checks the clipboard got that word, and checks
-    no keyboard is attached, no Cut or Paste is offered and no Edit
-    reached the core. Green at the tip.
+    checklist row". Each long-presses a character inside a word. While
+    the toolbar is open it checks the toolbar offers no Cut and no
+    Paste; the clipboard stub says it holds text, so a writable field
+    would offer Paste. It then taps Copy, checks the clipboard got that
+    word, and checks no keyboard is attached to any field. Green at
+    the tip.
     Red under `enableInteractiveSelection: !readOnly`: all three fail
     with all three fields mutated; with one field mutated at a time
     only that field's test fails ('Found 0 widgets with text "Copy"').
-    The typing half: the body field's `readOnly: false` fails "in the
-    body" at hasAnyClients (Expected: false, Actual: <true>). Every
-    mutation reverted.
+    The typing half, each check alone, with the body field
+    `readOnly: false`: the keyboard check fails "in the body" at
+    hasAnyClients (Expected: false, Actual: <true>); with the keyboard
+    check removed, the Cut check fails ('Found 1 widget with text
+    "Cut"'); with the Cut check removed too, the Paste check fails
+    ('Found 1 widget with text "Paste"'). Every mutation reverted.
   shows: met
 
 the mobile gate is clean:
@@ -80,7 +85,8 @@ the mobile gate is clean:
 
 - `mobile/test/notes/editor/note_editor_trash_selection_test.dart`
   (new): the three gesture tests, with a small fake core holding one
-  trashed note.
+  trashed note and a clipboard stub that records what is copied and
+  says it holds text.
 - `mobile/doc/architecture/editor.md`: the `###` heading under the
   trash section, its `trap:` block binding `note_body_field.dart`,
   `note_title_field.dart`, `widgets/checklist_row.dart` and

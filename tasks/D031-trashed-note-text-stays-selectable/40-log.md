@@ -82,3 +82,24 @@ anchor and gate hold. One finding:
      cannot fail. Make the comment and the result claim only what is
      checked. `hasAnyClients` alone already meets the criterion; this
      is about the test claiming checks it does not make.
+
+- 2026-10-10 lead: review round 1 at 9ad8bd1b, exit back, 1 finding (three of the four "nothing can be typed" checks cannot fail: Cut and Paste are looked for after the toolbar closed and the clipboard stub never offers Paste), no RFC; the reviewer ran every probe itself. Round 2 goes to the same executor.
+
+## Review round 2
+
+Finding 1, fixed:
+
+- The Cut and Paste checks now run while the toolbar is open, before
+  the Copy tap. The clipboard stub answers `Clipboard.hasStrings` with
+  true, so a writable field offers Paste.
+- The Edit check is dropped: nothing types in the test, so it could not
+  fail. The keyboard check (`hasAnyClients`) stays, after the copy.
+- The test file's comment and `50-result.md` name these three checks
+  and no others.
+- Probes with the body field `readOnly: false`: the keyboard check
+  removed fails at Cut ('Found 1 widget with text "Cut"'); the Cut
+  check removed too fails at Paste ('Found 1 widget with text
+  "Paste"'). The body's `enableInteractiveSelection: !readOnly` still
+  fails at Copy. Every probe reverted.
+- Gate clean (format, analyze, 2138 tests, `cairn arch check`).
+  Amended into the one commit: tip 73030dee.
