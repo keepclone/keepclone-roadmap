@@ -1,0 +1,30 @@
+id: T093
+title: "Open the app without a long wait when the note index is rebuilt"
+status: ready
+epic: E04
+milestone: v2.1
+abstract: >-
+  When this device's note index (a table of what each note says, kept so a
+  note list need not decode every note) is empty while the notes are on the
+  device, the first command decodes every note in one go before it answers.
+  With 10,000 notes that takes 1.5-1.6 s on a development computer and about
+  0.9 s on a Galaxy S23; the start screen stays up and every other action
+  waits. In the app this happens on the first launch after an update whose
+  migration empties the index, and on a device whose disk was too full to
+  write the index.
+components:
+  - core
+depends_on:
+  - T027
+  - T092
+impact: 3
+confidence: 6
+ease: 6
+ICE: 108
+evidence_confidence: 9
+consistency: 8
+created: 2026-09-26
+updated: 2026-10-09
+ai_confidence: 3
+ai_confidence_reason: >-
+  Prepared at main 743eb61b under a lead, read at the line; the draft's sign-in, enrolment and rejoin cases were found to fill page by page, and every open question was closed by a default (V1-V9 in 30-plan.md: decode on worker threads inside the walk rather than pages, 1 s at 10,000 on the host for Start and OpenView, no phone needed), which changed the Goal and the Acceptance Criteria and caps it at 3 until the maintainer reads the veto table; that reading makes it a 4, and step 2's measured split (decode against writes) confirming the budget is reachable makes the timing criterion safe.
