@@ -1,13 +1,107 @@
 id: RFC013
 title: "What does the phone say when its own changes stop reaching the server for good?"
-why:
-signals: []
+why: >-
+  ADR-0032 promises that a sync failure gets louder the longer it
+  lasts: amber after a day, red after a week, so that a failure that
+  will not fix itself is eventually as loud as one the app cannot
+  retry. U015's check at 68bc4230 found that the clock behind that
+  ladder counts from the last pull that drained, and the pull runs
+  before the push. So when the server keeps refusing this phone's
+  changes, or this phone itself fails after its pull, the clock stays
+  fresh and the icon stays grey for good: "The last sync failed.
+  Trying again shortly.", with "Last synced just now" beside it, after
+  an hour, a day and a week alike. The edits made on that phone never
+  leave it, and losing the phone loses them. The old client went amber
+  after a day and red after a week in the same case, so this is a v2
+  defect for the record push; a picture refused on every pass was
+  never counted by either client. B135 is one concrete trigger: a
+  push of more than 65,535 items fails on the server every time, so
+  the first sync after a Keep import would sit grey for good. Any fix
+  changes ADR-0032's ladder, which is the maintainer's. A restart
+  forgetting the streak (the task's third point) was dropped: both
+  times the ladder reads are on disk.
+signals:
+  - rule-broken
+  - users-affected
+  - hard-to-undo
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - U015
+blocks:
+  - U015
+related:
+  - ADR-0032
+  - B091
+  - B135
+  - B100
+  - B114
+options:
+  - key: a
+    summary: >-
+      Count the ladder from the last sync that worked both ways, and
+      say which way is stuck. After a day the icon goes amber and the
+      sync screen says "Changes made here have not reached the server
+      since 1 day ago. Sync again; if this goes on, report it."; after
+      a week it is red with the same words. Offline keeps today's "Not
+      synced since … Check the connection and sync again." A phone
+      whose own fault stops the sync after its pull gets the same
+      colours and the same sentence, which blames neither the server
+      nor the connection. A picture refused on every pass counts as a
+      change made here that has not gone out. "Last synced" keeps its
+      meaning; the inbound line shows only when the pull itself is old.
+    gains: >-
+      After a week the person sees red and reads a sentence that is
+      true about what is at risk and where: on this phone. They can
+      keep the phone, copy the notes out, or tell whoever runs the
+      server. The ladder's promise in ADR-0032 holds again.
+    costs: >-
+      A new fact on the sync status (when changes last went out),
+      kept on disk: a core message change, the flutter bindings
+      regenerated, new words in the shell. ADR-0032's §2 sentence on
+      the staleness window and its "What the user sees" blocked row
+      change. "Report it" names no place to report to. A phone's own
+      fault is not named as the cause.
+  - key: b
+    summary: >-
+      Count the ladder from the last sync that worked both ways, with
+      today's words: amber after a day and red after a week, "Not
+      synced since 1 day ago. Check the connection and sync again.",
+      and "Last synced" moving to that instant. This is the old
+      client's rule.
+    gains: >-
+      Parity with the old client; no new sentence, no shell words to
+      write; the ladder's promise holds.
+    costs: >-
+      The sentence tells the person to check a connection that works,
+      and "Nothing has come in since 1 day ago" is false while notes
+      from the other device keep arriving. "Last synced" changes
+      meaning. One instant stored on disk, the §2 sentence and the
+      "Last synced" paragraph in application-api.md change.
+  - key: c
+    summary: >-
+      Leave it as it is: grey "The last sync failed. Trying again
+      shortly." for good, and a "Cost accepted" bullet in ADR-0032
+      saying the ladder does not reach a push the server keeps
+      refusing or a fault after the pull.
+    gains: >-
+      Nothing to build.
+    costs: >-
+      Edits can sit on one phone for good under a calm icon, and a lost
+      phone loses them; a regression from v2; the ladder's sentence in
+      §2 is false and has to say so.
+recommendation: a
+reviewers:
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
