@@ -28,8 +28,8 @@ answers 404.
 
 Why it is an RFC. Every default F153 could take breaks ADR-0032's
 sentence or guesses: a is true but holds "synced" off for good; b
-guesses; c changes the note format (ADR-0034); d changes the server
-and the wire. F153's plan builds a and its shape does not depend on
+guesses; c changes the note format (ADR-0034); d changes the server,
+and the wire too if it gets an answer of its own. F153's plan builds a and its shape does not depend on
 the answer, so this RFC blocks nothing: b, c or d is a task of its
 own after F153. The first two agent reviews disagree on whether a is
 enough as the answer, so the maintainer's choice is a real one.
@@ -38,7 +38,8 @@ enough as the answer, so the maintainer's choice is a real one.
 
 The criterion that decides it: whether a device may say something it
 cannot know. Under a every device says only what it knows, and the
-cost is a headline held off by another device's refusal. Under b a
+cost is a headline held off for good by a device that was lost before
+its picture went up, or, rarely, by a refused upload. Under b a
 device gives up after a number of long waits, which is the same
 guess for a slow uploader and for a refused one, and its count lives
 in memory, so the headline goes off "synced" again after every app

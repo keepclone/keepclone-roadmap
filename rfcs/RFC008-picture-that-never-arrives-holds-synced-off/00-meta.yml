@@ -15,11 +15,11 @@ why: >-
   prepared, every other device then
   shows "Some pictures are not on this device yet" for good, which
   breaks ADR-0032's sentence. F153 builds option a whatever the
-  answer; b or c is a later task.
+  answer; b, c or d is a later task.
 signals:
   - rule-broken
   - users-affected
-state: draft
+state: proposed
 tasks:
   - F153
 blocks: []
@@ -42,7 +42,7 @@ options:
     costs: >-
       A device can be kept off "synced" for good by another device's
       refused upload or by a lost device; ADR-0032's "must not hold
-      that off" stays broken until b or c lands.
+      that off" stays broken until b, c or d lands.
   - key: b
     summary: >-
       After the picture's wait has reached its longest length (about
@@ -77,14 +77,15 @@ options:
     gains: >-
       No note-format change and no edit the person did not make; the
       pattern B172 already uses (the server's marker for a deleted
-      picture); every device says the same true thing.
+      picture); with a new answer every device says the same true
+      thing.
     costs: >-
       With the deleted answer reused: one backend call, no core change,
       a revision of ADR-0014 section 5; the other device then shows
       the note without the picture and gives no reason. With a new
       answer: a server migration, a rebuild of the core's picture
-      table, a new card value and tile sentence. The server learns
-      nothing new. The lost-device case stays as a.
+      table, a new card value and tile sentence, and a wire change. The lost-device
+      case stays as a.
 recommendation: a
 reviewers:
   - perspective: engineering
