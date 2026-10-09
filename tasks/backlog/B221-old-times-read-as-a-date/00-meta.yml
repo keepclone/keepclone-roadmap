@@ -9,6 +9,7 @@ components:
   - mobile
 depends_on:
   - B062
+  - T042
 impact: 3
 confidence: 8
 ease: 8
