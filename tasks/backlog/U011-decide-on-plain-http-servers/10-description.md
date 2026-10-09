@@ -26,23 +26,33 @@ What is and is not exposed over a cleartext connection:
 
 ```yaml
 sealed either way: note content, by ADR-0001 — the server never reads it
-not sealed:        the device token, and the metadata the wire carries
+not sealed:        the device token (every request), the API key (every
+                   join, and the answer that creates an account), the
+                   wrapped keyring (every join), and the metadata the
+                   wire carries
 ```
 
 So this is not a question about note confidentiality. It is about
-whether a person on a hostile network can lift a device token off the
-wire, and whether the app should let them get into that position at all.
+whether a person on a hostile network can lift a device token or an API
+key off the wire — with which they can delete every note on every
+device — and whether the app should let them get into that position at
+all.
 
 Keep is no reference here: Keep has no self-hosted server, so there is
 nothing to mirror. The behaviour has to be argued from this project's
 own threat model rather than copied.
 
-`F111` builds the enrolment screen and already carries an open question
-about warning on a non-local `http://` address; it is waiting on this
-decision for the rule and the wording. If `F111`'s preparation needs the
-answer before this sits, it moves forward — it is placed late because it
-does not block the shell transition, not because the answer can wait
-indefinitely.
+`F111` shipped an interim rule without deciding this: a plain `http://`
+address to a host that is not local raises a caution under the field
+and stops nothing (`mobile/lib/auth/server_address.dart`,
+`_CleartextCaution` in `connect_screen.dart`). This decision confirms or
+replaces it. `B046`, which completes a server name typed without a
+scheme, waits on it for which scheme it may offer.
+
+# Open questions
+
+- Which of the three answers in *The fork* below. `30-plan.md` carries
+  the analysis, the options and a recommendation for the RFC.
 
 ## The fork
 
@@ -65,10 +75,12 @@ rule rather than inventing one.
   the threat it accepts or rejects stated, and it says that Keep offers
   no precedent because it has no self-hosted server.
 - The record says what is exposed on a cleartext connection and what is
-  not: the device token and the metadata are, note content is not
-  (`ADR-0001`).
-- `F111` has the rule it needs: what the enrolment screen does with an
-  `http://` address, and how hard it is to pass.
+  not: the device token, the API key, the wrapped keyring and the
+  metadata are, note content is not (`ADR-0001`); and what a holder of
+  the token can do with it.
+- The connect screen and `B046` have the rule they need: what happens to
+  an `http://` address, how hard it is to pass, and which scheme a bare
+  server name may be completed to.
 
 # Evidence
 
@@ -80,4 +92,5 @@ rule rather than inventing one.
 - `mobile/doc/architecture/android-build.md`,
   "`rustls-platform-verifier` ignores `network_security_config`"
 - `doc/security.md` — the threat model the decision is argued against
-- `F111` — the enrolment screen that consumes the answer
+- `F111` — the enrolment screen and its interim caution (D1-A)
+- `B046` — the bare-name completion that consumes the answer
