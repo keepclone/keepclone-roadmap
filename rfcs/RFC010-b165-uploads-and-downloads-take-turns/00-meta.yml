@@ -47,8 +47,12 @@ options:
       true.
     costs: >-
       A backlog of uploads takes longer while downloads are owed, at
-      most one download between two uploads. A pass can run one upload
-      plus one download past its budget. One ADR revision.
+      most one download between two uploads; the k-th owed upload
+      waits up to k-1 downloads more. Once B166 lands a download has
+      only a no-progress bound, so that one download can last minutes
+      on a slow downlink, and the only copy of a photo stays on the
+      phone that much longer. A pass can run one upload plus one
+      download past its budget. One ADR revision.
   - key: b
     summary: >-
       The turn carries across passes: a pass that ended on an upload
@@ -68,8 +72,8 @@ options:
       A familiar shape.
     costs: >-
       On a slow link one upload spends the whole budget, so downloads
-      still starve unless a download per pass is added, which is a
-      with a second rule. The same ADR revision.
+      still starve unless a download per pass is added: a then, with
+      two rules. The same ADR revision.
   - key: d
     summary: >-
       Keep uploads first. B165 builds only the failing-upload half: an

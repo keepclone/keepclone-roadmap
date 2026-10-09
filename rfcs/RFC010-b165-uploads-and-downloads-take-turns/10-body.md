@@ -26,8 +26,9 @@ this device's new picture goes up before anything else in every pass,
 which a keeps, or means uploads always finish before any download,
 which only d keeps.
 
-Under a the only copy of a new picture is still the first call of every
-pass, so nothing a person added waits longer than one download. Under
+Under a the oldest owed upload is still the first call of every pass,
+and no upload waits more than one download per pass; a backlog's k-th
+photo waits up to k-1 downloads more than today. Under
 d a person with a slow uplink and a few photos sees the other device's
 picture as a grey box until every upload has gone up, and after F153
 the sync screen says a picture is not uploaded when it is.
