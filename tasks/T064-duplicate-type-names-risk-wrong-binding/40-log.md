@@ -50,3 +50,23 @@ named `["Heading", "Line", "Mark", "Note"]` and not `Phase` or
 
 B179's `30-plan.md` names none of the files this change touches.
 - 2026-10-09 lead: executor hand-back at 2c9d5f4e (1696 passed; guard red with the old re-export; regeneration twice equal to the base). Review round 1 at 2c9d5f4e in agent2.
+- 2026-10-09 lead, round 1: exit back at 2c9d5f4e, 1 finding (the guard misses a glob re-export and a rename taken from application; both proved), 2 nits (lib.rs:59 reads as history; the commit subject says rename, the four were moved); probes ran (three mutations, two caught), 1696 passed, wasm clean, regeneration clean. Executor resumed.
+
+## Review round 2
+
+- Finding (glob, rename from `application`): fixed in the reading. A
+  glob at the root is refused by its path, whatever crate or module it
+  comes from, the vocabulary's included: a text reading cannot see what
+  a glob brings, and a glob from one of the root's own modules (say
+  `account::*`) would bring a doubled name too. A rename is judged by
+  the item it names: a name taken from `application` passes only under
+  the name it has there. Two fragment tests, each red before the fix
+  (`left: []`). The reviewer's two probes put back in `lib.rs`: the
+  guard fails with `["keepclone_document::*", "Reply"]`; reverted.
+- An entry with a path inside a group (`a::{b::C}`) is now read by its
+  last segment. A nested group and a `pub use` inside a macro call stay
+  unread; the module doc and `bindings.md` say so.
+- Nit, `lib.rs` "comes back": reworded to what the test fails on.
+- Nit, commit subject: folded into the one commit, now "move the
+  document's note off the crate root"; tip `9ad7ba94`.
+- 2026-10-09 lead, round 2: executor closed the glob and the application-rename gaps, amended: 9ad7ba94 (1698 passed, regeneration equal to the base). Lead rebased onto 8d61bb13 (clean): tip fd8b7c14. Same reviewer re-checks at fd8b7c14 with every suite.
