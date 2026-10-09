@@ -50,3 +50,5 @@ they now move it twice.
 
 Frames: `artifacts-1119783/` in this task's directory, drawn from
 `11197839` with the scratch test beside them.
+
+- 2026-10-09 lead: the executor reported, marked no escalation, that one plan assumption held only in part (a second focus move with nothing typed reached no listener) and added a focus notification with nothing new sent to the core. Lead's judgment: inside the plan's Boundaries ("a signal for focus may be added"); no RFC.
