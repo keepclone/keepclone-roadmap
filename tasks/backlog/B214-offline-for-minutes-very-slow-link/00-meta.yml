@@ -1,17 +1,30 @@
 id: B214
 title: "Stop the app saying Offline for minutes while notes sync on a very slow link"
 status: backlog
-epic:
+epic: E01
 milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+abstract: >-
+  Right after a phone joins an account over a very slow link, the sync
+  screen can read "Offline" for about two minutes while notes sync
+  normally. On a test link of 24 kbit/s with 19 pictures to fetch, one
+  picture request that got no answer within 10 seconds made the app say
+  "Offline", and it kept saying so until the next picture attempt ended
+  two minutes later. A person reads that their notes are not reaching the
+  server when they are; Google Keep shows such a picture as still loading
+  and does not say the app is offline while notes sync.
+components:
+  - core
+depends_on:
+  - B149
+impact: 4
+confidence: 5
+ease: 6
+ICE: 120
+evidence_confidence: 7
+consistency: 7
+derives_from:
+  - ADR-0032
 created: 2026-10-09
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Filed from B149's reviewer and B149's device check (50-result.md, run branch24), with the path read on fix/B149-slow-download-says-offline at 1b5101f1 in transfer.rs, ports.rs, http.rs, application/sync.rs and sync.md; the ending's cause (no headers within 10 s) is inferred from its timing, not logged, and where the fix lies (classification, the slot's lifetime, or the link's load) is open. A probe naming the Unreachable case and the maintainer's pick of shape make it a 4.
