@@ -108,3 +108,35 @@ R1-6 does not block:
   what:  a markdown link inside the ```text fence (168-233) renders as
          literal text, at 93 characters.
 ```
+
+- 2026-10-09 lead: review round 1 at cdd974ea, exit back, 4 blocking findings (four sentences wrong against the code), 2 nits, no RFC; the reviewer ran its own probes (the cairn checks and the code). Round 2 goes to the same executor.
+
+### Executor's answers, round 1
+
+Amended into the one commit; tip aa8265d4 on 2654b76c.
+
+```yaml
+R1-1: fixed. The next edit drops the outbox rows and seals one row, a
+      delta or a checkpoint as kind_for decides (no stored checkpoint,
+      a cut owed, the policy).
+R1-2: fixed. The item says the pull is in the same pass after the pass's
+      first batch when it may pull, and in the next pass after the exit
+      flush without a pull and after the retry batch; it links the
+      page's opening paragraphs.
+R1-3: fixed. account_state for a full account and a needed upgrade,
+      is_offline for an unreachable server, and a sign-out never reaches
+      a status (NoAccount { cause: SignedOut }).
+R1-4: fixed. Step 9 says the gate recomputes two holds and skips a row
+      the push (step 10) held rejected-permanently.
+R1-5: fixed. frozen-by-quarantine's `cleared` names the four ways the
+      quarantine's retry takes a row out (apply.rs:310-334); the
+      not-a-hold list adds a pulled row waiting on its history.
+R1-6: fixed. The link left the text block for a sentence after it; every
+      line of the block is within 80 characters.
+```
+
+Step 10 of the core page said record_deleted and a behind checkpoint
+are "answered by one pull in the same pass", the same gap as R1-2. At
+the lead's word it is fixed in this task, not noted: the pull is in the
+same pass after the first batch when the pass may pull, otherwise in the
+next pass. Amended; tip 7f9cafa3 on 2654b76c.

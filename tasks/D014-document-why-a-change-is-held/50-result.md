@@ -1,7 +1,7 @@
 # Result: D014
 
-Branch `doc/D014-document-why-a-change-is-held`, base f3c63e77, tip
-4de7baa60b14bbd0cedfe6155aae41aed4a76863.
+Branch `doc/D014-document-why-a-change-is-held`, base 2654b76c (the lead
+rebased it from f3c63e77), tip 7f9cafa33241029ed41a7084d1aa16c56b46ef2e.
 
 ## Commit
 
@@ -41,14 +41,21 @@ the page, and binds `status.rs`.
 - Each reason, every way in and out: the gate section's yaml block has
   `set:` and `cleared:` per reason and one `any reason: gone:` line,
   grounded in `push.rs:155, 274, 296`, `seal.rs:74-87, 415-468`,
-  `engine.rs:1220-1252`, `apply.rs:606` and the `forget_record` /
-  `forget_rows_of` callers (log). On the base the section named one way
-  into `rejected-permanently` (`record_deleted`, outside the section).
+  `seal.rs:359-385` (`kind_for`: the next edit is a delta or a
+  checkpoint), `engine.rs:1220-1252`, `apply.rs:310-334` (the four ways
+  the quarantine's retry takes a row out), `apply.rs:606` and the
+  `forget_record` / `forget_rows_of` callers (log). On the base the
+  section named one way into `rejected-permanently` (`record_deleted`,
+  outside the section).
 - States that are not a hold, each with where the row is: the list under
   "A held row has one of three reasons, and nothing else is a hold":
   unsealed edit, concurrent edit, version under an open editor, fork,
   full account, pass ending (401, 426, unreachable, 5xx, 429), rejoin's
-  re-read, behind checkpoint or `record_deleted`. Absent on the base.
+  re-read, behind checkpoint or `record_deleted` (same pass or next, per
+  `push.rs:115-129`), a pulled row waiting on its history. Where a screen
+  finds the states instead: `account_state`, `is_offline`, and
+  `NoAccount { cause: SignedOut }` (`messages.rs:1458-1464, 1575-1584`).
+  Absent on the base.
 - `cairn context` names the section: run on `status.rs`, `account.rs`,
   `application/status.rs`, `application/messages.rs`,
   `application/rows.rs` and `sync_words.dart`, it lists the trap for all
@@ -56,8 +63,10 @@ the page, and binds `status.rs`.
   under "read next". On the base the same command listed no gate trap and
   no sync-loop page for any of them.
 - Component pages point, not restate: `core/doc/architecture/sync.md`
-  step 9 now links `sync-loop.md#the-outbox-gate` and names no reason
-  (on the base it listed all three); `mobile/doc/architecture/sync.md`'s
+  step 9 says what `gate()` does (two holds recomputed, a
+  `rejected-permanently` row skipped; `seal.rs:73-85`), and a sentence
+  after the pass's text block links `sync-loop.md#the-outbox-gate` (on
+  the base step 9 listed the reasons and no link); `mobile/doc/architecture/sync.md`'s
   `HeldRows` line names the same anchor (on the base it had no link).
 - `ADR-0028`: `binds:` gains `core/crates/keepclone-sync/src/status.rs`
   and `doc/architecture/sync-loop.md`; `detail:` is
@@ -72,7 +81,11 @@ the page, and binds `status.rs`.
   a yaml block with `means`, `set`, `cleared`; "held" for outbound rows,
   "quarantined" for inbound; the trap heading, its `trap:` block and the
   not-a-hold list.
-- `core/doc/architecture/sync.md`: step 9 of the pass links the section.
+- `core/doc/architecture/sync.md`: step 9 of the pass says what the gate
+  does; a sentence after the pass's block links the section.
+- `core/doc/architecture/sync.md` step 10: the pull for record_deleted
+  and a behind checkpoint is in the same pass only after the first batch
+  when the pass may pull, otherwise in the next (`push.rs:115-129`).
 - `mobile/doc/architecture/sync.md`: the `HeldRows` answer names the
   section.
 - `doc/adr/0028-outbox-gate.md`: `binds:` and `detail:` only.
@@ -102,4 +115,6 @@ are not bound.
 
 None.
 
-Rebased by the lead onto 2654b76c with no conflict; the tip put to review is `cdd974ea` (the same change as `4de7baa6`).
+Rebased by the lead onto 2654b76c with no conflict (cdd974ea). Review
+round 1's six findings, and step 10's same-pass sentence, are answered in
+the log and amended into the one commit, tip `7f9cafa3`.
