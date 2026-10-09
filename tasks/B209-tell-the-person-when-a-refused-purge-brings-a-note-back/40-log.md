@@ -85,3 +85,33 @@ the session scratchpad):
 Committed `bcc2a923` on the task branch under the lead's permission;
 the gates on that tree are in 50-result.md. Status left to the lead.
 - 2026-10-09 lead: B166 found messages.rs:132 and :229 say a retried picture "waits twice as long", false at the hour cap (the longer of twice the stall's cost and twice the last wait, capped at the hour). Fold in if this task comes back from review; else the next message change carries it.
+- 2026-10-09 lead, round 1: exit back at bcc2a923, 1 finding (no test pins RFC005's rule that a 400 stays as B182 left it: making a 400 owe a fetch kept 1113 tests green), noticed V10 untested and ADR-0013 draft line 540 promising Open when several notes come back; no signal; probes ran (10 mutations, 9 red), every suite green (core 1670, mobile 1918, measure 5, bindings twice identical). Lead folds in: the 400 test, a V10 test, the messages.rs sentence from B166, and the draft line made true. Executor resumed.
+
+## Review round 1
+
+Answered at `85a04517` (on `bcc2a923`):
+
+- **Finding, the 400 untested.** `FakeServer::refuse_next_record_delete_as_invalid`
+  answers the next record `DELETE` 400 `applied_seq_invalid` and carries
+  out nothing. `a_delete_refused_as_malformed_is_forgotten_with_no_fetch_and_no_word`
+  (race file): over two passes, one `DELETE`, no `records:fetch`, no
+  event, the note in neither list. Mutation, the reviewer's: `pass.rs`
+  `record_delete_answered` treats `status == 400` as `record_changed` →
+  the test red (`left: (1, 1)`: a fetch went); reverted.
+- **V10 fold-in.** `a note back replaces the message already showing`
+  (`notes_list_note_back_test.dart`): the count sentence, then the
+  one-note sentence; only the second is found. Mutation:
+  `removeCurrentSnackBar` dropped from `_say` → that test red; reverted.
+- **B166's sentence.** `messages.rs` `SyncNow` and `TryPictureAgain`
+  docs: "waits twice as long" → "waits longer each time … until its wait
+  is the longest" (true today, where the waits cap at
+  `LONGEST_WAIT_MILLIS` and `LONGEST_STALL_WAIT_MILLIS`, and after
+  B166). Bindings regenerated twice: md5 of 9 files identical; only
+  `messages.dart` changed (doc comments), so the library is unchanged
+  and `tool/measure` was not run again.
+- **ADR-0013 draft.** "shows a short message with a way to open the
+  note" → "shows a short message, with a way to open the note when one
+  came back". Named in 50-result.md.
+- **Nit.** notes-list.md: "emptied from the trash by its seven days" →
+  "taken by the trash once its seven days are up".
+- 2026-10-09 lead, round 2: executor added the 400 test (mutation red), the V10 toast test (mutation red), the messages.rs retry sentence, the ADR-0013 draft line made true, at 85a04517; core 1671, mobile 1919, bindings twice identical. Lead rebased onto 6ccc1c7e (B166, B069; clean): 69f12dc1, 7de4dd54. Same reviewer re-checks at 7de4dd54 with every suite.

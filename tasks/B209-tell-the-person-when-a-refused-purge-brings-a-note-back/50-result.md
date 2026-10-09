@@ -2,12 +2,14 @@
 
 ## Commit
 
-Committed as `bcc2a923` on branch
+Tip `85a04517` on branch
 `fix/B209-tell-the-person-when-a-refused-purge-brings-a-note-back`,
-cut from main `e5d8095f`, under the lead's permission. Taken over by
-the lead's brief: the task's start, `roady task review`, and the
-commit (made here, in the worked repository only; nothing committed in
-the store). The message:
+cut from main `e5d8095f`: `bcc2a923` (the change, `Closes B209`) and
+`85a04517` (review round 1's answers, naming B209 without a keyword),
+both under the lead's permission. Taken over by the lead's brief: the
+task's start, `roady task review`, and the commits (made here, in the
+worked repository only; nothing committed in the store). The first
+commit's message:
 
 ```text
 fix(sync): tell the person when a refused purge brings a note back
@@ -63,8 +65,8 @@ deletes, `Card`, views, `SyncRunning`, the backend, the wire or
 | V6 host is the list's `_heard`; said at once over any route; Open pushes the editor as a card's tap does | yes |
 | V7 the two sentences | yes, verbatim |
 | V8 `B182`'s test split | yes: renamed `the_note_comes_back_as_a_restore_pulled_would_with_no_copy`, the event claims are new tests |
-| V9 ADR-0013 text as H2 drafts it | yes, verbatim (below) |
-| V10 replaces any message showing | yes (`_say`) |
+| V9 ADR-0013 text as H2 drafts it | yes, with one change made at review (below) |
+| V10 replaces any message showing | yes (`_say`); tested |
 
 ### ADR-0013, as written (for the maintainer at the accept)
 
@@ -87,10 +89,15 @@ written; if it lands on another day, the date and `revised:` change):
 > person did not touch — was weighed and outweighed. One rule covers
 > the tap and the emptying: the core names every note a refused
 > `DELETE` brought back, in the step that fetched it, and the device
-> shows a short message with a way to open the note, for this session
-> only; nothing is stored and no other device is told. A `DELETE` that
-> failed for a while (no network, a server error) is sent again and
-> brings nothing back, so it says nothing.
+> shows a short message, with a way to open the note when one came
+> back, for this session only; nothing is stored and no other device is
+> told. A `DELETE` that failed for a while (no network, a server error)
+> is sent again and brings nothing back, so it says nothing.
+
+**One change from H2's draft, for the maintainer:** the draft said "shows
+a short message with a way to open the note"; with several notes back
+there is no Open (V7), so it reads "shows a short message, with a way to
+open the note when one came back" (review round 1).
 
 `revised:` already listed 2026-10-09. `binds:` gained
 `mobile/lib/notes/list/notes_list_screen.dart`. r4 is unchanged.
@@ -130,6 +137,10 @@ fake server) and `core/crates/keepclone-sync/tests/deletes.rs` (engine).
    - `a_delete_forever_nobody_raced_still_purges_the_note_and_its_pictures`
      (C5): no event on the phone or the laptop.
    - C1/C2 above: the laptop that restored raises none.
+   - `a_delete_refused_as_malformed_is_forgotten_with_no_fetch_and_no_word`
+     (RFC005's 400, through `FakeServer::refuse_next_record_delete_as_invalid`):
+     one `DELETE`, no fetch, no event, the note in neither list. Red
+     when a 400 is made to owe a fetch.
    - `a_fetch_that_finds_the_note_deleted_…` and
      `a_fetch_that_finds_nothing_left_…` (C8): nothing named. Red when
      the engine names every owed id.
@@ -148,19 +159,24 @@ fake server) and `core/crates/keepclone-sync/tests/deletes.rs` (engine).
      count sentence, no `SnackBarAction`.
    - S3 `a note back while an editor covers the list is said over the
      editor`: the sentence is a descendant of `NoteEditorScreen`.
+   - `a note back replaces the message already showing` (V10): only
+     the newer sentence is found.
    - `an event naming no note says nothing`.
    - Red: S1, S2 when Open does nothing and several get the one-note
-     sentence; S1–S3 when `_heard` drops the arm. Nothing stored, by
+     sentence; S1–S3 when `_heard` drops the arm; the V10 test when
+     `_say` drops `removeCurrentSnackBar`. Nothing stored, by
      reading: the arm only calls `_say` (no field, no command), and
      the core stores nothing (C9; no migration, no table touched).
 5. **The wording**: "A deleted note was changed on another device, so it
    is back." / "N deleted notes were changed on another device, so they
    are back." No internal state named. Asserted verbatim by S1–S3.
-6. **ADR-0013** in V9's words (above); `cairn adr check`: no findings.
-7. **Bindings regenerated; a second run changes nothing**: the md5 of
-   all 9 generated files after run 1 equals run 2's and run 3's
-   (`diff` empty); the "randomly pick one" line prints nothing;
-   `mobile/.fvmrc` unchanged.
+6. **ADR-0013** in V9's words with the one change above; `cairn adr
+   check`: no findings.
+7. **Bindings regenerated; a second run changes nothing**: at
+   `85a04517`, the md5 of all 9 generated files after run 1 equals run
+   2's (`diff` empty), as it did at `bcc2a923` (three runs); the
+   "randomly pick one" line printed nothing; `mobile/.fvmrc`
+   unchanged.
 
 ## Changes
 
@@ -171,7 +187,10 @@ core/crates/keepclone-core/src/account.rs: take_returned_notes
 core/crates/keepclone-core/src/account/labels.rs: notes_among pub(super)
 core/crates/keepclone-core/src/account/notes.rs: delete_forever doc
 core/crates/keepclone-core/src/application/messages.rs: the variant;
-  a LabelsChanged doc line rewrapped
+  a LabelsChanged doc line rewrapped; SyncNow's and TryPictureAgain's
+  "waits twice as long" made true at the longest wait (from B166)
+core/crates/keepclone-sync/tests/support/fake_server.rs: the next record
+  DELETE refused 400 on demand
 core/crates/keepclone-core/src/application/record.rs: the raise, docs
 core/crates/keepclone-core/src/application/sync.rs: pulled's doc
 core/bindings/flutter/src/frb_generated.rs: regenerated
@@ -179,9 +198,10 @@ mobile/packages/keepclone_core/lib/src/rust/** (3 files): regenerated
 mobile/lib/notes/list/notes_list_screen.dart: _heard's arm, the
   sentences, Open
 core/crates/keepclone-core/tests/application_delete_race.rs: C1-C5,
-  C9, C10, V3; Raced
+  C9, C10, V3, the 400; Raced
 core/crates/keepclone-sync/tests/deletes.rs: C6-C8, the engine's once
-mobile/test/notes/list/notes_list_note_back_test.dart: S1-S3, empty
+mobile/test/notes/list/notes_list_note_back_test.dart: S1-S3, V10,
+  empty
 core/doc/architecture/application-api.md: the event, the order, a
   paragraph on where it is said, DeleteForever, Start, the flush
 core/doc/architecture/sync.md: the SC's fetch arrow
@@ -196,20 +216,22 @@ list: a doc the change made false, and a visibility.
 
 ## Tests
 
-On the committed tree:
+On the tree at `85a04517`:
 
 ```yaml
 cd core && cargo fmt --check:                          clean
 cd core && cargo clippy --all-targets -- -D warnings:  clean
-cd core && cargo test --no-fail-fast:   1670 passed, 0 failed, 57 ignored
+cd core && cargo test --no-fail-fast:   1671 passed, 0 failed, 57 ignored
                                         (97 binaries)
 cd mobile && fvm dart format .:         224 files, 0 changed
 cd mobile && fvm flutter analyze:       No issues found
-cd mobile && fvm flutter test:          1918 passed
-cd mobile && fvm flutter test tool/measure: 5 passed — release library
-  (cargo build --release -p keepclone-flutter --lib --examples), the
-  second device, on a stack of its own (keepclone-b209, ports
-  8209/9209), taken down with down -v
+cd mobile && fvm flutter test:          1919 passed
+cd mobile && fvm flutter test tool/measure: 5 passed at bcc2a923 —
+  release library (cargo build --release -p keepclone-flutter --lib
+  --examples), the second device, on a stack of its own
+  (keepclone-b209, ports 8209/9209), taken down with down -v. Not run
+  again at 85a04517: its regeneration changed doc comments in one Dart
+  file only, and frb_generated.rs not at all
 codegen twice, md5 of 9 files compared:  identical
 codegen "randomly pick one" line:        prints nothing
 cairn adr check / cairn arch check:      no findings
