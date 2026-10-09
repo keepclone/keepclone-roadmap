@@ -2,6 +2,139 @@
 
 # Background
 
+What two phones show today (T039's tests at `464892b1`, stable over 20
+runs; its 50-result.md, "What the code does today"). Both phones hold
+"errands" and act before either syncs. "Delete" on the labels screen
+moves a label to "Deleted labels"; the code calls that the label trash.
+"Peer" is the number a device writes its changes under; the person
+never sees it.
+
+```yaml
+rename "chores" on one phone, rename "tasks" on the other:
+  any order:  the name typed on the phone that syncs second, on both
+rename "chores" on the laptop, Delete on the phone:
+  laptop syncs first, either peer order:   "errands" under Deleted labels
+  phone syncs first, laptop peer lower:    "errands" under Deleted labels
+  phone syncs first, laptop peer higher:   "chores" active
+rename on one phone, Delete forever on the other:
+  any order:  the label is gone for good, as ADR-0018 says
+in every case:
+  both phones end on the same list, on one of the two whole entries
+  the phone whose own change lost is told the list moved; no sentence
+    says what was dropped
+```
+
+The rule written down today:
+
+- ADR-0018, "The labels record": the labels are one map from label id
+  to entry, and per entry "the later writer by Lamport clock, the peer
+  id breaking a tie". A Lamport clock is a counter each change carries;
+  two changes made from the same state carry the same count.
+- `doc/architecture/account-records.md`, "Labels": "a rename and a
+  concurrent trash of one label settle on one whole entry rather than a
+  name from one and a state from the other". This is the sentence that
+  leaves the winner open: it says the phones agree, not on which entry.
+- ADR-0018, "Deleting a label": a delete forever is final against a
+  concurrent rename. That race has a written winner; this one does not.
+
+Why the code gives these outcomes (read from the code and
+`doc/architecture/history.md`, "A removed name leaves the account"):
+
+- A rename removes a name, so it cuts the labels record's history: the
+  next upload holds the record's state and nothing behind it.
+- A phone that pulls a cut rebuilds the record from it and then writes
+  its own change back for every entry it changed. A change written
+  after the rebuild is the later one, so the phone that syncs second
+  wins whenever the first upload was a cut.
+- A trash keeps the name, so it does not cut. When the deleting phone
+  syncs first, the renaming phone meets the trash in an ordinary merge.
+  Both changes carry the same Lamport count, so the peer number decides.
+
+No written rule is broken today: ADR-0018 names no winner for this
+race. The question is which rule to write.
+
+T039 is not blocked. Its tests pin that both phones agree on one entry
+and that the losing phone is told; they pin no winner. Whatever the
+answer, the build task changes those two tests to pin it.
+
 # Discussion
+
+The criterion that decides it: **every action the person took in the
+race still shows after it, whichever phone syncs first, and no outcome
+depends on a number the person cannot see.** Only a meets both halves.
+
+What each option gives, by sync order:
+
+```yaml
+a (trash wins, keeps the typed name):
+  rename synced first:  "chores" under Deleted labels, on both
+  delete synced first:  "chores" under Deleted labels, on both
+  told: the renaming phone sees "chores" leave the drawer
+b (rename wins):
+  rename synced first:  "chores" active, on both
+  delete synced first:  "chores" active, on both
+  told: the deleting phone sees "chores" appear in the drawer
+c (the later sync wins):
+  rename synced first:  "errands" under Deleted labels, on both
+  delete synced first:  "chores" active, on both
+  told: whichever phone lost sees the list move
+```
+
+In every option the losing phone is told only that the list changed,
+as today. None adds a sentence saying what was dropped; that would be a
+task of its own.
+
+- **a** keeps both actions. It is the only option where the entry is
+  not one phone's whole value: the state comes from one phone and the
+  name from the other. So account-records.md's "never a name from one
+  and a state from the other" becomes "except a trash and a rename,
+  which combine", and ADR-0018 gains a revision naming the winner.
+  Restoring the label brings back the name the person last typed. This
+  matches Google Keep in spirit: in Keep a label renamed on one device
+  and deleted on another ends deleted (Keep has no label trash; from
+  memory, unverified). It also matches this app's own rule that a
+  delete forever beats a rename.
+- **b** keeps the typed name and drops the delete. A person who
+  deleted a label sees it come back under a new name with no reason
+  given. It also gives the two kinds of delete opposite rules against a
+  rename.
+- **c** removes the case the peer numbers decide and nothing else. It
+  is predictable, but it still drops one action in every case, and the
+  person cannot see which phone reached the server second either.
+
+The likely mechanism, read from the code and not built:
+
+- All three: a trash cuts the labels record's history as a rename does
+  (`Write::KeepsEveryName` becomes `Write::RemovesAName` for
+  `trash_label` in `core/crates/keepclone-core/src/account/labels.rs`).
+  Then every rename-against-trash race passes through the rebuild, and
+  the peer numbers no longer decide. A label set is small, so a cut per
+  trash costs little; it does cost the other phone one more sync pass.
+- c needs nothing more: the rebuild already writes the second phone's
+  change back.
+- a and b: the step that writes a phone's own change back after a
+  rebuild (`rebuild_on_cut`, in `keepclone-sync`, through the labels
+  record's own rules) sees both values for the entry. For a trash and a
+  rename of one label it writes `trashed(<typed name>)` under a, or
+  `active(<typed name>)` under b, instead of the phone's own value.
+- Whether a restore should also cut, so that a restore against a
+  rename follows the same rule, is a question the build task answers
+  under the chosen rule.
+
+What stays as it is under every option:
+
+- A rename against a rename: the name typed on the phone that syncs
+  second wins, and the other typed name is gone on both. Two names
+  cannot both show on one label. Google Keep keeps the later rename
+  (from memory, unverified), which is close to this.
+- A delete forever against a rename: the delete wins (ADR-0018).
+- The races already pinned elsewhere, which T039's module doc names:
+  a delete forever against a note gaining the label (B090), two phones
+  creating one name (F098, B081, B051), two phones deleting different
+  labels forever (B037).
+
+Records the answer changes: a revision of ADR-0018 naming the winner of
+this race; the "Labels" section of `doc/architecture/account-records.md`;
+T039's two rename tests, which then pin the winner.
 
 # Reviews

@@ -1,13 +1,112 @@
 id: RFC016
 title: "A label renamed on one phone and trashed on another: which should win?"
-why:
-signals: []
+why: >-
+  Two phones hold the label "errands". Before either syncs, the person
+  renames it to "chores" on one phone and taps Delete on the other,
+  which moves it to the "Deleted labels" section, from where it can be
+  put back. After both sync, in three cases of four, both phones show
+  "errands" under "Deleted labels". The typed name "chores" is gone on
+  both, nobody chose "errands" last, and nothing on either phone says a
+  name was dropped. In the fourth case both phones show "chores" as an
+  active label, and the delete is undone. When the deleting phone syncs
+  first, which of the two the person gets depends on two numbers the
+  person never sees: the number each device writes its changes under.
+  So the same steps, in the same order, can end two ways on two pairs
+  of phones. ADR-0018 and doc/architecture/account-records.md say both
+  phones end on one whole entry, never a mix, but name no winner. T039
+  pinned that both phones agree and left the winner to the maintainer.
+signals:
+  - users-affected
+  - direction
 state: draft
-tasks: []
+tasks:
+  - T039
 blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+related:
+  - ADR-0018
+  - ADR-0040
+  - T039
+  - B090
+  - F098
+  - B081
+  - B051
+  - B037
+options:
+  - key: a
+    summary: >-
+      The trash always wins, and it keeps the typed name. Both phones
+      end with "chores" under "Deleted labels", whichever syncs first.
+      Restoring it brings back "chores".
+    gains: >-
+      Both actions the person took survive: the delete and the new
+      name. No outcome depends on sync order or on a hidden number.
+      Matches Google Keep, where a delete beats a rename (Keep has no
+      label trash; from memory, unverified), and matches how a delete
+      for good already beats a rename here.
+    costs: >-
+      The entry the phones end on is the state from one phone and the
+      name from the other: the one place where account-records.md's
+      "one whole entry, never a mix" no longer holds, so that page and
+      ADR-0018 change. The renaming phone sees its label leave the
+      drawer one sync after the person renamed it, told only by the
+      list changing; the person must look under "Deleted labels" to
+      find it. Core work: a trash cuts history as a rename does, and
+      the step that writes a device's own value back after a rebuild
+      combines a trash and a rename of one label instead of choosing.
+  - key: b
+    summary: >-
+      The rename always wins. Both phones end with "chores" as an
+      active label, whichever syncs first; the delete is dropped.
+    gains: >-
+      No typed name is lost and the label being worked on stays where
+      the person is looking. No outcome depends on sync order or on a
+      hidden number. The entry stays one whole value from one phone.
+    costs: >-
+      A delete the person made is undone without a word: the label
+      comes back on the deleting phone after a sync. Against Google
+      Keep, where a delete beats a rename (from memory, unverified).
+      Two rules for nearly the same intent: a delete loses to a rename,
+      a delete forever beats it. Core work as in a, with the write-back
+      step keeping the rename instead of combining.
+    why_not: >-
+      Drops the delete silently, and inverts the rule a delete forever
+      already follows.
+  - key: c
+    summary: >-
+      Keep what the code does and remove only the case the hidden
+      numbers decide: the phone that syncs second keeps its own change,
+      in this race as in a rename against a rename. Rename synced
+      first: "errands" under "Deleted labels". Delete synced first:
+      "chores" active.
+    gains: >-
+      One rule, the same for both races: the later sync wins. No
+      outcome depends on a hidden number. Smallest change: a trash
+      cuts the history as a rename already does, and the rebuild that
+      follows a cut already writes the second phone's change back.
+      Close to Google Keep's "the later rename wins" (from memory,
+      unverified). The entry stays one whole value.
+    costs: >-
+      In one sync order the typed name is still lost on both phones,
+      and the label sits under "Deleted labels" with a name nobody
+      chose last. In the other the delete is undone without a word.
+      Which one the person gets depends on which phone reached the
+      server second, which they do not see either.
+    why_not: >-
+      It makes the outcome predictable but still drops one of the two
+      actions in every case.
+recommendation: a
+reviewers:
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
