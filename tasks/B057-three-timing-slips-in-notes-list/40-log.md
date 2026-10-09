@@ -50,3 +50,4 @@ Mutations and what went red (outputs in the scratchpad, `B057-*`):
 The lead's brief took over the status changes, `roady task review` and
 the commit (permission given for this repository); nothing committed in
 the store.
+- 2026-10-09 lead: executor hand-back at 11df7cdc (1948 passed; mutations red; a guard test the plan wrote could not fail and was replaced by one that can). Review round 1 at 11df7cdc.
