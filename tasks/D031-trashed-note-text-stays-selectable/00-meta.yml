@@ -1,6 +1,6 @@
 id: D031
 title: "Document and test that a trashed note's text can still be selected"
-status: ready
+status: in-progress
 epic: E06
 milestone: v2.1
 abstract: >-
