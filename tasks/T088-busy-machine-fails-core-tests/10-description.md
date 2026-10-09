@@ -71,10 +71,28 @@ decodes instead of timing. The same failure kept arriving from other
 tasks: B050, T072's review, B180 and the B109 measurement each read a
 red timing guard at a host load between 9 and 30.
 
-## Open questions
+Two more since, both while another cargo build ran on the same host,
+both green alone:
 
-- **The reopen guard's bound in the measurement row** (1.3x) failed at
-  load 18: in scope, or left to the row's ±30% advice?
+| Task | Guard | Answer |
+| --- | --- | --- |
+| T115 (review round 2, gate) | tick | 1 failed of 1563; passed run alone |
+| B183 (review, mutation "every write re-reads") | tick and count | both red under load; both green alone with the mutation in place |
+
+## Decided at preparation, 2026-10-09 (open to veto, `30-plan.md`)
+
+- **The reopen guard's 1.3x bound stays.** It already runs only in the
+  measurement row, whose ±30% advice covers a loaded host; T085's plan
+  keeps the file's guards and thresholds as they are.
+- **Both claims already have a deterministic test**, by the count of
+  note rows decoded (`note_rows_decoded`): the tick in
+  `application_sync.rs` and `application_index.rs`, the count after a
+  keystroke in `application_index.rs`. This task shows each one red
+  with the kept copy bypassed, and writes a test only where none is.
+- **Only the comparison of one timing with another is in scope.** The
+  adapter's `request_bounds.rs` asserts that a 300 ms timeout ends a
+  request within 2 s; it has not failed, and it checks that a bound
+  fires, not that a cost stays flat.
 
 # Goal
 
@@ -85,15 +103,17 @@ somewhere that fails when it breaks.
 
 # Acceptance Criteria
 
-1. No non-ignored test in the core's ordinary suite asserts a wall-clock
-   bound that load alone can break; the timed guards run in the
-   measurement row.
+1. No non-ignored test in the core's ordinary suite compares one
+   wall-clock timing with another; the two timed guards are ignored and
+   assert when the keystroke measurement row runs them.
 2. Each guard's claim — the tick decodes nothing of the open note late in
    a session; the count after a keystroke reads the open note from the
    kept copy — has a deterministic test in the ordinary suite, seen red
    with the kept copy bypassed.
-3. `doc/toolbox.md`'s keystroke row says which guards run in the gate and
-   which assert only when the row is run.
+3. `doc/toolbox.md`'s keystroke row says that its three guards assert
+   only when the row is run, and which ordinary-suite tests hold their
+   claims; every page that says the two guards run in every `cargo test`
+   says so no longer.
 4. `cd core && cargo test` passes, and `cargo fmt --check` and `cargo
    clippy --all-targets -- -D warnings` are clean.
 
@@ -116,3 +136,12 @@ At main `2b7ba28`:
   "Measurement" (reopen guard, load 18.2, 1.54x; 0.91 at load 4.0).
 - T048's `40-log.md`, the review's "Outside T048" (tick guard, 2.05x,
   mutation run; passed in the gate run).
+
+At main `31194dff` the guards have moved:
+
+- `keystroke_over_a_session.rs:405-436` the count guard, `:438-461` the
+  tick guard, `:463-490` the reopen guard (ignored); `:1-18` the
+  module comment naming the two that run in every `cargo test`.
+- `doc/toolbox.md:321-326`, the keystroke row's sentence on the guards.
+- T115's `40-log.md`, "gates on the tip" (tick guard, passed alone).
+- B183's `40-log.md`, the review's mutations (both guards under load).
