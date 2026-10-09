@@ -1,17 +1,21 @@
 id: B221
 title: "Say an old sync or edit time as a date, not \"400 days ago\""
 status: backlog
-epic:
+epic: E14
 milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+abstract: >-
+  The sync screen can say "Last synced 40 days ago" and a note's more sheet "Edited 400 days ago", where Google Keep's "Edited …" turns into a date once the edit is old. After B062 the Devices screen says a date past a week while these keep counting days, so two screens disagree.
+components:
+  - mobile
+depends_on:
+  - B062
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 9
+consistency: 8
 created: 2026-10-09
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in relative_time.dart, its callers and B062's plan at 42c76bb0; Keep's exact cut-off from words to a date is not checked on a device, and whether every surface should take the week rule is open. Seeing Keep's footer on an old note and the maintainer settling the open questions raise it.
