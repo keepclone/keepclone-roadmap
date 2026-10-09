@@ -100,3 +100,9 @@ them the generated Dart. Left alone: `views.rs`'s doc on `current`
 
 None filed. Noticed: the brief's branch slug differed from the task
 directory's; the directory's was used.
+
+# Noticed
+- The change-table trim after a successful retry read is pinned by no test; it only affects cost, like open_view's trim (reviewer, nit).
+- application-api.md lines 72-73: the command block lists ViewCount and ViewWindow with no refusal; a read of a failed view can now refuse (the block already left out NoSuchView; reviewer, nit).
+
+Tip after the lead's rebase onto 12fc8927: `69dc4fa2` (the same change as 641e4086).

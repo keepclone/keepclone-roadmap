@@ -42,3 +42,5 @@
   left unchanged.
 
 - 2026-10-09 lead: executor tip 641e4086 over 7d57e193; rebased onto 12fc8927 (main after B062) with no conflict, tip 69dc4fa2; reviewed at 69dc4fa2 in the agent3 slot. The executor folded in a change-table trim after a successful retry read (logged); no signal reported.
+
+- 2026-10-09 lead, review round 1: exit accept, 0 blocking findings, 2 nits (in the result under Noticed), no RFC; the reviewer ran every probe itself in the agent3 slot. Tip 69dc4fa2, one commit over 12fc8927 (main); accepted.
