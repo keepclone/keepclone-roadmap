@@ -1,0 +1,22 @@
+id: T046
+title: "Test how the editor counts text positions on the browser build too"
+status: ready
+epic: E07
+milestone: v2.1
+abstract: >-
+  An edit names its place in a note by counting Unicode characters (scalar values). The document crate turns every change it reports into those counts from what its CRDT library, Loro, says, and Loro says UTF-16 units instead whenever its `wasm` build feature is on. Only a native test checks that unit today, so nothing would notice the browser (WebAssembly) build counting differently; the web client (F099) would then put text in the wrong place after any emoji.
+components:
+  - core
+depends_on: []
+impact: 6
+confidence: 7
+ease: 6
+ICE: 252
+evidence_confidence: 10
+consistency: 7
+derives_from:
+  - ADR-0038
+created: 2026-09-22
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in the code, the feature graph and the docs; eight defaults were taken under a lead and wait in the plan's veto table. The maintainer reading that table raises it to 5.
