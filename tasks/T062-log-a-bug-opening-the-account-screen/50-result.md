@@ -94,3 +94,7 @@ sees was reworded (`T063`).
 ## Follow-up
 
 None filed.
+
+# Noticed
+- The "logs nothing" test filters SEVERE only; a WARNING or INFO on the normal path would still pass (reviewer, nit).
+- notes-list.md line 75 names "every push and the account route" and not settings; settings is a push, so it stays true (reviewer, nit).
