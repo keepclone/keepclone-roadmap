@@ -122,3 +122,5 @@ then removed; system Roboto from the Flutter cache, no font kept).
 - Checks on `9436ff80`: core 1772 passed, 0 failed, 58 ignored; shell
   2135 passed; package 19; fmt, clippy, analyze, format and `cairn arch
   check` clean; regenerating changed 0 generated files.
+
+- 2026-10-10 lead: review round 2 at 9436ff80 (rebased onto ea74b9fa over T057, no conflict; one new test), exit accept, 0 findings, no RFC; the reviewer ran every probe itself and wrote nothing in the store. Reviewed in slot agent2 detached at the tip. Accepted at 9436ff80. For the maintainer at the accept: the frames under artifacts-1bf6febe/ (list and editor, light and dark), the V3 override (both cards marked), and the dark chip's look on dark red and teal cards, all open to veto.
