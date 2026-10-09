@@ -1,12 +1,12 @@
 # T092 — Result
 
 Branch `fix/T092-keep-typing-smooth-at-10000-notes`, cut from main's hash
-7284e180, tip **50038e47**. Committed under the lead's permission; the
+7284e180, tip **3485b48c**. Committed under the lead's permission; the
 lead took over the status commands and `roady task review` (not run here).
 
 ## Commit
 
-Four commits on the branch; the main one carries the footer.
+Five commits on the branch; the main one carries the footer.
 
 ```text
 a0e7bab4 feat(sync): number each written record, and count pictures by query
@@ -14,6 +14,9 @@ a0e7bab4 feat(sync): number each written record, and count pictures by query
          (footer: Closes T092)
 6f7cd35f test(core): time the tick at 10,000 notes beside the keystroke
 50038e47 doc(core): say what a view reads after a write, with the new figures
+3485b48c doc(core): state the view's costs as they are, and the join plans seen
+         (review round 1: the page carries no before-figures; the two
+         CROSS JOIN comments say what EXPLAIN QUERY PLAN showed)
 ```
 
 ## Summary

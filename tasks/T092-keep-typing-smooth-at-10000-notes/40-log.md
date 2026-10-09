@@ -242,3 +242,25 @@ The change table naming every miss puts a rule on future migration
 steps; storage.md's trap and the module doc say it.
 B183's trash walk is untouched (no trash file in the diff).
 - 2026-10-09 lead: review round 1, exit back, 1 finding (low: history narration in application-api.md, six places) and 1 nit (the CROSS JOIN comments say "may" instead of what SQLite did), no signal; the reviewer ran every probe but one mutation (read instead). Named for the maintainer at the accept: the rule on future migration steps (a step that empties the note index must number every note in the change table), in storage.md's trap.
+
+## Review round 1, answered (executor)
+
+- Finding 1: removed "as every write did before", the 7284e180 rows
+  under the cost table, "Before, this was a second walk ... 40 ms", the
+  bracketed base figures in the Status table, "when each step walked
+  every note ... about a third" and the 7284e180 rows under the
+  first-sync table; "as a walk read it" became "by the rules a walk of
+  every note would apply". The before figures stay in 50-result.md. A
+  grep of the diff's added lines for before / no longer / now / used to /
+  was found one more: step 0011's comment "are numbered now", reworded
+  to "the step itself numbers"; every other hit is domain wording (a
+  card before and after a diff, what was written).
+- Nit 2: `blobs.rs` says a plain JOIN planned `SCAN sync_records`
+  (EXPLAIN QUERY PLAN, sqlite3 3.37.2) and the count took 5.7 ms a
+  keystroke at 10,000 with it; `changed_records.rs` says a plain JOIN
+  chose the same order on 3.37.2 and the CROSS JOIN holds it whatever
+  another SQLite picks.
+- Commit 3485b48c (doc), branch tip 3485b48c. Only comments changed in
+  `.rs`: fmt and clippy clean; `cairn adr check` and `cairn arch check`
+  no findings; the three awk lines print nothing. Tests not rerun (no
+  code changed).
