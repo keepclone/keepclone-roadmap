@@ -1,6 +1,6 @@
 id: T052
 title: "Measure what a hot restart waits for, and free the core's lock only if a command waits on it"
-status: in-progress
+status: review
 epic: E07
 milestone: v2.1
 abstract: >-
