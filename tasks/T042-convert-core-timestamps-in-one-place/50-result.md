@@ -118,3 +118,5 @@ Noticed:
   unit, where every other time field does; millis comes from
   application-api.md and the clock. It is the core's doc, outside this
   task.
+
+Tip after round 1: `6aaa2ebd` (a second commit: two doc sentences, no code change).

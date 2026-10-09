@@ -1,6 +1,6 @@
 id: T042
 title: "Convert the core's timestamps in one place in the app"
-status: review
+status: in-progress
 epic: E04
 milestone: v2.1
 abstract: >-
