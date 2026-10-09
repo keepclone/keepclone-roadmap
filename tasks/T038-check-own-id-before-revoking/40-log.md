@@ -53,3 +53,5 @@ no task in flight edits the four code files:
   revoked. Against the mutant `None => true` it fails ("left: Refused {
   failure: ThisDeviceCannotBeRevoked }, right: Done"); the mutant was
   reverted. Commit 4e21bade, on top of ed6e325c, the task id in its body.
+
+- 2026-10-09 lead, review round 2: exit accept, 0 findings, no RFC; the reviewer re-ran the test file, fmt and the arch check (the executor ran clippy on the tip). Tip 4e21bade, two commits over 100a68b7.
