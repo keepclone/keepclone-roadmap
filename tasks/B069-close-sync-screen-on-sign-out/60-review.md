@@ -136,3 +136,103 @@ back: finding 1, in a file the task changed and fixable with its own
 claim, or the `app.md` sentence narrowed and the case filed, as the
 lead chooses. Every acceptance criterion is otherwise shown, and each
 load-bearing test fails when what it guards is removed.
+
+# B069 review, round 2
+
+Tip reviewed: `32480e07`, one commit on `552687e2`
+(`git diff 552687e2..32480e07`, 5 files). `offerRecoveryKitOnce` takes
+a required `stillOpen`, read beside `context.mounted` before each of
+its three dialogs; `PhaseRoute` passes `() => _phase is Phase_Open`;
+`app.md` gains a paragraph on the dialog side. Same worktree, detached;
+every probe and mutation reverted with `git checkout`, tree clean at
+the end.
+
+```yaml
+- finding: 1, the kit's "could not be made" over the connect screen
+  closed: yes
+  by: >
+    the round-1 probe (P3, RecoveryKit raising
+    PhaseChanged(NoAccount(signedOut)) then answering Refused(SignedOut),
+    through the real PhaseRoute) passes at 32480e07. The order holds:
+    setState runs its callback at once, so _phase is NoAccount before
+    the refusal's microtask resumes the offer.
+- mutation: stillOpen: () => true in main.dart
+  red: "the server dropping an open account as it answers the kit asked
+    for, shows nothing over the sentence" (Found 1 widget with type
+    "AlertDialog"); the other 29 route tests green
+```
+
+## The other reply-driven dialogs and sheets
+
+```yaml
+kit from settings and the account screen (show_recovery_kit.dart):
+  a refused RecoveryKit says a snackbar; the dialog only on success. Holds
+devices screen, key for a new device (devices_screen.dart:124-151):
+  refused -> snackbar; dialog only on success. Holds
+trash questions (editor _trash, list _trashSelection):
+  a refused TrashWindow says a sentence and returns before the
+  question. Holds
+editor's more sheet (editor_bottom_bar.dart:226-232,
+  note_editor_screen.dart:887-894): does NOT hold, finding 2
+```
+
+## Findings
+
+2. The editor's more sheet opens over the connect screen, and its
+   entries then throw. `_openMoreSheet` awaits `readStamps()` and shows
+   the sheet when `context.mounted`. `_readStamps` returns null only
+   when the editor locked; on a refused read it heads the sheet from
+   the drawn note ("A read the core refuses locks nothing"). When the
+   server's sign-out lands while that read is out, the core raises the
+   move first, the route pops the editor, and the refused read then
+   resumes in an editor that is still mounted through its exit
+   animation: the sheet is pushed over the connect screen. Once the
+   animation ends the editor is disposed, and the sheet's Delete calls
+   `_trash` on it. On the base the editor stayed under the sheet, so
+   the throw is new with the pop. `app.md:94-95` ("No route is pushed
+   in any other phase") is false again for this path.
+
+   Shown by a probe in `test/phase_route_test.dart`, then discarded: a
+   new note open through the real `PhaseRoute`, More tapped, the next
+   `Note` read raising `PhaseChanged(NoAccount(signedOut))` and answering
+   `Refused(NoAccount)`, and again with `Refused(SignedOut)`, eight
+   frames of 250 ms:
+
+   ```text
+   P4 More as the server drops, read refused Failure.noAccount() [E]
+   Expected: no matching candidates
+     Actual: _TextWidgetFinder:<Found 1 widget with text "Labels": [
+   (the same for Failure.signedOut())
+   ```
+
+   With the signed-out sentence on screen and the note's body gone, a
+   tap on the sheet's Delete then gives:
+
+   ```text
+   This widget has been unmounted, so the State no longer has a context
+   #2 _NoteEditorScreenState._trash (note_editor_screen.dart:924:44)
+   #4 EditorBottomBar._openMoreSheet.<anonymous closure>.<anonymous
+      closure> (editor_bottom_bar.dart:262:33)
+   ```
+
+   Every other entry of the sheet runs from the same disposed editor.
+   One shape that would close it: take the route before the await and
+   show the sheet only while it is still current, as the four pop sites
+   now do.
+
+## Gates at 32480e07
+
+```yaml
+fvm dart format --output=none --set-exit-if-changed .:  exit 0
+fvm flutter analyze:          No issues found
+fvm flutter test:             1926 passed ("All tests passed!")
+cairn arch check:             no findings
+cairn adr check:              no findings
+added lines over 80 in round 2: none
+```
+
+## Exit, round 2
+
+back: finding 1 is closed. Finding 2 is in the class finding 1
+opened — a route pushed after the move from a context that outlives it
+— and in code the task's pop makes throw.
