@@ -1,13 +1,101 @@
 id: RFC010
 title: "May a transfer pass take turns between uploads and downloads?"
-why:
-signals: []
+why: >-
+  ADR-0014 section 8 puts every picture download behind anything this
+  device is uploading. B165 fixes the case where that starves downloads:
+  a device with a backlog of its own uploads, or one upload that fails
+  on every pass, brings down no picture another device stored, so the
+  person sees a grey box in the note for minutes or for good. The
+  failing-upload half has a fix that keeps the ADR (an upload that
+  fails for the route or the server ends that pass's uploads, not its
+  downloads). The backlog half needs the pass to alternate, which
+  rewrites section 8's sentence, and ADR-0014's rationale carries the
+  maintainer's preference for recent work going first. doc/adr/00-RULES.md
+  sends that change to the maintainer. Once F153 lands this matters more:
+  a picture the server once answered "not stored" stays listed on the
+  sync screen as not uploaded, with "delete the picture" as the way out,
+  for as long as this device's own uploads hold the transfer, even after
+  the picture is on the server.
+signals:
+  - rule-broken
+  - users-affected
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - B165
+blocks:
+  - B165
+related:
+  - ADR-0014
+  - ADR-0032
+  - F153
+  - B166
+  - B211
+  - D048
+options:
+  - key: a
+    summary: >-
+      While both are owed, a pass takes turns: an upload, a download,
+      an upload. It starts with an upload, so the only copy of a new
+      picture still goes first in every pass. The budget is checked
+      after a download, and after an upload only when no download is
+      owed, so a pass that owes both makes at least one of each.
+      ADR-0014 section 8 gains a revision entry; its wording is drafted
+      in B165's plan.
+    gains: >-
+      A download in every pass that owes one; no state carried across
+      passes; "each return to the app tries the uploads first" stays
+      true.
+    costs: >-
+      A backlog of uploads takes longer while downloads are owed, at
+      most one download between two uploads. A pass can run one upload
+      plus one download past its budget. One ADR revision.
+  - key: b
+    summary: >-
+      The turn carries across passes: a pass that ended on an upload
+      starts the next with a download.
+    gains: >-
+      The same bound on waiting as a.
+    costs: >-
+      State on the engine across passes; a pass that starts with a
+      download delays the only copy, and the "uploads first on return"
+      sentence in attachments.md stops being true. The same ADR
+      revision.
+  - key: c
+    summary: >-
+      Uploads get the first half of the pass's budget, downloads the
+      rest.
+    gains: >-
+      A familiar shape.
+    costs: >-
+      On a slow link one upload spends the whole budget, so downloads
+      still starve unless a download per pass is added, which is a
+      with a second rule. The same ADR revision.
+  - key: d
+    summary: >-
+      Keep uploads first. B165 builds only the failing-upload half: an
+      upload that fails for the route or the server ends that pass's
+      uploads and the pass goes on to its downloads.
+    gains: >-
+      No ADR change. The upload that fails on every pass no longer
+      blocks downloads.
+    costs: >-
+      The backlog case stays: twenty 1 MiB photos on a 100 kbit/s
+      uplink hold every download about 28 minutes (arithmetic from the
+      bounds, not measured), and after F153 the sync screen keeps saying
+      a picture is not uploaded while it is.
+recommendation: a
+reviewers:
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
