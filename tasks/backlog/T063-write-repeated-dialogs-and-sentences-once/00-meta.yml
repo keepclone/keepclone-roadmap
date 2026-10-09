@@ -1,10 +1,10 @@
 id: T063
-title: "Write the repeated dialogs, error panels, sentences and test fakes once"
+title: "Write the repeated dialogs, error panels and sentences once"
 status: backlog
 epic: E07
 milestone: v2.1
 abstract: >-
-  The mobile app holds several copies of the same yes/no question, five copies of the panel that says a read failed, the sentence for a core that does not answer written out ten times, and, in the tests, about twenty hand-written fakes that hold a core's answer back. A fix to one copy, such as a dialog's wording or the panel's retry, misses the others, and each new screen copies one again. The copies have already drifted: deleting a note forever asks a shorter question in the editor than in the list, whose words say what is lost.
+  The mobile app holds several copies of the same yes/no question, five copies of the panel that says a read failed, and the sentence for a core that does not answer written out ten times. A fix to one copy, such as a dialog's wording or the panel's retry, misses the others, and each new screen copies one again. The copies have already drifted: deleting a note forever asks a shorter question in the editor than in the list, whose words say what is lost.
 components:
   - mobile
 depends_on:
@@ -12,12 +12,12 @@ depends_on:
   - B063
 impact: 3
 confidence: 7
-ease: 4
-ICE: 84
+ease: 5
+ICE: 105
 evidence_confidence: 9
 consistency: 8
 created: 2026-09-22
 updated: 2026-10-09
 ai_confidence: 4
 ai_confidence_reason: >-
-  Re-read at 68bc4230 (2026-10-09): every copy named at the line, the slices' reach and the two ADRs binding a moved path checked, and each open question closed by a default in 30-plan.md's veto table (V1-V10, S1-S3, L1-L3) - the shared slice, one look for the question and the panel, the editor taking the list's words, the sentence kept with its "Try again". It rises to 5 when the maintainer has read that table; a split of Part B (V10) changes the scope and resets it.
+  Re-read at 68bc4230 (2026-10-09): every copy named at the line, the slices' reach and the two ADRs binding a moved path checked, and each open question closed by a default in 30-plan.md's veto table (V1-V9, S1-S3, L1-L3) - the shared slice, one look for the question and the panel, the editor taking the list's words, the sentence kept with its "Try again". Split on 2026-10-09: the test fakes went to T117 (the preparer's V10, taken by the lead); the criteria left here are word for word the ones grounded, so the split adds nothing unexamined and the score holds. It rises to 5 when the maintainer has read the veto table.

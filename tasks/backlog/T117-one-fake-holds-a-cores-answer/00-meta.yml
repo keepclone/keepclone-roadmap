@@ -1,17 +1,22 @@
 id: T117
 title: "Let every mobile test hold a core's answer through one shared fake"
 status: backlog
-epic:
+epic: E07
 milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+abstract: >-
+  About twenty mobile test files each write their own fake that holds a core's answer back until the test lets it go; five of them are the same class, copied. A developer who needs a held answer copies one more, and a fix to how holding works reaches one file only. One shared fake beside fake_core_client.dart would serve them all.
+components:
+  - mobile
+depends_on:
+  - T079
+impact: 2
+confidence: 7
+ease: 5
+ICE: 70
+evidence_confidence: 9
+consistency: 8
 created: 2026-10-09
-ai_confidence:
-ai_confidence_reason:
+updated: 2026-10-09
+ai_confidence: 4
+ai_confidence_reason: >-
+  Split out of T063 on 2026-10-09 (its Part B), with its criteria and plan moved unchanged from T063's preparation at 68bc4230; the inventory re-checked at 3d04d23a (22 decorators). The split and the widened mobile/CLAUDE.md rule are the lead's defaults (V1, V2) the maintainer has not read; which decorators stay in their file is left to the executor and named in the result, which changes the list, not the goal. The maintainer reading the veto table makes it a 5.

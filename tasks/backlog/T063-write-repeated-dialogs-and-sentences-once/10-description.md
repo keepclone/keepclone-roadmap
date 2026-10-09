@@ -1,13 +1,12 @@
-# Write the repeated dialogs, error panels, sentences and test fakes once
+# Write the repeated dialogs, error panels and sentences once
 
 # Abstract
 
 The mobile app holds several copies of the same yes/no question, five
-copies of the panel that says a read failed, the sentence for a core
-that does not answer written out ten times, and, in the tests, about
-twenty hand-written fakes that hold a core's answer back. A fix to one
-copy, such as a dialog's wording or the panel's retry, misses the
-others, and each new screen copies one again. The copies have already
+copies of the panel that says a read failed, and the sentence for a
+core that does not answer written out ten times. A fix to one copy,
+such as a dialog's wording or the panel's retry, misses the others,
+and each new screen copies one again. The copies have already
 drifted: deleting a note forever asks a shorter question in the editor
 than in the list, whose words say what is lost.
 
@@ -63,17 +62,6 @@ the labels' refusals of a create, written twice:
   label_sheet_actions.dart:149-155 (_createRefused) and
   labels_screen.dart:204-212 (_sentenceFor): "A label needs a name.",
   '"<typed>" already exists', "Your labels could not be changed. Try again."
-fakes that hold a core's answer until the test lets it go (test/):
-  _Withholding, the same class five times: notes/list/notes_list_drag_test,
-    trash_view_test, notes_list_label_test, notes_list_selection_test,
-    notes/labels/labels_screen_test
-  the same idea with another name or more control: _Withholding
-    (note_purged_elsewhere_test), _Holding (open_notes_view_test,
-    notes_list_new_note_test, open_note_editor_test,
-    checklist_editor_test, sync/sync_running_test), _Gate
-    (note_editor_screen_test, note_checklist_body_test), _SettingsHeld,
-    _HeldSettings, _CreateHeld, _MatchingHeld (2), _HeldReply,
-    _HoldingPass, _MintAfter (2)
 ```
 
 **The editor's delete forever.** The editor and the list delete one
@@ -95,22 +83,18 @@ task makes the wording one constant, and does not change it. Whether a
 stopped core should be met with "Try again" is a question of its own
 (B153's plan: "Try again" never works on a stopped core).
 
-**Test fakes.** `mobile/CLAUDE.md` keeps fakes in the test file, with
-`test/support/fake_core_client.dart` and its harness the one exception;
-a decorator that changes only *when* that fake answers is the same
-case as the exception (one seam, one fake), and the rule is widened to
-say so. The shared one goes in `mobile/test/support/` (`F110`), which
-the `core` slice owns and every test may use.
+**Split on 2026-10-09.** The tests' copies — about twenty hand-written
+fakes that hold a core's answer back — are `T117`. This task edits
+no test fake; the two meet only in two test files, at different
+lines.
 
 # Goal
 
-One yes/no question, one panel for a read that failed, one spelling of
-the core-gone and signed-out sentences, and one fake that holds a
-core's answer, each used wherever the copies were.
+One yes/no question, one panel for a read that failed, and one
+spelling of the core-gone and signed-out sentences, each used wherever
+the copies were.
 
 # Acceptance Criteria
-
-Part A — the app:
 
 - Every yes/no question in the inventory asks through one function,
   which takes its title, its sentence and its action's name. Each says
@@ -129,17 +113,6 @@ Part A — the app:
 - The labels' create refusals are spelled once.
 - The shared pieces sit in a slice every asking slice may reach, and
   `cairn arch check` and `cairn adr check` are clean.
-
-Part B — the tests:
-
-- One fake in `mobile/test/support/` holds the answers to the commands
-  a test picks until the test lets them go; the decorators in the
-  inventory that it expresses use it, and any left in its file is
-  named in the result with why. No test changes what it asserts.
-- `mobile/CLAUDE.md`'s testing rule names it beside the shared fake.
-
-Both:
-
 - `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean.
 
 # Evidence
@@ -154,4 +127,3 @@ Both:
   this task's
 - `mobile/doc/slices/*/meta.yml` at `68bc4230`: who may reach whom;
   `mobile/doc/slices/colour/colour.md`, "Why it is a slice of its own"
-- `mobile/test/support/` — `F110`'s shared test support

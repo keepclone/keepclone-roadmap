@@ -1,10 +1,9 @@
-# T063 plan: one question, one panel, one sentence, one holding fake
+# T063 plan: one question, one panel, one sentence
 
-The work falls into two halves that share no file: **Part A** in
-`mobile/lib` (the question, the panel, the sentences) and **Part B** in
-`mobile/test` (the holding fake). Preparation recommends splitting
-Part B into a task of its own (V10); every section below keeps the two
-apart so `task-split` can lift Part B out unchanged.
+The work is in `mobile/lib`: the question, the panel, the sentences.
+The tests' holding fake was split out on 2026-10-09 and is `T117`.
+The two touch two test files in common, at different lines (Shared
+with tasks in flight).
 
 ## Open to veto
 
@@ -21,7 +20,6 @@ Decisions:
 | V7 | `confirmDeleteForever` **moves to `lib/notes/editor/widgets/confirm_delete_forever.dart`**; the list's file keeps only `confirmEmptyTrash`, renamed `confirm_empty_trash.dart`. ADR-0013 and ADR-0027 `binds:` follow the move | The editor cannot reach the list (the edge runs list → editor); B106 moved `confirm_trash.dart` the same way | Move both into the editor; empty trash is not the editor's |
 | V8 | The shared question keeps **B063's name and signature**: `confirmStep(context, {title, message, action})` | One concept, one name; the auth slice already says it | A new name: renames five auth call sites for nothing |
 | V9 | `passphrase_screen.dart`'s inline "Remove the passphrase?" **asks through `confirmStep`** | It is a sixth copy of the auth question, and it does not scroll at a large font | Leave it |
-| V10 | **Split Part B** into its own task, ordered after `T079`, `F134` and `F133` | Part B edits editor test files three tasks in flight edit; Part A edits none of them. Together the change is about 35 files, near one executor's context and heavy to review | Keep one task: Part B waits, and so does Part A |
 
 What the person sees change (every visible change; nothing else
 changes):
@@ -74,16 +72,9 @@ the reach (mobile/doc/slices/*/meta.yml): auth -> core only; editor ->
   app reach
 ADRs binding a moved path: ADR-0013 and ADR-0027 bind
   mobile/lib/notes/list/widgets/confirm_delete_forever.dart
-the fakes (Part B): 21 decorators, inventory in 10-description.md.
-  notes_list_drag_test nests one inside another, so the shared one wraps
-  any CoreClient. open_notes_view_test.dart and sync_clock_test.dart say
-  in a comment why theirs is a decorator in the file; that reasoning
-  (what is held differs per test) is what a settable predicate answers
 ```
 
 ## Implementation Strategy
-
-### Part A
 
 A new slice `shared` (V1), three files:
 
@@ -111,30 +102,7 @@ Rejected on the way: a `ConfirmQuestion` widget class (every caller
 wants a `Future<bool>`, which a function gives); one words file for
 the labels' refusals inside `shared` (only the labels slice says them).
 
-### Part B (to split out, V10)
-
-```yaml
-test/support/withholding_core.dart:  WithholdingCore implements CoreClient
-  wraps:        any CoreClient, so two can nest
-  withholds:    a settable predicate over Command; holds nothing by default
-  send:         asks the wrapped core at once; a picked command's answer
-                is that answer, handed over only when let through
-  holding:      how many answers are held
-  letThrough([which]):  hands over the held answers `which` picks (all
-                by default), in the order asked, and keeps holding
-  releaseOldest():      hands over the oldest held answer
-  release():    hands over every held answer and holds nothing more
-```
-
-Each decorator in the inventory that this expresses is replaced by it;
-one it cannot express without a new mode stays in its file, and the
-result names it and why. `mobile/CLAUDE.md`'s exception sentence names
-the holding fake beside `fake_core_client.dart`; the two file comments
-arguing for a decorator per file are removed with their decorators.
-
 ## Files to Modify
-
-### Part A
 
 ```yaml
 mobile/lib/shared/confirm_step.dart (new, from lib/auth/widgets/):  V1, V2, V8
@@ -187,29 +155,7 @@ doc/adr/0027-fork-detection-and-resolution.md:  binds: the moved path
   (0013 also confirm_empty_trash.dart); nothing else in either record
 ```
 
-### Part B
-
-```yaml
-mobile/test/support/withholding_core.dart (new)
-mobile/test/notes/list/notes_list_drag_test.dart, trash_view_test.dart,
-  notes_list_label_test.dart, notes_list_selection_test.dart,
-  notes_list_new_note_test.dart, notes_list_screen_test.dart,
-  open_notes_view_test.dart
-mobile/test/notes/labels/labels_screen_test.dart, label_sheet_test.dart
-mobile/test/notes/editor/note_purged_elsewhere_test.dart,
-  open_note_editor_test.dart, checklist_editor_test.dart,
-  note_checklist_body_test.dart, note_editor_screen_test.dart,
-  note_editor_hashtag_test.dart
-mobile/test/sync/sync_running_test.dart, sync_clock_test.dart,
-  copy_notice_test.dart
-mobile/test/auth/account_screen_test.dart, devices_screen_test.dart,
-  offer_recovery_kit_test.dart
-mobile/CLAUDE.md:  Testing, the exception sentence
-```
-
 ## Task Checklist
-
-Part A:
 
 1. Check the assumptions below; a broken one is a line in `40-log.md`.
 2. The slice: `meta.yml`, `shared.md`, the README row, the six edges.
@@ -231,15 +177,6 @@ Part A:
    comments naming `_CouldNotOpen`.
 9. Product checks, below.
 
-Part B:
-
-1. `withholding_core.dart`.
-2. File by file, replace the decorator; run that file before the next.
-   Claim: no test's title, assertions or expected values change; only
-   its arrangement (which class, which call releases).
-3. `mobile/CLAUDE.md`'s exception sentence.
-4. Product checks, below.
-
 ## Boundaries
 
 - **No sentence's words change** except S1-S3. Tests keep spelling
@@ -260,11 +197,8 @@ Part B:
 - **`shared` reaches nothing**: no `CoreClient`, no `Failure`; a screen
   decides which sentence to say, `shared` only spells it.
 - **ADR records**: only the `binds:` lines of 0013 and 0027.
-- **Part A edits no test fake; Part B edits no file in `mobile/lib`.**
-- **Part B**: `FakeCoreClient` and `core_harness.dart` do not change;
-  the answering fakes (`_Core`, `_Checklist`, their `caretFor`) are
-  T079's and stay; `golden_path.dart` replays recordings and is not a
-  fake.
+- **No test fake changes**: the holding decorators are `T117`'s,
+  the answering fakes `T079`'s.
 
 ## Definition of done
 
@@ -295,42 +229,23 @@ Assumptions about the tree at `68bc4230`, for the executor to check:
   `note_editor_screen_test.dart` (1660-1700 and the `TextButton,
   'Delete'` taps that follow a Delete forever) and by no other test.
 - `cairn arch check` reports no findings before the change.
-- Part B: every decorator in the inventory asks its wrapped core at
-  once and delays only the answer.
 
 ## Shared with tasks in flight
 
 ```yaml
-F134 (executing, # picker in a checklist row):
-  mobile/lib/notes/editor/note_editor_screen.dart - F134 the picker;
-    Part A _confirmDeleteForever, _CouldNotOpen, the sentence constants.
-    Different members; a textual merge
-  mobile/test/notes/editor/note_editor_hashtag_test.dart - Part B
-    (_CreateHeld, _MatchingHeld)
-T062 (review, notes list):
-  mobile/lib/notes/list/notes_list_screen.dart - T062 a log line in
-    open_notes_view.dart's catch and the screen's tests; Part A the
-    panel and the constants
-  mobile/test/notes/list/notes_list_selection_test.dart - Part B
-  T062 lands first; it changed no wording and named this task its owner
-T079 (being prepared, editor fakes answer the caret):
-  open_note_editor_test.dart, checklist_editor_test.dart,
-  note_checklist_body_test.dart - Part B only. T079 changes the
-  answering fakes, Part B the holding decorators beside them
-F133 (prepared, checklist drag):
-  mobile/test/notes/editor/note_checklist_body_test.dart - Part B (_Gate)
-docs: mobile/doc/architecture/editor.md - F134, T079 and F133 edit it;
-  Part A does not, unless a doc comment's rename reaches it (it names
+at 3d04d23a: F134 and T062, which shared mobile/lib files with this
+  plan at 68bc4230, have both landed. No task in flight edits a file
+  this plan names
+docs: mobile/doc/architecture/editor.md - T079 and F133 edit it; this
+  task does not, unless a doc comment's rename reaches it (it names
   _confirmDeleteForever, which keeps its name)
+T117 (the holding fake):
+  mobile/test/notes/editor/note_editor_screen_test.dart - this task the
+    delete-forever taps (S1-S3); T117 the _Gate decorator
+  mobile/test/sync/copy_notice_test.dart - this task coreIsGone's
+    import; T117 the _HeldReply decorator
+  different lines; a textual merge, either may land first
 ```
-
-**Order against T079: T079 first**, for Part B. T079 is small and
-test-only and corrects assertions in the three editor test files;
-Part B's claim is that no assertion changes, which is easy to show
-against a suite T079 has settled and muddled if T079's corrections
-land in the middle of it. Part A shares no file with T079 and can land
-in either order. Part B also waits for F134 and F133, or leaves their
-test files to a last commit after them.
 
 ## Risks
 
@@ -350,12 +265,3 @@ test files to a last commit after them.
   'Delete forever'` and one of the editor's finding `TextButton,
   'Delete'` meet each other's words; a red test there is the intended
   S3, not a fault.
-- **Part B, a decorator with a rule of its own** (`_HeldReply` holds
-  one command once; `_HoldingPass` takes a fresh gate per pass;
-  `_MintAfter` an outside future). Forcing it into the shared fake
-  would change its test's arrangement beyond a rename; the rule in the
-  strategy lets it stay, named.
-- **Part B, timing.** The list copies hold every answer on one
-  completer, so a command sent after `release()` still answers a
-  microtask later; the shared fake answers it at once. A test that
-  depended on that hop shows as a red test after a `release()`.
