@@ -160,3 +160,22 @@ footer). Gates on it: fmt clean, clippy clean, `cargo test
 --no-fail-fast` 1608 passed, 0 failed, 57 ignored (`B099-r1-test.txt`),
 `cairn adr check` and `arch check` no findings, the three awk lines no
 output (`B099-r1-*.txt`).
+
+## Review round 2 (2026-10-09, reviewer, detached at d56531b7)
+
+```yaml
+diff 77b0c679..d56531b7: S5 and its Http import in
+  keepclone-sync/tests/attachments.rs, and the rewrapped paragraph in
+  application-api.md (same words, one paragraph); nothing else
+finding 1: closed. m9 re-run over the whole suite: S5 the only failure
+  (B099-review-r2-m9-full.txt). S5 cannot pass vacuously: a pass that
+  ends Ok fails its assert
+finding 2: closed
+S5 x20: 20 ok
+gates: fmt and clippy clean; cargo test 1608 passed, 0 failed, 57
+  ignored; cairn adr check and arch check no findings; three awk lines
+  empty
+exit: accept
+```
+- 2026-10-09 lead: review round 2, exit accept, 0 findings, no signal; the reviewer ran every probe. Rebased onto 12d4cd62 (T093); core gate re-run by the lead, see below.
+- 2026-10-09 lead: rebased tip 5c730846; fmt clean, clippy clean, cargo test --no-fail-fast 1615 passed, 0 failed, 57 ignored, adr and arch checks clean (agent2 target, run by the lead).

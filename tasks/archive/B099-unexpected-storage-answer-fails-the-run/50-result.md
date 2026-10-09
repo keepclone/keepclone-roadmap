@@ -1,7 +1,7 @@
 # B099 result
 
 Branch `fix/B099-unexpected-storage-answer-fails-the-run`, cut from
-`2c8dc2aa`, tip `d56531b7761241027f8903159f2d54feac372daa`.
+`2c8dc2aa`, tip `5c730846d6d7631cd4cbd36f3948fb08ab15327b`.
 
 Taken over by the lead: `roady task ready`, `roady task start`, the
 commits (permission passed for the task branch; four commits, made
@@ -12,10 +12,10 @@ here), and `roady task review` (not run here).
 Committed on the branch, as the lead asked:
 
 ```text
-d56531b7 test(sync): pin that a storage read this device cannot save still errs   (review round 1)
-77b0c679 test(core): say what the large test picture is for now
-7ab9f53a fix(sync): let the transfer go on when the storage read answers oddly   (Closes B099)
-a3dda919 test(core): let a test make this device's storage refuse a write
+5c730846 test(sync): pin that a storage read this device cannot save still errs   (review round 1)
+68c179db test(core): say what the large test picture is for now
+2f0e7528 fix(sync): let the transfer go on when the storage read answers oddly   (Closes B099)
+048b0890 test(core): let a test make this device's storage refuse a write
 ```
 
 ## Summary
@@ -75,7 +75,7 @@ Where to look first: `push.rs` (the rule), `storage_fault.rs`, the
    refused-transfer paragraph and the "transfer ends" table), and the
    doc on `Account::transfer_pass` say the new behaviour.
 5. **No message, binding or migration change; gates clean.**
-   `git diff --stat 2c8dc2aa..d56531b7` touches only `core/crates/*`
+   `git diff --stat 2c8dc2aa..5c730846` touches only `core/crates/*`
    and `core/doc/architecture/*`; nothing under `core/bindings`,
    `mobile/`, a migration, or `keepclone-storage/src`. Gates below.
 
@@ -100,7 +100,7 @@ core/doc/architecture/sync.md, attachments.md, application-api.md: docs
 
 All with `CARGO_TARGET_DIR={keepclone}/agent2/core/target`,
 sources touched first; outputs in the lead's scratchpad, prefixed `B099-`.
-On the tip `d56531b7`:
+On the tip `5c730846`:
 
 ```yaml
 cargo fmt --check: clean (B099-r1-fmt.txt)
