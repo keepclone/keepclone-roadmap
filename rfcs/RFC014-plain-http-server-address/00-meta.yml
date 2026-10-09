@@ -100,7 +100,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-09
+    comment: |
+      c puts the rule in the core where P001 wants it, testable on the host with a fake resolver, at the cost of a new Http failure variant, a verdict command and a check where the connection is made (not a separate lookup). The ADR must also say what the browser adapter does, since fetch never exposes the resolved address.
   - perspective: maintainer
     kind: human
     role: required
