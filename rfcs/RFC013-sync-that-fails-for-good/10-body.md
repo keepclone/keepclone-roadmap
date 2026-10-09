@@ -84,3 +84,50 @@ half, b the second, a passes both.
   shell task.
 
 # Reviews
+
+### user (agent) 2026-10-09
+
+1. Under **a**, after a day of the server refusing this phone's
+   changes the icon goes amber, after a week red, and the sync screen
+   says "Changes made here have not reached the server since 1 day
+   ago. Sync again; if this goes on, report it." "Last synced" stays
+   the last pull, so it reads "just now" while the laptop's notes keep
+   arriving, which is true. Under **b** the colours are the same, but
+   the person reads "Not synced since 1 day ago. Check the
+   connection", on a connection that works, and "Last synced 1 day
+   ago" while new notes from the laptop appear. Under **c** nothing
+   changes: grey "The last sync failed. Trying again shortly." for
+   good. Offline looks the same under all three.
+2. No option deletes or reverts anything; the edits stay on this
+   phone under all three. What differs is whether the person learns
+   that they are only there. Under **c** they never learn it, so a
+   lost or reset phone loses every edit since the refusals began. Under
+   **b** they learn something is wrong but may spend it checking the
+   network, and "Nothing has come in since 1 day ago" may make them
+   think the second device's notes are missing when they are not.
+   Under **a** they learn the right thing in time to keep the phone or
+   copy the notes out. A picture refused on every pass is covered by
+   **a** and not by **b** as written, and by neither client today.
+3. Yes, for the case the RFC is about: under **a** the colour says how
+   long, and the sentence says which way is stuck and what to do (sync
+   again, then report). Two gaps for the follow-up's wording, not for
+   the choice: the sentence is false when this phone's own fault comes
+   after a push that worked (compaction or the log flush failing,
+   steps 12-13 of `pass.rs`) or when nothing is owed at all; the words
+   should then follow `has_undelivered_work`. And "report it" names no
+   place, which on a self-hosted server can mean the person themselves.
+4. **a** asks nothing Keep would not: no setting, no choice, one
+   sentence. "Report it" asks the person to know who runs the server,
+   which Keep never asks; that is the price of self-hosting, and the
+   quarantine's sentences already ask it. **c** hides a lasting failure
+   that Keep would surface, if only as Android's "Sync is currently
+   experiencing problems". **b** shows it but blames the wrong thing.
+5. From memory (the RFC says so too): Keep shows no sync state in the
+   list and nothing that grows louder; Android's account screen says
+   "Sync is currently experiencing problems". **a** is louder than
+   Keep, as ADR-0032 r3 already chose. The person would want the
+   difference: Keep's server does not refuse one phone for a week; a
+   self-hosted one can, and a week of silence over edits held on one
+   phone is what costs them notes.
+
+Verdict: accept **a**.

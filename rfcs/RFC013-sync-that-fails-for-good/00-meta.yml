@@ -94,7 +94,11 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    option: a
+    date: 2026-10-09
+    comment: |
+      Under a, after a week of refused pushes the person sees red and reads that changes made here have not reached the server, which is true and tells them the edits exist only on this phone; b blames a working connection and c stays grey for good. The follow-up should pick the words by has_undelivered_work, since the sentence is false for a local fault after a push that worked or when nothing is owed.
   - perspective: engineering
     kind: agent
     role: optional
