@@ -125,3 +125,29 @@ Rebased onto 2c8dc2aa without conflict; the branch is now 5c82914a (fix, `Closes
 
   The two spellings sit eight lines apart and name the same predicate. If they drift, either the wasm build breaks or dead code is left that falls back anyway, as the reviewer says. The wasm clippy line and the wasm-pack build in the gate catch the first case.
 - Gate on 12d4cd62: below and in `50-result.md`. The release rows were not run again; the fill is unchanged since 2c5ee42b.
+
+## Review round 2
+
+2026-10-09, reviewer, same worktree detached at 12d4cd62. Exit: **accept**, no finding.
+
+```yaml
+range-diff 4fcbb59f..2c5ee42b 2c8dc2aa..8c98f470: all three "=" (unchanged)
+12d4cd62: engine.rs:191-194 (comment only) and application-api.md:766-769
+  (the table note); nothing else
+the comment: true; the workers add to the counter at once, and the
+  count is read after the scope joins them
+the table note: matches the arm; keystroke_over_a_session.rs:1013-1016
+  print the four rows above Status from one sample each (cell(&[...])),
+  and Status, SetPinned, Edit and SyncPass from five
+predicate written twice: the reason holds. One cfg would compile the
+  threaded half for wasm or need a negated copy of the same predicate.
+  Closed as a nit, not a finding.
+gate run here on 12d4cd62:
+  cargo fmt --check: clean; clippy --all-targets -D warnings: clean
+  cargo test --no-fail-fast: 1610 passed, 0 failed, 57 ignored
+  cairn arch check / adr check: no findings / no findings
+  the three awk lines: each printed nothing
+not run: release rows, wasm build, browser check (no .rs change to
+  the fill since round 1, where they passed here)
+```
+- 2026-10-09 lead: review round 2, exit accept, 0 findings. Tip 12d4cd62 on 2c8dc2aa (current main); the executor and the reviewer each ran the gate on the tip (1610 passed, 0 failed, 57 ignored; wasm build and browser check passed on the executor's run).
