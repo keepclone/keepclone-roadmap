@@ -6,7 +6,7 @@ On `fix/B166-large-picture-download-slow-link`, from main `e5d8095f`,
 committed under the lead's permission:
 
 ```text
-9148b6e7 fix(sync): let a large picture download on a slow link
+e32183b3 fix(sync): let a large picture download on a slow link
 
 A picture download had 2 minutes for its whole body, so a 10 MiB
 picture under about 85 kB/s, or a 50 MiB one at a raised cap under
@@ -124,6 +124,8 @@ core/crates/keepclone-sync/tests/attachments.rs: four tests and their
   helpers; two comments that cited the picture's whole bound
 core/doc/architecture/sync.md, attachments.md,
 mobile/doc/architecture/sync.md: as under AC5
+core/doc/architecture/application-api.md: SyncNow's sentence on what a
+  picture that fails again waits
 ```
 
 ## Tests
@@ -131,7 +133,7 @@ mobile/doc/architecture/sync.md: as under AC5
 ```yaml
 cargo fmt --check: clean
 cargo clippy --all-targets -- -D warnings: clean
-cargo test --no-fail-fast (committed tree, 9148b6e7): 97 test binaries,
+cargo test --no-fail-fast (committed tree, e32183b3): 97 test binaries,
   1669 passed, 0 failed, 57 ignored (the live tests, run below)
 cargo build --target wasm32-unknown-unknown -p keepclone-wasm: exit 0
 cargo clippy --target wasm32-unknown-unknown -p keepclone-wasm: exit 0
@@ -167,8 +169,10 @@ correction of the interface:
 
 ## Documentation
 
-Updated as under AC5. Left alone: `application-api.md` (no sentence
-says a download has 2 minutes), every ADR (none records the bounds),
+Updated as under AC5, and `application-api.md`'s SyncNow sentence on
+the wait after a retry. Left alone: every ADR (none records the bounds),
+`messages.rs`'s two "waits twice as long" doc comments (B209's slot;
+reported to the lead),
 `doc/toolbox.md`'s slow-link bullet (D048's).
 
 ## Follow-up

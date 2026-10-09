@@ -62,3 +62,30 @@ two_minute_places:        held, lines moved: transfer.rs:61-75 and
 - D048 (backlog) sizes its stalling rate from the 2-minute bound; with
   this change a steady rate no longer stalls a picture. Reported to the
   lead; D048 not edited.
+- 2026-10-09 lead, round 1: exit back at 9148b6e7, 2 findings (attachments.md:761-763 and application-api.md:241-242 say a repeated stall waits at least twice as long, false once the last wait is over 30 min because the doubling stops at the hour; transfer.rs:61-62 and attachments.md:715-716 say a stall costs at least the 30 s window, false when the server closes the body early), 1 nit (ragged comment tests/attachments.rs:1160-1162); no signal; probes ran (10 mutations red, wasm build and clippy clean, live 37/37, 1669 passed). Reviewer noticed a body that never ends grows memory without limit: lead files it. Executor resumed.
+
+## Review round 2
+
+The lead decided finding 1: fix the doc, not the code. All three are
+fixed and folded into the task commit by amend (tip e32183b3).
+
+1. **"Waits at least twice as long" after Sync now was false** past a
+   30-minute wait: the doubling stops at the hour, so after an
+   80-minute wait a cheap stall waits 60. `attachments.md` and
+   `application-api.md` now state the rule: the longer of twice the
+   stall's cost and twice the last wait, the doubling capped at the
+   hour. The same claim in `transfer.rs`'s `end_picture_waits` doc was
+   false too and is fixed the same way. `messages.rs:132` and `:229`
+   say "waits twice as long" as well; they are B209's slot, so they
+   are reported to the lead, not edited.
+2. **"At least the 30 s window" was false**: a body the server cuts off
+   ends at once. `transfer.rs`'s `FIRST_STALL_WAIT_MILLIS` doc and
+   `attachments.md` now say: next to nothing when the server cuts the
+   body off, the window when it goes silent, plus however long it came
+   before.
+3. The ragged test comment at `tests/attachments.rs:1160` is rewrapped.
+
+Gates on e32183b3: fmt and clippy clean; `cargo test --no-fail-fast`
+97 binaries, 1669 passed, 0 failed, 57 ignored; `cairn adr check` and
+`cairn arch check` no findings.
+- 2026-10-09 lead, round 2: executor fixed the three findings, amended: tip e32183b3; 1669 passed. messages.rs:132 and :229 carry the same false "waits twice as long" (B209 holds that file; the next message change carries the sentence, noted in B209's log). Same reviewer re-checks at e32183b3.
