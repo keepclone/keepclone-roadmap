@@ -1,6 +1,6 @@
 id: T079
 title: "Let the editor tests' fake cores move the cursor as the real core does"
-status: backlog
+status: ready
 epic: E07
 milestone: v2.1
 abstract: >-
@@ -15,6 +15,6 @@ ICE: 126
 evidence_confidence: 8
 consistency: 7
 created: 2026-09-24
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Grounded in the three editor test fakes and the core's editor at 6718c10; not put to the maintainer, and how many of the existing tests assume a null caret (82 _Checklist constructions in one file) is unknown until the default is flipped. Flipping it and counting makes it a 4.
+  Grounded in the three fakes, the shell's _answered and the core's editor at 68bc4230; the scope, the override shape, where the rule lives and what a found fault does are closed by defaults V1-V7 the maintainer has not read. How many tests turn red is unknown until the default is flipped; it changes the result's list, not the goal. The maintainer reading the veto table makes it a 5.
