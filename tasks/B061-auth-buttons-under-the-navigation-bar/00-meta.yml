@@ -1,0 +1,20 @@
+id: B061
+title: "Keep the account and sync screens clear of the navigation bar"
+status: ready
+epic: E14
+milestone: v2.1
+abstract: >-
+  On Android 15 and later the app is drawn under the navigation bar, and four screens let their content end there: the passphrase screen's Set passphrase button sits half under it, the Devices screen's bottom button runs under it sideways, and the kept-copy review's last line stays under it at the largest font. What is under the bar cannot be read, and a button there takes a tap only on its visible strip.
+components:
+  - mobile
+depends_on: []
+impact: 6
+confidence: 9
+ease: 7
+ICE: 378
+evidence_confidence: 10
+consistency: 8
+created: 2026-09-22
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded at the line at 3d04d23a (the four bodies, Flutter's ListView and ListTile padding in the pinned SDK); the scope widened to B181's screen and the Sync screen, and the fix's look, are defaults open to veto in 30-plan.md that the maintainer has not read. The Sync screen's gap is read, not seen.
