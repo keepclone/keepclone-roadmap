@@ -5,8 +5,11 @@
 Two stories, both checked in the code at 68bc4230 by U015's preparer
 (the task's 30-plan.md has the file and line references).
 
-**The server keeps refusing this phone's changes.** Notes from the
-laptop still arrive every few seconds, because the pull works. This
+**The server keeps answering this phone's push with a 429 or a 5xx,
+or with a status this build does not read.** (A push refused with 400,
+409, 413 or 422 already holds the rows and shows Broken with Report.)
+Notes from the laptop still arrive every few seconds, because the pull
+works. This
 phone's own edits never leave it. What the phone shows, after an hour,
 a day and a week alike:
 
@@ -60,8 +63,12 @@ this phone's changes, does the person see red, and is the sentence
 they read true about which way is stuck? Option c fails the first
 half, b the second, a passes both.
 
-- Option a adds one fact to the status, when changes last went out,
-  and that fact has to live on disk so a restart keeps it. It is a
+- Option a adds one fact to the status, when a sync last ended with
+  nothing left to send, and that fact has to live on disk so a restart
+  keeps it. The core also says whether changes are still waiting, so
+  the sentence about them is shown only when it is true; after a
+  local fault that follows a push that worked, the second sentence
+  shows instead. It is a
   core message change and a binding regeneration, so the follow-up
   task is a core task with a shell half.
 - A variant of a the preparer weighed and set aside: name this phone

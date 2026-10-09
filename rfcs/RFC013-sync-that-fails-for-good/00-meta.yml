@@ -6,9 +6,11 @@ why: >-
   will not fix itself is eventually as loud as one the app cannot
   retry. U015's check at 68bc4230 found that the clock behind that
   ladder counts from the last pull that drained, and the pull runs
-  before the push. So when the server keeps refusing this phone's
-  changes, or this phone itself fails after its pull, the clock stays
-  fresh and the icon stays grey for good: "The last sync failed.
+  before the push. So when this phone's push keeps ending in a
+  429 or a 5xx, or in a status this build does not read (a push refused
+  with 400, 409, 413 or 422 already holds the rows and shows Broken
+  with Report), or this phone itself fails after its pull, the clock
+  stays fresh and the icon stays grey for good: "The last sync failed.
   Trying again shortly.", with "Last synced just now" beside it, after
   an hour, a day and a week alike. The edits made on that phone never
   leave it, and losing the phone loses them. The old client went amber
@@ -38,16 +40,19 @@ related:
 options:
   - key: a
     summary: >-
-      Count the ladder from the last sync that worked both ways, and
-      say which way is stuck. After a day the icon goes amber and the
-      sync screen says "Changes made here have not reached the server
-      since 1 day ago. Sync again; if this goes on, report it."; after
-      a week it is red with the same words. Offline keeps today's "Not
-      synced since … Check the connection and sync again." A phone
-      whose own fault stops the sync after its pull gets the same
-      colours and the same sentence, which blames neither the server
-      nor the connection. A picture refused on every pass counts as a
-      change made here that has not gone out. "Last synced" keeps its
+      Count the ladder from one new instant with one name: when a
+      sync last ended with nothing left to send. After a day the icon
+      goes amber, after a week red, and the words say what is at risk.
+      With changes still waiting on this phone: "Changes made here have
+      not reached the server since 1 day ago. Sync again; if this goes
+      on, report it." With nothing waiting (a fault on this phone after
+      a push that worked, or nothing owed): "Sync has not finished
+      since 1 day ago. Sync again; if this goes on, report it." The
+      core says which of the two applies; the shell only shows it.
+      Offline keeps today's "Not synced since … Check the connection
+      and sync again." Neither sentence blames the server or the
+      connection. A picture refused on every pass counts as a change
+      made here that has not gone out. "Last synced" keeps its
       meaning; the inbound line shows only when the pull itself is old.
     gains: >-
       After a week the person sees red and reads a sentence that is
@@ -55,8 +60,9 @@ options:
       keep the phone, copy the notes out, or tell whoever runs the
       server. The ladder's promise in ADR-0032 holds again.
     costs: >-
-      A new fact on the sync status (when changes last went out),
-      kept on disk: a core message change, the flutter bindings
+      A new fact on the sync status (when a sync last ended with
+      nothing left to send), kept on disk, plus whether changes are
+      still waiting: a core message change, the flutter bindings
       regenerated, new words in the shell. ADR-0032's §2 sentence on
       the staleness window and its "What the user sees" blocked row
       change. "Report it" names no place to report to. A phone's own
@@ -87,7 +93,7 @@ options:
       Nothing to build.
     costs: >-
       Edits can sit on one phone for good under a calm icon, and a lost
-      phone loses them; a regression from v2; the ladder's sentence in
+      phone loses them; a regression from the old client; the ladder's sentence in
       §2 is false and has to say so.
 recommendation: a
 reviewers:
