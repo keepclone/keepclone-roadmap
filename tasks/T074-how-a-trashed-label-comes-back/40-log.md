@@ -1,0 +1,1 @@
+- 2026-10-09 lead: readied after reading the veto table, Boundaries and Definition of done. V1 to V6 are the lead's defaults, not reviewed; V1 documents the rename rule as the code has it. Host only; runs now on the idle target; whichever of T074 and B149 lands second rebases (application-api.md, other sections).
