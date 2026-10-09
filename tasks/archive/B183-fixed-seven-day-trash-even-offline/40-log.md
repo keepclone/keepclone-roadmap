@@ -185,3 +185,41 @@ gate:
     rebase they read main's crate
 exit: back (three text fixes, minor)
 ```
+- 2026-10-09 lead: review round 1, exit back, 3 findings (text only: an over-long doc line, three stale "account's window" phrases, one history-narration comment), no signal; the reviewer ran every probe but the device check and the wasm build. The lead made the three fixes in agent1 (commit 40764c99) and rebased onto 3835d23d; round 2 re-checks the rebased tip with every gate.
+
+## Review round 2, 2026-10-09
+
+Reviewer, same worktree, detached at `40764c99`. Outputs prefixed
+`B183-review-r2-`.
+
+```yaml
+finding_1_long_line: closed
+  by: sync_clock.dart paragraph rewrapped; awk finds no line over 80
+    in the four touched files
+finding_2_account_window: closed
+  by: the three places say "the days the core answers" or "the days
+    TrashWindow answers"; git grep "account's window" under mobile/
+    finds nothing
+finding_3_narration: closed
+  by: trash_view_test.dart:391 reads "the seven days are the core's,
+    not a setting"
+scope: >-
+  git diff b0abf223..40764c99 touches those five lines and nothing
+  else. git range-diff 4c3c7f6b..99ebbc06 3835d23d..b0abf223: both
+  commits "=", so the rebase changed nothing in the task's diff;
+  --stat identical; keepclone-sync has no diff against 3835d23d
+gate:
+  cargo fmt --check: clean
+  cargo clippy --all-targets -D warnings: clean
+  cargo test --no-fail-fast: 1571 passed, 0 failed, 55 ignored
+  bindings: generated twice, md5 lists identical, tree clean;
+    'randomly pick one' 4 known names, perl filter prints nothing
+  fvm dart format .: 221 files, 0 changed
+  fvm flutter analyze: no issues
+  fvm flutter test: 1871 passed
+  cairn adr check, cairn arch check: no findings
+  T115's three awk checks: print nothing
+not run: the device check, the wasm build
+exit: accept
+```
+- 2026-10-09 lead: review round 2, exit accept, 0 findings, no signal; every gate run by the reviewer on the rebased tip 40764c99 (core 1571 passed, 0 failed, 55 ignored; flutter 1871 passed; bindings 0 lines changed). Named for the maintainer at the accept: ADR-0013's new body paragraph and its 2026-10-09 entry; the settings row removed from the product; the device check steps in 50-result.md.

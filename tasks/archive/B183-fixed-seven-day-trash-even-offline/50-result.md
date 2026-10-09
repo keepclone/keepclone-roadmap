@@ -4,13 +4,13 @@
 
 Committed under the lead's passed-on permission, on
 `fix/B183-fixed-seven-day-trash-even-offline`, cut from main `4c3c7f6b`.
-Tip: `99ebbc06a41adb5d7b591e69286fd9cf7d08c3a5`.
+Tip: `40764c99459c16166b9a3fa2139796b7078ff41c`.
 
 ```text
-514171ca fix(notes): keep a trashed note seven days everywhere, and empty offline
+f350cebc fix(notes): keep a trashed note seven days everywhere, and empty offline
          (Closes B183: the core, the vocabulary, the bindings, the shell,
          every test)
-99ebbc06 doc(adr): say the trash keeps a note seven days and empties on its own clock
+40764c99 doc(adr): say the trash keeps a note seven days and empties on its own clock
          (B183 in the body: ADR-0013 and every page that named the setting)
 ```
 
@@ -234,8 +234,8 @@ not run: the wasm build (not in the plan's gate); the device check
 ```
 
 `a_tick_costs_the_same_late_in_a_session` (T088) passed in the full
-run. The gate ran on the working tree that became `514171ca` +
-`99ebbc06`; the second commit changes no code.
+run. The gate ran on the working tree that became `f350cebc` +
+`40764c99`; the second commit changes no code.
 
 ## Device check
 
