@@ -1,0 +1,13 @@
+id: RFC009
+title: "Where does an agent build the core, so no build picks up another checkout's compiled code?"
+why:
+signals: []
+state: draft
+tasks: []
+blocks: []
+related: []
+options: []
+recommendation:
+reviewers: []
+answer:
+becomes_artifact: []
