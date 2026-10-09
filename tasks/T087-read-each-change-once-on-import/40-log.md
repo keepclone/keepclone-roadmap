@@ -1,0 +1,1 @@
+- 2026-10-09 lead: readied after reading the veto table, Boundaries and Definition of done. V1 to V6 are the lead's defaults, not reviewed; the measurement decides the outcome by V1's rule. Core only, host measurement; rebases onto B147 and B136.
