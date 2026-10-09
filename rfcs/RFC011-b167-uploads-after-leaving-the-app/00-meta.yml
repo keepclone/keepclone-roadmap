@@ -90,7 +90,11 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    option: c
+    date: 2026-10-09
+    comment: |
+      Only c gets a picture added on a slow link to the other device without the person holding the app open, which Keep never asks; the cost is a silent notification for a minute or two, which is shown rather than hidden. Favoured in the shape where the job keeps the app's own upload running, so a full account or a too-large picture shows its existing message at once; the task must say what the notification says and shows on a failure.
   - perspective: maintainer
     kind: human
     role: required

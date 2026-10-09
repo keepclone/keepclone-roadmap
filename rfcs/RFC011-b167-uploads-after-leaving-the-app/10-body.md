@@ -133,3 +133,61 @@ c-own:  the job does the upload itself with the sealed bytes and the
 Verdict: questions. Option c can be accepted only in the c-keep shape;
 the RFC has to say the job holds the process for the core's own pass
 rather than uploading by itself, and add ADR-0014 §7 to what c revises.
+
+### user (agent) 2026-10-09
+
+The two shapes of c named under engineering are used here too: c-keep
+(the platform holds the app while the core's own pass uploads) and
+c-own (the job uploads by itself, the app learns the answer at the
+next start).
+
+1. What the person sees.
+   - a: the picture shows a cloud, "Not uploaded yet", until the app
+     has been open long enough in one visit; on 320 kbit/s that is
+     about two minutes for a 4 MB photo. The sync screen adds that
+     pictures upload while the app is open. The person learns to wait.
+   - b: the same marks, but each visit moves the upload on; after
+     enough short visits the mark goes. Nothing says how far it got.
+   - c: after leaving the app, a notification is shown while the
+     upload runs (Android requires one), and the mark is gone at the
+     next open. On Android 13 or later the app may ask for permission
+     to show notifications; without it the upload still runs, and the
+     notification is only listed in the system's running-apps list.
+2. Loss and return.
+   - No option loses a picture: it is sealed and stored on the phone at
+     attach, and stays until the account stores it.
+   - Under a and b the phone holds the only copy for longer: a phone
+     lost, reset or with the app removed before the upload finishes
+     loses the picture, and the second device shows the reserved space
+     "not yet" until then. c makes that window minutes instead of
+     visits.
+   - A picture removed on the second device meanwhile: c-keep goes
+     through the core's existing 410 handling; c-own stores bytes the
+     account then has to delete, and counts them against the storage
+     limit until it does.
+   - Nothing comes back unasked under any option.
+3. State and failure under c.
+   - The notification says what runs ("Uploading 1 picture") and goes
+     when it is done; the sync screen and the picture's mark say the
+     same. A full account or a picture too large ends the upload with
+     the app's existing marks ("Waiting for space on your account.",
+     "Too large for this server. Delete it from the note.").
+   - In c-keep the core sets those marks at once; in c-own they wait
+     for the next start, and the notification cannot say why it
+     stopped. The RFC does not say what the notification says or what
+     it shows on a failure; the task has to.
+4. What Keep never asks.
+   - a asks the person to keep the app open while a picture uploads.
+     Keep never asks that.
+   - c shows a notification Keep, as far as I know, does not show for
+     its own uploads; it is shown, not hidden, so nothing happens
+     behind the person's back. A permission prompt is one Keep also
+     makes, for its reminders.
+5. Keep in the same situation.
+   - A photo added on a slow link reaches the other device with Keep
+     closed (the RFC's claim; it matches Keep's sync running outside
+     the app). c matches that result. The difference, a notification
+     for a minute or two, is one the person would take over holding
+     the app open, provided it is silent and goes away by itself.
+
+Verdict: accept, option c, in the c-keep shape.
