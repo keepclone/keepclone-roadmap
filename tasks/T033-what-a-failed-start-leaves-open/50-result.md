@@ -82,3 +82,8 @@ Updated: the doc comments and API page passages above. Left alone: the `Command:
 ## Follow-up
 
 None filed.
+
+# Noticed
+- The new due_at check compares Option<i64> values, and None sorts below Some, so a NULL due_at would pass too; nothing produces one there today (reviewer, nit).
+
+Tip after the lead's rebase onto b3bf7035: `ce56ee9c` (two commits, the same change as 9135b01b).

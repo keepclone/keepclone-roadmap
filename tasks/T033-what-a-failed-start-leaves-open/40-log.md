@@ -70,3 +70,5 @@ test result: FAILED. 1 passed; 2 failed
 `git checkout` of `notes.rs` reverted it; the diff of the second commit is `tests/session.rs` only.
 
 - 2026-10-09 lead: round-2 executor tip 9135b01b over aea760ac; rebased onto b3bf7035 (main after B058, mobile only) with no conflict, tip ce56ee9c (two commits); reviewed at ce56ee9c in agent3.
+
+- 2026-10-09 lead, review round 2: exit accept, 0 findings, 1 nit (in the result under Noticed), no RFC; the reviewer ran its probes itself in agent3. Tip ce56ee9c, two commits over b3bf7035 (main); accepted.
