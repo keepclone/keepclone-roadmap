@@ -41,22 +41,23 @@ options:
       there are slots (two today); the lead's working notes change.
   - key: A2
     summary: >-
-      A, with the maintainer's target moved instead of a new one built.
-      The maintainer builds no core in keepclone, so
-      keepclone/core/target is moved to agent3/core/target (mv, one
-      filesystem). The lead touches agent3's .rs files once after the
-      move and builds once; from then on agent2 and agent3 are slots
-      as in A. keepclone itself is no slot: it holds main, the lead
-      merges there, and switching it would move the maintainer's
-      checkout.
+      A, with the maintainer's checkout out of the build entirely. Core
+      agents build only in the slots agent2 and agent3, each in its own
+      core/target. keepclone is no slot: it holds main, the lead merges
+      there, and switching it would move the maintainer's checkout.
+      Before starting a core agent in a slot, the lead cleans that slot
+      if its target is over 50 GB. Once, at the start, when no agent
+      builds: keepclone's target (83 GB) and agent3's check-only
+      target (1.7 GB) are deleted, and agent2's (90 GB) is cleaned.
     gains: >-
-      Everything A gains; both slots start warm: no cold build, no
-      cleaning, no new disk; keepclone holds no target.
+      Everything A gains; the maintainer's target is no longer used by
+      agents; the cleaning rule is predictable, read from one slot's
+      size, and never cleans under a running agent; about 175 GB free
+      at once.
     costs: >-
-      The one-time touch after the move is mandatory: agent3's files
-      are older than the moved builds, so without it cargo takes
-      keepclone's builds as agent3's. The old builds stay (175 GB in
-      both slots) until the cleaning size is reached; the lead's
+      Both slots start cold (about 20 minutes each), and a slot is
+      rebuilt cold about once per two lock or toolchain changes; at
+      most two core agents at once, a reviewer included; the lead's
       working notes change.
   - key: B
     summary: >-
@@ -117,6 +118,11 @@ reviewers:
   - perspective: maintainer
     kind: human
     role: required
-    verdict: pending
+    verdict: accept
+    option: A2
+    date: 2026-10-09
+    comment: |
+      A2 with 50 GB per target: predictable, easier to maintain and to change later. I accept the cost of the cold builds.
+    recorded_by: lead
 answer:
 becomes_artifact: []

@@ -47,36 +47,36 @@ stay as they are. The maintainer's checkout's target is theirs to
 keep or clean. Cleaning `agent2`'s target (about 70 GB of old builds)
 frees room for `agent3`'s.
 
-A2 starts A from what is already built. The maintainer builds no core
-in `keepclone`, so its target moves to `agent3` instead of a new one
-being built there. `keepclone` cannot be a slot itself: it holds
-`main`, the lead merges there, and a slot is switched to every agent's
-commit. Moving a target is safe once and only once: cargo marks a
-workspace file as built when the file is older than the last build,
-and `agent3`'s files are older than every build in the moved target.
-So the lead touches `agent3`'s `.rs` files once after the move and
-builds once; after that, git's switches give the changed files a new
-modification time and cargo's own tracking holds. One build is about
-19 GB: the newest copy of each file in `agent2`'s `debug/deps`, measured
-on 2026-10-09.
+A2 is A with the maintainer's checkout out of the build entirely.
+`keepclone` cannot be a slot: it holds `main`, the lead merges there,
+and a slot is switched to every agent's commit. A2 was first written
+as moving `keepclone`'s target into `agent3`, to start both slots
+warm; the reviews below judge that form. Under the 50 GB rule the
+moved target would be cleaned at once, so A2 deletes it instead, and
+the one-time touch a moved target needs falls away with it. One build
+is about 19 GB: the newest copy of each file in `agent2`'s
+`debug/deps`, measured on 2026-10-09.
 
-The cleaning size is part of the answer under A and A2, and still
-open. cargo never deletes an output it built: a `Cargo.lock` update, a
-toolchain bump or a feature change writes about 20 GB of new files
-beside the old ones, which is how both targets reached 85-90 GB. The
-size is the point at which the lead runs `cargo clean` in a slot before
-starting a core agent there. Two rules are on the table:
+The cleaning size. cargo never deletes an output it built: a
+`Cargo.lock` update, a toolchain bump or a feature change writes about
+20 GB of new files beside the old ones, which is how both targets
+reached 85-90 GB. Two rules were weighed:
 
-- 50 GB per slot: one current build, its incremental cache and one
-  older build. It fires at once on both moved targets, so A2 then costs
-  two cold builds (about 20 minutes each, at the same time) and frees
-  about 135 GB.
-- Clean the larger slot when free disk falls under 25 GB, one build's
-  worth, so no build runs out of disk partway. It fires at the next
-  lock update or toolchain bump; the other slot stays near 90 GB.
+- 50 GB per slot: before starting a core agent in a slot, the lead
+  cleans that slot if its target is over 50 GB. It holds one current
+  build, its incremental cache and one older build; it reads one slot
+  and never cleans under a running agent; it fires at once on both
+  existing targets.
+- A free-disk line: clean the larger idle slot when free disk falls
+  under a line. At 25 GB, one lock or toolchain build ends near 5 GB
+  and two slots building at once run out of disk; at 50 GB it fires
+  now only on `agent2` and keeps the other slot warm, at the price of
+  a rule that reads the whole disk and both slots.
 
-The maintainer's earlier line of 10 GB free is too low as a trigger: a
-toolchain bump writes about 20 GB into a slot in one build.
+The per-slot rule is the predictable one, and its size is one number
+to change later. The maintainer's earlier line of 10 GB free is too
+low as any trigger: a toolchain bump writes about 20 GB into a slot in
+one build.
 
 Options the reviews named and this RFC does not take: a target per
 worktree with a shared compiler cache (not installed; it saves
@@ -84,8 +84,8 @@ compiling third-party crates, not disk); and a stronger touch
 (`cargo clean -p` on the workspace crates before each build), which
 is the forgotten touch again.
 
-If A or A2 is chosen, T076 lands as docs (a trap in `doc/toolbox.md` and a
-line in `core/CLAUDE.md`) and the lead's working notes change; if B,
+If A or A2 is chosen, T076 lands as docs (a trap in
+`doc/toolbox.md` and a line in `core/CLAUDE.md`) and the lead's working notes change; if B,
 T076's doc says each checkout builds its own and the task needs a disk
 budget; if C, T076 becomes core code and is re-planned.
 
