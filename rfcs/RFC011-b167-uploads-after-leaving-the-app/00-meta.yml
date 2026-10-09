@@ -21,7 +21,7 @@ why: >-
 signals:
   - rule-broken
   - users-affected
-state: draft
+state: proposed
 tasks:
   - B167
 blocks:
