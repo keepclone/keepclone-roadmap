@@ -206,3 +206,5 @@ Evidence the cases can fail now:
   opening" passes, its field being in view already. Restored.
 
 - 2026-10-09 lead: round-2 executor tip 6e5328ee over 69dc4fa2; rebased onto aea760ac (main after T032, core only) with no conflict, tip b3bf7035 (three commits); reviewed at b3bf7035.
+
+- 2026-10-09 lead, review round 2: exit accept, 0 findings, 2 nits from round 1 stand (in the result under Noticed), no RFC; the reviewer ran every probe but a device. Tip b3bf7035, three commits over aea760ac (main); accepted. The handset check at the S23's own settings (the passphrase screen) is left to the maintainer, in the result.

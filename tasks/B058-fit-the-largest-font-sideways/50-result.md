@@ -118,3 +118,9 @@ one-line label.
 
 - The `B058_sideways` emulator is still in `~/.android/avd/`. The lead
   removes it.
+
+# Noticed
+- The kit frames (B058-1, B058-2) draw the kit as black boxes because the frames test loads no monospace font; the layout still reads (reviewer, nit).
+- mobile/doc/architecture/auth.md line 248 is 107 characters where the page wraps at about 76 (reviewer, nit).
+
+Tip after the lead's rebase onto aea760ac: `b3bf7035` (three commits, the same change as 6e5328ee).
