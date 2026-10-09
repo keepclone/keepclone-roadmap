@@ -24,3 +24,5 @@ V1 (deprecate) was overruled by the lead before execution; V2 to V5 were
 followed as written.
 
 - 2026-10-09 lead: executor tip 26e11664, one commit over ce56ee9c (main); no signal. Reviewed at 26e11664 in agent3, detached at the tip (agent2 holds T031; the branch ref stays).
+
+- 2026-10-09 lead, review round 1: exit accept, 0 blocking findings, 2 nits (in the result under Noticed), no RFC; the reviewer ran every probe itself in agent3. Tip 26e11664, one commit over ce56ee9c (main); accepted.

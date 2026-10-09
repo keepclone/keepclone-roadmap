@@ -90,3 +90,7 @@ wrong.
 ## Follow-up
 
 None.
+
+# Noticed
+- body_of_closed nearly repeats read_closed in application_copies.rs; both local to their files by the plan's boundary (reviewer, nit).
+- The "copy was pushed" claim fails first at an unwrap on the other device's read with no message; the assertion carrying the message is never reached (reviewer, nit).
