@@ -1,7 +1,7 @@
 # B147 — result
 
 Branch `fix/B147-change-waits-forever-for-history`, cut from 3835d23d.
-Tip: **bb682dcceeb3bb1c285c68188465e555aade871a**.
+Tip: **31194dff6c0a0a5c64650731214ebcc272f7ff7c**.
 
 Under a lead. Steps the lead's brief took over: `roady task ready` and
 `roady task start` (the lead's), `roady task review` (not run), the store
@@ -12,11 +12,11 @@ permission).
 ## Commit
 
 ```text
-a3669c9e fix(sync): hold a downloaded change whose history never comes
+d0e06ede fix(sync): hold a downloaded change whose history never comes
          (Closes B147: core, its tests, the docs, ADR-0024)
-3156cb15 fix(sync): say why a change missing its history is set aside
+1fc28ce5 fix(sync): say why a change missing its history is set aside
          (B147 in the body: the shell's sentence and its test)
-bb682dcc test(sync): pin that a fork's refetch is not set aside as
+31194dff test(sync): pin that a fork's refetch is not set aside as
          missing history   (B147 in the body: review round 1)
 ```
 
@@ -154,21 +154,21 @@ docs: ADR-0024, core/doc/architecture/sync.md, application-api.md,
 All outputs in the lead's scratchpad, prefixed `B147-`.
 
 ```yaml
-core, on bb682dcc's tree:
+core, on 31194dff's tree:
   cargo fmt --check: clean (B147-r1-fmt.txt)
   cargo clippy --all-targets -- -D warnings: clean (B147-r1-clippy.txt)
   cargo test --no-fail-fast: 96 binaries, 1577 passed, 0 failed,
     55 ignored (B147-r1-cargo-test.txt); main's 1567 plus the 10 new.
     a_tick_costs_the_same_late_in_a_session (T088) passed
-mobile, on 3156cb15's tree (bb682dcc changes nothing under mobile/, so
+mobile, on 1fc28ce5's tree (31194dff changes nothing under mobile/, so
   this gate was not run again):
   fvm dart format .: 221 files, 0 changed (B147-dart-format.txt)
   fvm flutter analyze: no issues (B147-analyze.txt)
   fvm flutter test: 1871 passed, all (B147-flutter-test.txt)
   (fvm flutter pub get ran first: the fresh worktree had no package
   config, B147-pub-get.txt)
-cairn adr check, cairn arch check: no findings, on bb682dcc
-T115's three greps: empty, on bb682dcc
+cairn adr check, cairn arch check: no findings, on 31194dff
+T115's three greps: empty, on 31194dff
 not run: no device step, no backend (none changed; the plan names none)
 ```
 

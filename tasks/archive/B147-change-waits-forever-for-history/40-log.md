@@ -168,3 +168,26 @@ the row is held between the passes.
 - Committed bb682dcc (test, B147 named in the body). Tip
   bb682dcceeb3bb1c285c68188465e555aade871a. No file under mobile/
   changed, so the Flutter gate was not re-run.
+
+## Review round 2, 2026-10-09 (reviewer under the lead)
+
+Tip bb682dcc, own worktree. Exit: **accept**.
+
+- `git diff 3156cb15..bb682dcc`: notes.rs (one test added, the
+  existing fork test's lines unchanged) and `sync.md`; nothing under
+  mobile/.
+- Finding 1 closed: M6 run here (full suite) turns red
+  `a_forks_refetch_is_not_set_aside_as_missing_history` alone, one row
+  held as `missing-history`, seq 6. Restored. The new test 20 runs:
+  20/20 green.
+- `sync.md`'s sentence is true against `pass.rs` `page_answered`:
+  `settle_the_reread`, then `hold_rows_missing_history` in its own
+  transaction, then `finish_pull`, which records the drain. No history
+  narration.
+- Gates on the tip: `cargo fmt --check` and clippy clean; `cargo test
+  --no-fail-fast` 96 binaries, 1577 passed, 0 failed, 55 ignored;
+  `cairn adr check`, `cairn arch check` no findings; T115's three greps
+  print nothing. Flutter gate not re-run (no mobile/ change; round 1:
+  1871 passed).
+- 2026-10-09 lead: review round 2, exit accept, 0 findings, no signal; the reviewer ran every probe but a device. Rebased onto 40764c99 (B183); both gates re-run by the lead, see below.
+- 2026-10-09 lead: rebased tip 31194dff; core fmt clean, clippy clean, cargo test --no-fail-fast 1581 passed, 0 failed, 55 ignored, adr and arch checks clean (agent2 target); mobile format 0 changed, analyze no issues, flutter test 1872 passed. Run by the lead in agent1.
