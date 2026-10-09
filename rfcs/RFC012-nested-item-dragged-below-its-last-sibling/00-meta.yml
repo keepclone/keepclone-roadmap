@@ -10,8 +10,9 @@ why: >-
   "poles" up instead. That is not an oversight: the maintainer settled
   on 2026-08-25, in F065, that "the bottom of a family is level zero"
   and that "the lifted row shows nothing of the level it will take",
-  and D11 in core/doc/architecture/document.md carries the first as a
-  maintainer decision. Every way of giving F133 its goal changes one of
+  and D11 in core/doc/architecture/document.md, a maintainer decision,
+  gives the rule the first follows from: the line takes the level of
+  the row below its gap. Every way of giving F133 its goal changes one of
   those two sentences, so the choice is the maintainer's, not a
   preparer's default. F133's plan is written for option a and waits.
 signals:
@@ -52,7 +53,7 @@ options:
     summary: >-
       Both landings in that gap, chosen by moving the finger sideways
       during the drag: left of the column it was grabbed in lands
-      top-level, in place or right lands nested. This is how Google
+      top-level, in place keeps its own level, right lands nested. This is how Google
       Keep's handle sets the level while dragging (from memory of the
       app, not checked on a handset today).
     gains: >-

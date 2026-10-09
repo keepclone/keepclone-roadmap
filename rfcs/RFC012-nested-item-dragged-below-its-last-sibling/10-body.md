@@ -38,7 +38,7 @@ stopped; the plan holds unchanged if a is chosen.
 
 The one criterion that decides it: which move should cost one gesture
 at the bottom of a group, keeping a sub-item in its group (a) or
-taking it out (today)? Option b and c buy both, at the price of the
+taking it out (today)? Options b and c buy both, at the price of the
 second F065 sentence and a wider change.
 
 - Keep's own gesture is a sideways move of the handle that sets the
