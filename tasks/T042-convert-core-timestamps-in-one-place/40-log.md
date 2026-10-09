@@ -31,3 +31,5 @@
 - 2026-10-09 lead: executor tip 9a91db2d over 6ee846ce; rebased onto 100a68b7 (main after T031) with no conflict, tip 25bef499; reviewed at 25bef499. No signal reported.
 
 - 2026-10-09 lead, review round 1: exit back, 1 blocking finding (the trap and the file doc said the getters do not go local; eight of twelve answer a local DateTime), no RFC; the reviewer ran every probe itself. The lead reworded the two sentences in a second commit, 6aaa2ebd, no code change; round 2 re-checks it.
+
+- 2026-10-09 lead, review round 2: exit accept, 0 findings, no RFC; the reviewer ran its probes itself. Tip 6aaa2ebd, two commits over 100a68b7 (main); accepted. B221's Context names the old path and the int signature and needs a refresh when B221 is prepared.
