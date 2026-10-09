@@ -1,0 +1,32 @@
+id: F124
+title: "Show on a copy's card and in the editor that it is a copy"
+status: ready
+epic: E01
+milestone: v2.1
+abstract: >-
+  When sync keeps a copy of a note, the app says so in a banner over the
+  list. After Not now hides that banner, nothing on screen says which of two
+  near-identical notes is the copy: the cards look the same, and the copy's
+  editor says nothing either. A person can then edit or trash the wrong one,
+  or never find the review that would settle it.
+components:
+  - core
+  - mobile
+depends_on: []
+impact: 5
+confidence: 7
+ease: 4
+ICE: 140
+evidence_confidence: 10
+consistency: 8
+derives_from:
+  - ADR-0027
+  - ADR-0031
+  - ADR-0040
+created: 2026-09-22
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in the code, ADR-0027's 2026-09-24 revision and the old client's
+  marks; every open question is closed by a default in the plan's veto table
+  (V1-V10), and the look waits on the maintainer's pick from frames. Reading
+  that table and the frames raises it to 5.
