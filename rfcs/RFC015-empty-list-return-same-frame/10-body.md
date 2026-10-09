@@ -116,3 +116,37 @@ return and breaks the editor's keystroke rule, so the lead recommends a.
   bound, not a new decision.
 
 # Reviews
+
+### user (agent) 2026-10-09
+
+1. Under a, the person sees what Keep shows: the bullet goes, the
+   caret stays on the emptied line, no line is added, nothing below
+   jumps, and a letter typed next lands there. The app says nothing,
+   and nothing needs saying. Under b, every return in a text note
+   appears a few frames late; the app says nothing. Under c, the
+   extra line and the jump stay. A letter typed then is refused and
+   handed back as typing that could not be placed. Under c the
+   extra line lasts longer than the RFC says (see the engineering
+   review): today no re-read follows this return, so the line stays
+   until something else asks one, most likely the next keystroke.
+2. No note, picture or order of notes is at stake under any option;
+   the question is about one return in one open note, on this device.
+   An edit is at stake. Under c, the letter typed after the return is
+   refused; it is handed back, not lost silently. Under a, the RFC
+   says a disagreement between the field and the core is repaired by
+   the re-read. That re-read does not run today for this return, so
+   under a as written a letter typed after it could be placed by the
+   core at an offset the field did not mean. Option a needs the
+   re-read asked for to keep that promise. Under b, held letters are
+   new state that could lose a letter if the hold is wrong.
+3. Under a, the screen shows the note's real text on every frame,
+   which is the state the person needs here. Nothing fails in a way
+   the person must act on; if the field and the core disagree, the
+   core's text is drawn, with no message, which is right for a
+   return.
+4. No option asks the person to learn or decide anything. Option c
+   shows them something Keep never shows (a line that comes and
+   goes, a refused letter). Option b makes returns feel slower than
+   Keep's. Option a asks nothing and hides nothing.
+5. Keep ends the list on that line with no extra line at any moment.
+   Option a matches it. The person would want that.

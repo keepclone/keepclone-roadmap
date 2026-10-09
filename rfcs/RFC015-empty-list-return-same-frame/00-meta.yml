@@ -111,7 +111,10 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-09
+    comment: |
+      Option a is the only option that shows what Keep shows: the bullet goes, no extra line is drawn, and a letter typed next lands on the emptied line. Its promise that a disagreement is repaired by a re-read needs that re-read asked for, which today it is not (engineering review).
   - perspective: engineering
     kind: agent
     role: optional
