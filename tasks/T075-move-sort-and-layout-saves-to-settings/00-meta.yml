@@ -1,6 +1,6 @@
 id: T075
 title: "Move the sort and layout saves to the settings, and test the sort's refusal"
-status: in-progress
+status: review
 epic: E07
 milestone: v2.1
 abstract: >-
