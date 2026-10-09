@@ -4,22 +4,31 @@ why: >-
   A person presses return on a list item that holds only its bullet
   ("• "). Google Keep ends the list: the bullet goes, the caret stays
   on that line, and no extra line is ever drawn. This app ends the list
-  too, but for one or two frames it also draws an empty line below the
-  bullet, so the text under the list jumps down and back. A letter
-  typed in that moment is refused, and the person is handed it as
-  typing the app could not place. The cause is timing. The text field
-  draws the keyboard's new line on the next frame. Only the core (the
-  Rust library that holds every editing rule) knows that this return
-  ends the list, and its answer comes back a round trip later, after a
-  11-17 ms commit and three reads. The one fix that removes the line
+  in the note, but the screen keeps an empty line below the bullet. The
+  text field draws the keyboard's new line on the next frame. The core
+  (the Rust library that holds every editing rule) then removes the
+  bullet and inserts no line. Its answer says the text changed, but it
+  is not `automatic` (keepclone-document/src/editor/lines.rs:50). The
+  editor re-reads the note only after an `automatic` answer, so nothing
+  redraws the field. The extra line stays until the person's next
+  keystroke. That keystroke is counted in the field's text, which the
+  note no longer holds. At the end of the note the core refuses it, the
+  refusal makes the editor re-read the note, and the typed letter is
+  dropped with no message. Where lines follow the item, the core takes
+  the letter at the start of the next line, while the field shows it on
+  a line of its own (read from the code, not run). Only the core knows
+  that this return ends the list. The one fix that removes the line
   lets the field ask the core a pure question and get the answer before
-  that frame. Today every call into the core is one asynchronous
-  message, `dispatch`. No sentence of ADR-0038 or P001 forbids a second
-  kind of call by name. The closest is ADR-0038's "The core runs in a
-  Web Worker, and the page talks to it by messages.": an answer within
-  one frame cannot come from a worker, so the browser shell would need
-  the function in the page as well. P001 leaves the question open in
-  so many words: it does not say "how a shell reaches" the core. The
+  that frame. Today a shell reaches the core through `dispatch`, one
+  asynchronous message per command, and through a few plain functions
+  beside it (`start`, `version`, `secretFromText`, the crypto calls).
+  Every one of them returns a `Future` on the Dart side; none is
+  synchronous. No sentence of ADR-0038 or P001 forbids a synchronous
+  call by name. The closest is ADR-0038's "The core runs in a Web
+  Worker, and the page talks to it by messages.": an answer within one
+  frame cannot come from a worker, so the browser shell would need the
+  function in the page as well. P001 leaves the question open in so
+  many words: it does not say "how a shell reaches" the core. The
   written rule option a does bend is in the core's own page,
   core/doc/architecture/application-api.md: "every command:
   asynchronous — the shell never blocks on the core". B045 waits on the
@@ -42,35 +51,48 @@ related:
 options:
   - key: a
     summary: >-
-      The core offers one synchronous, pure function beside `dispatch`:
-      given the text of the line the caret is on, how many characters
-      does a return remove because it ends the list (0 if it does not).
-      The core's own return operation uses the same function. When the
-      keyboard inserts one new line, the field asks, and if the answer
-      is not 0 it draws the note's text in the same frame. The return
-      is still sent as a normal message, and the re-read still runs.
+      The core offers one synchronous, pure function: given the text of
+      the line the caret is on, how many characters does a return
+      remove because it ends the list (0 if it does not). The core's
+      own return operation uses the same function. When the keyboard
+      inserts one new line, the field asks, and if the answer is not 0
+      it draws the note's text in the same frame. The return is still
+      sent as a normal message. The shell then asks a re-read itself,
+      because it knows it drew the core's text ahead of the answer. It
+      already does this for a title insert the core rewrites
+      (open_note_editor.dart:712-716). The re-read hands the field the
+      core's view (the number that says which text an offset is counted
+      in), and redraws the core's text if the two differ. The core's
+      answer stays as it is: making it `automatic` would also arm the
+      next backspace to put the bullet back
+      (keepclone-document/src/session.rs:124).
     gains: >-
-      No extra line on any frame, as in Keep. A letter typed right
-      after the return lands on the emptied line instead of being
-      handed back as unplaced typing. Every keystroke stays drawn at
-      once; nothing waits for a commit or for the core's thread. The
-      rule stays in Rust: the shell asks, it does not decide. The same
-      function could later end the one-frame lag of a continued bullet
-      ("• a" + return), which B045 leaves out of scope.
+      No extra line on any frame, as in Keep. A letter typed at the
+      caret right after the return lands on the emptied line instead of
+      being dropped or placed on the next line. Every keystroke stays
+      drawn at once; nothing waits for a commit or for the core's
+      thread. The rule stays in Rust: the shell asks, it does not
+      decide. The same function could later end the one-frame lag of a
+      continued bullet ("• a" + return), which B045 leaves out of
+      scope.
     costs: >-
-      A second kind of core call next to the one message channel, and a
-      precedent: the record has to say which calls may be synchronous
-      (pure, no account, no storage, answered from the arguments
-      alone), or the next one will not be bounded. The browser shell of
-      v2.2 (F099) must offer the same synchronous call, which it cannot
-      get from the worker the core runs in; it has to load the function
-      into the page too. The Dart side learns the answer's shape: a
-      method on the hand-written core interface, its fake in
-      test/support (which must learn no marker rule), and the
-      regenerated binding. More work than b or c: a core function, the
-      binding, the shell and their tests. Writing the field inside the
-      keyboard's own report may restart input on Gboard (the suggestion
-      strip flickers, shift is lost); only a handset shows it.
+      A second kind of core call, and a precedent: the record has to
+      say which calls may be synchronous (pure, no account, no storage,
+      answered from the arguments alone), or the next one will not be
+      bounded. The browser shell of v2.2 (F099) must offer the same
+      synchronous call, which it cannot get from the worker the core
+      runs in; it has to load the function into the page too. The Dart
+      side learns the answer's shape: a method on the hand-written core
+      interface, its fake in test/support (which must learn no marker
+      rule), and the regenerated binding. More work than b or c: a core
+      function, the binding, the shell and their tests. Until the
+      re-read lands, a keystroke is still counted in the old view. One
+      typed at the caret lands right, because the caret stands where
+      the bullet was. One typed after moving the caret past the removed
+      bullet in that moment lands as many characters early as the bullet
+      had (read from the code, not run). Writing the field inside the keyboard's own
+      report may restart input on Gboard (the suggestion strip
+      flickers, shift is lost); only a handset shows it.
   - key: b
     summary: >-
       The body field keeps every return out of the field and draws it
@@ -89,23 +111,29 @@ options:
       it breaks a rule the editor is built on.
   - key: c
     summary: >-
-      Keep today's repair (the re-read after the core says it changed
-      more than it was asked). Pin it with a widget test. Measure the
-      flash on a handset with a real keyboard.
+      Add the re-read this return lacks, and nothing else. Something
+      has to ask it, and the shell cannot tell this return from any
+      other. Either the core answers it as `automatic`, which also arms
+      the next backspace to put the bullet back; or the edit's answer
+      gains a flag that says the core wrote something other than what
+      was asked (the core already tells the two apart when it keeps its
+      view log); or the shell re-reads after every return. Pin it with
+      a widget test, and measure the flash on a handset.
     gains: >-
-      The smallest change: one test, no core or binding work, no new
-      kind of call. The test protects the repair from a later change
-      that would leave the extra line on screen for good.
+      Small: no new kind of call, no binding work. The extra line goes
+      after one round trip instead of staying until the next keystroke.
     costs: >-
-      The extra line stays on one or two frames and the text below
-      still jumps; the 11-17 ms commit alone is about one frame at
-      60 Hz, so a measurement is unlikely to show nothing. A letter
-      typed in that moment is still refused and handed back as unplaced
-      typing. B045's first criterion then fails, and the question comes
+      The extra line is still drawn for that round trip, and the text
+      below jumps down and back. The 11-17 ms commit alone is about one
+      frame at 60 Hz, and three reads follow it, so a measurement is
+      unlikely to show nothing. A letter typed in that moment is still
+      counted in the old text: dropped at the end of the note, placed
+      on the next line elsewhere. The flag needs a field in the edit's
+      answer and the binding; `automatic` changes what backspace does
+      next. B045's first criterion then fails, and the question comes
       back.
     why_not: >-
-      It keeps a flash Keep does not show, and the refused letter with
-      it.
+      It keeps a flash Keep does not show, and the lost letter with it.
 recommendation: a
 reviewers:
   - perspective: user
@@ -122,6 +150,10 @@ reviewers:
     date: 2026-10-09
     comment: |
       The core answers the marker-only return with automatic: false (lines.rs:50, pinned by operations.rs:308), and the editor re-reads only on automatic, so the re-read options a and c rely on is never asked today. The RFC has to say what asks it (automatic, which also arms the next backspace; a new flag; or the shell) before a's safety claim holds.
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
   - perspective: maintainer
     kind: human
     role: required

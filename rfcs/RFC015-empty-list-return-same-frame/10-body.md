@@ -6,16 +6,19 @@ What the person sees today in a text note, on main at 630c580d
 (B045's 10-description.md and 30-plan.md have every file and line):
 
 ```text
-before return     right after return      after the core's answer
+before return     after return, and       the note holds
+                  after the core's answer
 • milk            • milk                  • milk
 • |               •                       |
                   |
 ```
 
-For one or two frames the empty bullet is still there and the caret
-sits on an added line below it. Then both go, and the text below the
-list moves down one line and back. How visible this is on a phone has
-not been measured.
+The empty bullet stays on screen and the caret sits on an added line
+below it. The note no longer holds either. Nothing redraws the field
+until the person's next keystroke. A widget test run on 2026-10-09
+(at ae32cfc7, the fake core answering as the real one does) showed
+the field unchanged after the answer, after settling and 5 s later,
+with no read of the note asked.
 
 Google Keep: return on an empty bullet ends the list. The bullet goes,
 the caret stays on that line, now a plain empty line, and no extra line
@@ -28,14 +31,25 @@ the field:      one Flutter text field holds the body; a bullet is plain
                 text in it. The keyboard's new line is accepted and drawn
                 on the next frame, then sent to the core as a return
 the core:       on a line holding only its marker, removes the marker
-                and inserts no line, and says it changed more than it was
-                asked (keepclone-document, editor/lines.rs, split_line)
-the repair:     that answer makes the editor re-read the note and redraw
-                it; the commit alone is 11-17 ms, about one frame at
-                60 Hz, and three reads follow it
-typing inside:  a letter typed before the redraw is refused, because the
-                core's text has moved; it is not sent again, and the
-                person is handed it as typing that could not be placed
+                and inserts no line. Its answer says changed, not
+                automatic (keepclone-document, editor/lines.rs:50,
+                pinned by tests/operations.rs:308)
+no repair:      the editor re-reads the note only after an automatic
+                answer (open_note_editor.dart:870), and it ignores the
+                change event its own command raised (:1361). So no read
+                follows, and the extra line stays
+the next key:   counted in the field's text, against a view (the number
+                that says which text an offset is counted in) whose text
+                the note no longer holds. At the end of the note the core
+                maps it past the end and refuses it (offset out of
+                range); the refusal asks a read, the read draws the
+                note, and the letter is dropped with no message. It is
+                not handed over as unplaced typing: that hand-over is
+                kept only for a refusal of the view itself
+                (_typedRefused). Where lines follow, the core takes the
+                letter at the start of the next line, and the field keeps
+                showing it on a line of its own (read from view_log.rs,
+                not run)
 ```
 
 The shell cannot decide this itself. What a list marker is, and when a
@@ -43,9 +57,12 @@ return ends a list, is a rule, and no rule is written in Dart (P001;
 mobile/doc/architecture/editor.md, "Where the rules are not"). So the
 field cannot know before the core answers.
 
-Today every call from a shell into the core is one asynchronous
-message, `dispatch`, answered in order by the core's owner thread
-(core/bindings/flutter/src/api.rs has no synchronous function).
+Today a shell reaches the core through `dispatch`, one asynchronous
+message per command answered in order by the core's owner thread, and
+through a few plain functions beside it in
+core/bindings/flutter/src/api.rs: `start`, `version`,
+`secretFromText`, and the crypto calls. Every one returns a `Future` on
+the Dart side; none is marked `#[frb(sync)]`.
 
 The written rules each option meets:
 
@@ -96,8 +113,19 @@ return and breaks the editor's keystroke rule, so the lead recommends a.
 - Why the answer cannot disagree with the core. The return operation
   calls the same function, so the field's guess and the core's edit come
   from one piece of code. If the field's line differs from the core's
-  (a send still in flight), the re-read still runs and draws the core's
-  text: today's flash, never wrong content.
+  (a send still in flight), the re-read draws the core's text: a flash,
+  never wrong content.
+- What asks that re-read under a. Today nothing does: the core's answer
+  is not `automatic`, and the editor re-reads only after an `automatic`
+  answer. Under a the shell asks it, because it knows it drew the core's
+  text ahead of the answer, as it already asks one for a title insert
+  the core rewrites (open_note_editor.dart:712-716). The core's answer
+  stays as it is. Answering `automatic` instead would also arm the next
+  backspace to put the bullet back (keepclone-document/src/session.rs:124).
+  The re-read also hands the field the core's view. Until it lands, a
+  keystroke typed at the caret lands right; one typed after moving the
+  caret past the removed bullet lands as many characters early as the
+  bullet had (read from view_log.rs, not run).
 - The browser shell (F099, v2.2) cannot get a same-frame answer from
   the worker the core runs in. It would load the function into the page
   as well, likely as a small wasm build of that one function (not
@@ -106,9 +134,12 @@ return and breaks the editor's keystroke rule, so the lead recommends a.
   over one line should take microseconds across the bridge; B045's plan
   measures nothing about it, and the lead reads that as acceptable for a
   function this small.
-- Whatever the answer, B045's first phase runs: a widget test that pins
-  today's repair. Under c, B045's second phase becomes the handset
-  measurement alone.
+- Whatever the answer, B045's first phase runs: widget tests that the
+  extra line goes with no further keystroke, and that a letter typed
+  once the answers are in is neither dropped nor moved to another line.
+  They fail on main today.
+  Under c, the re-read c adds makes them pass, and B045's second phase
+  becomes the handset measurement alone.
 - Out of scope under every option (B045's veto row V4): a continued
   bullet ("• a" + return) is also drawn one round trip late, and
   "* " becoming "• " refuses typing the same way. Option a's function
