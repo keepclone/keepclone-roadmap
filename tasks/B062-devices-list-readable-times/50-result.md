@@ -84,3 +84,8 @@ The slice registry and both slice pages, as above.
 - Merge with `B058`: the `_DeviceTile` hunk's three context lines are
   the end of `_NameADevice`; a conflict there would be the closing
   braces only.
+
+# Noticed
+- mobile/doc/slices/auth/meta.yml line 38 is 91 characters after the reflow; no check enforces 80 in YAML (reviewer, nit).
+
+Tip after the lead's rebase onto 7d57e193: `12fc8927` (two commits, the same change as ea08d724).

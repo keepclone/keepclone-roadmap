@@ -48,3 +48,5 @@ no other screen says yet (B221). `relativeTime`'s doc comment said
 "either caller"; `relativeTimeOrDate` is a third, so the comment now
 names it. Its code is unchanged. Commit `ea08d724`; format, analyze, test
 (+1994) and `cairn arch check` clean.
+
+- 2026-10-09 lead, review round 2: exit accept, 0 findings, 1 nit (in the result under Noticed), no RFC. Rebased onto 7d57e193 (main after T117) with no conflict; tip 12fc8927, two commits. After the rebase: dart format 0 changed, flutter analyze clean, flutter test +1998 all passed, cairn arch check no findings. Accepted. The emulator check in the plan is left to the maintainer (in the result).
