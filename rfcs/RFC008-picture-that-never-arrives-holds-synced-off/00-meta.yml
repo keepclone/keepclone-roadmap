@@ -3,8 +3,9 @@ title: "How does a picture that can never arrive stop holding every other device
 why: >-
   F153 makes the sync screen's "Everything is synced" wait for every
   picture to be on this device. ADR-0032's 2026-10-06 revision says no
-  surface says "synced" while a picture is missing, and that a picture
-  that can never arrive must not hold that off. ADR-0014 section 6 says
+  surface says "synced" while a picture is missing, and that "a
+  picture that can never arrive stays the tile's to say, as a picture
+  too large is". ADR-0014 section 6 says
   the server's 404 for a picture means "not yet, never gone", so a
   device cannot tell a picture still on its way from one that will
   never come. Two cases never come: the attaching device was lost
@@ -41,8 +42,9 @@ options:
       F153 builds.
     costs: >-
       A device can be kept off "synced" for good by another device's
-      refused upload or by a lost device; ADR-0032's "must not hold
-      that off" stays broken until b, c or d lands.
+      refused upload or by a lost device, so a picture that can never
+      arrive is said on the headline, not only on its tile, against
+      ADR-0032's sentence.
   - key: b
     summary: >-
       After the picture's wait has reached its longest length (about
@@ -84,8 +86,8 @@ options:
       a revision of ADR-0014 section 5; the other device then shows
       the note without the picture and gives no reason. With a new
       answer: a server migration, a rebuild of the core's picture
-      table, a new card value and tile sentence, and a wire change. The lost-device
-      case stays as a.
+      table, a new card value and tile sentence, and a wire change.
+      The lost-device case stays as a.
 recommendation: a
 reviewers:
   - perspective: engineering
@@ -113,6 +115,11 @@ reviewers:
   - perspective: maintainer
     kind: human
     role: required
-    verdict: pending
+    verdict: accept
+    option: a
+    date: 2026-10-09
+    comment: |
+      a + 2 is the way to go, folded into F153 as it feels small. My instinct is that the server should not be involved with this UX question, so d is dropped.
+    recorded_by: lead
 answer:
 becomes_artifact: []
