@@ -322,3 +322,5 @@ Exit: back, for two comments. The narration finding is closed.
   query each figure belongs to: neither was a single query's.
 - Commit b193caba (doc), branch tip b193caba. Comments only in `.rs`:
   fmt and clippy clean, `cairn arch check` no findings.
+- 2026-10-09 lead: review round 3, exit accept, 0 findings. Rebased onto b1b0a395 (T087, document.md only; no shared file); full gate re-run by the lead, see below.
+- 2026-10-09 lead: rebased twice (onto b1b0a395, then onto c5e83d16 after T100 landed); tip 4fcbb59f. Full gate by the lead on both: fmt clean, clippy clean, cargo test --no-fail-fast 1601 passed, 0 failed, 57 ignored, wasm build ok, browser check (chromium) passed, adr and arch checks clean (keepclone target).

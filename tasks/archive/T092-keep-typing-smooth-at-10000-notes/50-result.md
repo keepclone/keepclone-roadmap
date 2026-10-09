@@ -1,7 +1,7 @@
 # T092 — Result
 
 Branch `fix/T092-keep-typing-smooth-at-10000-notes`, cut from main's hash
-7284e180, tip **b193caba**. Committed under the lead's permission; the
+7284e180, tip **4fcbb59feb2ceb15b2c064d423376048bc5e347f**. Committed under the lead's permission; the
 lead took over the status commands and `roady task review` (not run here).
 
 ## Commit
@@ -9,14 +9,14 @@ lead took over the status commands and `roady task review` (not run here).
 Six commits on the branch; the main one carries the footer.
 
 ```text
-a0e7bab4 feat(sync): number each written record, and count pictures by query
-781aee65 fix(notes): keep typing smooth in an account with 10,000 notes
+64529f65 feat(sync): number each written record, and count pictures by query
+94b60802 fix(notes): keep typing smooth in an account with 10,000 notes
          (footer: Closes T092)
-6f7cd35f test(core): time the tick at 10,000 notes beside the keystroke
-50038e47 doc(core): say what a view reads after a write, with the new figures
-3485b48c doc(core): state the view's costs as they are, and the join plans seen
+ab3286b2 test(core): time the tick at 10,000 notes beside the keystroke
+2b6b7324 doc(core): say what a view reads after a write, with the new figures
+02e90e4c doc(core): state the view's costs as they are, and the join plans seen
          (review round 1: the page carries no before-figures)
-b193caba doc(core): give each join comment what the bundled SQLite did
+4fcbb59feb2ceb15b2c064d423376048bc5e347f doc(core): give each join comment what the bundled SQLite did
          (review round 2: each CROSS JOIN comment gives what a plain JOIN
          cost a keystroke with the bundled SQLite)
 ```
