@@ -47,3 +47,41 @@ Folded in: `account.md`'s phase yaml left the repair-and-enrol out of
 this change) take. One line added. The SC chart's `Enrolled` refusal
 line now says "every other command" where it said "an account command",
 since `CreateAccount` is refused there and is not an account command.
+
+## Review, 2026-10-09
+
+Fresh reviewer, detached at `ae32cfc7`, base `630c580d`. Exit: accept.
+
+Mutations of `out_of_phase`, each run on the refusal tests and reverted:
+
+```yaml
+NoAccount arm -> None:     both no-account tests fail at :462, the
+                           answer (Internal); the state holds
+Enrolled arm -> None:      enrolled test fails at :458, the state;
+                           only CreateAccount moves it (Post /accounts)
+Open, joins -> None:       join test fails at :458: rows (sync_cursor,
+                           sync_records), device_token value 1 -> 2,
+                           requests
+Open, Open -> None:        opening test fails at :462, the answer only
+Open, CreateAccount -> None (the base gate): join test fails at :458,
+                           Post /accounts; the other 53 session tests pass
+```
+
+Checks: fmt clean; clippy clean; cargo test 1726 passed, 0 failed,
+57 ignored over 98 binaries; codegen re-run gave a 0-line diff;
+flutter analyze "No issues found!"; flutter test "+2043: All tests
+passed!".
+
+Noticed, none blocking:
+
+- With `Open` let through while open, the session holds no database,
+  the phase still reads `Open`, and the unsealed edit is gone with
+  nothing written. Only the answer catches it; the result says so.
+- The enrolled test's state claim rests on `CreateAccount` alone; every
+  account command there fails on the answer.
+- `tests/session.rs:580` says the signed-out device holds "the work it
+  had not synced"; `dropped_by_the_server` writes no note first, so it
+  holds the keyring and the bound rows only.
+- `account.md:367`: `Open` omits sign-out, which it takes (older line).
+
+- 2026-10-09 lead: review round 1, exit accept, 0 blocking findings, 3 nits (two moved to the result's Noticed), no RFC; the reviewer ran every probe itself. Reviewed in slot agent2 detached at the tip ae32cfc7 (both slots held core work). Accepted at ae32cfc7; main at 630c580d, no rebase needed.

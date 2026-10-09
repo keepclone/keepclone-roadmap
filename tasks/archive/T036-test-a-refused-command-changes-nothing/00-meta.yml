@@ -1,6 +1,6 @@
 id: T036
 title: "Test that a command refused in the wrong state changes nothing"
-status: review
+status: done
 epic: E03
 milestone: v2.1
 abstract: >-

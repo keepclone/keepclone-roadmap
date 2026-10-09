@@ -149,4 +149,8 @@ None.
 
 ## Noticed
 
-Nothing outside the task.
+- `tests/session.rs:580` says the signed-out device holds "the work it
+  had not synced"; the setup writes no note first, so it holds the
+  keyring and the account's rows only (reviewer's nit, not changed).
+- `account.md:367`: the `Open` line omits sign-out, which an open
+  account takes; the line predates the task.
