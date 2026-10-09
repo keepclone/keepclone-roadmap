@@ -2,8 +2,15 @@
 
 ## Commit
 
-Committed under the lead's brief as `552687e2` on branch
-`fix/B069-close-sync-screen-on-sign-out`, cut from `e5d8095f`:
+Committed under the lead's brief on branch
+`fix/B069-close-sync-screen-on-sign-out`, cut from `e5d8095f`.
+
+- The tip is `32480e07`.
+- `552687e2` carries the main change and the `Closes B069` footer.
+- `32480e07`, "fix(auth): show no kit dialog once the account has
+  closed", names B069 in its body without a footer keyword.
+
+The message of `552687e2`:
 
 ```text
 fix(sync): close every screen over the notes when the account closes
@@ -32,19 +39,30 @@ Closes B069
 - The four self-closing sites take their `ModalRoute` before the
   await and pop only while it is current, the shape the editor's back
   and trash and the colour sheet already had (veto row 3).
-- Docs: the rule and why, as a trap block on `main.dart` in
-  `doc/slices/app/app.md`; "`mounted` is not enough before a pop" in
-  `doc/architecture/auth.md`; `editor.md` and `sync.md` no longer say
-  a route outlives the phase.
-- Look first at `_followed` and `_closeWhatIsOverTheNotes` in
-  `main.dart`, then the copy review's `_popThisRouteOnly`, the one
-  site whose shape changed.
+- The kit offer runs on the route's own context, which outlives the
+  phase. It now also reads the route's phase before each of its
+  dialogs, so a `RecoveryKit` refused by the server's sign-out pushes
+  nothing over the connect screen.
+- Docs:
+  - `doc/slices/app/app.md`: the rule and why, as a trap block on
+    `main.dart`, and the dialog side of the same window.
+  - `doc/architecture/auth.md`: "`mounted` is not enough before a
+    pop".
+  - `editor.md` and `sync.md` no longer say a route outlives the phase.
+- Where to look first:
+  - `_followed` and `_closeWhatIsOverTheNotes` in `main.dart`.
+  - The `stillOpen` handed to `offerRecoveryKitOnce`.
+  - The copy review's `_popThisRouteOnly`, the one site whose shape
+    changed.
 
 ## Acceptance Criteria
 
 Every new claim was run against the code without its fix and went red.
-Mutation 1: the call to `_closeWhatIsOverTheNotes` commented out. Each
-guard claim was written and run before its guard existed.
+Each guard claim was written and run before its guard existed. Two
+mutations were run:
+
+- Mutation 1: the call to `_closeWhatIsOverTheNotes` commented out.
+- Mutation 2: `stillOpen: () => true` in `main.dart`.
 
 - **Sync screen gone, connect screen with the sentence.**
   `phase_route_test.dart` "the server dropping an open account closes
@@ -60,6 +78,13 @@ guard claim was written and run before its guard existed.
   screen", "… closes an open note" (a new note opened from the list's
   `+`) and "… closes the recovery kit question". All are green with the
   fix and all are red under mutation 1.
+- **Nothing is pushed after the move.** "… as it answers the kit asked
+  for, shows nothing over the sentence". "Show the kit" is tapped, and
+  the server's sign-out is what answers `RecoveryKit`: the phase moves,
+  then the mint is refused `SignedOut`. Afterwards no `AlertDialog` is
+  found and the sentence is.
+  - Red before the fix: one `AlertDialog` found.
+  - Under mutation 2: red, this claim alone.
 - **The four sites pop only their own route.** In each test the route
   is popped from outside by `popUntil(isFirst)`, the way the phase
   pops it. The held reply lands one frame later, during the exit
@@ -97,22 +122,27 @@ guard claim was written and run before its guard existed.
 ## Changes
 
 ```yaml
-mobile/lib/main.dart: the pop on leaving open, _closeWhatIsOverTheNotes,
-  and _open's doc says what is pushed over the list ends through it
+mobile/lib/main.dart: the pop on leaving open, _closeWhatIsOverTheNotes;
+  _open's doc says what is pushed over the list ends through it; the
+  kit offer is handed stillOpen, a check of _phase
+mobile/lib/auth/offer_recovery_kit.dart: a required stillOpen, read
+  with context.mounted before each of its three dialogs
 mobile/lib/auth/recovery_kit_dialog.dart: _saveIt pops only its route
 mobile/lib/auth/passphrase_screen.dart: _changing pops only its route
 mobile/lib/sync/copy_review_screen.dart: _finish and _leaveDealtWith
   pop through _popThisRouteOnly, taken before the await
 mobile/lib/notes/editor/note_editor_screen.dart: _confirmDeleteForever
   takes navigator and route before the question, pops only its route
-mobile/test/phase_route_test.dart: six route claims; _openAccount now
-  answers what the sync screen, the account, a new note and SignOut ask
+mobile/test/phase_route_test.dart: seven route claims; _openAccount now
+  answers what the sync screen, the account, a new note, SignOut and
+  RecoveryKit ask
+mobile/test/auth/offer_recovery_kit_test.dart: its host passes stillOpen
 mobile/test/auth/account_screen_test.dart: _pump(overAPage:), one claim
 mobile/test/auth/passphrase_screen_test.dart: _pump(overAPage:), one claim
 mobile/test/sync/copy_notice_test.dart: two claims and the shared step
 mobile/test/notes/editor/note_editor_screen_test.dart: _Gate holds
   DeleteForever; one claim
-mobile/doc/slices/app/app.md: the trap section
+mobile/doc/slices/app/app.md: the trap section, with the kit offer
 mobile/doc/architecture/auth.md: mounted is not enough before a pop
 mobile/doc/architecture/editor.md: the account-gone sentence; the
   sign-out row; a row for the server's drop while the Trash is out
@@ -121,13 +151,12 @@ mobile/doc/architecture/sync.md: a pushed route ends with the phase
 
 ## Tests
 
-- `cd mobile && fvm dart format .`: it formatted three test files. A
-  second run changes nothing.
+- `cd mobile && fvm dart format .`: changes nothing.
 - `cd mobile && fvm flutter analyze`: no issues found.
-- `cd mobile && fvm flutter test`: all 1925 tests passed. This
+- `cd mobile && fvm flutter test`: all 1926 tests passed. This
   includes the account screen's sign-out tests, the editor's back,
-  trash, gone and lock tests, and the copy review's tests, none of
-  them changed.
+  trash, gone and lock tests, the copy review's tests and the kit
+  offer's tests, none of them changed in what they claim.
 - `cairn arch check`: no findings. `cairn adr check`: no findings.
 - No device was used. No core build was needed: the tests run on the
   fake core.
@@ -143,6 +172,10 @@ mobile/doc/architecture/sync.md: a pushed route ends with the phase
 ## Follow-up
 
 - None filed.
+- Checked by reading, not changed: the other dialogs and sheets shown
+  after a reply. None shows a dialog once the server's sign-out has
+  refused its command, and only the kit offer runs on the route's own
+  context. The list is in `40-log.md`, "Review round 2".
 - Noticed: back during the kit dialog's save had the same pop-past.
   The dialog has no `PopScope`, and `_leaving` stops only a second tap.
   The same guard closes it.

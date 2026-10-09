@@ -37,3 +37,45 @@ Dead end: the route claims first failed for the account, the editor
 and the kit question with the fix in place. `pump()` then
 `pump(1s)` starts the exit animation's ticker on the second frame, so
 the routes were still drawn. Four frames of 250 ms each take them off.
+- 2026-10-09 lead, round 1: exit back at 552687e2, 1 finding (a kit dialog shown after the phase moved lands over the sign-in screen: main.dart:258-263 hands the route context to the kit offer, offer_recovery_kit.dart:80-88 guards with context.mounted alone), no signal; probes ran (two mutations, 5 + 5 tests red), 1925 passed. Lead: fix in the task with its own test. Executor resumed.
+
+## Review round 2
+
+Finding 1, a kit dialog over the connect screen: fixed in `32480e07`.
+
+- Fix: `offerRecoveryKitOnce` takes a required `stillOpen`, read with
+  `context.mounted` before each of its three dialogs. `PhaseRoute`
+  passes `() => _phase is Phase_Open`. `_followed` sets `_phase` as
+  the event lands, before the refused `RecoveryKit` reply. The
+  reviewer's hint holds: a context from inside the open subtree would
+  still be mounted then.
+- The first shape put both checks in one closure. The analyzer
+  flagged it (`use_build_context_synchronously`, 3 infos), so each
+  check is written inline.
+- Claim: `phase_route_test.dart` "the server dropping an open account
+  as it answers the kit asked for, shows nothing over the sentence".
+  Its `RecoveryKit` raises `PhaseChanged(NoAccount(signedOut))`, then
+  answers `Refused(SignedOut)`.
+  - Red before the fix: `Found 1 widget with type "AlertDialog"`.
+  - Mutation: `stillOpen: () => true` in `main.dart`. Red, the same
+    claim alone (+28 -1). It was run again on the final shape.
+- Other dialogs and sheets shown after a reply, checked by reading,
+  none changed:
+  - The kit from settings or from the account screen
+    (`show_recovery_kit.dart`): a refused mint says a snackbar and
+    shows no dialog, and only a mint the core took shows the kit.
+  - The list's trash question: a refused trash-window read says a
+    snackbar and returns.
+  - The editor's trash question: a refused window read says it was
+    not moved and returns.
+  - The devices screen's kit after a new key: shown only on success.
+  - The editor's more sheet: shown after a re-read. On the drop the
+    route's pop has already taken the editor, and the sheet is
+    pushed only if the read did not lock it. This one was read, not
+    tested.
+  - The only route that hands its own long-lived context to a
+    reply-driven dialog is the kit offer.
+- Docs: `app.md` gives the dialog's side of the same window.
+- `50-result.md` updated in place.
+
+- 2026-10-09 lead, round 2: executor fixed the kit-dialog finding at 32480e07 (stillOpen check beside context.mounted; route test red without it); 1926 passed. Same reviewer re-checks at 32480e07.
