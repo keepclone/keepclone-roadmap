@@ -37,3 +37,14 @@ against a UTC-pinned clock, which no zone moves.
 - 2026-10-09 lead: executor tip ad17f730, one commit over 1f65aa71 (main); reviewed there. No signal reported.
 
 - 2026-10-09 lead, review round 1: exit accept, 0 blocking, 2 non-blocking findings, no RFC; the reviewer ran every probe but the emulator check. The lead sends finding 1 back (auth.md and the auth slice meta.yml claim the words are "Last synced"'s, true only under a week) as a doc fix for a re-check.
+
+## Review round 1
+
+Exit accept, one doc finding: `auth.md` and the auth `meta.yml` edge
+said the devices screen speaks in the words of "Last synced …" and
+cannot drift from it, which holds only under a week. Both now say the
+words are shared under a week and a date follows from a week on, which
+no other screen says yet (B221). `relativeTime`'s doc comment said
+"either caller"; `relativeTimeOrDate` is a third, so the comment now
+names it. Its code is unchanged. Commit `ea08d724`; format, analyze, test
+(+1994) and `cairn arch check` clean.

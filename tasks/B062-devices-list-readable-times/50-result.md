@@ -2,10 +2,13 @@
 
 ## Commit
 
-`ad17f730` on `fix/B062-devices-list-readable-times`, cut from
-`1f65aa71`:
-`fix(auth): say when a device was last seen as a time a person reads`,
-footer `Closes B062`.
+Tip `ea08d724` on `fix/B062-devices-list-readable-times`, cut from
+`1f65aa71`, two commits:
+
+- `ad17f730` `fix(auth): say when a device was last seen as a time a
+  person reads`, footer `Closes B062`
+- `ea08d724` `doc(auth): say the devices screen shares the words only
+  under a week`, the task id in the body, no footer
 
 Steps the lead's brief took over from the skill:
 
@@ -47,7 +50,11 @@ one recorded edge to `editor`, through `relative_time.dart` only.
   key used two hours ago and created in 2025, the time claims.
 - `mobile/test/notes/editor/relative_time_test.dart`: the new
   function's claims.
-- `mobile/doc/slices/auth/meta.yml`, `auth.md`: the edge to `editor`.
+- `mobile/doc/slices/auth/meta.yml`, `auth.md`: the edge to `editor`;
+  they say the devices screen shares `relativeTime`'s words under a
+  week and says a date from a week on, which no other screen does yet.
+- `relativeTime`'s doc comment names its callers, the devices screen
+  through `relativeTimeOrDate` among them; its code is unchanged.
 - `mobile/doc/slices/editor/editor.md`: the `relative_time.dart` row
   and "Its edges" name `auth`.
 
