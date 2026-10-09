@@ -93,9 +93,13 @@ filed as a finding (below). Nothing else over 2 ms.
 - `OpenView` lets rows go after its walk: before that, a `Status` right
   after the first view still read 10,000 numbered rows (12 ms).
 - With no statistics, SQLite drove the misses query and the count's
-  join from `sync_records` (5.7 and 3 ms a keystroke). Both joins are
-  `CROSS JOIN`, which keeps the few rows the outer loop: steady Edit
-  went from 8.3 / 11.0 to 4.0 / 3.9 ms.
+  join from `sync_records`. The probe's 5.7 ms was the whole count
+  (`not_on_device`: its misses query and its join) and its 3 ms the
+  whole owed list (its misses query and its candidates); the probe did
+  not split them by query. The reviewer's per-query runs (round 2) do:
+  a plain JOIN in the count adds about 3 ms a keystroke, one in
+  `misses` 3.5-6 ms. Both joins are `CROSS JOIN`, which keeps the few
+  rows the outer loop: steady Edit went from 8.3 / 11.0 to 4.0 / 3.9 ms.
 - The open notes are re-placed on every reprojection, from their
   sessions, as a walk reads them. No test fails without it (the refresh
   runs before the step's reprojection); it costs one note and keeps a
@@ -304,3 +308,17 @@ Exit: back, for two comments. The narration finding is closed.
   Fix: give each comment its own figure, and say that the bundled
   SQLite picked the other order for `misses`.
 - 2026-10-09 lead: review round 2, exit back, 1 finding (low: the two CROSS JOIN comments do not match the bundled SQLite; the reviewer measured each plain JOIN), narration closed.
+
+## Review round 2, answered (executor)
+
+- Both comments now carry the reviewer's figures with the bundled
+  SQLite, which `cargo test --release` uses, and name no version.
+  `blobs.rs`: "with a plain JOIN the bundled SQLite drove this join from
+  sync_records, and a steady keystroke at 10,000 notes took about 3 ms
+  more (6.3 against 3.3)". `changed_records.rs`: "with a plain JOIN the
+  bundled SQLite picked the other order, from sync_records, and a steady
+  keystroke at 10,000 notes took 6.7-9.3 ms against 3.3".
+- The design entry above that quoted "5.7 and 3 ms" now says which
+  query each figure belongs to: neither was a single query's.
+- Commit b193caba (doc), branch tip b193caba. Comments only in `.rs`:
+  fmt and clippy clean, `cairn arch check` no findings.
