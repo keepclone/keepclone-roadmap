@@ -2,9 +2,9 @@
 
 Branch `feat/F153-sync-screen-says-what-is-missing`, cut detached from
 main's `378ec21f`, rebased by the lead onto `494b8963` (B164 and T076
-landed; no shared file, no conflict), tip `5f38c737`. The gates and the
-device check below ran at `8f3c421d`, the same five commits before the
-rebase; the reviewer runs every suite again at `5f38c737`.
+landed; no shared file, no conflict), then review round 1's fixes:
+tip `e5d8095f`. The device check below ran at `8f3c421d`, the same
+five commits before the rebase; the gates ran at `e5d8095f` (Tests).
 
 Taken over by the lead: `roady task ready`, `roady task start`, the
 commits (permission passed for the task branch; made here), the
@@ -16,6 +16,8 @@ step ran on 2026-10-09 ("Device check" below).
 Committed on the branch:
 
 ```text
+e5d8095f feat(sync): give a trashed note whose picture was not stored its own way out (F153)
+981443fb test(sync): list every indexed note naming a picture not stored              (F153)
 5f38c737 feat(sync): say when the server does not hold a picture, and the way out (F153)
 287351b0 style(mobile): format the missing-picture tests, and name the tile plainly   (F153)
 c6bf7f36 doc(adr): say the sync screen now says what is missing                      (F153)
@@ -34,7 +36,11 @@ c6bf7f36 doc(adr): say the sync screen now says what is missing                 
   (`wanted_blobs`). A picture whose bytes did not hash is left out of
   all of it, as a deleted one is; a 404 stays counted (RFC008, option
   a), and its note is named "not stored" unless the note names a
-  stalled picture. None of the fields moves an axis.
+  stalled picture. `trashed_notes_with_pictures_not_stored` says which
+  of those notes are in the trash, read by key from their index
+  entries and only while one exists (R-f: the lead waived the plan's
+  "reads no note it does not read today" for this one read). None of
+  the fields moves an axis.
   `Command::TryPictureAgain { hash }` ends one picture's waits, keeping
   their length, and answers `Done`. A drawing's download that lands
   bytes raises `AttachmentsArrived` (V10, folded in).
@@ -114,6 +120,9 @@ Where to look first: `SyncEngine::said_of` and `answered_not_stored`
       the collage's "a picture the server does not hold is a grey box
       that opens the viewer, whose Delete takes it off the note" (red
       under mm12)
+    in the trash: a_trashed_note_whose_picture_was_not_stored_is_marked_until_restored
+      (red under m16); the screen's "a trashed note whose picture the
+      server does not hold names the trash's way out…" (red under mm13)
 5 after a failed download the reason, what helps and "Tried …"; the
   count falls:
     core: a_stall_names_its_picture_and_the_time_the_call_gave_up,
@@ -205,8 +214,30 @@ mobile tests: status_fixture.dart, picture_fixture.dart, sync_words (12
 
 ## Tests
 
-At the tip `8f3c421d`, in `{keepclone}/agent3` with its
-own `core/target`; outputs in the session scratchpad, prefixed `F153-`.
+In `{keepclone}/agent3` with its own `core/target`;
+outputs in the session scratchpad, prefixed `F153-`. At `e5d8095f`
+(after the rebase and review round 1, the trashed mark included):
+
+```yaml
+cargo fmt --check: clean (F153-r4-fmt.txt)
+cargo clippy --all-targets -- -D warnings: clean (F153-r4-clippy.txt)
+cargo test --no-fail-fast: 1660 passed, 0 failed, 57 ignored
+  (F153-r4-test.txt)
+message change: Status.trashed_notes_with_pictures_not_stored; bindings
+  regenerated twice with the toolbox command, md5 of the generated
+  files equal across the runs (F153-r4-md5-1.txt, F153-r4-md5-2.txt);
+  "randomly pick one" with the perl line: nothing
+  (F153-r4-collisions.txt); generated files committed
+fvm dart format .: 0 changed (F153-r4-format.txt)
+fvm flutter analyze: No issues found (F153-r4-analyze.txt)
+fvm flutter test: 1914 passed (F153-r4-ftest.txt)
+fvm flutter test tool/measure: 5 passed, release library and second
+  device, stack keepclone-f153 on :8153 taken down with -v
+  (F153-r4-measure.txt)
+cairn adr check, cairn arch check: no findings
+```
+
+At `8f3c421d` (before the rebase):
 
 ```yaml
 cargo fmt --check: clean (F153-r-gate-fmt.txt)
@@ -419,7 +450,7 @@ left alone: ADR-0032's decision, revisions and table; application-api
   partial` because the 2026-09-14 revision's storage figure is not
   drawn (F123); before 2026-10-06 the record said `full` over that same
   gap.
-- **For the maintainer at the accept (R-a to R-e):** the defaults taken
+- **For the maintainer at the accept (R-a to R-f):** the defaults taken
   for RFC008's answer are in `30-plan.md`, under "RFC008's answer".
 - RFC008's options b, c and d are not built and not filed, as the
   answer says.

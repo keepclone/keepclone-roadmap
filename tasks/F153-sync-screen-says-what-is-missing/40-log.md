@@ -228,3 +228,64 @@ mobile, outputs F153-mm11.txt, F153-mm12.txt:
   left the tapped tile at once, which is what the tile's state shows.
 
 - 2026-10-09 lead: executor's hand-back at 8f3c421d, host gates green (core 1655, mobile 1913, measure 5), device check run on a 16 kbit/s policed wlan0; its two defaults (R-a note ids on the status, R-c a trashed note's way out is Delete forever) taken as the lead's decision, not reviewed. Lead rebased onto 494b8963 (no shared file, clean): tip 5f38c737. Review round 1 at 5f38c737, every suite again.
+- 2026-10-09 lead, round 1: exit back at 5f38c737, 3 findings (a per-note list mutation survived its pin test; a doc comment on the wrong function in engine.rs; a 92-character Dart line) and 1 nit (a long link line in attachments.md); no signal; probes ran (7 mutations, 6 red); every suite green (core 1658, mobile 1913, measure 5, bindings regenerated twice identical). Reviewer noted R-c's gap: a trashed note's card says to delete the picture in the note, which a trashed note cannot do; lead has the executor give the trashed card its own way out, a fold-in. Executor resumed.
+
+## Review round 1 (2026-10-09, at 5f38c737)
+
+```yaml
+finding 1 (blobs.rs, the indexed loop's per-note list): a sync test
+  names one picture the account never stored from two notes, walks
+  once to fill the index and asks the second walk; both notes are in
+  notes and in notes_not_stored
+  (two_indexed_notes_naming_one_picture_not_stored_are_both_listed).
+  m15, the reviewer's mutation (or_insert_with a set of the first note
+  only): red on that test alone, 81 of 82 in keepclone-sync's
+  attachments.rs; keepclone-core's attachments.rs stayed green
+  (F153-m15.txt); reverted with git checkout
+finding 2 (engine.rs): notes_naming moved above bring_due_forward's
+  doc comment; each comment sits on its own function
+finding 3: picture_arrivals.dart rewrapped to 80; attachments.md's link
+  put on a line of its own
+fold-in (the trashed card's words): not built; reported to the lead.
+  The shell cannot tell a trashed note from the status: it carries
+  note ids only, and the sync screen reads no note. Telling them apart
+  needs a read the plan's Boundary forbids ("the status reads no note
+  it does not read today"), or a view of the trash on the sync screen,
+  or one sentence for both cases, which changes the untrashed wording
+  the lead asked to keep
+```
+
+Committed as `981443fb`. Gates at the tip: core 1659 passed, 0
+failed, 57 ignored; dart format 0 changed; analyze clean; flutter
+1913. Bindings and tool/measure not rerun: no message or library
+change.
+- 2026-10-09 lead, round 2 (part): findings 1-3 fixed at 981443fb (new test, mutation m15 red). The fold-in needed a choice: the sync screen cannot tell a trashed note from the status's note ids. Lead chose (a): the core marks a listed note as trashed, waiving the plan's rule that the status reads no note it does not read today, for this one read while such a note exists; a message change under F153's slot. Executor builds it.
+
+### Review round 1, the trashed card (lead's choice a)
+
+```yaml
+core: SyncEngine::held_notes_among reads the given notes by key with
+  note_index::held_among (note_index.rs unchanged); Account::trashed_among
+  keeps those in the trash (the open note from its session); status.rs
+  asks it only while notes_not_stored is not empty. Status gains
+  trashed_notes_with_pictures_not_stored (plan row R-f)
+shell: pictureMissingSentenceFor takes the trashed set; a trashed
+  not-stored note's card says "Not uploaded by the device that added
+  it. The note is in the trash: restore it and delete the picture, or
+  delete the note forever."; the untrashed wording is unchanged
+tests: a_trashed_note_whose_picture_was_not_stored_is_marked_until_restored
+  (application_transfer.rs); the keystroke guard
+  a_steady_keystroke_with_pictures_missing_decodes_no_note_row now has
+  a not-stored note too and still decodes 0 rows; the screen's "a
+  trashed note whose picture the server does not hold names the
+  trash's way out…"
+mutations: m16 every not-stored note marked trashed: the host test red
+  (F153-m16.txt); mm13 the trashed set ignored: the widget test red
+  (F153-mm13.txt); both reverted by hand
+```
+
+Committed as `e5d8095f`, with the regenerated bindings (two runs,
+equal hashes, no collision). Gates: core 1660 passed, 0 failed, 57
+ignored; fmt and clippy clean; dart format 0 changed; analyze clean;
+flutter 1914; tool/measure 5 on keepclone-f153, removed with -v.
+- 2026-10-09 lead, round 2 done: tip e5d8095f; new Status field trashed_notes_with_pictures_not_stored (row R-f), bindings regenerated twice identical; core 1660, mobile 1914, measure 5. Same reviewer re-checks at e5d8095f.
