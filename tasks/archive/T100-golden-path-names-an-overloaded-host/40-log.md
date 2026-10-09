@@ -177,3 +177,43 @@ path against my own stack on 8191, after waiting for the host (loads
 13-19 from other work for about ten minutes): `uptime` 6.86 before,
 host load 6.3 at the check, **ALL CHECKS PASSED**, 2.39 after
 (`T100-r2-runF-full.txt`). Stack taken down with `down -v`.
+
+## Review round 2 (reviewer, under the lead)
+
+Detached at 82fd15b7. `git diff d78782a8..82fd15b7`: the script's
+`dump_ui` (split into `_dump_once`, plus `NoScreenDump`) and the one
+toolbox sentence; nothing else. `dump_ui` keeps three tries and its
+1 s sleep; parse and other command failures are raised as before.
+
+- Finding 1, closed: `doc/toolbox.md:1289-1291` names the server
+  address, the title and the body.
+- Finding 2, closed: app paused (`run-as ... kill -STOP`), the script's
+  own `Device.dump_ui` and `report_failure` called from a scratch
+  probe (`T100-review-nowindow.py`): "no window to read on the device:
+  3 screen dumps in a row wrote nothing (uiautomator: ERROR: null root
+  node returned by UiTestAutomationBridge.), so the app drew nothing
+  -- still launching, stopped, or starved", load 7.7 at failure
+  (`T100-review-r2-nowindow.txt`). App resumed afterwards.
+- R6, `--skip-build`, own stack `keepclone-t100r` on 8193: `uptime`
+  6.65 before, 6.4 at the check, **ALL CHECKS PASSED**, 14.82 after
+  (`T100-review-R6-full.txt`). Stack taken down with `down -v`.
+- `--help` shows `--max-load`; `cairn arch check`: no findings; no
+  narration in the added lines; no script line over 79.
+
+Nits, no action: the reworded toolbox line 1291 is 91 characters in a
+paragraph wrapped under 80; `_dump_once` reads any failed pull as "no
+window", so an adb transport failure there would be named as one.
+
+Exit: accept.
+- 2026-10-09 lead: review round 2, exit accept with 1 nit (a toolbox line over 80; rewrapped by the lead in commit c5e83d16). Round 3 checks the rewrap. Emulator after round 2: the branch's debug build, joined to the reviewer's gone stack account, one note in the trash; reverse 8080 and radios on.
+
+## Review round 3 (reviewer, under the lead)
+
+Detached at c5e83d16. `git diff --stat 82fd15b7..c5e83d16`: only
+`doc/toolbox.md`, 3 insertions and 2 deletions; `git diff --word-diff`
+shows no word changed, only line breaks in the paragraph. No line over
+80 in the script's row (1251-1308). `cairn arch check`: no findings.
+No device run.
+
+Exit: accept.
+- 2026-10-09 lead: review round 3, exit accept, 0 findings. Tip c5e83d16 on b1b0a395 (current main).

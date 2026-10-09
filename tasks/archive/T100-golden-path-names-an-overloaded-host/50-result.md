@@ -208,3 +208,5 @@ Noticed:
   thing twice in a load-check stop.
 - `ANDROID_NDK_HOME` is not set in an agent's shell; the `cargo ndk`
   row assumes it is.
+
+Branch tip after the lead's rewrap commit: c5e83d16 (the task's own commits are d78782a8 and 82fd15b7).
