@@ -1,0 +1,22 @@
+id: T064
+title: "Stop four duplicate type names risking a wrong Dart binding"
+status: ready
+epic: E07
+milestone: v2.1
+abstract: >-
+  keepclone_core::Note is the document's stored note and keepclone_core::application::Note the editor's view the app gets over the bridge, and Line, Heading and Mark are doubled the same way. The Dart binding generator tells types apart by bare name and picks one at random when it sees two, and for Heading and Mark the wrong pick can compile; today it does not see the document's four, so the risk waits for a change that lets it, while a developer reading the facade already meets two types under one name.
+components:
+  - core
+depends_on: []
+impact: 4
+confidence: 7
+ease: 8
+ICE: 224
+evidence_confidence: 5
+consistency: 6
+derives_from:
+  - ADR-0038
+created: 2026-09-22
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded at e5cdb09b in lib.rs, both model files, the four root importers and the collision lists B187 and B209 recorded (the generator does not see the document's four, so the collision is latent); the move to document_api, the guard and three more defaults were taken under a lead and listed under "Open to veto" in 30-plan.md. The maintainer's read of that table makes it a 5.
