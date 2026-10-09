@@ -92,3 +92,46 @@ builds.
 - The address field reads back exactly the typed address
   (`'http://10.0.2.2:8191'`), so the exact comparison holds for the
   labelled field too.
+
+## Review round 1 (reviewer, under the lead)
+
+Detached at d78782a8; base b1b0a395. Diff: the script and the two
+named toolbox passages only; no new file. Own stack `keepclone-t100r`
+on 8193, taken down with `down -v`. Outputs in the scratchpad,
+prefixed `T100-review-`.
+
+Runs on emulator-5554:
+
+| Run | uptime before | Command | Outcome |
+|---|---|---|---|
+| R1 | 2.29 | full build, `--max-load 0` | stopped after 180 s (loads 2.4-17.2), before `pm clear`; `keepclone.sqlite` 126976 B, 05:01, as before |
+| R2 | 3.96 | `--skip-build` | ALL CHECKS PASSED (load 4.0 at the check) |
+| R3 | 2.63 | `--skip-build`, backend stopped during launch | failed at the connection test: field read the address; "does not answer the host ... either (Connection refused)"; load 2.3 at failure |
+| R4 | 11.37 | `--skip-build`, `--server-url http://127.0.0.1:8193` | waited 10.7 to 6.8, cleared, then failed at launch: `adb pull ... exited 1`, "failed to stat remote object"; load 16.5 at failure, starved emulator named |
+| R5 | 24.54 | as R4 | stopped by the default threshold after 180 s (loads 10.8-22.8), "pass --max-load 12" |
+
+Other checks: `--help` shows `--max-load`. Sentinel recipe reproduced
+on the first try (`uiautomator dump` after `pm clear` and `am start`:
+"null root node", `exit=0`, file still `stale`); with the file removed
+first the pull exits 1. Real ANR by `kill -STOP`: all nodes package
+`android`, quoted as "keepclone isn't responding / Close app / Wait".
+Own scratch probe, 20 claims over the pure parts and the real ANR and
+connect dumps: all hold. `server_answers_host` against the live port
+says "still answers", against a dead one "does not answer ... either".
+`cairn arch check`: no findings. No line over 79. No narration.
+
+Findings:
+
+1. `doc/toolbox.md:1289-1291` says "Typed fields are read back and
+   retyped once"; `step_label` (script 1050-1062) types `#gplabel`
+   with no read-back, as the plan's Boundaries keep it. The sentence
+   claims more than the script does.
+2. The dump fix makes a launch window that stays empty for three dumps
+   end the run at once with the raw `adb pull ... exited 1` / "failed
+   to stat remote object" (R4), not the launch step's 30 s wait. Right
+   to fail rather than read a stale screen; but the message names adb,
+   not "the screen had no window to read". Above the threshold the
+   context line names the starved emulator; below it, nothing does.
+
+Exit: back, for the two above.
+- 2026-10-09 lead: review round 1, exit back, 2 findings (low: the toolbox sentence names the label as read back; an empty app window for three dumps ends the run with adb's words, not the cause), no signal; the reviewer ran every probe but a full "still answers the host" device run (shown by calling the function). Emulator after the review: the branch's debug build, joined to no account, on its connect screen; reverse 8080 and radios on.
