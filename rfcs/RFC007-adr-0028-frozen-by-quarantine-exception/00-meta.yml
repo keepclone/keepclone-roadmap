@@ -15,7 +15,7 @@ why: >-
   decides.
 signals:
   - rule-broken
-state: draft
+state: proposed
 tasks:
   - B147
 blocks: []
