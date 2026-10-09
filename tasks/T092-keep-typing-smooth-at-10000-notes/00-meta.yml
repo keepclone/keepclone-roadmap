@@ -1,0 +1,28 @@
+id: T092
+title: "Keep typing smooth in an account with 10,000 notes"
+status: ready
+epic: E04
+milestone: v2.1
+abstract: >-
+  In an account with 10,000 notes, each keystroke in a note costs 114-151 ms
+  of work on a development computer: seven to nine screen frames, so typing
+  lags. Only one note changed, yet every open note list, even one hidden
+  behind the editor, is rebuilt from all 10,000 notes, and the sync status
+  that follows each keystroke walks all 10,000 again. At 1,000 notes a
+  keystroke fits in one frame, on that computer (9-10.5 ms) and on a phone
+  (8.5-11 ms, T094), so this hits only very large accounts.
+components:
+  - core
+depends_on:
+  - T027
+impact: 5
+confidence: 6
+ease: 3
+ICE: 90
+evidence_confidence: 9
+consistency: 8
+created: 2026-09-26
+updated: 2026-10-09
+ai_confidence: 3
+ai_confidence_reason: >-
+  Prepared at main eb990918 under a lead, read at the line; every open question was closed by a default (V1-V9 in 30-plan.md: a database change journal in step 0011, no PauseView, 10,000 as the target, the three status walks as queries, the tick measured not required, no phone needed) and the Acceptance Criteria were sharpened to match, which caps it at 3 until the maintainer reads the veto table; that reading makes it a 4, and the step-2 measurement confirming what is left of the status makes the frame criterion safe.
