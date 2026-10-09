@@ -1,17 +1,29 @@
 id: B215
 title: "Stop a picture download that never ends from filling the phone's memory"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: null
+abstract: >-
+  The app keeps every byte of a picture download in memory and, since B166,
+  reads it for as long as bytes keep coming, with no limit on how many. A
+  broken server or proxy that answers one picture with an endless body (at
+  6 MB/s, 1 GB in about three minutes) fills the phone's memory until Android
+  kills the app, and the next sync asks for the same picture again. The
+  server's own per-picture size limit, which the app already reads, is never
+  applied to what comes back.
+components:
+  - core
+depends_on:
+  - B166
+impact: 3
+confidence: 7
+ease: 6
+ICE: 126
+evidence_confidence: 8
+consistency: 7
+derives_from:
+  - ADR-0014
 created: 2026-10-09
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in native.rs and ports.rs at B166's tip 9148b6e7 and limits.rs at main e5d8095f, the growth not measured on a phone; which number caps a body (the published cap, which can be lowered under a picture already stored, or a fixed ceiling) and what an over-cap body ends as are open questions. Answering both raises it.
