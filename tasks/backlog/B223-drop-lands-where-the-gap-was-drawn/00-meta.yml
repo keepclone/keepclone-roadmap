@@ -1,0 +1,17 @@
+id: B223
+title: "Land a dragged item where it was dropped when another device just ticked or moved an item"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-10-09
+ai_confidence:
+ai_confidence_reason:
