@@ -1,17 +1,26 @@
 id: D048
 title: "Make the toolbox's slow-link step slow the app, and slow enough to stall a picture"
 status: backlog
-epic:
+epic: E06
 milestone:
-abstract:
-components: []
+abstract: >-
+  A developer who slows the emulator's link the way doc/toolbox.md says
+  (`tc` on `eth0`) slows nothing: with Wi-Fi on, the app's traffic goes over
+  `wlan0`. And the rate earlier checks used, B169's 160 kbit/s, now brings a
+  389 KB picture down in about 33 s, inside the 2-minute limit a download gets,
+  so it cannot show a stalled-picture bug; B149 needed 24 kbit/s, at which
+  every picture download stalls. Each emulator check on a slow link loses a
+  session finding this out again.
+components:
+  - meta
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 8
+ease: 8
+ICE: 256
+evidence_confidence: 8
+consistency: 4
 created: 2026-10-09
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in B149's device check (route, packet counts, four timed runs) and the toolbox text at 0166a47b; the exact tc lines were not recorded, and whether the route is wlan0 on every emulator start (B169's eth0 run did slow its tiles) is open. Settling both on the emulator raises it.
