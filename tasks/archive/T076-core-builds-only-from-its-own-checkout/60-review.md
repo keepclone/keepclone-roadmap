@@ -105,3 +105,44 @@ executor's evidence and from how cargo names and fingerprints units.
 back: findings 1 and 2 are sentences that do not match what cargo
 does, each fixable in a few words. Finding 3 is a nit. C1 and C3 still
 need a reproduction by someone whose builds are not refused.
+
+# T076 review, round 2
+
+Tip reviewed: `ad0ce087`, one commit on `cf60808e`, `doc/toolbox.md`
+only (`git diff cf60808e..ad0ce087`). No build run, as the lead asked.
+
+```yaml
+- finding: 1, `Fresh` only under -v
+  closed:  yes
+  by: >
+    toolbox.md:99-101 now says a plain run prints no `Compiling` line
+    for the crate and only `-v` shows `Fresh`. That is what cargo
+    prints, and it matches C1's -v evidence.
+- finding: 2, old outputs are read again
+  closed:  yes
+  by: >
+    toolbox.md:131-138 says the old outputs stay and cargo reuses them
+    when their inputs come back, e.g. a switch back to the earlier
+    Cargo.lock. The log's round-2 probe could have failed: a scratch
+    clone compiled 52 crates cold, 3 after an itoa downgrade, and 0
+    after `git restore core/Cargo.lock`. Judged from the log, not
+    rerun.
+- finding: 3, "pins builds"
+  closed:  yes
+  by: >
+    It now reads "the toolchain pinned in `core/rust-toolchain.toml`",
+    which has only one reading.
+```
+
+- Added lines: none over 80 characters. None name a checkout, path,
+  size or version.
+- `cairn context core/.cargo/config.toml`: still lists "A cargo
+  target serves one checkout" and
+  `doc/toolbox.md#a-cargo-target-serves-one-checkout`.
+- `cairn arch check`: no findings.
+- C1 and C3 are still taken from the executor's evidence, not from a
+  reviewer's own run.
+
+## Exit, round 2
+
+accept.

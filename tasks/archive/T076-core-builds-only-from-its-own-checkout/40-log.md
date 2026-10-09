@@ -16,3 +16,5 @@
 - Finding 2 (old outputs are read again when the input comes back): changed. The row says the old outputs stay and cargo reuses them when their inputs return, as on a switch back to a commit with the earlier `Cargo.lock`. Shown in a scratch clone C (debug, crypto tests, removed after): a cold build compiled 52 crates; `cargo update --offline -p itoa --precise 1.0.15` then a build compiled 3; `git restore core/Cargo.lock` then a build compiled 0.
 - Finding 3 (nit, "pins builds"): reordered to "the toolchain pinned in `core/rust-toolchain.toml`".
 - A second commit, `ad0ce087`, on `cf60808e`. It names T076 in its body without a keyword, so a footer scan finds one `Closes`.
+- 2026-10-09 lead, round 2: executor fixed the three findings at ad0ce087 (the second sentence re-tested in a scratch clone); same reviewer re-checks at ad0ce087.
+- 2026-10-09 lead, round 2: exit accept at ad0ce087, 0 findings; the reviewer ran no build (classifier), C1-C4 rest on the executor's evidence. Lead rebased onto 58f8009c (clean; 6646d7ac, 494b8963) and re-ran the Definition of done in agent1: format 0 changed, analyze clean, arch and adr checks clean, cairn context lists the trap.

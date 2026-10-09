@@ -1,6 +1,6 @@
 id: T076
 title: "Keep a core build from using another checkout's compiled code"
-status: review
+status: done
 epic: E04
 milestone: v2.1
 abstract: >-

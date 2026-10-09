@@ -3,8 +3,9 @@
 ## Commit
 
 Committed on `doc/T076-core-builds-only-from-its-own-checkout`, cut
-from `9f22fa4a`, under the lead's permission. Tip `ad0ce087`; the
-first commit, `cf60808e`, carries the footer:
+from `9f22fa4a`, rebased by the lead onto `58f8009c` with no
+conflict, under the lead's permission. Tip `494b8963`; the first
+commit, `6646d7ac`, carries the footer:
 
 ```text
 doc(core): say why a core build trusts only its own checkout's target
@@ -24,7 +25,7 @@ writes both.
 Closes T076
 ```
 
-The second, `ad0ce087`:
+The second, `494b8963`:
 
 ```text
 doc(core): say what a borrowed target's run prints, and that old builds return
