@@ -1,6 +1,6 @@
 id: T035
 title: "Sign the app out at once when the server says this device is signed out"
-status: in-progress
+status: review
 epic: E03
 milestone: v2.1
 abstract: >-

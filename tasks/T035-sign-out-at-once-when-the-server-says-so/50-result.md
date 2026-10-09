@@ -2,7 +2,8 @@
 
 ## Commit
 
-Committed as `fb6d6899` on
+Committed as `118a59ad` (rebased onto 100a68b7 by the lead), with the
+review round 1 doc fix `4afd7c60` on top, on
 `fix/T035-sign-out-at-once-when-the-server-says-so` (the
 lead's brief gave permission; see "Steps the lead took over"):
 

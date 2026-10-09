@@ -77,3 +77,27 @@ not moved.
 - 2026-10-09 lead: rebased onto 100a68b7 (main after T031) with no textual conflict, tip 118a59ad; the generated Dart was merged textually, so the review regenerates the binding and treats a difference as a finding. Reviewed at 118a59ad in agent3, detached at the tip (agent2 takes T038; the branch ref stays).
 
 - 2026-10-09 lead, review round 1: exit accept, 0 blocking, 1 non-blocking finding (three passages say the next Open drops "from the engine's record"; that holds only when a pass met the 401, not an account call), no RFC; the reviewer ran every probe itself, the binding regenerates clean after the rebase. The lead sends the finding back as a doc fold-in for a re-check.
+
+## Review round 1
+
+- Finding (three passages say the next `Open` drops "from the engine's
+  record"): reworded in `application-api.md` ("The server's drop always
+  lands"), `account.md` and the doc on
+  `the_server_signed_this_device_out`. Each now says a pass records the
+  refusal and an account call does not (`account/keys.rs` turns its 401
+  into `AccountError::SignedOut`), so after an account call the next
+  `Open` drops on the server's 401 online and opens the account offline.
+  `account.md` now says the refused seal in its own sentence, since a
+  refused seal leaves no token behind.
+- The same claim stood in two more places, reworded too: the
+  `account_state` paragraph of the Status section listed "a refused
+  call" among the answers that record the state, and the doc on
+  `AccountState::SignedOut` said the record ends an open over any token
+  that outlived the drop. That doc reaches the Dart, so the binding was
+  regenerated: one comment changed, and a second run left the md5 of
+  every generated file the same. The inline comment in the drop said
+  "the next open removes it", which is now "the next drop removes it".
+- Commit 4afd7c60 over 118a59ad. Checks: `cargo fmt --check` clean,
+  `cargo clippy --all-targets -- -D warnings` clean, `cargo test -p
+  keepclone-core --test session` 53 passed, `cairn arch check` no
+  findings, `fvm flutter analyze` no issues.
