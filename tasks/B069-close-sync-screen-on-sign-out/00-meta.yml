@@ -1,0 +1,34 @@
+id: B069
+title: "Close every screen over the notes when the server signs this device out"
+status: ready
+epic: E01
+milestone: v2.1
+abstract: >-
+  When the server signs this phone out while a screen is open over the
+  notes — the sync screen, a note, the account — the app moves to the
+  sign-in screen underneath but leaves that screen on top: the sync screen
+  goes on counting down to a sync that never comes, and a note stays open
+  that can no longer be edited. A person who removed the phone from the
+  account on a laptop sees it still syncing, and only Back shows the
+  sentence that says it was signed out; behind it, the sync screen asks
+  the app's core for the next sync time every second, for nothing.
+components:
+  - mobile
+depends_on:
+  - F153
+impact: 5
+confidence: 8
+ease: 6
+ICE: 240
+evidence_confidence: 8
+consistency: 7
+derives_from:
+  - ADR-0038
+created: 2026-09-22
+updated: 2026-10-09
+ai_confidence: 3
+ai_confidence_reason: >-
+  The Goal was widened in preparation (veto rows 1-3: the route pops
+  every screen over the notes on leaving the open phase, not only the
+  sync screen) and no maintainer answered; the store caps a changed
+  Goal at 3. The maintainer reading rows 1-3 with no veto raises it.
