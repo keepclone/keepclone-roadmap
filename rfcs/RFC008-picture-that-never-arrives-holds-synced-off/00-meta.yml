@@ -20,7 +20,7 @@ why: >-
 signals:
   - rule-broken
   - users-affected
-state: proposed
+state: accepted
 tasks:
   - F153
 blocks: []
@@ -122,4 +122,25 @@ reviewers:
       a + 2 is the way to go, folded into F153 as it feels small. My instinct is that the server should not be involved with this UX question, so d is dropped.
     recorded_by: lead
 answer:
-becomes_artifact: []
+  chosen: a
+  rationale: >-
+    A device says only what it knows: a picture the server answered
+    "not stored" stays counted, because a 404 cannot tell a slow
+    upload from one that will never come (ADR-0014 section 6). What
+    the user review found wrong under a is the sentence, not the
+    count: "not on this device yet" promises a picture that may never
+    come and offers no way out. So F153 also says something true of
+    every such picture and gives the exit, the one that covers the
+    ordinary case, a lost device, which no other option reaches: the
+    core lists the pictures the server answered "not stored", the sync
+    screen says the device that added the picture has not uploaded it
+    and that deleting the picture in the note is the way out, and the
+    grey tile reaches the viewer's Delete. F153 also carries the
+    engineering conditions: a host test that a 404'd address keeps the
+    headline off, and a heading in core/doc/architecture/attachments.md
+    naming the gap. b guesses; c edits notes nobody edited; d is
+    dropped: the server is not involved in this question, and the rare
+    refused upload it would answer already has the same exit.
+  date: 2026-10-09
+becomes_artifact:
+  - F153
