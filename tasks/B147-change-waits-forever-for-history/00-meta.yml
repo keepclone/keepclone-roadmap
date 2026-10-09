@@ -1,6 +1,6 @@
 id: B147
 title: "Stop a downloaded change waiting forever for history that never comes"
-status: review
+status: in-progress
 epic: E01
 milestone: v2.1
 abstract: >-

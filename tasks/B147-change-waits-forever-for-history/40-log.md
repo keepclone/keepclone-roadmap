@@ -90,3 +90,62 @@ shell's sentence). Tip 3156cb1500f737cb7ccc5f21c5ed8a695d70aaf4.
 `roady task review` not run (the lead's). Friction: the store's
 `reports/task-execute-B147.md`.
 
+- 2026-10-09 lead: the executor reported a signal: "ADR-0024's new entry makes an exception to the line in ADR-0028 §1 that says frozen-by-quarantine holds rows of any record quarantined on pull ... I left ADR-0028 alone". Filed as RFC007; it does not block B147 (the work stands either way; the sentence is a doc). Review round 1 started.
+
+## Review round 1, 2026-10-09 (reviewer under the lead)
+
+Tip 3156cb15, base 3835d23d, own worktree. Exit: **back**, one finding.
+
+Gates, run here: `cargo fmt --check` clean; `clippy -D warnings` clean;
+`cargo test --no-fail-fast` 96 binaries, 1576 passed, 0 failed, 55
+ignored; `fvm dart format .` 221 files, 0 changed; `flutter analyze` no
+issues; `flutter test` 1871 passed; `cairn adr check` and `cairn arch
+check` no findings; T115's three greps print nothing. The new tests,
+and P4, 20 runs each: 20/20 green.
+
+Mutations, each alone, restored after:
+
+| # | Mutation | Red here |
+|---|---|---|
+| M1 | the drained step's call removed | C1, C2, C3, the compaction test, C4, both C8, C9 (8) |
+| M2 | the retry's missing-history arm off (back to waiting) | C4 |
+| M3 | `gate_hold` reads `is_quarantined` | C3, the compaction test, the deletes test |
+| M4 | `apply_pulled` reads `is_quarantined` | C5, P4, the deletes test |
+| M5 | the held-record exclusion dropped | C6 |
+| M6 | the refetch exclusion dropped | nothing (full suite, 1576 green) |
+| M7 | the Report rung removed | both C8 |
+| M8 | the shell's `missingHistory` arm removed | the sentence's test |
+
+**Finding 1 (low): the refetch exclusion is reached by a well-formed
+log, and no test pins it.** The result says pinning it needs a
+hand-made row. It does not: `a_forked_note_fetches_again_a_delta_its_checkpoint_does_not_hold`'s
+own setup, plus `tablet.type_into(&id, " toast"); tablet.settle();`
+after `phone.exit()` (rows end `delta, checkpoint, delta`), forks the
+laptop and leaves ` toast` waiting at the drain with the fork's refetch
+owed. Probe `review_probe_a_fork_in_the_drain_holds_nothing` (notes.rs,
+discarded): on the tip, after one `laptop.pass()`, held=0 and the note
+is whole; under M6, held=1 (`missing-history`, seq 6, note), the note
+whole, and held=0 after a second pass. So without the exclusion an
+ordinary fork (a device back after more than 90 days) shows the note
+as set aside with "Please report it" for one pass. Asked: that test.
+
+Checked and holding: the drained-pull bound (a delete here forgets its
+waiting rows, so B182's refused-delete fetch reaches the exclusion
+with none; only a fork's refetch does); V3 in `set_keyring` (same
+function, same rule; C6 runs it); `reseal_after_pull` turns a queued
+checkpoint into a delta through `kind_for`; boundaries (no wire,
+backend, message, binding or migration; `keep_waiting`,
+`import_waiting`, `stop_waiting`, `forget_rows_of`, `blobs.rs`,
+`retire`, B187's gate and sentences, B183's sweep untouched; ADR-0028
+untouched); ADR-0024's entry is last, earlier entries untouched, both
+RFC003 conditions met.
+
+P4: its claims (partial apply shows `list`, the edit goes as a delta,
+whole once the checkpoint lands, then checkpointed) all still assert;
+the second pass is the plan's V3 release. The in-drain release P4 no
+longer shows is pinned by the B143 tests (one pass, green). Accepted.
+
+Nits: `sync.md` says the move is "the drained pull's last
+transaction"; `finish_pull`'s follows it. P4's name says "waits" where
+the row is held between the passes.
+- 2026-10-09 lead: review round 1, exit back, 1 finding (low: the "record owes a refetch" exception in rows_missing_history is unpinned; the reviewer's two-line probe on the fork test pins it), no new signal; the reviewer ran every probe but a device. Named for the maintainer at the accept: ADR-0024's last entry, and whether r6 should be typed preference rather than logical (RFC003 called the remedy a product call).
