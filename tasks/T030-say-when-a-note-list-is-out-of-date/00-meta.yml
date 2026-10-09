@@ -1,0 +1,28 @@
+id: T030
+title: "Say so when a note list could not be brought up to date"
+status: ready
+epic: E04
+milestone: v2.1
+abstract: >-
+  When the core fails to bring an open note list up to date after a change,
+  it keeps the old cards, says nothing, and goes on answering the app from
+  them. The person changes a note, the command succeeds, and the card does not
+  change, with nothing on screen saying the list is behind; while the fault
+  stays, the open list stays frozen.
+components:
+  - core
+  - mobile
+depends_on:
+  - F109
+impact: 5
+confidence: 8
+ease: 6
+ICE: 240
+evidence_confidence: 9
+consistency: 5
+derives_from:
+  - ADR-0038
+created: 2026-09-21
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in follow, the view reads, the T092 test that pins the silence and the shell's existing refusal path; the choice to refuse reads rather than keep old cards under a notice (V1) and the event's shape (V2-V4) are defaults open to veto, and reading the veto table would raise it to 5.
