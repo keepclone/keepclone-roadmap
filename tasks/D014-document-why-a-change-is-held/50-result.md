@@ -101,3 +101,5 @@ are not bound.
 ## Follow-up
 
 None.
+
+Rebased by the lead onto 2654b76c with no conflict; the tip put to review is `cdd974ea` (the same change as `4de7baa6`).

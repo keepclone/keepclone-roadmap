@@ -49,3 +49,62 @@ Assumptions, checked on f3c63e77:
 The not-a-hold list says the status's account state and health carry a
 full account, a sign-out, an upgrade and an unreachable server; it does
 not claim the status carries a rejoin's re-read or a merge.
+
+- 2026-10-09 lead: rebased onto 2654b76c (main after T046) with no conflict; the tip is now cdd974ea (the same change as 4de7baa6). Review round 1 starts at cdd974ea in the executor's worktree, detached. The trap binding six files instead of the plan's four (messages.rs holds a third HoldReason enum, rows.rs branches on it) is accepted by the lead: the criterion asks for every file that defines or branches on a reason.
+
+## Review round 1
+
+Reviewer, at cdd974ea. Exit: back. Checks: `cairn adr check` and
+`cairn arch check` clean from the worktree root; `cairn context` on each
+of the six bound files names the trap and
+`sync-loop.md#a-held-row-has-one-of-three-reasons-and-nothing-else-is-a-hold`.
+The three `set` sites hold: push.rs:155 (`hold_what_the_pull_did_not_end`),
+push.rs:274 (`record_ack`, `Refusals::of` at 413-434), push.rs:296
+(`hold_whole_request`, statuses from http.rs:102). Four sentences are
+wrong against the code. The executor answers each below.
+
+```yaml
+R1-1 blocks:
+  where: doc/architecture/sync-loop.md:163-165
+  says:  the next edit "is sealed as a delta from the last version the
+         server stored"
+  code:  seal.rs:219-220 drops the rows in superseding_base, then
+         kind_for (seal.rs:359-380) may seal a checkpoint: a record with
+         no stored checkpoint (a new note whose first row was refused;
+         apply.rs:601, 659 are the only places has_checkpoint turns
+         true), cut_due, or the policy. Then no delta is sealed.
+R1-2 blocks:
+  where: doc/architecture/sync-loop.md:230-231
+  says:  behind checkpoint or record_deleted: "the pull in the same pass
+         answers it"
+  code:  push.rs:115-125 (`delivered`) pulls only for Delivery::First
+         with Checkpoints::Allowed. The exit flush without a pull and a
+         refusal in the retry batch leave the rows to the next pass. The
+         same page says so at sync-loop.md:61-63.
+R1-3 blocks:
+  where: doc/architecture/sync-loop.md:208-211
+  says:  a sign-out and an unreachable server "are in the status's
+         account state and health"
+  code:  a sign-out is never in a Status: the account drops to
+         NoAccount { cause: SignedOut } and a Status is refused there
+         (application/messages.rs:1579-1583). Unreachable is
+         `is_offline` (messages.rs:1458-1464), not account_state.
+         A screen branching on AccountState::SignedOut writes the
+         branch this trap warns about.
+R1-4 blocks:
+  where: core/doc/architecture/sync.md:219
+  says:  step 9, the gate, "hold a row with one of three reasons"
+  code:  gate() sets two and skips rejected-permanently
+         (seal.rs:73-85); the push sets it (step 10, push.rs).
+R1-5 does not block:
+  where: doc/architecture/sync-loop.md:139-142 and the not-a-hold list
+  what:  the quarantined row also leaves by the retry moving it to the
+         waiting rows, letting it go or resetting it
+         (apply.rs:318-331), not only by applying. A pulled row waiting
+         on its history is a state apply.rs:18 calls "not a hold"; the
+         list does not name it.
+R1-6 does not block:
+  where: core/doc/architecture/sync.md:222
+  what:  a markdown link inside the ```text fence (168-233) renders as
+         literal text, at 93 characters.
+```
