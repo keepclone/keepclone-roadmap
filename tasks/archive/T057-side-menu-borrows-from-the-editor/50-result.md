@@ -126,3 +126,4 @@ None filed. Test imports across slices stay T110's (plan row 8).
 - B200, B201 and B208 cite line ranges in `say_why_disabled.dart`;
   every line from the old 108 on moved up by ten, and the end of the
   file lost the dialog. Those tasks were not edited.
+- `mobile/doc/slices/shared/shared.md:22` says "the drawer's tiles", plural; the drawer has one not-built tile (reviewer's nit, not changed after the review).
