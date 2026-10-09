@@ -1,6 +1,6 @@
 id: T043
 title: "Free old cursor markers instead of keeping one per keystroke"
-status: backlog
+status: ready
 epic: E02
 milestone: v2.1
 abstract: >-
@@ -16,6 +16,6 @@ ICE: 192
 evidence_confidence: 9
 consistency: 8
 created: 2026-09-22
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  The mint site and the missing release were read at the line, and nothing has measured what a session's worth of anchors actually costs. Whether the answer is a release command or the session dropping a superseded anchor by itself is open, and the second needs no wire change.
+  Grounded in the code and the docs; the fork closed on reading (the core drops the previous held caret per note, as it already does for the answered one) and eight defaults are listed open to veto in 30-plan.md. The maintainer reading that table raises it to 5.
