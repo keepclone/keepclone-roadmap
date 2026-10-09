@@ -51,6 +51,11 @@ reviewers:
   - perspective: maintainer
     kind: human
     role: required
-    verdict: pending
+    verdict: accept
+    option: A
+    date: 2026-10-09
+    comment: |
+      A
+    recorded_by: lead
 answer:
 becomes_artifact: []
