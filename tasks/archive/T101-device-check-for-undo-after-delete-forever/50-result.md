@@ -1,7 +1,7 @@
 # Result — T101
 
 Branch `test/T101-device-check-for-undo-after-delete-forever`, cut at
-main c5e83d16; tip `6b004937df0bc8fec88a943f990e184620d5c3fc`.
+main c5e83d16; tip `2c8dc2aa77dc3f8cd65d34015fbf68dbf5601fa2`.
 
 ## Commit
 
@@ -10,9 +10,9 @@ brief took over `roady task ready`, `start` and `review`, the commit,
 and the branch's base (main's hash, not its name):
 
 ```text
-c71146bd test(sync): prove an undo after a pulled delete forever is refused
+cc5796d9 test(sync): prove an undo after a pulled delete forever is refused
          (footer: Closes T101)
-6b004937 doc(sync): say how a device check holds a pull until a chosen moment
+2c8dc2aa doc(sync): say how a device check holds a pull until a chosen moment
          (body names T101, no keyword)
 ```
 

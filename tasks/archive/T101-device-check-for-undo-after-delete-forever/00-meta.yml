@@ -1,6 +1,6 @@
 id: T101
 title: "Find a way to run the device check for Undo after delete forever"
-status: review
+status: done
 epic: E04
 milestone: v2.1
 abstract: >-
