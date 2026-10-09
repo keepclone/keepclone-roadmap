@@ -95,5 +95,20 @@ paper:
   "a line or gap index" among the cases with no body condition. Fixing
   it regenerates the bindings, which V8 rules out; it fits B222, which
   changes the messages anyway.
+
+## Review round 1
+
+- Finding 1: fixed. Added
+  `a_tick_after_a_redrawn_body_change_and_a_rename_lands_on_its_line`,
+  the reviewer's sequence. It passes at the tip and fails under the
+  reviewer's third mutation (`body_changed_after` counting every kept
+  body entry) with `ViewOutOfDate { view: 1, held: 2 }`; the mutation
+  was put back.
+- Finding 2: not changed here (V8); named under Noticed for B222.
+- The test was folded into the task's commit with `--amend`, so a
+  footer scan finds one `Closes T044`. New tip c9c78988, replacing
+  1bb40bfd.
 - ADR-0043: one sentence removed, the sentence before it only rewrapped.
 - D044's four criteria hold at 1bb40bfd.
+
+- 2026-10-09 lead: review round 1 at 1bb40bfd, exit accept with 2 non-blocking findings, no RFC; the reviewer ran every probe itself. The lead sends it back for one round anyway: finding 1 (no test pins that a body change the named view already saw lets a line operation through; the reviewer's mutation survived the suite) is small, in code the task touches and inside its Boundaries, so it is fixed in the task. Finding 2 (messages.rs:845-847 still lists a line or gap index among ViewOutOfDate's refusals with no body condition; fixing it regenerates the binding, which V8 forbids) goes to B222, which changes the messages anyway.

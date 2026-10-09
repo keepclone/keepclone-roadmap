@@ -1,7 +1,7 @@
 # T044 result
 
 Branch `fix/T044-keep-line-taps-after-a-title-change`, cut from
-464892b1; tip 1bb40bfd.
+464892b1; tip c9c78988 (one commit).
 
 ## Commit
 
@@ -58,7 +58,12 @@ message, binding or shell code changed (V5, V8). The docs and
   a let-through operation:
   `a_title_keystroke_after_a_line_operation_let_through_lands_as_typed`
   (`The Shop!` after a join against the pre-rename view; fails at the
-  base because the join is refused).
+  base because the join is refused). Only a body change the view has
+  not seen refuses:
+  `a_tick_after_a_redrawn_body_change_and_a_rename_lands_on_its_line`
+  ticks against a view read after a remote body change, with a rename
+  unseen on top; it fails if `body_changed_after` counts every kept
+  body entry, seen or not (`ViewOutOfDate { view: 1, held: 2 }`).
 - **The code comment, the API page, the editor page and `ADR-0043` say
   what is refused now; none says no keystroke can be refused this
   way.** `grep -rn "no keystroke is ever line-indexed\|Only buttons are
@@ -75,7 +80,7 @@ core/crates/keepclone-core/src/application/view_log.rs:
   ViewLog::body_changed_after; the seven line operations refused only
   when it answers true; rebase_operation's doc comment
 core/crates/keepclone-core/tests/application_view.rs:
-  five tests beside row 11's, and the helpers every_line_operation and
+  six tests beside row 11's, and the helpers every_line_operation and
   renamed
 core/doc/architecture/application-api.md:
   "An offset is counted in the view the operation names": a line or gap
@@ -97,10 +102,12 @@ doc/adr/0043-an-edit-is-counted-in-the-note-the-app-showed.md:
 ```yaml
 cd core && cargo fmt --check:                           clean
 cd core && cargo clippy --all-targets -- -D warnings:   clean
-cd core && cargo test --no-fail-fast:  1735 passed, 0 failed, 57 ignored
-  application_view:  76 passed (71 before, 5 added)
-at the base, application_view with the new tests:  4 of the 5 fail
+cd core && cargo test --no-fail-fast:  1736 passed, 0 failed, 57 ignored
+  application_view:  77 passed (71 before, 6 added)
+at the base, application_view with the first five new tests:  4 fail
   (the body-case test passes there by design; see above)
+the redrawn-body test:  not run at the base; what it pins is shown by
+  the reviewer's mutation, under which it fails
 ```
 
 `cairn arch check` and `cairn adr check`: no findings. Nothing run on a
@@ -129,3 +136,9 @@ permission.
 ## Noticed
 
 - Nothing new beyond the preparer's two items, which the lead files.
+- `messages.rs:845-847`: the `ViewOutOfDate` comment still lists a line
+  or gap index with no body condition; changing it regenerates the
+  binding (V8), so it is handed to B222.
+- `messages.rs:492` says `line` and `gap` are counts of Unicode scalar
+  values; they are a line index and a gap index. A nit, not changed
+  here.
