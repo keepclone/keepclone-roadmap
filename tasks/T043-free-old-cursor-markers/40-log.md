@@ -16,3 +16,75 @@
   confirms it with the existing `keystroke_over_a_session` file.
 - The acceptance criteria were left as written: they already allow
   either fork and ask for the measurement.
+
+## Execution
+
+Branch `refactor/T043-free-old-cursor-markers`, cut from c9c78988 in
+the lead's slot. The lead set `in-progress`; it runs `roady task
+review` and commits the store.
+
+Assumptions in `30-plan.md`, checked against c9c78988:
+
+- `Editors.held` written only by `hold`, emptied only by
+  `resolve_caret`, `drop_answered`, `close_note`,
+  `close_every_editor`: held. A grep of `keepclone-core/src` finds
+  those five sites and no other.
+- No test holds two carets on one note and resolves the older one:
+  held. `application_editor.rs` holds one per test;
+  `application_view.rs` resolves each hold at once
+  (`caret_held_at`, both copies); `session.rs` sends one hold.
+- No shell code or fake relies on an older token: held. Every
+  `mobile/test` use answers `ResolveCaret` from a fake; no core runs
+  there.
+- `HoldCaret` sent by no Rust or JS outside `keepclone-core`: held.
+  No hit under `core/bindings/wasm` or `core/playground`.
+- `messages.rs` in `rust_input`: held
+  (`keepclone-core::application::messages` in
+  `flutter_rust_bridge.yaml`).
+
+Phase 1, before the change (release, host, `--test-threads=1`):
+
+```text
+resident memory over 10000 HoldCaret on one open note
+                    run 1                 run 2
+  resolved at once  0 KB     0.0 B/hold   0 KB     0.0 B/hold
+  kept              1352 KB  138.4 B/hold 1232 KB  126.2 B/hold
+```
+
+About 1.3 MB per 10,000 holds, twenty times the 64 KB bar: phase 2
+goes ahead. The estimate of 180 B was high by a quarter; the
+allocator packs the 48-byte value and the two heap chunks tighter
+than the arithmetic assumed. The resolved control reads 0 KB both
+times, so the growth is the kept anchors and not the host.
+
+Phase 2:
+
+- The plan's first test asks to "show what is retained, not only
+  refusals". The held map is private to the editor module, so
+  `Application::carets_held` was added beside the existing
+  `note_rows_decoded`, which sets the precedent: a public count a test
+  reads, no message, not in `api.rs` (frb's `rust_input` names only
+  `crate::api` and `messages`, so the binding does not see it).
+- The new tests that pass on the old code too (the per-note, the
+  held-against-answered and the refused-hold ones) were each run
+  against a mutant that breaks the rule they guard; each failed:
+  a replacement keyed on one slot for every note fails
+  `a_hold_on_one_note_leaves_another_open_notes_caret_resolvable`;
+  held and answered sharing `answered` fails
+  `a_hold_leaves_the_caret_the_last_edit_answered` and
+  `an_edit_leaves_the_held_caret_resolvable`; dropping the previous
+  hold before the anchor is taken fails
+  `a_refused_hold_leaves_the_previous_caret_resolvable`.
+- `doc/toolbox.md` said "Eight measurements" for a row that already
+  listed ten; it says eleven now, the new one included.
+
+Phase 3, after the change (same command, two runs): kept 0 KB,
+resolved at once 0 KB, both runs.
+
+- The plan put the before/after figure "beside 'An anchor never leaves
+  the core'". That is a bold paragraph, not a heading, so the toolbox
+  link and the shell doc point at the section, "The editor session".
+
+Committed on the branch as c6f2afb6 (tip
+c6f2afb62d10a092e2ef8a2b18d25c70320eddd6), under the lead's
+permission.
