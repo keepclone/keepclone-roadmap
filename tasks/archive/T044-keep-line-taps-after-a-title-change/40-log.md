@@ -112,3 +112,28 @@ paper:
 - D044's four criteria hold at 1bb40bfd.
 
 - 2026-10-09 lead: review round 1 at 1bb40bfd, exit accept with 2 non-blocking findings, no RFC; the reviewer ran every probe itself. The lead sends it back for one round anyway: finding 1 (no test pins that a body change the named view already saw lets a line operation through; the reviewer's mutation survived the suite) is small, in code the task touches and inside its Boundaries, so it is fixed in the task. Finding 2 (messages.rs:845-847 still lists a line or gap index among ViewOutOfDate's refusals with no body condition; fixing it regenerates the binding, which V8 forbids) goes to B222, which changes the messages anyway.
+
+## Review round 2, 2026-10-09
+
+Reviewer, in the agent3 slot detached at c9c78988; base 464892b1.
+Exit: accept.
+
+```yaml
+diff 1bb40bfd..c9c78988:  tests/application_view.rs only, +26 lines,
+                          the one new test; commit message unchanged
+finding 1 re-run:  body_changed_after counting every kept body entry
+  -> a_tick_after_a_redrawn_body_change_and_a_rename_lands_on_its_line
+     FAILED, Refused { ViewOutOfDate { view: 1, held: 2 } }; 76 others
+     pass; mutation reverted
+cargo fmt --check:                          clean
+cargo clippy --all-targets -D warnings:     clean
+cargo test --no-fail-fast:  1736 passed, 0 failed, 57 ignored
+cairn arch check:                           no findings
+```
+
+Finding 1 is closed. Finding 2 stays with B222. Note: the
+executor's "Review round 1" heading was inserted above the last two
+lines of the first review (the ADR-0043 and D044 lines), which belong
+to the review, not to the answer.
+
+- 2026-10-09 lead: review round 2 at c9c78988, exit accept, 0 findings, no RFC; the reviewer ran its own mutation. Reviewed in slot agent3 detached at the tip (both slots held core work). Accepted at c9c78988; main at 464892b1, no rebase needed. D044 closes against the same commit: the reviewer confirmed all four of its criteria hold at c9c78988.
