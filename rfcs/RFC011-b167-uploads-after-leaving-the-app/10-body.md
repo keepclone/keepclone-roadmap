@@ -54,3 +54,82 @@ B167's Goal and acceptance criteria are narrowed by task-update and
 the task lands as built, with the sentence a asks for.
 
 # Reviews
+
+### engineering (agent) 2026-10-09
+
+Evidence relied on: B167's run A and run B on one emulator image
+(Android 16, 2 GB RAM, host load 11 to 24). The netpolicy block, the
+freeze and the kill are read from there, not from a phone.
+
+Option c names two shapes that differ in cost, and the answers below
+keep them apart:
+
+```yaml
+c-keep: a platform hold (a data-sync foreground service, or a
+        user-initiated data transfer job) that the shell starts while
+        an upload is owed and stops when none is; the process stays
+        out of the netpolicy block and the freezer, and the core's
+        own transfer pass goes on sending
+c-own:  the job does the upload itself with the sealed bytes and the
+        device token, and the core learns the answer at the next start
+        (the RFC's text)
+```
+
+1. What each option changes.
+   - a: no slice, record or contract; B167's two doc sections.
+   - b: the attachment wire contract (ADR-0014: a partial upload, its
+     offset, its expiry), the backend's blob storage and schema, the
+     core's sync crate transfer on both directions. ADR-0014 §3 and §5
+     (a marker over a partial blob) need a revision.
+   - c-keep: the mobile shell's sync slice (a platform port, one
+     Android service, manifest entries), the core's
+     `application/transfer.rs` "away" rule B167 added. Records:
+     ADR-0021 revised, ADR-0038's rejected alternative narrowed, and
+     **ADR-0014 §7**, which the RFC does not name: "Leaving the
+     foreground starts no transfer and waits for none" stops holding
+     once the pass sends its next upload while away. No wire change.
+   - c-own: all of c-keep's records, plus a second HTTP client in the
+     shell, the shell reading the device token, and a reconciliation
+     state in the core (an address sent by the job, confirmed later).
+2. The rule's home.
+   - c-own fails P001: the answers to an upload (507 full, 413 too
+     large, 410 deleted, 400 hash mismatch) and their effects are a
+     core rule, and c-own handles them in Kotlin or in a later
+     reconciliation.
+   - c-keep passes: the core keeps deciding what is owed and what an
+     answer means; the shell only holds the process while the core's
+     status says an upload is owed.
+3. Where the complexity sits.
+   - c-keep: one shell port and one Android service; in the core, one
+     flag beside B167's `away` (held: the pass goes on through every
+     owed upload, still no downloads and no record flush). No new
+     package if it uses the platform API directly; WorkManager would
+     add `androidx.work` and still run a foreground service underneath
+     for a long upload.
+   - c-own ripples: shell, core, a second name for "the upload" and a
+     persisted state for an answer the core did not see.
+4. Tests that would catch a wrong build.
+   - c-keep, on the host: a core test "an upload owed while the app is
+     away and held goes on to the next upload, and nothing downloads";
+     B167's K tests for "away and not held cancels"; a Dart test with a
+     fake hold port "an owed upload at `hidden` starts the hold, the
+     last upload's answer stops it". Only the service itself (it
+     starts, the notification shows, the network stays open) needs a
+     device, as B167's run A does.
+   - c-own adds host tests for the reconciliation, but the job's own
+     answer handling runs only on a device.
+5. Documentation and the way back.
+   - The ADR-0021 revision says why: a sealed picture's upload needs the
+     device token and no key, so the strong biometric lock is not
+     traded; a held process is not scheduled delivery of edits. The
+     ADR-0014 §7 revision says what leaving now does to an owed upload.
+     `mobile/doc/architecture/sync.md` gets the hold, its permission
+     and its notification.
+   - Going back from c-keep: delete the service, the manifest entries,
+     the port and the core flag, and revert the revisions. From c-own
+     the reconciliation state stays in stored data and has to be
+     migrated away.
+
+Verdict: questions. Option c can be accepted only in the c-keep shape;
+the RFC has to say the job holds the process for the core's own pass
+rather than uploading by itself, and add ADR-0014 §7 to what c revises.

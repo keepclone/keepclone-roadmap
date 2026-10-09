@@ -83,7 +83,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: questions
+    date: 2026-10-09
+    comment: |
+      Option c as written has the job upload with the sealed bytes and the device token, which moves the answers to an upload (507, 413, 410, 400) out of the core (P001) and adds a second path to reconcile. Favoured: c in the shape where a data-sync foreground service or a user-initiated job only holds the process while the core's own pass sends; the RFC must say which shape, and name ADR-0014 §7 among the records c revises.
   - perspective: user
     kind: agent
     role: optional
