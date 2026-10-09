@@ -103,3 +103,5 @@ not moved.
   findings, `fvm flutter analyze` no issues.
 
 - 2026-10-09 lead, review round 2: exit accept, 0 findings, 1 nit (in the result under Noticed), no RFC; the reviewer regenerated the binding clean and re-ran the session tests, analyze and the arch check. Tip 4afd7c60, two commits over 100a68b7.
+
+- 2026-10-09 lead: rebased onto 8ce89dee (main after T038) with no conflict; tip 630c580d. After the rebase: cargo fmt clean, clippy clean, cargo test 1725 passed 0 failed, the binding regenerates with no change, dart format 0 changed, flutter analyze clean, flutter test +2043 all passed, cairn arch check no findings. Accepted.

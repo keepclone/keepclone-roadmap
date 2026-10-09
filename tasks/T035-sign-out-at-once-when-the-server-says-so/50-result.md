@@ -135,3 +135,5 @@ None filed.
 
 # Noticed
 - application-api.md line about 2853 is 89 characters after a rewrap; the page already has many long lines (reviewer, nit).
+
+Tip after the lead's rebase onto 8ce89dee: `630c580d` (two commits, the same change as 4afd7c60).
