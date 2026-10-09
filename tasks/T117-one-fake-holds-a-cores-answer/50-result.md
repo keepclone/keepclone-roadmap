@@ -185,3 +185,7 @@ change to a Boundary file).
 ## Follow-up
 
 None.
+
+# Noticed
+- Two mint tests (account_screen_test, devices_screen_test, "minted as ... closed from outside") pass whether or not the mint is held; they assert only that the kit is absent (reviewer, nit).
+- The reason given for keeping _HeldReply ("a predicate holds every equal send") is weak: a closure that switches itself off after the first match could hold once (reviewer, nit).
