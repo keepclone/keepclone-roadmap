@@ -108,3 +108,56 @@ judgement of the text reading:
 
 exit: back
 ```
+
+## Round 2
+
+Re-checked `fd8b7c14`: the amended commit, rebased onto `8d61bb13`
+(B057, shell only). Read `git diff 8d61bb13..fd8b7c14` and how it
+differs from `2c9d5f4e`. Every probe was undone; the slot is left
+detached and clean.
+
+```yaml
+finding 1 (glob, and a rename from application):
+  closed: yes
+  shown_by: >-
+    The round-1 probe again: `pub use keepclone_document::*;` and
+    `pub use application::Session as Reply;` (native cfg) added after
+    `pub use keepclone_sync::Clock;`. `cargo test -p keepclone-core
+    --test root_names`: no_root_name_... FAILED with
+    ["keepclone_document::*", "Reply"]; 5 passed, 1 failed. Two new
+    fragment tests cover each case. A glob is refused by its path, and
+    that includes the vocabulary's own path. A rename is judged by the
+    item it names, and `Note as Note` from application passes.
+  docs: >-
+    The module doc (root_names.rs:13-23) and bindings.md:289-296 now
+    say what the reading refuses and what it does not read: a nested
+    group, and a `pub use` inside a macro. lib.rs has neither.
+    lib.rs:59-60 says what the guard fails on, with no history.
+
+mutation 1 again (the four put back at the root):
+  the guard FAILED with ["Heading", "Line", "Mark", "Note"]
+
+regeneration:
+  flutter_rust_bridge_codegen generate, exit 0; git status shows no
+  generated change; unfiltered keys Account, Enrolment, Storage,
+  SecureStore; the toolbox's perl filter prints nothing
+
+gate after the rebase:
+  cargo fmt --check:                        exit 0
+  cargo clippy --all-targets -D warnings:   exit 0, 0 warnings
+  cargo test --no-fail-fast:   98 suites, 1698 passed (1696 + the two
+                               new guard tests), 0 failed, 57 ignored
+  wasm build and wasm clippy rows:          exit 0 both
+  cairn arch check, cairn adr check:        no findings
+
+boundaries: >-
+  The diff stat lists the same nine files as round 1. messages.rs,
+  application.rs, api.rs, the generated files, mobile/ and
+  keepclone-document are untouched. No line in the changed files is
+  over 80 characters. The commit subject now says the four move,
+  which settles the round-1 note on the subject.
+
+findings: []
+signals:  []
+exit: accept
+```

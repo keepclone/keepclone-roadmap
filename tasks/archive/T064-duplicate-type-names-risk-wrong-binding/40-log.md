@@ -70,3 +70,4 @@ B179's `30-plan.md` names none of the files this change touches.
 - Nit, commit subject: folded into the one commit, now "move the
   document's note off the crate root"; tip `9ad7ba94`.
 - 2026-10-09 lead, round 2: executor closed the glob and the application-rename gaps, amended: 9ad7ba94 (1698 passed, regeneration equal to the base). Lead rebased onto 8d61bb13 (clean): tip fd8b7c14. Same reviewer re-checks at fd8b7c14 with every suite.
+- 2026-10-09 lead, round 2: exit accept at fd8b7c14, 0 findings; probes red; 1698 passed, wasm clean, regeneration clean. Accept at fd8b7c14.
