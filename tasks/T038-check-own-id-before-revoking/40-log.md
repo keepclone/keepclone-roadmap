@@ -42,3 +42,5 @@ no task in flight edits the four code files:
   id before it acts.
 
 - 2026-10-09 lead: executor tip ed6e325c, one commit over 100a68b7 (main); no signal. Reviewed at ed6e325c in agent2, detached at the tip (agent3 holds T035's review; the branch ref stays).
+
+- 2026-10-09 lead, review round 1: exit accept, 0 blocking, 1 non-blocking finding (the no-id case answering true survives the suite; veto row 2's reason is unpinned), no RFC; the reviewer ran every probe itself in agent2. The lead sends it back as a one-test fold-in for a re-check.
