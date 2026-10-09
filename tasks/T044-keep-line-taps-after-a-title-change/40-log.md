@@ -48,3 +48,52 @@ Assumptions from the plan, checked at 464892b1:
   line-indexed operation in that window is refused") was left as it is:
   a join writes the body, so it stays true.
 - Committed as 1bb40bfd, the branch tip.
+
+## Review, 2026-10-09
+
+Fresh reviewer, in the agent3 slot detached at 1bb40bfd; base 464892b1.
+Exit: accept. Two findings, neither blocks.
+
+```yaml
+checks at the tip:
+  cargo fmt --check:                         clean
+  cargo clippy --all-targets -D warnings:    clean
+  cargo test --no-fail-fast:   1735 passed, 0 failed, 57 ignored
+  cairn arch check / cairn adr check:        no findings
+  added lines over 80 columns:               none
+base view_log.rs with the new tests:
+  4 of 5 fail, each Refused { ViewOutOfDate { view: 0, held: 1 } }
+  (the title-keystroke test on "Milk\nNext" != "MilkNext");
+  the body-case test passes, by design
+mutations (application_view):
+  guard disabled (if false && ...):  body-case test and row 11's fail
+                                     (Edited where a refusal was due)
+  body_changed_after also counts the title:  the 4 title-only tests fail
+  body_changed_after counts every kept body entry, seen or not:
+    survives the whole keepclone-core suite (finding 1)
+paper:
+  one view counter per note; every absorbed TextChange raises it
+  a body change = a kept Body entry after the named view: remote text,
+    a session repair, or what an own line op or automatic edit wrote;
+    marks and ticks add none (B223, known)
+  after() skips what the view saw and then filters by field, so a body
+    entry refuses whatever title entries stand before or after it
+  lines.rs and checklist.rs never read or write the title, so an
+    operation let through cannot address anything a rename moved
+```
+
+- Finding 1, not blocking: no test pins that a body change the named
+  view already saw does not refuse. Reachable: a remote body change, the
+  shell reads and redraws (entries stay until the next edit's
+  `forget_before`), a rename lands, a tick against the redrawn view. A
+  scratch test doing that (land `insert(9, "!")`, read the view, land
+  `renamed()`, `SetChecked { line: 1 }` against the read view) passes
+  at the tip and fails under the third mutant with `ViewOutOfDate {
+  view: 1, held: 2 }`. One test would pin it; the code is right.
+- Finding 2, not blocking: `messages.rs:845-847` (`Failure::
+  ViewOutOfDate`, copied into the generated `messages.dart`) still lists
+  "a line or gap index" among the cases with no body condition. Fixing
+  it regenerates the bindings, which V8 rules out; it fits B222, which
+  changes the messages anyway.
+- ADR-0043: one sentence removed, the sentence before it only rewrapped.
+- D044's four criteria hold at 1bb40bfd.
