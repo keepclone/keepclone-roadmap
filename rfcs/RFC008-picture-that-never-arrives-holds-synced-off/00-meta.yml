@@ -7,9 +7,12 @@ why: >-
   that can never arrive must not hold that off. ADR-0014 section 6 says
   the server's 404 for a picture means "not yet, never gone", so a
   device cannot tell a picture still on its way from one that will
-  never come. Two ordinary cases never come: the attaching device's
-  upload was refused as too large, or that device was lost before its
-  picture went up. Under F153 as prepared, every other device then
+  never come. Two cases never come: the attaching device was lost
+  before its picture went up (the ordinary one), or its upload was
+  refused as too large (rare: the core refuses an oversized photo
+  before it is written into the note, so a 413 needs an operator
+  lowering the limit below what the device last read). Under F153 as
+  prepared, every other device then
   shows "Some pictures are not on this device yet" for good, which
   breaks ADR-0032's sentence. F153 builds option a whatever the
   answer; b or c is a later task.
@@ -59,7 +62,7 @@ options:
       counted for good.
     gains: >-
       Every device says the same true thing, and the tile can name
-      the cause; the refused case is the common one.
+      the cause of a refusal.
     costs: >-
       A note-format change (ADR-0034's picture entry), so a migration
       that empties the note index; the write is an edit the person did
@@ -76,10 +79,12 @@ options:
       pattern B172 already uses (the server's marker for a deleted
       picture); every device says the same true thing.
     costs: >-
-      A backend change and a wire change (a new marker, or the deleted
-      one reused, which would read as "deleted" on the tile); the
-      server learns that an address was refused, which it knows
-      already from the 413 it sent; the lost-device case stays as a.
+      With the deleted answer reused: one backend call, no core change,
+      a revision of ADR-0014 section 5; the other device then shows
+      the note without the picture and gives no reason. With a new
+      answer: a server migration, a rebuild of the core's picture
+      table, a new card value and tile sentence. The server learns
+      nothing new. The lost-device case stays as a.
 recommendation: a
 reviewers:
   - perspective: engineering
@@ -96,6 +101,10 @@ reviewers:
     date: 2026-10-09
     comment: |
       Under a, the other device says 'not on this device yet' for good over a picture that will never come, and says nothing the person can do: the case ADR-0032 r9 names. c gives the reason for the common, refused case. a is fine as F153's interim step; c should follow in the working milestone.
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
   - perspective: maintainer
     kind: human
     role: required

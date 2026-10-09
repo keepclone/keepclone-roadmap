@@ -2,15 +2,18 @@
 
 # Background
 
-What the person sees. Phone A attaches a 30 MB photo to a note. The
-server refuses it as too large; A's tile says "Too large to upload"
-and the note syncs without the bytes. Phone B gets the note, asks the
-server for the picture and is told it is not there. Under F153 (ready,
-not landed) B's sync screen then reads "Your changes are on the
-server. Some pictures are not on this device yet.", lists the note
-under "Pictures not on this device yet", and never again says
-"Everything is synced" while the note keeps that picture. The same
-happens when A is lost or wiped before its picture went up.
+What the person sees. Phone A attaches a photo to a note; the note
+syncs at once, the picture's bytes go up later. Before they do, A is
+lost, wiped or never comes back online. Phone B gets the note, asks
+the server for the picture and is told it is not there. Under F153
+(ready, not landed) B's sync screen then reads "Your changes are on
+the server. Some pictures are not on this device yet.", lists the
+note under "Pictures not on this device yet", and never again says
+"Everything is synced" while the note keeps that picture. The rarer
+case is the same: A's upload refused as too large by a server whose
+limit an operator lowered below what A last read (the core refuses an
+oversized photo before it is written into the note, so this is the
+only way a 413 happens).
 
 The rules. ADR-0032's 2026-10-06 revision: no surface says "synced"
 while a picture is missing, and "a picture that can never arrive
@@ -45,7 +48,15 @@ format change and an edit the person did not make. Under d the
 server, which sent the 413, marks the address so every download of
 it answers as a deleted picture's does, which is the pattern B172
 uses for a deletion (the server's marker, nothing written into the
-note). The lost device stays an open case under every option.
+note); with the deleted answer reused the other device shows the
+note without the picture and no reason, with a new answer the tile
+can say why. The lost device, the ordinary case, has no answer under
+b, c or d: the server cannot know which pictures a note names. The
+only way out is by hand: the person removes the picture on another
+device, and that delete leaves the marker every device reads. So the
+real choice is a alone, a then d, and separately whether the grey
+tile on the other device should offer to remove the picture, with
+words saying it may never come.
 
 Keep, for comparison, shows the picture's tile as loading and never
 says the account is out of sync over one picture; it has no "synced"
