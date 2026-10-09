@@ -1,0 +1,1 @@
+- 2026-10-09 lead: readied after reading the veto table, Boundaries and Definition of done. V1 to V9 are the lead's defaults, not reviewed; V1 takes migration 0011 (whoever of T092 and U017 lands second takes the next number). No phone needed; lands before T093. The preparer notes V1 builds T095's fourth option for every sync step: T095 is re-read (task-update) once T092 lands.
