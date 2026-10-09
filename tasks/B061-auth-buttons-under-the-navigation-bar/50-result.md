@@ -2,12 +2,16 @@
 
 ## Commit
 
-`3f0405c7` on `fix/B061-auth-buttons-under-the-navigation-bar`, cut from
-`b2d52235` (main):
+Tip `1f65aa71` on `fix/B061-auth-buttons-under-the-navigation-bar`, cut
+from `b2d52235` (main), two commits:
 
 ```text
-fix(mobile): keep the account and sync screens clear of the navigation bar
+3f0405c7 fix(mobile): keep the account and sync screens clear of the navigation bar
+1f65aa71 doc(mobile): say what a ListView with padding passes on to its children
 ```
+
+The second commit is review round 1. It names B061 in its body and has
+no footer; `Closes B061` is on the first.
 
 ## Taken over by the lead's brief
 
@@ -125,6 +129,8 @@ Each test file has its own `_phone` (an S23 with its bars),
 `_scrollToTheEnd` and `_checkClearOfTheBars`, as the plan allows.
 
 ## Tests
+
+At 1f65aa71:
 
 ```yaml
 fvm dart format .:     0 changed (231 files)

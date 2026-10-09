@@ -82,8 +82,9 @@ Plan corrections:
   padding, so the 48 dp inset replaces the 24 dp margin rather than
   adding to it: on the base the trailing action ends flush against the
   bar (843.43), with no margin. The test instead checks that the row
-  moves left by exactly the bar's 48 dp, which keeps its 24 dp margin
-  beside the bar and catches a doubled one (72 dp). It was red on the
+  moves left by exactly the bar's 48 dp, so its action ends 72 dp from
+  the screen's edge (48 bar + 24 margin); a doubled inset would end it
+  96 dp from the edge and fail the check. It was red on the
   base, so the Devices rows were not wholly "clear" as read: their
   action touched the bar.
 - The checks cover every line (`RichText`), field and button the page
@@ -114,3 +115,19 @@ shows it at the phone's own settings.
 - 2026-10-09 lead: executor tip 3f0405c7, one commit over b2d52235 (main); reviewed there. The executor reported, marked logged not escalated, that the passphrase frames show no defect at font scale 1.0 (the form fits the S23 screen); the phone check at the S23's own settings goes to the maintainer's batch. Lead's judgment: no decision open, no RFC.
 
 - 2026-10-09 lead, review round 1: exit accept, 0 blocking findings, 2 nits, no RFC; the reviewer ran every probe but the phone check (no device). The lead sends the trap-wording nit back as a one-row doc fix for a re-check, since a trap is read as true.
+
+## Review round 1
+
+Exit accept with nits; the lead sent two back.
+
+- The trap row "ListView, padding given" said the sides lie under the
+  bars. A ListView given its own padding passes the inset on, so a
+  ListTile inside it still clears a side bar. The row now says "ignores
+  it, and passes all of it on", and that only a child honouring the side
+  strips clears a side bar. Committed as 1f65aa71.
+- The row-margin bullet above said the check "catches a doubled one
+  (72 dp)". Reworded: after the change the action ends 72 dp from the
+  edge (48 bar + 24 margin), and a doubled inset would end it at 96 dp.
+
+Checks at 1f65aa71: dart format 0 changed, flutter analyze no issues,
+flutter test +1984 all passed, cairn arch check no findings.
