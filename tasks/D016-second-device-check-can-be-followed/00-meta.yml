@@ -1,0 +1,29 @@
+id: D016
+title: "Make the by-hand second-device check possible to follow"
+status: ready
+epic: E06
+milestone: v2.1
+abstract: >-
+  The toolbox's recipe for playing a second device against the app (the
+  second_device example program) needs the note's id, which the app never
+  shows, and does not say to let the app sync the note first. A maintainer or
+  agent who wants another device's edit to land in the app during a device
+  check, with only the emulator at hand, cannot finish the run, though the
+  automated measurement shows the same sequence works.
+components:
+  - core
+  - mobile
+depends_on: []
+impact: 3
+confidence: 8
+ease: 6
+ICE: 144
+evidence_confidence: 10
+consistency: 7
+created: 2026-09-22
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in the code and the app on main 9436ff80; the shape (a by-title
+  lookup in the program, the row rewritten from the app's own screens, one
+  emulator run) is a set of defaults in the plan's veto table that the
+  maintainer has not read yet. Reading them raises it to 5.
