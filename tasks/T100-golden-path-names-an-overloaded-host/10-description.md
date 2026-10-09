@@ -29,7 +29,7 @@ what_was_seen (F148, emulator-5554, host load 12-18):
     swallowed, so the address was never typed
   - an ANR over "the core did not start: CoreRefused(
     Failure.secureStoreUnavailable(message: the keystore did not
-    answer))" - the probe main.dart draws on a refused start
+    answer))" - the probe main.dart drew on a refused start then
 mobile/tool/golden_path_check.py at 77dfd0f6:
   388-392  require: saves a debug snapshot and raises the message
   413-438  tap_until: re-taps for up to 10 x 2 s, then returns the tree
@@ -43,25 +43,48 @@ mobile/tool/golden_path_check.py at 77dfd0f6:
 doc/toolbox.md:959-1000 the script's row
 ```
 
-## Candidates (the shape is open)
+## Since then: the start screen (`B048`, done)
+
+`B048` (dcb097be) replaced the probe. The app now sends the start
+again by itself twice when the keystore is silent, then shows one fixed
+sentence per cause with Try again (`mobile/lib/start_screen.dart`,
+`StartStop`): "The phone's keystore did not answer. Try again." and
+three others, or "Starting…" while it still tries. The text "the core
+did not start" no longer appears anywhere. A starved emulator now
+reaches the script as "the connect screen never appeared", with one of
+those sentences on screen.
+
+## Candidates
 
 | Candidate | What it buys | Cost |
 |---|---|---|
 | **A load check up front** | a run that cannot pass says so before it wipes the app (`pm clear`) and spends minutes | a threshold to choose; `os.getloadavg()` is the host's, not the emulator's |
-| **Messages that name the likely cause** | a failure reads "the core did not start: <probe text>" when the start probe is on screen, and a typing or connect failure adds the load at the time | the probe's text becomes something the script reads |
+| **Messages that name the likely cause** | a failure names the start screen's sentence or a system dialog when one is on screen, and the load at the time | the app's start sentences become something the script reads |
 | **Retries where a step's own state allows** | a doubled key is cleared and retyped until it reads back; a connect screen whose address did not take is retyped | hides a real typing defect if unbounded; each retry needs a state it can check |
 
-The obvious default is the first two: they cost little and make every
-failure point at its cause. Retries stay per step, bounded, and only
-where the step reads back what it did.
+Decided (defaults open to veto, `30-plan.md`): all three. The load
+check applies to an emulator only, waits a bounded time for the load
+to fall, then stops before `pm clear`; a USB phone runs on its own
+CPU, so there the load is only printed. Retries stay per step,
+bounded, and only where the step reads back what it did: the address
+field and the editor's two fields. The script presses nothing to get
+past a cause it names: not the start screen's Try again, not an ANR
+dialog's Wait.
 
 ## Neighbours
 
-- `T088`: the same shared-host load failing the plain `cargo test`
-  gate; a different tool, the same cause.
-- `B048` (widened by `F148`'s second finding): the dead start screen
-  an app meets on a keystore timeout. When it gains a Try again, the
-  golden path can press it instead of failing.
+- `T088` (done): the same shared-host load failing the plain
+  `cargo test` gate; a different tool, the same cause. Its toolbox
+  wording ("read beside the load, run it again at a lower load") is
+  the one this task follows.
+- `B048` (done): the start screen above.
+- `T101` (backlog): a by-hand two-device step the script does not
+  run. Shares only `doc/toolbox.md`'s device section; neither waits
+  for the other.
+- `T114` (backlog, no milestone): the script's other preflight gap, a
+  stale core library. Shares the script's `main` and its toolbox row.
+- `D039` (backlog): the emulator's keyboard and cold boot; shares the
+  emulator rows of `doc/toolbox.md`.
 - `D021`, `D034`, `T097` were read: toolbox rows and the bridge
   measurement's example, no overlap.
 
@@ -79,6 +102,8 @@ reports success without reading the field back, unlike
 first case: the address field's text is the state, and an `[ok]`
 line is only printed for what the field holds. A mangled address is
 a starved-emulator symptom and must not read as a server failure.
+`B180`'s load was 9-12 from its own Gradle builds just before the run;
+its third run passed below 3.
 
 ## Widened, 2026-09-27: an ANR on the first key, the first character dropped
 
@@ -111,20 +136,32 @@ so, and a run that cannot pass does not start as if it could.
 
 # Acceptance Criteria
 
-- The run reports the host's load average at its start, and (if the
-  maintainer takes the check) stops before `pm clear` above a
-  threshold, saying what the threshold is and how to override it.
-- A failure while the start probe says "the core did not start"
-  names that text instead of the step's generic message.
-- The connection-test and typing failures name the load at the time
-  and the likely causes (a starved emulator, swallowed taps) beside
-  the server.
-- Any retry added is bounded and checks the step's own state.
-- The connect step reads the address field back before it reports
-  it typed; a field that does not hold the address is retyped
-  (bounded) or fails as a typing failure, never as the server's.
-- The toolbox row says what a loaded host does to the run.
-- A run on a quiet host still passes end to end (the device step).
+- The run prints the host's load average before its first step on
+  the device.
+- On an emulator, a run whose host load is above a threshold waits a
+  bounded time for it to fall, and if it does not, stops before
+  `pm clear`, saying the load, the threshold and the flag that
+  overrides it. On a USB phone the load is printed and does not stop
+  the run.
+- Every failure after that point prints the host's load at the time;
+  on an emulator above the threshold it names a starved emulator as
+  the likely cause.
+- A failure while the app's start screen is up names its sentence, or
+  that it was still starting; a failure while a system dialog (an ANR)
+  covers the app quotes that dialog. Each beside the step's own
+  message, not instead of it.
+- The connection-test failure says what the address field held and
+  whether the server still answers the host.
+- The connect step reads the address field back before it reports it
+  typed; a field that does not hold the address is retyped (bounded)
+  or fails as a typing failure, never as the server's.
+- Each retry added is bounded, checks the step's own state, and the
+  run still fails when that state never comes right.
+- The toolbox row says what a loaded host does to the run and how to
+  read a failure beside the load; no row still says the script's
+  messages name the server rather than the load.
+- A run on a quiet host still passes end to end on the emulator (the
+  device step).
 
 # Evidence
 
@@ -139,3 +176,8 @@ so, and a run that cannot pass does not start as if it could.
 - `F144`'s `50-result.md`, findings not folded in (an ANR on the first
   key into the server field at load ~14; the first character dropped
   after a tap), 2026-09-27
+- `B048`'s `50-result.md` and `mobile/lib/start_screen.dart` at
+  `7284e180`: the start screen's sentences, and no "the core did not
+  start" left
+- `doc/toolbox.md:1241-1244` at `7284e180` ("Host load causes ANRs":
+  the script's messages "name the server rather than the load")
