@@ -2,11 +2,12 @@
 
 # Abstract
 
-Several checkouts of this repository build the Rust core into one shared
-build directory, and a build in one has picked up code compiled in
-another. A test run can then pass or fail on code that is not in the
-tree being tested, which is why plans today name a build directory by
-hand or touch sources to force a rebuild.
+Several checkouts of this repository built the Rust core into one
+shared build directory, and a build in one picked up code compiled in
+another. A test run then passed or failed on code that was not in the
+tree being tested. The practice behind it has changed (RFC009), but
+nothing in the repository says why a borrowed build directory lies, so
+the next person who shares one walks into the same trap.
 
 # Context
 
@@ -16,20 +17,17 @@ hand or touch sources to force a rebuild.
   `keepclone-core` compiled against a `keepclone-sync` built from
   another checkout, and once 17 crypto vector tests panicked on a
   vector file under the other checkout's path.
-- Ready plans name a target by hand (`B092`, `B149`, `F125`: about 40
-  tasks in the archive set `CARGO_TARGET_DIR`) and touch the edited
-  sources first.
+- Plans named a target by hand (`B092`, `B149`, `F125`: about 40
+  archived tasks set `CARGO_TARGET_DIR`) and touched the edited sources
+  first. No open task's plan does so any more.
 
-**Where the sharing comes from.** Nothing in this repository sets a
+**Where the sharing came from.** Nothing in this repository sets a
 target directory: `core/.cargo/config.toml` has no `[build]` table and
 no row of `doc/toolbox.md` names `CARGO_TARGET_DIR`. Each checkout's
-documented commands build into its own `core/target`. The sharing is
-the lead's practice, kept in the lead's memory note ("Cargo targets"):
-two built targets (`agent2/core/target` and the main checkout's), and an
-agent in a fresh worktree points `CARGO_TARGET_DIR` at one, because a
-target is about 20 GB and the disk is nearly full (25 GB free of 913 GB
-on 2026-10-09; the two shared targets hold 90 GB and 85 GB). The same
-note says to touch every `.rs` file before each build.
+documented commands build into its own `core/target`. The sharing was
+the lead's practice: two built targets lent to agents in fresh
+worktrees through `CARGO_TARGET_DIR`, and every `.rs` file touched
+before each build. The two lent targets had grown to 90 GB and 85 GB.
 
 **Why a borrowed target serves stale code.** A workspace crate's
 artifacts carry the same name in every checkout, because cargo keys a
@@ -40,9 +38,20 @@ written is taken as this checkout's. A path compiled in with
 `env!("CARGO_MANIFEST_DIR")` (the crypto vectors, the golden path
 fixture) then points into the other checkout.
 
+**Decided: who builds the core where** (RFC009, option A2, accepted by
+the maintainer on 2026-10-09). A target is used only from the checkout
+it sits in. An agent that builds the core works in a checkout that
+owns a built target, switched by git to its commit; no
+`CARGO_TARGET_DIR`, no touching. Which checkouts those are, and the
+size at which one is cleaned (50 GB), are the lead's working notes,
+outside the repository; the lead has applied them, and the one-time
+cleanup is done (188 GB free on 2026-10-09). What is left for this
+task is the repository's half: say why, and how to build another
+commit without a cold target.
+
 **Two neighbouring findings.**
 
-- `B137`'s result (not `T100`'s): the `tool/measure` row lists
+- `B137`'s result: the `tool/measure` row lists
   `cargo build --release -p keepclone-flutter` and the same with
   `--examples` as two lines. Running only the second leaves the
   library from an earlier build, and frb's decoder panicked on it.
@@ -51,19 +60,12 @@ fixture) then points into the other checkout.
 - `T100`'s and `B149`'s logs: `ANDROID_NDK_HOME` is unset in an agent's
   shell, and the `cargo ndk` row assumes it. Not this task: nothing
   stale is built, and finding the NDK's version without writing it
-  down is a question of its own (plan, veto row 5).
-
-# Open questions
-
-- Who builds where: the plan's "Held for the maintainer" H1. The plan
-  is written for its recommendation (a target is used only from the
-  checkout it sits in; an agent building the core works in a checkout
-  that has one).
+  down is a question of its own (plan, veto row 6).
 
 # Goal
 
 A core build and test run in one checkout only uses what that checkout
-compiled.
+compiled, and the repository says why.
 
 # Acceptance Criteria
 
@@ -71,9 +73,10 @@ compiled.
   borrowed one serves another checkout's code, and how to build another
   commit without a cold target; `core/CLAUDE.md` points there. What it
   says matches what cargo does on the pinned toolchain.
-- The way the project gives an agent a built target no longer borrows
-  one: plans no longer need to name a target or touch sources to get a
-  correct build.
+- `doc/toolbox.md` has a row for emptying a target, saying why a target
+  only grows and what emptying it costs.
+- No row of `doc/toolbox.md` or line of `core/CLAUDE.md` asks a reader
+  to name a target directory or touch sources to get a correct build.
 - The `tool/measure` row's release build relinks the library as well
   as building the second device.
 
@@ -85,5 +88,7 @@ compiled.
   sources touched before each build")
 - `B137`'s `40-log.md` (the release `.so` from 2026-09-27) and
   `50-result.md`, Follow-up
-- the lead's memory note, "Cargo targets, disk and bindings"
-- `df -h /` and `du -sh */core/target` on 2026-10-09
+- RFC009 (`roady rfc show RFC009`), its reviews and the maintainer's
+  answer
+- `df -h /` and `du -sh */core/target` on 2026-10-09, before and after
+  the lead's cleanup

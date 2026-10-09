@@ -1,0 +1,25 @@
+id: T076
+title: "Keep a core build from using another checkout's compiled code"
+status: ready
+epic: E04
+milestone: v2.1
+abstract: >-
+  Several checkouts of this repository built the Rust core into one shared
+  build directory, and a build in one picked up code compiled in another, so
+  a test run passed or failed on code that was not in the tree being tested.
+  The practice behind it has changed (RFC009), but nothing in the repository
+  says why a borrowed build directory lies, so the next person who shares one
+  walks into the same trap.
+components:
+  - meta
+depends_on: []
+impact: 4
+confidence: 7
+ease: 8
+ICE: 224
+evidence_confidence: 9
+consistency: 7
+created: 2026-09-23
+ai_confidence: 4
+ai_confidence_reason: >-
+  Re-planned for RFC009's accepted option A2 at 378ec21f: no decision pending; the toolbox lines and Dart references are re-checked. Ten defaults are open to veto (the cargo clean row of veto 4 is the one addition beyond RFC009's words); the maintainer's read of that list raises it to 5.

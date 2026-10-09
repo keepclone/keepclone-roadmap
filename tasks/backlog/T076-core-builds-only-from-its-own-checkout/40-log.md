@@ -1,1 +1,0 @@
-- 2026-10-09 lead: the preparer reported a signal, H1 "Who builds the core where": wide scope and the maintainer's own checkout and disk. Filed as RFC009, which blocks T076; the plan is written for its option A. V1 to V9 are the lead's defaults, not reviewed. T076 stays at backlog until RFC009 is answered.
