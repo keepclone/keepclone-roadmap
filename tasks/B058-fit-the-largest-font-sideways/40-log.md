@@ -144,3 +144,5 @@ Second commit `1f9302b9` on the branch.
   `-9` were added too.
 
 - 2026-10-09 lead: round-2 executor tip 1f9302b9 over b2d52235; rebased onto 69dc4fa2 (main after T030) with no conflict, tip 8180d51d (two commits); reviewed at 8180d51d. The frames under artifacts-335d7a8/ were drawn before the rebase.
+
+- 2026-10-09 lead, review round 1: exit back, 2 blocking findings (two old labels in passphrase_screen_test.dart lines 248 and 250 brought in by the lead's rebase, so the suite is red; the sideways position test taps fields off screen with warnIfMissed false and never focuses the API key), 2 non-blocking, no RFC; the reviewer ran every probe but a device. The lead fixed the rename criterion's wording in the description (finding 3) and hands round 2 to a fresh executor, the first one's context being spent.

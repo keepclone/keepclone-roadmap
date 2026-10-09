@@ -95,7 +95,9 @@ At font scale 2.0, on a phone held sideways:
   screen; every line of the kit can be scrolled to, for both purposes
   (the reminder and a new device's key).
 - The rename dialog, with the keyboard up, does not overflow: its field
-  and both buttons are on screen.
+  is on screen above the keyboard, and Save and Cancel are reached by
+  scrolling or the keyboard's action (the lead's decision of
+  2026-10-09, plan V1's exception for this one dialog).
 - Every other auth dialog (the kit that could not be opened, the kit
   offer's question and its "could not be made", the passphrase
   removal) can be scrolled to its last word, with its buttons on
