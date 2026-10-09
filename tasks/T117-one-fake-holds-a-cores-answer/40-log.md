@@ -40,3 +40,5 @@
   list what is in test/support/).
 
 - 2026-10-09 lead: executor tip 9d1ee67d over 42c76bb0; rebased onto b2d52235 (main after T063) with no conflict, tip 68d04e7f; reviewed at 68d04e7f.
+
+- 2026-10-09 lead, review round 1: exit accept, 0 blocking findings, 5 non-blocking, no RFC; the reviewer ran every probe itself. The lead sends finding 1 back as a fold-in (a held failing answer is reported as uncaught while held) with a test of the fake that also guards the selective release (finding 2), and allows a doc-comment-only edit to fake_core_client.dart (finding 4) as a keep-docs-true exception to the Boundary, lead's decision.
