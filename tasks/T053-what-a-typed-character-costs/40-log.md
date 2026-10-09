@@ -95,4 +95,36 @@ Rebased onto main `d2f62a40` without conflicts; new tip `82f34e03`.
 fmt, clippy, `cargo test` (1777 passed) and the arm (same figures)
 rerun.
 
+## Review (2026-10-10, fresh reviewer, detached at 82f34e03)
+
+Exit: back, for one line on the page. Everything else holds.
+
+- Rerun of the toolbox command (182 s): every figure on sync.md and in
+  50-result.md matches, the journal's device day included (88,630 /
+  19,037 / 12 checkpoints). Only change: typed then deleted stores
+  1.58 B a character through a device against 1.59 on the page (peer id).
+- Scratch probe, reverted: 20,000 characters per pattern through the
+  editor's `Session` and through `typed_alone`, same peer and stamps.
+  State and sealed checkpoint are identical for all four patterns; the
+  stored form differs by 12 to 97 bytes. The deviation holds.
+- Paper check: the row limit is `SNAPSHOT_CONTENT_MAX_LENGTH`
+  (`SyncDtos.kt:57`, ADR-0012's 1 MiB ceiling), checked as
+  `contentJson.length` (`SyncService.kt:641`). The arm seals through the
+  product's `header::frame` and `seal_record`, with Padmé padding, at the
+  horizon `seal.rs` uses. The envelope is ASCII, so the counts agree.
+- Finding 1 (back): sync.md:665 names the arm but not the date or the
+  Loro version. `state-size.md:3-7` carries both. The toolbox row says
+  the figures are due again when the CRDT version changes, and without
+  the version on the page a reader cannot tell whether they are.
+- Finding 2 (nit, not blocking): sync.md:744. "held at most: 4 x" is
+  short by up to one delta: `TailAsLargeAsCheckpoint` seals at
+  `deltas_bytes >= checkpoint_bytes`, so the tail can pass the newest
+  checkpoint by up to 941 characters. This does not change the bar B
+  verdict.
+- Checks: fmt clean; clippy clean; `cargo test --no-fail-fast` 1777
+  passed, 0 failed, 58 ignored, 101 suites; `cairn arch check` no
+  findings; `cairn context core/crates/keepclone-sync/src/pass.rs`
+  lists the trap. The diff touches only the test arm, sync.md and
+  toolbox.md.
+
 - 2026-10-10 lead: the executor's signal (a list typed at the profile's rate stops syncing for good after about 101 days; ADR-0039's copy of a grown note is not built) is filed as B224 with no milestone, proposing v2.1 and a design-sparring round first; not an RFC, since the mechanism needs sparring before options can be put to the maintainer.
