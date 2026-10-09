@@ -1,7 +1,7 @@
 # B149 result
 
 Branch `fix/B149-slow-download-says-offline`, cut detached from main's
-`5c730846`, tip `6b27dc08f1cb235a5c5dce69d15c41da92e018cc`.
+`5c730846`, tip `378ec21fab7a5b33c98f6b90b8c2538caefb0dac`.
 
 Taken over by the lead: `roady task ready`, `roady task start`, the
 commits (permission passed for the task branch; made here), and
@@ -12,10 +12,10 @@ commits (permission passed for the task branch; made here), and
 Committed on the branch:
 
 ```text
-6b27dc08 doc(sync): say where a stalled or lost blob body still reads offline   (B149; review round 1)
-1b5101f1 doc(sync): say what a lost blob body does to each kind of call   (B149; the lead allowed this comment edit in http.rs)
-3ad5e36b doc(sync): say a stalled picture download is the picture's, not offline   (B149)
-9623b7b7 fix(sync): stop a stalled picture download saying the device is offline   (Closes B149)
+378ec21fab7a5b33c98f6b90b8c2538caefb0dac doc(sync): say where a stalled or lost blob body still reads offline   (B149; review round 1)
+96b81a01 doc(sync): say what a lost blob body does to each kind of call   (B149; the lead allowed this comment edit in http.rs)
+73cb2c37 doc(sync): say a stalled picture download is the picture's, not offline   (B149)
+9cb7f1b8 fix(sync): stop a stalled picture download saying the device is offline   (Closes B149)
 ```
 
 ## Summary
@@ -72,7 +72,7 @@ Where to look first: `download_step` and `downloaded` in
    under m2 and m3. B144's sync-level
    `a_drawing_asking_for_a_stalled_picture_within_its_put_off_asks_nothing`
    still asserts `Ended(Unreachable)`. `record_upload` and
-   `blob_delete_answered` are untouched (`git diff 5c730846..3ad5e36b`
+   `blob_delete_answered` are untouched (`git diff 5c730846..73cb2c37`
    shows no hunk in either).
 4. **Docs.** `sync.md` ("How a status is classified": the one
    exception; the bounds trap's "An expired bound" paragraph),
@@ -183,7 +183,7 @@ What it shows:
   saturated link, which is the route and reads offline by the rules.
   Inferred from the timing, not traced.
 
-The emulator holds, at the end: a debug build of the tip `3ad5e36b`
+The emulator holds, at the end: a debug build of the tip `73cb2c37`
 (x86_64 core, no probe; APK sha256
 `8aa222f2f00d3c98fd49bc2693f4c4ec02948d8d19e5b8ce0d812965c1705ff9`),
 joined at `http://10.0.2.2:8149` to the account branch24 made (two
@@ -195,7 +195,7 @@ Wi-Fi and mobile data on (never switched), no tc filter left.
 
 As under criterion 4, and `http.rs`'s doc of `BlobExchange::BodyLost`
 (comment only, allowed by the lead in a Boundary file; fmt, clippy and
-`cairn arch check` clean after it). Review round 1 (`6b27dc08`):
+`cairn arch check` clean after it). Review round 1 (`378ec21fab7a5b33c98f6b90b8c2538caefb0dac`):
 `sync.md` says a drawing of a stalled picture is still refused
 `Offline`, and that a blob delete's lost body ends the record pass,
 not a transfer; `BodyLost`'s comment names the drawing's answer too.

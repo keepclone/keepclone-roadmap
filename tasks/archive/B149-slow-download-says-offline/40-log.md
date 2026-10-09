@@ -207,3 +207,23 @@ commit: 6b27dc08 (docs and comments only); fmt, clippy, cairn adr check,
   B149-adr3.txt, B149-arch3.txt; load 0.8). No test run: nothing
   compiled changed
 ```
+- 2026-10-09 lead: the reviewer's signal is filed as B214 (no milestone; v2.1 beside B211 proposed, the maintainer's call).
+
+## Review round 2, 2026-10-09
+
+```yaml
+tip: 6b27dc08; git diff 1b5101f1..6b27dc08 touches sync.md and http.rs's
+  BodyLost doc comment only
+findings 1-4: closed. 50-result.md:61-64 and this log :70-73 say C2 red
+  on the base at :819, only C4 green, as round 1 ran it. sync.md:311-313
+  (status not offline; a drawing refused Offline, in the put-off too:
+  download_start's stall_answer, C4), sync.md:1341-1343 (upload ends the
+  transfer, blob delete the record pass: record_upload,
+  blob_delete_answered) and http.rs:84-86 (transfer goes on, drawing
+  answered unreachable: download_step, download_answer) match the code
+gates: fmt clean; clippy clean; cairn adr check and arch check no
+  findings (B149-review-r2-*.txt); no test run, nothing compiled changed
+exit: accept
+```
+- 2026-10-09 lead: review round 2, exit accept, 0 findings. Rebased onto 47b4f5ec (B172, T074, T075; shared doc files, different passages); core gate re-run by the lead, see below. The emulator check stands on the pre-rebase build: no file B149 edits changed in the rebase.
+- 2026-10-09 lead: rebased tip 378ec21f; fmt clean, clippy clean, cargo test --no-fail-fast 1628 passed, 0 failed, 57 ignored, adr and arch checks clean (agent2 target, run by the lead).
