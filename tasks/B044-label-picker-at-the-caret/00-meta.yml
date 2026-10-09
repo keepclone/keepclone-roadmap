@@ -1,0 +1,20 @@
+id: B044
+title: "Put the label picker at the caret, not under the note"
+status: ready
+epic: E08
+milestone: v2.1
+abstract: >-
+  Typing # opens the label suggestions below the whole text or the whole checklist rather than under the word being typed, so on a long note the list is a scroll away while the person is still typing the name
+components:
+  - mobile
+depends_on: []
+impact: 5
+confidence: 8
+ease: 4
+ICE: 160
+evidence_confidence: 9
+consistency: 8
+created: 2026-09-22
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in the code, the old client and Keep's behaviour; every open choice (the side rule near the keyboard, what the list may cover, the anchor for both editors) is closed by a default open to veto in 30-plan.md. The maintainer reading that list, and the frames, would raise it to 5.
