@@ -85,3 +85,103 @@ B206's note (from the lead): blob_deletes.waits_on is now the
   each read the open note's row once. That is the session, not the
   trash, and the decode count could not tell a walk apart anyway (see
   above).
+
+## Review round 1, 2026-10-09
+
+Reviewer under the lead, fresh context, own worktree detached at
+`99ebbc06`; base `4c3c7f6b`. Outputs in the reviewer's scratchpad,
+prefixed `B183-review-`.
+
+```yaml
+criteria:
+  - criterion: AC1, a fixed seven days; the old key changes nothing
+    shown: yes
+    by: K1 green; Settings has no trash key, accessor or replay arm
+      (replay's `_ => {}` reads the key past); git grep trash_window
+      finds only the constant's helpers, the two tests writing the key
+      on purpose and the "read past" docs; settings screen test green
+  - criterion: AC2, emptied with no network, DELETE owed
+    shown: yes
+    by: a_device_with_no_network_... green; no request, only copy kept
+  - criterion: AC3, no pass needed, at start and at the instant
+    shown: yes
+    by: Start's emptying removed -> only a_start_empties_a_note_past_its_days
+      fails across keepclone-core; K3, K4 green
+  - criterion: AC4, the two-device race
+    shown: yes
+    by: re-derived on paper (DELETE ?applied_seq=n, restore at n+1,
+      409, fetch back); fake server taking every DELETE -> both
+      offline-emptying race tests fail, with the delete-forever ones,
+      B182's copies test and a_restore_made_elsewhere_while_away_...
+  - criterion: AC5, open and quarantined notes left alone
+    shown: yes
+    by: quarantine skip removed from the sweep -> only
+      a_restore_this_device_holds_in_the_quarantine_is_not_emptied
+      fails (DELETE count 1, expected 0); open-note skip removed from
+      oldest_trash_stamp -> only the unit test and
+      an_open_note_closed_after_its_days_... fail
+  - criterion: AC6, ADR-0013 revision
+    shown: yes
+    by: body paragraph, three alternatives and the entry are the plan's
+      draft word for word, appended last, revised gains 2026-10-09;
+      no earlier entry touched; ADR-0013 has no frontmatter edges and
+      ADR-0023 never names it, so the dropped link breaks no edge;
+      cairn adr check: no findings
+  - criterion: AC7, docs say seven days
+    shown: yes
+    by: every listed page read; three stale test wordings (finding 2)
+mutations:
+  - Start no longer empties: a_start_empties_a_note_past_its_days only
+  - emptying ignores the quarantine: the quarantine test only
+  - fake server accepts every DELETE: 5 race tests, B182's copies test,
+    the restore-while-away test
+  - clock does not arm the trash instant: the two new sync_clock tests
+    only
+  - every write re-reads, keystrokes included:
+    a_keystroke_does_not_read_the_trash_and_another_write_does; the two
+    keystroke_over_a_session timing tests also failed under load and
+    pass alone with the mutation in place (load, not the mutation)
+  - instant ignores an open note (own): the unit test and the K5 close
+    test only
+findings:
+  - severity: minor
+    what: a doc comment line of 92 characters (80-character rule)
+    where: mobile/lib/sync/sync_clock.dart:52
+  - severity: minor
+    what: test names and a fake's comment still say "the account's
+      window"
+    where: mobile/test/notes/editor/note_editor_screen_test.dart:1568,
+      :2319; mobile/test/notes/list/notes_list_selection_test.dart:654
+  - severity: minor
+    what: history narration, "no setting any more"
+    where: mobile/test/notes/list/trash_view_test.dart:391
+judged:
+  V3 clarification: holds. The shell records the instant it fired, the
+    command lands no earlier, so naming past emptied_at + 1 is always
+    later than the fired instant; a failure floors a pass interval out
+  V6 lazy: equivalent to the plan; every mark is consumed by the same
+    write's restate; Edit, Undo and Redo do not mark (read and mutated)
+  ADR-0021: the core names, the shell arms nothing in the background
+  fired-once guard: per kind (`_fired[due.what]`); the refusal is a
+    logger warning, not a user message
+  the 14/30 fakes: right to keep a value other than 7; only their
+    wording is stale
+bindings: regenerated twice, md5 lists identical, tree clean; 'randomly
+  pick one' 4 known names, perl filter prints nothing
+boundaries: keepclone-sync, backend, frontend, design notes, ADR-0014,
+  ADR-0027, ADR-0038 untouched against 4c3c7f6b; B187's gate, cadence,
+  kit, device settings, passes_run untouched; merge-tree onto 3835d23d
+  has no conflict
+gate:
+  cargo fmt --check: clean
+  cargo clippy --all-targets -D warnings: clean
+  cargo test --no-fail-fast: 1552 passed, 0 failed, 55 ignored
+  fvm dart format .: 221 files, 0 changed
+  fvm flutter analyze: no issues
+  fvm flutter test: 1871 passed
+  cairn adr check, cairn arch check: no findings
+  T115's three awk checks: 2, 15, 15 hits at this tip, which predates
+    T115; keepclone-sync is byte-identical to the base, so after the
+    rebase they read main's crate
+exit: back (three text fixes, minor)
+```
