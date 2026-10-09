@@ -75,3 +75,5 @@ not moved.
 - 2026-10-09 lead: executor tip fb6d6899, one commit over 26e11664; no signal. Waits for T031 (in review in agent2) to land, then rebases (shared messages.rs doc comments, tests/session.rs, application-api.md, the generated Dart) and is reviewed.
 
 - 2026-10-09 lead: rebased onto 100a68b7 (main after T031) with no textual conflict, tip 118a59ad; the generated Dart was merged textually, so the review regenerates the binding and treats a difference as a finding. Reviewed at 118a59ad in agent3, detached at the tip (agent2 takes T038; the branch ref stays).
+
+- 2026-10-09 lead, review round 1: exit accept, 0 blocking, 1 non-blocking finding (three passages say the next Open drops "from the engine's record"; that holds only when a pass met the 401, not an account call), no RFC; the reviewer ran every probe itself, the binding regenerates clean after the rebase. The lead sends the finding back as a doc fold-in for a re-check.
