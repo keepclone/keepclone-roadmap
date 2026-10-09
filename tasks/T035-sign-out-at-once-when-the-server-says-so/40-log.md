@@ -1,3 +1,75 @@
 # Log
 
 - 2026-10-09 lead: prepared with no signal, readied. V1 (drop in the same answer, "document the delay" rejected) is the lead's decision, open to veto. Depends on T033; core slot after T033 and T031 (shared session.rs, tests/session.rs, application-api.md, the generated binding).
+
+- 2026-10-09 lead: started in agent3 from 26e11664 while T031 executes in agent2; whichever lands second rebases and regenerates the binding.
+
+## Execution (agent3, branch fix/T035-sign-out-at-once-when-the-server-says-so from 26e11664)
+
+Assumptions, checked against 26e11664 before the first edit:
+
+```yaml
+T033 landed:            held — Account::close_open_notes loops every
+                        open note and returns the first refusal after
+                        (account/notes.rs:422-430)
+Opened built once:      held — session.rs `open` is the only builder;
+                        bindings/flutter/examples/second_device.rs only
+                        matches it
+only Open sends the token among the session's own commands:
+                        held — dispatch_now: SignOut goes through
+                        closing + enrolment.sign_out, no call
+Lifecycle delegated:    held — the `other =>` arm of dispatch_now
+FakeSecureStore:        held — refuse_with refuses every call, removal
+                        included; refuse_writing counts a removal as a
+                        read
+mobile tests:           held — no fake answers PhaseChanged { Open }
+                        after Opened { signedOut };
+                        opening_screen_test "a bootstrap that ended
+                        signed out is still not a failure" passes
+Opened's doc in Dart:   held — third_party/.../application/messages.dart
+```
+
+Red on the unchanged tree (the four new claims, `cargo test -p
+keepclone-core --test session`, before the session.rs change):
+
+```text
+a_bootstrap_that_ended_signed_out_drops_with_the_cause_at_once
+  assertion `left == right` failed: one move, and none to Open
+    left: [PhaseChanged { phase: Open }]
+   right: [PhaseChanged { phase: NoAccount { cause: Some(SignedOut) } }]
+an_open_over_a_recorded_refusal_drops_without_asking_the_server
+  Status was answered: health Healthy, loudness Calm, remedy None,
+  account_state SignedOut — the "Everything is synced" of the abstract
+the_servers_drop_lands_although_the_keychain_keeps_the_token
+  Status was answered: health Blocked, remedy SyncNow,
+  account_state SignedOut
+the_servers_drop_lands_although_an_open_note_will_not_seal
+  Status was answered: account_state Ok, has_undelivered_work true
+test result: FAILED. 49 passed; 4 failed
+```
+
+Each of the last three fails at its `Status` read, which comes before
+its asserts: the old code answered a status there, so the phase had
+not moved.
+
+- The test of an `Open` over an engine record of the refusal arranges
+  the record by putting the token back after a pass's drop: with the
+  drop now removing the token, that is the state a refused removal
+  leaves, and a test that needs no broken keychain for it. "Not
+  asked" is `server.requests()` empty after `clear_requests()`, with
+  the server answering normally — a pass that asked would complete.
+- The seal test drives the drop by a refused account call
+  (`Passphrase` over a revoked token), not a pass: a pass writes the
+  open note's row too, and the trigger that refuses the seal would end
+  the pass with an error before its 401. It sits beside T033's
+  refused-sign-out test, which it is the counterpart of, rather than
+  among the drop's tests: its helpers live there.
+- The drop and the sign-out share `closing`, which takes a `Leaving`
+  (`Asked`, `Dropped`); the one difference is whether a refused
+  `close_every_editor` keeps the account open. T033's doc on `closed`
+  stays as written: `closed` only ever closes as `Asked`.
+- Regenerated binding: the two doc comments, and `AccountState` in
+  Dart laid out one variant per line because its last variant now has
+  a doc. A second run left all nine generated files' md5 the same.
+
+- 2026-10-09 lead: executor tip fb6d6899, one commit over 26e11664; no signal. Waits for T031 (in review in agent2) to land, then rebases (shared messages.rs doc comments, tests/session.rs, application-api.md, the generated Dart) and is reviewed.
