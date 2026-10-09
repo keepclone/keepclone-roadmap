@@ -1,17 +1,24 @@
 id: B222
 title: "Keep a tick, a drag or a row-start backspace when another device typed elsewhere in the note"
 status: backlog
-epic:
+epic: E02
 milestone:
-abstract:
-components: []
+abstract: >-
+  When another device changes the text of a checklist, a tick, a drag or a backspace at the start of a row made on this phone in the same moment is thrown away without a word: the core refuses it as out of date, and the app only redraws the note. Example: Anna ticks "milk" on her phone while Ben, on his laptop, types "2x" in front of "eggs" in the same list; the tick vanishes and "milk" is drawn unticked again. Google Keep never loses a tick or a drag because someone typed somewhere else in the note.
+components:
+  - core
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 6
+ease: 4
+ICE: 120
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0039
+  - ADR-0043
 created: 2026-10-09
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The loss is read in the code at 464892b1, and the direction (name the row by its id) is the T044 preparer's. Open: how an operation names a line that has no id (a plain note, a line typed while boxes were hidden), and the placement; settling both raises it to 4.
