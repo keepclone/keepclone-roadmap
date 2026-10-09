@@ -16,7 +16,7 @@ why: >-
   so it is the maintainer's call.
 signals:
   - wide-scope
-state: proposed
+state: accepted
 tasks:
   - T076
 blocks:
@@ -125,4 +125,19 @@ reviewers:
       A2 with 50 GB per target: predictable, easier to maintain and to change later. I accept the cost of the cold builds.
     recorded_by: lead
 answer:
-becomes_artifact: []
+  chosen: A2
+  rationale: >-
+    A target is used only from the checkout it sits in, so cargo's own
+    tracking by relative path and file time is enough and no build can
+    run another checkout's code. Core agents build only in the slots
+    agent2 and agent3; keepclone is no slot. The cleaning rule is 50 GB
+    per slot, checked before a core agent starts there: predictable,
+    read from one slot, one number to change later. Its cost, both
+    slots cold now and a cold rebuild about once per two lock or
+    toolchain changes, is accepted. Both agent perspectives accepted
+    A2; cost preferred a free-disk line that keeps one slot warm. T076
+    writes the repository's side; the lead's working notes change
+    outside it.
+  date: 2026-10-09
+becomes_artifact:
+  - T076
