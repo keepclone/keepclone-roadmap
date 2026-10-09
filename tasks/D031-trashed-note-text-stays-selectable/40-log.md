@@ -52,3 +52,33 @@ Assumptions, checked at 9436ff80:
   this task's lines, left alone.
 - Gate clean (format, analyze, 2138 tests, `cairn arch check`).
   Committed as 9ad8bd1b, the branch tip.
+
+## Review findings, round 1 (reviewer, 2026-10-10, at 9ad8bd1b)
+
+Exit: back. The executor's mutations reproduce: each field's
+`enableInteractiveSelection: !readOnly` fails only that field's test
+('Found 0 widgets with text "Copy"'); the body's `readOnly: false`
+fails "in the body" at `hasAnyClients` (test file :88). Docs, trap,
+anchor and gate hold. One finding:
+
+1. Three of the four "nothing can be typed" checks cannot fail
+   (`note_editor_trash_selection_test.dart:89-91`, its comment :85-86,
+   and `50-result.md`'s "no Cut or Paste is offered and no Edit
+   reached the core").
+   - Probe: body field `readOnly: false` and line 88 removed. All three
+     tests pass. Cut, Paste and the Edit check do not catch a writable
+     field.
+   - Why: tapping Copy closes the toolbar, so Cut and Paste are looked
+     for after it is gone. The clipboard stub answers
+     `Clipboard.hasStrings` with null, so Paste is not offered even on
+     a writable field: with the Paste check moved before the Copy tap
+     and the body writable, the tests still pass. Nothing types, so no
+     Edit is sent either way.
+   - With `expect(find.text('Cut'), findsNothing)` moved before the
+     Copy tap and the body writable, "in the body" fails: 'Found 1
+     widget with text "Cut"'.
+   - Asked: check Cut (and Paste, with a stub that says the clipboard
+     holds text) while the toolbar is open, or drop the checks that
+     cannot fail. Make the comment and the result claim only what is
+     checked. `hasAnyClients` alone already meets the criterion; this
+     is about the test claiming checks it does not make.
