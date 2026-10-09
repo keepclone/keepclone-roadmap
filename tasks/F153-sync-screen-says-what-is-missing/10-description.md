@@ -92,9 +92,15 @@ never_arrives: a picture the account deleted and this device holds no
   bytes for (B172, landing first), and one whose bytes did not match
   (this task), is counted nowhere and holds no headline: the tile says
   it, as ADR-0032 r2026-10-06 says. A picture the account answers
-  "not stored yet" stays counted: held for the maintainer in
-  30-plan.md (H2), since one that never reaches the account keeps
-  every other device off "synced" for good
+  "not stored yet" stays counted (RFC008, option a): a 404 cannot be
+  told from a picture on its way (ADR-0014 §6)
+not_stored_says_so: RFC008's answer folds in what a lost or refused
+  upload needs, since no other option reaches the lost device: the
+  status names the pictures the account answered "not stored", and
+  the sync screen says for their notes that the device that added the
+  picture has not uploaded it, and that deleting the picture in the
+  note is the way out if that device is gone; the maintainer picks the
+  words from frames with the others
 status_adds: the notes holding a picture not on this device, the
   pictures whose download stalled, and when the latest stall was - ids
   and one instant, no moving counter (ADR-0032 §7)
@@ -128,7 +134,8 @@ B148:  the badge; question 1 only, unchanged by this task
 A person who opens the sync screen can tell whether everything they made
 is on the server and whether this device has everything; where a
 picture is missing they see why, what helps and which notes hold it, and
-they can try it again from the note.
+they can try it again from the note. A picture the server has never
+received says so, with the way out for one that will never come.
 
 # Acceptance Criteria
 
@@ -141,6 +148,12 @@ they can try it again from the note.
   note on the sync screen.
 - The sync screen lists the notes holding a picture not on this device;
   a tap opens the note.
+- A picture the account answered "not stored" stays counted and keeps
+  the headline off (a host test pins it); the sync screen's line for
+  its note says the device that added it has not uploaded it, and that
+  deleting the picture in the note is the way out if that device is
+  gone; its grey tile in the note opens the viewer, whose Delete
+  removes it (RFC008).
 - After a failed download, the picture line says the reason, what
   helps and when the picture was last tried ("Tried just now" after a
   try); while pictures download, the count falls.
@@ -155,7 +168,9 @@ they can try it again from the note.
 - ADR-0032's `built_note`, `mobile/doc/architecture/sync.md`,
   `mobile/doc/architecture/pictures.md`,
   `core/doc/architecture/application-api.md` and
-  `core/doc/architecture/attachments.md` say what is built.
+  `core/doc/architecture/attachments.md` say what is built;
+  `attachments.md` names under its own heading that a picture never
+  stored keeps "synced" off for good, and why (RFC008).
 - The core and mobile gates are clean; frames of the new sync-screen
   states and the retry tile are drawn for the maintainer to pick the
   words; an emulator step on a link shaped slow (as B169's batch)

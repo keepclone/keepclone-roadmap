@@ -1,6 +1,6 @@
 id: F153
 title: "Say on the sync screen whether everything is here, and let a person retry a missing picture"
-status: in-progress
+status: review
 epic: E01
 milestone: v2.1
 abstract: >-
@@ -33,4 +33,4 @@ created: 2026-10-06
 updated: 2026-10-09
 ai_confidence: 4
 ai_confidence_reason: >-
-  Prepared under a lead at 2c8dc2aa against status.rs, blobs.rs, transfer.rs, calls.rs, sync_words.dart, sync_screen.dart, attachment_tile.dart and ADR-0032 r2026-10-06, and against B149's and B172's plans (assumptions A1-A5, B1-B4 to re-check when they land). The words, the glyph, the status fields, the retry command and the busy rule are fourteen defaults under "Open to veto" in 30-plan.md; H1 (ADR-0032's built_note) and H2 (a picture that never reaches the account keeps other devices off "synced") wait on the maintainer. The maintainer reading both, and picking the words from the frames, make it a 5.
+  Prepared under a lead at 2c8dc2aa and executed to d050130c with every host gate green. RFC008 (2026-10-09) answered H2 as option a and folded in R1-R6 (30-plan.md, "RFC008's answer"): a status list of pictures the account answered "not stored", a sync-screen line with the way out, the tile reaching Delete, two host tests and an attachments.md heading; the goal and criteria gained them with the maintainer's answer in the same session, so the cap does not apply. The words are still drawn for the maintainer to pick; that pick, and R1-R6 built and reviewed, make it a 5.

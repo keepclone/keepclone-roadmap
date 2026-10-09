@@ -54,6 +54,9 @@ ADR-0032 as partly built over this task. Recommendation: allow it, as
 the lead allowed `B114` and `B149` the same edit; the record otherwise
 says something false the day this lands.
 
+**H2, answered 2026-10-09 by RFC008: option (a), with "says so" folded
+in; see "RFC008's answer" below. The question as it was put:**
+
 **H2. A picture that never reaches the account keeps every other device
 off "Everything is synced", for good.** ADR-0032 r2026-10-06 says no
 surface says "synced" while a picture is missing, and that a picture
@@ -84,6 +87,59 @@ needs no new rule, and file (c) as a task of its own for the
 maintainer to place; (b) only if a lost device turns out to matter.
 The executor builds (a) unless the maintainer says otherwise; nothing
 in the plan's shape depends on the answer.
+
+## RFC008's answer (added 2026-10-09, after the host gates were green)
+
+The maintainer chose (a) and folded in what the user review found
+wrong with it: "not on this device yet" promises a picture that may
+never come and offers no way out. A lost device, the ordinary case,
+has no other answer: the server cannot know which pictures a note
+names. (b), (c) and the server marker (d) are not built and not filed.
+
+```yaml
+R1 core: the status names the pictures the account answered "not
+   stored" and that have not arrived, by address in address order,
+   beside stalled_pictures and in memory as it is. The transfer
+   already knows them: wanted_blobs holds a Wait with waited_millis
+   above 0 only after Downloaded::NotYetStored. A picture leaves the
+   list when its bytes land, the account answers deleted, or no note
+   names it. A message change, inside F153's message slot.
+R2 shell: the sync screen's line for a note holding such a picture
+   says the device that added the picture has not uploaded it, and
+   that if that device is gone, deleting the picture in the note is
+   the way out. Proposed words, for the frames: "Not uploaded by the
+   device that added it. If that device is gone, delete the picture
+   in the note." A note with a stalled picture keeps the stall's line.
+R3 the way out: the grey tile in the editor opens the viewer
+   (_openPicture), whose Delete removes the picture. A widget test
+   pins it for a picture with no bytes here; if the viewer refuses a
+   picture with no bytes, that is fixed here.
+R4 tests: a host test beside B172's in
+   keepclone-core/tests/application_sync.rs - the fake answers 404 for
+   an address a note names; after several longest waits the status is
+   still off "synced", the note is listed and the address is in R1's
+   list; a test that a too-large address on the attaching device does
+   not hold that device's headline (ADR-0032 2026-09-26).
+R5 docs: core/doc/architecture/attachments.md gains the heading "A
+   picture never stored keeps 'synced' off for good", saying why (a
+   404 cannot be told from "not yet", ADR-0014 §6) and what the person
+   is told; application-api.md names R1's field.
+R6 frames: R2's line is drawn with the other sync-screen states for
+   the maintainer to pick the words.
+```
+
+Boundaries stay: no 404 is reclassified; `wait_longer`, `wanted_blobs`
+and ADR-0014 §6's "not yet" are read, not changed.
+
+Defaults the executor took for R1-R6, open to veto:
+
+| # | Default taken | Why | The alternative |
+| --- | --- | --- | --- |
+| R-a | (lead's decision 2026-10-09, not reviewed) `Status` carries the **notes**, `notes_with_pictures_not_stored: Vec<String>` (note-id order), not the addresses R1 names; the engine's answer keeps the addresses (`BlobsNotOnDevice::not_stored`) | R2's only reader is the card per note, and the status carries no note-to-picture link; addresses alone could not say which card | Both on the status: addresses (nothing reads them) and the notes |
+| R-b | "Not stored" is a wait that has grown (a 404, or another refusal the download reads as one, both `wait_longer`) on a picture that has not stalled; a note naming any stalled picture is left out, whatever else it names | R2: "A note with a stalled picture keeps the stall's line"; a stall shows the server holds that picture | A picture-level rule only, so a note with one of each says "not uploaded" |
+| R-c | (lead's decision 2026-10-09, not reviewed) A trashed note's card says R2's words too | Its editor is read-only, and Delete forever is its way out; leaving it out needs a trashed read the status does not make today | Leave trashed notes out of the list, as the too-large list does |
+| R-d | The tile draws nothing new for a not-stored picture: the plain box, which opens the viewer | The same answer comes for a picture on its way; R3 asks only that the viewer's Delete is reached | A glyph or a sentence on the tile |
+| R-e | R4's 404 test is the one in `application_transfer.rs` (where the stall helpers are), extended; the too-large test is in `application_sync.rs` beside the too-large tests | The 404 test already existed there | Move it to `application_sync.rs` |
 
 ## Assumptions about `B149` and `B172` (re-check once they land)
 
