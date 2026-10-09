@@ -1,0 +1,31 @@
+id: B099
+title: "Keep an unexpected storage answer from failing the whole transfer run"
+status: ready
+epic: E15
+milestone: v2.1
+abstract: >-
+  When the account is full, the app asks the server from time to time how much
+  storage is used, to see whether room came back. The code's comment says an
+  answer it cannot use changes nothing, but an answer with a status the app
+  does not recognise ends the whole run with an error, so the other pictures
+  in that transfer are not downloaded. No test can make local storage fail in
+  the middle of a run either, so failure paths like this one are only read
+  from the code, never tested.
+components:
+  - core
+depends_on:
+  - B092
+impact: 3
+confidence: 6
+ease: 6
+ICE: 108
+evidence_confidence: 8
+consistency: 6
+created: 2026-09-23
+ai_confidence: 4
+ai_confidence_reason: >-
+  Prepared under a lead at 4fcbb59f against the code (push.rs, http.rs,
+  transfer.rs, pass.rs, limits.rs) and B092's tests; the behaviour, its
+  reach to the record pass and the shape of the storage fault are
+  defaults listed under "Open to veto" in 30-plan.md. The maintainer
+  reading that list makes it a 5.
