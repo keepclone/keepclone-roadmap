@@ -96,3 +96,6 @@ doc (T031's S11).
 ## Follow-up
 
 None.
+
+# Noticed
+- The trap paragraph before the new sentence (application-api.md about 1266-1272) and seal_open_records's doc still tell history ("only close() brought the date back"); T031's rewrite (reviewer, nit).

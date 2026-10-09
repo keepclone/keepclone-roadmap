@@ -34,3 +34,5 @@ After the change the same command passes 7 of 7, so the tick does not
 trip another time rule in the pass (plan risk 2).
 
 - 2026-10-09 lead: executor tip aea760ac, one commit over 69dc4fa2 (main); no signal. Review waits for a free core slot (agent3 holds T033).
+
+- 2026-10-09 lead, review round 1: exit accept, 0 blocking findings, 1 note (the doc paragraph on seal_open_records was added, as the plan asks), no RFC; the reviewer ran every probe itself in the agent3 slot. Tip aea760ac, one commit over 69dc4fa2 (main); accepted.
