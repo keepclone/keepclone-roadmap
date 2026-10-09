@@ -6,7 +6,9 @@ On `fix/B178-first-pictures-sooner-slow-link`, one commit on main
 `e0130df0`, committed under the lead's permission:
 
 ```text
-3d437a91 fix(sync): show the first pictures sooner on a slow link
+1b191318 fix(sync): show the first pictures sooner on a slow link
+         (rebased by the lead onto main 7b99aff9, no conflict; before the
+         rebase 3d437a91, where the gates and the device check below ran)
 
 A screen of pictures not on the phone sent every download at once, so
 on a slow link they shared it and no tile filled until nearly all were
