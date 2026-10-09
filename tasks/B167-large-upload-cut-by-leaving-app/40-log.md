@@ -1,2 +1,0 @@
-
-- 2026-10-09 lead: the preparer held one question (keep uploads going when Android freezes the app: nothing more, resumable uploads, a platform job); lead's decision: measured first by run B of the device step, the follow-up filed from that number; no RFC. Row 6: ADR-0014 not edited, its words read as still true; the draft stays for the maintainer at the accept. Lead corrected the device step's interface (D048: wlan0, not eth0) and added F153 to depends_on (shared test file, lands first).
