@@ -38,3 +38,5 @@ so plainly in the trap section; the maintainer's result replaces that
 line.
 
 - 2026-10-09 lead: executor tip aecfdfa0 over b3bf7035; rebased onto ce56ee9c (main after T033, core only) with no conflict, tip a9c48240; reviewed at a9c48240. The executor reported a possible later signal (if SwiftKey ignores the mark, whether to keep the copy button is the maintainer's); the handset check is in the result for the maintainer; no RFC now.
+
+- 2026-10-09 lead, review round 1: exit accept, 0 blocking, 4 non-blocking findings and 4 notes on the handset steps (in the result under Noticed), no RFC; the reviewer ran every probe but the handset check. The handset check and the auth.md line that records it are the maintainer's, in the result.
