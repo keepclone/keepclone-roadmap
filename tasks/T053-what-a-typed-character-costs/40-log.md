@@ -128,3 +128,20 @@ Exit: back, for one line on the page. Everything else holds.
   toolbox.md.
 
 - 2026-10-10 lead: the executor's signal (a list typed at the profile's rate stops syncing for good after about 101 days; ADR-0039's copy of a grown note is not built) is filed as B224 with no milestone, proposing v2.1 and a design-sparring round first; not an RFC, since the mechanism needs sparring before options can be put to the maintainer.
+
+- 2026-10-10 lead: review round 1 at 82f34e03, exit back, 1 blocking one-line finding (the page gives no date and no CRDT version for the figures) and 1 minor (the "4 times the checkpoint" bound is short by up to one delta), no RFC; the reviewer ran the arm itself and every figure matched. Round 2 to the same executor; the version is named by where it is pinned (Cargo.lock), not by number, per the rule that no machine version goes into a doc.
+
+## Review round 1
+
+- No date or CRDT version for the figures: changed. The section now
+  says they were taken on 2026-10-10 and hold for the Loro version
+  `core/Cargo.lock` pins.
+- The "held at most" bound was short by up to one delta: changed. It now
+  reads 4 x the sealed checkpoint plus one delta (941 characters), since
+  the tail seals at `deltas_bytes >= checkpoint_bytes`. The column
+  leaves that delta out, and bar B's verdict does not change.
+- The 1.58 against 1.59 B for typed then deleted: the page already said
+  device rows move by the peer id. It now gives that pair as the example.
+- Amended into the one commit; new tip `4ce851e0`. fmt and clippy are
+  clean, `cargo test --no-fail-fast` 1777 passed, 0 failed, and
+  `cairn arch check` has no findings.

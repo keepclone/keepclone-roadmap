@@ -1,7 +1,8 @@
 # Result: T053
 
 Branch `test/T053-what-a-typed-character-costs`, rebased onto
-`d2f62a40` without conflicts, tip `82f34e03`.
+`d2f62a40` without conflicts, tip `4ce851e0` (review round 1 amended
+in).
 
 Run under a lead. The lead's brief took over: the branch and its base,
 the commit (made here, with its permission), the status changes and
