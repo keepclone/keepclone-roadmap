@@ -1,0 +1,30 @@
+id: T034
+title: "Test that conflict detection still works while a note is open in the editor"
+status: ready
+epic: E01
+milestone: v2.1
+abstract: >-
+  When a person types in an open note and a sync finds the note forked, the
+  typed text must survive as a copy and the person must be told. Every part
+  of that is tested, in separate tests at separate layers; no test drives
+  the whole case through the shell's API with the text not yet due. Kept,
+  it is one test; the preparer recommends deprecating it as covered.
+components:
+  - core
+depends_on: []
+impact: 2
+confidence: 7
+ease: 8
+ICE: 112
+evidence_confidence: 3
+consistency: 9
+derives_from:
+  - ADR-0027
+  - ADR-0040
+created: 2026-09-21
+ai_confidence: 4
+ai_confidence_reason: >-
+  Coverage was read test by test against the filed criteria and the gap
+  narrowed to one facade test, grounded in fork.rs, pass.rs and the
+  session's reset path; the defaults (deprecate, or that one test) are open
+  to veto and not yet read by the maintainer.
