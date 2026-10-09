@@ -1,6 +1,6 @@
 id: B058
 title: "Fit the recovery kit, rename and join screens to the largest font sideways"
-status: backlog
+status: ready
 epic: E03
 milestone: v2.1
 abstract: >-
@@ -23,7 +23,12 @@ ICE: 240
 evidence_confidence: 9
 consistency: 8
 created: 2026-09-22
-updated: 2026-09-27
-ai_confidence: 3
+updated: 2026-10-09
+ai_confidence: 4
 ai_confidence_reason: >-
-  Seen on a Galaxy S23 in F111's device check 8, with the overflow figures; the widgets were not read at the line, and whether the labels wrap or move to helper text is a small open choice. The landscape move (widened 2026-09-27 from B063) is a risk read from its plan, not seen.
+  Grounded in the code at 1b7450d6 and in Flutter's dialog, decorator and
+  caret-reveal source at the pin; scope widened to every auth dialog and the
+  passphrase label per the Goal. Seven defaults (label wording, hints left
+  cut, the test phone and keyboard, the fix if the reveal moves a control)
+  are open to veto in 30-plan.md; reaches 5 once the maintainer has read
+  them.
