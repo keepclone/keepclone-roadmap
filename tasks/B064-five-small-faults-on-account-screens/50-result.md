@@ -129,3 +129,5 @@ Left alone: `confirm_step.dart` (Boundary, V6).
 # Noticed
 - auth.md, "A dialog gives the focus back": "Android's own dialogs leave the keyboard as it was" reads two ways; only "as it was while the dialog was up" agrees with the fix (reviewer, nit).
 - The caution's colour test checks the token (scheme.error) under the test's default theme, not a rendered red (reviewer, note).
+
+Tip after the lead's rebase onto 4a1dca4d: `6ee846ce` (the same change as 24ee6e8e).

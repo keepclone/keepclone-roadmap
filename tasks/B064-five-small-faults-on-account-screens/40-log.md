@@ -59,3 +59,5 @@ What a reader could not get from the diff:
 - 2026-10-09 lead: executor tip 24ee6e8e over b3bf7035; rebased onto ce56ee9c (main after T033, core only) with no conflict, tip 63186c66; reviewed at 63186c66. The http caution shipped as the plan's default C; the maintainer picks from the frames under artifacts-42c76bb/ at the accept or later (a one-token change). No RFC.
 
 - 2026-10-09 lead, review round 1: exit accept, 0 blocking, 2 non-blocking findings (in the result under Noticed), no RFC; the reviewer ran every probe but a device walk. The http caution is candidate C; the maintainer may pick another from the frames, a one-token change.
+
+- 2026-10-09 lead: rebased onto 4a1dca4d (main after B059) with no conflict; tip 6ee846ce. After the rebase: dart format 0 changed, flutter analyze clean, flutter test +2034 all passed, cairn arch check no findings. Accepted.
