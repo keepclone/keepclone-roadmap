@@ -2,11 +2,15 @@
 
 ## Commit
 
-`82349165` on branch `fix/B165-downloads-wait-behind-uploads` in
-keepclone, on base f3f7fec1. Committed by the executor with the
-maintainer's permission passed on by the lead. The lead's brief took over
-the status commands (`roady task start`, `roady task review`) and the
-store commit; nothing was committed in the store.
+Branch `fix/B165-downloads-wait-behind-uploads` in keepclone, on base
+f3f7fec1, tip `b47e736e`: two commits, `82349165` carrying the change
+(message below, footer `Closes B165`) and `b47e736e`
+`doc(sync): say what a failed upload ends wherever the docs name it`,
+the review round 1 doc fixes (no keyword footer). Committed by the
+executor with the maintainer's permission passed on by the lead. The
+lead's brief took over the status commands (`roady task start`,
+`roady task review`) and the store commit; nothing was committed in the
+store.
 
 ```text
 fix(sync): bring other devices' pictures down while uploads wait or fail
@@ -78,17 +82,19 @@ Other claims of the plan:
 ```yaml
 core/crates/keepclone-sync/src/transfer.rs: the turns, the kept failure,
   owes_a_download, transfer_finished; module, budget and function docs
-core/crates/keepclone-sync/src/http.rs: BlobExchange::BodyLost's doc
+core/crates/keepclone-sync/src/http.rs: the docs of BlobExchange::Ended
+  and BodyLost: what each ends for an upload, a download and a delete
 core/crates/keepclone-sync/tests/support/fake_server.rs:
   UploadFault and fail_blob_uploads, met before set_unreachable
 core/crates/keepclone-sync/tests/attachments.rs: nine tests and helpers
 core/crates/keepclone-core/tests/support/two_devices.rs: the fake_server
   module made pub, so the facade's tests reach UploadFault
 core/crates/keepclone-core/tests/application_transfer.rs: three tests
-core/doc/architecture/attachments.md: as above
-core/doc/architecture/sync.md: an upload with no route ends only the
-  transfer's uploads; a lost body ends the transfer unreachable once its
-  downloads have gone
+core/doc/architecture/attachments.md: as above, and the not-stored
+  list's trap: a pass's downloads take turns with this device's uploads
+core/doc/architecture/sync.md: an upload with no route, or whose body is
+  lost, ends only the transfer's uploads; the transfer ends offline /
+  unreachable unless a later download ends it with its own outcome
 doc/adr/0014-attachments-as-content-addressed-blobs.md: §8, revised,
   the 2026-10-10 entry
 ```
@@ -99,7 +105,8 @@ doc/adr/0014-attachments-as-content-addressed-blobs.md: §8, revised,
 cd core && cargo fmt --check: clean
 cd core && cargo clippy --all-targets -- -D warnings: clean
 cd core && cargo test --no-fail-fast:
-  branch: 1790 passed, 0 failed, 59 ignored (101 suites)
+  branch: 1790 passed, 0 failed, 59 ignored (101 suites), at 82349165
+    and again at b47e736e after the review round 1 fixes
   base f3f7fec1: 1778 passed, 0 failed, 59 ignored (101 suites)
   difference: the 12 new tests; no existing test edited
 red at the base (new tests run against f3f7fec1's transfer.rs):
