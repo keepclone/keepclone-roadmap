@@ -22,7 +22,7 @@ signals:
   - rule-broken
   - users-affected
   - hard-to-undo
-state: draft
+state: withdrawn
 tasks:
   - T085
   - U017

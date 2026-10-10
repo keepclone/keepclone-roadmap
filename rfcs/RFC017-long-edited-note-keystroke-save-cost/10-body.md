@@ -51,6 +51,28 @@ c breaks it.
 Google Keep: no slowdown of any kind as a note ages. It is the
 reference.
 
+# Withdrawn by the lead, 2026-10-10
+
+Both agent reviews ended in questions, and the user review's point
+stands: the editor draws every character without waiting for the save
+(mobile/doc/architecture/editor.md), and the project's written bar for
+a keystroke's answer is 50 ms (core/doc/architecture/storage.md after
+T055, plan row 5 there), under which a 13 ms delay is already recorded
+as not felt. The 2 ms line this question stood on was a lead's default
+in T085's plan (row V2), set on an earlier day than the written bar.
+The worst measured cell, 4.5 ms on the host and 4.7 ms on the
+emulator, is an order of magnitude under the bar, so no figure shows
+that a person feels option b. A question the project's own rule
+answers is not the maintainer's. T085 finishes under the written bar,
+with the override in its veto table, and records the figures and the
+rate per change held in storage.md. The storage question itself (a
+journal beside the snapshot) is not gone: U017 asks it for opening a
+long-edited note, measures on a phone first, and now carries the save
+cost's rate too, so the heaviest notes (B224's 2,000 characters a day
+gives about 180,000 changes held, 14 to 40 ms on the host by the rate)
+are judged there with phone figures. The maintainer has not read this
+record; a veto of the override reopens it.
+
 # Discussion
 
 Option a: a journal beside the snapshot. The device appends each
