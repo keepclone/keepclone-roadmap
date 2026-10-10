@@ -1,13 +1,96 @@
 id: RFC020
 title: "May a phone whose notes will not open offer Start over, which deletes its keys and, without a recovery kit or a second device, the account's notes with them?"
-why:
-signals: []
+why: >-
+  A phone whose notes database will not open (a corrupt file) shows
+  "keepclone could not open its notes on this phone." and nothing the
+  person can do about it. B176, placed in v2.1, gives that screen a
+  Start over button: behind one question, the app deletes the database
+  and the two keys on the phone (the account's keyring and the device
+  token) and starts as on a fresh install, so the person can sign in
+  again. Sign out already does exactly this on an open account
+  (doc/recovery.md, "What happens when I sign out?"). The difference
+  is who can come back: an open account can show its recovery kit
+  before signing out; this phone cannot. A person with no recovery
+  kit and no other signed-in device who taps Start over loses the only
+  copy of the keys, and with them every note on the server, for good
+  (doc/recovery.md: "Without the kit, your notes are gone"). The
+  changes on this phone that never reached the server are lost under
+  every option, since the file cannot be read. The preparer's plan
+  takes "remove everything, behind the question" as its default and
+  reports the signal; the lead does not decide a loss this hard to
+  undo without the maintainer.
+signals:
+  - users-affected
+  - hard-to-undo
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - B176
+blocks:
+  - B176
+related:
+  - B049
+  - ADR-0044
+options:
+  - key: a
+    summary: >-
+      Offer Start over behind one question that names the loss: every
+      note on this device goes, with the keys; notes on the server come
+      back on connecting again; connecting again needs the recovery kit
+      or a signed-in device, and without either the notes cannot be
+      recovered. The button is offered only on the shared "could not
+      open" sentence, not on "a newer version wrote these notes" or
+      "no room left", where the fix is something else. The question's
+      words are in B176's plan, row 11.
+    gains: >-
+      The stuck state has a way out in the app, the same way out sign
+      out already gives, with the loss said before the tap. One
+      action, one question, nothing else new. No core work beyond a
+      remove function.
+    costs: >-
+      A person without a kit or second device who taps through the
+      question loses the account's notes for good. The last paragraph
+      of the question alarms someone who does have a kit.
+  - key: b
+    summary: >-
+      Start over deletes the database but keeps the two keys, and the
+      core learns to bind the account again from the kept keys, so the
+      notes sync down from the server with no kit and no second device.
+    gains: >-
+      Nobody loses the account by tapping the button; only the unsynced
+      changes on this phone go, which are unreadable anyway.
+    costs: >-
+      New core work with no equal today: an empty database settles as
+      "no account" whatever the keystore holds, so the core would need a
+      path that rebuilds the account's rows from the keyring and device
+      token alone. A phone that cannot open its notes is rare (a
+      corrupt SQLite file), and nothing has shipped.
+  - key: c
+    summary: >-
+      No button. The screen says why the notes will not open (B049) and
+      leaves the person to clear the app's storage in Android's
+      settings, or to reinstall.
+    gains: >-
+      Nothing new in the app.
+    costs: >-
+      Clearing the storage deletes the same keys with no warning at all,
+      and the person has to find the way alone; the milestone's goal
+      asks for a state the person can act on. The loss is the same as
+      a, said by nobody.
+    why_not: >-
+      It keeps the loss and removes the warning.
+recommendation: a
+reviewers:
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: security
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
