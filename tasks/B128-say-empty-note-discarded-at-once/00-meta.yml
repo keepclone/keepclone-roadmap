@@ -1,0 +1,20 @@
+id: B128
+title: "Show \"Empty note discarded\" at once, not after the previous message"
+status: ready
+epic: E02
+milestone: v2.1
+abstract: >-
+  Leaving an empty new note shows "Empty note discarded", but if another message is on screen it waits until that one times out. By then the person is back on the list and the message arrives late and out of context, for example after a label could not be added to a note made in a label's view. One more message in the editor waits the same way: the label sheet's "could not be read" sentence. Every other message in the editor and the list replaces the one on screen, as Keep's do.
+components:
+  - mobile
+depends_on: []
+impact: 2
+confidence: 8
+ease: 9
+ICE: 144
+evidence_confidence: 8
+consistency: 7
+created: 2026-09-25
+ai_confidence: 4
+ai_confidence_reason: >-
+  Re-read at 7a590648 and planned; the fold-in of _openLabels and the pick order (the discard replaces the pick's sentence) are defaults open to veto in 30-plan.md. The lead's reading of that table raises it to 5.
