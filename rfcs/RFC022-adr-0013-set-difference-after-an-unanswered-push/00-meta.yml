@@ -1,0 +1,13 @@
+id: RFC022
+title: "Does ADR-0013 get a dated revision saying that a note pushed without an answer is not one the server has never seen, as B162 makes true?"
+why:
+signals: []
+state: draft
+tasks: []
+blocks: []
+related: []
+options: []
+recommendation:
+reviewers: []
+answer:
+becomes_artifact: []
