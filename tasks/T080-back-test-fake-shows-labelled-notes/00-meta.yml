@@ -1,6 +1,6 @@
 id: T080
 title: "Let the list tests' fakes show each view the notes the real core shows"
-status: ready
+status: review
 epic: E07
 milestone: v2.1
 abstract: >-
