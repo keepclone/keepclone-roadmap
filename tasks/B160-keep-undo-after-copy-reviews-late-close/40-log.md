@@ -60,3 +60,24 @@ scenario is the one the new test for the first criterion drives. A held
 first read keeps the spinner turning, which never settles, so
 `_World.pumpReviewStillReading` pumps the route in for a set time.
 - 2026-10-11 review round 1 at 8f409a0a: exit back, 1 finding (three comments still name the copy review's late CloseNote as a live cause: editor.md:327, open_note_editor_test.dart:3308, core tests/application_view.rs:109). No RFC. The reviewer ran its own probes. Lead decision: fix all three, the core one a comment only, one line past the Boundaries, with cargo fmt --check as its only core check; open to veto.
+
+## Review round 1
+
+The three places now say a `CloseNote` from any screen ends the
+session, and that the copy review closes every note it opened as it
+goes and never sends a close later:
+
+```yaml
+mobile/doc/architecture/editor.md:327:                    the retired-view list (was false)
+mobile/test/notes/editor/open_note_editor_test.dart:3308: a comment
+core/crates/keepclone-core/tests/application_view.rs:109: a comment
+```
+
+The core line is past the plan's Boundaries ("nothing under core/"); the
+lead allowed this one comment. Only `cargo fmt --check` ran on the core:
+clean. No build, no clippy. A grep for "late close" and "late
+`CloseNote`" over mobile/, core/ and doc/ finds nothing more.
+
+Amended into the task commit: new tip 8c699e80, `Closes B160` kept.
+Checks: `fvm dart format .` 0 changed; `fvm flutter analyze` no issues;
+`fvm flutter test` +2282, all passed.

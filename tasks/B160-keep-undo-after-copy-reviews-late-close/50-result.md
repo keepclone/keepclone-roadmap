@@ -16,8 +16,8 @@ anything sent later. It never sends a CloseNote afterwards.
 Closes B160
 ```
 
-Committed on the task branch by the executor, under the lead's
-permission (the lead's brief took over the commit, the status changes
+Committed on the task branch by the executor as 8c699e80, under the
+lead's permission (the lead's brief took over the commit, the status changes
 and `roady task review`).
 
 ## Summary
@@ -69,8 +69,9 @@ in `_opened`, as before. The core's contract is untouched.
      does not stay as first drawn": the review closes, as it goes,
      every note it sent OpenNote for, never later, and why send order
      makes that safe; the late-close clause removed from the paragraph
-     before it. `git diff --stat 2dbd33b5` lists no file under core/;
-     application-api.md is unchanged.
+     before it. editor.md no longer names the late close as a cause.
+     Under core/ only one test comment changed (allowed by the lead);
+     the core's code and application-api.md are unchanged.
 4. mobile gates clean: see Tests.
 ```
 
@@ -91,6 +92,14 @@ mobile/test/sync/copy_notice_test.dart: >
 mobile/doc/architecture/sync.md: >
   the closing rule and its reason, replacing the sentence about the
   late close.
+mobile/doc/architecture/editor.md: >
+  the retired-view list says a CloseNote from any screen ends the
+  session, and that the copy review never sends a close later.
+mobile/test/notes/editor/open_note_editor_test.dart: >
+  the comment on closesTheSession, reworded the same way.
+core/crates/keepclone-core/tests/application_view.rs: >
+  the comment on closed(), reworded the same way; one comment past the
+  Boundaries, allowed by the lead; `cargo fmt --check` clean.
 ```
 
 ## Tests
@@ -98,16 +107,18 @@ mobile/doc/architecture/sync.md: >
 ```yaml
 cd mobile && fvm dart format .:      0 changed of 263 files
 cd mobile && fvm flutter analyze:    No issues found
-cd mobile && fvm flutter test:       +2282, all passed
+cd mobile && fvm flutter test:       +2282, all passed (at 8c699e80)
+cd core && cargo fmt --check:        clean (the one comment)
 red run, base screen + new tests:    +2280 -2, the two new tests only
 by hand / device:                    none; the plan names none
 ```
 
 ## Documentation
 
-`mobile/doc/architecture/sync.md` updated. "closes both on the way out"
-(~518) was left as it is: it still reads true. Nothing under `core/`
-and no ADR changed.
+`mobile/doc/architecture/sync.md` and `editor.md` updated. "closes both
+on the way out" (sync.md ~518) was left as it is: it still reads true.
+Under `core/` one test comment changed; no code, no application-api.md,
+no ADR.
 
 ## Follow-up
 
