@@ -4,18 +4,18 @@ status: backlog
 epic: E02
 milestone: v2.1
 abstract: >-
-  When this device pastes text holding a line break, or replaces a word at the start of a line, at almost the same moment another device inserts text at the same spot, the other device's text can end up inside the paste or before the replaced word. For example, pasting "a\nb" after "Wond" while the other device inserts "REMOTE" gives "WondaREMOTE\nb". No text is lost, only its order; a fix needs the core to tell a line start this device has just made from one the note already had, and no design for that exists yet.
+  When this device pastes text holding a line break, or replaces a word at the start of a line, at almost the same moment another device inserts text at the same spot, the other device's text can end up inside the paste or before the replaced word. For example, pasting "a\nb" after "Wond" while the other device inserts "REMOTE" gives "WondaREMOTE\nb". No text is lost, only its order; Google Keep keeps a pasted text and a replaced word whole.
 components:
   - core
 depends_on:
   - B115
 impact: 2
 confidence: 5
-ease: 3
-ICE: 30
-evidence_confidence: 7
+ease: 2
+ICE: 20
+evidence_confidence: 9
 consistency: 7
 created: 2026-09-25
-ai_confidence: 2
+ai_confidence: 3
 ai_confidence_reason: >-
-  Drawn from B115's plan (its case table, the rejected refinement and V2's named cost), which traces each case against d04fe2b; B115 is not executed, so the cases are predicted, not seen, and how the rebase could know its own line starts is an open design question with no candidate yet. B115 landing and a failing test raise it.
+  Both cases reproduced at 86f316a7 and traced to two different causes, but two design forks stay open (how the log learns which side of this device's deletion the remote text stood on; whether a paste becomes one operation, keeps a run's tie, or stays as it is); a design-sparring round deciding them, written into 30-plan.md, raises it.
