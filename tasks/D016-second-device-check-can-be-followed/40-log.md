@@ -80,3 +80,21 @@
   `down -v`. Notes: "Tomatoes" (`Xhellored`) and an archived
   "Tomatoes". Wi-Fi on, `adb reverse tcp:8080 tcp:8080` in place.
 - 2026-10-10 lead: review round 1 at b6d3af49, exit accept, 5 nits (an unwrapped line at toolbox.md:955; KEEPCLONE_TEXT=hello lands stuck to the body; "every run joins one more device" too broad; $(mktemp -u) cannot be run under the agents' guard, a person can; T097's context names the old shape). The reviewer followed the row from the app's screens on its own stack, saw the three stops and ran the gates in slot agent3. The first three nits and the fifth go to one executor round before the accept; main moved to a97739c6, so the branch rebases.
+- 2026-10-10 executor, answering review round 1:
+  - Nit 1: line 955 wrapped. It was a line my Edit joined.
+  - Nit 2: step 6 now sets `KEEPCLONE_TEXT='hello '`, and step 7 says
+    the body `milk` reads `hello milk` and that without the quoted
+    space it reads `hellomilk`.
+  - Nit 3: the row now says that a run with both or neither of the
+    note variables set stops before it reaches the server, and that
+    every other run joins a device, one stopped at the title too.
+  - Nit 4 (`$(mktemp -u)`): left as it is, on the lead's word. It is
+    the agents' guard, not the row.
+  - Nit 5: T097's `10-description.md` Context and Evidence now cite
+    the tip, 675bb40e: `second_device.rs` 1-29, 50-74
+    (`enrol_and_type`), 122-204 (the title lookup), 77-98
+    (`type_into`), 210-229 (`synced`); `doc/toolbox.md` 857-978. Its
+    "test_over_the_steps" shape names `titled` and `type_into`. The
+    lead commits it.
+  - Folded into the one commit and rebased onto a97739c6 with no
+    conflict. No device run: the row's words changed, not its steps.

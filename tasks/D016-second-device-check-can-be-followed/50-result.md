@@ -3,8 +3,9 @@
 ## Commit
 
 Committed on `doc/D016-second-device-check-can-be-followed` in the
-agent3 slot, `b6d3af49`, cut from `17dc452d` (the lead gave
-permission to commit; not pushed):
+agent3 slot, `675bb40e`, on `a97739c6` (the lead gave permission to
+commit; not pushed). The review round's doc fixes are folded into this
+one commit:
 
 ```text
 doc(sync): let the by-hand second-device check be followed from the app
@@ -46,7 +47,7 @@ store; the lead does both.
 | Title instead of id; none or several stops with a sentence | Runs against the own stack (below). Unique title: `device B typed and pushed: Record { outcome: Completed }`. No match: `no note in the Notes list is titled 'Shopping' (the list holds 2); …`. Two matches: `2 notes in the Notes list are titled 'Groceries'; give the one to type into a title no other note has`. Both variables: `… are both set; set one of them`. Neither: `KEEPCLONE_NOTE_ID or KEEPCLONE_NOTE_TITLE names the note to type into`. On the base, `second_device.rs:47` reads `named("KEEPCLONE_NOTE_ID")?`, so every title run stops at `KEEPCLONE_NOTE_ID names what this device needs`. | pass |
 | Row says where each value comes from | Step 4: `API key:` and `Recovery code:` from "Create a key for a new device"; the `Server:` line is the emulator's spelling, the host uses `http://localhost:<port>`. `grep -c "Create a key for" doc/toolbox.md`: base 0, branch 1. | pass |
 | Row says to wait for the sync, how to see it, and why | Step 3: the Sync screen reads "Everything is synced"; the program holds only what its first pull brings. Device check: a note made with the radios off gave `no note … titled 'nsynced'`; the same run after "Everything is synced" completed and the card showed `hello`. | pass |
-| Row says what the app shows on landing | Step 7: the open editor shows `hello` at the start of the body. Seen: the editor went from `milk` to `hello milk`. `grep -c "typed and pushed" doc/toolbox.md`: base 0, branch 1. | pass |
+| Row says what the app shows on landing | Step 6 sets `KEEPCLONE_TEXT='hello '`; step 7: the open editor shows it at the start of the body, `milk` reading `hello milk`, and `hellomilk` without the quoted space. Seen: the editor went from `milk` to `hello milk` with `'hello '`; the reviewer's run with `hello` showed `hellored`. `grep -c "typed and pushed" doc/toolbox.md`: base 0, branch 1. | pass |
 | Followed as written on the emulator, own stack, text landed | "Device check" below. | pass |
 | Measurement unchanged | `fvm flutter test tool/measure` with the release library against the own stack: `+5: All tests passed!`, `Shell: device B typed and pushed: Record { outcome: Completed }`, on the final binary. `measure.dart` and `core_bridge_test.dart` not touched. | pass |
 
@@ -68,7 +69,7 @@ store; the lead does both.
 | --- | --- |
 | `cd core && cargo fmt --check` | clean |
 | `cd core && cargo clippy --all-targets -- -D warnings` | clean |
-| `cd core && cargo test --no-fail-fast` | 1793 passed, 0 failed, 60 ignored, 101 suites |
+| `cd core && cargo test --no-fail-fast` | at `675bb40e` (on `a97739c6`): 1816 passed, 0 failed, 60 ignored, 101 suites; at `b6d3af49`: 1793 passed |
 | `cd core && cargo build --release -p keepclone-flutter --lib --examples` | built |
 | `cd mobile && fvm flutter test tool/measure`, release library, `KEEPCLONE_SERVER_URL=http://localhost:8116` | 5 passed |
 | `cairn arch check` | exit 0 |
@@ -99,15 +100,19 @@ compose project `keepclone-d016` on `:8116` (`8091` in the row).
 - After the run, the error sentences were reworded (single quotes,
   "the list holds N") and the binary rebuilt. The stop cases above and
   a second successful run (note "nsynced") used the final binary.
-- Devices and keys then listed six "Unnamed device" rows after six
-  runs, stopped ones included; the row says so.
+- Devices and keys then listed six "Unnamed device" rows after eight
+  runs. The two runs with both or neither note variable set stopped
+  before the server; the six others enrolled, stopped ones included.
+  The row says which runs enrol.
+- The device check ran at `b6d3af49`. Review round 1 changed only the
+  row's words (a wrapped line, the quoted `'hello '` the run above
+  used, and which runs enrol), so the steps were not run again.
 
-Emulator state left behind: release build of `b6d3af49`'s tree, signed
-in to an account on `keepclone-d016`, which is now removed (so the app
-will read as unable to reach its server). Notes "Groceries" (twice)
-and "nsynced". Wi-Fi on (`wifi_on` = 1), mobile data on, and
-`adb reverse tcp:8080 tcp:8080` in place. The stack was taken down with
-`down -v`.
+Emulator state after this task's run: release build of `b6d3af49`'s
+tree, on the removed `keepclone-d016` stack. The reviewer then signed
+it out and joined it to its own stack, `keepclone-d016r`, since taken
+down; its log entry under "Review round 1" gives the state the
+emulator was left in. Not touched in the review round.
 
 ## Documentation
 
