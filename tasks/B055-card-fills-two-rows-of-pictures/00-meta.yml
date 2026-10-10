@@ -1,0 +1,20 @@
+id: B055
+title: "Fill a card's two rows of pictures, whatever their number"
+status: ready
+epic: E11
+milestone: v2.1
+abstract: >-
+  A note card shows at most two rows of three pictures, but it puts the leftover pictures in the first row, so a note with seven pictures shows four on its card while one with six shows six. Any number above six that is not a multiple of three loses part of a row, and cards meant to be the same height are not.
+components:
+  - mobile
+depends_on: []
+impact: 4
+confidence: 9
+ease: 8
+ICE: 288
+evidence_confidence: 10
+consistency: 8
+created: 2026-09-22
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in the code and the docs, with every question closed by a default listed as open to veto in 30-plan.md. Keep's own card with seven or more pictures was not checked on a handset; the maintainer reading the veto table and the frames would raise it to 5.
