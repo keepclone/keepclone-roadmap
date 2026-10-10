@@ -156,4 +156,5 @@ answer:
     reviewers' conditions stand: the core, not the shell, says which
     headline applies, and the new instant has one name.
   date: 2026-10-10
-becomes_artifact: []
+becomes_artifact:
+  - ADR-0032
