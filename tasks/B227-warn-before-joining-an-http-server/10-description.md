@@ -21,7 +21,7 @@ answers the verdict on typed text — is `B226`. This task is the
 connect screen's half. Its checklist is `RFC014`'s "What option d must
 include", sections `the connect screen` and `records.operator_docs`.
 
-What the screen does at `6f0ea8a6`:
+What the screen does at `6f0ea8a6` (checked again at `86f316a7`):
 
 ```yaml
 mobile/lib/auth/server_address.dart:29-43
@@ -73,12 +73,34 @@ checkbox: names that consequence, e.g. "I understand someone on the
     be on public DNS
 ```
 
+Google Keep offers no precedent: it has no server setting, every
+request goes to Google over TLS, and a Keep user is never asked about
+a server (`ADR-0044`, "Keep offers no precedent").
+
 `RFC014`'s user review of 2026-10-10 adds one condition for the choice
 to stay the person's: the box unticks when the address changes, so a
 tick given for one address never carries over to another.
 
-Open, for preparation: whether the field's hint text stays an
-`http://` address, now that `http://` always asks.
+Decided in preparation, each open to the lead's veto (`30-plan.md`,
+"Open to veto", which also holds every sentence the screen shows):
+
+- **The verdict is asked once, at Test connection**, and the warning,
+  the box and the (i) are drawn with the join form, above the key
+  fields. Nothing joins before Test connection has answered, and
+  editing the address already takes the join form away, so the box
+  goes with it and comes back unticked.
+- **Every control that sends a credential waits for the box**:
+  "Connect this device", "Create a new account instead", "Join the
+  account just created" and the keys-back repair. Each passes the
+  box's state to the core as it stands.
+- **The field's hint becomes `https://notes.example.com`.** An
+  `http://` example would be the one address that always asks.
+- **`B046` is not here.** A name typed without a scheme still gets
+  today's "Enter a full address ..." sentence; completing it and
+  suggesting `http://` stay `B046`'s.
+
+The backend part is words only: `backend/README.md` says what the app
+accepts; no Kotlin changes.
 
 # Goal
 
@@ -89,17 +111,23 @@ and saying yes, and an `https://` server with nothing in the way.
 
 - An `https://` address joins with no warning and no checkbox.
 - An `http://` address, whatever its host, shows the warning, always
-  visible, and a checkbox that names the consequence. "Connect this
-  device" and creating an account stay disabled until it is ticked.
+  visible, and a checkbox that names the consequence, once the server
+  has answered Test connection. Every control that sends a credential
+  stays disabled until it is ticked.
 - An (i) beside the warning opens an explanation carrying the five
   points above, in plain words.
 - The box unticks when the address changes.
 - The confirmation crosses to the core with the command (`B226`'s
   argument), and nothing in Dart decides it on the core's behalf.
+- The core's refusal for a missing confirmation has a sentence of its
+  own on the screen.
+- The field's hint text is an `https://` address.
 - `server_address.dart` and its test are deleted, the verdict is read
   from the core, and no doc under `mobile/` names the file afterwards.
 - `mobile/doc/architecture/auth.md` and `mobile/doc/slices/auth/auth.md`
   describe the warning, the checkbox and where the verdict comes from.
+- `ADR-0044` reads `built: full`; `doc/security.md` lists nothing of
+  it under "Still to build"; no doc names `B227` as work to come.
 - Widget tests with `FakeCoreClient` show: the join disabled until the
   box is ticked, the box unticked when the address changes, the
   confirmation crossing with the command, and no warning for
