@@ -1,21 +1,16 @@
 id: RFC010
 title: "May a transfer pass take turns between uploads and downloads?"
 why: >-
-  ADR-0014 section 8 puts every picture download behind anything this
-  device is uploading. B165 fixes the case where that starves downloads:
-  a device with a backlog of its own uploads, or one upload that fails
-  on every pass, brings down no picture another device stored, so the
-  person sees a grey box in the note for minutes or for good. The
-  failing-upload half has a fix that keeps the ADR (an upload that
-  fails for the route or the server ends that pass's uploads, not its
-  downloads). The backlog half needs the pass to alternate, which
-  rewrites section 8's sentence, and ADR-0014's rationale carries the
-  maintainer's preference for recent work going first. doc/adr/00-RULES.md
-  sends that change to the maintainer. Once F153 lands this matters more:
-  a picture the server once answered "not stored" stays listed on the
-  sync screen as not uploaded, with "delete the picture" as the way out,
-  for as long as this device's own uploads hold the transfer, even after
-  the picture is on the server.
+  A phone with its own photos still to send shows a picture added on
+  another device as a grey box until every one of its photos has gone
+  up: about 28 minutes behind twenty photos on a slow uplink. ADR-0014
+  §8 orders it that way, so the phone's own photos, whose only copy is
+  on the phone, go first; letting a download in between rewrites that
+  sentence, and the maintainer decides it. A photo that fails to send
+  on every pass no longer blocks downloads whatever the answer (B165).
+  The sync screen's false "Not uploaded by the device that added it"
+  line, which this wait prolongs, is fixed apart, in B225, and is no
+  argument here.
 signals:
   - rule-broken
   - users-affected
@@ -30,6 +25,7 @@ related:
   - F153
   - B166
   - B211
+  - B225
   - D048
 options:
   - key: a
@@ -85,8 +81,7 @@ options:
     costs: >-
       The backlog case stays: twenty 1 MiB photos on a 100 kbit/s
       uplink hold every download about 28 minutes (arithmetic from the
-      bounds, not measured), and after F153 the sync screen keeps saying
-      a picture is not uploaded while it is.
+      bounds, not measured), and Sync now does not help.
 recommendation: a
 reviewers:
   - perspective: engineering
@@ -108,6 +103,18 @@ reviewers:
   - perspective: maintainer
     kind: human
     role: required
+    verdict: pending
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: cost
+    kind: agent
+    role: optional
     verdict: pending
 answer:
 becomes_artifact: []

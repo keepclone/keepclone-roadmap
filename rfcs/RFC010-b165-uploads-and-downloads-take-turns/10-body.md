@@ -14,6 +14,13 @@ upload that fails on every pass holds downloads back for good.
 Google Keep shows another device's picture as soon as it can fetch it,
 whatever the phone still has to send.
 
+The sync screen names a picture the server once answered "not stored"
+as "Not uploaded by the device that added it", with deleting it as the
+way out, until this phone asks again; the wait above makes that longer.
+The line is false once the picture is on the server, and B225 fixes it
+whatever this RFC answers. Read every option here as if B225 has
+landed: the line is no cost of any option.
+
 B165 was prepared on 2026-10-09 for either answer. Option d keeps
 ADR-0014 as it is and fixes only the failing-upload half. Options a, b
 and c revise section 8; a's revision entry is drafted in B165's
@@ -30,8 +37,12 @@ Under a the oldest owed upload is still the first call of every pass,
 and no upload waits more than one download per pass; a backlog's k-th
 photo waits up to k-1 downloads more than today. Under
 d a person with a slow uplink and a few photos sees the other device's
-picture as a grey box until every upload has gone up, and after F153
-the sync screen says a picture is not uploaded when it is.
+picture as a grey box until every upload has gone up.
+
+Reworked 2026-10-10. The 2026-10-09 reviews counted the false sync-screen
+line as an argument for a; it is B225's now, so engineering and user
+review again, and cost reviews for the first time. The maintainer leans
+to a if it is not too expensive; the cost review is what answers that.
 
 # Reviews
 
