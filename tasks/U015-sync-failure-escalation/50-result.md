@@ -3,8 +3,11 @@
 ## Commit
 
 Committed on `fix/U015-sync-failure-escalation` in the slot
-`{keepclone}/agent2`, base `b47e736e`, tip `38768846`,
-with the maintainer's permission passed on by the lead:
+`{keepclone}/agent2`, base `b47e736e`, tip `0beadb7b`,
+with the maintainer's permission passed on by the lead. Two commits:
+`38768846` carries the change and the `Closes U015` footer; `0beadb7b`
+answers review round 1 and names the task in its body without a
+keyword:
 
 ```text
 fix(sync): let a sync that keeps failing climb, and say what is at risk
@@ -28,6 +31,22 @@ when the download failed. ADR-0032 carries the 2026-10-10 revision
 Closes U015
 ```
 
+```text
+fix(sync): count only a sync that reached the server as successful
+
+An exit flush that skipped its pull and had nothing to send ended
+completed without a request, and that moved the last successful sync.
+So every trip to the background cleared amber and red for a phone with
+nothing owed: an offline phone, or one whose download kept failing.
+
+Such a flush now leaves the record pass's ending as it was, and a
+transfer's end never moves the instant, since one with nothing to send
+asks the server nothing. ADR-0032's revision keeps to RFC013's words;
+the lead's defaults stay in the component docs.
+
+Part of U015.
+```
+
 Steps the lead's brief took over: the status changes (`roady task
 start`, `roady task review`) and the store commit are the lead's; the
 commit in keepclone was made here.
@@ -35,9 +54,12 @@ commit in keepclone was made here.
 ## Summary
 
 The core gains one instant, `last_successful_sync_at` (a device `meta`
-row), stamped after an ending when both the record pass (or exit
-flush) and the transfer last completed, the transfer with no upload
-refused (V1). `is_stale`, `is_stuck` and `next_status_change_at` count
+row). It moves only on a pass that reached the server (V1 as the lead
+amended it): a record pass, or an exit flush whose pull drained or that
+sent rows the server took, ends completed while the transfer's last
+ending is completed with no upload refused. A flush that skipped its
+pull and sent nothing leaves the record pass's ending as it was; a
+transfer's end never stamps. `is_stale`, `is_stuck` and `next_status_change_at` count
 from it, else from `watching_since`. A failed ending now keeps its
 cause: the server, this device, or this device's storage full
 (`StorageError::DeviceFull`, read from SQLite's `SQLITE_FULL` before the
@@ -80,7 +102,12 @@ Where to look first: `application/status.rs` (`ladder_since`,
   a_fault_on_this_phone_with_nothing_owed_says_sync_has_not_finished_here
   (the storage-fault trigger on sync_cursor: Warn, ThisDevice, SyncNow).
   The words: sync_words_test "each headline at risk says what, since
-  when, and to report it".
+  when, and to report it". Through a trip to the background too:
+  a_download_failing_for_two_days_stays_amber_through_a_background
+  (Warn and Inbound before the flush, after it, and after the next
+  pass). Can fail: with a flush counted as an ending whatever it asked
+  the server (the round 1 tip's behaviour, a temporary edit, reverted)
+  it and the offline test below fail, 123 others pass.
 4 full disk says out of storage from that pass, by the ladder; other
   faults here say "report it":
   pass, in pieces (a full disk cannot be made through the application
@@ -100,7 +127,13 @@ Where to look first: `application/status.rs` (`ladder_since`,
   pass. an_unreachable_server_names_no_headline_at_risk (Alarm,
   at_risk none, is_offline); sync_words_test "offline never asks for a
   report, however long it lasts". A slow link ends Unreachable in the
-  engine, so it takes the same path.
+  engine, so it takes the same path. Offline with nothing owed stays
+  red through a background:
+  an_offline_phone_with_nothing_owed_stays_red_through_a_background
+  (Blocked, Alarm, at_risk none and is_offline before the flush, after
+  it and after the next pass; fails under the mutation above). A
+  transfer that asks nothing moves nothing:
+  a_transfer_alone_does_not_move_the_last_successful_sync.
 6 the last successful sync survives a restart of the core:
   pass. the_last_successful_sync_survives_reopening_the_account (stale at
   once a day later, schedule names the week);
@@ -122,13 +155,18 @@ Where to look first: `application/status.rs` (`ladder_since`,
   code does:
   pass. ADR-0032 revised: adds 2026-10-10; §1 names the full phone's
   remedy; §2's staleness sentence counts from the last successful sync;
-  the blocked row of "What the user sees"; a dated revision entry.
-  application-api.md: the schedule's last_tried_at, the status facts,
-  the cause on a refusal, last_pull_failed, the ladder's instant and
-  at_risk, and the trap "The pull runs before the push, so the pull's
-  time cannot measure an outbound failure". mobile sync.md: a section
-  with the sentences, their order and the lines. cairn arch check: no
-  findings.
+  the blocked row of "What the user sees"; a dated revision entry in
+  RFC013's words only (no rank of the full phone, no schedule, no
+  "counted from the same instant", no V1 detail). The lead's defaults
+  are in the component docs as what the code does. application-api.md:
+  the schedule's last_tried_at, the status facts, the cause on a
+  refusal, last_pull_failed, the ladder's instant (only a pass that
+  reached the server moves it; a flush that asked nothing is no
+  ending; a transfer never stamps), at_risk, "Last synced" read for the
+  healthy line and the inbound line's time, and the trap "The pull
+  runs before the push, so the pull's time cannot measure an outbound
+  failure". mobile sync.md: a section with the sentences, their order
+  and the lines. cairn arch check and cairn adr check: no findings.
 ```
 
 ## Changes
@@ -146,11 +184,13 @@ core/crates/keepclone-core/src/application/sync.rs: Cause on a refused
   ending, synced(), device_full(), failed_on_this_device(),
   last_tried_at and last_pull_failed state, the stamp, the flush
 core/crates/keepclone-core/src/application/record.rs, transfer.rs: the
-  try's start, the pull's end, the stamp after an ending
+  try's start, the pull's end, the stamp after a record pass's ending
+  (a transfer's end never stamps)
 core/crates/keepclone-core/src/application/status.rs: the ladder's
   instant, the full-device rung, at_risk_of; unit tests
 core/crates/keepclone-core/src/application.rs: re-exports AtRisk
-core/crates/keepclone-core/tests/application_sync.rs: ten host tests
+core/crates/keepclone-core/tests/application_sync.rs: thirteen host
+  tests
 core/bindings/flutter/src/api.rs: DeviceFull folds into Database on
   opening; third_party stub for AtRisk; generated code on both sides
 mobile/lib/core/core_times.dart: lastSuccessfulSyncTime, lastTriedTime
@@ -170,17 +210,19 @@ store (uncommitted, for the lead): RFC013 becomes_artifact: [ADR-0032]
 ```yaml
 cd core && cargo fmt --check:                    clean
 cd core && cargo clippy --all-targets -- -D warnings: clean
-cd core && cargo test --no-fail-fast:            1810 passed, 0 failed,
-                                                 59 ignored (20 new:
-                                                 10 host, 10 unit)
-flutter_rust_bridge_codegen generate:            run 4 times; 1=2 and
-                                                 3=4 by md5 (the
-                                                 api.rs doc comment
-                                                 moved api.dart between);
+cd core && cargo test --no-fail-fast:            1813 passed, 0 failed,
+                                                 59 ignored (23 new:
+                                                 13 host, 10 unit), at
+                                                 0beadb7b
+flutter_rust_bridge_codegen generate:            at 0beadb7b run twice,
+                                                 equal by md5 (a Dart
+                                                 doc comment moved);
                                                  "randomly pick one"
                                                  check prints nothing
-cd core && cargo build -p keepclone-flutter:     built
-cd mobile/packages/keepclone_core && fvm flutter test: 20 passed
+cd core && cargo build -p keepclone-flutter:     built (at 0beadb7b too)
+cd mobile/packages/keepclone_core && fvm flutter test: 20 passed (at
+                                                 38768846; round 1
+                                                 changed no type)
 cd mobile && fvm dart format .:                  0 changed
 cd mobile && fvm flutter analyze:                no issues
 cd mobile && fvm flutter test:                   2156 passed (2140 on
@@ -188,7 +230,8 @@ cd mobile && fvm flutter test:                   2156 passed (2140 on
                                                  the first run, each
                                                  an old sentence, now
                                                  updated; 16 new)
-cairn arch check:                                no findings
+cairn arch check, cairn adr check:               no findings
+(format, analyze and flutter test: the same at 0beadb7b)
 not run (plan): backend suite, wasm build, tool/measure, a device
 ```
 
@@ -204,7 +247,8 @@ now".
 
 ## Frames for the maintainer
 
-Drawn at the tip `38768846` by a throwaway widget test over the real
+Round 1 changed no screen word, so these stand. Drawn at `38768846` by
+a throwaway widget test over the real
 `SyncScreen` on the fake core (`artifacts-38768846/U015-frames_test.dart`,
 never committed), `AppTheme` light and dark, Roboto and Material Icons
 from the pinned SDK's cache, 412 logical wide at 2x. Four panels: a

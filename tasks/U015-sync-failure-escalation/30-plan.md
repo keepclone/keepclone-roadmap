@@ -11,12 +11,19 @@ Prepared under a lead; the maintainer has not read these. Each is a
 default taken where the answer left a detail open; strike any.
 
 ```yaml
-V1 the instant is stamped when, after any ending is recorded, both
-   slots hold an ending and neither failed: the record pass or exit
-   flush Completed, and the transfer Completed with nothing refused.
+V1 (amended by the lead after review round 1) the instant moves only
+   on a pass that reached the server: a record pass, or an exit flush
+   whose pull drained or that sent what was owed and the server took
+   it, ends Completed while the transfer's last ending is Completed
+   with nothing refused. A flush that skipped its pull and sent
+   nothing leaves the record pass's ending as it was and stamps
+   nothing; a transfer's end never stamps (one with nothing to send
+   asks the server nothing).
    Rejected: "the outbox is empty" (an edit typed during every pass
    would stop the clock moving); the record pass alone (a picture
-   refused on every pass would never climb, against the answer).
+   refused on every pass would never climb, against the answer); any
+   Completed flush (a flush that asked nothing reset the ladder at
+   every trip to the background, review round 1 finding 1).
 V2 before the first window (under 24 hours) a failing phone keeps
    today's "The last sync failed. Trying again shortly."; the three
    at-risk headlines start with the amber. Rejected: the at-risk
