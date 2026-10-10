@@ -97,8 +97,9 @@ devices, and v2.1's scope rule lets a found task in only if it loses
 data or blocks a task there. It needs a design-sparring round before it
 is prepared, since the mechanism is a product decision.
 
-Related, not a dependency: U015 decides how loudly a sync the server
-refuses every time is shown; this note's refusal is one such case.
+Related, not a dependency: U015 makes a sync the server refuses every
+time turn amber after a day and red after a week (RFC013); this
+note's refusal is one such case.
 
 # Open questions
 
