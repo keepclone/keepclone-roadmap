@@ -172,3 +172,56 @@ landed.
    Going back is one field and one check in `transfer.rs`, and a
    further revision entry. Nothing is stored or sent differently, so no
    data needs undoing.
+
+### user (agent) 2026-10-10
+
+Read with B225 landed: the sync screen says nothing false about a
+picture on the server, under any option. Figures are arithmetic from
+the bounds, not measured. Since `B178`, a picture a note draws is
+fetched on its own call beside the transfer, so a picture already on
+the server when the note is first drawn fills at once under every
+option. What the options differ on is the rest: a picture whose tile
+asked before its bytes reached the server, which only the transfer
+asks for again and which the tile redraws only when the transfer lands
+it; and every picture not yet drawn, which only the transfer fetches.
+
+1. **What the person sees.** Example: a phone with twenty 1 MiB photos
+   to send on a 100 kbit/s uplink; the laptop adds a picture, and the
+   phone draws the note before the laptop's bytes are up. Under d that
+   picture is a plain box on the phone for about 28 minutes, after the
+   last photo is up; *Sync now* starts with the same uploads and does
+   not help, and closing and opening the note shows the same box.
+   Other pictures the laptop added are not on the phone either, so a
+   phone taken offline in that time has none of them. Under a the box
+   fills in the first pass after its wait ends (at most 4 minutes)
+   plus one upload, about 1.5 minutes; the phone's own photos each
+   take up to one download longer per pass while downloads are owed.
+   b looks like a, except that a pass may start with a download, so a
+   photo just attached can wait behind one. c looks like d on a slow
+   uplink. No option adds a message: the phone's photos read "Not
+   uploaded yet" as today, and a failed upload reads as today.
+2. **Loss.** No option loses or brings back a note, an edit or the
+   order of notes. A photo whose only copy is on this phone is lost if
+   the phone is lost before it goes up. a and b make that window
+   longer by up to one download per pass while downloads are owed, and
+   since `B166` one download on a slow downlink can take minutes. d
+   keeps the window as it is and makes no copy less safe, but leaves a
+   picture that is on the server missing on this phone. Under d the
+   plain box opens the viewer's dark page with Delete for longer; a
+   delete there is the person's own act, not a loss unasked.
+3. **Seeing the state under a.** The phone's own photos keep their
+   "Not uploaded yet" mark until each goes up, and the status says
+   pictures are still going. The other device's picture fills without
+   a message, which is what the person expects. A failing upload reads
+   as today; what a cut upload should say is B211's, not this RFC's.
+4. **Nothing to learn.** None of the options adds a choice or a
+   setting; ADR-0032 already rejected separate upload and download
+   buttons. a does nothing behind the person's back that Keep would
+   show.
+5. **Google Keep.** As B165 and the RFC record it (not checked on a
+   device here), Keep shows a picture added on another device as soon
+   as it can fetch it, does not hold it behind the phone's own uploads,
+   and shows no upload queue. a matches that within one upload per
+   pass. d differs in a way the person would not want: a box that
+   stays empty while the picture is on the server, with nothing they
+   can do about it.

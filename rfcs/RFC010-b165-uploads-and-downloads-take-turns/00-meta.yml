@@ -115,7 +115,11 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    option: a
+    date: 2026-10-10
+    comment: |
+      With B225 landed, under d a picture the phone asked for before its bytes were up stays a plain box for about 28 minutes behind twenty photos, and Sync now does not help; under a it fills after one upload (arithmetic, not measured). The cost is that each of the phone's own photos, the only copy, waits up to one download longer per pass while downloads are owed.
   - perspective: cost
     kind: agent
     role: optional
