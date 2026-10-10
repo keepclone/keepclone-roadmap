@@ -1,13 +1,104 @@
 id: RFC017
 title: "Should a device keep the edits typed since a note's snapshot beside it, so a keystroke's save stops growing with the note's history?"
-why:
-signals: []
+why: >-
+  Every keystroke saves the open note by writing the whole note's row
+  out. In a note whose old history has been trimmed, the note library
+  rebuilds the trimmed copy on every save, and that rebuild grows with
+  the number of changes the note holds. T085 measured it on the host
+  (i7-9750H, release): a note holding 20,000 changes, about 220
+  keystrokes a day over the ninety-day horizon, costs 1.7 to 4.5 ms per
+  keystroke to save, depending on how the typing is shaped (short words
+  typed and deleted cost the most); the emulator, which does not count,
+  gave 3.7 to 4.3 ms. A fresh note's save stays under 0.4 ms whatever
+  it holds. The plan's rule (veto rows V2 and V8) accepts the cost when
+  the worst phone cell is at most 2 ms, and takes a cell within 30% of
+  the line as a stop too. A phone would have to be 3.2 times as fast as
+  the host to accept; no phone is. So the rule says stop without the
+  phone run, and the plan sends its question H1 to the maintainer: the
+  only fix that removes the cost changes what a device stores, and
+  ADR-0040 (revision 2026-09-26) says what that is. U017 asks the same
+  question for opening a note, and waits on B118.
+signals:
+  - rule-broken
+  - users-affected
+  - hard-to-undo
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - T085
+  - U017
+blocks:
+  - T085
+related:
+  - ADR-0040
+  - ADR-0016
+  - U017
+  - B109
+  - B118
+options:
+  - key: a
+    summary: >-
+      A journal beside the snapshot. Each keystroke appends its own
+      small delta to a per-note table in its own transaction, and the
+      note's row is folded and rewritten only when the note closes, when
+      a sync pass reads it, or when any other writer touches the row.
+      ADR-0040's sentence "what a device stores is the document's
+      snapshot of what applied" becomes "what a device stores is what
+      applied: the document's snapshot, and beside it the edits typed
+      since that snapshot was written". ADR-0016 stands, since every
+      keystroke is still committed. The journal is prepared as its own
+      task; T085 lands its measurement and records the decision in
+      storage.md.
+    gains: >-
+      A keystroke's save costs one small export and one insert, whatever
+      the note's history: the person never feels a long-edited note or a
+      note that came from the server. It is the shape U017 would need
+      too, so one decision covers both.
+    costs: >-
+      A second stored form of a note on the device, read through a fold
+      by every reader of the row. Its own preparation and execution,
+      touching the engine's store, seal and pass code B136 and B147 also
+      work in; B109's first plan put it at two to three days. A device
+      that crashes between an append and a fold loses nothing, but the
+      fold on open has to be right or the note is wrong.
+  - key: b
+    summary: >-
+      Accept the cost and write the figures down in storage.md, with the
+      typing shape that gives the worst case. Nothing else changes.
+    gains: >-
+      No storage change, no new task. The measurement lands and the
+      figures are re-taken when the note library or the row's form
+      changes.
+    costs: >-
+      On a second phone, where every note came from the server, and in
+      any note edited daily for two months, a keystroke's save takes two
+      to four times the 2 ms the plan allows, and grows until the
+      ninety-day trim. The character still appears at once; what comes
+      late is the save and any automatic rewrite ("* " to a bullet).
+      Google Keep shows no such slowdown.
+  - key: c
+    summary: >-
+      Write the row less often: save every n-th keystroke or after a
+      pause.
+    gains: >-
+      The cheapest change, in one place.
+    costs: >-
+      An edit stays only in memory between saves, which ADR-0016 forbids,
+      and Google Keep keeps what was typed when the app is killed.
+    why_not: >-
+      It breaks a written rule to save work the rule exists to protect.
+recommendation: a
+reviewers:
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
