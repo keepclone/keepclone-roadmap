@@ -271,3 +271,20 @@ stays three commits and `Closes T083` stays on the last.
   issues found. `fvm flutter test`: +2273, all passed
   (`T083-r1-test.txt`). That is 2270, plus the two rewritten tests,
   plus the `CreateNote` test.
+- 2026-10-11 review round 2 at be50edda: exit accept, 0 findings, 1 note (the hashtag test's labelsPut == 0 check cannot fail from the app's side), no RFC. The reviewer ran its own probes from slot agent3.
+
+## Second rebase onto main
+
+The three commits were rebased onto 061fb618 (main, with B049, B127
+and B177) with `git rebase 061fb618`. They stay as A, B and C, with
+`Closes T083` on C.
+
+- Conflicts: none. The lead expected one in `phase_route_test.dart`.
+  Git merged it without one: B049's and B177's changes there touch
+  other lines than phase C's two restated tests, `_openFromTheDrawer`
+  and `_HeldStart`.
+- New tip: 2dbd33b5 (A fb23bc61, B 571d976d, C 2dbd33b5).
+- `fvm dart format .`: 0 files changed.
+- `fvm flutter analyze`: No issues found.
+- `fvm flutter test`: +2281, all passed (`T083-rb2-test.txt`). That is
+  2273 plus the tests main gained.

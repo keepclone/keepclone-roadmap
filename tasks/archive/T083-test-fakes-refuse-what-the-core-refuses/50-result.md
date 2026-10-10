@@ -1,18 +1,18 @@
 # Result — T083
 
 All three phases are done (plan, "Phases"), on branch
-`test/T083-test-fakes-refuse-what-the-core-refuses`, tip be50edda,
-rebased onto main 52a4a96a with no conflict. Review round 1 is folded
+`test/T083-test-fakes-refuse-what-the-core-refuses`, tip 2dbd33b5,
+rebased onto main 061fb618 with no conflict. Review round 1 is folded
 into the phase C commit.
 
 ## Commits
 
 ```yaml
-5b194afa: "test(core): let the shared fake refuse a read no session
+fb23bc61: "test(core): let the shared fake refuse a read no session
   holds (phase A)"
-40a07017: "test(core): let the fakes fail and answer only as the core
+571d976d: "test(core): let the fakes fail and answer only as the core
   does (phase B)"
-be50edda: "test(core): let the held fakes answer in the order commands
+2dbd33b5: "test(core): let the held fakes answer in the order commands
   were sent (phase C)"; footer "Closes T083"; holds review round 1
 ```
 
@@ -92,6 +92,7 @@ repository (made on the task branch, one per phase).
 | C: before review | +2268, 0 red | 12 restated, 4 removed, 4 claims of the new order added |
 | after the rebase on 52a4a96a | +2270, 0 red | B226's tests added |
 | review round 1 | +2273, 0 red | 2 of the 4 removed tests rewritten for send order; the `CreateNote` session test |
+| after the rebase on 061fb618 | +2281, 0 red | the tests main gained (B049, B127, B177) |
 
 The phase A rule-alone run caveat: the copy-notice edits were saved
 while that run was going. They only move the same rule into the shared
@@ -266,10 +267,10 @@ phase C:
 ## Tests
 
 ```yaml
-fvm dart format .:      0 files changed, at be50edda
-fvm flutter analyze:    No issues found, at be50edda
-fvm flutter test:       +2273, All tests passed, at be50edda
-                        (T083-r1-test.txt)
+fvm dart format .:      0 files changed, at 2dbd33b5
+fvm flutter analyze:    No issues found, at 2dbd33b5
+fvm flutter test:       +2281, All tests passed, at 2dbd33b5
+                        (T083-rb2-test.txt)
 cargo fmt --check:      clean (phase A's core comment change)
 cargo clippy --all-targets -- -D warnings: clean, exit 0 (phase A)
 cargo test:             not run; the one core change is a comment
