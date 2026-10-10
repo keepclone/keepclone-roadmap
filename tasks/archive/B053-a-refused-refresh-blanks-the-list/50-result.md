@@ -2,7 +2,9 @@
 
 ## Commit
 
-Committed on `fix/B053-a-refused-refresh-blanks-the-list` as `eeeeff32`
+Committed on `fix/B053-a-refused-refresh-blanks-the-list` as `eeeeff32`,
+accepted as `d0b92e99` (the lead's rebase onto `d212fdda`, no conflict,
+one line rewrapped; the suite run again, 2185 passed)
 (base `4e846639`), with the lead's permission:
 
 ```text
