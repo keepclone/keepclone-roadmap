@@ -1,5 +1,5 @@
 id: RFC020
-title: "May a phone whose notes will not open offer Start over, which deletes its keys and, without a recovery kit or a second device, the account's notes with them?"
+title: "On a phone whose notes will not open, does Start over delete the keys with the database, or keep them so the notes come back without a recovery kit?"
 why: >-
   A phone whose notes database will not open shows "keepclone could
   not open its notes on this phone." and nothing the person can do
@@ -28,7 +28,7 @@ why: >-
 signals:
   - users-affected
   - hard-to-undo
-state: draft
+state: proposed
 tasks:
   - B176
 blocks:
@@ -66,7 +66,8 @@ options:
       address, which today lives only in the database, so the core
       keeps it in a third secure-store entry from enrolment on
       (removed at sign out) or the person types it again. The notes
-      sync down with nothing else; only the unsynced changes on this
+      sync down with nothing typed when the address is kept in the
+      secure store; only the unsynced changes on this
       phone are lost.
     gains: >-
       Nobody loses the account by tapping the button. It is what

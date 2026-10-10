@@ -1,4 +1,4 @@
-# May a phone whose notes will not open offer Start over, which deletes its keys and, without a recovery kit or a second device, the account's notes with them?
+# On a phone whose notes will not open, does Start over delete the keys with the database, or keep them so the notes come back without a recovery kit?
 
 # Background
 
