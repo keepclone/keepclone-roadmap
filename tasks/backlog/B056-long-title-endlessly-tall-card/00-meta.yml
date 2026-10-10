@@ -17,4 +17,4 @@ consistency: 8
 created: 2026-09-22
 ai_confidence: 3
 ai_confidence_reason: >-
-  Both cards and the identical comment were read at the line. What Keep actually does with a very long title has to be confirmed on a handset before a bound is chosen, which is the check this task starts with.
+  Grounded in the code and the docs, with every other question closed by a default listed as open to veto in 30-plan.md. What Keep shows for a very long title is unchecked, and bounding the title reverses ADR-0031's empirical claim r1 and F054's criterion; the maintainer's handset check, recorded in Context, would raise it to 4, and reading the veto table to 5.
