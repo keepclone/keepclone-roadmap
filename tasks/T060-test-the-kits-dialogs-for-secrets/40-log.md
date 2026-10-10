@@ -104,3 +104,4 @@ line of `50-result.md` instead of the Follow-up entry.
 
 Exit: back, for finding 1 only. Everything else is shown.
 - 2026-10-10 lead: review round 1 at d82d71d5, exit back, 1 minor (the drawer walk's tap on Account misses on the 800x600 test screen, so one existing scenario never reaches the account screen; on the base too; inside the Boundaries, the reviewer's trial fix scrolls to a hit-testable entry and asserts the screen). Folded in. No RFC. The reviewer ran the gates and three probes in its worktree.
+- 2026-10-10 executor: finding 1 folded in as the reviewer's trial fix (`_scrollTheDrawerTo` scrolls to `find.text(entry).hitTestable()`; the drawer walk expects `AccountScreen` after the tap), amended into the one commit, rebased onto `f7f7c30f` without conflict. New tip `be168c67`. analyze clean, format 0 changed, test 2194 passed; the "Account" hit-test warning that was in the full report at `d82d71d5` is gone.

@@ -3,7 +3,7 @@
 ## Commit
 
 Committed on `test/T060-test-the-kits-dialogs-for-secrets` as
-`d82d71d5`, parent `d0b92e99` (main), with the lead's permission:
+`be168c67`, parent `f7f7c30f` (main), with the lead's permission:
 
 ```text
 test(auth): walk the recovery kit's two dialogs for secrets
@@ -32,7 +32,12 @@ be made" is shown; it is closed and the list is walked once more.
 Before each walk, a check shows the dialog under walk is on screen.
 `_core()` gains `refusingTheKit`, which refuses `Command_RecoveryKit`
 alone. The header comment names both dialogs. `mobile/lib/` is
-unchanged; the existing scenarios are unchanged (V2).
+unchanged; the existing scenarios keep `kitSaved: true` and their
+walks (V2).
+
+Fixed in the file: the drawer walk now scrolls to a hit-testable entry
+and checks the account screen is open, so the tap on "Account" no
+longer misses in "the list on the open phase renders nothing either".
 
 ## Acceptance Criteria
 
@@ -64,16 +69,21 @@ fvm flutter analyze and fvm flutter test are clean:
   pass. See Tests.
 ```
 
-The other scenarios are unchanged in what they walk: `git diff
-d0b92e99 HEAD` shows only the header comment, the new scenario, the new
-parameter (default false) and its one branch in `_core()`, placed so no
-existing scenario reaches it.
+The other scenarios keep their walks: `git diff f7f7c30f HEAD` shows
+the header comment, the new scenario, the new parameter (default false)
+and its one branch in `_core()`, placed so no existing scenario reaches
+it, and the drawer-walk fix. With the fix, all three drawer walks reach
+the account screen; before it, the new
+`expect(find.byType(AccountScreen), findsOneWidget)` fails in "the list
+on the open phase renders nothing either" (reviewer's probe, round 1).
 
 ## Changes
 
 ```yaml
 mobile/test/auth/no_secret_is_rendered_test.dart:
-  the new scenario; refusingTheKit in _core(); the header comment
+  the new scenario; refusingTheKit in _core(); the header comment;
+  _scrollTheDrawerTo scrolls until the entry is hit-testable, and the
+  drawer walk checks the account screen is open after its tap
 ```
 
 ## Tests
@@ -81,8 +91,7 @@ mobile/test/auth/no_secret_is_rendered_test.dart:
 ```yaml
 fvm flutter analyze: No issues found
 fvm dart format .:   249 files, 0 changed
-fvm flutter test test/auth/no_secret_is_rendered_test.dart: 15 passed
-fvm flutter test:    2186 passed, 0 failed
+fvm flutter test:    2194 passed, 0 failed, at be168c67 on f7f7c30f
 ```
 
 Nothing ran on a phone or the emulator; the plan names no device step.
@@ -95,14 +104,7 @@ only, and stays as it is.
 
 ## Follow-up
 
-- In "the list on the open phase renders nothing either", the drawer
-  walk's tap on "Account" lands at y=600 on an 800x600 test screen and
-  misses (flutter_test prints a hit-test warning; the test passes). The
-  account screen is not opened from the drawer in that scenario. Same
-  on the base `d0b92e99`. Not fixed: it changes what an existing
-  scenario walks, which the plan's V2 and checklist keep unchanged.
-  The account screen itself is walked by its own scenarios. A test
-  task for the lead to place.
+None.
 
 ## Noticed
 
