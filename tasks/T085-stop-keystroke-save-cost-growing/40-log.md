@@ -288,3 +288,4 @@ Checks: fmt clean; clippy clean; `cargo test --no-fail-fast` 1,777
 passed, 0 failed, 60 ignored, 101 suites; the whole keystroke row 16
 passed in 351 s; the new test 20 of 20 passed; T115's three awk lines
 print nothing. The emulator was not used this round.
+- 2026-10-10 lead: executor round 2 at 1a4ab937 (V8 built, rebased onto 7d715283). Executor words: "V2 reads words of 1, about 4.5 ms on the host ... To accept, a phone would need at most 1.4 ms, about 3.2 times as fast as this host." Lead: no phone is, so V2 says stop without the phone run, and H1 goes to the maintainer as RFC017, which blocks T085. The task holds at review until the answer; the phone commands stay in 50-result.md for whoever wants the figure.
