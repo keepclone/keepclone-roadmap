@@ -1,17 +1,37 @@
 id: T118
-title: "Measure whether downloading a large picture makes a keystroke's save late"
+title: "Measure whether a picture's download makes a keystroke's save late"
 status: backlog
-epic:
+epic: E07
 milestone:
-abstract:
-components: []
+abstract: >-
+  When a picture arrives from another device, the core stores its bytes in
+  one database step, and a keystroke typed meanwhile is saved only after
+  that step ends. A step that writes more than 4 MiB also pays SQLite's
+  automatic checkpoint (copying its write log into the database) inside
+  it: about 3 to 9 ms per MiB by one probe by hand on a laptop, so about
+  50 to 90 ms for one picture at the 10 MiB cap, over the 50 ms a
+  keystroke's save may wait; that was seen when sync copies a note, and is
+  unmeasured for downloads, which happen far more often (every picture
+  another device adds). This task measures the download step and decides:
+  raise SQLite's threshold, empty the log between steps, or accept the
+  cost.
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 5
+ease: 6
+ICE: 120
+evidence_confidence: 5
+consistency: 8
+derives_from:
+  - ADR-0016
+  - ADR-0038
 created: 2026-10-10
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The mechanism is shown by T055's fork arm and two probes by hand; the
+  download case is inferred from transfer.rs and pass.rs, not run. The
+  measurement decides which of three outcomes this is, and a change to
+  the threshold or the emptying edits ADR-0016; the measurement and the
+  maintainer's choice would raise it.

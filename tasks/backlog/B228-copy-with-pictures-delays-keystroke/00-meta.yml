@@ -1,17 +1,36 @@
 id: B228
 title: "Stop a note's copy with pictures making the next keystroke's save late"
 status: backlog
-epic:
+epic: E07
 milestone:
-abstract:
-components: []
+abstract: >-
+  When sync turns one note into two (a phone back online after a very
+  long time, or a note deleted for good elsewhere while this device still
+  owed it an edit), the copy's pictures are encrypted again in one
+  database step, and a keystroke typed meanwhile is saved only after that
+  step ends. On a laptop that step grows by 181 to 264 ms with four 3 MiB
+  photos, 145 to 229 ms with one picture at the 10 MiB cap and 658 to
+  849 ms with four at the cap, against a bar of 50 ms; a phone is slower.
+  The character still appears at once, but its save and any automatic
+  change such as "* " turning into "• " come that late, and lifting it
+  means splitting the work across steps, which gives up making the copy
+  in one transaction.
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 6
+ease: 3
+ICE: 54
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0014
+  - ADR-0038
 created: 2026-10-10
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Figures measured three times in T055 and read against fork.rs, pass.rs,
+  ADR-0014 and ADR-0038; open questions 1 to 3 (split or accept, what
+  replaces the one transaction, how a picture at the cap gets under 50
+  ms) can move the shape. The maintainer answering them would raise it.
