@@ -1,6 +1,6 @@
 id: U015
 title: "Make a sync that keeps failing turn amber after a day and red after a week, and say what is at risk"
-status: ready
+status: review
 epic: E01
 milestone: v2.1
 abstract: >-
