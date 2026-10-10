@@ -1,6 +1,6 @@
 id: F154
 title: "Keep a log on the phone the person can read and share from Settings"
-status: backlog
+status: ready
 epic: E04
 milestone: v2.1
 abstract: >-
@@ -18,17 +18,16 @@ components:
 depends_on: []
 impact: 6
 confidence: 7
-ease: 5
-ICE: 210
+ease: 4
+ICE: 168
 evidence_confidence: 8
 consistency: 8
 derives_from:
   - ADR-0001
   - ADR-0032
 created: 2026-10-10
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  The request and its reference implementation (that app's, Dart only) are
-  clear, but how the core's failures reach the log is open and moves the
-  scope: the core has no logging today. Settling that, the retention
-  limits and how the log leaves the phone would raise it.
+  Prepared against main 6f0ea8a6: every open question closed by a
+  default in 30-plan.md's "Open to veto" (V1-V13), none breaking an ADR.
+  The lead reading that table raises it to 5.

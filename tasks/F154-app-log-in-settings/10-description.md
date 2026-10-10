@@ -43,35 +43,39 @@ That app uses `package:logger`; this app uses `package:logging`. The
 shape carries over, the package does not.
 
 Google Keep, from memory and not checked on a device: no log a person
-can open. Its "Send feedback" can attach system logs, sent to Google.
-This app has no such channel, so the log has to reach the person.
+can open. Its "Help & feedback", in the drawer, can attach system logs
+to a feedback message, sent to Google. This app has no such channel, so
+the log has to reach the person. Android apps that sync with a server
+the person chose do it this way, also from memory: DAVx⁵ has a
+debug-info screen and a verbose-logging switch, and shares the text
+through Android's share sheet; Signal shows its debug log before the
+person sends it.
 
-Why now: RFC013 option a has the sync screen say "report it" for a
-failure only the server's operator can fix. Without a log that report
-has no details. The log is also needed on its own, to look into any
-problem on a phone.
+Why now: RFC013 option a has the sync screen say "report it to whoever
+runs your server" for a failure the person cannot fix. Without a log
+that report has no details. The log is also needed on its own, to look
+into any problem on a phone.
 
-# Open questions
+Decided (2026-10-10, preparation, open to the lead's veto in
+`30-plan.md`):
 
-1. **How the core's failures reach the log.** The core would need a
-   logging facade (`log` or `tracing`) and a way to hand records to the
-   shell over the binding, or it writes its own file beside the
-   shell's. One file read by one viewer is simpler for the person; how
-   records cross the binding is the core's design. This moves the
-   scope most.
-2. **How the log leaves the phone.** Share it as a file through
-   Android's share sheet, copy it to the clipboard, or both. Copying
-   puts the whole log in clipboard history (compare B059).
-3. **The default level in a release build**, and whether the person's
-   choice is kept per device (like the theme, in device preferences) —
-   it is a device setting, not an account one.
-4. **Limits.** Whether that app's 5 MB and 7 days fit a phone that syncs
-   every few seconds while open: a line per pass at debug fills a file
-   quickly.
-5. **What a line may name beyond the existing privacy rule:** the
-   server's address, record ids and HTTP status codes are useful in a
-   report. Record ids are not content (`sync_words.dart` already shows
-   their head), but the list should be written down once.
+1. **The core says what it logs, as an event.** A new `CoreEvent`
+   carries a level and a line; the shell writes it into the same log
+   as its own records. No logging crate in the core and no second file.
+   The core decides which sync endings are worth a line, because that
+   rule is the same on every platform (P001).
+2. **The log leaves the phone as a text file through Android's share
+   sheet.** No clipboard copy of the whole log.
+3. **The default level is "Information"**, in release and debug alike;
+   the choice is this device's, kept like the theme.
+4. **Limits: 5 MB and 30 days.** A failure that repeats on every pass
+   is one line when it starts and one when it ends, not a line per
+   pass. 30 days, not 7, because RFC013 turns the icon red after a week,
+   and the line that says what started it must still be there then.
+5. **What a line may carry is written down once**, in `30-plan.md` and
+   in the docs the plan names: status codes, error kinds, counts,
+   record ids, versions. Never note content, label or device names, the
+   server's address, or secrets.
 
 # Goal
 
@@ -85,14 +89,17 @@ detail to tell them apart, and no note content.
 - Settings has an entry that opens the log, newest record first.
 - The person can choose the level the log records; the choice survives
   a restart.
-- A push answered 5xx, a push answered 429 and a storage error in the
-  core each appear in the log with what tells them apart (the status
-  code, the error kind).
-- The person can share the log off the phone and can clear it.
-- The log stays within a fixed size and age.
-- No line carries note text, a title, a label name, key material, a
-  recovery phrase or a device token; a test holds this for the core's
-  sync failures.
+- A push answered 5xx, a push answered 429, a status this build does
+  not read and a storage error in the core each appear in the log with
+  what tells them apart (the status code, the error kind).
+- A failure that repeats on every pass appears once when it starts, and
+  once more when it ends, with how many passes it lasted.
+- The person can share the log off the phone as a text file, and can
+  clear it.
+- The log stays within 5 MB and 30 days.
+- No line carries note text, a title, a label name, a device name, the
+  server's address, key material, a recovery phrase or a device token;
+  a test holds this for the core's sync failures.
 
 # Evidence
 
