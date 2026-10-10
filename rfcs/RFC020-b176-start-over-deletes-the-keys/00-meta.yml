@@ -83,7 +83,10 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: reject
+    date: 2026-10-10
+    comment: |
+      Under a, a person with no recovery kit and no second device loses every note on a confirmed tap, also when the cause is a core crash or failed migration that an app update would cure (the shared sentence covers Stopped and CannotOpen, not only a corrupt file). Under b only the unsynced changes go, as with Google Keep after Clear storage.
   - perspective: engineering
     kind: agent
     role: optional
