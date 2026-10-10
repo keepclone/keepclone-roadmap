@@ -142,7 +142,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-10
+    comment: |
+      d is about a's size and far below c's (no Http port change, no resolver), though not the cheapest: b is. It holds P001 only if the core owns the rule: enrol, restore_keys and create_account take the person's confirmation and refuse http:// without it, and the core's client stops following an https:// to http:// redirect, which reqwest 0.13.5 does today and replays the API-key body on a 307.
     history:
     - verdict: accept
       option: c

@@ -304,3 +304,109 @@ the field:
     silently; if it fails, the sentence names http:// as the other
     thing to try
 ```
+
+### engineering (agent) 2026-10-10
+
+1. Records, all options: a new ADR that refines ADR-0042 (whose
+   "Plain http://" section says whether the product offers http://
+   "is a separate decision this record does not take") and derives
+   from ADR-0001; `doc/security.md` gains a network adversary. No wire
+   or schema contract changes under any option.
+   - d: core `application` (`enrolment.rs`: `enrol`, `restore_keys`,
+     `create_account` take the person's confirmation; see 2), core
+     `sync` (`http/native.rs`: the redirect policy, below),
+     `bindings-flutter`, mobile `auth` (`connect_screen.dart`: the
+     warning, the checkbox, the (i); `server_address.dart` goes away).
+     No `Http` port change, no resolver check.
+   - The ADR must say why d's checkbox is not the in-app waiver
+     ADR-0042 forbids ("no in-app 'trust this certificate anyway'"):
+     that waiver lets an attacker downgrade a person who typed
+     https://; d's checkbox applies only to an address the person
+     typed as http:// themselves, and never to an https:// one. That
+     holds only if the core never moves an https:// request to
+     http://. Today it can: `client_with` in `native.rs` leaves
+     reqwest 0.13.5 on its default `Policy::limited(10)`, which
+     follows a redirect from https:// to http://. reqwest drops the
+     `Authorization` header on a change of scheme, but replays the
+     body on a 307 or 308, and `POST /auth/enrol` carries the API key
+     in its body (`EnrolBody`). Checked in reqwest's `redirect.rs`.
+   - The sovereignty argument d rests on ("explain, do not refuse")
+     is not a recorded principle. The ADR either carries it as its own
+     rationale or a principle is written first; that is the
+     maintainer's call, not this review's.
+2. Is d's rule the core's? P001's test: would it be the same on every
+   platform? "A credential goes to an http:// address only after the
+   person confirmed" is the same everywhere, so the rule is the
+   core's; the checkbox, its words and the (i) are the shell's. As
+   the RFC words it ("mostly shell work"), d would leave the rule in
+   Dart: the shell disables the button and the core sends whatever
+   it is given, as it does today. That is a rule in a shell. The
+   cheap core half:
+   - the commands that send a credential or receive one (`enrol`,
+     `restore_keys`, `create_account`) take an explicit confirmation
+     value, and refuse an http:// address without it before any
+     request is made, with one typed `EnrolmentError` case. A shell
+     built right never sees that case; a shell that forgets the
+     checkbox fails its first test instead of sending a key in clear.
+   - the verdict on typed text (empty, unusable, https, http) and
+     B046's completion of a bare name to https:// sit in the core,
+     so `server_address.dart`, today "a named exception to 'no rule
+     in Dart'", is deleted rather than reduced.
+   - the core does not store the confirmation. The saved base URL's
+     scheme already says whether the link is encrypted, if a later
+     screen wants to show it.
+   d also closes c's browser gap: the rule reads only the typed
+   scheme, which every shell has, and a browser served over https://
+   refuses http:// requests by itself (mixed content).
+3. Is d the cheapest? No: b is (words only). d is about a's size and
+   well under c's.
+   - d adds one `EnrolmentError` case, one argument on three
+     commands and the bridge regeneration they force, one redirect
+     policy in `client_with`, and in the shell a checkbox, an (i)
+     sheet and new words. It removes `isLocalHost` and its v4/v6
+     helpers, and the second definition of "private" with them: d
+     has no "private" concept at all.
+   - c's ripple through the `Http` port (a new `Unreachable`
+     variant, every match on it, a filtering resolver, a second
+     client) does not happen. The RFC's "no new core failure type"
+     holds for the port; it does not hold for enrolment if the rule
+     is placed as in 2, and it should be.
+   - No new dependency, no new crate, no large file.
+4. Tests that fail if d is built wrong, all on the host:
+   - core, with the fake `Http`: `enrol`, `restore_keys` and
+     `create_account` on an http:// address with no confirmation
+     are refused and the fake saw no request; with it they proceed;
+     an https:// address needs none.
+   - core: a table test of the address verdict and the completion
+     (bare name, IP literal with port, https, http, unusable).
+   - `native.rs`: a redirect from https:// to http:// is not
+     followed. A local TLS server is not in the test support today
+     (`request_bounds.rs` uses plain `TcpListener`), so the decision
+     is a named function tested directly; or the client follows no
+     redirect at all (`Policy::none()`, the API never redirects),
+     which the existing plain-TCP harness can show: a 307 to a second
+     listener reaches nothing there. The second is simpler; its cost
+     is that an http:// address a proxy moves to https:// shows as an
+     unexpected answer instead of joining.
+   - mobile widget tests with `FakeCoreClient`: the join stays
+     disabled until the box is ticked, the box unticks when the
+     address changes, and the confirmation crosses with the command.
+   - Not on the host: nothing d-specific. The `.local` question c
+     raised does not arise, since d never resolves.
+5. To document:
+   - the ADR: why the line is the scheme and the person's
+     confirmation rather than the kind of network, why this is not
+     ADR-0042's forbidden waiver, and the roaming and same-LAN cases
+     as costs accepted.
+   - `doc/security.md`: the network adversary, and that a token
+     holder can fetch the wrapped keyring and guess a weak passphrase
+     offline, so "cannot read a note" holds only for a strong
+     passphrase or none.
+   - a trap on `native.rs`: the client never follows a redirect from
+     https:// to http://, because reqwest's default does and replays
+     a 307's body, which holds the API key at enrolment.
+   - `server_address.dart` and its "named exception" header go; no
+     doc points at it afterwards (grep the mobile docs).
+   Going back is cheap, and nothing has shipped: d to a refuses
+   http:// where the confirmation is checked; d to c adds c's whole
+   resolver half; d to b drops the checkbox and the argument.
