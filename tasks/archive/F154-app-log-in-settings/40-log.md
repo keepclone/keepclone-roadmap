@@ -282,3 +282,42 @@ only, the emulator's ABI). Own stack `keepclone-f154r` on `:8154`,
   the lead's (V9); not touched.
 - No screen changed: no new frames.
 - 2026-10-10 lead: review round 1 at fc9352ec, exit back, 3 findings (medium, privacy and the mobile logging rule: CoreRefused's text prints every field of the failure, so a label's name can reach the shared file while two docs say a refusal names only its case; low: the share sheet is refused the file link, no preview, cured by a ClipData on the intent; low: Clear leaves the last shared copy under cache/shared_log/) plus a nit (the startup line is kept before the level is read). No RFC. The reviewer ran every gate, five privacy mutations and the device step on the emulator with its own stack. Main moved to be168c67 (T059 edits main.dart too): the branch rebases.
+
+## 2026-10-10 — reviewer, round 2
+
+Read at `f221a5ac` (on `be168c67`); `git diff fc9352ec f221a5ac` read
+for the fixes only. Exit: **accept**.
+
+- Finding 1 closed: `CoreRefused.toString` prints the case only.
+  Mutation (back to `'CoreRefused($failure)'`): "a refusal names its
+  case and none of what it carries" and "a refusal that carries a label
+  name is kept without it" both fail; restored. The docs
+  (`mobile/CLAUDE.md`, `log.md`) now say what the code does. Noticed:
+  shell lines that log a refusal (`sync_clock.dart`, `blob_image.dart`)
+  lose the failure's fields, a status code among them; the core's own
+  lines still carry the status, so a report keeps it.
+- Finding 2 closed: on the emulator a share logs 0 "Permission Denial"
+  lines (6 before). The sheet looks as before: "Sharing 1 file",
+  `keepclone-log.txt` with a plain file icon; this chooser draws no
+  thumbnail for a text file.
+- Finding 3 closed: after Clear, `run-as … ls -l cache/shared_log` →
+  `total 0`, and `app_log.jsonl` is 0 bytes.
+- Nit closed: with Off chosen and the app force-stopped and started,
+  logcat has the startup line and two core lines, and `app_log.jsonl`
+  stays 0 bytes.
+- Gates: `cargo test --no-fail-fast` 102 result lines, 1830 passed,
+  0 failed, 60 ignored; `fvm flutter test` 2226 passed; codegen twice,
+  hash diff 0 lines, `git status` clean.
+- Device: debug APK of `f221a5ac`, its x86_64 core packed by `cargo
+  ndk`; own stack `keepclone-f154r` on `:8154`, now `down -v`. On the
+  first launch the old account's token met the fresh stack, and the log
+  kept `WARNING core: Notes sync: the server no longer accepts this
+  device: signed out (after 250 passes …)`. A new account was created to
+  reach Settings.
+- Emulator left: this build, signed in to an account on the `:8154`
+  stack, which is gone (reads "could not be reached"); log level
+  Information; `:8154` reverse removed, `tcp:8080` reverse in place,
+  Wi-Fi on.
+- 2026-10-10 lead: review round 2 at f221a5ac, exit accept, 0 findings (noticed: shell lines that log a refusal leave out its details; the core's lines carry the status). The reviewer re-ran the suites, the hash check, its privacy mutation and the share on the emulator. Main moved to 02de26ec (B054, B205): rebase onto that hash and every gate again; a conflict gets the reviewer's look.
+- 2026-10-10 executor: rebased onto `02de26ec`, no conflict; new tip `1b1a9d03` (the same change as `f221a5ac`, no edit). Gates at the tip: core fmt and clippy clean; `cargo test --no-fail-fast` 1830 passed, 0 failed, 60 ignored (102 result lines); bindings regenerated twice, md5 diff 0 lines, git status clean; `cargo build -p keepclone-flutter` ok; mobile format 263 files 0 changed, analyze clean, `fvm flutter test` 2237 passed; `cairn arch check` no findings.
+- 2026-10-10 lead: rebased onto 02de26ec, no conflict, every gate run again at 1b1a9d03; accepted. The result's Device check matches the reviewer's round 2 log (0 permission denials on share, cache emptied on Clear). The maintainer's own share to a mail app is still open: the emulator has none. Frames under artifacts-fc9352ec/ (no screen changed since) open to veto on V1 to V13.

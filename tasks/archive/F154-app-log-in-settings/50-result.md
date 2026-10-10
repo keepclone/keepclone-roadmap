@@ -1,8 +1,9 @@
 # Result — F154: a log on the phone, read and shared from Settings
 
-Branch `feat/F154-app-log-in-settings`, one commit `f221a5ac` on main
-`be168c67` (round 1's fixes folded into the commit reviewed as
-`fc9352ec`, rebased from `a97739c6`), committed in the slot under the
+Branch `feat/F154-app-log-in-settings`, one commit `1b1a9d03` on main
+`02de26ec` — the change accepted in round 2 as `f221a5ac`, rebased
+with no conflict and no edit (round 1's fixes are folded into the
+commit first reviewed as `fc9352ec`) — committed in the slot under the
 lead's brief. The brief took
 over: the status commands (`roady task start` / `review` not run), the
 store commit (nothing committed in the store), and the commit itself
@@ -123,7 +124,7 @@ mobile/android/...: LogShare.kt (link also as the intent's ClipData), MainActivi
 
 ## Tests
 
-At `f221a5ac` (on `be168c67`):
+At `1b1a9d03` (on `02de26ec`):
 
 ```yaml
 core:
@@ -133,7 +134,8 @@ core:
     result lines); new: application_log.rs 8, pass_log.rs 6
   cargo build -p keepclone-flutter: ok
   wasm row: cargo build and cargo clippy -D warnings --target
-    wasm32-unknown-unknown -p keepclone-wasm, both exit 0
+    wasm32-unknown-unknown -p keepclone-wasm, both exit 0 (at
+    f221a5ac; main's move since touched no core file)
 bindings:
   flutter_rust_bridge_codegen generate: run twice; md5 of 9 files,
     diff 0 lines; git status clean after both
@@ -142,10 +144,10 @@ bindings:
   cd mobile/packages/keepclone_core && fvm flutter test: 20 passed
     (round 0; the core did not change in round 1)
 mobile:
-  fvm dart format .: 262 files, 0 changed
+  fvm dart format .: 263 files, 0 changed
   fvm flutter analyze: No issues found
-  fvm flutter test: 2226 passed, 0 failed
-  fvm flutter build apk --debug: built (LogShare.kt compiles); round 0's
+  fvm flutter test: 2237 passed, 0 failed
+  fvm flutter build apk --debug: built at f221a5ac (LogShare.kt compiles); round 0's
     aapt dump showed the FileProvider, authority
     dev.keepclone.keepclone.logshare
 cairn arch check: no findings
@@ -162,7 +164,7 @@ a marker.
 From a widget test (pinned Flutter's Roboto and Material Icons, phone
 1080×2340 at 2.625), in `artifacts-fc9352ec/` in this task's
 directory (ignored by the task's `.gitignore`). Round 1 changed no
-screen, so they stand for `f221a5ac`:
+screen, so they stand for `1b1a9d03`:
 
 ```text
 settings-help-row-light.png  settings-help-row-dark.png
@@ -176,9 +178,10 @@ log-empty.png                log-screen-font-2x.png
 Not run by the executor: the lead holds the emulator. The round 1
 reviewer ran these at `fc9352ec` (40-log.md, "Device check"): the
 screen, the level surviving a restart, a 503 run as two lines, and the
-share reaching Messages. Open at `f221a5ac`: the share sheet with no
-"Permission Denial" lines and a preview (the ClipData fix), and Clear
-leaving no `cache/shared_log/keepclone-log.txt`. The steps, against a
+share reaching Messages. The round 2 reviewer ran the share again on
+the emulator at `f221a5ac`, the change `1b1a9d03` carries unedited
+(40-log.md, round 2: the ClipData fix and Clear removing
+`cache/shared_log/keepclone-log.txt`). The steps, against a
 packed library (`cargo ndk` row, then `fvm flutter build apk --debug`):
 
 1. Settings → App log: the screen opens, newest first.
