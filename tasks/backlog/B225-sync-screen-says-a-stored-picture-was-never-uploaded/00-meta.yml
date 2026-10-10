@@ -1,17 +1,34 @@
 id: B225
 title: "Stop the sync screen saying a picture was never uploaded once it is on the server"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E01
+milestone: v2.1
+abstract: >-
+  The sync screen tells a person that a picture "was not uploaded by the
+  device that added it" and that deleting it is the way out, on the
+  strength of the server's answer the last time this phone asked, which
+  can be minutes old. Example: the laptop's picture reaches the server a
+  minute after the phone was told "not stored"; the phone keeps saying it
+  was never uploaded until it asks again, up to four minutes later, or
+  for as long as its own uploads go first (B165). A person who believes
+  it deletes a picture that is safe on the server.
+components:
+  - core
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 7
+ease: 6
+ICE: 252
+evidence_confidence: 7
+consistency: 7
 created: 2026-10-10
-ai_confidence:
-ai_confidence_reason:
+derives_from:
+  - ADR-0014
+  - ADR-0032
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from reading engine.rs, sync_words.dart and attachments.md, not
+  run. The shape of the fix is open: ask again before saying it, or say
+  only what the phone knows; the second changes words RFC008 approved,
+  which may need the maintainer. Settling that makes it a 4.
