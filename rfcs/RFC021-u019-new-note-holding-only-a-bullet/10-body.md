@@ -40,6 +40,9 @@ plain note, star:
 plain note, dash:
   do:   the same with a dash and a space: "- ". Press back.
   look: the same two things.
+plain note, number:
+  do:   the same with "1. " (one, dot, space). Press back.
+  look: the same two things.
 list note, one empty item:
   do:   tap the new-list button (the checkbox icon). Leave the one
         empty item as it is. Press back.
@@ -57,8 +60,9 @@ Keep, plain note          work
   discarded               yes/no on the note the shell already reads
                           on the way out; the shell's discard asks it
                           instead of trimming. One message field, one
-                          binding regeneration, about sixteen Dart
-                          test files. Needs a build slot.
+                          binding regeneration, the Dart test files
+                          that build a note (about six). Needs a build
+                          slot.
 one kept, one discarded   as above, counting only the marker Keep
                           discards.
 
@@ -74,9 +78,9 @@ The preparer's expectation, not a check: Keep keeps the plain note
 list. The defaults for each outcome are in U019's plan, "Defaults,
 open to veto".
 
-Record the outcomes in the verdict's comment: three words are enough
+Record the outcomes in the verdict's comment: four words are enough
 (star: kept or discarded, and whether it became a dot; dash: kept or
-discarded; list: kept or discarded). The lead writes them into U019
+discarded; number: kept or discarded; list: kept or discarded). The lead writes them into U019
 and sets its goal.
 
 # Reviews

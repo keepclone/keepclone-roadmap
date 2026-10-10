@@ -13,12 +13,12 @@ why: >-
   outcomes lead to different work: keeping the rule is a doc pass with
   no code; discarding the note needs the core to say when a note is
   blank, a field on the note the shell reads, a binding regeneration
-  and about sixteen Dart test files. Nothing in the repository records
-  what Keep does with a typed "* " or "- ", or with a list note of one
-  empty item. Only the maintainer, with Keep on a phone, can look.
+  and the Dart test files that build a note. Nothing in the repository
+  records what Keep does with a typed "* ", "- " or "1. ", or with a
+  list note of one empty item. Only the maintainer, with Keep on a phone, can look.
 signals:
   - direction
-state: draft
+state: proposed
 tasks:
   - U019
 blocks:
