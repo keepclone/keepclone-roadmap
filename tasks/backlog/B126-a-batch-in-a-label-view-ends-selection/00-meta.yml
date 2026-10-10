@@ -7,7 +7,8 @@ abstract: >-
   After Archive or Unarchive on selected notes in a label's view, selection mode stays on with every note still selected: the notes stay in that view, moving between its sections, and the app ends selection only when the selected notes leave the view. Where the notes leave, the same action ends selection mode, as Keep does on its main list; whether Keep's label view does too is unchecked.
 components:
   - mobile
-depends_on: []
+depends_on:
+  - T061
 impact: 4
 confidence: 6
 ease: 7
@@ -15,6 +16,6 @@ ICE: 168
 evidence_confidence: 8
 consistency: 6
 created: 2026-09-25
-ai_confidence: 2
+ai_confidence: 3
 ai_confidence_reason: >-
-  The mechanism was read at 0cddf6b (_redraw's keepOnly, _archiveSelection, the label-view test that stops short of the selection); Keep's behaviour in a label view is unverified, and whether pin and colour, which keep the selection in every view today, are in scope is open. Keep observed on a device, and the scope answered, raise it.
+  Grounded at 7a590648 and against T061's plan; scope, mixed selection and B057 closed by defaults open to veto. Keep's label view after Archive is still unobserved, and a "stays" answer flips the Goal; the maintainer's Keep check and the veto table read raise it.

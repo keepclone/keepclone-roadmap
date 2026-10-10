@@ -50,12 +50,33 @@ during a batch re-opening the selection, a refused colour narrowing
 it, an early drawer tap); a fix here that clears the selection on a
 clean run must not undo `B057`'s answers. Neither waits on the other.
 
-## Open questions
+Decided, each a default open to veto (`30-plan.md`, "Open to veto"):
 
-- Keep's label view after Archive: does the mode end?
-- Scope: Archive and Unarchive only, or every batch that leaves the
-  notes in view (pin; colour with the sheet open is its own case).
+- Keep's label view after Archive: planned on the likely answer, that
+  the mode ends. Only the maintainer can check it, on a phone (below).
+- Scope: Archive and Unarchive only. Pin and colour keep the selection,
+  as now, and a test pins that.
 - A partly refused run keeps holding the refused notes, as now.
+- A selection the person changed while the run was out stands, as
+  `B057` decided for every run.
+
+## The Keep check (the maintainer, on a phone, one minute)
+
+```yaml
+do:
+  - in Google Keep, give two notes one label; archive one of them
+  - open that label from the drawer
+  - long-press the live note, then menu (three dots) -> Archive
+look at: the top bar right after the tap
+outcomes:
+  ends:  the bar shows the label's name again, nothing selected.
+         The plan is written for this one.
+  stays: the bar still counts a selected note. Then the Goal flips:
+         no code change, one test that pins the selection staying,
+         and the docs keep their sentence.
+also, while there (feeds another task, not this one):
+  - select the archived note and tap the pin: does the mode end?
+```
 
 # Goal
 
@@ -65,12 +86,14 @@ the same action does where the notes leave the view.
 # Acceptance Criteria
 
 - In a label's view, a clean `Archive` or `Unarchive` over a selection
-  ends selection mode; the undo still acts on exactly the notes it
-  changed.
+  ends selection mode, a mixed selection's included; the undo still
+  acts on exactly the notes it changed.
 - A partly refused run still leaves the selection holding the refused
   notes and says so.
-- The decision on pin and colour is recorded in the task, and tests
-  pin whichever behaviour is chosen.
+- A selection the person changed while the run was out is the one left
+  when it ends.
+- The decision on pin and colour is recorded in the task (they keep
+  the selection), and tests pin it.
 - A widget test per case, seen red first.
 - `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean.
 
