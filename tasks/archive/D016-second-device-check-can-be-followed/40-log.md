@@ -98,3 +98,20 @@
     lead commits it.
   - Folded into the one commit and rebased onto a97739c6 with no
     conflict. No device run: the row's words changed, not its steps.
+- 2026-10-10 reviewer, review round 2: exit accept, at 675bb40e.
+  `git diff b6d3af49 675bb40e` on the row, the slice page and the
+  program shows nits 1 to 3 closed: line 955 wrapped, no prose line in
+  the row over 80; step 6 passes `'hello '` and step 7 says
+  `hello milk`; the row says a run with both or neither variable stops
+  before the server, which holds since `which_note` runs before Enrol.
+  The program and the slice page did not change. Nit 5: T097 cites
+  `second_device.rs` at 675bb40e. `cargo fmt --check` clean. Nit 4
+  stays, as the lead decided.
+- 2026-10-10 lead: review round 2 at 675bb40e, exit accept, 0 findings. No RFC. Main moved to 4e846639 (B052, shell only): rebase onto that hash and the suites again, no new review.
+- 2026-10-10 executor: rebased onto 4e846639 with no conflict; tip
+  25aa3341. `cargo fmt --check` clean, `cargo clippy --all-targets --
+  -D warnings` clean, `cargo test --no-fail-fast` 1816 passed, 0
+  failed, 60 ignored (101 suites), `cairn arch check` no findings. The
+  line numbers T097 cites are unchanged, since 4e846639 touched no file
+  of this commit.
+- 2026-10-10 lead: rebased onto 4e846639, no conflict, suites run again at 25aa3341; accepted. The emulator holds the release build of b6d3af49's tree, signed in to an account on a stack that is gone (keepclone-d016r), notes "Tomatoes" twice (one archived), Wi-Fi on, adb reverse in place.

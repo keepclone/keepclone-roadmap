@@ -3,7 +3,7 @@
 ## Commit
 
 Committed on `doc/D016-second-device-check-can-be-followed` in the
-agent3 slot, `675bb40e`, on `a97739c6` (the lead gave permission to
+agent3 slot, `25aa3341`, on `4e846639` (the lead gave permission to
 commit; not pushed). The review round's doc fixes are folded into this
 one commit:
 
@@ -69,7 +69,7 @@ store; the lead does both.
 | --- | --- |
 | `cd core && cargo fmt --check` | clean |
 | `cd core && cargo clippy --all-targets -- -D warnings` | clean |
-| `cd core && cargo test --no-fail-fast` | at `675bb40e` (on `a97739c6`): 1816 passed, 0 failed, 60 ignored, 101 suites; at `b6d3af49`: 1793 passed |
+| `cd core && cargo test --no-fail-fast` | at `25aa3341` (on `4e846639`): 1816 passed, 0 failed, 60 ignored, 101 suites; at `b6d3af49`: 1793 passed |
 | `cd core && cargo build --release -p keepclone-flutter --lib --examples` | built |
 | `cd mobile && fvm flutter test tool/measure`, release library, `KEEPCLONE_SERVER_URL=http://localhost:8116` | 5 passed |
 | `cairn arch check` | exit 0 |
