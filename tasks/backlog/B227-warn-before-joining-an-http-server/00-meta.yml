@@ -1,17 +1,30 @@
 id: B227
 title: "Warn before joining a plain http:// server, and join only once the person ticks the box"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E03
+milestone: v2.1
+abstract: >-
+  A person who types a plain http:// server address sees at most one line
+  under the field and joins with no further step, though anyone on the
+  network can then take the device's key and delete every note on every
+  device, for good. ADR-0044 says http:// joins only once the person ticks
+  a box beside an always-visible warning that names that consequence, with
+  an (i) that explains the risk, when http:// is still reasonable and how
+  to get https:// at home; https:// keeps joining with no warning.
+components:
+  - mobile
+  - backend
+depends_on:
+  - B226
+impact: 6
+confidence: 7
+ease: 5
+ICE: 210
+evidence_confidence: 9
+consistency: 6
+derives_from:
+  - ADR-0044
 created: 2026-10-10
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Filed from a settled decision (ADR-0044, RFC014 option d) with the screen read at 6f0ea8a6. The words of the warning, the checkbox and the (i) are drafted in RFC014 but not yet shown to the maintainer on the screen, and the field's hint text is open; a rendered draft the maintainer has seen would raise it to 4.
