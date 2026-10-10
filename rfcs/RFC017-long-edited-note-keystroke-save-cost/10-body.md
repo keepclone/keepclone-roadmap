@@ -86,3 +86,60 @@ accepted reason with a trap, as its plan's row V5 says; c is not
 taken.
 
 # Reviews
+
+### user (agent) 2026-10-10
+
+1. **What the person sees.** Under a: nothing changes on screen; a
+   long-kept note saves as fast as a new one. Under b: nothing on
+   screen either. The editor draws each character without waiting
+   for the save (`storage.md`, "What a keystroke waits for"); what
+   comes later is the save and an automatic change such as "* "
+   turning into a bullet, by about 4.5 ms a character on the host.
+   The same page judges a 13 ms delay at the end of a sync pass as
+   not felt (far under 50 ms). So the Background's "each typed
+   character is saved a little later than the one before" describes
+   something no person sees, and no figure shows that b is felt on
+   any phone. Under c: nothing on screen until the app is killed;
+   then the last characters are gone. No option needs to tell the
+   person anything. Who is affected is stated wrongly in two places:
+   "every note on a second phone" and "a note edited daily for two
+   months". T085's own finding (M5) is that only a note with history
+   older than ninety days is trimmed, on any device, so a two-month-old
+   note is never on this path. And the trim keeps about ninety days of
+   changes, so the cost does not fall back after it, as b's "grows
+   until the ninety-day trim" suggests: it stays while the note is
+   edited. The person affected is one who still types often into a
+   note older than three months, such as a shopping list kept for a
+   year.
+2. **Can something be lost.** Under a: nothing, if the fold is right.
+   A wrong fold shows a wrong note, which is the one risk a person
+   would see; the RFC names it only as "has to be right". After a
+   crash, edits that sit only beside the row must also reach the
+   notes list, which reads a table filled from the row; otherwise the
+   card shows the old text until the note is opened. Under b: nothing
+   is lost. Under c: what was typed since the last save is lost when
+   the app is killed, offline or not; c is the only option that loses
+   an edit. No option changes what reaches a second device.
+3. **Can the person see the state.** Under a, the sync state shown is
+   unchanged, since the stored edits are invisible and are pushed as
+   today. The RFC does not say what the person sees if the fold fails
+   on open: a note that will not open needs a message that says what
+   to do. That is a gap for a's preparation, not a reason against a.
+4. **Something Keep never asks.** No option asks the person to learn
+   or decide anything. a and b both work out of sight, as Keep does.
+   c would lose text on a kill without saying so.
+5. **What Keep does.** Keep keeps no history on the device, so it has
+   no cost that grows with a note's history; "no slowdown of any kind
+   as a note ages" is asserted, not measured, but matches how Keep
+   behaves. "Keep keeps what was typed when the app is killed" is not
+   sourced; ADR-0016 (2026-09-21) says Keep promises only "eventually
+   saved", not each character. Under a the app matches Keep. Under b
+   it differs only in work the person does not see, so the
+   recommendation's criterion, "does the maintainer want the app to
+   feel the same on a second phone", does not separate a from b: the
+   RFC gives no figure that says either option is felt, and the case
+   is an old note, not a second phone.
+
+Verdict: questions. The RFC lacks what decides it for the person: what
+b costs on screen on the slowest phone the app supports, or a criterion
+that is not about feel (the phone's spare time per keystroke, battery).

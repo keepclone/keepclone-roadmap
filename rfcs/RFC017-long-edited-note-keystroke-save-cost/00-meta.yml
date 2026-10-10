@@ -91,7 +91,10 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: questions
+    date: 2026-10-10
+    comment: |
+      The recommendation's criterion is whether the app feels the same, but the editor draws each character without waiting for the save and storage.md judges a larger 13 ms delay as not felt, so no figure shows that b is felt on any phone; and the affected note is one older than ninety days on any device, not every note on a second phone or a two-month-old note (T085's M5). The RFC needs b's cost in what a person perceives on the slowest supported phone, or a criterion that is not about feel.
   - perspective: engineering
     kind: agent
     role: optional
