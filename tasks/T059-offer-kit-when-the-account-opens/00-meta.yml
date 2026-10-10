@@ -1,0 +1,20 @@
+id: T059
+title: "Offer the recovery kit once when the account opens, not on every redraw"
+status: ready
+epic: E05
+milestone: v2.1
+abstract: >-
+  The question "Save your recovery kit?" is started from the main screen's drawing code, so every redraw of the open account tries to ask it again, and only two app-wide flags stop a second question. A person who closes the question with Back and then changes the theme in Settings is asked again over the settings screen, and a person who answered it and then signs in to another account in the same run is never asked about that account's kit.
+components:
+  - mobile
+depends_on: []
+impact: 4
+confidence: 8
+ease: 7
+ICE: 224
+evidence_confidence: 10
+consistency: 7
+created: 2026-09-22
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in main.dart, the offer, its five test files and the pinned SDK's route rebuild; no design branch is left to the executor. Held at 4 because the defaults in 30-plan.md "Open to veto" (the question belongs to an opening, nothing is stored) are unread by the maintainer, and the theme-change re-ask is read from the SDK, not yet run.
