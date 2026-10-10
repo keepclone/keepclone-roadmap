@@ -128,3 +128,9 @@ Noticed: the guard `if (!mounted) return null;` at the top of
 `_readNote` is not reachable today (every caller checks `mounted` or is
 cancelled at `dispose`); it is there because an open sent after
 `dispose` would now never be closed, the invariant the fix rests on.
+
+## Noticed by the review
+
+- `mobile/doc/architecture/editor.md:329` is 106 characters long and was not re-wrapped.
+
+Accepted tip after the lead's rebase onto `171052df`: `8a53cd6b` (the reviewed change, unchanged in content).
