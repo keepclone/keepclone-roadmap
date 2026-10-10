@@ -2,9 +2,9 @@
 
 ## Commit
 
-Two commits on the task branch
+Three commits on the task branch
 `test/T055-sync-database-work-delays-keystrokes` in the slot agent2,
-tip 368df0d2, committed under the lead's permission. 7fb33ff4 carries
+tip f80e8b0e, committed under the lead's permission. 7fb33ff4 carries
 the change and the footer:
 
 ```text
@@ -37,6 +37,18 @@ a pass also pays the log's restart, about 13 ms in all, and SQLite's
 own checkpoint copies the log rather than emptying it.
 
 Review round 1 of T055.
+```
+
+f80e8b0e answers review round 2:
+
+```text
+doc(core): give the end of a pass's copying the cost its rate gives
+
+At 3 to 9 ms per MiB, copying at most 4 MiB is 12 to 36 ms; the page
+gave 20 to 45 ms without saying it added the 8 ms an empty log's
+emptying costs. Two lines are wrapped to the page's width.
+
+Review round 2 of T055.
 ```
 
 ## Summary
@@ -195,9 +207,10 @@ it points at `storage.md` for the numbers), ADR-0016 and ADR-0038
 ## Device check
 
 None required by the plan. The figures are the host's; a phone is
-slower, and the end of a pass after ~4 MiB of pictures (about 20 to 45
-ms here by the probe's per-MiB range) is the cell nearest the bar
-there.
+slower, and the end of a pass after ~4 MiB of pictures is the cell
+nearest the bar there: derived from the probe's 3 to 9 ms per MiB, 12
+to 36 ms of copying on top of the 8 ms the emptying costs anyway, not
+measured.
 
 ## Noticed
 
