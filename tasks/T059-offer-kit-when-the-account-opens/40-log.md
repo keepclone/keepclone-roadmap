@@ -69,3 +69,127 @@ pass on base (guards):
   - after a dismissal, the next opening asks again
   - after a settings read that did not answer, the next opening asks
 ```
+
+## Review round 1 - reviewer, 2026-10-10
+
+Read at `26afb82b`, base `17dc452d` (`git merge-base main HEAD`), in
+the reviewer's own worktree. Exit: **accept**.
+
+### Gates, run
+
+```yaml
+fvm dart format .:     248 files, 0 changed
+fvm flutter analyze:   No issues found
+fvm flutter test:      +2149, All tests passed
+cairn arch check:      no findings
+cairn context mobile/lib/main.dart:
+  lists "A `MaterialApp` rebuild rebuilds the home route's page"
+```
+
+### Mutations, each run on the kit tests, then restored
+
+```yaml
+offer started from build (_open), not from _settle:
+  red: 6 - theme_mode_test "a theme change after the kit question was
+       dismissed asks nothing"; phase_route_test "is asked once while
+       redraws come before ...", "an open phase announced again ...",
+       and "after Not now / a dismissal / a settings read that did not
+       answer, a redraw of the open phase asks nothing"
+_settle counts every assignment of open as an opening:
+  red: 1 - "an open phase announced again after the start settled it
+       asks nothing more"
+stillOpen answers "is the phase open" instead of "is this opening
+current":
+  red: 1 - "a reply for an opening that ended shows nothing, even once
+       the account has opened again" (found 2 questions)
+own probe, _opening not cleared on a move out of open:
+  red: 1 - the existing "the server dropping an open account as it
+       answers the kit asked for, shows nothing over the sentence"
+```
+
+### The executor's base runs, re-run on base lib files
+
+```yaml
+"after a dismissal, a redraw of the open phase asks nothing":
+  fails on base (question found once), as the log says
+"after a dismissal, the next opening asks again":
+  passes on base, a guard, as the log says
+theme_mode_test "a theme change after the kit question was dismissed
+asks nothing":
+  fails on base at its last line (line 88, the question over Settings)
+```
+
+### Six cases, derived from main.dart at the tip
+
+```yaml
+cold start into an open account:
+  _attempt -> _settle(open) from null is an opening; the offer starts
+  after the frame; asked once, over the notes list. A PhaseChanged(open)
+  as well is not a second opening
+Back dismissal, then a theme change in Settings:
+  the theme change only rebuilds; _settle is not called; not asked
+sign out, then sign in to another account in the same run:
+  the move out pops the question and clears _opening; the move into
+  open is a new opening; asked once for the new account, over the list
+core restart through a not-open phase and back:
+  same as above: the old question is popped, the new opening asks once
+settings read that gets no answer:
+  refused: nothing asked until the next opening. Held and answered
+  later in the same opening: asked then, over whatever screen is on
+  top (finding 1)
+kit already saved:
+  recoveryKitSaved stops it before any dialog; never asked
+```
+
+### Criteria
+
+```yaml
+asked on the opening and from nothing else; a redraw asks nothing:
+  shown. Mutation 1 goes red in 6 tests
+each opening asks at most once; the next opening asks again, another
+account in the same run included:
+  shown. Mutation 2 goes red; the "next opening" tests pass at the tip
+a question for an ended opening is never shown:
+  shown. Mutation 3 goes red
+no offer state outside a widget; no reset:
+  shown. No hit for resetRecoveryKitOffer, offerRecoveryKitOnce,
+  _offeredThisProcess or _offerInFlight under mobile/ at the tip
+docs that said "once per process" say what holds now:
+  shown. The only "once per process" left is app_logging.dart (the
+  root logger). notes-list.md, settings.md, auth.md and app.md are true
+  at the tip; no history narration in the added lines
+analyze and test clean:
+  shown, by the gates above
+```
+
+Boundaries: held. `_AskFirst`, `_CouldNotBeMade`, the kit dialog and
+"ask, then mint" are unchanged; nothing is stored;
+`_closeWhatIsOverTheNotes`, the start retries and `SyncRunning` are
+unchanged; `show_recovery_kit.dart`, the settings row and
+`open_notes_view.dart` are untouched; `no_secret_is_rendered_test.dart`
+loses its reset line and the import only that line used; `meta.yml`
+changes only the `why:` prose of the `auth` edge. V1 to V5 hold.
+
+### Findings
+
+```yaml
+1 (low, already on base, outside the criteria):
+  what: >
+    When the offer's settings read answers late and the person has
+    opened Settings from the drawer meanwhile, the question is shown
+    over the settings screen. stillOpen is still true, since the
+    opening has not ended.
+  shown_by: >
+    a probe test (removed afterwards) holding only the offer's Settings
+    read, opening Settings, then letting it through: "question over
+    Settings: 1". The same probe on the base lib files prints the same.
+    It needs a settings read slower than a tap on the drawer and one on
+    Settings.
+2 (nit): mobile/doc/architecture/settings.md line 152 is 93 characters;
+  the paragraph was not rewrapped. meta.yml's edited `why:` lines wrap
+  short ("the\n dialog needs a secret\n crossing").
+```
+
+Noticed: `mobile/doc/slices/auth/auth.md`'s file table does not list
+`offer_recovery_kit.dart` (already so on base).
+- 2026-10-10 lead: review round 1 at 26afb82b, exit accept, 3 findings (low, on the base too: the question can appear over Settings when the offer's settings read answers after the person opened Settings; nit: a 93-character line in settings.md and uneven wrapping in meta.yml; noticed: auth.md's file table misses offer_recovery_kit.dart). The first is in the task's own file with the reviewer's probe as its test, so it is folded in; one executor round. No RFC. The reviewer ran the gates, four mutations, base runs and a probe in its worktree.
