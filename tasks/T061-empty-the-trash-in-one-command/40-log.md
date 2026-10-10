@@ -88,3 +88,4 @@ fvm flutter analyze:            no issues
 fvm flutter test:               2242 passed
 cargo test --no-fail-fast:      1848 passed, 0 failed, 60 ignored
 ```
+- 2026-10-10 review round 1 at a6612b15: exit back, 2 findings (notes-list.md still says a batch pauses the view at 229 and 886-888; messages.rs:947 is 126 characters). No RFC. The reviewer ran its own probes and skipped the emulator step.
