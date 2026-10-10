@@ -1,13 +1,81 @@
 id: RFC018
 title: "Does a card cut a very long title, as the task says, or let it wrap freely, as the decision record says Keep does?"
-why:
-signals: []
+why: >-
+  A note card in the list shows its whole title, however long. A
+  pasted title of 2,000 characters makes one card as tall as it likes,
+  taking a whole column of the list. B056, placed in v2.1, asks that a
+  very long title stop making a card endlessly tall. Two written
+  records say the opposite: ADR-0031's claim r1 says a card draws "a
+  title that wraps freely" as one of Keep's own rules, and F054's
+  accepted criterion says "the title is not bounded ... which is what
+  Keep does". Both were written from the old client, and nobody on this
+  side has checked what Keep shows for a very long title on a phone;
+  F112's review said Keep cuts the title, unchecked too. A claim about
+  Keep in a decision record is checked again before it is changed
+  (doc/adr/00-RULES.md), and an ADR changes only on the maintainer's
+  word. The preparer's plan takes three lines with an ellipsis as the
+  default and starts with the phone check; if Keep shows the whole
+  title, the task has no ground.
+signals:
+  - rule-broken
+  - users-affected
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - B056
+blocks:
+  - B056
+related:
+  - ADR-0031
+  - F054
+  - F112
+  - B055
+options:
+  - key: a
+    summary: >-
+      The maintainer looks at Keep on a phone with a very long title
+      and records what it shows (how many lines, how the cut ends). If
+      Keep cuts, the card cuts the same way, ADR-0031 r1 is reworded in
+      place with a revised date, and B056 runs with that number and
+      ending in place of the plan's three lines and ellipsis. If Keep
+      shows the whole title, B056 is cancelled and ADR-0031 stands.
+    gains: >-
+      The card does what Keep does, which is the reference the app is
+      measured against; the decision record stays true either way.
+    costs: >-
+      One phone check by the maintainer before the task can run.
+  - key: b
+    summary: >-
+      Cut the title at three lines with an ellipsis without checking
+      Keep, and reword ADR-0031 r1 to say so.
+    gains: >-
+      B056 runs now.
+    costs: >-
+      A decision record's claim about Keep is changed on a guess; if
+      Keep wraps freely, the card differs from the reference for every
+      long title, not only a pasted one, and the record is wrong twice.
+    why_not: >-
+      The rule that a claim about Keep is checked before it changes
+      exists for exactly this case.
+  - key: c
+    summary: >-
+      Leave the title unbounded and cancel B056: a 2,000-character
+      title is rare and the person pasted it.
+    gains: >-
+      No change, no record edit.
+    costs: >-
+      One pasted title still takes a column of the list, and if Keep
+      does cut, the app stays worse than the reference.
+    why_not: >-
+      It decides the fact without looking, the same way as b.
+recommendation: a
+reviewers:
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
