@@ -1,6 +1,6 @@
 id: B128
 title: "Show \"Empty note discarded\" at once, not after the previous message"
-status: review
+status: in-progress
 epic: E02
 milestone: v2.1
 abstract: >-

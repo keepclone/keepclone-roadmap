@@ -34,3 +34,4 @@ sheet be opened over it without the list, so the test stands in for
 the list's sentence directly.
 
 - 2026-10-10 hand-back at f122500c. The executor reported V2 costs more than the plan said: the pictures refusal is never drawn when back is pressed during a pick on an empty note. Lead decision, open to veto: V2 stands, since the note is discarded and the refusal has no note to be about. Review round 1 opened.
+- 2026-10-10 review round 1 at f122500c: exit back, 1 finding (editor.md 708-709 and the result say the pick sentence is never seen; it shows while three core calls run). No RFC. The reviewer ran its own probes.
