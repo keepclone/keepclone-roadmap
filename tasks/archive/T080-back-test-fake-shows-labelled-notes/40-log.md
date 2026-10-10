@@ -53,3 +53,5 @@ says.
 The old Notes rule put back with the new `at work` expectation kept:
 6 of 18 back tests fail, the six that end on `_checkShowsNotes`, each on
 `Found 0 widgets with text "at work"`. The core's rule restored after.
+- 2026-10-10 review round 1 at 89e4900b: exit accept, 0 findings, no RFC. The reviewer ran its own probes.
+- 2026-10-10 lead rebased the branch onto main 052267e9 with no conflict; new tip 6271aaa7. Rerun in agent1: dart format 0 changed, analyze no issues, flutter test +2247 all passed.

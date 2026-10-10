@@ -143,3 +143,6 @@ None.
   one `leads` rule makes them agree; and the trash view fake's
   `pinnedCount` setting answers only a trash view, so Notes there no
   longer claims a pinned note it does not hold.
+
+Accepted tip after the lead's rebase onto `052267e9`: `6271aaa7` (the reviewed
+change, unchanged in content).
