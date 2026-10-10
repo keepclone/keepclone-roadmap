@@ -19,7 +19,7 @@ is offerRecoveryKit: each call asks; the caller decides when.
 Closes T059
 ```
 
-Tip: `8565fdec` on `fix/T059-offer-kit-when-the-account-opens`, one
+Tip: `779840c8` on `fix/T059-offer-kit-when-the-account-opens`, one
 commit on main `4e846639`.
 
 Under the lead: the lead's brief took over `roady task start`,
@@ -136,8 +136,9 @@ mobile/test/theme_mode_test.dart:
 mobile/test/auth/offer_recovery_kit_test.dart:
   per-call claims only (asked, nothing minted before yes, yes mints
   once, Not now and a dismissal mint nothing, saved kit not asked, a
-  refused read asks nothing, a refused mint says so); no reset, no
-  WithholdingCore
+  refused read asks nothing, a refused mint says so, the kit asked for
+  still shows once a screen is opened over the host); no reset. The
+  last one goes red if the route check is put before the kit dialog
 mobile/test/auth/largest_font_sideways_test.dart: rename, no reset
 mobile/test/auth/no_secret_is_rendered_test.dart: reset line removed
 mobile/doc/slices/app/app.md:
@@ -156,10 +157,10 @@ mobile/doc/slices/auth/auth.md: offer_recovery_kit.dart in the file
 ## Tests
 
 ```yaml
-at:                       8565fdec, rebased on 4e846639
+at:                       779840c8, rebased on 4e846639
 fvm dart format .:        0 changed
 fvm flutter analyze:      No issues found
-fvm flutter test:         2172 passed, 0 failed
+fvm flutter test:         2173 passed, 0 failed
 cairn arch check:         no findings
 base runs:                each new route test alone on the base lib
                           files; 5 fail at their claim, 4 pass as
