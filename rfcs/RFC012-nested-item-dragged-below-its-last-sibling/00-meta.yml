@@ -89,6 +89,10 @@ reviewers:
   - perspective: maintainer
     kind: human
     role: required
-    verdict: pending
+    verdict: reject
+    date: 2026-10-10
+    comment: |
+      the original decision stands and it was tested against keep. A drag is either vertical or horizontal and not both at the same time. the vertical drag of pegs below poles makes pegs a top level item. user needs another gesture to indent it again. This is Keeps behavior and the one we decided for originally as well and the decision stands.
+    recorded_by: agent, on the maintainer's yes in chat
 answer:
 becomes_artifact: []
