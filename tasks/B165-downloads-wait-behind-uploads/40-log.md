@@ -59,3 +59,105 @@ commits; no `roady task` command was run here.
 - ADR-0032 re-read for row 9: its alternative "the core already uploads
   before it downloads" stays true, since every pass starts with an
   upload. Not edited.
+
+## Review round 1 (2026-10-10, reviewer under the lead)
+
+Read at 82349165 (base f3f7fec1) in the agent2 slot. Exit: **back**,
+for four doc lines; the code, the tests and the criteria hold.
+
+Gates, run here:
+
+```yaml
+cargo fmt --check: clean
+cargo clippy --all-targets -- -D warnings: clean
+cargo test --no-fail-fast: 101 suites, 1790 passed, 0 failed, 59 ignored
+cairn adr check / cairn arch check: no findings
+repeat: keepclone-sync attachments 20 of 20 green (96 passed, 1
+  ignored each); keepclone-core application_transfer 20 of 20 green
+  (55 passed each)
+the tip's tests on the base's transfer.rs: 9 red (6 sync, 3 facade),
+  as 50-result.md says; T3, T5, T9 green there
+```
+
+Mutations, each restored with `git checkout`:
+
+```yaml
+no turns, budget checked after every upload: red
+  a_download_comes_down_in_the_first_pass_behind_a_backlog_of_uploads,
+  every_pass_owing_both_starts_with_an_upload_and_takes_turns,
+  a_pass_whose_upload_failed_ends_with_that_failure_at_its_budget,
+  a_picture_not_stored_lands_once_stored_behind_a_backlog_of_uploads
+a failed upload ends the pass: red T1, T2, T4, the budget test, C1,
+  C2 (failing upload)
+the budget's owed check ignores a waiting drawing (next_download
+  still honours it): red a_pass_beside_a_waiting_drawing_ends_at_its_
+  budget_after_one_upload, and only it
+a 401/426 on an upload goes on to the downloads: red
+  an_upload_refused_for_the_account_ends_the_pass_before_any_download
+```
+
+Probes of my own (four tests added to attachments.rs, run, removed):
+a 401 on the second upload after a download landed (`[PUT, GET, PUT]`,
+ends `SignedOut`, the download reported, the second upload pending); an
+upload answered 429 then a download answered 503 (ends with the
+download's 503); an upload cut at the cap with a download owed (one
+download past the budget, ends `Unreachable`; the next pass sends the
+oldest upload, then the other download); a download the owed check
+dropped (put off by a stall in pass 1, skipped in pass 2, fetched in
+pass 3 once its wait ended). All four green.
+
+Interleavings, from `transfer.rs` at the tip:
+
+1. Upload 5xx, a download lands, budget out: `upload_failed` kept,
+   `download_step` ends through `transfer_finished` with the 5xx; the
+   download is reported and raises `AttachmentsArrived`; reads failed
+   as at the base.
+2. Upload at the cap spends the budget, a download owed: `after_upload`
+   sees one owed and goes on; one download past the budget; ends
+   `Completed` (or the cut's `Unreachable`, row 2).
+3. Upload fails, then a download fails: a route failure or a status
+   ends the pass with the download's own outcome; a stall or a 404
+   puts the picture off and the pass goes on, ending with the upload's
+   failure.
+4. 401 on the second upload after a download landed: ends `SignedOut`
+   at once; the landed download stays reported.
+5. Dropped queue entry: `plan.downloads` is built per pass from that
+   pass's walk, and `owes_download` writes nothing, so a picture dropped
+   as not owed is asked for again in the next pass once owed (probe
+   above). Nothing can be dropped for good.
+
+The deviation (the owed check drops entries owed nothing): sound. The
+entries it drops are the ones `next_download` would skip; the only
+difference from a pure look is that it may look earlier in the pass,
+so a wait ending mid-pass is taken one pass later at worst.
+
+Criteria: all six shown, the "red at the base" ones re-run here.
+Boundaries held: `git diff --stat f3f7fec1` touches no file under
+`keepclone-core/src`, no `RequestBounds`, adapter, ADR-0032; the
+budget figures, `owes_download`, `download_queue`, `wait_longer`,
+the stall put-off and the blob deletes are unchanged; ADR-0014 changed
+only §8's sentence (paragraph reflowed), `revised:` and the entry as
+drafted. The new trap has the schema's shape and binds code.
+
+Findings:
+
+1. (minor, a written rule: keep docs true) `attachments.md:475-477`,
+   the not-stored list's trap: "every transfer download behind this
+   device's own uploads (ADR-0014 §8)" is false at the tip; a download
+   now waits at most one upload per pass. Shown by
+   `grep -n "behind this device's own uploads" core/doc/architecture/attachments.md`
+   -> line 476. Not on the plan's grep list.
+2. (minor, same rule) `http.rs:67`, `BlobExchange::Ended`: "The pass
+   ends here, as for a record." is false for an upload that ends
+   unreachable, in a 5xx or a 429, which now ends only the uploads.
+   `BodyLost`'s doc beside it was updated; this one was not.
+3. (nit) `sync.md:322-323`: "the transfer still ends offline" holds
+   only unless a later call ends it with its own (probe: a download
+   answered 503 ends it `ServerUnavailable`, which reads failed, not
+   offline). `sync.md:1533` "once its downloads have gone" says the
+   same less exactly.
+4. (nit, no history narration) test doc comments narrate the change:
+   `application_transfer.rs:2075` "no longer hold back" and
+   `attachments.rs:1316` "no longer holds every download". Say what
+   holds instead.
+- 2026-10-10 lead: review round 1 at 82349165, exit back, 4 findings (2 minor doc lines false at the tip: attachments.md:476 "every transfer download behind this device's own uploads", http.rs:67 "The pass ends here, as for a record"; 2 nits: sync.md "still ends offline" loose, two "no longer" test comments). No RFC. The reviewer ran the gates, four mutations, 20 repeats and four probes of its own in slot agent2; the five interleavings re-derived hold.
