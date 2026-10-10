@@ -9,7 +9,7 @@ the maintainer picked from F153's frames.
 
 | # | Default taken | Why | The alternative |
 | --- | --- | --- | --- |
-| 1 | **The card says what the phone was told, with no age.** "Not on the server when this phone last asked. If the device that added it is gone, delete the picture in the note." Trashed: "Not on the server when this phone last asked. The note is in the trash: restore it and delete the picture, or delete the note forever." | True whenever it is read; RFC008's own rationale ("a device says only what it knows"); keeps RFC008's way out; a string change, easy to undo. Keep says less still: nothing | Keep RFC008's words and ask more often: false between asks, for up to four minutes, and offline for as long as it lasts. Add an age ("… asked, 3 minutes ago"): needs a per-note instant on `Status`, a message change and a binding regeneration |
+| 1 | **The card says what the device was told, with no age.** "Not on the server when this device last asked. If the device that added it is gone, delete the picture in the note." Trashed: "Not on the server when this device last asked. The note is in the trash: restore it and delete the picture, or delete the note forever." "This device", not "this phone": every other line of the sync screen says "this device" (lead, after review round 1) | True whenever it is read; RFC008's own rationale ("a device says only what it knows"); keeps RFC008's way out; a string change, easy to undo. Keep says less still: nothing | Keep RFC008's words and ask more often: false between asks, for up to four minutes, and offline for as long as it lasts. Add an age ("… asked, 3 minutes ago"): needs a per-note instant on `Status`, a message change and a binding regeneration |
 | 2 | **Delete stays offered as RFC008 has it**, with no count of answers and no time first | The way to Delete (Open note, the tile, the viewer) asks the server again before the viewer opens (checklist step 2 pins it), so a picture on the server is drawn instead. `attachments.md` already rejects a count of waits | Offer it only after N answers or T minutes: a guess, and it hides the only way out from a person whose device is lost |
 | 3 | **The sync screen asks nothing when it opens; the waits and the transfer stay** | Row 1 makes the words true without it. Through the transfer an ask still waits behind uploads until B165 lands | Opening the screen ends the not-stored pictures' waits: a new call or a scoped *Sync now*, for a line that is already true |
 | 4 | **No `Status` field, message or command changes.** `notes_with_pictures_not_stored` keeps its name (it means "answered not stored"); only its doc comment changes, and the binding is regenerated for the doc it mirrors | Nothing new to carry | The per-note instant of row 1's alternative |
@@ -192,7 +192,7 @@ Assumptions about the tree, to check before the first edit:
 ## Risks
 
 - **No age on the line.** Offline or after a long time in the
-  background, "when this phone last asked" can be hours ago. The
+  background, "when this device last asked" can be hours ago. The
   headline then says offline; the frames show the maintainer the
   words.
 - **The pins pass for the wrong reason**: a fake that answers bytes on

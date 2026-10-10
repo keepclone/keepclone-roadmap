@@ -8,33 +8,35 @@ permission (the lead took over the commit, the status changes and
 
 ```text
 branch: fix/B225-sync-screen-says-a-stored-picture-was-never-uploaded
-tip:    17c27e0b, on 7d715283
+tip:    f3f7fec1, on 7d715283, two commits
 
-fix(sync): say only what the server answered of a picture not stored
-
-(body: why the old words were false, what the card now says, the two
-pins, the docs and the regenerated binding)
-
-Closes B225
+17c27e0b fix(sync): say only what the server answered of a picture not stored
+  (body: why the old words were false, what the card now says, the two
+  pins, the docs and the regenerated binding)
+  Closes B225
+f3f7fec1 fix(sync): say "this device" in the not-stored card, as the
+  screen does
+  (review round 1; names B225 in the body, no footer)
 ```
 
 ## Summary
 
 The sync screen's card for a note whose picture the server answered
-"not stored" now says what this phone was told, and nothing about what
+"not stored" now says what this device was told, and nothing about what
 the other device did:
 
 ```yaml
-untrashed: "Not on the server when this phone last asked. If the device
+untrashed: "Not on the server when this device last asked. If the device
             that added it is gone, delete the picture in the note."
-trashed:   "Not on the server when this phone last asked. The note is in
+trashed:   "Not on the server when this device last asked. The note is in
             the trash: restore it and delete the picture, or delete the
             note forever."
 ```
 
 These are plan row 1's words, a lead default open to the maintainer's
-veto; they replace words the maintainer picked from F153's frames. No
-core code changed (row 5). Two new tests pin that the way to Delete
+veto; they replace words the maintainer picked from F153's frames.
+"This device", not "this phone", after review round 1: every other line
+of the sync screen says "this device". No core code changed (row 5). Two new tests pin that the way to Delete
 asks the server again first (row 2). The docs and the `Status` field's
 doc say the list is the last answer; the binding was regenerated for
 that doc.
@@ -44,7 +46,7 @@ that doc.
 ```yaml
 1 the cards say what the phone was told, and when; a test pins both:
   pass. sync_words_test "a note whose picture the server did not hold
-  when this phone last asked says that ..." pins both sentences and
+  when this device last asked says that ..." pins both sentences and
   "Not downloaded yet."; sync_screen_test's two not-stored tests pin
   both on the real SyncScreen. Against the base words they fail (the
   constants they compare differ). Frames below
@@ -104,6 +106,7 @@ mobile/doc/architecture/pictures.md: one sentence, the tile asks again
 ## Tests
 
 ```yaml
+at 17c27e0b (the change):
 core:
   cargo fmt --check: clean
   cargo clippy --all-targets -- -D warnings: clean
@@ -118,22 +121,29 @@ mobile:
   fvm flutter analyze: no issues
   fvm flutter test: 2140 passed
 cairn arch check: no findings
+at f3f7fec1 (review round 1, words and docs only):
+  fvm dart format .: 0 changed
+  fvm flutter analyze: no issues
+  fvm flutter test: 2140 passed
+  cairn arch check: no findings
+  no Rust source or doc comment changed (the core diff is two .md
+  files), so no core gate and no regeneration was run again
 not run (plan): backend suite, wasm build, tool/measure, a device
 ```
 
 ## Frames for the maintainer
 
-Drawn at the tip `17c27e0b` by a throwaway widget test over the real
+Drawn at the tip `f3f7fec1` by a throwaway widget test over the real
 `SyncScreen` on the fake core, `AppTheme` light and dark, Roboto and
 Material Icons from the pinned SDK's cache, 412 logical wide at 2x;
 the test was deleted and never committed. One untrashed not-stored
 card, one plain missing card, one trashed not-stored card.
 
 ```yaml
-light:              {keepclone}/roadmap/tasks/B225-sync-screen-says-a-stored-picture-was-never-uploaded/artifacts-17c27e0b/not-stored-light.png
-dark:               {keepclone}/roadmap/tasks/B225-sync-screen-says-a-stored-picture-was-never-uploaded/artifacts-17c27e0b/not-stored-dark.png
-light, font scale 2: {keepclone}/roadmap/tasks/B225-sync-screen-says-a-stored-picture-was-never-uploaded/artifacts-17c27e0b/not-stored-light-font-2x.png
-dark, font scale 2:  {keepclone}/roadmap/tasks/B225-sync-screen-says-a-stored-picture-was-never-uploaded/artifacts-17c27e0b/not-stored-dark-font-2x.png
+light:              {keepclone}/roadmap/tasks/B225-sync-screen-says-a-stored-picture-was-never-uploaded/artifacts-f3f7fec1/not-stored-light.png
+dark:               {keepclone}/roadmap/tasks/B225-sync-screen-says-a-stored-picture-was-never-uploaded/artifacts-f3f7fec1/not-stored-dark.png
+light, font scale 2: {keepclone}/roadmap/tasks/B225-sync-screen-says-a-stored-picture-was-never-uploaded/artifacts-f3f7fec1/not-stored-light-font-2x.png
+dark, font scale 2:  {keepclone}/roadmap/tasks/B225-sync-screen-says-a-stored-picture-was-never-uploaded/artifacts-f3f7fec1/not-stored-dark-font-2x.png
 ```
 
 The folder is ignored by this directory's new `.gitignore`
