@@ -71,17 +71,37 @@ half, b the second, a passes both.
   shows instead. It is a
   core message change and a binding regeneration, so the follow-up
   task is a core task with a shell half.
-- A variant of a the preparer weighed and set aside: name this phone
-  as the cause when the fault is local ("Sync is failing on this
-  phone, not on the server. Free some storage, or report it.", Broken
-  with Report after a week). It points at a fix the person can do, but
-  the core cannot tell a full phone from a damaged database without
-  reading the storage error, so the advice can be wrong, and it
-  changes ADR-0032 §1's definition of `broken` as well. Option a says
-  only what the core knows: the failure lasts; it does not say why.
-- Under a, "report it" names no place. Whether the sync screen should
-  point to one is a smaller question for the follow-up task, not this
-  RFC.
+- **A full phone is named.** SQLite reports a full disk with its own
+  error code, apart from a damaged database, so the core can read the
+  storage error and say "This phone is out of storage. Free some space
+  on it." It is the one local fault the person can fix, and "report
+  it" would send them to someone who cannot. It adds a remedy to
+  ADR-0032 §1. A damaged database keeps the report sentence.
+- **"Report it" shows only where the person cannot fix the cause.**
+  Offline and a slow link never reach it: no answer in time and an
+  answer cut off both end a pass as unreachable (`keepclone-sync`'s
+  `http.rs`), which the screen calls offline. A full account, an app
+  too old and a signed-out device each keep their own sentence. What
+  is left is the server failing, limiting requests or answering what
+  this build does not read, and a damaged database. Not all of these
+  are bugs (a server down for a week is not), so the words say whom
+  to tell, not that something is broken. On a self-hosted server that
+  may be the person themselves. A report without details is of no
+  use to whoever receives it, so the details come from a log on the
+  phone (F154).
+- **"Last synced" is split while sync fails.** A person reads "sync"
+  as both directions, so "Last synced just now" beside "Changes made
+  here have not reached the server since 1 week ago" contradicts the
+  headline; and "Last synced 1 week ago" alone reads as if nothing was
+  tried for a week. A failing phone shows "Last successful sync …"
+  and "Last tried …". A healthy one shows "Last synced …" alone, and
+  drops "Nothing is waiting to go out", which repeats "Everything is
+  synced".
+- The reviews below read an earlier option a: "Last synced" as the
+  last pull, "Sync again; if this goes on, report it" in both
+  sentences, no full-phone sentence, and the inbound line kept beside
+  a headline that says the same. Their conditions still hold for the
+  current a.
 - Noticed by the preparer, outside the options: the line "Nothing has
   come in since …" shows whenever sync is not healthy, even while
   pulls work (`mobile/lib/sync/sync_words.dart`); and if reading the

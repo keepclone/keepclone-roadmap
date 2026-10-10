@@ -37,36 +37,56 @@ related:
   - B135
   - B100
   - B114
+  - F154
 options:
   - key: a
     summary: >-
-      Count the ladder from one new instant with one name: when a
-      sync last ended with nothing left to send. After a day the icon
-      goes amber, after a week red, and the words say what is at risk.
-      With changes still waiting on this phone: "Changes made here have
-      not reached the server since 1 day ago. Sync again; if this goes
-      on, report it." With nothing waiting (a fault on this phone after
-      a push that worked, or nothing owed): "Sync has not finished
-      since 1 day ago. Sync again; if this goes on, report it." The
-      core says which of the two applies; the shell only shows it.
-      Offline keeps today's "Not synced since … Check the connection
-      and sync again." Neither sentence blames the server or the
-      connection. A picture refused on every pass counts as a change
-      made here that has not gone out. "Last synced" keeps its
-      meaning; the inbound line shows only when the pull itself is old.
+      Count the ladder from one new instant with one name, the last
+      successful sync: when a sync last ended with nothing left to
+      send, kept on disk. After a day the icon goes amber, after a
+      week red, and the headline says what is at risk. The core says
+      which headline applies; the shell only shows it.
+      Changes waiting on this phone: "Changes made here have not
+      reached the server since 1 day ago. If this goes on, report it
+      to whoever runs your server." Nothing waiting and nothing coming
+      in: "Nothing has come in from the server since 1 day ago. If
+      this goes on, report it to whoever runs your server." Nothing
+      waiting and a fault on this phone after a push that worked:
+      "Sync has not finished on this phone since 1 day ago. If this
+      goes on, report it to whoever runs your server." This phone out
+      of storage (the core reads SQLite's full-disk error, told apart
+      from a damaged database): "This phone is out of storage. Free
+      some space on it.", from the first pass that meets it, coloured
+      by the ladder. Offline and a slow link (no answer in time, an
+      answer cut off) keep today's "Not synced since … Check the
+      connection and sync again." "Report it" shows only where the
+      person cannot fix the cause: the server failing (5xx), limiting
+      requests (429) or answering what this build does not read, and
+      a damaged database; the report's details come from the log F154
+      adds. A picture refused on every pass counts as a change made
+      here that has not gone out. Below the headline, a healthy phone
+      shows "Last synced …" alone, and "Nothing is waiting to go out"
+      is no longer said. A failing phone shows "Last successful sync
+      …" and "Last tried …" (the start of the last pass, kept in
+      memory); the line on what has not come in shows only when the
+      download failed and the headline does not already say so.
     gains: >-
       After a week the person sees red and reads a sentence that is
       true about what is at risk and where: on this phone. They can
-      keep the phone, copy the notes out, or tell whoever runs the
-      server. The ladder's promise in ADR-0032 holds again.
+      keep the phone, copy the notes out, or report it with the log
+      that says what failed. A full phone names its own fix. "Last
+      successful sync" and "Last tried" tell a sync that keeps
+      failing from one that stopped trying. The ladder's promise in
+      ADR-0032 holds again.
     costs: >-
-      A new fact on the sync status (when a sync last ended with
-      nothing left to send), kept on disk, plus whether changes are
-      still waiting: a core message change, the flutter bindings
+      Three new facts on the sync status: the last successful sync
+      (on disk), the last try (in memory), and which headline applies.
+      A new remedy, this phone out of storage, which changes
+      ADR-0032 §1. A core message change, the flutter bindings
       regenerated, new words in the shell. ADR-0032's §2 sentence on
-      the staleness window and its "What the user sees" blocked row
-      change. "Report it" names no place to report to. A phone's own
-      fault is not named as the cause.
+      the staleness window, its "What the user sees" rows, and the
+      "Last synced" paragraph in application-api.md change. "Report
+      it" points to a log that does not exist until F154 lands.
   - key: b
     summary: >-
       Count the ladder from the last sync that worked both ways, with
