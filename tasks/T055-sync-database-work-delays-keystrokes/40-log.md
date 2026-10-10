@@ -137,3 +137,117 @@ ending step 13.4-13.5 ms, the log emptied apart 11.5-11.7 ms, the
 restart 3.4-3.6 ms; the re-seal 27.7 / 250 / 191 / 850 ms. Higher than
 the docs' figures by the load, same decisions. The docs keep the
 load 3-5 figures, with the load named beside them.
+
+## Review round 1 (2026-10-10, reviewer)
+
+Read at 7fb33ff4 in the slot agent2, base 6f0ea8a6. Exit: **back**, for
+three small doc corrections. Every criterion's evidence holds and every
+decision stands; the findings are about how true three doc sentences
+are, not about the bar.
+
+### Gates, run at the tip
+
+```yaml
+cargo fmt --check:                          clean
+cargo clippy --all-targets -- -D warnings:  clean
+cargo test --no-fail-fast:                  1,777 passed, 0 failed, 59 ignored
+cairn arch check:                           no findings
+boundaries: git diff 6f0ea8a6 7fb33ff4 --stat touches two test files
+  and three docs; no src, message, api, actor or engine file
+```
+
+### The arms, run with the toolbox rows (load 5.5-6.3, 12 cores)
+
+```yaml
+what_the_end_of_a_pass_adds_to_a_keystroke (median of 48):
+  closed notes:                    1       20      100
+  ending step, on a file:        10.3     11.8    11.9
+  log emptied apart before it:    9.1     10.3    10.3
+  ending step after that:        11.8     12.0    12.6
+  restart (after - between):      3.41     3.40    3.42
+  first Edit / steady Edit:      4.53/1.06 4.61/1.14 4.70/1.20
+  in memory, N = 20: ending step 1.2, first Edit 1.1 = steady 1.0-1.1
+a_forked_copys_reseal_holds_the_step_that_applies_its_page,
+growth of the applying step (step 2), median of 3:
+                      on a file   in memory
+  1 x 3 MiB            33.3        20.3
+  4 x 3 MiB           180.6        83.1
+  1 x cap             144.9        68.1
+  4 x cap             657.6       296.6
+```
+
+Same decisions as the result: the end of a pass and the restart are
+far under 50 ms; one photo's re-seal is under; the other three cells
+are over. The file cells for 4 x 3 MiB and 1 x cap came out about 30%
+under the docs' ranges, at a higher load.
+
+### The method, checked
+
+- **The second connection's checkpoint is honest about what it
+  claims.** It does not take the cost out of the ending step: the step
+  after it still costs 11.8-12.6 ms, because it then restarts the log
+  (~3.4 ms) and empties its own small log again. The docs do not use
+  that figure. The share "emptying is nearly all of the step" stands on
+  two routes that agree: the side checkpoint (9.1-10.3 ms) and the file
+  step minus the in-memory step (10.3-11.9 minus 1.2).
+- **The steady Edit is the same write as the first Edit after the
+  pass.** In memory, where there is no log, the two take the same time
+  (1.1 against 1.0-1.1 ms), and both decode no note row. The
+  TransferPass between the pass and the first Edit writes nothing, or
+  the first Edit would not pay the restart; it does (3.47 ms excess
+  against a 3.41 ms restart).
+
+### My own probe
+
+`wal_autocheckpoint = 0` added by hand to `Storage::open`, the fork row
+run, the change discarded (`git checkout`), the slot left clean:
+
+```yaml
+              applying step  ending step grew  (automatic on: step, end)
+1 x 3 MiB         30.8            8.9             33.3, 15.7
+4 x 3 MiB        125.5           36.9            180.6,  1.5
+1 x cap           97.4           27.8            144.9,  1.0
+4 x cap          474.9          329.7            657.6,  5.4
+```
+
+So SQLite's automatic checkpoint does run inside the step that takes
+the log past 4 MiB, and moves the copy there from the pass's end. The
+committed arm shows that much without the probe: in exactly the three
+cells over 4 MiB, the ending step stops growing and step 3 grows by
+3.4-4.3 ms, which is the log's restart after SQLite rewound it. Its
+size does not repeat: for one picture at the cap the probe here puts it
+at about 48 ms inside the step and 28 ms at the end, against this log's
+92-139 ms and 87 ms. The rate per MiB came out between 2.8 and 8.9 ms
+across cells.
+
+### Findings
+
+1. **Low. `storage.md`, "Pictures make the emptying grow", gives the
+   automatic checkpoint as "about 8 ms per MiB" and "about 90 ms on
+   top of the write" without saying both come from one by-hand probe
+   that no toolbox row re-runs.** The probe above gave about 48 ms and
+   3-9 ms per MiB. `attachments.md` names the probe as by hand; this
+   paragraph does not, and "about half of what a re-seal costs" rests
+   on the 90 ms. The same holds for Follow-up 2 in `50-result.md`
+   ("~90 ms"). Shown by: the probe table above against
+   `storage.md:209-219`.
+2. **Low. `storage.md`, "Both stay as they are", says a keystroke's
+   answer comes "at most about 10 ms late when it meets the end of a
+   pass, and the next one 3.4 ms late".** The keystroke that waits for
+   the ending step is itself the first write after it, so it pays both:
+   about 13 ms. Still far under the bar. Shown by: `apart_arm` puts the
+   restart on the first write after the ending step, and in `tick_arm`
+   only a TransferPass, which writes nothing, comes between that step
+   and the first Edit.
+3. **Low. The same page says a log past a thousand pages "is emptied by
+   SQLite itself, `PASSIVE`".** Twenty lines up it says `PASSIVE`
+   rewinds the log and leaves its bytes in the file, and
+   `keepclone-storage/src/lib.rs:158-163` says the same: it copies the
+   log into the database, it does not empty it. Shown by:
+   `storage.md:149-151` against `:211-213`.
+
+Nothing else found: no added sentence narrates history (grep of the
+added lines for "used to", "no longer", "previously", "now "), every
+link and anchor the change added resolves, and "Twelve measurements"
+counts the file's twelve measurement tests.
+- 2026-10-10 lead: review round 1, exit back, 3 findings (all low, all in storage.md: the probe-only figures named as such, the keystroke after the ending step pays both pieces, the automatic checkpoint copies and does not empty). No RFC. The reviewer ran its own probes and gates in slot agent2 at 7fb33ff4.

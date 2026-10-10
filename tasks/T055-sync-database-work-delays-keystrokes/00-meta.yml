@@ -1,6 +1,6 @@
 id: T055
 title: "Stop sync's database work delaying the next keystroke"
-status: review
+status: in-progress
 epic: E07
 milestone: v2.1
 abstract: >-
