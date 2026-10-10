@@ -28,9 +28,10 @@ removing the current one first:
   `mounted` check before it stays.
 
 A pick that leaves a new note empty, with back pressed during it, now
-says the discard at once (V2). The probe below found the pick's
-sentence is replaced in the same frame it is said, so it is never
-drawn. This is the order the Delete path already had.
+says the discard as soon as the core has answered the read, `CloseNote`
+and the trash that follow the pick (V2). The pick's sentence shows for
+as long as those three calls take, and is then replaced. This is the
+order the Delete path already had.
 
 Under a lead: the lead runs `roady task start` and `roady task review`,
 and commits the store. This session committed the code on the task
@@ -70,8 +71,8 @@ pick that leaves a new note empty, back during it:
     - "... all refused is discarded, and says so" renamed
       "... and says so at once"
     - "... the pick and the discard are both said" renamed
-      "... the discard is said at once" (the pick's sentence is no
-      longer seen, so the old name was false)
+      "... the discard is said at once" (the discard no longer waits
+      out the pick's sentence, so "both are said" was false)
   old assertion (both): pick sentence findsOneWidget; pump 5 s;
     'Empty note discarded' findsOneWidget
   new assertion (both): no wait; 'Empty note discarded'
@@ -80,12 +81,15 @@ pick that leaves a new note empty, back during it:
   red at the old code: lines 1149 and 1172,
     expect(find.text('Empty note discarded'), findsOneWidget)
     -> Found 0 widgets
-  probe (temporary, removed): 30 frames of 16 ms after the pick
-    answers, each asserting the pick's sentence findsNothing; passed.
-    The pick's sentence is never drawn.
+  what the person sees: the pick's sentence is on screen while the
+    core answers the read, CloseNote and the trash after the pick;
+    then the discard replaces it. The test's fake core answers at
+    once, so the tests do not see that window; review round 1 held
+    the trash and saw the sentence drawn.
   doc: mobile/doc/architecture/editor.md, "Back waits for the pick the
     person made", the bullet on the second back now says the discard
-    replaces the pick's sentence at once, after one back or two.
+    replaces the pick's sentence as soon as the core has answered,
+    after one back or two.
 
 analyze and test clean:
   fvm flutter analyze: No issues found
@@ -133,6 +137,7 @@ None.
 
 ## Noticed
 
-- V2's cost is larger than the plan wrote: the pick's sentence ("3
-  pictures are too large to attach.") is not seen at all, not only
-  hard to read, when back during a pick leaves a new note empty.
+- V2's cost, as the plan wrote it: when back during a pick leaves a
+  new note empty, the pick's sentence ("3 pictures are too large to
+  attach.") shows only while the core answers three calls, then the
+  discard replaces it.
