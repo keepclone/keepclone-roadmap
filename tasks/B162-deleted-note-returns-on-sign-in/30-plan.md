@@ -177,6 +177,10 @@ Shapes rejected on the way, beside the veto table:
 
 ## Files to Modify
 
+- doc/architecture/sync-loop.md, "A device that rejoins starts the log
+  over": its last sentence ("only those the account stored") is false
+  after this task; restate it (added by the lead on RFC022's review).
+
 ```yaml
 core/crates/keepclone-storage/src/migrations.rs:
   0012: sync_records.push_unanswered INTEGER NOT NULL DEFAULT 0, with
