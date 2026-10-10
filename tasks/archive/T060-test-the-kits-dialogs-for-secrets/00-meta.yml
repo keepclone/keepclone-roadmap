@@ -1,6 +1,6 @@
 id: T060
 title: "Cover the recovery kit's two dialogs in the test that no secret is shown"
-status: review
+status: done
 epic: E05
 milestone: v2.1
 abstract: >-
