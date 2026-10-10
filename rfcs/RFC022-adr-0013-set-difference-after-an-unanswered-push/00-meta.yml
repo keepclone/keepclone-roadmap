@@ -11,8 +11,8 @@ why: >-
   treats a note pushed without an answer as one the server may hold,
   and it ends as ADR-0013 r4 already says for any purged note with an
   edit owed (a copy under a new id, with the notice). ADR-0013's text
-  on the rejoin (the 2026-08-19 entry, "A record it has never seen on
-  the server is a note made here and not yet pushed, and is not in
+  on the rejoin (its body section "The fresh pull is the only evidence
+  there is": "A record it has never seen on the server is a note made here and not yet pushed, and is not in
   that subtraction at all") is then false for a note whose push went
   out and got no answer. An ADR changes only on the maintainer's
   word, so the lead took the revision out of B162's plan; B162 runs
@@ -20,7 +20,7 @@ why: >-
   ADR-0013 records the corrected rule.
 signals:
   - rule-broken
-state: draft
+state: proposed
 tasks:
   - B162
 blocks: []
@@ -30,8 +30,8 @@ related:
 options:
   - key: a
     summary: >-
-      A dated revision entry in ADR-0013 under its 2026-08-19 entry,
-      on B162's landing: the set difference counts every record this
+      A dated revision entry appended to ADR-0013's revisions on
+      B162's landing, the body sentence left as written: the set difference counts every record this
       device knows the account had, plus every record it pushed without
       an answer; only a record never pushed, or pushed and refused, is
       outside it. The decision and r4 are unchanged; only the sentence

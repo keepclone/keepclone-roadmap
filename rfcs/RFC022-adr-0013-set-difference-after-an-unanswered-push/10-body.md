@@ -36,16 +36,36 @@ own form, on B162's landing. Option b leaves the ADR as written and
 lets the architecture page carry the rule. The one criterion: whether
 a decision record may state a mechanism the code no longer follows.
 
-Proposed words for the entry, for the maintainer to accept, change or
-replace:
+Where the sentence is: ADR-0013's body section "The fresh pull is the
+only evidence there is" (lines 192 to 194), not a dated entry. The
+ADR's own precedent (its 2026-09-14 entry) names an earlier sentence
+and leaves it as written. Revisions are appended in date order; an
+entry opens with the date in bold, a dash, the claim in bold and the
+task id.
 
-> **2026-10-11 — what the rejoin's subtraction counts.** The records
-> this device knows the account had are those the server delivered to
-> it and those it pushed without an answer (B162). A note made here
-> and never pushed, or pushed and refused, is outside the subtraction;
-> a note pushed into silence is inside it, and if the re-read does not
-> deliver it, it ends as r4 says: a copy under a new id, and the user
-> is told.
+Proposed words for the entry, corrected by the engineering review to
+match B162's plan rows 4 to 6 and r5, for the maintainer to accept,
+change or replace:
+
+> **<B162's landing date>** — **A note pushed without an answer is one
+> the account may have** (`B162`). "A record it has never seen on the
+> server is a note made here and not yet pushed", above, is left as
+> written. The records this device knows the account had are those it
+> imported, or whose push the server answered as stored. Also included
+> are those with a push that got no answer: no status, a gateway's 502
+> or 504, or a process that ended first. A note made here is outside
+> the subtraction only if no push of it reached the server, or every
+> push that did was answered as not stored. A note inside it that the
+> re-read does not deliver ends as a purged note with an owed edit
+> does. It becomes a copy under a new id and the user is told (r4),
+> unless it is in this device's trash (r5). The cost: a note whose push
+> never arrived comes back as a copy whose notice says it was deleted
+> elsewhere.
+
+The architecture page doc/architecture/sync-loop.md ("A device that
+rejoins starts the log over") ends "only those the account stored",
+which is as false after B162; that page is a doc, not an ADR, and the
+lead added it to B162's files.
 
 # Reviews
 
