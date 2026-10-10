@@ -228,3 +228,4 @@ The three commits were rebased onto 52a4a96a (main, with B226) with
 - `fvm flutter analyze`: No issues found.
 - `fvm flutter test`: +2270, all passed (`T083-rb-test.txt`). That is
   2268 plus B226's own tests.
+- 2026-10-10 review round 1 at 23f4f7f5: exit back, 3 findings (two removed editor tests carried claims the bridge can still produce; core.md says the fake opens a session as the core does, but the core also opens one on CreateNote; the comment at open_note_editor.dart 563-566 is now false). No RFC. The reviewer could not run its own probes: the classifier refused fvm twice in its fresh worktree; it checked on paper, plus cargo fmt and clippy. Lead decision on the comment: fix it, comment only, one line past the Boundaries; open to veto.
