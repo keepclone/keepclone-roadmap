@@ -21,14 +21,17 @@ Found in `F151`'s execution (its `50-result.md`, "Findings to file",
   measurement stopped at B's first pass"; +40 lines: synced() drives
   the pass as the actor does (take_call / arrived until the
   PassFinished naming it)
-core/bindings/flutter/examples/second_device.rs (F151):
-  1-20     device B, driven by the environment (server URL, API key,
-           secret, note id, text, database)
-  40-73    enrol_and_type: Enrol, Open, OpenNote, Edit, then synced()
-doc/toolbox.md (84607642):
-  724-746  the row that builds it (cargo build --release -p
-           keepclone-flutter --examples) and runs it by hand
-  700-722  tool/measure, its only caller
+core/bindings/flutter/examples/second_device.rs (D016, 675bb40e):
+  1-29     device B, driven by the environment (server URL, API key,
+           secret, note id or note title, text, database)
+  50-74    enrol_and_type: Enrol, Open, then the note's id as given or
+           found by its title (titled and the view reads it calls,
+           122-204), then type_into
+  77-98    type_into: OpenNote, Edit, then synced() (210-229)
+doc/toolbox.md (D016, 675bb40e):
+  900-978  the row that builds it (cargo build --release -p
+           keepclone-flutter --lib --examples) and runs it by hand
+  857-898  tool/measure, its only automated caller
 ```
 
 **Building it in a gate would not have caught this.** `cargo clippy
@@ -41,7 +44,8 @@ the example matched on it at run time through `expect("PassFinished",
 
 ```yaml
 test_over_the_steps:
-  move enrol_and_type's steps into a function the example calls with a
+  move enrol_and_type's steps (with titled and type_into) into a
+  function the example calls with a
   real Http, and a test in keepclone-flutter calls with the core's fake
   server; cargo test then runs B's whole script. It needs the fake
   server reachable from the bindings crate's tests (it lives in the
@@ -82,6 +86,6 @@ B's script fails `cd core && cargo test`, not only the measurement.
 
 - `F151`'s `50-result.md`, "Findings to file", `second_device_example`
 - `git show 80266138`
-- `core/bindings/flutter/examples/second_device.rs:1-73` (F151's
-  branch), `doc/toolbox.md:700-746` (84607642)
+- `core/bindings/flutter/examples/second_device.rs:1-98` and
+  `doc/toolbox.md:857-978` (D016, 675bb40e)
 - Depends on `F151`: the fixed example lands with it
