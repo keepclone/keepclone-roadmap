@@ -115,7 +115,10 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-10
+    comment: |
+      Under b a confirmed tap loses only the changes that never reached the server, which every option loses, and the person needs no kit and no second device, as with Google Keep after Clear storage. Keep the server address in the third secure-store entry so nothing has to be typed; the title still asks a's question.
   - perspective: maintainer
     kind: human
     role: required

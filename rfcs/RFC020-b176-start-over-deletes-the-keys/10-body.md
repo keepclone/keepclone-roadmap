@@ -240,3 +240,58 @@ Verdict: accept. a puts the rule in the core and is tested on the
 host; it fails nothing here that b avoids. b is not the open-ended
 core work the RFC describes: about 3.5 to 4 days more, most of it
 already in `bind`, with the server address as its one real gap.
+
+### user (agent) 2026-10-10
+
+Second round, on the reworked RFC. The recommendation is now b.
+
+1. What the person sees.
+   - b: the same Start over button, a question, then the notes
+     downloading. If the server address is kept in a third
+     secure-store entry, nothing is typed. If it is typed again, the
+     person sees an address field first. A person who never saved the
+     kit may not remember the address, so the third entry is the
+     variant that keeps b's promise for them. The RFC leaves this
+     choice open; the user perspective prefers the third entry.
+   - The RFC gives the question's words only for a. Under b the
+     question changes: no keys go, so the kit paragraph does not
+     apply. It must still say that changes not yet on the server are
+     lost, and that the notes come back from the server. The words are
+     B176's to write, so this does not block the choice.
+   - a and c: as in the first round. The RFC now has a's words with
+     both fixes ("sign in again", the condition in the same sentence).
+2. What can be lost.
+   - b: only the changes that never reached the server, which every
+     option loses. That is also true when the cause is a bug an update
+     would cure.
+   - If the server no longer accepts the kept token (the device was
+     revoked meanwhile), b ends on the existing signed-out state. The
+     kept keyring then opens the account's keys without the recovery
+     code (`open_stored` in `enrolment.rs`), so the person needs only
+     an API key, from another device or the kit. Nothing is lost.
+   - a and c: every note for a person with no kit and no second
+     device, as before.
+3. Under b, the screen says why the notes will not open (B049), the
+   question says the cost, and the person lands on their notes. A
+   failure of the removal is said on the screen (B176 plan row 13).
+   One open point is b's own: what the screen says while it binds the
+   account again and downloads. The existing opening screen
+   ("Opening your account…") would fit, and needs no new words.
+4. b asks nothing Keep does not ask: no kit, no decision about a
+   second device. It does nothing behind the person's back: the
+   question says what goes.
+5. Google Keep: Clear storage or a reinstall loses nothing that
+   reached the server. b matches that. a would differ in a way no
+   person would want.
+
+Facts still wrong in the RFC:
+- The title asks whether Start over may delete the keys, which is a's
+  shape. Under the recommendation, the keys are not deleted. The
+  title should ask which of the two Start over does.
+- Option b's summary says "the notes sync down with nothing else".
+  That holds only for the third secure-store entry; with a typed
+  address, the person types it first.
+
+Verdict: accept. Answer 2: under b a confirmed tap loses only the
+changes every option loses, and the person needs no kit and no second
+device, as with Google Keep.
