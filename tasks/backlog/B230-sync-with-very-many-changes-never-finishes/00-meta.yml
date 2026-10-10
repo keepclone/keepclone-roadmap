@@ -1,17 +1,31 @@
 id: B230
 title: "Let a device that owes very many changes finish its sync"
 status: backlog
-epic:
+epic: E01
 milestone:
-abstract:
-components: []
+abstract: >-
+  A phone that comes back after a long time offline with very many notes
+  can owe 65,536 changes at once, and it sends them all as one push of
+  about 60 MB. The server took about 25 minutes to answer such a push in
+  a test, while the phone waits 10 seconds for an answer, so it gives up
+  and sends the whole push again on every pass. For that person sync on
+  that phone never finishes: the case is rare, but it does not end by
+  itself.
+components:
+  - backend
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 5
+ease: 4
+ICE: 60
+evidence_confidence: 6
+consistency: 7
 created: 2026-10-11
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  The 25 minutes were measured once in B135's test and the cause was not
+  measured; where the fix lives (the server's per-record work, a page
+  size on the core's push, or both) is open, and so is whether a slow
+  link widens the case. Measuring the cause and choosing the place in
+  preparation makes it a 4.
