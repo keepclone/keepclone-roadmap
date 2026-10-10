@@ -6,9 +6,10 @@ The app sends the API key to any plain `http://` address it is given,
 and when a server redirects an `https://` address to `http://` it
 follows and sends the key in clear, though the person typed `https://`.
 Anyone on the network who reads the key can delete every note on every
-device, for good. `ADR-0044` says the core refuses to send a credential
-to an `http://` address the person has not confirmed, and never follows
-a redirect from `https://` to `http://`.
+device, for good. This task is the core's half of `ADR-0044`: the core
+refuses to send a credential to an `http://` address the person has not
+confirmed, and never follows a redirect from `https://` to `http://`;
+the connect screen's half is `B227`.
 
 # Context
 

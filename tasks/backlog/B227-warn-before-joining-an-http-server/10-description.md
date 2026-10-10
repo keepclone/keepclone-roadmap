@@ -4,8 +4,9 @@
 
 A person who types a plain `http://` server address sees at most one
 line under the field and joins with no further step, though anyone on
-the network can then take the device's key and delete every note on
-every device, for good. `ADR-0044` says `http://` joins only once the
+the network can then take the account's API key and the device's token,
+and with either delete every note on every device, for good. `ADR-0044`
+says `http://` joins only once the
 person ticks a box beside an always-visible warning that names that
 consequence, with an (i) that explains the risk, when `http://` is
 still reasonable and how to get `https://` at home; `https://` keeps
