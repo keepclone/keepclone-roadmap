@@ -119,3 +119,56 @@ to a if it is not too expensive; the cost review is what answers that.
    uploads; it shows no upload queue at all. a matches that within one
    upload per pass; d differs in a way the person would not want, since
    they see a grey box with nothing they can do about it.
+
+### engineering (agent) 2026-10-10
+
+Read against main `6f0ea8a6`, where `F153`, `B164`, `B166` and `B178`
+have landed since B165 was prepared at `9f22fa4a`. B225 is taken as
+landed.
+
+1. **What each option changes.** a: `keepclone-sync`'s `transfer.rs`
+   only (`TransferPlan`, `next_call`, `after_upload`, the module doc's
+   "the free, then the uploads, then the downloads"); ADR-0014 §8's
+   sentence, `revised:` and a revision entry; the budget paragraph of
+   `core/doc/architecture/attachments.md` ("uploads first, since they
+   are the only copy"). No wire, schema, message, binding, migration or
+   `Status` field. ADR-0032's "the core already uploads before it
+   downloads" and attachments.md's "each return to the app tries again
+   first" stay true, since every pass still starts with an upload.
+   b: the same, plus a field on `SyncEngine` that lives across passes,
+   and both of those sentences become false. c: the same ADR revision,
+   a split of the budget, and still a per-pass download rule on a slow
+   link. d: no record changes; only the failing-upload half in
+   `transfer.rs`, `http.rs`'s `BodyLost` doc, attachments.md and
+   sync.md.
+2. **Core or shell.** a puts the order in the core's sync engine, where
+   it already is. The native adapter, the binding and the Flutter shell
+   do not change. The same holds for b, c and d.
+3. **Where a's complexity sits.** In one file: a turn on the plan and a
+   budget check that moves. One interaction is new since the plan:
+   `B178` made `next_download` answer nothing while a drawing waits
+   (`Drawings::Waiting`), so the transfer's uploads go on alone. a's
+   rule "after an upload, check the budget only when no download is
+   owed" must ask the same question `next_download` asks (drawing
+   waiting, pulled to the end, `owes_download`), and must not pop the
+   address it found: it goes back at the head of `plan.downloads`.
+   Asked any other way, a pass with a drawing waiting would run uploads
+   past its budget. Still one scope. No dependency, no second name.
+   `transfer.rs` is already about 1080 lines; a adds a few dozen, d
+   adds about as many for the failing-upload half.
+4. **The test.** B165's T6 (one pass owing a budget-spending upload and
+   a download makes both; red at the base), T7 (every pass starts with
+   an upload, every upload goes) and T8 (the two existing budget tests
+   unedited), on `FakeServer` with the manual clock, all on the host.
+   Missing, because the plan predates `B178`: a pass owing
+   budget-spending uploads and a download while a drawing waits makes
+   one upload and ends. It fails if the owed check ignores
+   `Drawings`, and it runs on the host too. That is a line for B165's
+   step 1, not a reason against a.
+5. **Docs and going back.** ADR-0014's entry is drafted in B165's plan
+   and says why: a download per pass, so a backlog does not hide
+   another device's picture, and the only copy still goes first. §8's
+   sentence and attachments.md's budget paragraph change with it.
+   Going back is one field and one check in `transfer.rs`, and a
+   further revision entry. Nothing is stored or sent differently, so no
+   data needs undoing.
