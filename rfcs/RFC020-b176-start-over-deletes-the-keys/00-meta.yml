@@ -84,7 +84,7 @@ reviewers:
     kind: agent
     role: optional
     verdict: pending
-  - perspective: security
+  - perspective: engineering
     kind: agent
     role: optional
     verdict: pending
