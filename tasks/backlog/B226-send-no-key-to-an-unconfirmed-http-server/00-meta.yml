@@ -1,0 +1,17 @@
+id: B226
+title: "Never send a key or token to a plain http:// server the person has not confirmed"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-10-10
+ai_confidence:
+ai_confidence_reason:
