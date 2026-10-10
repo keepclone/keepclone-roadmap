@@ -1,6 +1,6 @@
 id: B226
 title: "Never send a key or token to a plain http:// server the person has not confirmed"
-status: ready
+status: review
 epic: E03
 milestone: v2.1
 abstract: >-
