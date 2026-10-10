@@ -8,7 +8,7 @@ maintainer's permission passed on by the lead). No push.
 ## Commit
 
 Branch `fix/B040-recover-when-opening-the-account-fails`, one commit
-`590d75ce` on 02de26ec:
+`590d75ce (accepted as 7a590648: the lead reworded one comment in session.rs and rebased onto 1b1a9d03, no conflict; the reviewer ran the suites again, 1835 core and 2243 shell tests passed)` on 02de26ec:
 
 ```
 fix(auth): let the app recover when opening the account fails once
