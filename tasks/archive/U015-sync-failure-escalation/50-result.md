@@ -3,11 +3,14 @@
 ## Commit
 
 Committed on `fix/U015-sync-failure-escalation` in the slot
-`{keepclone}/agent2`, base `b47e736e`, tip `0beadb7b`,
-with the maintainer's permission passed on by the lead. Two commits:
-`38768846` carries the change and the `Closes U015` footer; `0beadb7b`
-answers review round 1 and names the task in its body without a
-keyword:
+`{keepclone}/agent2`, rebased onto main `17dc452d` with
+no conflict, tip `a97739c6`, with the maintainer's permission passed on
+by the lead. Two commits: `59f91f90` (was `38768846`) carries the
+change and the `Closes U015` footer; `a97739c6` (was `0beadb7b`, with
+the reviewer's noticed pronoun fix folded in) answers review round 1
+and names the task in its body without a keyword. The gates below were
+run at the round 1 tip; all were run once more at `a97739c6`, after the
+rebase (40-log.md, the last executor line):
 
 ```text
 fix(sync): let a sync that keeps failing climb, and say what is at risk
