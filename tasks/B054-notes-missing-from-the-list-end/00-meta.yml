@@ -1,0 +1,22 @@
+id: B054
+title: "Prove the notes list ends whole when notes go while it is read"
+status: ready
+epic: E11
+milestone: v2.1
+abstract: >-
+  The notes list reads how many notes there are, then the notes; when notes are deleted between the two, the list is drawn shorter than the count. A review read this as notes lost until some unrelated change, but the list is never shorter than what the core holds and the change that shortened it is always drawn next. Nothing tests that and the code does not say why, so the next reader may add a second read on every such change.
+components:
+  - mobile
+depends_on:
+  - B052
+  - B053
+impact: 2
+confidence: 8
+ease: 9
+ICE: 144
+evidence_confidence: 9
+consistency: 8
+created: 2026-09-22
+ai_confidence: 4
+ai_confidence_reason: >-
+  The filed defect does not happen (the core raises a ViewChanged for every move and the next draw reads the tail); the lead chose the reshape into tests and a trap. Six defaults are open to veto in 30-plan.md, and cancelling instead is the maintainer's call; the maintainer reading both would raise it to 5.
