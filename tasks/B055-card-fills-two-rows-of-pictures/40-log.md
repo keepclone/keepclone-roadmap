@@ -58,3 +58,77 @@ Frames drawn from `2072fd21` into `artifacts-2072fd21/`. The thick black
 ring round the new-note button in the list frames is `flutter_test`'s
 own: it sets `debugDisableShadows`, which paints an elevation as a
 solid outline. The app does not draw it.
+
+## Review round 1 — reviewer, 2026-10-10
+
+Read at `2072fd21` detached, base `4e846639` (`git merge-base main
+HEAD`); `git status` shows no untracked file. Exit: **accept**.
+
+### Gates, run at the tip
+
+| Command | Output |
+| --- | --- |
+| `fvm flutter analyze` | No issues found! |
+| `fvm dart format .` | Formatted 248 files (0 changed) |
+| `fvm flutter test` | +2170: All tests passed! |
+| `cairn arch check` | no findings |
+
+### Mutations, run against `attachment_grid_test`, `note_card_collage_test`, `note_card_metrics_test`; each restored
+
+| Mutation in `measure` | Red |
+| --- | --- |
+| The base's `packed.take(maxRows)` back | 5: grid "seven draw the newest six", "four … sixty", "only the top row is ever short"; card "four … sixty", "a card of seven draws the newest six" |
+| The limit taken before undrawable pictures are dropped (veto row 3's rejected shape) | 1: grid "a newest picture with no usable shape costs no box" |
+| The oldest six kept instead of the newest | 2: grid "seven draw the newest six"; card "a card of seven draws the newest six" |
+| Own probe: `picturesInCollageOrder` bounded at 2 rows | 1: grid "the editor draws seven with the newest alone on top" |
+
+The editor's guard pins `[[7],[6,5,4],[3,2,1]]` at `maxRows: 7` (what
+`note_pictures.dart` passes for seven) and the viewer's order 7 down to
+1. Both editor and viewer pass `attachments.length`, so the room is
+`3 × length` and never binds.
+
+### Derivation from `measure` and `_newestFirst` at the tip
+
+| Pictures | Rows drawn on a card |
+| --- | --- |
+| 1 / 2 / 3 | `[1]` / `[2,1]` / `[3,2,1]` |
+| 5 | `[5,4]` over `[3,2,1]` |
+| 6 | `[6,5,4]` over `[3,2,1]` |
+| 7 | `[7,6,5]` over `[4,3,2]` |
+| 13 | `[13,12,11]` over `[10,9,8]` |
+| 60 | `[60,59,58]` over `[57,56,55]` |
+| 7, newest 0 × 0 | `[6,5,4]` over `[3,2,1]` |
+
+Only the top row can be short, and only under six drawable pictures.
+`maxRows: 0` draws nothing, as on the base. The card and its height
+prediction read the same plan, and `_rowOf` and `_stacked` are
+untouched; the metrics matrix case "seven pictures, the oldest drawn
+nowhere …" checks prediction equal to the laid-out card at two widths
+and three text scales, and passes. It passed on the base too, so it is
+a guard here, not evidence of the change.
+
+### Criteria
+
+| Criterion | Shown | By |
+| --- | --- | --- |
+| Newest six, newest first; 4, 5, 6, 7, 60 draw 4, 5, 6, 6, 6 | yes | the grid and card tests; red under mutations 1 and 3 |
+| Only the top row partial, only under six | yes | the 1-to-13 sweep, red under mutation 1; the derivation |
+| Editor's collage and viewer's order unchanged | yes | guard test, red under the own probe; `note_pictures.dart`, `attachment_grid.dart`, `_newestFirst` not in the diff |
+| Metrics comment, `measure`'s doc, `pictures.md` true | yes | read at the tip; no "used to", "no longer" or "before" in the changed lines |
+| Frames of 4, 5, 6, 7 | yes | four PNGs, light and dark: 4 `[4]` over `[3,2,1]`, 5 `[5,4]` over `[3,2,1]`, 6 and 7 two full rows, 7 `[7,6,5]` over `[4,3,2]` at the height of 6; the editor's 7 `[7]`, `[6,5,4]`, `[3,2,1]` |
+| analyze and test clean | yes | gates above |
+
+Boundaries hold: the diff is the six files the plan names;
+`note_card.dart`, `_rowOf`, `_stacked`, `_titleHeight` untouched; in
+`note_card_metrics.dart` only the `attachmentsFor` comment; no "+n"; no
+core change. The work contradicts none of veto rows 1 to 6.
+
+### Noticed (nits, none blocks)
+
+- `pictures.md` "The collage": "The viewer swipes in the same order"
+  now follows a passage that sets the card's order against the
+  editor's, so "the same" can be read as the card's. It is the
+  editor's.
+- `measure`'s doc breaks its line early after "`[[7, 6, 5], [4, 3,
+  2]]`, where".
+- 2026-10-10 lead: review round 1 at 2072fd21, exit accept, 2 low doc nits (a sentence in pictures.md "The collage" reads as the card's order, it is the editor's; an early line break in measure's doc). Folded into one executor round with the rebase onto main. No RFC. The reviewer ran the gates, three mutations and a probe of its own in its worktree.
