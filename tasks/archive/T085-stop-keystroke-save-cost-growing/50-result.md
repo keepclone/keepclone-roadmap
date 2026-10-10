@@ -8,7 +8,8 @@ are in the log and do not count under V4), and V2's rule, which the
 lead overrode on 2026-10-10 (plan, V2 row).
 
 - 2026-10-10 executor: round 3, the term accepted and recorded. Tip
-  `c6cbddd1` on main `b47e736e`.
+  `17dc452d` on main `b5758e1d` (the lead's rebase of `c6cbddd1` from
+  `b47e736e`, no conflict; the suites were run again at `17dc452d`).
 
 ## Commit
 
@@ -41,7 +42,7 @@ Closes T085
 ```
 
 Committed on `test/T085-stop-keystroke-save-cost-growing` as
-`c6cbddd1`, on main `b47e736e`.
+`17dc452d`, on main `b5758e1d` (rebased from `c6cbddd1` on `b47e736e`).
 
 ## Summary
 

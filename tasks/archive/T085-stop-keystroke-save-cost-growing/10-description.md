@@ -98,12 +98,14 @@ one session.
 A keystroke's write does not grow with the history the open note
 holds, and a compacted note's write costs no more than a fresh note's.
 Otherwise, the reason the term is accepted is written down with a phone
-figure.
+figure (the lead's V4 of 2026-10-10 makes the phone figure a
+confirmation, not a gate: the host figure is an order of magnitude
+under the written 50 ms bar).
 
 # Acceptance Criteria
 
-- The row export is measured in release on the host and on an arm64
-  phone, fresh and shallow, with the kept copy in the form `merge_edit`
+- The row export is measured in release on the host (and on an arm64
+  phone as a confirmation, the lead's V4 of 2026-10-10), fresh and shallow, with the kept copy in the form `merge_edit`
   holds it, at 0, 1,600 and 20,000 changes held. The figures are in the
   log.
 - Either `core/doc/architecture/storage.md` says why the term stands,
