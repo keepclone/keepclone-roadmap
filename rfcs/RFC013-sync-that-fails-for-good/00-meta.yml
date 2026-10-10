@@ -26,7 +26,7 @@ signals:
   - rule-broken
   - users-affected
   - hard-to-undo
-state: proposed
+state: accepted
 tasks:
   - U015
 blocks:
@@ -143,4 +143,17 @@ reviewers:
       yes, a.
     recorded_by: agent1 session, from the maintainer's chat words of 2026-10-10, after option a was rewritten with them (full phone named, 'report it to whoever runs your server' with F154's log, 'Last successful sync' and 'Last tried')
 answer:
+  chosen: a
+  rationale: >-
+    After a week of the server refusing this phone's changes, the person
+    sees red and reads a sentence that is true about what is at risk
+    and where; b blames a working connection and c stays grey for good.
+    The maintainer rewrote a before accepting it: a full phone is named
+    with its own fix; "report it" says whom to tell, shows only where
+    the person cannot fix the cause, and gets its details from a log on
+    the phone (F154); a failing phone shows "Last successful sync" and
+    "Last tried", because a person reads "sync" as both directions. The
+    reviewers' conditions stand: the core, not the shell, says which
+    headline applies, and the new instant has one name.
+  date: 2026-10-10
 becomes_artifact: []
