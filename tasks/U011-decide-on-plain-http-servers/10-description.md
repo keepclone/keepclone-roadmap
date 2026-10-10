@@ -47,15 +47,13 @@ own threat model rather than copied.
 `F111` shipped an interim rule without deciding this: a plain `http://`
 address to a host that is not local raises a caution under the field
 and stops nothing (`mobile/lib/auth/server_address.dart`,
-`_CleartextCaution` in `connect_screen.dart`). This decision confirms or
-replaces it. `B046`, which completes a server name typed without a
-scheme, waits on it for which scheme it may offer.
+`_CleartextCaution` in `connect_screen.dart`). Option d below replaces
+it. `B046`, which completes a server name typed without a scheme, needs
+the warning and checkbox d adds.
 
-# The answer
-
-The question this task was filed for — refuse, allow with a warning, or
-allow only on a private network — went to the maintainer as `RFC014`,
-which added a fourth answer and chose it on 2026-10-10:
+Decided: the question this task was filed for — refuse, allow with a
+warning, or allow only on a private network — went to the maintainer as
+`RFC014`, which added a fourth answer and chose it on 2026-10-10:
 
 ```yaml
 chosen: d, http:// allowed for any address once the person confirms
@@ -76,7 +74,8 @@ why:   the app explains a risk and the person decides; it does not
 
 The full list of what d must include is in `RFC014`'s `10-body.md`,
 under "What option d must include"; `roady rfc path RFC014` finds it.
-It is the checklist for the ADR and for the follow-up this task files.
+It is the checklist for the ADR and for the follow-up tasks this task
+files.
 
 # Goal
 
@@ -99,6 +98,8 @@ is on the board.
   wrapped keyring and the metadata are, note content is not
   (`ADR-0001`); what a holder of the token can do with it; and that a
   weak passphrase can be guessed offline from the wrapped keyring.
+  `doc/security.md` no longer calls a token holder an adversary it does
+  not entertain.
 - The work that builds d is filed, covering every item of RFC014's
   "What option d must include", and `B046` depends on the part it needs.
 - `RFC014`'s `becomes_artifact` names the new ADR.

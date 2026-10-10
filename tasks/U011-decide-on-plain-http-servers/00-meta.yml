@@ -1,6 +1,6 @@
 id: U011
 title: "Record that a plain http:// server needs the person's informed consent"
-status: backlog
+status: ready
 epic: E04
 milestone: v2.1
 abstract: >-
@@ -17,8 +17,8 @@ components:
 depends_on: []
 impact: 5
 confidence: 6
-ease: 6
-ICE: 180
+ease: 7
+ICE: 210
 evidence_confidence: 9
 consistency: 7
 derives_from:
@@ -27,4 +27,4 @@ derives_from:
 created: 2026-09-21
 ai_confidence: 4
 ai_confidence_reason: >-
-  The one open question, which answer, was put to the maintainer as RFC014 and answered (option d, 2026-10-10), with the conditions the reviews named recorded in the RFC; the plan's analysis was read at b2d52235. Held at 4 because V2-V4 are defaults the maintainer has not read; their read would raise it to 5.
+  The one open question was put to the maintainer as RFC014 and answered (option d, 2026-10-10); the plan's analysis was read at 6f0ea8a6 and leaves no design choice to the executor. Held at 4 because V1-V8 in the plan are defaults the maintainer has not read; their read would raise it to 5.
