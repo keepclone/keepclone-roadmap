@@ -1,0 +1,4 @@
+# Log
+
+- 2026-10-09 lead: the preparer reported a signal, "in the gap below a family's last nested row, which level does a dragged nested line take?", because its recommended answer reverses F065's settled case "the bottom of a family is level zero" (D11, maintainer). RFC012, blocks F133.
+- 2026-10-10 maintainer: cancelled; RFC012 rejected. F065's rule stands and matches Keep, checked on Keep (F009 recorded it: "a child dragged past the end of its scope lands at root indentation"). A drag is vertical or sideways, never both; a sub-item dragged below its group's last sub-item lands top-level, and a second gesture (Indent) puts it back. The task came from an F114 follow-up that described this intended behaviour as a gap, and was filed on 2026-09-22 without being checked against F065. The screen-reader path already matches the finger path: Move up on the sibling.
