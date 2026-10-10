@@ -1,0 +1,30 @@
+id: B135
+title: "Stop a sync of more than 65,535 items failing on the server"
+status: ready
+epic: E01
+milestone: v2.1
+abstract: >-
+  Four server queries pass one database parameter per item a request
+  names, and the database driver refuses a statement with more than
+  65,535 parameters, so the request is answered with a 500. A device
+  pushes everything it owes as one request, so a person whose device owes
+  65,535 or more notes at once (a Keep import, a device enrolled with many
+  local notes) sees sync stop for good: every pass ends as "server
+  unavailable" and nothing from that device ever arrives.
+components:
+  - backend
+depends_on: []
+impact: 3
+confidence: 8
+ease: 7
+ICE: 168
+evidence_confidence: 7
+consistency: 7
+created: 2026-09-25
+ai_confidence: 4
+ai_confidence_reason: >-
+  The four statements, their callers, Spring's expansion and pgjdbc's
+  65,535 bound were read at 86f316a7 and in the jars; the scope (all four
+  sites, no wire change) is closed by defaults listed in 30-plan.md as
+  open to veto, not put to the maintainer. The maintainer reading that
+  list makes it a 5.
