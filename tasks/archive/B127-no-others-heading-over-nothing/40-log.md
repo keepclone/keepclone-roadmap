@@ -29,3 +29,16 @@ on its `Others` assertion with "Found 1 widget with text "Others""
 the other 100 tests in the two files passed.
 
 The plan held as written; no deviation.
+
+## Rebase onto 52a4a96a
+
+At the lead's request, `git rebase 52a4a96a` (main after B128, T082,
+T080, T061 and B226). No conflict: T061's batch code and T080's fakes
+sit apart from the heading rule and the two new tests. One commit, new
+tip `7c4db261`. After the rebase:
+
+- `fvm dart format .`: 0 changed
+- `fvm flutter analyze`: No issues found
+- `fvm flutter test`: +2248, All tests passed
+- 2026-10-11 review round 1 at 7c4db261 (a first reviewer at 720d34c9 stalled without a report and was stopped): exit accept, 0 findings, 1 note (selection_test line 1342 is 1397 after the rebase), no RFC. The reviewer ran its own probes.
+- 2026-10-11 lead rebased the branch onto main a9df9091 with no conflict; new tip 1de4f4ee. Rerun in agent1: dart format 0 changed, analyze no issues, flutter test +2253 all passed.

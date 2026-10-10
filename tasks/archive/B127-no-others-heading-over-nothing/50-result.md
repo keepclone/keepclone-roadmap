@@ -14,7 +14,7 @@ Closes B127
 ```
 
 Committed on branch `fix/B127-no-others-heading-over-nothing` under the
-lead's permission. Steps the lead's brief took over: the branch base,
+lead's permission, tip `7c4db261` on main `52a4a96a`. Steps the lead's brief took over: the branch base,
 `roady task start` and `roady task review`, and the store commit.
 
 ## Summary
@@ -77,7 +77,7 @@ mobile/test/notes/list/notes_list_selection_test.dart: one test, a
 ```yaml
 cd mobile && fvm dart format .:     0 changed
 cd mobile && fvm flutter analyze:   No issues found
-cd mobile && fvm flutter test:      +2245, All tests passed
+cd mobile && fvm flutter test:      +2248, All tests passed (on 7c4db261)
 device: none (V4)
 ```
 
@@ -85,8 +85,10 @@ device: none (V4)
 
 Changed: the one heading paragraph of `mobile/doc/architecture/notes-list.md`.
 Left alone: every other paragraph, in particular the batch section and
-the trash yaml T061 is rewriting.
+the trash yaml T061 rewrote.
 
 ## Follow-up
 
 None.
+
+Accepted tip after the lead's rebase onto `a9df9091`: `1de4f4ee` (the reviewed change, unchanged in content).
