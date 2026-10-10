@@ -1,6 +1,6 @@
 id: B227
 title: "Warn before joining a plain http:// server, and join only once the person ticks the box"
-status: review
+status: done
 epic: E03
 milestone: v2.1
 abstract: >-

@@ -2,9 +2,9 @@
 
 ## Commit
 
-On `fix/B227-warn-before-joining-an-http-server`, tip `f3a48276`, cut
-from main `52a4a96a`; committed by the executor under the lead's
-permission:
+On `fix/B227-warn-before-joining-an-http-server`, tip `33331a9c`,
+rebased onto main `1de4f4ee` (first cut from `52a4a96a`); committed by
+the executor under the lead's permission:
 
 ```text
 fix(auth): warn before joining an http:// server, and join only once ticked
@@ -182,9 +182,9 @@ docs: mobile auth.md, slices auth.md, doc/security.md, ADR-0044 and
 cd mobile && fvm dart format .:      0 changed (after the first pass
                                      formatted two test files)
 cd mobile && fvm flutter analyze:    No issues found
-cd mobile && fvm flutter test:       +2239, all passed (base 52a4a96a:
-                                     +2246 per B226; the deleted table
-                                     test held many rows)
+cd mobile && fvm flutter test:       +2246, all passed at 33331a9c
+                                     (+2239 before the rebase, on
+                                     52a4a96a; B049 and B127 add tests)
 cairn adr check / cairn arch check:  no findings
 python3 tool/golden_path_check.py --help: parses
 not run: fvm flutter test tool/measure, golden_path_check.py (below)
@@ -213,7 +213,9 @@ and a person looking at the screen sees the box above the key fields.
 
 ## Frames for the maintainer
 
-Drawn at `f3a48276` by a throwaway widget test over the real
+Drawn at `f3a48276`, before the rebase; `git diff f3a48276 33331a9c --
+mobile/lib/auth` is empty, so the screen is the same at `33331a9c`. A
+throwaway widget test drew them over the real
 `ConnectScreen` on the fake core, address `http://192.168.1.10:8080`,
 `AppTheme` light and dark, Roboto and Material Icons from the pinned
 SDK, 412 logical wide at 2x. The font-2x frames use a 1700-logical-tall
@@ -221,12 +223,12 @@ canvas so the whole form is in one frame. The test was deleted and never
 committed; the folder is ignored by this directory's new `.gitignore`.
 
 ```yaml
-unticked:     {keepclone}/roadmap/tasks/B227-warn-before-joining-an-http-server/artifacts-f3a48276/unticked-light.png
-              {keepclone}/roadmap/tasks/B227-warn-before-joining-an-http-server/artifacts-f3a48276/unticked-dark.png
-ticked:       {keepclone}/roadmap/tasks/B227-warn-before-joining-an-http-server/artifacts-f3a48276/ticked-light.png
-              {keepclone}/roadmap/tasks/B227-warn-before-joining-an-http-server/artifacts-f3a48276/ticked-dark.png
-the (i):      {keepclone}/roadmap/tasks/B227-warn-before-joining-an-http-server/artifacts-f3a48276/explanation-light.png
-              {keepclone}/roadmap/tasks/B227-warn-before-joining-an-http-server/artifacts-f3a48276/explanation-dark.png
+unticked:     {keepclone}/roadmap/tasks/B227-warn-before-joining-an-http-server/artifacts-171052df/unticked-light.png
+              {keepclone}/roadmap/tasks/B227-warn-before-joining-an-http-server/artifacts-171052df/unticked-dark.png
+ticked:       {keepclone}/roadmap/tasks/B227-warn-before-joining-an-http-server/artifacts-171052df/ticked-light.png
+              {keepclone}/roadmap/tasks/B227-warn-before-joining-an-http-server/artifacts-171052df/ticked-dark.png
+the (i):      {keepclone}/roadmap/tasks/B227-warn-before-joining-an-http-server/artifacts-171052df/explanation-light.png
+              {keepclone}/roadmap/tasks/B227-warn-before-joining-an-http-server/artifacts-171052df/explanation-dark.png
 font scale 2: the same six names with -font-2x before .png
 ```
 
@@ -248,3 +250,5 @@ B046 is prepared).
   connection as "not a keepclone server" (B226's note); deployment.md
   now tells the operator to give the phone the `https://` address, but
   the screen still says the misleading sentence.
+
+Accepted tip after the lead's rebase onto `2dbd33b5`: `171052df` (the reviewed change, unchanged in content). Frames: `{keepclone}/roadmap/tasks/B227-warn-before-joining-an-http-server/artifacts-171052df`.

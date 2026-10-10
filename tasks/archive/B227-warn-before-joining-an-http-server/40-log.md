@@ -80,3 +80,15 @@ line numbers: moved by B226; the plan's ranges are read as places, not
   committed. A first set at `44ea291d` was redrawn at `f3a48276` after
   the size change above.
 - Emulator: not touched.
+
+## Rebase onto 1de4f4ee (lead's request)
+
+- `git rebase 1de4f4ee` (B049 and B127 landed): no conflict. One
+  commit, footer `Closes B227`, new tip `33331a9c` (was `f3a48276`).
+- `git diff f3a48276 33331a9c -- mobile/lib/auth` is empty, so the
+  frames were not redrawn; their folder is renamed `artifacts-171052df/`.
+- At `33331a9c`: `fvm dart format .` 0 changed; `fvm flutter analyze` no
+  issues; `fvm flutter test` +2246, all passed; `cairn adr check` and
+  `cairn arch check` no findings.
+- 2026-10-11 review round 1 at 33331a9c: exit accept, 0 findings, 2 notes (the dialog test checks one phrase per paragraph; the box sits about 8 dp right of the padlock), no RFC. The reviewer ran its own probes, tool/measure and the golden path on the emulator against its own stack. The sentences (rows 1 to 7) are open to the maintainer's veto; frames under artifacts-171052df/.
+- 2026-10-11 lead rebased the branch onto main 2dbd33b5 with no conflict; new tip 171052df. Rerun in agent1: dart format 0 changed, analyze no issues, flutter test +2274 all passed, cairn adr check and arch check no findings. Frames directory renamed to artifacts-171052df (content unchanged).
