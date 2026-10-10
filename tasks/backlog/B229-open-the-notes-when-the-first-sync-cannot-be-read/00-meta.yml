@@ -1,17 +1,33 @@
 id: B229
-title: "Show the notes on the phone when the server's answer at launch cannot be read"
+title: "Show the notes when the server's answer at launch cannot be read"
 status: backlog
-epic:
+epic: E03
 milestone:
-abstract:
-components: []
+abstract: >-
+  On every launch the app runs a first sync before it shows any note, and
+  an answer from the server this build cannot read (a Wi-Fi login page
+  answering in the server's place, for example) stops the account from
+  opening: the person sees "That did not work" and cannot read the notes
+  the phone holds. Google Keep shows the notes it has and syncs later, so
+  a hotel or train Wi-Fi locks a person out of their own notes here and
+  not there.
+components:
+  - core
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 6
+ease: 4
+ICE: 144
+evidence_confidence: 6
+consistency: 7
+derives_from:
+  - ADR-0038
 created: 2026-10-10
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in enrolment.rs, session.rs, opening_screen.dart and Open's
+  contract on main, but the product question is open: what the account
+  opens with when the first sync cannot be read. A design-sparring round
+  that settles it, and a check of which real answers reach this path,
+  would raise it.
