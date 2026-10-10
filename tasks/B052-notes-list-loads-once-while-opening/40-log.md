@@ -137,3 +137,4 @@ Each change was made in `open_notes_view.dart`, run against
 - No history narration in the added lines; added Dart lines are within
   80 columns; commit body within 76.
 - 2026-10-10 lead: review round 1 at 1bb48220, exit back, 1 finding (low: the new trap's opening sentence says both shapes miss one change, while the ??= shape drops every later change). No RFC. The reviewer ran the gates, five mutations and five probes of its own in its worktree.
+- 2026-10-10 executor: finding 1 fixed. The trap now opens with "The first shows as a list that misses a change until the next one arrives; the second as a list that stops updating for good." The plan's Risks already keep the two outcomes apart, so the plan is unchanged. Rebased onto main `a97739c6` with no conflict and folded the fix into the one commit, new tip `4e846639`. Gates: format 0 changed, analyze no issues, test +2162 all passed.

@@ -15,7 +15,7 @@ Closes B052
 ```
 
 Committed on `fix/B052-notes-list-loads-once-while-opening` with the
-lead's permission. Steps the lead's brief took over: `roady task start`
+lead's permission, tip `4e846639` on main `a97739c6`. Steps the lead's brief took over: `roady task start`
 and `roady task review` (not run here), and the store commit.
 
 ## Summary
@@ -47,7 +47,7 @@ Where to look: `_drain()` and `open()`/`_openThenDraw()` in
 | A second `open()` in flight completes only once its view is drawn or stopped | test `a second open while one is in flight is answered once the view is drawn`: not answered while held; answered with 2 cards drawn. Fails on base: answered at once with 0 cards | pass |
 | `open()` completes only once its first draw landed, stopped or was held by a pause, also while a draw of the replaced view runs | test `showing another view while the old one is drawing is answered once the new one is drawn`: answered with the new view's 1 card. Passes on base (the base draws directly); fails against a gate that returns at once when busy (0 cards). Test `a view opened under a pause is drawn once the last pause is lifted`: `open` completes with only `OpenView` sent; count and window go out after the second resume. Fails on base: 3 commands under the pause. The existing `a core that answers nothing` and `a refusal that is not a missing view` tests cover the stopped case | pass |
 | A change that arrives as a draw finishes is still drawn | test `a change raised as a draw lands is still drawn` (raised from the listener the last draw notifies): 3 cards. Passes on base; fails against a gate freed one `await` late (2 cards). Test `a resume with nothing to draw leaves later changes drawn`: fails against `_draining ??= _drainLoop()` (2 cards) | pass |
-| `fvm flutter analyze` and `fvm flutter test` are clean | analyze: no issues; test: 2146 passed | pass |
+| `fvm flutter analyze` and `fvm flutter test` are clean | analyze: no issues; test: 2162 passed | pass |
 
 The broken-gate runs were temporary edits to `_drain`, reverted before
 the final runs; outputs are in the scratchpad as `B052-variant-a.txt`,
@@ -59,15 +59,15 @@ the final runs; outputs are in the scratchpad as `B052-variant-a.txt`,
 | --- | --- |
 | `mobile/lib/notes/list/open_notes_view.dart` | `open()` takes `_opening` (a future) before any work and completes it after the first draw; `_openThenDraw()` clears `_opening` when `OpenView` answers, sets the whole view pending and awaits `_drain()`; `_drain()` is awaitable to its end and frees the gate with no `await` after its last check |
 | `mobile/test/notes/list/open_notes_view_test.dart` | six new tests for the plan's claims; `a destination chosen while the first open is in flight wins` re-arranged to release the held answers before awaiting `showAnother`, same claim; helpers `_moved` and `_settled` |
-| `mobile/doc/architecture/notes-list.md` | lifecycle SD shows the first draw through the drain; a fifth claim, "every draw goes through one drain"; a trap, "The drain is freed in the same step as its last check", bound to `open_notes_view.dart`; the in-flight destination paragraph says when the second choice is answered |
+| `mobile/doc/architecture/notes-list.md` | lifecycle SD shows the first draw through the drain; a fifth claim, "every draw goes through one drain"; a trap, "The drain is freed in the same step as its last check", bound to `open_notes_view.dart`, naming the two ways the gate loses a range (one change missed until the next; every later change dropped); the in-flight destination paragraph says when the second choice is answered |
 
 ## Tests
 
 | Check | Result |
 | --- | --- |
-| `cd mobile && fvm dart format .` | 1 file reformatted (the test), then clean |
+| `cd mobile && fvm dart format .` | 0 changed |
 | `cd mobile && fvm flutter analyze` | No issues found |
-| `cd mobile && fvm flutter test` | 2146 passed, 0 failed |
+| `cd mobile && fvm flutter test` | 2162 passed, 0 failed (at `4e846639`) |
 | `cd mobile && fvm flutter test test/notes/list/open_notes_view_test.dart` | 35 passed |
 | `cairn arch check` | no findings; `cairn context open_notes_view.dart` names the new trap |
 
