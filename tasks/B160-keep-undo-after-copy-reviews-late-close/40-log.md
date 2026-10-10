@@ -1,0 +1,61 @@
+# Log
+
+## Execution, 2026-10-11
+
+Under a lead. Branch `fix/B160-keep-undo-after-copy-reviews-late-close`,
+cut from 2dbd33b5 (main, with T083).
+
+### The plan's tree assumptions
+
+```yaml
+T083 has landed:
+  held: true
+  shown by: >
+    test/support/fake_core_client.dart keeps `_held` as each command is
+    sent (`_keepSessions`: OpenNote answered Done adds, CloseNote of any
+    answer removes, Start clears) and refuses a read of a note no
+    session holds NoteNotOpen. `WithholdingCore.send` hands answers
+    over behind `_lastHandedOver`, so `_HeldReply` answers in send
+    order.
+_readNote the only OpenNote sender, _close the only CloseNote sender:
+  held: true
+  shown by: >
+    grep of openNote( / closeNote( in mobile/lib: copy_review_screen.dart
+    has one of each; the others are open_note_editor.dart.
+CopyReviewScreen built only in copy_notice_banner.dart, never over an
+editor of its notes:
+  held: true
+  shown by: >
+    one constructor call, in copy_notice_banner.dart. The banner is in
+    SyncBanners, hosted by notes_list_screen.dart and sync_screen.dart;
+    the sync screen is pushed from systemic_hold_banner.dart and
+    sync_status_action.dart, both on the list (and trash_view.dart).
+    No editor route is under any of them.
+OpenNote and CloseNote are lane commands:
+  held: true
+  shown by: >
+    bridge_core_client.dart `_answeredByItsCall` names Devices,
+    RevokeDevice and AttachmentBytes only.
+The core answers Done to a CloseNote of a note no session holds:
+  held: true
+  shown by: >
+    editor.rs `close_note` -> notes.rs `close_note` -> keepclone-sync
+    engine.rs `close`, which removes from a set and refuses only on a
+    storage failure. The fake's test "a CloseNote of any note is Done"
+    says the same.
+```
+
+The `roady task path` warning "plan older than T083's 50-result.md" was
+checked through the assumptions above; none was broken by T083's later
+result.
+
+### The restated test (plan row 6, checklist 4)
+
+Restated in the scenario where the review's *first* open of the copy is
+held, not the re-read one the old test used. In the re-read scenario the
+copy is already among the notes to close from the first read, so the
+test would pass even if the screen still recorded a note only once its
+open answered; only a first open held pins strategy step 1. The re-read
+scenario is the one the new test for the first criterion drives. A held
+first read keeps the spinner turning, which never settles, so
+`_World.pumpReviewStillReading` pumps the route in for a set time.
