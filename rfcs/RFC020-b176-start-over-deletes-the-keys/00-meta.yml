@@ -1,24 +1,30 @@
 id: RFC020
 title: "May a phone whose notes will not open offer Start over, which deletes its keys and, without a recovery kit or a second device, the account's notes with them?"
 why: >-
-  A phone whose notes database will not open (a corrupt file) shows
-  "keepclone could not open its notes on this phone." and nothing the
-  person can do about it. B176, placed in v2.1, gives that screen a
-  Start over button: behind one question, the app deletes the database
-  and the two keys on the phone (the account's keyring and the device
-  token) and starts as on a fresh install, so the person can sign in
-  again. Sign out already does exactly this on an open account
-  (doc/recovery.md, "What happens when I sign out?"). The difference
-  is who can come back: an open account can show its recovery kit
-  before signing out; this phone cannot. A person with no recovery
-  kit and no other signed-in device who taps Start over loses the only
-  copy of the keys, and with them every note on the server, for good
+  A phone whose notes database will not open shows "keepclone could
+  not open its notes on this phone." and nothing the person can do
+  about it. After B049 that sentence covers a corrupt file, a crash of
+  the core's own thread while it opens, and any other open or
+  migration error except the three B049 names (a newer version wrote
+  the notes, no room left, unsafe storage); some of those an app
+  update would cure. B176, placed in v2.1, gives that screen a Start
+  over button behind one question. Its plan deletes the database and
+  the two keys on the phone (the keyring that decrypts the notes and
+  the device token that signs in to the server) and starts as on a
+  fresh install, so the person signs in again. The keys themselves are
+  intact and readable; only the database is broken. The opening
+  screen's Sign out already deletes the keys from an account that
+  would not open, behind a question that does not mention the kit
+  (02de26ec). A person with no recovery kit and no other signed-in
+  device who taps Start over under B176's plan loses the only copy of
+  the keys, and with them every note on the server, for good
   (doc/recovery.md: "Without the kit, your notes are gone"). The
   changes on this phone that never reached the server are lost under
-  every option, since the file cannot be read. The preparer's plan
-  takes "remove everything, behind the question" as its default and
-  reports the signal; the lead does not decide a loss this hard to
-  undo without the maintainer.
+  every option, since the file cannot be read. Two agent reviewers
+  split: the user perspective rejects deleting the keys, the
+  engineering perspective accepts it and prices the alternative at
+  about four days. The lead does not decide a loss this hard to undo
+  without the maintainer.
 signals:
   - users-affected
   - hard-to-undo
@@ -29,41 +35,53 @@ blocks:
   - B176
 related:
   - B049
+  - B205
   - ADR-0044
 options:
   - key: a
     summary: >-
-      Offer Start over behind one question that names the loss: every
-      note on this device goes, with the keys; notes on the server come
-      back on connecting again; connecting again needs the recovery kit
-      or a signed-in device, and without either the notes cannot be
-      recovered. The button is offered only on the shared "could not
-      open" sentence, not on "a newer version wrote these notes" or
-      "no room left", where the fix is something else. The question's
-      words are in B176's plan, row 11.
+      Start over deletes the database and both keys, behind one
+      question that names the loss. The notes on the server come back
+      only on signing in again with the recovery kit or from a device
+      that is still signed in; without either they cannot be recovered.
+      The button is offered only on the shared "could not open"
+      sentence, not on B049's three named refusals. The question's
+      words are in B176's plan, row 11, with two fixes from the
+      review: "sign in again" for "connect again", and the condition
+      in the same sentence as the promise.
     gains: >-
-      The stuck state has a way out in the app, the same way out sign
-      out already gives, with the loss said before the tap. One
-      action, one question, nothing else new. No core work beyond a
-      remove function.
+      The stuck state has the way out the opening screen's Sign out
+      already gives, with the loss said before the tap. One action, one
+      question, a remove function in the core, tested on the host.
     costs: >-
-      A person without a kit or second device who taps through the
-      question loses the account's notes for good. The last paragraph
-      of the question alarms someone who does have a kit.
+      A person without a kit or second device who confirms loses the
+      account's notes for good, including after a failure the next app
+      update would have cured. The loss is avoidable: the keys are
+      intact. The question then warns more than the opening screen's
+      sign-out question does, and the two should match.
   - key: b
     summary: >-
-      Start over deletes the database but keeps the two keys, and the
-      core learns to bind the account again from the kept keys, so the
-      notes sync down from the server with no kit and no second device.
+      Start over deletes the database only and keeps both keys. The
+      core binds the account again from the kept keys and the server
+      address, which today lives only in the database, so the core
+      keeps it in a third secure-store entry from enrolment on
+      (removed at sign out) or the person types it again. The notes
+      sync down with nothing else; only the unsynced changes on this
+      phone are lost.
     gains: >-
-      Nobody loses the account by tapping the button; only the unsynced
-      changes on this phone go, which are unreadable anyway.
+      Nobody loses the account by tapping the button. It is what
+      Google Keep gives after Clear storage or a reinstall: everything
+      that reached the server comes back on signing in. It keeps the
+      milestone's "nothing lost for good" where the keys allow it.
     costs: >-
-      New core work with no equal today: an empty database settles as
-      "no account" whatever the keystore holds, so the core would need a
-      path that rebuilds the account's rows from the keyring and device
-      token alone. A phone that cannot open its notes is rare (a
-      corrupt SQLite file), and nothing has shipped.
+      About 3.5 to 4 days more than a (the engineering review): a new
+      phase cause for "no database, keys kept", a command that binds
+      again from the kept keys, where the server address comes from, a
+      screen state for it, and the storage.rs rule that a shell may
+      not empty the database while the keyring stays, which b rewrites.
+      It changes what the device holds, so doc/encryption.md and
+      doc/security.md gain the address entry. A rare case, and nothing
+      has shipped.
   - key: c
     summary: >-
       No button. The screen says why the notes will not open (B049) and
@@ -78,7 +96,7 @@ options:
       a, said by nobody.
     why_not: >-
       It keeps the loss and removes the warning.
-recommendation: a
+recommendation: b
 reviewers:
   - perspective: user
     kind: agent
@@ -94,6 +112,10 @@ reviewers:
     date: 2026-10-10
     comment: |
       a keeps the removal rule in the core and is tested on the host; it fails nothing here that b avoids. The RFC overstates b: the three meta rows are the keyring-derived account id, a device id the core already tolerates missing, and the server address, which is in neither key; most of the path is Enrolment::bind, about 3.5 to 4 days more than a.
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
   - perspective: maintainer
     kind: human
     role: required
