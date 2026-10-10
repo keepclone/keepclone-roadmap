@@ -103,7 +103,12 @@ reviewers:
   - perspective: maintainer
     kind: human
     role: required
-    verdict: pending
+    verdict: accept
+    option: a
+    date: 2026-10-10
+    comment: |
+      a accepted. The false "Not uploaded by the device that added it" line was the bigger concern; it is B225's and fixed apart. a is fine if it is not too expensive, and the cost review says it is not: about a third more of B165's work than d.
+    recorded_by: lead (agent1 session), the maintainer's chat word of 2026-10-10 after the options were read back
   - perspective: engineering
     kind: agent
     role: optional
