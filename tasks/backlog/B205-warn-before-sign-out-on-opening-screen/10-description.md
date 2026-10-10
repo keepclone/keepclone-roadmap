@@ -34,8 +34,10 @@ on `Try again` loses nothing, while `Sign out` loses them for good.
 
 Related, not the same:
 
-- `B040` — recovering when opening fails once; it does not touch the
-  sign-out.
+- `B040` — recovering when opening fails once. Today Sign out on the
+  opening screen always fails after a refused `Open` (the session holds
+  no database); B040 makes it work, so B040 depends on this task, or
+  Sign out would throw away unsent edits with no question in between.
 - `B176` — a database that will not open at all has no session to sign
   out of; its own way off asks for a confirmation.
 - `B204` — the account screen's dialog warns every time and counts
