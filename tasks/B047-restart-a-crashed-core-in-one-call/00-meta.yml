@@ -1,6 +1,6 @@
 id: B047
 title: "Restart a crashed core with one call, not two"
-status: ready
+status: review
 epic: E07
 milestone: v2.1
 abstract: >-
