@@ -27,7 +27,12 @@ consistency: 7
 derives_from:
   - ADR-0014
 created: 2026-09-26
-updated: 2026-10-09
+updated: 2026-10-10
 ai_confidence: 3
 ai_confidence_reason: >-
-  Prepared under a lead at main 9f22fa4a against transfer.rs, http.rs, the application's transfer and calls, attachments.md, ADR-0014 and ADR-0032, RFC008 and the F153, B164 and B166 plans and branches; read, not run. H1 (may a pass take turns between uploads and downloads, an ADR-0014 §8 revision) is open and held for the maintainer, which caps it at 3; its answer makes it a 4, and the maintainer reading "Open to veto" a 5.
+  H1 is answered (RFC010, option a, 2026-10-10), and the criteria were
+  edited for it, for B225 and for B178, which caps it at 3 until it is
+  grounded again. The plan was read at 9f22fa4a, before B178 added
+  Drawings to transfer.rs; RFC010's reviewers re-read it at 6f0ea8a6,
+  not run. Checklist step 1 against main makes it a 4, and the
+  maintainer reading "Open to veto" a 5.

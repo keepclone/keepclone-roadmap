@@ -7,9 +7,7 @@ picture another device stored until all of its own are up, and none at
 all while one of its uploads keeps failing. Example: on a 100 kbit/s
 uplink, 20 photos of 1 MiB take about 28 minutes to go up (arithmetic,
 not measured), and all that time a picture added on the laptop stays a
-grey box in the note, and *Sync now* does not help. Once `F153` lands,
-the sync screen can say of that picture that the laptop never uploaded
-it and offer deleting it, while it sits on the server.
+grey box in the note, and *Sync now* does not help.
 
 # Context
 
@@ -64,15 +62,19 @@ the uploads too.
   and serves `GET`s. No picture from another device then arrives for
   as long as the link stays.
 
-**RFC008 makes it worse.** `F153` adds, by RFC008's answer, a status
-list of pictures the account answered "not stored", and a sync-screen
-line for their notes: "Not uploaded by the device that added it. If
-that device is gone, delete the picture in the note." An address
-leaves that list only when its bytes land or the account answers
-deleted. A picture told "not stored" once, and uploaded by the laptop a
-minute later, stays on the list for as long as this phone's uploads
-hold the transfer, and the screen points the person at deleting a
-picture the server holds.
+**The sync screen's "not stored" line is not this task's.** `F153`
+(by RFC008's answer) names on the sync screen the notes of pictures the
+account answered "not stored": "Not uploaded by the device that added
+it. If that device is gone, delete the picture in the note." The wait
+here keeps that line up longer, and it is false once the picture is on
+the server. `B225` fixes it whatever this task does; RFC010 was
+answered as if B225 had landed. This task brings the picture down; what
+the screen says meanwhile, and when the line leaves, is B225's.
+
+**Since `B178`** a pass starts no download while a drawing's own
+download waits its turn or is out (`Drawings`, `next_download`
+returns none). Whether a download is owed, as the turns below ask it,
+must give the same answer.
 
 **Google Keep** shows a picture added on another device when the note
 is opened, whatever the phone still has to upload. Nothing a person
@@ -91,19 +93,17 @@ Decided (preparation under a lead, 2026-10-09; each is a row in
 - Decided: **a drawing's own download is not changed.** It already goes
   out at once beside the transfer; the open question of letting a
   download a view shows jump the queue is closed by that.
+- Decided (RFC010, accepted 2026-10-10, option a): **a pass takes
+  turns between uploads and downloads while both are owed.** It starts
+  with an upload, so this phone's oldest owed upload still goes first
+  in every pass. The budget is checked after a download, and after an
+  upload only when no download is owed. ADR-0014 §8 gains a revision
+  entry, drafted in `30-plan.md`. The maintainer's verdict: "a
+  accepted", after the cost review put it at about a third more of
+  this task's work than building the failing-upload half alone.
 - Decided: **the budget, the 5 s interval, the download order (wanted
   first, then the most recently updated note's) and the uploads' order
   (oldest first) do not change.**
-
-# Open questions
-
-- **H1, held for the maintainer: may a pass take turns between uploads
-  and downloads?** Fixing the backlog changes ADR-0014 §8's "behind
-  anything being uploaded", a record whose rationale holds preference
-  claims (r13), so the change is the maintainer's. Options and the
-  recommendation are in `30-plan.md`, "Held for the maintainer". If the
-  answer is no, the second acceptance criterion and the ADR revision
-  drop out, and the failing-upload half is built alone.
 
 # Goal
 
@@ -119,14 +119,17 @@ never dropped or starved in turn.
   does today. Red at the base.
 - With more uploads owed than one budget carries and a download owed,
   the download is made in the first pass, and every pass still sends an
-  upload first. Red at the base. (On H1's answer.)
+  upload first. Red at the base.
 - A picture the account answered "not stored", whose bytes then reach
-  the account, comes off `F153`'s list of such pictures in the first
-  pass after its wait ends, whatever this device has to upload. Red at
-  the base. (On H1's answer; with no, only behind a failing upload.)
+  the account, lands and raises `AttachmentsArrived` in the first pass
+  after its wait ends, whatever this device has to upload. Red at the
+  base.
+- While a drawing's own download waits its turn or is out, a pass that
+  owes uploads past its budget ends at its budget, as at the base: the
+  turns never count a download as owed that the pass may not send.
 - `core/doc/architecture/attachments.md` states the order and what a
-  failed upload ends; ADR-0014 carries a revision entry for §8 (on H1's
-  answer).
+  failed upload ends; ADR-0014 carries a revision entry for §8 and
+  `revised:` its date.
 - The core gate in `core/CLAUDE.md` is clean. No message, binding,
   migration or shell change.
 
@@ -146,4 +149,8 @@ never dropped or starved in turn.
   about 4 minutes, on every pass
 - RFC008 (accepted, option a) and `F153`'s `30-plan.md`, "RFC008's
   answer", R1-R2
+- RFC010 (accepted 2026-10-10, option a), its reviews and its cost
+  table
+- `B178` (done): `Drawings` and `next_download` in `transfer.rs`
+- `B225`: the sync screen's "not stored" line
 - Depends on `F150` (done): the stepped pass and its 30 s budget

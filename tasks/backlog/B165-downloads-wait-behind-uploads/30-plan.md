@@ -5,8 +5,8 @@
 Prepared under a lead at main `9f22fa4a`, with no maintainer in the
 session, against main plus what `F153`, `B164` and `B166` add (below).
 Each row is the default taken; the task follows it unless the
-maintainer says otherwise. H1, below the table, is not a default: it
-waits for the maintainer.
+maintainer says otherwise. H1, below the table, was the maintainer's:
+RFC010 answered it on 2026-10-10 with option a.
 
 | # | Default taken | Why | The alternative |
 | --- | --- | --- | --- |
@@ -20,9 +20,11 @@ waits for the maintainer.
 | 8 | **`depends_on` gains `F153` and `B166`**; B165 lands after `F153`, `B164` and `B166`, the milestone's order | The third criterion reads `F153`'s list; `B166` shares `transfer.rs`, the tests and `attachments.md` | Land before `B166` (see "Shared with tasks in flight", "If the order with B166 is swapped") |
 | 9 | **`ADR-0032` is not edited.** Its alternative "the core already uploads before it downloads" stays true under H1's option a, since a pass starts with an upload | Nothing it decided moves | — |
 
-## Held for the maintainer
+## Answered by the maintainer
 
-**H1. May a pass take turns between uploads and downloads?** Fixing
+**H1. May a pass take turns between uploads and downloads?** Yes, option
+a (RFC010, accepted 2026-10-10). The reasoning it was put with stays
+below. Fixing
 the backlog moves ADR-0014 §8's sentence "downloaded ... behind anything
 being uploaded and anything a drawing is waiting on". ADR-0014's
 rationale holds preference claims (r13, "behind recent work"), and
@@ -43,10 +45,8 @@ The laptop's picture in an open note is a grey box all that time, and
 | c | Uploads get the first half of the budget, downloads the rest | Familiar shape | On a slow link one upload spends the whole budget, so downloads still starve unless a download per pass is added too: a then, with two rules |
 | d | Keep uploads first; build only row 1 | No ADR change | The 28 minutes above stay. The failing-upload case is fixed |
 
-Recommendation: **a**. If the maintainer answers d, the second
-acceptance criterion drops, the third shrinks to the failing-upload
-case, Checklist step 4, T6, T7 and C2's backlog half drop, and ADR-0014
-is not edited.
+Recommendation: **a**, accepted. RFC010's cost review put it at about
+a quarter to a third more of this task's work than d.
 
 Proposed revision entry for ADR-0014 on a, the wording the maintainer's:
 
@@ -146,7 +146,10 @@ B166: a download's body has no whole bound, only a 30 s no-progress
    upload's turn. The budget is checked after each download, and after
    an upload only when no download is owed (the check in `after_upload`
    moves accordingly). The storage read after a 507 is part of its
-   upload's turn.
+   upload's turn. "A download is owed" asks what `next_download` asks,
+   `Drawings` included (`B178`), without popping the queue: while a
+   drawing waits, no download is owed, so the budget is checked after
+   each upload as at the base.
 3. **Docs**, listed under Files.
 
 The executor picks the shapes (a field or an enum for the turn, where
@@ -183,6 +186,10 @@ clock; the fake gains a way to fail blob uploads alone):
   T7: with uploads owed and downloads owed past several budgets, every
       pass's first blob call is an upload while one is owed, and every
       upload eventually goes. (H1 a)
+  T9: while a drawing's own download waits beside the pass and a
+      download is owed, a pass owing uploads past its budget ends at
+      its budget and sends no download. Red when the owed check ignores
+      Drawings.
   T8: a pass owing only uploads, or only downloads, moves what it moves
       at the base: a_transfer_owing_more_than_its_budget_moves_one_and_
       leaves_the_rest and a_download_backlog_past_the_budget_comes_down_
@@ -193,10 +200,11 @@ core (keepclone-core/tests/application_transfer.rs):
       failed transfer reads at the base, and a later transfer that
       completes clears it.
   C2: a picture a drawing was told "not stored", whose bytes then reach
-      the account, leaves F153's not-stored list in the first transfer
-      after its wait ends, while this device owes more uploads than a
-      budget carries (H1 a) and while its one upload fails on every pass
-      (H1 a or d). Red at the base.
+      the account, lands and raises AttachmentsArrived in the first
+      transfer after its wait ends, while this device owes more uploads
+      than a budget carries and while its one upload fails on every
+      pass. Red at the base. What the sync screen says of it meanwhile
+      is B225's and is not asserted here.
 ```
 
 ## Files to Modify
@@ -213,7 +221,7 @@ core/crates/keepclone-sync/src/http.rs:
 core/crates/keepclone-sync/tests/support/fake_server.rs:
   a way to answer blob uploads alone with a status, unreachable, or a
   lost body
-core/crates/keepclone-sync/tests/attachments.rs: T1-T8
+core/crates/keepclone-sync/tests/attachments.rs: T1-T9
 core/crates/keepclone-core/tests/application_transfer.rs: C1, C2 (and
   its support, if a fake hook is needed there)
 core/doc/architecture/attachments.md:
@@ -227,7 +235,7 @@ core/doc/architecture/sync.md:
   "An expired bound is Unreachable" (about :1334-1344): "An upload's
   lost body still ends the transfer as unreachable"
 doc/adr/0014-attachments-as-content-addressed-blobs.md: §8's sentence,
-  `revised:`, the revision entry (H1 a only)
+  `revised:`, the revision entry
 ```
 
 No other file. Nothing under `keepclone-core/src`, `core/bindings`,
@@ -236,15 +244,17 @@ No other file. Nothing under `keepclone-core/src`, `core/bindings`,
 
 ## Task Checklist
 
-1. Once `F153`, `B164` and `B166` have landed, rebase onto main and
-   check the assumptions below; log any that broke.
+1. Rebase onto main (`F153`, `B164`, `B166` and `B178` have landed) and
+   check the assumptions below; log any that broke. `B178` added
+   `Drawings` to `TransferPlan` and `next_download`: re-read them
+   before step 4.
 2. The fake's upload failure; T1 and C2 (its failing-upload half) red
    at the base.
 3. Strategy 1 (rows 1-3); T1-T5 and C1 green.
-4. H1 a only: T6 and C2's backlog half red; strategy 2; T6, T7 green.
+4. T6, T9 and C2's backlog half red; strategy 2; T6, T7, T9 green.
 5. T8 and every existing test green, none edited without a line in
    `40-log.md` saying which claim it pinned and why it moved.
-6. Docs as listed; H1 a only: ADR-0014. Grep `core/doc`, `doc/`,
+6. Docs as listed, ADR-0014 included. Grep `core/doc`, `doc/`,
    `mobile/doc` and the `keepclone-sync` comments for "uploads first",
    "then the downloads", "starts with the uploads", "the pass ends",
    "downloads left" and "behind anything being uploaded", and fix what
