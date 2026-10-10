@@ -1,8 +1,9 @@
 # Result — T083
 
 All three phases are done (plan, "Phases"), on branch
-`test/T083-test-fakes-refuse-what-the-core-refuses`, tip 23f4f7f5,
-rebased onto main 52a4a96a with no conflict.
+`test/T083-test-fakes-refuse-what-the-core-refuses`, tip be50edda,
+rebased onto main 52a4a96a with no conflict. Review round 1 is folded
+into the phase C commit.
 
 ## Commits
 
@@ -11,13 +12,22 @@ rebased onto main 52a4a96a with no conflict.
   holds (phase A)"
 40a07017: "test(core): let the fakes fail and answer only as the core
   does (phase B)"
-23f4f7f5: "test(core): let the held fakes answer in the order commands
-  were sent (phase C)"; footer "Closes T083"
+be50edda: "test(core): let the held fakes answer in the order commands
+  were sent (phase C)"; footer "Closes T083"; holds review round 1
 ```
 
 The executor made all three commits on the task branch, with
 permission passed on by the lead. Only phase C carries a `Closes`
 footer. The phase A and B messages say which phase each is.
+
+Review round 1's fixes were folded into the phase C commit. That
+commit also holds two changes outside phase C's subject:
+
+- **The session on `CreateNote`.** `FakeCoreClient` now holds a
+  session over the note a `CreateNote` makes, as the core does.
+- **The comment in `open_note_editor.dart`.** It is the one change
+  under `mobile/lib/`, comment only; the lead allowed it past the
+  Boundaries.
 
 ## Under a lead
 
@@ -30,7 +40,10 @@ repository (made on the task branch, one per phase).
 
 - **The read of a note no session holds (A).** `FakeCoreClient`
   keeps the set of notes a session holds. An `OpenNote` answered
-  `Done` adds the note. A `CloseNote` removes it, however it was
+  `Done` adds the note, and so does a `CreateNote` answered with the
+  new note's id, as the core holds a session over the note it makes
+  (`account/notes.rs` `create_note`). A `CloseNote` removes it, however
+  it was
   answered. A `Start` empties the set. A `Note` read of a note not in
   the set is refused `NoteNotOpen` before the test's answer is asked.
   A replayed walk is not checked.
@@ -57,10 +70,11 @@ repository (made on the task branch, one per phase).
   a later one through waits for the earlier one. `Devices`,
   `RevokeDevice` and `AttachmentBytes` wait for the answers sent before
   them, and nothing waits for theirs, as in `BridgeCoreClient`. The
-  copy review's `_HeldReply` and the phase route's `_HeldStart` follow
-  the same order. 12 tests are restated in send order; 4 that pinned
-  an order the bridge never produces are removed (`40-log.md`, "Phase
-  C", gives each one and why).
+  copy review's `_HeldReply`, the phase route's `_HeldStart` and the
+  pictures test's `_InOrder` follow the same order, and none hides a
+  failed reply nobody awaits. 14 tests are restated in send order. 2
+  that pinned an order the bridge never produces are removed.
+  `40-log.md` ("Phase C" and "Review round 1") gives each one and why.
 - **The core helper (A).** `current_view`'s comment says the helper,
   not the core, answers 0 after a refusal.
 
@@ -75,7 +89,9 @@ repository (made on the task branch, one per phase).
 | B4: `aStatus` derived and asserted | +2262, 0 red | the full-account test runs under a real status; no test spells out a contradiction |
 | B5: blank lines with no spans | +2262, 0 red | the editor draws both shapes the same |
 | C1: send order alone | +2258, 14 red | each red pinned an order the bridge never produces; none was an app bug |
-| C: final | +2268, 0 red | 12 restated, 4 removed, 4 claims of the new order added |
+| C: before review | +2268, 0 red | 12 restated, 4 removed, 4 claims of the new order added |
+| after the rebase on 52a4a96a | +2270, 0 red | B226's tests added |
+| review round 1 | +2273, 0 red | 2 of the 4 removed tests rewritten for send order; the `CreateNote` session test |
 
 The phase A rule-alone run caveat: the copy-notice edits were saved
 while that run was going. They only move the same rule into the shared
@@ -136,12 +152,24 @@ session check of its own, then turns two tests red with the rule on
     first three fail on the base, which handed unheld answers over at
     once. The fourth also passes there; it guards against making the
     three wait for later answers.
-  - `_HeldReply` is built on `WithholdingCore`, and `_HeldStart` chains
-    each answer on the one before.
-  - `note_pictures_test.dart`'s `_InOrder` already handed commands on
-    in order.
-  - The 14 reds and what became of each are in `40-log.md`, "Phase C".
-    The final suite is green.
+  - `_HeldReply` is built on `WithholdingCore`. `_HeldStart` chains
+    each answer on the one before, through a completer, so a failed
+    reply stays unhandled where nobody awaits it.
+    `note_pictures_test.dart`'s `_InOrder` already handed commands on
+    in order. It now sends `AttachmentBytes` beside that order, and
+    chains through a completer too.
+  - The 14 reds and what became of each are in `40-log.md`, "Phase C"
+    and "Review round 1". 12 were restated at first. Of the 4 removed,
+    2 are rewritten for send order in round 1:
+    - "a burst whose read lands on a locked editor…": the keystroke's
+      own `HoldCaret` fails while the read is out.
+    - "a read in flight when a button act locks the editor…": the
+      read is sent behind a held `SetPinned`.
+  - Each rewritten test fails when its guard is removed by hand
+    (`unreadable ||` in `_burstSentAgain`; `|| _writeRefusal != null`
+    in `_reconcileNow`). 2 removals stand. One can never happen in send
+    order; the reviewer found the other covered by the test near line
+    2843. The final suite is green.
   - Not as the plan wrote it: the plan said "a reply beside the lane
     does not wait". The bridge makes those three wait for the answers
     sent before them, and the fake copies the bridge (lead's call,
@@ -177,8 +205,8 @@ session check of its own, then turns two tests red with the rule on
   arrangement now reaches it in send order. One claim had to change:
   the hashtag test now checks the core took no label, not that no
   `AddLabel` was sent, because in send order the editor cannot know
-  the note was trashed before it sends one. The four tests that could
-  not be reached in send order were removed, with the reasons logged.
+  the note was trashed before it sends one. Two tests that could not
+  be reached in send order were removed, with the reasons logged.
 - **The mobile and core gates are clean.** See Tests.
 
 ## Changes
@@ -214,16 +242,23 @@ phase C:
   mobile/test/core/withholding_core_test.dart: four claims of the order
   mobile/test/sync/copy_notice_test.dart: _HeldReply over
     WithholdingCore; two tests close with Back; one renamed
-  mobile/test/phase_route_test.dart: _HeldStart in order; two tests
-    wait out frames
+  mobile/test/phase_route_test.dart: _HeldStart in order, through a
+    completer; two tests wait out frames
+  mobile/test/notes/editor/note_pictures_test.dart: _InOrder sends
+    AttachmentBytes beside its order, through a completer
+  mobile/test/support/fake_core_client.dart: a session on CreateNote
+  mobile/test/core/fake_core_client_test.dart: the CreateNote test
+  mobile/doc/slices/core/core.md: the session sentence names CreateNote
+  mobile/lib/notes/editor/open_note_editor.dart: comment only, on
+    _readHoldsNothing (lead's call, past the Boundaries)
   mobile/test/notes/list/trash_view_test.dart: _choose/_pump settle
     flag; four tests
   mobile/test/notes/editor/note_purged_elsewhere_test.dart: two tests
     open the question before the pass
   mobile/test/notes/editor/note_editor_hashtag_test.dart: AddLabel on
     a trashed note refused NoteInTrash; one test
-  mobile/test/notes/editor/open_note_editor_test.dart: one restated,
-    four removed
+  mobile/test/notes/editor/open_note_editor_test.dart: three restated
+    (two of them rewritten in review round 1), two removed
   mobile/doc/architecture/editor.md: the attach-before-read wait rests
     on the send order and is named unproven
 ```
@@ -231,11 +266,10 @@ phase C:
 ## Tests
 
 ```yaml
-fvm dart format .:      0 files changed, at 23f4f7f5
-fvm flutter analyze:    No issues found, at 23f4f7f5
-fvm flutter test:       +2270, All tests passed, at 23f4f7f5 after
-                        the rebase (T083-rb-test.txt); +2268 before
-                        it (T083-c-full.txt)
+fvm dart format .:      0 files changed, at be50edda
+fvm flutter analyze:    No issues found, at be50edda
+fvm flutter test:       +2273, All tests passed, at be50edda
+                        (T083-r1-test.txt)
 cargo fmt --check:      clean (phase A's core comment change)
 cargo clippy --all-targets -- -D warnings: clean, exit 0 (phase A)
 cargo test:             not run; the one core change is a comment
@@ -245,8 +279,12 @@ cairn arch check:       No findings (phase A)
 ## Documentation
 
 - `mobile/doc/slices/core/core.md`: "The shared fake refuses a read of
-  a note no session holds" (with a trap block) and "The shared fake
-  fails a reply the way the bridge does".
+  a note no session holds" (with a trap block; it names `OpenNote` and
+  `CreateNote` as what opens a session) and "The shared fake fails a
+  reply the way the bridge does".
+- `mobile/lib/notes/editor/open_note_editor.dart`: the comment on
+  `_readHoldsNothing` rests the decision on the send order and names
+  the editor's own wait as unproven by tests.
 - `mobile/doc/architecture/editor.md`: the read-after-close sentence
   names the shared fake. The attach-before-read sentence now rests on
   the send order (ADR-0038) and says no test shows the editor's own
@@ -254,11 +292,6 @@ cairn arch check:       No findings (phase A)
 
 ## Noticed
 
-- `lib/notes/editor/open_note_editor.dart` ~563-566, the comment on
-  `_readHoldsNothing`, still says "the transport's order, which a fake
-  holding one command back does not keep". Since phase C the fakes do
-  keep it. The comment is under `mobile/lib/`, which this task's
-  Boundaries forbid, so it is left alone.
 - Plan row 2 keeps the shared rule to `Note`. `Edit`, `Undo`, `Redo`,
   `HoldCaret` and `MarksOn` of an unheld note are answered as each
   fake says.
@@ -270,5 +303,4 @@ cairn arch check:       No findings (phase A)
 
 ## Follow-up
 
-None filed. The stale comment above can go with the next change to
-`open_note_editor.dart`.
+None filed.

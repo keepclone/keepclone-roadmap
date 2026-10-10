@@ -229,3 +229,45 @@ The three commits were rebased onto 52a4a96a (main, with B226) with
 - `fvm flutter test`: +2270, all passed (`T083-rb-test.txt`). That is
   2268 plus B226's own tests.
 - 2026-10-10 review round 1 at 23f4f7f5: exit back, 3 findings (two removed editor tests carried claims the bridge can still produce; core.md says the fake opens a session as the core does, but the core also opens one on CreateNote; the comment at open_note_editor.dart 563-566 is now false). No RFC. The reviewer could not run its own probes: the classifier refused fvm twice in its fresh worktree; it checked on paper, plus cargo fmt and clippy. Lead decision on the comment: fix it, comment only, one line past the Boundaries; open to veto.
+
+## Review round 1
+
+Folded into the phase C commit with `git commit --amend`, so the task
+stays three commits and `Closes T083` stays on the last.
+
+- **F1, two removed tests rewritten for send order.** Both are back
+  under their old names.
+  - "a burst whose read lands on a locked editor is not sent past the
+    lock, and the field keeps it". The keystroke's own `HoldCaret` goes
+    out before the read its refused edit asks for, and meets a stopped
+    core. So the editor is locked while the read is held.
+  - "a read in flight when a button act locks the editor neither takes
+    the lock away nor draws its answer". The `SetPinned` is held and
+    refused, and a remote change is raised while it is out, so the read
+    goes out behind it.
+  - Each pins its guard. Removing `unreadable ||` from
+    `_burstSentAgain` turns the first red (2 operations sent, not 1).
+    Removing `|| _writeRefusal != null` from `_reconcileNow` turns the
+    second red (`unreadable` false). Both edits were reverted. The other
+    two removals stand.
+- **F2, the comment.** `open_note_editor.dart` 562-566 now says the
+  decision rests on the send order (ADR-0038), and that the editor's
+  own wait is kept but no test can show it. Comment only, no code: the
+  lead allowed this one change under `mobile/lib/` past the Boundaries.
+- **F3, a session on `CreateNote`.** `FakeCoreClient` now holds a
+  session over the id a `CreateNote` answers, as the core does
+  (`account/notes.rs` `create_note` → `hold_session`). The fake's
+  comment and the heading in `mobile/doc/slices/core/core.md` say so.
+  A new test in `fake_core_client_test.dart` shows a read after a
+  create answered.
+- **The two small points.** `_HeldStart` (`phase_route_test.dart`) and
+  `_InOrder` (`note_pictures_test.dart`) both put an error handler on
+  each reply, which hid a failed reply nobody awaits. Both now chain
+  through a completer of their own, as `BridgeCoreClient` does.
+  `_InOrder` also sends `AttachmentBytes` beside its order now, as the
+  bridge does. No test turned red from either change.
+- New tip: be50edda (A 5b194afa, B 40a07017, C be50edda).
+- `fvm dart format .`: 0 files changed. `fvm flutter analyze`: No
+  issues found. `fvm flutter test`: +2273, all passed
+  (`T083-r1-test.txt`). That is 2270, plus the two rewritten tests,
+  plus the `CreateNote` test.
