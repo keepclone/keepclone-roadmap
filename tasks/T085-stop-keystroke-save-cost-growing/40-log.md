@@ -146,3 +146,85 @@ phone. The plan's Risks send a phone cell within ±30% of 2 ms
 1.4 ms, at least 1.5 times as fast as this host's core on this work.
 That is not decided here.
 - 2026-10-10 lead: executor hand-back at 4f8f98aa, stopped before checklist step 4 (no phone connected this session; emulator figure recorded, does not count under V4). Executor words: "V2 is not decided, but it leans to stop ... accepting needs the phone at or under 1.4 ms". No RFC yet: the plan opens H1 only if V2 says stop, and the phone has not run. The landed arms go to review now; the task holds at review for the phone step in 50-result.md "## Device check". The maintainer said on 2026-10-10 that the S23 is not connected this session and a task waiting on a phone walk holds or gets a task of its own.
+
+## Review round 1, 2026-10-10 (reviewer under the lead)
+
+Reviewed the landed part at `4f8f98aa` (base `6f0ea8a6`) in a separate
+checkout: criteria 3 and 4 in full, criterion 1's host half. Criterion 2
+and the phone are out of scope; V2 not applied, H1 not opened.
+
+```yaml
+criteria:
+  - criterion: 1, host half - measured in release, fresh and shallow,
+      kept copy opened for editing, at 0, 1,600 and 20,000 held
+    shown: yes
+    by: own run, i7 host, load average 4.5. Shallow, held 20000:
+      2143.4 2262.3 2185.5 2229.9 2287.6 us (N=0..1600); held 1600:
+      248-465; held 0: 41-288. Fresh, held 20000: 192-397; held 1600:
+      259-405 then 174 at N=1600. Same decisions as the log - the
+      shallow row grows with the history held and its 20,000 cell is
+      over 2 ms on the host; the fresh row does not grow past 1,600
+      held.
+  - criterion: 3, no change to what a row holds without the
+      maintainer's word
+    shown: yes
+    by: git diff 6f0ea8a6 4f8f98aa --stat names only the test file and
+      doc/toolbox.md; no ADR, no production file.
+  - criterion: 4, core gate clean
+    shown: yes
+    by: cargo fmt --check exit 0; cargo clippy --all-targets -D warnings
+      exit 0; cargo test --no-fail-fast 1,777 passed, 0 failed, 59
+      ignored, 101 suites; T115's three awk lines print nothing.
+```
+
+What the arm measures, read in the code:
+
+- It times `export_local` of the kept copy alone, per keystroke. The
+  kept copy and the editor session are opened from the row with
+  `from_local` then `for_editing` at each session's start, as
+  `merge_edit` takes it in (`engine.rs:1488-1491`, `Kept::held_as`).
+- M3 asserts the form at each history and after the timed session.
+  Broken by hand (shallow start left uncompacted): fails with "the row
+  at 0 held, left: false, right: true".
+- M5 as found by the executor is right. A pass seals
+  `export_checkpoint_at(self.horizon)` (`seal.rs:318`), and
+  `horizon.rs:10-12` answers an empty cut, "the whole history", for a
+  note with nothing older than the horizon. `export_checkpoint` (cut at
+  the tip), which the description cites, is used by tests and
+  `fork.rs` only. Broken by hand (seal cut at the tip): the test prints
+  "true when younger" and fails on `!young && old`.
+- The shallow arm stands for both cases the task is about: a note
+  compacted on its writer, and an old note a second phone received.
+  Both are a trimmed root plus the changes since it, and the arm's kept
+  copy takes those changes in one import, as a received checkpoint does.
+- V7: `loro_arm` measures what its comment says; my run gives the
+  split's export slope 0.067 (fresh) and 0.147 (shallow) us a keystroke.
+- Deterministic apart from M5's random ids: fixed peer and stamps. The
+  arm cannot fail on the timing (it prints, as the file's measurements
+  do); it fails on a row in the wrong form, a keystroke that imports
+  nothing, a session not ending at its caret, and M5.
+- No history narration in the diff.
+
+Findings:
+
+1. Medium. The shallow 20,000 figure depends on how the arranged
+   history's edits group, by a factor near 2.7, across the 2 ms line.
+   Own probe, `WORD` changed by hand and restored, shallow held 20000,
+   us: `WORD = 1` 4157.7 4002.1 4105.8 4529.2 4528.3; `WORD = 8` (as
+   landed) 2143-2288; `WORD = 40` 1519.0 1565.4 1613.2 1657.6 1711.2.
+   The log names the pattern but not this dependency. The result's
+   "Device check" reads V2 off one pattern's figure, and "about 0.1 us
+   a change" (log, result, commit body) holds for 8-character runs only.
+2. Low. The Device check takes "its largest cell" as V2's figure; one
+   noisy 50-keystroke window can decide it (the emulator's 7,005.7 us
+   cell beside a p10 of 4,542). It does not say what to do with an
+   outlier.
+
+Signal: whether the phone figure accepts or stops depends on an editing
+pattern nobody chose; on the host the same 20,000 changes cost 1.5 to
+4.5 ms. Someone who answers for the product should say which pattern V2
+reads (one, or the worst of several) before the phone walk.
+
+Exit: accept and signal. The landed part holds criteria 3, 4 and 1's
+host half; findings 1 and 2 bear on how the phone figure is read.
+- 2026-10-10 lead: review round 1 at 4f8f98aa, exit accept for the landed part and signal, 2 findings (medium: the trimmed cell at 20,000 held is 1.5 to 4.5 ms on the host depending on the word length the arm types, 1, 8 or 40 characters, and the rule reads only the landed 8; low: the largest 50-keystroke window can be one outlier). Reviewer words: "Someone who answers for the product should say which pattern the rule reads (one pattern, or the worst of several) before the phone run." Lead decision, no RFC: which pattern a person types is not the product's choice, so a limit that holds for one pattern only is not a limit. New veto row V8: the arm types 1-, 8- and 40-character words as three starts at 20,000 held, and V2's rule reads the worst of the three cells, each cell the median of its three largest 50-keystroke windows (finding 2). Open to veto; if V2 then says stop, H1 goes to the maintainer as an RFC with all three figures, as the plan says. The reviewer ran its own probes and gates in slot agent3.
