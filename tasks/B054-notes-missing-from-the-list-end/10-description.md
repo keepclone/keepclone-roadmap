@@ -30,16 +30,20 @@ core/doc/architecture/application-api.md
 
 Why the short list is not a hole, from the code on main plus `B052`:
 
-1. A view's cards change only when a command or a pass reprojects it,
-   and every reprojection that moves a view raises a `ViewChanged`
-   over the old and the new length. So a window shorter than its
-   count always has an event on its way.
+1. Every reprojection that moves a view raises a `ViewChanged` over
+   the old and the new length, and a view whose update fails raises
+   one over every card it held. So a window shorter than its count
+   always has an event on its way.
 2. A window shorter than asked stops at the view's new end. The break
    in `_spliced` comes at or after that end, so the list is never
    shorter than the view the window read.
 3. The event goes through the drain like every change (`B052`). Its
-   draw re-reads the count, and `_toFetch` widens the window to every
-   position the held list lacks, so the tail is read in that draw.
+   draw re-reads the count, and the event's range, over both lengths,
+   names every position past the short end, so the tail is read in
+   that draw. `_toFetch`'s widening to every position the held list
+   lacks is not what reads it here; the widening is what reads a
+   failed view that grew, whose next count walks every note and raises
+   no event past the old length.
 
 A second read on every short window would send what the event's draw
 already sends: the cost `B052` removed from the first draw.
