@@ -2,9 +2,10 @@
 
 ## Commit
 
-7fb33ff4 on the task branch
+Two commits on the task branch
 `test/T055-sync-database-work-delays-keystrokes` in the slot agent2,
-committed under the lead's permission:
+tip 368df0d2, committed under the lead's permission. 7fb33ff4 carries
+the change and the footer:
 
 ```text
 test(sync): say what a pass's end and a copy's re-seal make a keystroke wait
@@ -22,6 +23,20 @@ restart 3.4 ms, both left as they are. The re-seal is over 50 ms for
 anything above one photo, and is recorded, not changed.
 
 Closes T055
+```
+
+368df0d2 answers review round 1:
+
+```text
+doc(core): name the probe behind the checkpoint's cost per MiB
+
+The cost of SQLite's own checkpoint per MiB came from one probe by hand
+that no toolbox row re-runs, and a second run gave about half; the
+docs now say so and give the range. A keystroke that meets the end of
+a pass also pays the log's restart, about 13 ms in all, and SQLite's
+own checkpoint copies the log rather than emptying it.
+
+Review round 1 of T055.
 ```
 
 ## Summary
@@ -50,6 +65,7 @@ Decisions per piece (bar: 50 ms, host, release, on a file, median):
 | --- | --- | --- |
 | Emptying the log at a pass's end | ~8 ms of a 9.2-9.6 ms step, N = 1/20/100 | under; left, documented |
 | The log's restart | 3.4 ms, on the first write after the pass | under; left with the next write, documented |
+| Both, for the keystroke that waits for the ending step and is then the first write | about 13 ms | under |
 | Re-seal, 1 x 3 MiB | 29-36 ms | under |
 | Re-seal, 4 x 3 MiB / 1 x cap / 4 x cap | 243-264 / 182-229 / 766-849 ms | over; S1 (a): recorded, split under Follow-up |
 
@@ -102,12 +118,16 @@ Decisions per piece (bar: 50 ms, host, release, on a file, median):
   `a_forked_copys_reseal_holds_the_step_that_applies_its_page`, which
   replaces `a_forked_copy_reseals_a_capped_picture_inside_the_pulls_transaction`.
 - `core/doc/architecture/storage.md`: what a keystroke waits for, the
-  end-of-pass and restart figures, why both stay, how pictures make the
-  emptying grow up to SQLite's own threshold, why a second connection is
-  not the fix; `pass.rs` added to the section's trap binds.
+  end-of-pass and restart figures (about 13 ms for the keystroke that
+  pays both), why both stay, how pictures make the emptying grow up to
+  SQLite's own threshold (whose `PASSIVE` checkpoint copies the log and
+  does not empty it; its cost per MiB named as a by-hand probe's, 3 to
+  9 ms across two runs), why a second connection is not the fix;
+  `pass.rs` added to the section's trap binds.
 - `core/doc/architecture/attachments.md`: the re-seal's figures per
-  step, on a file and in memory; what would lift it and why a second
-  connection or a prepare-then-write in one step does not.
+  step, on a file and in memory; the automatic checkpoint's share named
+  as the by-hand probe's, with both runs' range; what would lift it and
+  why a second connection or a prepare-then-write in one step does not.
 - `doc/toolbox.md`: the two rows describe the new arms; "Eleven
   measurements" is twelve.
 
@@ -160,10 +180,13 @@ it points at `storage.md` for the numbers), ADR-0016 and ADR-0038
   picture at the cap: sealing one is 65-73 ms in memory, and on a file
   its write crosses SQLite's automatic checkpoint (next item).
 - **A step that writes a picture at the cap pays SQLite's automatic
-  checkpoint inside it.** A log past 1,000 pages (4 MiB) is emptied in
-  the commit that crossed it, about 8 ms per MiB here: one picture at
-  the cap adds ~90 ms to its step (measured for the re-seal with the
-  threshold switched off by hand). The same holds, unmeasured, for a
+  checkpoint inside it.** A log past 1,000 pages (4 MiB) is copied into
+  the database in the commit that crossed it. What that costs comes only
+  from a probe by hand (the threshold switched off in `Storage::open`,
+  never committed), and two runs disagree by about half: 3 to 9 ms per
+  MiB, and about 50 to 90 ms added to the step that writes one picture
+  at the cap. A measurement a toolbox row re-runs would settle it. The
+  same holds, unmeasured, for a
   picture's download in a transfer pass (`transfer.rs:930`,
   `store_downloaded` in one transaction), which happens far more often
   than a fork; a keystroke typed then waits for it. Worth a measurement
@@ -172,8 +195,9 @@ it points at `storage.md` for the numbers), ADR-0016 and ADR-0038
 ## Device check
 
 None required by the plan. The figures are the host's; a phone is
-slower, and the end of a pass after ~4 MiB of pictures (about 40 ms
-here by the per-MiB rate) is the cell nearest the bar there.
+slower, and the end of a pass after ~4 MiB of pictures (about 20 to 45
+ms here by the probe's per-MiB range) is the cell nearest the bar
+there.
 
 ## Noticed
 
