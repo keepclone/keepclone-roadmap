@@ -223,3 +223,84 @@ Under d, B046 completes a bare name to https://.
    separate lookup; the operator docs what the app accepts. Going back
    is cheap: c to a tightens one rule, c to b removes the check, and
    nothing has shipped, so no saved address needs migrating.
+
+### user (agent) 2026-10-10
+
+1. What the person sees under d, against the others.
+   - d: `https://notes.example.com` joins with nothing shown.
+     `http://192.168.1.10:8080` and `http://notes.example.com` both
+     show the same warning, and "Connect this device" stays disabled
+     until the box is ticked; the (i) beside it opens the full
+     explanation. A bare `192.168.1.10:8080` completes to
+     `https://192.168.1.10:8080`. Against the default stack, which
+     speaks only http, that fails with today's sentence "Could not
+     reach that server. Check the address, and that you are ..." —
+     nothing says to try http://. Under c that address would have
+     been offered http://. So under d a refused https:// on an
+     address B046 completed must say: "If your server uses http://,
+     type http:// in front."
+   - a, b and c: as in the 2026-10-09 review above. The difference
+     that matters: c refuses `http://notes.example.com` outright, d
+     lets the person through after the warning.
+2. No option loses or brings back a note by itself; the loss comes
+   through a captured token or key, as the earlier review says. Under
+   d the exposure is b's: every network between the phone and the
+   server, internet included, once the box is ticked. c refuses the
+   public case; a refuses every case. So on this question d is worse
+   than c for one person: the one who points the phone at a public
+   http:// server. What d adds over b is that this person has read
+   what is at stake and said yes. One thing d's (i) text gets wrong:
+   "what they cannot (read a note)". A listener with the token can
+   fetch the wrapped keyring, and the passphrase wrap can be guessed
+   offline (`doc/encryption.md`: "a passphrase is guessable"). With a
+   weak passphrase they read every note. The (i) must say so.
+3. Under d the state is shown once, at the connect screen, as under c.
+   After the join nothing says the link is unencrypted; the account
+   screen does not show the server address at all today. d removes
+   c's worst failure: no address is ever refused later by the core,
+   so there is no refusal that can look like being offline. The one
+   failure d adds is the https:// completion above, and it needs the
+   sentence named there.
+4. d asks the person to decide something Keep never asks: whether
+   to accept a risk on the network. c decided it for them on a public
+   host and still asked nothing on a private one. d is more
+   predictable: http:// always asks, https:// never does. Under c the
+   same http:// name (nas.lan, a split-DNS name) can join at home and
+   be refused elsewhere, for a reason the person cannot see. Nothing
+   in d happens behind their back, provided the completion to
+   https:// is shown in the field and the box unticks when the
+   address changes.
+5. Keep has no server setting, so there is no direct precedent. The
+   nearest thing a Keep user knows is Chrome on an http:// page: a
+   "Not secure" warning they can click through (from memory,
+   unverified). d works the same way; c does not. A self-hoster on
+   the default stack would want d's difference over a: their notes
+   sync today. Over c the difference is a choice they get to make on
+   a public host, and they would want it only if the warning tells
+   them the worst case before they tick.
+
+What the words must carry for the confirmation to be informed:
+
+```yaml
+warning, always shown, never only behind (i):
+  - this link is not encrypted
+  - someone on a network between this phone and the server can take
+    what this device sends, and with it delete every note on every
+    device, for good
+checkbox label:
+  - names that consequence, e.g. "I understand someone on the network
+    could delete all my notes"; not "I accept the risk"
+(i) text:
+  - reads: the device token on every sync, the API key at every join
+  - can do: delete every note on every device, sign every device out,
+    stop the recovery code from joining a new device
+  - cannot: read a note, unless they guess your passphrase; a long
+    passphrase, or none, keeps them out
+  - safe enough: inside WireGuard or Tailscale, or on a network only
+    you control; not on a server reached over the internet, and not
+    on café, office or hotel Wi-Fi
+the field:
+  - a bare name completed to https:// is shown, never applied
+    silently; if it fails, the sentence names http:// as the other
+    thing to try
+```

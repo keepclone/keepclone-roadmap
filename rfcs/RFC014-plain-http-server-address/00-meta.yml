@@ -129,23 +129,26 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-10
+    comment: |
+      d keeps the default stack, a LAN and Tailscale syncing under one rule a person can predict (http:// always asks, https:// never does), and the public case c refuses becomes an informed choice. It holds only if the warning itself, not only the (i), says a listener can delete every note on every device, and the (i) does not claim notes stay unreadable: a weak passphrase can be guessed offline from the keyring a token fetches.
     history:
-      - verdict: accept
-        option: c
-        date: 2026-10-09
-        comment: |
-          c keeps the default stack syncing on a home network and refuses the one case where every credential crosses the internet in clear; a would demand a TLS proxy and a CA on the phone first. The roaming hole stays, so the line must say a token holder can delete every note, and an address the core refuses must show as refused, not as offline.
+    - verdict: accept
+      option: c
+      date: 2026-10-09
+      comment: |
+        c keeps the default stack syncing on a home network and refuses the one case where every credential crosses the internet in clear; a would demand a TLS proxy and a CA on the phone first. The roaming hole stays, so the line must say a token holder can delete every note, and an address the core refuses must show as refused, not as offline.
   - perspective: engineering
     kind: agent
     role: optional
     verdict: pending
     history:
-      - verdict: accept
-        option: c
-        date: 2026-10-09
-        comment: |
-          c puts the rule in the core where P001 wants it, testable on the host with a fake resolver, at the cost of a new Http failure variant, a verdict command and a check where the connection is made (not a separate lookup). The ADR must also say what the browser adapter does, since fetch never exposes the resolved address.
+    - verdict: accept
+      option: c
+      date: 2026-10-09
+      comment: |
+        c puts the rule in the core where P001 wants it, testable on the host with a fake resolver, at the cost of a new Http failure variant, a verdict command and a check where the connection is made (not a separate lookup). The ADR must also say what the browser adapter does, since fetch never exposes the resolved address.
   - perspective: maintainer
     kind: human
     role: required
