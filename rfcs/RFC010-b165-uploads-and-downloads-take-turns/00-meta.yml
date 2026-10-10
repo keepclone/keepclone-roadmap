@@ -14,7 +14,7 @@ why: >-
 signals:
   - rule-broken
   - users-affected
-state: proposed
+state: accepted
 tasks:
   - B165
 blocks:
@@ -134,4 +134,15 @@ reviewers:
     comment: |
       a is not too expensive: about a quarter to a third more of B165's work than d, one drafted ADR entry, one rule in one function, cheap to revert. Its risk, a longer only-copy window, is seconds when few pictures are owed and about double (28 to 55 minutes for twenty 1 MiB photos with 100 kbit/s both ways and many owed) in the worst common case, arithmetic not measured, against d's certain missing picture.
 answer:
+  chosen: a
+  rationale: >-
+    A pass takes turns between uploads and downloads while both are
+    owed, starting with an upload, so another device's picture is not
+    held behind this phone's whole backlog, and this phone's newest
+    photo still goes first in every pass. The cost review put it at
+    about a third more of B165's work than d, one drafted ADR-0014
+    entry and cheap to revert; the longer window in which a photo's
+    only copy is on the phone is seconds in the common case. The false
+    sync-screen line is B225's and was no argument.
+  date: 2026-10-10
 becomes_artifact: []
