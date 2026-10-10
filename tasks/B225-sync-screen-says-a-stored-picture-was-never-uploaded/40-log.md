@@ -82,3 +82,103 @@ Material Icons from the pinned SDK's cache, 412 logical wide at 2x.
 The test was deleted and never committed. The frames are in
 `artifacts-17c27e0b/`, ignored by this directory's new `.gitignore`,
 as F153's were.
+
+## Review round 1 — reviewer (2026-10-10)
+
+A fresh reviewer under the lead, in the slot
+`{keepclone}/agent2` at the tip `17c27e0b`, base
+`7d715283` (`git merge-base main HEAD`). Exit: **accept, with one
+signal**. Nothing was committed; the slot was left clean.
+
+### Criteria
+
+```yaml
+1 the cards say what the phone was told; a test pins both:
+  shown. sync_words.dart changes only the two constants, word for word
+  plan row 1. sync_words_test pins both and "Not downloaded yet.";
+  sync_screen_test pins both on the real SyncScreen. The four frames:
+  both sentences wrap without clipping at font scale 1 and 2 (measured
+  2.0x from the glyph widths), light and dark. The trashed card keeps
+  "restore it and delete the picture, or delete the note forever"
+2 opening such a note asks again and draws the bytes; the note leaves
+  the list:
+  shown. Both pins re-run under my own mutations (below), each red
+3 docs and doc comments say what the line claims and that the way to
+  Delete asks again; no sentence states the other device's upload as
+  a fact:
+  shown. git grep -i "device that added" at the tip: 6 hits, each a
+  condition ("if ... is gone") or the trap saying such a sentence is
+  false, or application_transfer.rs:1293 describing its own test.
+  Added lines grepped for "used to|no longer|anymore|previously": none.
+  The trap's facts checked against the tree: FIRST_WAIT_MILLIS 2 s,
+  LONGEST_WAIT_MILLIS 4 min (transfer.rs:53,57), want_download reads
+  only stall_put_off, ADR-0014 §8 "behind anything being uploaded",
+  pictures.md's cache trap. cairn context sync_words.dart and
+  engine.rs both list the new trap
+4 gates: shown, my own runs below
+```
+
+### Gates, run at the tip
+
+```yaml
+cargo fmt --check: clean
+cargo clippy --all-targets -- -D warnings: 0 warnings
+cargo test --no-fail-fast: 1778 passed, 0 failed, 59 ignored
+flutter_rust_bridge_codegen generate, twice: md5 of the 9 generated
+  files equal across the runs; git status clean after both (0 lines)
+fvm dart format .: 248 files, 0 changed
+fvm flutter analyze: no issues
+fvm flutter test: 2140 passed
+cairn arch check: no findings
+```
+
+### Mutations, each reverted with git checkout
+
+```yaml
+A, a 404 wait holds back a drawing (want_download answers NotYetStored
+  while the wanted wait stands):
+  C1 red at application_transfer.rs:1642, "the drawing was answered at
+  once: Now(Refused { failure: BlobNotYetStored ... })"
+B, a drawing held behind an upload (take_call hands out no drawing's
+  call while sync.transfer is Some):
+  C1 red at application_transfer.rs:1573, take_call().unwrap() on None
+C, the tile without ResizeImage (_imageOf returns a bare BlobImage):
+  S1 red, "Expected: <2> Actual: <1>"
+```
+
+### S1 after the count changed
+
+S1 still proves the plan's claim. `bytesOnServer` is set only after
+backing out, so the ask that the editor makes on route pop is refused
+like the first, and the RawImage can only come from an ask the second
+opening makes. Under mutation C the pop makes no ask either, and the
+reopen makes none: red. The extra ask on pop is the same sequence a
+person goes through, so the test covers it instead of hiding it.
+
+### Boundaries
+
+`git diff --stat 7d715283 HEAD`: no `transfer.rs`, nothing under
+`keepclone-sync/src` or `keepclone-core/src` but two doc comments, no
+Status field or binding signature (messages.dart: doc only). On screen
+only the two constants change.
+
+### Signal (for the maintainer's look at row 1)
+
+Every other line on the sync screen says "this device" (the heading
+"Pictures not on this device yet", the summary, "Never synced on this
+device", 10 string lines in sync_words.dart); the two new sentences say
+"this phone", one line under that heading (frames). Row 1 chose the
+words, so this is the maintainer's to keep or change, not a finding.
+
+### Noticed
+
+- The new trap binds `engine.rs` and `sync_words.dart`, as the plan
+  said. Its second half ("the way out asks again first") rests on
+  `transfer.rs` `want_download` and `attachment_tile.dart`, which do
+  not list it in `cairn context`; C1 and S1 still go red on a change
+  there.
+- "So a picture now stored is drawn instead" (sync_words.dart doc,
+  sync.md, attachments.md) holds when the ask reaches the server.
+  Offline the tile's ask fails and the viewer's Delete is offered as
+  before; the headline then says offline (plan, Risks).
+- 2026-10-10 lead: review round 1 at 17c27e0b, exit accept with 1 signal (row 1 says "this phone" where the sync screen says "this device" in 10 other lines) and 2 noticed. No RFC: the screen's own vocabulary is the obvious default, so the lead changes row 1 to "this device", open to veto; one more executor round and a re-check. The reviewer ran every gate, the three mutations and its own probes in slot agent2.
