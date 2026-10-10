@@ -1,6 +1,6 @@
 id: B205
 title: "Warn before signing out from the opening screen throws away changes not on the server"
-status: ready
+status: review
 epic: E03
 milestone: v2.1
 abstract: >-
