@@ -1,13 +1,68 @@
 id: RFC022
 title: "Does ADR-0013 get a dated revision saying that a note pushed without an answer is not one the server has never seen, as B162 makes true?"
-why:
-signals: []
+why: >-
+  B162 fixes a deleted note coming back: a laptop pushes a new note,
+  the server stores it but the answer is lost, the laptop is signed
+  out, the phone deletes the note for good and the server's clean-up
+  removes its tombstone, the laptop signs in again and pushes the note
+  as new, so it comes back on every device under its old id. The fix
+  is in the core alone: a per-record flag set before each push and
+  cleared only by an answer that says stored or refused, so the rejoin
+  treats a note pushed without an answer as one the server may hold,
+  and it ends as ADR-0013 r4 already says for any purged note with an
+  edit owed (a copy under a new id, with the notice). ADR-0013's text
+  on the rejoin (the 2026-08-19 entry, "A record it has never seen on
+  the server is a note made here and not yet pushed, and is not in
+  that subtraction at all") is then false for a note whose push went
+  out and got no answer. An ADR changes only on the maintainer's
+  word, so the lead took the revision out of B162's plan; B162 runs
+  and lands either way. This RFC asks only whether, and in what words,
+  ADR-0013 records the corrected rule.
+signals:
+  - rule-broken
 state: draft
-tasks: []
+tasks:
+  - B162
 blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+related:
+  - ADR-0013
+  - B158
+options:
+  - key: a
+    summary: >-
+      A dated revision entry in ADR-0013 under its 2026-08-19 entry,
+      on B162's landing: the set difference counts every record this
+      device knows the account had, plus every record it pushed without
+      an answer; only a record never pushed, or pushed and refused, is
+      outside it. The decision and r4 are unchanged; only the sentence
+      about what the subtraction counts is corrected.
+    gains: >-
+      The ADR stays true to the code the day B162 lands; the next
+      reader of the rejoin rule is not misled.
+    costs: >-
+      One dated entry, written by the lead on the maintainer's word
+      and read by the maintainer at B162's accept.
+  - key: b
+    summary: >-
+      Leave ADR-0013 as written and let the sync architecture page
+      (doc/architecture/sync-loop.md, "A device that rejoins starts the
+      log over") carry the corrected rule alone.
+    gains: >-
+      No ADR edit.
+    costs: >-
+      The ADR's sentence stays false against the code; doc/adr/00-RULES.md
+      has the ADR record the rule the code follows.
+    why_not: >-
+      A confidently wrong decision record is worse than none.
+recommendation: a
+reviewers:
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
