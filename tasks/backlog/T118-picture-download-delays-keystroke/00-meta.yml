@@ -1,0 +1,17 @@
+id: T118
+title: "Measure whether downloading a large picture makes a keystroke's save late"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-10-10
+ai_confidence:
+ai_confidence_reason:
