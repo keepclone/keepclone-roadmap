@@ -59,7 +59,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-11
+    comment: |
+      Option a holds: one dated entry appended to ADR-0013's Revisions, no code or contract touched. But the proposed words need fixing before use: they omit notes whose push was answered stored, treat only a refusal (not a 500/503/507) as clearing, omit the no-connection case and r5; and the sentence they correct is in the body section 'The fresh pull is the only evidence there is', not the 2026-08-19 entry. Corrected words are in the review.
   - perspective: maintainer
     kind: human
     role: required

@@ -48,3 +48,71 @@ replace:
 > is told.
 
 # Reviews
+
+### engineering (agent) 2026-10-11
+
+1. Option a changes one record, ADR-0013: one dated entry in its
+   Revisions list and the date in its `revised:` field. It changes no
+   slice, no wire or schema contract, and not r4 or r5. Option b
+   changes no record; it leaves ADR-0013's sentence false against the
+   code. Option b also names a page B162's plan does not touch:
+   `doc/architecture/sync-loop.md` is not in B162's Files to Modify,
+   and its rejoin section ends "only those the account stored", which
+   is as false after B162 as the ADR's sentence. Under either option
+   that page needs the same fix in B162 (00-RULES: architecture docs
+   change in the same pass).
+2. Option a: not relevant as a placement question; it changes a
+   document, not code. The rule it records is in the core
+   (`store::await_reread`, `push.rs`), and no shell is involved
+   (B162 Boundaries).
+3. Option a holds in one place, the end of ADR-0013's Revisions
+   list. Two corrections to where the RFC puts it:
+   - The sentence it corrects is not in the 2026-08-19 entry. It is
+     in the body section "The fresh pull is the only evidence there
+     is" (line 192-194). The 2026-08-12 entry repeats the set
+     difference (line 289-292) without the sentence.
+   - An entry does not go "under the 2026-08-19 entry". Revisions
+     are in date order and appended. The ADR's own precedent
+     (2026-09-14) names the earlier sentence and leaves it as
+     written. An entry opens with the date in bold, a dash, the claim
+     in bold and the task id, not one bold run holding the date.
+   It adds no dependency and no second name for a concept.
+4. Not a code test: the entry is prose. `cairn adr check` (in
+   B162's Definition of done) catches a malformed `revised:` field.
+   It does not catch wrong words. Whether the words match the code is
+   a reading of B162's rejoin tests, which run on the host against
+   the fake server.
+5. The proposed words are not true to what B162 builds in three
+   places:
+   - "those the server delivered to it" leaves out notes whose push
+     the server answered as stored. `await_reread` marks every note
+     with `delivered_version`, which an import or an ack sets
+     (store.rs 278).
+   - "pushed and refused is outside" is too narrow. Plan row 4
+     clears the flag on any 2xx or 4xx, 500, 503 or 507. It is also
+     too wide: a note with `delivered_version` from an earlier push
+     is inside, whatever its later push was answered.
+   - "never pushed" leaves out a push that made no connection, which
+     restores the flag (row 6). "Pushed into silence" is a metaphor.
+     "Ends as r4 says" leaves out r5: a note in this device's trash
+     gets no copy.
+   Words that match the plan, in the ADR's form:
+
+   > **<B162's landing date>** — **A note pushed without an answer
+   > is one the account may have** (`B162`). "A record it has never
+   > seen on the server is a note made here and not yet pushed",
+   > above, is left as written. The records this device knows the
+   > account had are those it imported, or whose push the server
+   > answered as stored. Also included are those with a push that got
+   > no answer: no status, a gateway's 502 or 504, or a process that
+   > ended first. A note made here is outside the subtraction only if
+   > no push of it reached the server, or every push that did was
+   > answered as not stored. A note inside it that the re-read does
+   > not deliver ends as a purged note with an owed edit does. It
+   > becomes a copy under a new id and the user is told (r4), unless
+   > it is in this device's trash (r5). The cost: a note whose push
+   > never arrived comes back as a copy whose notice says it was
+   > deleted elsewhere.
+
+   To go back, delete one entry and one date. Nothing in code
+   depends on it.
