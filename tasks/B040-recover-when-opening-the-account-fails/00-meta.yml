@@ -1,6 +1,6 @@
 id: B040
 title: "Let the app recover when opening the account fails once"
-status: ready
+status: review
 epic: E03
 milestone: v2.1
 abstract: >-
