@@ -19,7 +19,7 @@ is offerRecoveryKit: each call asks; the caller decides when.
 Closes T059
 ```
 
-Tip: `779840c8` on `fix/T059-offer-kit-when-the-account-opens`, one
+Tip: `d212fdda (the lead's rebase of 779840c8 onto 25aa3341, no conflict; analyze, format and the suite run again by the lead: 2173 passed)` on `fix/T059-offer-kit-when-the-account-opens`, one
 commit on main `4e846639`.
 
 Under the lead: the lead's brief took over `roady task start`,
