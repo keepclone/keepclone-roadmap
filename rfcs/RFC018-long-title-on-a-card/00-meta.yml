@@ -1,0 +1,13 @@
+id: RFC018
+title: "Does a card cut a very long title, as the task says, or let it wrap freely, as the decision record says Keep does?"
+why:
+signals: []
+state: draft
+tasks: []
+blocks: []
+related: []
+options: []
+recommendation:
+reviewers: []
+answer:
+becomes_artifact: []
