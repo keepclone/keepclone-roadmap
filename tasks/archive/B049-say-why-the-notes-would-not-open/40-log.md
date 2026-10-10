@@ -49,3 +49,4 @@ line numbers in Context:
   before the refusal only after `pumpEventQueue`, by which time the
   reply had failed unhandled. The test was wrong, not the client; it
   now attaches `_settled` at send.
+- 2026-10-11 review round 1 at a9df9091: exit accept, 0 findings, 2 notes (under Noticed in the result), no RFC. The reviewer ran its own probes but one mutation Edit was refused by the classifier.

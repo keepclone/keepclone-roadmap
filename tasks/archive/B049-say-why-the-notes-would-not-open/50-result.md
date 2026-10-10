@@ -162,3 +162,8 @@ sections that say a Rust `dispatch` over an empty slot answers
 
 None found. `B176` (the way off the device) can now branch on the
 three kinds.
+
+## Noticed by the review
+
+- Row 10 (anything else start() throws is passed on unchanged) has no committed test; a temporary test showed the same object is thrown and no command reaches the bindings.
+- `core/doc/architecture/bindings.md` near line 801 says DeviceFull is met "not by Storage::open"; any SQLite write can raise it. The code maps both paths.
