@@ -72,6 +72,20 @@ before it.
   for today's decode, and it grows more slowly. At small histories it
   costs more; its linear part is this task's question.
 
+## The save grows with the history too (T085)
+
+`T085` measured a keystroke's save of a trimmed note: the row's
+export re-encodes every change held since the trim, 0.08 to 0.22 µs a
+change by how the changes were typed. On the host that is 1.7 to
+4.5 ms at 20,000 changes held; a never-trimmed note stays under
+0.4 ms. It is accepted against the 50 ms bar (`storage.md`, "A trimmed
+note's save grows with the changes it holds, and that is accepted").
+By the rate, `B224`'s list of 2,000 characters a day holds about
+180,000 changes and costs 14 to 40 ms on the host, more on a phone. So
+this task's phone measurement takes the save
+(`what_the_rows_export_costs_as_the_history_held_grows`) beside the
+reopen, and a second stored form is judged on both.
+
 # Goal
 
 A recorded decision on whether a note is stored in a second form so
