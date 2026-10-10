@@ -12,16 +12,19 @@ abstract: >-
   suggests http://, which then asks for the person's confirmation like any
   http:// address (RFC014).
 components:
+  - core
   - mobile
 depends_on:
   - U011
+  - B226
+  - B227
 impact: 5
 confidence: 7
-ease: 7
-ICE: 245
+ease: 6
+ICE: 210
 evidence_confidence: 10
 consistency: 8
 created: 2026-09-22
 ai_confidence: 4
 ai_confidence_reason: >-
-  The open question, which scheme may be offered, was answered by the maintainer in RFC014 (option d, 2026-10-10), and the line references were re-read on 2026-10-10. Held at 4 because the follow-up that builds the http:// warning and checkbox, which B046's suggestion of http:// goes through, is not filed yet; U011 files it and adds it to depends_on.
+  The open question, which scheme may be offered, was answered by the maintainer in RFC014 (option d, 2026-10-10, recorded as ADR-0044), and the follow-ups it goes through are filed: B226 gives the core's verdict on typed text, to which this adds the bare-name case, and B227 the warning and checkbox. Held at 4 because the verdict command's shape is B226's to settle; its preparation would raise it to 5.

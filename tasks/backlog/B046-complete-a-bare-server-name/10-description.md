@@ -42,6 +42,22 @@ this among the answer's conditions.
 Self-hosting is the whole audience here, and a hostname without a
 scheme is what a person reads off their own router.
 
+`ADR-0044` records that answer. Under it the verdict on typed text
+moves into the core, because it now decides whether a join is gated:
+`B226` gives the command that answers it (empty, unusable, `https`,
+`http`), and `B227` reads it on the connect screen and deletes
+`server_address.dart`. So this task has a core part and a shell part:
+
+```yaml
+core:  the verdict gains the bare-name case: a name with no scheme,
+       with or without a port, a path or a trailing slash, completes
+       to https:// and the verdict carries the completed address
+shell: the completed address is shown in the field before anything is
+       sent; when it cannot be reached, the refusal adds the sentence
+       suggesting http:// (RFC014's user review: "If your server uses
+       http://, type http:// in front.")
+```
+
 # Goal
 
 Typing a hostname gets a person onto their server, with the scheme
@@ -58,9 +74,12 @@ shown rather than assumed silently.
 - A hostname with a port, a path or a trailing slash is handled the
   same way.
 - An address that is genuinely unusable still says so.
-- Unit tests cover the hostname, the host and port, and the unusable
-  cases.
-- `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean.
+- The completion is the core's verdict, not a rule in Dart. Core tests
+  cover the hostname, the host and port, the path and trailing slash,
+  and the unusable cases.
+- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and
+  `cargo test` in `core/`, and `fvm flutter analyze` and
+  `fvm flutter test` in `mobile/`, are clean.
 
 # Evidence
 
@@ -68,4 +87,7 @@ shown rather than assumed silently.
 - `mobile/lib/auth/server_address.dart:29-43` — the verdict
 - `mobile/lib/auth/connect_screen.dart:100-101, 397` — the message
 - `RFC014` — the answer: option d, and B046's part in it
-- `U011` — records the answer and files the http:// warning B046 needs
+- `ADR-0044` — the answer as a record
+- `B226` — the core's verdict on typed text, which this extends
+- `B227` — the warning and checkbox the suggested `http://` goes
+  through

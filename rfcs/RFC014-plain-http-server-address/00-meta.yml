@@ -193,4 +193,5 @@ answer:
     enforcing the confirmation. Conditions in the body, under "What
     option d must include".
   date: 2026-10-10
-becomes_artifact: []
+becomes_artifact:
+  - ADR-0044
