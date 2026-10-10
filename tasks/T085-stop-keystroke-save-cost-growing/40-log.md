@@ -228,3 +228,63 @@ reads (one, or the worst of several) before the phone walk.
 Exit: accept and signal. The landed part holds criteria 3, 4 and 1's
 host half; findings 1 and 2 bear on how the phone figure is read.
 - 2026-10-10 lead: review round 1 at 4f8f98aa, exit accept for the landed part and signal, 2 findings (medium: the trimmed cell at 20,000 held is 1.5 to 4.5 ms on the host depending on the word length the arm types, 1, 8 or 40 characters, and the rule reads only the landed 8; low: the largest 50-keystroke window can be one outlier). Reviewer words: "Someone who answers for the product should say which pattern the rule reads (one pattern, or the worst of several) before the phone run." Lead decision, no RFC: which pattern a person types is not the product's choice, so a limit that holds for one pattern only is not a limit. New veto row V8: the arm types 1-, 8- and 40-character words as three starts at 20,000 held, and V2's rule reads the worst of the three cells, each cell the median of its three largest 50-keystroke windows (finding 2). Open to veto; if V2 then says stop, H1 goes to the maintainer as an RFC with all three figures, as the plan says. The reviewer ran its own probes and gates in slot agent3.
+
+## Review round 1, executor, 2026-10-10
+
+New tip `1a4ab937` on main `7d715283` (rebased; the round's change is
+amended into the one commit, which carries `Closes T085`). V8 is added
+to the plan's veto table as the lead wrote it.
+
+```yaml
+finding 1 (word length):
+  done. ARRANGED types words of 8 for 0, 1,600 and 20,000 held, and
+  words of 1 and 40 for 20,000 held, each arranged from scratch. The
+  arm prints the worst figure at 20,000 per start. Correction to this
+  log's "about 0.1 µs a change" (Host, release, Reading): that holds
+  for words of 8 only; over the three lengths it is 0.08 to 0.22 µs a
+  change held.
+finding 2 (one window decides):
+  done. Each row prints its figure, the median of its three largest
+  50-keystroke windows (of five, so the second largest). The Device
+  check reads that figure.
+rebase:
+  T055 added what_the_end_of_a_pass_adds_to_a_keystroke. The conflict
+  was in the file's opening comment; resolved keeping both lines. The
+  toolbox row says thirteen measurements; both tasks' arms are kept.
+```
+
+Interpretation taken: the three word lengths at 20,000 held are
+arranged for both the fresh and the shallow start; V2 reads the
+shallow one.
+
+Host, release, i7-9750H. Each row's figure at 20,000 held, µs, over
+the 20 runs of the new test (run for M5's random ids; load average
+3.4 to 6.7 over the hour):
+
+```text
+                     median    min      max
+shallow, words of 1   4,477   4,152   12,991
+shallow, words of 8   2,078   2,020    4,574
+shallow, words of 40  1,670   1,548    4,624
+fresh, words of 1       372     339      408
+fresh, words of 8       322     288      362
+fresh, words of 40      345     322      416
+```
+
+The maxima are single runs well off the rest (words of 1: four runs
+at 8.7-13.0 ms, the other sixteen at 4.2-6.0 ms); their cause is not
+shown. A single run at load 3.4 gave 4,780, 2,277 and 1,580 for 1, 8
+and 40; the whole row's run gave 4,272, 2,225 and 3,682 (that run's
+words-of-40 windows ran from 2,662 to 4,233). Arranging the shallow
+histories took 28-31 s (8), 49-51 s (1) and 21-29 s (40); the new
+test takes about 3 minutes.
+
+V2's figure on the host is now the words-of-1 row, about 4.5 ms: 2.2
+times the 2 ms line. To accept, a phone would have to give at most
+1.4 ms (the Risks' ±30% band), about 3.2 times as fast as this host
+on this work. Not decided here.
+
+Checks: fmt clean; clippy clean; `cargo test --no-fail-fast` 1,777
+passed, 0 failed, 60 ignored, 101 suites; the whole keystroke row 16
+passed in 351 s; the new test 20 of 20 passed; T115's three awk lines
+print nothing. The emulator was not used this round.

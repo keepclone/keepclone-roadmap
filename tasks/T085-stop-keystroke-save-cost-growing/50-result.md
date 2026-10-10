@@ -3,8 +3,11 @@
 Executed under a lead. The lead's brief took over: the status changes
 (`roady task start` and `roady task review` were not run), the commit
 in keepclone (made on the task branch, with the lead's permission),
-and step 4's device (no phone today; the emulator's figures are
-recorded and do not count under V4).
+and step 4's device (no phone; the emulator's figures from the first
+round are in the log and do not count under V4).
+
+- 2026-10-10 executor: review round 1 answered (V8). Tip `1a4ab937` on
+  main `7d715283`.
 
 ## Commit
 
@@ -15,8 +18,15 @@ Every keystroke writes the whole note. On a note whose history was
 trimmed, Loro re-encodes every change since the trim on each write,
 and nothing measured that past one session. The new arm types the
 same session over rows holding 0, 1,600 and 20,000 changes: a trimmed
-note's write grows by about 0.1 us per change held, 2.1-2.4 ms at
-20,000 on the host, while a full note's stays at a few hundred us.
+note's write grows with every change held, while a full note's stays
+at a few hundred us.
+
+How much a change costs follows how it was typed: at 20,000 held, on
+the host, about 4.5 ms for words of 1 character typed and deleted,
+2.1 ms for 8 and 1.7 ms for 40. A person's typing is not ours to pick,
+so the longest history is typed three ways and the worst is reported,
+each row read as the median of its three largest windows so that one
+slowed window does not decide it.
 
 It also shows a note a second device receives is stored trimmed only
 when its history reaches past the ninety-day horizon. B109's split
@@ -26,51 +36,54 @@ Closes T085
 ```
 
 Committed on `test/T085-stop-keystroke-save-cost-growing` as
-`4f8f98aa`, on base `6f0ea8a6`.
+`1a4ab937`, on main `7d715283`.
 
 ## Summary
 
 Measurement only; no production code changed. One new ignored
 measurement in `keystroke_over_a_session.rs` times the row's export per
-keystroke over the same 1,650-keystroke session after 0, 1,600 and
-20,000 changes held, fresh and shallow, with the kept copy in the form
-merge_edit holds it. It also checks whether a second device stores a
-received note shallow.
+keystroke over the same 1,650-keystroke session after a history held,
+fresh and shallow, with the kept copy in the form merge_edit holds it.
+The histories are words typed and deleted again: 8 characters long at
+0, 1,600 and 20,000 changes held, and 1 and 40 long at 20,000 (V8).
+Each row prints its figure, the median of its three largest
+50-keystroke windows, and each start prints the worst figure at
+20,000. It also checks whether a second device stores a received note
+shallow.
 
-What it found, on the host in release:
+What it found, on the host in release (median of 20 runs):
 
 ```yaml
-fresh row:   does not grow with the history held. 72-223 us over a
-             session at 0 held, 184-362 us at 20,000.
-shallow row: grows with every change held since the trim, about
-             0.1 us a change. 2,106-2,355 us over a session at
-             20,000 held; over V2's 2 ms on the host already.
+fresh row:   does not grow with the history held: 288-416 us at
+             20,000 held, whatever the word length.
+shallow row: grows with every change held since the trim, 0.08 to
+             0.22 us a change by word length. At 20,000 held: 4,477 us
+             (words of 1), 2,078 (8), 1,670 (40); V2's figure is the
+             first, 2.2 times the 2 ms line.
 received:    stored shallow only when the note has history older than
              ninety days; a younger note arrives whole (M5 broke as
              the plan stated it).
 ```
 
-The rule V2 reads a phone, and no phone was attached. The task stops
-before step 4 on a phone; `storage.md` is not touched, and H1 is not
-opened. The lead decides whether the phone walk stays in this task or
-goes to a follow-up.
+V2 reads a phone, and no phone was attached. The task stops before
+step 4 on a phone; `storage.md` is not touched, and H1 is not opened.
+To accept, the phone would need a figure of at most 1.4 ms, about 3.2
+times as fast as this host on this work.
 
 ## Acceptance Criteria
 
 1. **Measured on host and arm64 phone, fresh and shallow, editing
    form, at 0, 1,600, 20,000; figures in the log** — host: done (log,
-   "Host, release"). Phone: **open**. Only the emulator ran (log,
-   "Emulator", marked as not counting under V4). Can fail: the test
-   does not exist on the base; its M3 asserts fail if a row is not in
-   the form its start claims.
+   "Host, release" and "Review round 1, executor"). Phone: **open**.
+   Can fail: the test does not exist on the base; its M3 asserts fail
+   if a row is not in the form its start claims (the reviewer broke it
+   by hand and saw it fail).
 2. **storage.md says why the term stands, or a shape brings both
-   slopes to 0.02 µs/ks** — **open.** Neither is done. The host
-   already puts the shallow cell at 20,000 over 2 ms, which points to
-   the stop branch and H1; the phone decides (log, "Where the task
-   stops").
+   slopes to 0.02 µs/ks** — **open.** Neither is done. The host puts
+   V2's figure at about 4.5 ms; the phone, or the lead, decides.
 3. **A change to what a row holds is argued against ADR-0040 and
    ADR-0016 and made only on the maintainer's word** — holds: no
-   change to what a row holds; `git diff 6f0ea8a6 --stat` names only
+   change to what a row holds; `git diff 7d715283 --stat` names only
    the test file and `doc/toolbox.md`. No ADR edited.
 4. **The core gate is clean** — fmt, clippy and `cargo test` (see
    Tests).
@@ -80,16 +93,20 @@ goes to a follow-up.
 ```yaml
 core/crates/keepclone-core/tests/keystroke_over_a_session.rs:
   - what_the_rows_export_costs_as_the_history_held_grows (ignored):
-    the export arm per start, and M5 for a young and an old note
+    the export arm per start over the histories in ARRANGED, each
+    row's figure (figure_of) and the worst at 20,000; M5 for a young
+    and an old note
   - loro_row: the 200-line note's stored row; loro_note now opens it
   - row_is_shallow: stored_is_shallow's read, for any database file
   - loro_arm (V7): the kept copy opened for editing
   - the file's opening comment lists the new measurement
 doc/toolbox.md:
-  the keystroke row says twelve measurements and names the new one
+  the keystroke row says thirteen measurements and describes the new
+  one, its word lengths and its figure
 ```
 
-The three guards and the reopened-session arms are unchanged.
+The three guards, the reopened-session arms and T055's arm are
+unchanged.
 
 ## Tests
 
@@ -97,21 +114,19 @@ The three guards and the reopened-session arms are unchanged.
 cargo fmt --check:                        clean
 cargo clippy --all-targets -D warnings:   clean
 cargo test --no-fail-fast:                1,777 passed, 0 failed,
-                                          59 ignored, 101 suites
-keystroke row, release, host:             15 passed, 193 s (all arms)
-new arm alone, release, host:             run twice, same shape
-new arm, release, emulator-5554:          1 passed, 99 s
+                                          60 ignored, 101 suites
+keystroke row, release, host:             16 passed, 351 s (all arms)
+new test, release, host:                  20 of 20 passed (M5's
+                                          random ids), figures in log
 T115 grep gate (three awk lines):         prints nothing
 ```
 
-The new measurement asserts M3 and M5 and prints the rest. M5's two
-devices take random ids and keys, so the measurement ran 20 times on
-the host in release: 20 passed.
+The new measurement asserts M3 and M5 and prints the rest.
 
 ## Documentation
 
 - `doc/toolbox.md`: the keystroke row's description names the new
-  measurement and how long its arrangement takes.
+  measurement, its word lengths, its figure and its run time.
 - Left alone: `core/doc/architecture/storage.md` (the heading is the
   accept branch's, and the rule is not applied yet);
   `application-api.md`'s "what still grows ... 0.11-0.16 us a
@@ -121,7 +136,10 @@ the host in release: 20 passed.
 
 ## Device check
 
-The phone step, for whoever holds an arm64 phone (the S23):
+The phone step, with `doc/toolbox.md`'s phone row (the
+`cargo ndk -t arm64-v8a test ... --no-run` row) for its setup:
+`ANDROID_NDK_HOME` set to the NDK `flutter.ndkVersion` names, and the
+phone's serial from `adb devices`. Run from the repository root:
 
 ```sh
 cd core && cargo ndk -t arm64-v8a test --release -p keepclone-core \
@@ -135,31 +153,41 @@ adb -s <serial> shell env TMPDIR=/data/local/tmp \
     /data/local/tmp/keystroke_over_a_session \
     what_the_rows_export_costs_as_the_history_held_grows \
     --ignored --exact --nocapture --test-threads=1
+adb -s <serial> shell getprop ro.product.model
 adb -s <serial> shell rm /data/local/tmp/keystroke_over_a_session
 ```
 
-`ANDROID_NDK_HOME` set to the NDK `flutter.ndkVersion` names, as the
-toolbox row says. Expect a few minutes: the emulator took 99 s, 70 s
-of it arranging the shallow 20,000.
+`<hash>` is the newest file `ls -t` lists without `.d`. The run takes
+about 3 minutes on the host; expect more on a phone. It must end in
+`test result: ok. 1 passed`.
 
-What to read off:
+What to read off, in this order:
 
-```yaml
-the line: "A note a second device first received is stored shallow:
-          false when younger than the horizon, true when older"
-the table "The row's export over a session, shallow=true":
-  the "held 20000" row: its largest cell is V2's figure
-  over 2,600 us:           stop branch, H1 to the maintainer
-  1,400-2,600 us (±30%):   stop branch, a close call, the maintainer
-                           decides
-  at most 1,400 us:        accept; storage.md's heading with both
-                           machines' figures
-the table "shallow=false", "held 20000": for the doc; the fresh path
-  does not grow with the history held on the host
-the phone's model: adb -s <serial> shell getprop ro.product.model
-```
+1. The line "A note a second device first received is stored shallow:
+   false when younger than the horizon, true when older". Any other
+   answer fails the test.
+2. Under "The row's export over a session, shallow=true", the last
+   line: "worst at 20000 held, shallow=true: X us, words of N". X is
+   V2's figure (V8): the worst of the three word lengths, each the
+   median of its row's three largest 50-keystroke windows (the line
+   "median of 3 largest" under each "held 20000, word N" row). Do not
+   read the single largest cell.
+3. Apply V2 with the plan's Risks band to X:
 
-The figures go into `40-log.md` beside the host's; then steps 5-7.
+   | X | Branch |
+   | --- | --- |
+   | at most 1,400 µs | accept: `storage.md`'s heading (V5) with the host's and the phone's figures for all three word lengths |
+   | 1,400 to 2,600 µs (±30% of 2 ms) | stop, a close call: H1 to the maintainer as an RFC, with the three figures |
+   | over 2,600 µs | stop: H1 to the maintainer as an RFC, with the three figures |
+
+4. For the record, the "worst at 20000 held, shallow=false" line: the
+   fresh row's figure, which does not grow with the history on the
+   host.
+
+Write the phone's model, X with its word length, the three shallow
+figures at 20,000 and the fresh worst into `40-log.md` beside the
+host's (host, median of 20 runs: 4,477, 2,078 and 1,670 µs for words
+of 1, 8 and 40); then steps 5-7 of the plan.
 
 ## Follow-up
 
