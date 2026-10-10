@@ -3,7 +3,7 @@
 ## Commit
 
 Committed on `fix/B205-warn-before-sign-out-on-opening-screen` as
-`05dd3b8f`, on top of `be168c67`:
+`05dd3b8f (accepted as 02de26ec, the lead's rebase onto de64d9a1, no conflict; analyze, format, the suite (2205 passed) and cairn arch check run again by the lead)`, on top of `be168c67`:
 
 ```text
 fix(auth): ask before signing out from a screen that could not open
