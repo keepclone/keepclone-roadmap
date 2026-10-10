@@ -1,7 +1,7 @@
 # Result — T061
 
 Branch `refactor/T061-empty-the-trash-in-one-command`, rebased onto
-main `adbb5139`, one commit `a6612b15`. Committed by this session with the
+main `6271aaa7`, one commit `86f316a7`. Committed by this session with the
 lead's permission; the lead runs `roady task start`/`review` and commits
 this file and the log in the store.
 
@@ -100,9 +100,12 @@ emulator (emulator-5554, debug APK over the cargo-ndk release library, own stack
   - whether the list redrew once and not per note cannot be seen on screenshots; it is pinned by the core's view-event tests and the widget tests' ViewCount counts
 ```
 
-After the rebase onto `adbb5139` (no conflict): format 0 changed,
-analyze clean, `fvm flutter test` 2242 passed, `cargo test
---no-fail-fast` 1848 passed, 0 failed, 60 ignored.
+At the final tip `86f316a7`, on main `6271aaa7` (no conflict): cargo
+fmt, clippy clean; `cargo test --no-fail-fast` 1848 passed, 0 failed,
+60 ignored; `cargo build -p keepclone-flutter` ok; format 0 changed,
+analyze clean; `fvm flutter test` 2244 passed; `cairn arch check` no
+findings. The emulator step ran at the first tip, before review round
+1, whose changes are a doc paragraph and a wrapped doc line.
 
 Checks with outputs: `<scratchpad>/T061-cargo-test.txt`,
 `T061-flutter-test.txt`, screenshots `T061-*.png` (session scratchpad).

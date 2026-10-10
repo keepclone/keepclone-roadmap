@@ -89,3 +89,30 @@ fvm flutter test:               2242 passed
 cargo test --no-fail-fast:      1848 passed, 0 failed, 60 ignored
 ```
 - 2026-10-10 review round 1 at a6612b15: exit back, 2 findings (notes-list.md still says a batch pauses the view at 229 and 886-888; messages.rs:947 is 126 characters). No RFC. The reviewer ran its own probes and skipped the emulator step.
+
+## Review round 1
+
+```yaml
+finding 1, notes-list.md says a batch pauses the view:
+  fixed. "Pauses nest" now names the drag alone; the labels-count
+  paragraph says "a drag pauses the view too". Only the drag pauses
+finding 2, messages.rs:947 at 126 characters:
+  fixed, wrapped to 80; bindings regenerated once (the doc line is
+  copied into messages.dart). awk over the added lines of every
+  touched core/ and mobile/ file, generated code and the fixture left
+  out: no line over 80
+rebase:
+  onto 6271aaa7 (T082, T080), no conflict; T080's admission rules and
+  counts in notes_list_selection_test.dart and trash_view_test.dart
+  merged cleanly beside the batch answers
+new tip: 86f316a7, one commit
+checks after it:
+  cargo fmt --check:                         clean
+  cargo clippy --all-targets -- -D warnings: clean
+  cargo test --no-fail-fast:                 1848 passed, 0 failed, 60 ignored
+  cargo build -p keepclone-flutter:          ok
+  fvm dart format .:                         0 files changed
+  fvm flutter analyze:                       no issues
+  fvm flutter test:                          2244 passed
+  cairn arch check:                          no findings
+```
