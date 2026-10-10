@@ -1,0 +1,3 @@
+# Log — T083
+
+- 2026-10-10 prepared from main 052267e9 against the tree T061 leaves; depends_on T061; three phases. The preparer reported row 7 as a signal: "lane order makes the editor's waits (attach before read) unprovable by fakes, which editor.md ~585 relies on. Options: strict order (my pick), a named opt-out, or keep free order." Lead decision, not an RFC: strict send order stands, since ADR-0038 writes it; no user is affected and no rule is broken. Phase C rewords the editor.md sentence to rest on the transport's order instead of the editor's own wait, and names the wait as unproven by tests. Open to veto.

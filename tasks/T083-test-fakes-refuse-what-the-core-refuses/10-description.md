@@ -176,46 +176,95 @@ scope is one fake's filter rule. `T063` gathers the withholding fakes
 into `test/support/`; if a shared "held" rule lands there, whichever of
 the two goes second uses it.
 
+## What the core refuses, read in `application/` at 052267e9
+
+```yaml
+Note:        NoteNotOpen for a note no session holds, whether or not
+             it exists (editor.rs read_note -> absorb_unseen ->
+             account take_text_changes)
+OpenNote:    NoSuchNote for a note this device does not hold
+CloseNote:   Done for any note, open or not, existing or not; refused
+             only when the store refuses the seal (editor.rs
+             close_note, account close_note, engine close)
+Trash:       NoSuchNote for a note this device does not hold; Done for
+             any other, open or not; Done again for a note already in
+             the trash (notes.rs trash)
+Restore:     NoSuchNote for a note this device does not hold; Done for
+             any other (application.rs write -> write_meta)
+DeleteForever: NoSuchNote, NoteNotInTrash or NoteHasUnreadChange
+             (notes.rs delete_forever)
+Start:       closes every editor session (application.rs start)
+the bridge:  a reply fails only with CoreUnavailable; CoreRefused and
+             CoreAnsweredOtherwise are thrown by the typed extensions
+             over send, never by send (core_client.dart)
+the order:   ADR-0038, "Commands are answered in the order they were
+             sent"; BridgeCoreClient hands on one lane command at a
+             time, and Devices, RevokeDevice and AttachmentBytes go
+             beside the lane (bridge_core_client.dart _answeredByItsCall)
+```
+
+## The tree has moved since f39b230
+
+`T063` moved `_Holding` into `test/support/withholding_core.dart` as
+`WithholdingCore`, used by about twenty test files.
+`note_editor_screen_test.dart`'s `_Note` and `marks_on_test.dart`'s
+fake already refuse a read of a note no session holds. Every fake but
+six small ones is built on `FakeCoreClient`, so one rule there reaches
+them all.
+
+Decided (lead's preparer, 2026-10-10, open to veto in `30-plan.md`):
+the session rule lives once in `FakeCoreClient`; the copy review's
+world keeps answering `CloseNote` with `Done`, as the core does;
+`WithholdingCore` answers lane commands in send order, with no mode
+that answers out of it.
+
 # Goal
 
-A fake core that stands in for the editor's commands refuses a read of
-a note no session holds, the copy review's fake refuses a `Trash` or a
-`CloseNote` the core would refuse, no fake throws an error the bridge
-never throws, the status fixture builds only statuses the core
-answers, and the core's own test helper says what it does with a
-refusal.
+A fake core refuses a read of a note no session holds, answers a
+note-naming command for a note it does not hold as the core does, fails
+only the way the bridge fails, answers in the order the client
+receives answers, and builds only notes and statuses the core sends;
+the core's own test helper says what it does with a refusal.
 
 # Acceptance Criteria
 
-- Every fake listed above that answers `Command.note` refuses it
-  `NoteNotOpen` unless an `OpenNote` for that note came after the last
-  `CloseNote`; one that stands in for no editor at all is named in the
-  result instead.
+- Every fake built on `FakeCoreClient` refuses `Note` with
+  `NoteNotOpen` unless an `OpenNote` for that note was answered `Done`
+  after the last `CloseNote` or `Start`, by one rule in
+  `test/support/`. A recorded walk (`FakeCoreClient.replaying`) is
+  exempt: its answers are the core's own.
 - `notes_list_screen_test.dart`'s fake answers `Note` with a note, so
   the editor its tests push opens.
-- `copy_notice_test.dart`'s world answers `Trash` and `CloseNote` as
-  the core does for a note that does not exist or that no session
-  holds (the refusal each gets is read in `application/` first, not
-  assumed), and done otherwise.
+- `copy_notice_test.dart`'s world refuses a `Trash` of a note it does
+  not hold with `NoSuchNote`, and answers `CloseNote` with `Done` for
+  any note, as the core does.
+- The single-note editor fakes (`note_editor_screen_test.dart`,
+  `note_pictures_test.dart`, `open_note_editor_test.dart`) and
+  `notes_list_new_note_test.dart` refuse a `Trash`, `Restore` or
+  `DeleteForever` naming a note they do not hold with `NoSuchNote`;
+  `note_editor_screen_test.dart` also refuses a `DeleteForever` of its
+  note outside the trash with `NoteNotInTrash`.
 - `current_view`'s comment says the helper answers 0 on a refusal,
   and why that is what a test arranging a refusal wants.
-- `open_note_editor_test.dart`'s `_Holding` answers in send order: a
-  held reply also holds every reply sent after it, as the real client
-  does. Each test that relied on the old order either states what it
-  tests in the new order, or is removed and the log says why.
-- `note_pictures_test.dart`'s "a delete that throws" arranges a
-  failure the bridge produces — `CoreUnavailable`, or a `CoreRefused`
-  with the failure the core gives a `RemoveAttachment` it will not
-  take — instead of a `StateError`, and says which it stands for.
+- `WithholdingCore`, and every test-file core that holds replies,
+  answers in send order: a held reply also holds every reply sent
+  after it, except `Devices`, `RevokeDevice` and `AttachmentBytes`,
+  which go beside the order as they do over the bridge. Each test that
+  relied on the old order either states what it tests in the new
+  order, or is removed and the log says why.
+- No fake fails a reply with anything but `CoreUnavailable`, and a
+  failing `FakeCoreClient` answer fails the reply rather than throwing
+  from `send`, as the bridge does. `note_pictures_test.dart`'s "a delete
+  that throws" is one of these and says it stands for
+  `CoreUnavailable`.
 - `status_fixture.dart`'s `aStatus` cannot build a status with
   `notesWaitingForRoom` non-empty and `queued` below its length, or
   with the flag clear. It derives both or refuses the combination (an
   assert). `sync_screen_test.dart`'s full-account test, and any other
   test that relied on the combination, runs under a status the core
   answers.
-- `note_editor_screen_test.dart`'s `_Note` answers a `Trash` or a
-  `Restore` naming any note but its own as the core does (the refusal
-  read in `application/` first), and `Done` only for its own.
+- An empty line built by the test fixtures has no spans, as the core
+  answers it (`fixtures/golden-path/trash.json`).
 - A test that turns red is a finding filed, not a test bent to pass.
 - The mobile and core gates are clean.
 
