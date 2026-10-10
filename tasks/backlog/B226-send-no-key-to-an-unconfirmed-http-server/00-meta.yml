@@ -1,17 +1,30 @@
 id: B226
 title: "Never send a key or token to a plain http:// server the person has not confirmed"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E03
+milestone: v2.1
+abstract: >-
+  The app sends the API key to any plain http:// address it is given, and
+  when a server redirects an https:// address to http:// it follows and
+  sends the key in clear, though the person typed https://. Anyone on the
+  network who reads the key can delete every note on every device, for
+  good. ADR-0044 says the core refuses to send a credential to an http://
+  address the person has not confirmed, and never follows a redirect from
+  https:// to http://.
+components:
+  - core
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 8
+ease: 6
+ICE: 288
+evidence_confidence: 9
+consistency: 7
+derives_from:
+  - ADR-0044
+  - P001
 created: 2026-10-10
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Filed from a settled decision (ADR-0044, RFC014 option d) with the code read at 6f0ea8a6. Two shapes are left to preparation: whether the client refuses only a redirect from https:// to http:// or follows none, and how the shell passes the confirmation before B227 adds the checkbox. Settling both would raise it to 4.
