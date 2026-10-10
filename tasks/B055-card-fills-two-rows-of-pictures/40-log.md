@@ -132,3 +132,20 @@ core change. The work contradicts none of veto rows 1 to 6.
 - `measure`'s doc breaks its line early after "`[[7, 6, 5], [4, 3,
   2]]`, where".
 - 2026-10-10 lead: review round 1 at 2072fd21, exit accept, 2 low doc nits (a sentence in pictures.md "The collage" reads as the card's order, it is the editor's; an early line break in measure's doc). Folded into one executor round with the rebase onto main. No RFC. The reviewer ran the gates, three mutations and a probe of its own in its worktree.
+- 2026-10-10 executor: both nits fixed. `pictures.md` now says the
+  viewer swipes in "the editor's order"; `measure`'s doc is re-wrapped.
+  Folded into the one commit and rebased onto `d212fdda` with no
+  conflict; new tip `75330a0b`. Gates at the tip: analyze clean, format
+  0 changed, 2181 tests passed, `cairn arch check` no findings. The
+  frames directory was renamed to `artifacts-75330a0b/` and not redrawn:
+  since `2072fd21` the only changes in the diff are doc comments, and
+  `git diff --stat 4e846639 d212fdda` shows nothing under
+  `mobile/lib/notes/` or in `app_theme.dart`, which is all the frames
+  draw from.
+- 2026-10-10 reviewer, review round 2 at `f7f7c30f` (rebased onto
+  `d0b92e99`): exit **accept**. `git diff 2072fd21 f7f7c30f -- mobile/lib/notes/pictures mobile/doc/architecture/pictures.md`
+  shows only the two nits fixed ("the editor's order"; `measure`'s doc
+  re-wrapped, no code line changed); `git diff d0b92e99 f7f7c30f` is the
+  same six files. `fvm flutter analyze`: No issues found;
+  `fvm flutter test`: +2193, all passed.
+- 2026-10-10 lead: review round 2 at f7f7c30f (nits fixed at 75330a0b; the lead rebased onto d0b92e99, no conflict; the reviewer ran analyze and the suite again, 2193 passed), exit accept, 0 findings. No RFC. The frames under artifacts-75330a0b/ are open to veto on rows 1 and 2; the optional look at Keep's seven-picture card on a phone is in 50-result.md.

@@ -2,8 +2,8 @@
 
 ## Commit
 
-Committed on `fix/B055-card-fills-two-rows-of-pictures` as `2072fd21`,
-under the permission the lead passed on:
+Committed on `fix/B055-card-fills-two-rows-of-pictures` as `75330a0b (accepted as f7f7c30f, the lead's rebase onto d0b92e99, no conflict)`,
+one commit on `d212fdda`, under the permission the lead passed on:
 
 ```text
 fix(notes): fill a card's two rows of pictures, whatever their number
@@ -47,7 +47,7 @@ Where to look: the five changed lines in `measure` and its doc.
 | Editor's collage and viewer's order unchanged | `attachment_grid_test.dart` "the editor draws seven with the newest alone on top": `[[7],[6,5,4],[3,2,1]]` and viewer order 7..1 (passes on base and branch: a guard). `note_pictures.dart`, `attachment_grid.dart` and `_newestFirst` are not in the diff. The existing editor and viewer tests pass | pass |
 | Metrics comment, the plan's doc and `pictures.md` say what is true | Diff of `note_card_metrics.dart` (comment only), `attachment_box_plan.dart` (`measure`'s doc, class doc's first line) and `mobile/doc/architecture/pictures.md` "The collage" | pass |
 | Frames of 4, 5, 6, 7 for the veto | `artifacts-2072fd21/` in the task directory, below | pass |
-| `fvm flutter analyze` and `fvm flutter test` clean | analyze: "No issues found!"; test: "+2170: All tests passed!" | pass |
+| `fvm flutter analyze` and `fvm flutter test` clean | analyze: "No issues found!"; test: "+2181: All tests passed!" | pass |
 
 Also held: "a newest picture with no usable shape costs no box" (seven
 pictures, the newest declared 0 × 0, draw `[[6,5,4],[3,2,1]]`). It
@@ -59,8 +59,9 @@ exactly.
 
 ## Frames
 
-In the task directory, `artifacts-2072fd21/` (ignored by the store's
-git through the task's `.gitignore`):
+In the task directory, `artifacts-75330a0b/` (ignored by the store's
+git through the task's `.gitignore`). They were drawn at `2072fd21`;
+nothing they draw from changed since (40-log.md, review round 1):
 
 - `B055-list-light.png`, `B055-list-dark.png`: the real notes list at
   412 × 915, two columns, cards with 4, 5, 6 and 7 pictures
@@ -85,10 +86,11 @@ button is `flutter_test`'s way of painting a shadow, not the app's.
 
 ## Tests
 
-- `cd mobile && fvm dart format .` — 2 test files reformatted, then
-  clean
+At the tip `75330a0b`:
+
+- `cd mobile && fvm dart format .` — 0 changed
 - `cd mobile && fvm flutter analyze` — No issues found
-- `cd mobile && fvm flutter test` — 2170 passed, 0 failed
+- `cd mobile && fvm flutter test` — 2181 passed, 0 failed
 - `cairn arch check` — no findings
 - No device step. The plan's optional handset comparison with Google
   Keep is the maintainer's and was not done.
