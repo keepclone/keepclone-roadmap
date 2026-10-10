@@ -1,6 +1,6 @@
 id: B205
 title: "Warn before signing out from the opening screen throws away changes not on the server"
-status: backlog
+status: ready
 epic: E03
 milestone: v2.1
 abstract: >-
@@ -19,8 +19,9 @@ ICE: 384
 evidence_confidence: 9
 consistency: 6
 created: 2026-10-07
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Grounded in opening_screen.dart, the account screen's dialog and auth.md;
-  open whether the two ways out share one dialog, and whether the opening
-  screen can read what waits while the account is not open.
+  Grounded at f7f7c30f in opening_screen.dart, account_screen.dart,
+  confirm_step.dart, the core's out_of_phase and auth.md; three defaults (one
+  shared question with the account screen's words, always warn, nothing said
+  after signing out) wait on the lead's veto. Read and kept, they make it 5.
