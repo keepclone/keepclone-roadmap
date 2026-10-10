@@ -121,6 +121,64 @@ the person confirmed or whether only the shell does.
 
 Under d, B046 completes a bare name to https://.
 
+## What option d must include
+
+The reviews of d named what it holds only with. The option's summary
+carries each of these; this list is what the ADR, the follow-up tasks
+and B046 are checked against.
+
+```yaml
+the connect screen:
+  https: joins with no warning
+  http:
+    warning: >-
+      always visible, not only in the (i): the link is not encrypted,
+      and someone on the network could delete every note on every
+      device, for good
+    checkbox: >-
+      names that consequence; the join stays disabled until it is
+      ticked. "I accept the risk" is not enough
+    info_button: >-
+      plain words, the big picture, no technical detail:
+      - what a listener reads: the device token and the API key
+      - what they can do: delete every note, sign every device out,
+        stop the recovery code from joining a new device
+      - what they cannot do: read a note, unless they guess a weak
+        passphrase from the wrapped keyring (doc/encryption.md)
+      - when http:// is still reasonable: inside WireGuard or
+        Tailscale, on a network only you control; not over the
+        internet, not on café, office or hotel Wi-Fi
+      - how to get https:// at home: a certificate you make yourself,
+        with its CA installed on the phone once (ADR-0042); or a
+        Let's Encrypt certificate by DNS challenge for a name under a
+        domain you own, which need not be on public DNS
+the core:
+  confirmation: >-
+    enrol, restore_keys and create_account take the person's
+    confirmation and refuse http:// without it, before any credential
+    is sent. The same rule on every platform (P001); the checkbox and
+    its words stay in the shell; the core does not store it
+  redirect: >-
+    the client refuses a redirect from https:// to http://. Today
+    reqwest follows one and resends the body on a 307 or 308, and
+    POST /auth/enrol carries the API key in its body
+B046: >-
+  a bare name completes to https://; when that fails (the default
+  stack is http:// on :8080), the message suggests http://
+records:
+  adr: >-
+    a new ADR refining ADR-0042 and derived from ADR-0001. It says why
+    this checkbox is not the "trust this certificate anyway" waiver
+    ADR-0042 refuses: that warning fires exactly when an attacker
+    stands in the middle and cannot be told apart from one's own
+    certificate; this one fires on a choice the person made, with a
+    risk that is the same every time and written beside the box
+  security_md: >-
+    the network as an adversary; the roaming and same-LAN cases as
+    costs accepted
+  operator_docs: what the app accepts, and the way to https:// at home
+```
+
 # Reviews
 
 ### user (agent) 2026-10-09

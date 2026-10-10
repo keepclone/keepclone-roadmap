@@ -99,31 +99,46 @@ options:
       like it protects.
   - key: d
     summary: >-
-      http:// is allowed for any address once the person confirms the
-      risk. https:// joins with no warning. An http:// address shows a
-      warning that the link is not encrypted, and the join stays
-      disabled until the person ticks a checkbox saying they accept
-      the risk. An (i) button beside it explains what a listener on
-      the network can read and do (delete every note on every device,
-      sign every device out, stop the recovery code from joining a new
-      device), what they cannot (read a note), and when http:// is
-      still safe to use (inside WireGuard or Tailscale, on a network
-      only you control). One rule for every address: nothing is judged
-      by where the address points. A name typed without a scheme
-      completes to https://.
+      http:// is allowed for any address once the person confirms;
+      https:// joins with no warning. One rule for every address:
+      nothing is judged by where it points. An http:// address shows a
+      warning, always visible, that the link is not encrypted and that
+      someone on the network could delete every note on every device,
+      for good. The join stays disabled until the person ticks a
+      checkbox that names that consequence, not "I accept the risk".
+      An (i) button explains, in plain words and without technical
+      detail: what a listener reads (the device token, the API key)
+      and can do with it (delete every note, sign every device out,
+      stop the recovery code from joining a new device); what they
+      cannot do (read a note, unless they guess a weak passphrase);
+      when http:// is still reasonable (inside WireGuard or Tailscale,
+      on a network only you control; not over the internet, not on
+      café, office or hotel Wi-Fi); and how to get https:// on a home
+      network, as the big picture: a certificate you make yourself,
+      with its CA installed on the phone once, or a Let's Encrypt
+      certificate obtained by a DNS challenge for a name under a domain
+      you own, which need not be on public DNS. The core owns the rule:
+      the commands that send a credential (enrol, restore_keys,
+      create_account) take the person's confirmation and refuse
+      http:// without it, before anything is sent, and the core's
+      client refuses a redirect from https:// to http://. A name typed
+      without a scheme completes to https://; if that fails, the
+      message suggests http://.
     gains: >-
       The person decides, and knows what is at stake when they do; the
       app explains and never refuses what they asked for. One rule
       anyone can predict: https:// is safe, http:// asks first. The
-      default stack, a LAN, WireGuard and Tailscale all work. Mostly
-      shell work: no resolver check and no new core failure type
-      (unverified); B046 stays simple.
+      (i) shows the way to https:// rather than only the risk. The
+      default stack, a LAN, WireGuard and Tailscale all work. About
+      a's size and far below c's: no resolver and no Http port change;
+      the Dart notion of a "private" address goes away.
     costs: >-
       A person who ticks the box sends every credential in clear,
       across the internet if the server is there. The roaming and
       same-LAN cases stay open, as under c. Past the connect screen
       nothing reminds them the link is unencrypted. The checkbox is
-      only as good as the words beside it.
+      only as good as the words beside it. More than b: one argument
+      on three core commands, one refusal case and a redirect policy.
 recommendation: d
 reviewers:
   - perspective: user
