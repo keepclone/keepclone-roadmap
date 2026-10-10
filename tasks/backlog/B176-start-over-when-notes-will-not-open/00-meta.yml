@@ -8,23 +8,27 @@ abstract: >-
   wrote, or a corrupt one), the app says "keepclone could not open its notes
   on this phone." and offers nothing more. There is no account session to sign
   out of, so the only way to start over is Android's Settings → Apps →
-  keepclone → Storage → Clear storage, which the app never names. Either the
-  app offers to clear this device itself (the database file and its two stored
-  keys), behind a confirmation that first says what that costs, or the screen
-  points at Android's route; which one is open.
+  keepclone → Storage → Clear storage, which the app never names and which
+  warns about nothing. The person is stuck on a screen with no action.
 components:
+  - core
   - mobile
 depends_on:
   - B049
 impact: 5
 confidence: 6
-ease: 6
-ICE: 180
+ease: 4
+ICE: 120
 evidence_confidence: 7
 consistency: 7
 derives_from:
   - ADR-0038
+  - P001
 created: 2026-09-26
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Split off B048 on 2026-09-26 and grounded in main.dart, the adapter, the core's Start and the bindings' start at 2f34edc0, with no user interaction on this task; whether the way off is a button on the refused start screen or the Android clear-storage route documented is open and decides whether this is a flow or a page. The maintainer's answer would raise it.
+  Prepared under a lead at 7a590648 against the tree B049 leaves, grounded in
+  the start screen, the root, the client, the actor's slot, sign-out and the
+  storage crate; every question closed by a default under "Open to veto" in
+  30-plan.md, every sentence listed. The maintainer reading rows 1, 2 and 11
+  (the data a person loses, and the words that warn them) would raise it.
