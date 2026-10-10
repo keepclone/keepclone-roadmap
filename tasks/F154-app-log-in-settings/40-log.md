@@ -243,4 +243,42 @@ only, the emulator's ABI). Own stack `keepclone-f154r` on `:8154`,
   down (`down -v`), so it reads "could not be reached"; the `:8154`
   reverse removed, `tcp:8080` reverse in place, Wi-Fi on. A Messages
   draft to 551234 with the log attached may remain.
+
+## Review round 1
+
+2026-10-10 — executor, answering round 1.
+
+- **Rebase onto `be168c67`**: no textual conflict, `main.dart` merged
+  on its own. Five call sites main added in `phase_route_test.dart`
+  and `no_secret_is_rendered_test.dart` (T059's) built `PhaseRoute` or
+  `KeepcloneApp` without `onAppLog`; given the no-op `_noLog` as the
+  others have. Folded into the one commit, so it compiles on its own.
+- **Finding 1 (fixed)**: `CoreRefused.toString` now names the failure's
+  case only (`CoreRefused(Failure_LabelNameInUse)`), as
+  `CoreAnsweredOtherwise` does. Tests: `core_client_test.dart` "a
+  refusal names its case and none of what it carries";
+  `app_logging_test.dart` "a refusal that carries a label name is kept
+  without it" (neither the file nor logcat holds the name).
+  `mobile/CLAUDE.md` "Logging" now names `CoreRefused` and `Failure`;
+  `log.md` says why.
+- **Finding 2 (fixed, not seen on a device)**: `LogShare.kt` sets the
+  link as the intent's `ClipData` as well as `EXTRA_STREAM`; a trap in
+  `log.md` says why. The intent's `ClipData` is not the clipboard. The
+  debug APK builds; whether the six "Permission Denial" lines are gone
+  needs the emulator, which this session does not hold.
+- **Finding 3 (fixed)**: Clear empties the file and then calls
+  `LogShare.forgetCopy()`, which deletes `cache/shared_log/
+  keepclone-log.txt` when it is there. Not after a share: the target
+  may still be reading it. Tests: `log_share_test.dart` (the copy is
+  gone after the call, a second call is harmless), `log_screen_test.dart`
+  (a yes removes the copy).
+- **Nit (folded)**: `KeptLog` holds records written before
+  `LogLevelChoice.known` completes, with their time, and keeps them only
+  if the level read keeps them. Test: `app_logging_test.dart` "a record
+  written before the level is read waits for it" (stored "off" keeps
+  nothing, stored "information" keeps the startup line). `main.dart`'s
+  doc and `log.md` say so.
+- The reviewer's note on the drawer's "Help & feedback" placeholder is
+  the lead's (V9); not touched.
+- No screen changed: no new frames.
 - 2026-10-10 lead: review round 1 at fc9352ec, exit back, 3 findings (medium, privacy and the mobile logging rule: CoreRefused's text prints every field of the failure, so a label's name can reach the shared file while two docs say a refusal names only its case; low: the share sheet is refused the file link, no preview, cured by a ClipData on the intent; low: Clear leaves the last shared copy under cache/shared_log/) plus a nit (the startup line is kept before the level is read). No RFC. The reviewer ran every gate, five privacy mutations and the device step on the emulator with its own stack. Main moved to be168c67 (T059 edits main.dart too): the branch rebases.
