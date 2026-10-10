@@ -3,7 +3,8 @@
 ## Commit
 
 Made on the task branch `fix/B177-tell-a-refused-start-from-a-later-error`
-at `1fadd4c8`, base `7a590648`, with the lead's permission:
+at `27ff015f`, base `52a4a96a` (rebased from `7a590648` with no
+conflicts), with the lead's permission:
 
 ```text
 fix(mobile): log and retry only a refused start, not an error drawing it
@@ -52,7 +53,7 @@ AC2 a failed phase read is that start's refusal:
   base:     the test passes on the base code too; it pins veto 1, it
             does not show a change
 AC3 B048's claims unchanged:
-  evidence: git diff --numstat 7a590648 HEAD -- phase_route_test.dart
+  evidence: git diff --numstat 52a4a96a HEAD -- phase_route_test.dart
             is "36 0": additions only; full suite passes
 AC4 readStatus comment:
   evidence: sync_presence.dart:80-84 now says a core that will not
@@ -66,10 +67,14 @@ AC6 no probe in mobile/lib or mobile/doc:
             1); at 7a590648 it found sync_presence.dart:82, auth.md:22
 AC7 analyze and test:
   evidence: fvm flutter analyze -> "No issues found!";
-            fvm flutter test -> "01:45 +2244: All tests passed!"
+            fvm flutter test -> "03:50 +2247: All tests passed!" (at
+            27ff015f, after the rebase)
 ```
 
 ### The mutation runs, to repeat
+
+These runs were made before the rebase, at base `7a590648`; the rebase
+changed neither `_attempt` nor `phase_route_test.dart`.
 
 Each run is `cd mobile && fvm flutter test` over the whole suite, with
 output to a file, then the files restored with `git checkout`. "Base
@@ -165,3 +170,5 @@ worked-repository commit was made here with the lead's permission.
 ## Follow-up
 
 None.
+
+Accepted tip after the lead's rebase onto `1de4f4ee`: `061fb618` (the reviewed change, unchanged in content). The suite count after the rebase is 2254.

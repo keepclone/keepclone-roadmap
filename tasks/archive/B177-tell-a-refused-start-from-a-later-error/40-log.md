@@ -28,9 +28,26 @@ the base `main.dart`; `50-result.md` has the outputs and the probe.
 The toolbox lists `fvm flutter test` with no path, so every run was
 the whole suite.
 
+## Rebase onto 52a4a96a
+
+At the lead's request, `git rebase 52a4a96a` (main after B128, T082,
+T080, T061 and B226). No conflicts. Still one commit; new tip
+`27ff015f`.
+
+```yaml
+fvm dart format .:   0 of 261 files changed
+fvm flutter analyze: No issues found!
+fvm flutter test:    All tests passed, 2247
+```
+
+The mutation runs were not repeated: the rebase changed neither
+`_attempt` nor `phase_route_test.dart`.
+
 ## Under the lead
 
 The lead's brief took over `roady task start` and `roady task review`
 and the store commit; no roady status command was run here. The worked
 repository's commit is made on the task branch, with the lead's
 permission.
+- 2026-10-11 review round 1 at 27ff015f (a first reviewer at 1fadd4c8 stalled without a report and was stopped): exit accept, 0 findings, 1 note (the result's Tests section says 2244; the count after the rebase is 2247), no RFC. The reviewer ran its own probes.
+- 2026-10-11 lead rebased the branch onto main 1de4f4ee with no conflict; new tip 061fb618. Rerun in agent1: dart format 0 changed, analyze no issues, flutter test +2254 all passed.
