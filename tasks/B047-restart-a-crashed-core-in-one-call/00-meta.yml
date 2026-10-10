@@ -1,0 +1,23 @@
+id: B047
+title: "Restart a crashed core with one call, not two"
+status: ready
+epic: E07
+milestone: v2.1
+abstract: >-
+  When the core's background thread has died, the bindings' first call to start it again only clears away the dead thread and answers that the core is stopped; a working core takes a second call. A shell that meets a dead core calls start() once and shows that refusal, and the second call is written down only in the bindings page. No test drives this recovery, so nothing fails if it changes.
+components:
+  - core
+depends_on: []
+impact: 3
+confidence: 8
+ease: 6
+ICE: 144
+evidence_confidence: 10
+consistency: 7
+derives_from:
+  - ADR-0038
+created: 2026-09-22
+updated: 2026-10-10
+ai_confidence: 4
+ai_confidence_reason: >-
+  Re-grounded at 6f0ea8a6: start(), resubscribe, the slot's tests, api.rs's CoreUnavailable doc and the shell's single start() were read at the line, and the shape (respawn in the same call, a test-owned slot) is taken as defaults in the plan's veto table. The maintainer's reading of that table raises it.
