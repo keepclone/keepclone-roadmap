@@ -22,7 +22,7 @@ Closes B054
 ```
 
 Committed on `test/B054-notes-missing-from-the-list-end`, tip
-20335c8f, rebased onto f7f7c30f, with the lead's permission. Steps
+20335c8f (accepted as de64d9a1, the lead's rebase onto be168c67, no conflict; analyze, format, the suite (2201 passed) and cairn arch check run again by the lead), rebased onto f7f7c30f, with the lead's permission. Steps
 the lead's brief took over: `roady task start`, `roady task review`
 and the store commit.
 
