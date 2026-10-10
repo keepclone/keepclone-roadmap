@@ -3,7 +3,7 @@
 ## Commit
 
 Committed on `fix/B205-warn-before-sign-out-on-opening-screen` as
-`08c7fcf7`, on top of `f7f7c30f`:
+`05dd3b8f`, on top of `be168c67`:
 
 ```text
 fix(auth): ask before signing out from a screen that could not open
@@ -72,9 +72,9 @@ mobile/test/auth/opening_screen_test.dart:
   press in the same frame
 mobile/doc/architecture/auth.md:
   the "Open fails part-way" row says Sign out asks first, and always;
-  "One pop, ever" says the flag guards both sign-outs and why a
-  pointer is not the case it is for, and its trap block names both
-  screens; "Making an account asks first" lists the opening screen
+  "One pop, ever" says both sign-outs take the same shape, a `_busy`
+  flag set before the question is built, and why a pointer is not the
+  case it is for, and its trap block names both screens; "Making an account asks first" lists the opening screen
   among those asking through confirmStep
 mobile/doc/slices/auth/auth.md:
   the widgets/ line names the sign-out question both ways out ask
@@ -85,7 +85,7 @@ mobile/doc/slices/auth/auth.md:
 ```yaml
 fvm flutter analyze:  No issues found
 fvm dart format .:    250 files, 0 changed
-fvm flutter test:     All tests passed, +2197
+fvm flutter test:     All tests passed, +2198 (at 05dd3b8f)
 cairn arch check:     no findings
 ```
 
@@ -96,7 +96,7 @@ Frames of the question over the opening screen after a refused open
 (`Failure.keysUnusable`), 1080x2400 at 2.625, Roboto loaded:
 
 ```text
-<store>/tasks/B205-warn-before-sign-out-on-opening-screen/artifacts-08c7fcf7/
+<store>/tasks/B205-warn-before-sign-out-on-opening-screen/artifacts-05dd3b8f/
   opening-sign-out-light.png
   opening-sign-out-dark.png
   opening-sign-out-font-scale-2.png   the words scroll, the two buttons
@@ -111,6 +111,8 @@ AppTheme.dark, themeMode)` around `OpeningScreen` over a
 `textScaleFactorTestValue` to 1 or 2, taps `Sign out`, settles, and
 writes `boundary.toImage(pixelRatio: 2.625)` as PNG to the directory
 passed in `--dart-define=B205_OUT=<dir>`. It was deleted after the run.
+The frames were drawn at `08c7fcf7`; the rebase onto `be168c67` met
+none of the drawn files, so they show `05dd3b8f` too.
 
 ## Documentation
 
@@ -124,8 +126,8 @@ None filed.
 
 ## Noticed
 
-- The account screen's "two taps ask once" test taps with two
-  pointers, which the navigator already stops, so it most likely
-  passes with that screen's `_busy` guard removed too (not run: the
-  screen is outside this task's change). A TalkBack press would test
-  the guard there.
+- The account screen's "two taps ask once" test stays green with that
+  screen's `_busy` guard removed (the reviewer's mutation): the
+  navigator already stops a second pointer. The TalkBack test this
+  task added, written for the account screen, would catch it. `B204`
+  owns that screen's sign-out next.
