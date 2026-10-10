@@ -170,6 +170,20 @@ reviewers:
   - perspective: maintainer
     kind: human
     role: required
-    verdict: pending
+    verdict: accept
+    option: d
+    date: 2026-10-10
+    comment: |
+      d it is. The app's aim is sovereignty: it explains a risk and lets
+      the person decide, and does not refuse what they asked for. c is
+      too technical: a person without networking knowledge cannot
+      predict when http:// works and when it does not, even we struggle
+      to define "private", and it carries its own risks. https:// needs
+      no warning; http:// gets a warning, a checkbox to confirm and an
+      (i) that explains the risk, when http:// is still safe, and in
+      broad terms how to get https:// on a local network. The
+      conditions the reviews named are recorded in the RFC under "What
+      option d must include".
+    recorded_by: lead (agent1 session), the maintainer's chat word of 2026-10-10 after the options were read back
 answer:
 becomes_artifact: []
