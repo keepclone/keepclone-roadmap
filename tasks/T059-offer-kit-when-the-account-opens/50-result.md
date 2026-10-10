@@ -19,6 +19,9 @@ is offerRecoveryKit: each call asks; the caller decides when.
 Closes T059
 ```
 
+Tip: `8565fdec` on `fix/T059-offer-kit-when-the-account-opens`, one
+commit on main `4e846639`.
+
 Under the lead: the lead's brief took over `roady task start`,
 `roady task review` and the commit (made on the task branch with the
 maintainer's permission passed on by the lead).
@@ -38,6 +41,11 @@ and `resetRecoveryKitOffer`; `offerRecoveryKitOnce` becomes
 `offerRecoveryKit`. The words, the two dialogs and "ask, then mint" are
 unchanged. The "once" claims moved from the function's tests to the
 route's.
+
+Folded in from review round 1: the question is asked only while the
+host's route is on top at the moment the settings read answers;
+otherwise it waits for the next opening. Before this, a late read could
+put the question over Settings.
 
 Where to look first: `_settle` and `_offerTheKit` in `main.dart`, then
 the group "the recovery kit question" in `test/phase_route_test.dart`.
@@ -85,6 +93,10 @@ a question for an opening that has ended is never shown:
       old in-flight flag skipped B's question entirely
     - the existing "as it answers the kit asked for, shows nothing over
       the sentence" still passes
+    - "a settings read that answers once Settings is open asks nothing
+      over it": the offer's read is held, Settings is opened from the
+      drawer, then the read answers. Fails at 26afb82b (question over
+      Settings), passes now
 no offer state outside a widget; no test needs a reset:
   pass
   evidence:
@@ -112,12 +124,13 @@ mobile/lib/main.dart:
   takes the opening and passes identical(_opening, opening) as
   stillOpen. _open() only draws
 mobile/lib/auth/offer_recovery_kit.dart:
-  offerRecoveryKit, no module state; the mint and show split into
-  _mintAndShow; the doc comment says the caller decides when
+  offerRecoveryKit, no module state; the question only while the
+  host's route is on top (ModalRoute.isCurrentOf); the mint and show
+  split into _mintAndShow; the doc comment says the caller decides when
 mobile/test/phase_route_test.dart:
-  group "the recovery kit question" (9 tests, through KeepcloneApp
+  group "the recovery kit question" (10 tests, through KeepcloneApp
   where a theme change is the redraw); _openAccount can refuse Settings
-  on demand; no reset
+  on demand; _openFromTheDrawer opens any drawer entry; no reset
 mobile/test/theme_mode_test.dart:
   the dismissal-then-theme-change test; _core takes kitSaved; no reset
 mobile/test/auth/offer_recovery_kit_test.dart:
@@ -136,14 +149,17 @@ mobile/doc/architecture/notes-list.md: "Where the recovery kit is
 mobile/doc/architecture/settings.md: the kit row's sentence
 mobile/doc/architecture/auth.md: "once per opening"
 mobile/doc/slices/app/meta.yml: the why prose of the auth edge only
+mobile/doc/slices/auth/auth.md: offer_recovery_kit.dart in the file
+  table
 ```
 
 ## Tests
 
 ```yaml
+at:                       8565fdec, rebased on 4e846639
 fvm dart format .:        0 changed
 fvm flutter analyze:      No issues found
-fvm flutter test:         2149 passed, 0 failed
+fvm flutter test:         2172 passed, 0 failed
 cairn arch check:         no findings
 base runs:                each new route test alone on the base lib
                           files; 5 fail at their claim, 4 pass as
@@ -168,4 +184,7 @@ it no longer needs a reset.
 
 ## Noticed
 
-Nothing outside the task.
+- Folded in: the question could appear over Settings when its settings
+  read answered late (review round 1, finding 1; on the base too).
+- Folded in: `mobile/doc/slices/auth/auth.md`'s file table now lists
+  `offer_recovery_kit.dart`.
