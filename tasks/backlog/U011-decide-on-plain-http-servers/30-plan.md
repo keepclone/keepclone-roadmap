@@ -6,9 +6,9 @@ Prepared under a lead, so the maintainer was not asked. Each line is a
 default taken to get the task this far; strike any.
 
 ```yaml
-V1: The answer itself is NOT defaulted. It goes to the maintainer as an
-    RFC built from "Options" below. Recommended: C, private addresses
-    only. Until it is answered the task is not ready.
+V1: Answered, not defaulted: RFC014 chose d on 2026-10-10 (see "The
+    answer" below). The analysis and options A-C below are what the RFC
+    was built from and stay as its reasoning.
 V2: The decision is a new ADR that refines ADR-0042 and derives from
     ADR-0001, not a revision of ADR-0042. ADR-0042 is about which TLS
     stack the core uses; "may the product speak without TLS" is a
@@ -23,10 +23,36 @@ V3: 10-description.md was corrected, not re-scoped: F111 is done and
 V4: This task changes no code. The rule the answer implies is built by
     follow-up tasks this task files (named under "Files a follow-up
     touches"); the caution on the screen keeps today's text until then.
-V5: Under C, "private" is decided by the core on the address a name
-    resolves to, not by the shell on the typed text, and it includes
-    Tailscale's 100.64.0.0/10. Both are details of C only.
+V5: Moot: it was a detail of C, which was not chosen.
 ```
+
+## The answer
+
+RFC014 added option d and the maintainer chose it (2026-10-10):
+
+```yaml
+d: http:// is allowed for any address once the person confirms;
+   https:// joins with no warning. One rule for every address.
+```
+
+Its conditions — the warning's and the checkbox's words, what the (i)
+explains (including how to get https:// at home), the core taking the
+confirmation, the redirect refusal, B046's fallback, and what the ADR
+must say — are listed once, in RFC014's `10-body.md` under "What option
+d must include". The ADR and the follow-up are checked against that
+list, not against a copy here.
+
+Two findings from the RFC's engineering review that the follow-up needs:
+
+- reqwest 0.13.5 follows a redirect from https:// to http:// and resends
+  the body on a 307 or 308; `POST /auth/enrol` carries the API key in
+  its body. The redirect policy goes where the client is built,
+  `client_with` in `core/crates/keepclone-sync/src/http/native.rs`.
+- The confirmation crosses into the core as an argument on the three
+  commands that send a credential (enrol, restore_keys, create_account),
+  which refuse http:// without it before sending anything. The checkbox
+  and its words stay in the shell; the core does not store the
+  confirmation (P001).
 
 ## Analysis
 
@@ -322,7 +348,29 @@ This task, after the answer:
 | `doc/adr/README.md` | its index row |
 | `doc/security.md` | a network adversary: what it reads, what a token holder can do, what it cannot |
 
-Files a follow-up touches (named, not changed here):
+Files a follow-up touches (named, not changed here). Under d, the
+answer chosen (the RFC's engineering review, 2026-10-10):
+
+```yaml
+d:
+  core/crates/keepclone-sync/src/http/native.rs: a redirect policy in
+    client_with that refuses a move from https:// to http://
+  core/crates/keepclone-core/src/enrolment.rs, account.rs, api.rs: the
+    person's confirmation as an argument on enrol, restore_keys and
+    create_account; refuse http:// without it, before sending; one new
+    EnrolmentError case
+  core/bindings/flutter: the new argument and error case
+  mobile/lib/auth/server_address.dart (+ its test): isLocalHost and the
+    cleartextElsewhere verdict go; the verdict is the scheme only
+  mobile/lib/auth/connect_screen.dart: _CleartextCaution becomes the
+    always-visible warning, the checkbox that gates the join, and the
+    (i); mobile/doc/architecture/auth.md's quote of it follows
+  backend/README.md, docker-compose.yml, doc/architecture/deployment.md:
+    what the app accepts, and the way to https:// at home
+```
+
+What the other answers would have touched, kept as the reasoning the
+RFC was built from:
 
 ```yaml
 A or C:
@@ -349,15 +397,25 @@ B or C:
 
 ## Task Checklist
 
-1. The lead's RFC is answered.
+1. The lead's RFC is answered: RFC014, option d, 2026-10-10.
 2. Write the ADR and its index row; run `cairn adr check`.
 3. Update `doc/security.md` with the network adversary.
-4. File the follow-up(s) the answer implies, with `--milestone v2.1`
-   only if the answer is A or C (they change what the app accepts);
-   B's wording fix is small and may be folded into `B046`.
-5. Re-point `B046` (below) and re-score it.
+4. File the follow-up that builds d, `--milestone v2.1` (it changes
+   what the app accepts), covering every item of RFC014's "What option d
+   must include". One task or a core and a shell task, as its size says.
+5. Write the new ADR's id into RFC014's `becomes_artifact` and commit it
+   with `roady rfc state RFC014 accepted`.
+6. Add the follow-up that builds the connect screen's http:// warning to
+   `B046`'s `depends_on`; re-score it.
 
-## What each answer means for B046
+## What the answer means for B046
+
+Under d: complete a bare name to https://, shown before anything is
+sent; when that fails (the default stack is http:// on :8080), the
+message suggests http://, which then goes through the warning and the
+checkbox. B046 needs the follow-up that builds them, not the core part.
+
+What each other answer would have meant, kept as reasoning:
 
 `B046` completes a name typed without a scheme and shows it before
 anything is sent.
@@ -412,3 +470,6 @@ Assumptions about the tree, to check before the first edit:
 | C is chosen and built on the typed text, so a name that resolves to a public address passes as private | a follow-up's verdict reads `Uri.host` and never a resolved address |
 | A is chosen without a debug exception, and the emulator golden path stops working | `golden_path_check.py` can no longer reach 10.0.2.2 |
 | The roaming case is left out of the record under B or C, so a later reader takes "private" for "safe" | the ADR does not name it |
+| Under d, the confirmation is built in the shell only, so another shell, or a code path that skips the screen, sends a credential over http:// unconfirmed | the follow-up's core commands take no confirmation argument |
+| Under d, the redirect policy is left out, so an https:// address that redirects to http:// sends the API key in clear with no warning | `client_with` keeps reqwest's default redirect policy |
+| Under d, the (i) says "they cannot read your notes" without the weak-passphrase exception | the ADR, security.md or the follow-up's text lacks it |

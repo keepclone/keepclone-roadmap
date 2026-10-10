@@ -7,9 +7,10 @@ abstract: >-
   A person who types their server's name without http:// or https://, such as
   notes.example.com, is told to type an address, which is what they just did.
   Self-hosters often read that bare name off their own router, so the connect
-  screen should add the missing prefix and show it before anything is sent.
-  Which prefixes it may offer waits on the decision about plain http://
-  servers (U011).
+  screen should add https:// and show it before anything is sent; when that
+  fails, as it does against the default stack on plain http://, the message
+  suggests http://, which then asks for the person's confirmation like any
+  http:// address (RFC014).
 components:
   - mobile
 depends_on:
@@ -21,6 +22,6 @@ ICE: 245
 evidence_confidence: 10
 consistency: 8
 created: 2026-09-22
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  The parse, the verdict and the message were read at the line, and frontend/ refused the same way. What is open is what may be offered - https only, or http as well - which is U011's decision and why this task waits on it.
+  The open question, which scheme may be offered, was answered by the maintainer in RFC014 (option d, 2026-10-10), and the line references were re-read on 2026-10-10. Held at 4 because the follow-up that builds the http:// warning and checkbox, which B046's suggestion of http:// goes through, is not filed yet; U011 files it and adds it to depends_on.

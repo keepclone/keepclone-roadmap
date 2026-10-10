@@ -1,14 +1,16 @@
-# Decide whether the app may connect to a plain http:// server
+# Record that a plain http:// server needs the person's informed consent
 
 # Abstract
 
-A release build connects to a server over plain `http://`, because the
-core opens its own connections and Android's cleartext rules never see
-them, and nobody has decided whether it should. Over plain `http://` the
-notes stay encrypted, but the device's access token and the metadata the
-sync sends can be read by someone on a hostile network. Without a
-decision the connect screen has no rule for such an address: refuse it,
-allow it with a warning, or allow it only on a private network.
+A release build connects to a server over plain `http://`, and nothing
+tells the person that someone on the network could then take the
+device's access token and the API key, and with them delete every note
+on every device. The maintainer decided in `RFC014` (option d):
+`https://` joins silently; `http://` joins only after the person ticks
+a box beside a warning that says this, with an explanation of when
+`http://` is still reasonable and how to get `https://` at home. This
+task writes that down as an ADR and in the threat model, and files the
+work that builds it.
 
 # Context
 
@@ -49,38 +51,57 @@ and stops nothing (`mobile/lib/auth/server_address.dart`,
 replaces it. `B046`, which completes a server name typed without a
 scheme, waits on it for which scheme it may offer.
 
-# Open questions
+# The answer
 
-- Which of the three answers in *The fork* below. `30-plan.md` carries
-  the analysis, the options and a recommendation for the RFC.
-
-## The fork
+The question this task was filed for — refuse, allow with a warning, or
+allow only on a private network — went to the maintainer as `RFC014`,
+which added a fourth answer and chose it on 2026-10-10:
 
 ```yaml
-refuse:            no http:// address is accepted at all
-allow with a warning: accepted, with what is exposed said plainly
-private ranges only:  http:// accepted for private address ranges,
-                      refused elsewhere
+chosen: d, http:// allowed for any address once the person confirms
+https: joins with no warning
+http:  an always-visible warning that the link is not encrypted and
+       that someone on the network could delete every note on every
+       device, for good; a checkbox naming that consequence; an (i)
+       that explains the risk, when http:// is still reasonable, and
+       in broad terms how to get https:// at home
+core:  the commands that send a credential take the confirmation and
+       refuse http:// without it; the client refuses a redirect from
+       https:// to http://
+why:   the app explains a risk and the person decides; it does not
+       refuse what they asked for. One rule anyone can predict, where
+       "private only" (the earlier recommendation) works on one
+       network and not on another, for reasons a person cannot see
 ```
+
+The full list of what d must include is in `RFC014`'s `10-body.md`,
+under "What option d must include"; `roady rfc path RFC014` finds it.
+It is the checklist for the ADR and for the follow-up this task files.
 
 # Goal
 
-One recorded decision on cleartext, so the enrolment screen implements a
-rule rather than inventing one.
+One recorded decision on cleartext, so the connect screen and the core
+implement a rule rather than inventing one, and the work that builds it
+is on the board.
 
 # Acceptance Criteria
 
-- The decision is recorded where `ADR-0042` can point at it — refuse,
-  allow with a warning, or allow for private address ranges only — with
-  the threat it accepts or rejects stated, and it says that Keep offers
-  no precedent because it has no self-hosted server.
-- The record says what is exposed on a cleartext connection and what is
-  not: the device token, the API key, the wrapped keyring and the
-  metadata are, note content is not (`ADR-0001`); and what a holder of
-  the token can do with it.
-- The connect screen and `B046` have the rule they need: what happens to
-  an `http://` address, how hard it is to pass, and which scheme a bare
-  server name may be completed to.
+- A new ADR records option d: `refines: [ADR-0042]`,
+  `derives_from: [ADR-0001]`. It states the rule, the threat it accepts
+  (a person who confirms sends every credential in clear; the roaming
+  and same-LAN cases), why the line is the person's informed choice and
+  not the kind of network, and that Keep offers no precedent because it
+  has no self-hosted server.
+- The ADR says why its checkbox is not the "trust this certificate
+  anyway" waiver ADR-0042 refuses.
+- The ADR and `doc/security.md` say what is exposed on a cleartext
+  connection and what is not: the device token, the API key, the
+  wrapped keyring and the metadata are, note content is not
+  (`ADR-0001`); what a holder of the token can do with it; and that a
+  weak passphrase can be guessed offline from the wrapped keyring.
+- The work that builds d is filed, covering every item of RFC014's
+  "What option d must include", and `B046` depends on the part it needs.
+- `RFC014`'s `becomes_artifact` names the new ADR.
 
 # Evidence
 
@@ -94,3 +115,4 @@ rule rather than inventing one.
 - `doc/security.md` — the threat model the decision is argued against
 - `F111` — the enrolment screen and its interim caution (D1-A)
 - `B046` — the bare-name completion that consumes the answer
+- `RFC014` — the question, its four options, the reviews and the answer

@@ -1,16 +1,17 @@
 id: U011
-title: "Decide whether the app may connect to a plain http:// server"
+title: "Record that a plain http:// server needs the person's informed consent"
 status: backlog
 epic: E04
 milestone: v2.1
 abstract: >-
-  A release build connects to a server over plain http://, because the core
-  opens its own connections and Android's cleartext rules never see them, and
-  nobody has decided whether it should. Over plain http:// the notes stay
-  encrypted, but the device's access token and the metadata the sync sends can
-  be read by someone on a hostile network. Without a decision the connect
-  screen has no rule for such an address: refuse it, allow it with a warning,
-  or allow it only on a private network.
+  A release build connects to a server over plain http://, and nothing tells
+  the person that someone on the network could then take the device's access
+  token and the API key, and with them delete every note on every device. The
+  maintainer decided in RFC014 (option d): https:// joins silently; http://
+  joins only after the person ticks a box beside a warning that says this,
+  with an explanation of when http:// is still reasonable and how to get
+  https:// at home. This task writes that down as an ADR and in the threat
+  model, and files the work that builds it.
 components:
   - mobile
 depends_on: []
@@ -24,6 +25,6 @@ derives_from:
   - ADR-0042
   - ADR-0001
 created: 2026-09-21
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Grounded at b2d52235: today's interim rule (F111 D1-A), the core's client, the manifest, the operator docs and what a network attacker gets are read at the line, and 30-plan.md carries three options and a recommendation (C). Capped at 3 by the one open question, which answer, which is the maintainer's; the RFC answering it, and the veto list read, would raise it to 5.
+  The one open question, which answer, was put to the maintainer as RFC014 and answered (option d, 2026-10-10), with the conditions the reviews named recorded in the RFC; the plan's analysis was read at b2d52235. Held at 4 because V2-V4 are defaults the maintainer has not read; their read would raise it to 5.
