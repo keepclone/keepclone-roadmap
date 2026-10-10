@@ -59,3 +59,4 @@ open answered; only a first open held pins strategy step 1. The re-read
 scenario is the one the new test for the first criterion drives. A held
 first read keeps the spinner turning, which never settles, so
 `_World.pumpReviewStillReading` pumps the route in for a set time.
+- 2026-10-11 review round 1 at 8f409a0a: exit back, 1 finding (three comments still name the copy review's late CloseNote as a live cause: editor.md:327, open_note_editor_test.dart:3308, core tests/application_view.rs:109). No RFC. The reviewer ran its own probes. Lead decision: fix all three, the core one a comment only, one line past the Boundaries, with cargo fmt --check as its only core check; open to veto.
