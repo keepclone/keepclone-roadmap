@@ -1,0 +1,28 @@
+id: B177
+title: "Tell a refused start apart from an error after the app has started"
+status: ready
+epic: E03
+milestone: v2.1
+abstract: >-
+  The app's start screen treats any error as a refused start, including one
+  raised after the start has succeeded, while drawing the phase it settled.
+  Such an error would be logged as "a start was refused" and, if it looked
+  like a keystore error, would make the app send the start again; today
+  nothing there throws, but the catch would not tell them apart if something
+  did. Separately, two lines in mobile/ still name the start check B048
+  removed: a comment in sync_presence.dart and the phase diagram in auth.md.
+components:
+  - mobile
+depends_on: []
+impact: 2
+confidence: 7
+ease: 8
+ICE: 112
+evidence_confidence: 8
+consistency: 7
+created: 2026-09-26
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in main.dart, sync_presence.dart, auth.md and session.rs at
+  7a590648; the phase read, the readStatus wording and AC 1's rewording
+  are defaults in the plan's veto list, not yet read by the maintainer.
