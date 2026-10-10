@@ -30,3 +30,53 @@
 - 2026-10-10 executor: every run enrols before the lookup, so a run
   that stops at the title joins a device too (six "Unnamed device"
   rows after six runs). The row says so.
+
+## Review round 1
+
+- 2026-10-10 reviewer: exit accept. Read at b6d3af49 against its base
+  17dc452d. Every criterion is shown; the findings below are nits.
+- Gates, run by the reviewer: `cargo fmt --check` clean;
+  `cargo clippy --all-targets -- -D warnings` clean;
+  `cargo test --no-fail-fast` 1793 passed, 0 failed, 60 ignored;
+  `cairn arch check` "no findings"; `fvm flutter test tool/measure`
+  with the release library against the reviewer's own stack
+  (`keepclone-d016r`, `:8117`): `+5: All tests passed!` and
+  `device B typed and pushed: Record { outcome: Completed }`.
+- Row walk, on emulator-5554, from the app's screens only. The app was
+  signed out through Account > Sign out (the harness refused
+  `pm clear`), joined at `http://10.0.2.2:8117` with "Create a new
+  account instead". Note "Tomatoes", body `red`; the Sync screen read
+  "Everything is synced"; the key dialog's three lines read with
+  `uiautomator dump`; the note left open; the program run with
+  `KEEPCLONE_NOTE_TITLE='Tomatoes' KEEPCLONE_TEXT=hello` and a literal
+  database path. It printed the row's line, and the open editor showed
+  `hellored`. Every step held as written.
+- Stops, each sentence seen: `no note in the Notes list is titled
+  'Potatoes' (the list holds 1); …`; `2 notes in the Notes list are
+  titled 'Tomatoes'; …`; `KEEPCLONE_NOTE_ID and KEEPCLONE_NOTE_TITLE
+  are both set; set one of them`.
+- Own probe: with the second "Tomatoes" archived and synced, a title
+  run typed into the live one (the list then read `Xhellored`).
+  Archived and trashed notes are left out in code, not only in prose:
+  `ViewFilter::Notes` admits `live && !standing.archived`, where `live`
+  is "not trashed" (`application/views.rs` `admits`).
+- The id path sends the same commands in the same order (Enrol, Open,
+  OpenNote, Edit, SyncPass); only their command ids moved (7, 8, 9 for
+  the last three), which nothing reads. The measurement passes.
+- Nit 1: `doc/toolbox.md:955` is 99 characters, an unwrapped line.
+- Nit 2: the row's `KEEPCLONE_TEXT=hello` lands glued to the body
+  (`hellored`); the result's `hello milk` came from `'hello '`, not
+  the row as written. Step 7 stays true.
+- Nit 3: "Every run joins one more device" holds for every run that
+  reaches the server. A run stopped because both or neither variable
+  is set enrols nothing: five runs here left four "Unnamed device"
+  rows.
+- Nit 4: `$(mktemp -u)` in step 6 cannot be run by an agent under the
+  harness guard; a literal path to a file that does not exist works.
+- Nit 5: T097's context still names `second_device.rs:1-73` and
+  `enrol_and_type` as one block of steps; that shape moved here.
+- Reviewer's emulator state: the same release APK of b6d3af49's tree,
+  signed in to an account on `keepclone-d016r`, now taken down with
+  `down -v`. Notes: "Tomatoes" (`Xhellored`) and an archived
+  "Tomatoes". Wi-Fi on, `adb reverse tcp:8080 tcp:8080` in place.
+- 2026-10-10 lead: review round 1 at b6d3af49, exit accept, 5 nits (an unwrapped line at toolbox.md:955; KEEPCLONE_TEXT=hello lands stuck to the body; "every run joins one more device" too broad; $(mktemp -u) cannot be run under the agents' guard, a person can; T097's context names the old shape). The reviewer followed the row from the app's screens on its own stack, saw the three stops and ran the gates in slot agent3. The first three nits and the fifth go to one executor round before the accept; main moved to a97739c6, so the branch rebases.
