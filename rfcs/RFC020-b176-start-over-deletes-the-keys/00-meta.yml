@@ -90,7 +90,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-10
+    comment: |
+      a keeps the removal rule in the core and is tested on the host; it fails nothing here that b avoids. The RFC overstates b: the three meta rows are the keyring-derived account id, a device id the core already tolerates missing, and the server address, which is in neither key; most of the path is Enrolment::bind, about 3.5 to 4 days more than a.
   - perspective: maintainer
     kind: human
     role: required

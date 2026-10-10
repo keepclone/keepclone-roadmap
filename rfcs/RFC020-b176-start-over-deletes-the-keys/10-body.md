@@ -130,3 +130,90 @@ words cover, as they do at sign out?
 Verdict: reject. Answers 2 and 5: under a, a confirmed tap can lose
 every note, including after a failure an update would have cured.
 Under b it loses only what every option loses.
+
+### engineering (agent) 2026-10-10
+
+What b needs, read against `7a590648`. The RFC says the core would
+need "a path that rebuilds the account's rows from the keyring and
+device token alone". That is wrong in both directions. The rows are
+three `meta` rows (`core/crates/keepclone-core/src/device.rs`), and
+the path nearly exists already as `Enrolment::bind` (`enrolment.rs`):
+
+```yaml
+account_settings_id: derived from the keyring alone
+  (settings_id(&keyring.id_key)), the first line of bind
+device_id: not needed to sync; own_device_id already answers None
+  for a database that lost it. The server's device list marks the
+  current device, so it can be read back with the token if wanted
+server_base_url: in neither key. It lives only in the database, so
+  b cannot work from the keys "alone": the person types the address
+  again, or the core keeps it outside the database from enrolment on
+everything else: an empty database bound to the account is what a
+  fresh enrolment leaves; Open's bootstrap then downloads every
+  note. A token the server no longer honours ends in the existing
+  drop path (session.rs, the_server_signed_this_device_out)
+```
+
+Estimate of b over a, by someone who has not built it:
+
+| work | days |
+|---|---|
+| core: a phase cause for "no database, keys kept" (`phase_holding` today answers `NoAccount { cause: None }`), a command that binds again from the kept keys, tests over the in-test store and fake HTTP | 1.5 |
+| core: where the server address comes from (a third secure-store entry written by `bind` and removed by `sign_out`, or a typed address under ADR-0044's http:// rule) | 0.5 |
+| binding regenerated; shell: the new cause in the phase route, a screen or spinner for it, widget tests | 1-1.5 |
+| docs: recovery.md, core account.md, the storage.rs comment about stranding an account | 0.5 |
+
+About 3.5 to 4 days more than a. a's own plumbing (the removal
+outside the actor, the slot guard, the root swap) is reused by b, and
+b's removal is simpler: the files only, no keystore step and no order
+between steps (plan row 6).
+
+1. What each option changes.
+   - a: the storage crate (remove a database and its side files), the
+     facade (`start_over` beside `sign_out`), the Flutter binding
+     (`start_over`, `CoreStartOverError`, regenerated), and in the
+     shell the core seam, `start_screen.dart`, `main.dart`, and a new
+     edge from the app slice to `shared` for `confirmStep`. No wire
+     contract with the server, no schema, no ADR. The storage.rs rule
+     that a shell may not empty the database while the keyring stays
+     holds, because a removes both.
+   - b: all of a's binding and shell plumbing, plus the phase enum
+     (a new cause, a binding-generated type), a new command, possibly
+     a third secure-store entry (what doc/encryption.md and
+     doc/security.md say the device holds), and the storage.rs
+     comment, which b deliberately breaks and must rewrite.
+   - c: nothing.
+2. Yes for a. Which keystore entries go, which SQLite files exist in
+   WAL mode, and the order are in the core (plan rows 4 and 6). The
+   shell holds the button, the question and the swap to a new client.
+   b keeps this split too.
+3. a ripples through about ten hand-written product files over four
+   scopes (storage
+   crate, facade, binding, shell), but each change is small and has
+   one job, and the plan reuses `confirmStep` rather than adding a
+   second yes-or-no question. No new dependency or large file. One
+   naming nit: the question says "connect again" while the sign-out
+   question says "sign in again"; one concept, two names.
+4. On the host: the facade test of the removal order and of the
+   untouched entries (plan step 3), the actor test that a start after
+   start over over a corrupt file settles `NoAccount` and that
+   `CoreRunning` removes nothing (step 4), and the widget tests that
+   only `noCore` offers the button (step 7). All run without a device.
+   Missing: no test pins which binding kinds reach `noCore`. After
+   B049 that is still `Stopped` (the core thread crashed while
+   opening, a bug in this build) and any `CannotOpen` other than the
+   three B049 splits off, such as a migration error. Deleting the file
+   over a bug is not a corrupt-file case, so if a is chosen the
+   offered kinds should be decided and tested, not inherited.
+5. Docs for a: doc/recovery.md gets the section the plan names, and
+   it must say why the keys go (no screen can reach them, plan row 2).
+   The app slice page and bindings.md say why start over runs outside
+   the actor. To go back after a lands: nothing has shipped, so
+   moving from a to b later costs b's estimate and removes a's
+   keystore step. Nothing in the code is irreversible; what cannot be
+   undone is a person's account once a ships with the keys going.
+
+Verdict: accept. a puts the rule in the core and is tested on the
+host; it fails nothing here that b avoids. b is not the open-ended
+core work the RFC describes: about 3.5 to 4 days more, most of it
+already in `bind`, with the server address as its one real gap.
