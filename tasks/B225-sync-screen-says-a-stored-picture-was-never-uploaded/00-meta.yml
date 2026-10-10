@@ -1,6 +1,6 @@
 id: B225
 title: "Stop the sync screen saying a picture was never uploaded once it is on the server"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.1
 abstract: >-
@@ -18,17 +18,18 @@ components:
 depends_on: []
 impact: 6
 confidence: 7
-ease: 6
-ICE: 252
+ease: 8
+ICE: 336
 evidence_confidence: 7
 consistency: 7
 created: 2026-10-10
+updated: 2026-10-10
 derives_from:
   - ADR-0014
   - ADR-0032
-ai_confidence: 2
+ai_confidence: 4
 ai_confidence_reason: >-
-  Drafted from reading engine.rs, sync_words.dart and attachments.md, not
-  run. The shape of the fix is open: ask again before saying it, or say
-  only what the phone knows; the second changes words RFC008 approved,
-  which may need the maintainer. Settling that makes it a 4.
+  Grounded in transfer.rs, calls.rs, attachment_tile.dart and the docs
+  at 6f0ea8a6, read and not run. The shape and the words are defaults
+  open to veto (30-plan.md), and the criteria were rewritten for them.
+  The maintainer reading "Open to veto", row 1 above all, makes it a 5.
