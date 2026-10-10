@@ -80,3 +80,50 @@ discarded; list: kept or discarded). The lead writes them into U019
 and sets its goal.
 
 # Reviews
+
+### user (agent) 2026-10-10
+
+1. What the person sees under each option.
+   - a: after the check, they get whatever Keep does: either a card
+     showing "•", or no card and the "Empty note discarded" notice.
+     The notice already exists (`note_editor_screen.dart`); no new
+     message.
+   - b: a card showing "•" or "-" stays in the list, with no notice.
+     It is what happens today.
+   - c: no card; the "Empty note discarded" notice shows, as the old
+     client did.
+2. Can anything be lost or come back unasked?
+   - a and c: a discard moves the note to the trash, not to deletion
+     (`leave()` calls `trash`), so a wrong discard is recoverable from
+     the trash. The core is read before the discard, so text that
+     another device added to the new note keeps it; only a note the
+     core itself calls blank goes. A note holding a marker and a word,
+     or a picture, is kept under every option.
+   - b: nothing is lost. The cost is the reverse: a card the person did
+     not mean to make stays until they trash it.
+   - No option touches order, pictures or sync.
+3. Can the person see the state under a?
+   - Yes. The outcome is visible at once: a card in the list, or the
+     notice. Nothing fails in a way that needs a message; a discard the
+     core refuses keeps the note, which the person sees as a card.
+4. Does an option ask something Keep never asks?
+   - b: if Keep discards such a note, the person has to trash a stray
+     "•" card by hand, a step Keep never asks for.
+   - c: if Keep keeps such a note, a note the person meant to keep goes
+     to the trash, which Keep would not do; the notice at least says
+     so.
+   - a: neither, because it follows Keep.
+5. What does Keep do?
+   - Not recorded anywhere in this repository, and I cannot check it.
+     That is the reason a is right: it is the only option that looks
+     before deciding. A user who moved from Keep wants exactly Keep's
+     outcome here; there is no reason for this app to differ on such a
+     small, visible case.
+   - Gap in the check: it covers "* " and "- " but not "1. ", which
+     the core also reads as a marker. If Keep discards the first two,
+     the narrow rule in a does not say what happens to "1. ". Adding a
+     fourth line to the check ("1. ", back) closes it.
+   - The plan's figure of "about sixteen Dart test files" for the core
+     field looks high: six files under `mobile/test` construct a
+     `Note` directly, two of them shared fixtures. It changes the cost
+     of c, not what the person sees.

@@ -71,7 +71,10 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-10
+    comment: |
+      Option a is the only one that looks at Keep before deciding, and a user moved from Keep wants Keep's outcome; either result is visible at once (a card, or the existing discard notice) and a discard goes to the trash, so nothing is lost. Add "1. " to the check: the core reads it as a marker too, and the narrow rule in a leaves it undecided.
   - perspective: maintainer
     kind: human
     role: required
