@@ -4,8 +4,10 @@
 
 Three commits on the task branch
 `test/T055-sync-database-work-delays-keystrokes` in the slot agent2,
-tip f80e8b0e, committed under the lead's permission. 7fb33ff4 carries
-the change and the footer:
+rebased onto 4df3e675, tip 7d715283, committed under the lead's
+permission. 5a6c2ebb (7fb33ff4 before the rebase) carries the change and
+the footer; 7b4854dc (was 368df0d2) and 7d715283 (was f80e8b0e) answer
+review rounds 1 and 2:
 
 ```text
 test(sync): say what a pass's end and a copy's re-seal make a keystroke wait
