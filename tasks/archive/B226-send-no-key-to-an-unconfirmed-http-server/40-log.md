@@ -75,3 +75,4 @@ D036's comments:
   `ClientBuilder::redirect` only stores the policy, so the builder
   fails only where `Client::new()` panics, and the fallback never
   returns. The doc comment and the trap say so.
+- 2026-10-10 review round 1 at 52a4a96a: exit accept, 0 findings, 3 nits (put under Noticed in the result), no RFC. The reviewer ran its own probes and live tests on its own stack.

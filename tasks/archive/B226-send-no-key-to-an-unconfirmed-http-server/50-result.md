@@ -230,3 +230,11 @@ prose and ADR-0042 (00-RULES); `server_address.dart`, its test,
   that redirects (Caddy moves `http://` to `https://` by default) now
   shows at Test connection as "that address did not answer as a
   keepclone server", which misleads.
+
+## Noticed by the review
+
+- `mobile/doc/architecture/auth.md` has one unwrapped paragraph with a 101-character line.
+- ADR-0044 evidence item r5 still says the client follows redirects "today"; the client now follows none. An ADR changes only on the maintainer's word: for the maintainer to read.
+- Only the live tests show that a confirmed http:// account can still open, sync and run account commands; `cargo test` has no such test.
+
+Branch `fix/B226-send-no-key-to-an-unconfirmed-http-server`, tip `52a4a96a`, cut from main `86f316a7`.
