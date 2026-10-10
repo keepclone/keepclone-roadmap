@@ -225,3 +225,85 @@ it; and every picture not yet drawn, which only the transfer fetches.
    pass. d differs in a way the person would not want: a box that
    stays empty while the picture is on the server, with nothing they
    can do about it.
+
+### cost (agent) 2026-10-10
+
+The maintainer leans to a "if it is not too expensive". Short answer:
+it is not. a adds about a quarter to a third of B165's work, one ADR
+entry already drafted, and one rule in one function. Its risk is a
+longer window in which the phone holds a photo's only copy: seconds in
+the common case, about double in the worst case below, and cheap to
+revert. Read on main `6f0ea8a6`, where `F150`, `F153`, `B164`, `B166`
+and `B178` have landed, and B225 taken as landed. Every figure below is
+arithmetic from the bounds in `ports.rs` and `transfer.rs`, not
+measured.
+
+1. **Build.** B165's plan is written for both answers. Shared by a and
+   d: the failing-upload rule (strategy 1), the fake's upload failure,
+   T1-T5, T8, C1, C2's failing-upload half, and the failing-upload
+   docs in `attachments.md`, `sync.md` and `http.rs`. a only: strategy
+   2 (a turn on `TransferPlan`, `next_call`, the budget check in
+   `after_upload`), T6, T7, C2's backlog half, ADR-0014 §8's sentence
+   with `revised:` and the drafted entry, the budget paragraph and the
+   module doc. That is 2.5 of B165's 10 claims and a few dozen lines of
+   code: about a quarter to a third more agent work than d (an
+   estimate from the plan, not a count of tokens). One more piece
+   since the plan: the owed-download check must read `B178`'s
+   `Drawings`, with one host test for it. Maintainer time under a:
+   reading an eight-line revision entry, which `doc/adr/00-RULES.md`
+   gives to the maintainer anyway, and a slightly longer B165 review.
+   d: none beyond answering this RFC. b costs more than a (state across
+   passes, two doc sentences made false); c costs a plus a budget split.
+2. **Carry.** Under a the next reader of `transfer.rs` holds one rule
+   more: "a pass starts with an upload, then takes turns while both are
+   owed; the budget is checked after a download, and after an upload
+   only when none is owed". It sits in `next_call` and `after_upload`,
+   and the tasks that later touch that file (`B167`, `B211`, `B214`,
+   `B179`, `B189`) read it there. d keeps "uploads, then downloads",
+   which is simpler, but leaves the backlog case as a known limit in
+   shipped behaviour. The project treats such a limit as a bug, so d
+   likely carries a second task for the same case later.
+3. **Failure and risk.** Bounds: an upload's floor is 16 KiB/s
+   (`slowest_upload_bytes_per_second`); since `B166` a download has
+   only a 30 s no-progress bound, so its time is its size over the
+   downlink. 1 MiB takes about 84 s at 100 kbit/s and 8.4 s at
+   1 Mbit/s; 10 MiB, the server's cap, about 14 minutes at 100 kbit/s.
+   Passes run back to back while one costs more than the 5 s interval.
+
+   | Case: 20 own 1 MiB photos, 100 kbit/s up | 20th photo up, d | 20th photo up, a |
+   |---|---|---|
+   | one picture owed down, any link | about 28 min | 28 min plus one download: about 28.2 min at 1 Mbit/s down, 29.4 min at 100 kbit/s |
+   | 19 or more owed, 1 MiB each, 1 Mbit/s down | about 28 min | about 30.6 min |
+   | 19 or more owed, 1 MiB each, 100 kbit/s down (or 10 MiB at 1 Mbit/s) | about 28 min | about 55 min |
+   | 19 or more owed, 10 MiB each, 100 kbit/s down | about 28 min | about 4.7 hours |
+
+   The k-th photo waits min(k-1, owed downloads) downloads more; the
+   first photo of every pass waits nothing more. A stalled download
+   costs up to its own time plus 30 s once, and is then put off at
+   least twice that, so it does not come back in the next pass. With
+   no background sync (ADR-0021) the app must also be open that much
+   longer in total. What a failure costs: under a, a photo lost for
+   good if the phone is lost, broken or wiped inside the added window.
+   That needs a slow uplink, a backlog of own photos, owed downloads
+   and a lost phone at once: rare, and not measured. Reverting is one
+   field and one check; nothing stored or sent changes. Under d, every
+   person in that situation sees another device's picture missing for
+   the whole backlog, with nothing to do about it: no data lost, but
+   it reads as "pictures do not sync", which is a reputation cost Keep
+   does not have.
+4. **The cheaper risk.** a takes a rare, cheap-to-revert risk of a
+   longer only-copy window in place of d's certain, visible failure in
+   the same situation. In the common shapes (a few pictures owed, a
+   downlink faster than the uplink) a's added window is seconds to a
+   minute or two. Only the worst row, a first sync of large pictures
+   over a slow downlink while the phone sends its own, comes near a
+   real exposure, and that case is slow under every option. So a takes
+   the cheaper risk, not only the cheaper build per user served; d has
+   the cheaper build alone.
+5. **Waiting.** RFC010 blocks one task, B165 (v2.1); no task depends on
+   B165. Everything B165 waited on has landed, so this answer is the
+   only thing holding it. A week of waiting keeps both halves unbuilt,
+   including the failing-upload half that every option builds: one
+   upload that fails on every pass holds every download for good, on
+   every phone it happens to. `B167` plans around B165 landing after it
+   and does not wait.
