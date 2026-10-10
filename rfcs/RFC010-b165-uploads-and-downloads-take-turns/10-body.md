@@ -272,10 +272,10 @@ measured.
 
    | Case: 20 own 1 MiB photos, 100 kbit/s up | 20th photo up, d | 20th photo up, a |
    |---|---|---|
-   | one picture owed down, any link | about 28 min | 28 min plus one download: about 28.2 min at 1 Mbit/s down, 29.4 min at 100 kbit/s |
+   | one picture owed down, any link | about 28 min | 28 min plus one download: about 28.1 min at 1 Mbit/s down, 29.4 min at 100 kbit/s |
    | 19 or more owed, 1 MiB each, 1 Mbit/s down | about 28 min | about 30.6 min |
    | 19 or more owed, 1 MiB each, 100 kbit/s down (or 10 MiB at 1 Mbit/s) | about 28 min | about 55 min |
-   | 19 or more owed, 10 MiB each, 100 kbit/s down | about 28 min | about 4.7 hours |
+   | 19 or more owed, 10 MiB each, 100 kbit/s down | about 28 min | about 4.9 hours |
 
    The k-th photo waits min(k-1, owed downloads) downloads more; the
    first photo of every pass waits nothing more. A stalled download
