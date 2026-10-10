@@ -54,3 +54,43 @@ Record the outcome in the verdict's comment, one word is enough. The
 lead writes it into B126's Context and, on "stays", rewrites its goal.
 
 # Reviews
+
+### user (agent) 2026-10-10
+
+1. What the person sees. Under every option, Archive in a label view
+   shows the same Undo snackbar, and the notes move under the
+   view's `Archive` heading. (Background says "Others"; the list's
+   doc, `mobile/doc/architecture/notes-list.md`, and B126 put
+   archived notes under `Archive`, and unarchived ones under
+   `Others`.) What differs is the top bar. Option a: the bar does
+   what Keep's does, known only after the check. Option b: the bar
+   goes back to the label's name, as it does in Notes. Option c: the
+   bar still counts the notes, and the person closes it by hand.
+   No option adds or changes a message.
+2. Loss or return. No option can lose or bring back a note, an
+   edit, a picture or the order. The selection is local to the
+   screen and is not synced. Undo acts on the notes it changed in
+   every option (B126's plan, claim 4). One small risk under c, and
+   under a on "stays": the bar now offers Unarchive for the still
+   selected notes, so a second tap reverses the archive. The person
+   sees the notes move back and has Undo, so nothing is lost.
+3. Seeing the state under a. Yes. Under either outcome the bar
+   shows whether selection mode is on, with a count, and the
+   snackbar says what happened. A partly refused run keeps saying
+   how many notes were refused, as now. Nothing new can fail.
+4. Something Keep never asks. Option a asks the person nothing and
+   matches Keep by construction. Option b asks the person to learn
+   nothing new if Keep ends the mode, but if Keep keeps it, a Keep
+   user who expects to act on the same notes again has to select
+   them again. Option c asks the person to learn that the same tap
+   ends the mode in Notes and not in a label view; that is only
+   acceptable if Keep does the same. Nothing happens behind the
+   person's back under any option.
+5. What Keep does. Keep closes its selection bar after Archive on
+   its main list, where the notes leave. I cannot see what its label
+   view does, and nothing in the RFC or B126 records it. That is why
+   a is the right option for this person: they moved from Keep and
+   expect the same tap to give the same result, and a is the only
+   option that settles the bar by looking rather than guessing. The
+   check also asks about pin, which feeds U014 (pinning an archived
+   note) at no extra cost.

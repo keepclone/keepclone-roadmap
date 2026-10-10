@@ -66,7 +66,10 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-10
+    comment: |
+      Accept a: no option can lose or bring back a note, and only the top bar differs; a person who moved from Keep expects the same tap to give Keep's result, and a is the only option that looks instead of guessing. Small slip: Background says archived notes move to Others; the list puts them under Archive.
   - perspective: maintainer
     kind: human
     role: required
