@@ -1,6 +1,6 @@
 id: B127
 title: "Draw no Others heading under Pinned when every note is pinned"
-status: backlog
+status: ready
 epic: E11
 milestone: v2.1
 abstract: >-
@@ -15,6 +15,6 @@ ICE: 216
 evidence_confidence: 9
 consistency: 6
 created: 2026-09-25
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  The rule, the doc sentence that records it, the old client's rule and the missing test were read at 0cddf6b; Keep's own drawing is unverified, and the reason the empty heading was kept (if there was one beyond matching main) is not recorded anywhere found. Keep observed, or the maintainer's word, raises it.
+  Grounded at 7a590648: the rule, its comments, the doc paragraph, the tests and the old client were read, and B102's log shows the empty heading was kept only to stay in scope. Keep's drawing is the lead's stated ground, not observed here. The plan's five defaults are open to veto; the maintainer reading them raises it to 5.
