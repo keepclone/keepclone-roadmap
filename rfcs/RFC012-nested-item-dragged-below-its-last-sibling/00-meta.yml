@@ -18,7 +18,7 @@ why: >-
 signals:
   - rule-broken
   - users-affected
-state: proposed
+state: rejected
 tasks:
   - F133
 blocks:
