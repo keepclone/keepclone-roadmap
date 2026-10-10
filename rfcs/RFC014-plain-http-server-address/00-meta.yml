@@ -25,7 +25,7 @@ signals:
   - users-affected
   - hard-to-undo
   - rule-broken
-state: proposed
+state: accepted
 tasks:
   - U011
   - B046
@@ -186,4 +186,11 @@ reviewers:
       option d must include".
     recorded_by: lead (agent1 session), the maintainer's chat word of 2026-10-10 after the options were read back
 answer:
+  chosen: d
+  rationale: >-
+    Sovereignty: the app explains and the person decides; one rule
+    anyone can predict (https:// silent, http:// asks), with the core
+    enforcing the confirmation. Conditions in the body, under "What
+    option d must include".
+  date: 2026-10-10
 becomes_artifact: []
