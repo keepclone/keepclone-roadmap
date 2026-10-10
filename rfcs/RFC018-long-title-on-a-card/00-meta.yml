@@ -10,7 +10,8 @@ why: >-
   accepted criterion says "the title is not bounded ... which is what
   Keep does". Both were written from the old client, and nobody on this
   side has checked what Keep shows for a very long title on a phone;
-  F112's review said Keep cuts the title, unchecked too. A claim about
+  F112 (the task that gave the card its preview bound) had a review
+  that said Keep cuts the title, unchecked too. A claim about
   Keep in a decision record is checked again before it is changed
   (doc/adr/00-RULES.md), and an ADR changes only on the maintainer's
   word. The preparer's plan takes three lines with an ellipsis as the
@@ -19,7 +20,7 @@ why: >-
 signals:
   - rule-broken
   - users-affected
-state: draft
+state: proposed
 tasks:
   - B056
 blocks:
@@ -61,7 +62,8 @@ options:
       Leave the title unbounded and cancel B056: a 2,000-character
       title is rare and the person pasted it.
     gains: >-
-      No change, no record edit.
+      No change, no record edit; the person always sees the whole title
+      on the card.
     costs: >-
       One pasted title still takes a column of the list, and if Keep
       does cut, the app stays worse than the reference.

@@ -27,7 +27,8 @@ maintainer with a phone can look.
 
 Option a asks for that look first and follows it. The phone step is
 small: paste a long title into a Keep note, open the list, count the
-lines the card shows and see how the cut ends. The answer goes into
+lines the card shows and see how the cut ends (and whether Keep keeps
+a 2,000-character title whole at all). The answer goes into
 B056's Context and replaces the plan's number and ending where they
 differ; ADR-0031 r1 is then reworded in place with a revised date, on
 the maintainer's word. If Keep wraps the whole title, B056 is
