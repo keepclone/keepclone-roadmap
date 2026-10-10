@@ -141,3 +141,6 @@ None.
   new note empty, the pick's sentence ("3 pictures are too large to
   attach.") shows only while the core answers three calls, then the
   discard replaces it.
+
+Branch `fix/B128-say-empty-note-discarded-at-once`, tip `adbb5139`, cut
+from main `7a590648`.

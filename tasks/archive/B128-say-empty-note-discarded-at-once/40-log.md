@@ -46,3 +46,4 @@ the list's sentence directly.
   paragraph above on the probe is wrong for the same reason. No test
   name or comment said "never drawn"; no code change. Format, analyze
   and the full test run (2245) are clean. New tip: adbb5139.
+- 2026-10-10 review round 2 at adbb5139: exit accept, 0 findings. The reviewer re-read the doc diff and skipped the full suite (docs only).
