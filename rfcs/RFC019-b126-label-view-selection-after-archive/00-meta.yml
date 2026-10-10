@@ -1,13 +1,75 @@
 id: RFC019
 title: "Does Keep's label view end selection mode after Archive, where the archived notes stay in the view?"
-why:
-signals: []
+why: >-
+  In the notes list a person selects notes and taps Archive. In Notes
+  the archived notes leave the view and selection mode ends. In a
+  label's view the archived notes stay (the view shows live notes,
+  archived or not), so after the tap every note is still selected and
+  the mode stays on. B126, placed in v2.1, asks that the mode end there
+  too, as it does everywhere else. The app is measured against Google
+  Keep, and Keep's label view also holds archived notes; nobody has
+  looked at what Keep does there after Archive. The two possible
+  answers lead to opposite work: a code change with tests (the mode
+  ends), or a single test pinning today's behaviour (the mode stays).
+  B126's plan is written for the first answer and is held until the
+  maintainer has looked. Only the maintainer can look, on a phone.
+signals:
+  - users-affected
+  - direction
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - B126
+blocks:
+  - B126
+related:
+  - T061
+  - B057
+  - U014
+options:
+  - key: a
+    summary: >-
+      The maintainer runs the one-minute check in Keep (in the body)
+      and records the outcome. "Ends": B126 runs as planned, after
+      T061. "Stays": B126's goal flips to one test that pins the
+      selection staying, and the docs keep their sentence.
+    gains: >-
+      The list does what Keep does, which is the reference; no code is
+      written for a behaviour Keep may not have.
+    costs: >-
+      One phone check by the maintainer before the task can run. B126
+      waits on T061 anyway, so no time is lost today.
+  - key: b
+    summary: >-
+      End the mode after Archive and Unarchive in every view without
+      checking Keep, as the plan's default says.
+    gains: >-
+      B126 runs as soon as T061 lands.
+    costs: >-
+      If Keep keeps the selection, the app differs from the reference
+      on every batch in a label view, and the work is undone later.
+    why_not: >-
+      The check costs a minute and decides the work in both directions.
+  - key: c
+    summary: >-
+      Leave the mode on after Archive in a label view and cancel B126:
+      the person can tap the close control.
+    gains: >-
+      No change.
+    costs: >-
+      The same action ends the mode in Notes and keeps it in a label
+      view, a difference the person has to learn; if Keep ends it, the
+      app stays worse than the reference.
+    why_not: >-
+      It decides the fact without looking, as b does.
+recommendation: a
+reviewers:
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
