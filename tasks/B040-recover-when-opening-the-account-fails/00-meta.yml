@@ -1,0 +1,33 @@
+id: B040
+title: "Let the app recover when opening the account fails once"
+status: ready
+epic: E03
+milestone: v2.1
+abstract: >-
+  When opening the account fails part-way (the keychain answers late after the
+  phone boots, or the first sync meets an answer it cannot read), the core is
+  left holding no database. Every later action then fails with an internal
+  error, Try again and Sign out included, while the app still shows the
+  account as set up, until the app is restarted. Nothing on disk is damaged,
+  so a retry should simply work.
+components:
+  - core
+  - mobile
+depends_on:
+  - B205
+impact: 6
+confidence: 8
+ease: 4
+ICE: 192
+evidence_confidence: 9
+consistency: 7
+derives_from:
+  - ADR-0038
+created: 2026-09-21
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded at d212fdda in session.rs, enrolment.rs, account.rs, the engine's
+  constructor, opening_screen.dart and the docs; six defaults (the Storage
+  handed back, the first-sync error still refusing Open, the re-read after a
+  missing entry, the non-migrating way back, the opening screen's quiet
+  retries, B205 first) wait on the lead's veto. Read and kept, they make it 5.
