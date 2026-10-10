@@ -3,11 +3,12 @@
 Executed under a lead. The lead's brief took over: the status changes
 (`roady task start` and `roady task review` were not run), the commit
 in keepclone (made on the task branch, with the lead's permission),
-and step 4's device (no phone; the emulator's figures from the first
-round are in the log and do not count under V4).
+step 4's device (no phone; the emulator's figures from the first round
+are in the log and do not count under V4), and V2's rule, which the
+lead overrode on 2026-10-10 (plan, V2 row).
 
-- 2026-10-10 executor: review round 1 answered (V8). Tip `1a4ab937` on
-  main `7d715283`.
+- 2026-10-10 executor: round 3, the term accepted and recorded. Tip
+  `c6cbddd1` on main `b47e736e`.
 
 ## Commit
 
@@ -19,7 +20,7 @@ trimmed, Loro re-encodes every change since the trim on each write,
 and nothing measured that past one session. The new arm types the
 same session over rows holding 0, 1,600 and 20,000 changes: a trimmed
 note's write grows with every change held, while a full note's stays
-at a few hundred us.
+under 0.4 ms.
 
 How much a change costs follows how it was typed: at 20,000 held, on
 the host, about 4.5 ms for words of 1 character typed and deleted,
@@ -27,6 +28,10 @@ the host, about 4.5 ms for words of 1 character typed and deleted,
 so the longest history is typed three ways and the worst is reported,
 each row read as the median of its three largest windows so that one
 slowed window does not decide it.
+
+storage.md records the cost as accepted: the editor never waits for
+the save, and the worst figure is far under the 50 ms a keystroke's
+answer is held to. A list typed into heavily is left to U017.
 
 It also shows a note a second device receives is stored trimmed only
 when its history reaches past the ninety-day horizon. B109's split
@@ -36,20 +41,19 @@ Closes T085
 ```
 
 Committed on `test/T085-stop-keystroke-save-cost-growing` as
-`1a4ab937`, on main `7d715283`.
+`c6cbddd1`, on main `b47e736e`.
 
 ## Summary
 
-Measurement only; no production code changed. One new ignored
-measurement in `keystroke_over_a_session.rs` times the row's export per
-keystroke over the same 1,650-keystroke session after a history held,
-fresh and shallow, with the kept copy in the form merge_edit holds it.
-The histories are words typed and deleted again: 8 characters long at
-0, 1,600 and 20,000 changes held, and 1 and 40 long at 20,000 (V8).
-Each row prints its figure, the median of its three largest
-50-keystroke windows, and each start prints the worst figure at
-20,000. It also checks whether a second device stores a received note
-shallow.
+No production code changed. One new ignored measurement in
+`keystroke_over_a_session.rs` times the row's export per keystroke over
+the same 1,650-keystroke session after a history held, fresh and
+shallow, with the kept copy in the form merge_edit holds it. The
+histories are words typed and deleted again: 8 characters long at 0,
+1,600 and 20,000 changes held, and 1 and 40 long at 20,000 (V8). Each
+row prints its figure, the median of its three largest 50-keystroke
+windows, and each start prints the worst figure at 20,000. It also
+checks whether a second device stores a received note shallow.
 
 What it found, on the host in release (median of 20 runs):
 
@@ -58,35 +62,44 @@ fresh row:   does not grow with the history held: 288-416 us at
              20,000 held, whatever the word length.
 shallow row: grows with every change held since the trim, 0.08 to
              0.22 us a change by word length. At 20,000 held: 4,477 us
-             (words of 1), 2,078 (8), 1,670 (40); V2's figure is the
-             first, 2.2 times the 2 ms line.
+             (words of 1), 2,078 (8), 1,670 (40).
 received:    stored shallow only when the note has history older than
              ninety days; a younger note arrives whole (M5 broke as
              the plan stated it).
 ```
 
-V2 reads a phone, and no phone was attached. The task stops before
-step 4 on a phone; `storage.md` is not touched, and H1 is not opened.
-To accept, the phone would need a figure of at most 1.4 ms, about 3.2
-times as fast as this host on this work.
+The term is accepted against the 50 ms bar a keystroke's answer is
+held to (V2 as the lead overrode it), and `storage.md` records why,
+with the figures, the ninety-day cap and the heavy list left to
+`U017`. `U017`'s description now carries the save's rate, so its phone
+measurement takes the save beside the reopen.
 
 ## Acceptance Criteria
 
 1. **Measured on host and arm64 phone, fresh and shallow, editing
-   form, at 0, 1,600, 20,000; figures in the log** — host: done (log,
-   "Host, release" and "Review round 1, executor"). Phone: **open**.
+   form, at 0, 1,600, 20,000; figures in the log** — passes as the
+   lead's V2 and V4 rows now read it: the host figures are in the log
+   ("Host, release" and "Review round 1, executor"), the emulator's
+   are there labelled as not counting, and the phone run is a
+   confirmation of an accepted term, not a gate (Device check below).
    Can fail: the test does not exist on the base; its M3 asserts fail
    if a row is not in the form its start claims (the reviewer broke it
    by hand and saw it fail).
-2. **storage.md says why the term stands, or a shape brings both
-   slopes to 0.02 µs/ks** — **open.** Neither is done. The host puts
-   V2's figure at about 4.5 ms; the phone, or the lead, decides.
+2. **storage.md says why the term stands, with those figures** —
+   passes: `core/doc/architecture/storage.md`, "A trimmed note's save
+   grows with the changes it holds, and that is accepted", after "What
+   a keystroke waits for", with a `trap:` block. Can fail: the heading
+   is not on the base; `cairn context
+   core/crates/keepclone-sync/src/engine.rs` lists it on the branch and
+   not on `b47e736e`.
 3. **A change to what a row holds is argued against ADR-0040 and
    ADR-0016 and made only on the maintainer's word** — holds: no
-   change to what a row holds; `git diff 7d715283 --stat` names only
-   the test file and `doc/toolbox.md`. No ADR edited.
-4. **The core gate is clean** — fmt, clippy and `cargo test` (see
-   Tests).
+   change to what a row holds; `git diff b47e736e --stat` names the
+   test file, `doc/toolbox.md`, `storage.md` and `application-api.md`.
+   No ADR edited. H1 (RFC017) was withdrawn.
+4. **The core gate is clean** — fmt, clippy and `cargo test` at
+   `1a4ab937` (see Tests). This round changed docs only; the reviewer
+   runs the suites on `c6cbddd1`.
 
 ## Changes
 
@@ -103,12 +116,20 @@ core/crates/keepclone-core/tests/keystroke_over_a_session.rs:
 doc/toolbox.md:
   the keystroke row says thirteen measurements and describes the new
   one, its word lengths and its figure
+core/doc/architecture/storage.md:
+  the new heading: what the trimmed save costs, why it is accepted,
+  where it stops growing, and the heavy list left to U017
+core/doc/architecture/application-api.md:
+  "what still grows" points to the new heading for a trimmed note
 ```
 
 The three guards, the reopened-session arms and T055's arm are
 unchanged.
 
 ## Tests
+
+At `1a4ab937` (round 2; this round's rebase onto `b47e736e` and its
+changes touch no code):
 
 ```yaml
 cargo fmt --check:                        clean
@@ -121,25 +142,27 @@ new test, release, host:                  20 of 20 passed (M5's
 T115 grep gate (three awk lines):         prints nothing
 ```
 
-The new measurement asserts M3 and M5 and prints the rest.
+At `c6cbddd1`: `cairn arch check` gives no findings, and `cairn context
+core/crates/keepclone-sync/src/engine.rs` lists the new trap. Nothing
+built or run.
 
 ## Documentation
 
+- `core/doc/architecture/storage.md`: the accepted term (V5).
+- `core/doc/architecture/application-api.md`: its one-session slope
+  line points to the new heading.
 - `doc/toolbox.md`: the keystroke row's description names the new
   measurement, its word lengths, its figure and its run time.
-- Left alone: `core/doc/architecture/storage.md` (the heading is the
-  accept branch's, and the rule is not applied yet);
-  `application-api.md`'s "what still grows ... 0.11-0.16 us a
-  keystroke", which is still true of one session and says nothing of
-  the history held. Whichever branch the phone picks fixes that line
-  with the figures.
+- Store: `U017`'s `10-description.md` gains a paragraph with the save's
+  rate and figures (its meta and plan untouched).
 
 ## Device check
 
-The phone step, with `doc/toolbox.md`'s phone row (the
-`cargo ndk -t arm64-v8a test ... --no-run` row) for its setup:
-`ANDROID_NDK_HOME` set to the NDK `flutter.ndkVersion` names, and the
-phone's serial from `adb devices`. Run from the repository root:
+The phone run confirms the accepted term; it decides nothing in this
+task. Setup is `doc/toolbox.md`'s phone row (the
+`cargo ndk -t arm64-v8a test ... --no-run` row): `ANDROID_NDK_HOME` set
+to the NDK `flutter.ndkVersion` names, and the phone's serial from
+`adb devices`. Run from the repository root:
 
 ```sh
 cd core && cargo ndk -t arm64-v8a test --release -p keepclone-core \
@@ -161,52 +184,34 @@ adb -s <serial> shell rm /data/local/tmp/keystroke_over_a_session
 about 3 minutes on the host; expect more on a phone. It must end in
 `test result: ok. 1 passed`.
 
-What to read off, in this order:
+What to read off:
 
-1. The line "A note a second device first received is stored shallow:
-   false when younger than the horizon, true when older". Any other
-   answer fails the test.
+1. "A note a second device first received is stored shallow: false
+   when younger than the horizon, true when older". Any other answer
+   fails the test.
 2. Under "The row's export over a session, shallow=true", the last
-   line: "worst at 20000 held, shallow=true: X us, words of N". X is
-   V2's figure (V8): the worst of the three word lengths, each the
-   median of its row's three largest 50-keystroke windows (the line
-   "median of 3 largest" under each "held 20000, word N" row). Do not
-   read the single largest cell.
-3. Apply V2 with the plan's Risks band to X:
+   line, "worst at 20000 held, shallow=true: X us, words of N": the
+   worst of the three word lengths, each the median of its row's three
+   largest 50-keystroke windows (the "median of 3 largest" line under
+   each "held 20000, word N" row). Not the single largest cell.
+3. The same line for shallow=false: the fresh row's worst.
 
-   | X | Branch |
-   | --- | --- |
-   | at most 1,400 µs | accept: `storage.md`'s heading (V5) with the host's and the phone's figures for all three word lengths |
-   | 1,400 to 2,600 µs (±30% of 2 ms) | stop, a close call: H1 to the maintainer as an RFC, with the three figures |
-   | over 2,600 µs | stop: H1 to the maintainer as an RFC, with the three figures |
-
-4. For the record, the "worst at 20000 held, shallow=false" line: the
-   fresh row's figure, which does not grow with the history on the
-   host.
-
-Write the phone's model, X with its word length, the three shallow
-figures at 20,000 and the fresh worst into `40-log.md` beside the
-host's (host, median of 20 runs: 4,477, 2,078 and 1,670 µs for words
-of 1, 8 and 40); then steps 5-7 of the plan.
+Put the phone's model and those figures into `storage.md`'s table
+beside the host's. X far under 50 ms confirms the heading. X at or near
+50 ms contradicts it: that goes to the lead, not into the doc.
 
 ## Follow-up
 
-- The phone walk above (steps 4-6), if the lead moves it out of this
-  task.
-- If the phone says stop: H1, with M5's correction. The trimmed path
-  is a note's with history older than ninety days, on every device,
-  and not every note a second phone received. H1's "What the user
-  sees" says "on a second phone (every note there came from the
-  server)", which is wrong for notes younger than the horizon.
-- `U017` (reopen grows with history) and this term are both about
-  shallow rows holding up to ninety days of changes; the figures here
-  are its input too.
+- The phone confirmation above.
+- `U017` judges the heavy case: by the rate, `B224`'s list (about
+  180,000 changes held) costs 14 to 40 ms on the host, more on a
+  phone, which is where the 50 ms bar could be reached.
 
 ## Noticed
 
 - The fresh row's export drops at 1,600 held, N=1,600 (382 to 159 µs
   on the host, 549 to 243 on the emulator): a change-store block
   flushed, as the plan's reading of Loro predicts. Not investigated.
-- H1's option (a) names migration 0011, but `keepclone-storage`'s
-  `migrations.rs` already has a step 0011; the journal would take the
-  next free number.
+- The plan's H1 option (a) names migration 0011, but
+  `keepclone-storage`'s `migrations.rs` already has a step 0011; a
+  journal, if `U017` ever chooses one, takes the next free number.
