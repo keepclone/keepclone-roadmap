@@ -7,7 +7,7 @@ The new record is yours to read at the accept. The answer is yours
 executor's draft of it:
 
 `{keepclone}/keepclone/.claude/worktrees/agent-af9d7b6ad10215f06/doc/adr/0044-a-plain-http-server-needs-the-persons-consent.md`
-(branch `doc/U011-decide-on-plain-http-servers`, commit `eb77f0ad`).
+(branch `doc/U011-decide-on-plain-http-servers`, tip `4df3e675`).
 
 Its one `preference` claim, r1, is your reason in your words: the app
 explains a risk and the person decides. The plan's V1-V8 defaults are
@@ -15,7 +15,11 @@ all taken as written.
 
 ## Commit
 
-Committed on the task branch, under the lead's permission:
+Two commits on the task branch, under the lead's permission. The
+first, `eb77f0ad`, carries the change and `Closes U011`; the second,
+`4df3e675`, answers review round 1 (`doc(adr): say only what RFC014
+says of the options ADR-0044 rejects`, naming U011 without a keyword).
+The first:
 
 ```text
 doc(adr): let a plain http:// server join only once the person confirms
@@ -76,7 +80,7 @@ Every item of RFC014's "What option d must include", and where it is:
 
 ## Changes
 
-In keepclone (commit `eb77f0ad`):
+In keepclone (commits `eb77f0ad` and `4df3e675`):
 
 | file | what it now does |
 |---|---|
@@ -89,9 +93,9 @@ In the store, left uncommitted for the lead except where noted:
 | file | change |
 |---|---|
 | `tasks/backlog/B226-…/00-meta.yml` | filled; committed by `roady task place` with v2.1's order |
-| `tasks/backlog/B226-…/10-description.md` | filled |
+| `tasks/backlog/B226-…/10-description.md` | filled; its abstract names it the core's half (review round 1) |
 | `tasks/backlog/B227-…/00-meta.yml` | filled; committed by `roady task place` with v2.1's order |
-| `tasks/backlog/B227-…/10-description.md` | filled |
+| `tasks/backlog/B227-…/10-description.md` | filled; its abstract names the API key and the device token (review round 1) |
 | `milestones/v2.1-after-version-1/meta.yml` | B226 after U011, B227 after B226; committed by `roady task place` |
 | `tasks/backlog/B046-…/00-meta.yml` | `depends_on` adds B226, B227; `components` adds `core`; ease 7 to 6, ICE 245 to 210; `ai_confidence_reason` |
 | `tasks/backlog/B046-…/10-description.md` | its core part and shell part; criteria and evidence follow |
