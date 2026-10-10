@@ -23,3 +23,4 @@ Assumptions from the plan's Definition of done, checked at adbb5139:
 
 Nothing in the plan changed. The second mutation (flag set after
 `CloseNote` answers) turns only the overlapping test red, as V3 said.
+- 2026-10-10 review round 1 at 052267e9: exit accept, 0 findings, no RFC. The reviewer ran its own probes.

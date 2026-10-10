@@ -1,6 +1,6 @@
 id: T082
 title: "Test that the editor tells the core only once that a note is closed"
-status: review
+status: done
 epic: E07
 milestone: v2.1
 abstract: >-
