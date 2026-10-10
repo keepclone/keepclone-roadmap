@@ -98,7 +98,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: questions
+    date: 2026-10-10
+    comment: |
+      Option a's costs omit what the journal touches beyond the fold (the schedule and the derived notes index that today follow the row's write, a per-pass fold on the core's thread, the delete, fork and rebuild paths), and 'one decision covers U017' is not grounded: a journal does not shorten decoding the snapshot on open. 'The only fix changes what a device stores' skips a fix in the note library (Loro), which T085's plan set out of scope rather than ruled out.
   - perspective: maintainer
     kind: human
     role: required

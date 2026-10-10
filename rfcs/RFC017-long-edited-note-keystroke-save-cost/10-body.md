@@ -143,3 +143,106 @@ taken.
 Verdict: questions. The RFC lacks what decides it for the person: what
 b costs on screen on the slowest phone the app supports, or a criterion
 that is not about feel (the phone's spare time per keystroke, battery).
+
+### engineering (agent) 2026-10-10
+
+1. **What each option changes.** Under a: no wire or server change,
+   so ADR-0001 and the server's slices are untouched. The schema gains
+   a table in `keepclone-storage`'s migrations (the next free step;
+   H1's "0011" is taken, as T085's result notes). Records: ADR-0040's
+   2026-09-26 sentence, as the RFC words it; ADR-0016 r5, because
+   `merge_edit` writes the schedule (`due_at`) in the same save as the
+   row today (`engine.rs` `merge_edit`), so "ADR-0016 stands since
+   every keystroke is still committed" holds only if the append writes
+   the schedule in its own transaction too; and `storage.md`'s trap "A
+   derived table is invalidated by the database, never by its
+   writers", whose triggers fire on a rewrite of `sync_records.document`
+   only. A note left with unfolded edits after a kill would be listed
+   from an index filled from the row without them, unless the journal
+   table gets triggers of its own or the start folds before the first
+   walk. `RecordRow` is read or written in nine files of
+   `keepclone-sync` (store, engine, apply, seal, fork, rebuild,
+   note_index, changed_records, account_records), and the delete paths
+   (`forget_record`, `forget_rows_of`, `delete_here`) must take the
+   journal with the row; the RFC says "every reader goes through a
+   fold" and names none. Under b: a `storage.md` heading, and
+   `application-api.md`'s "0.11-0.16 µs a keystroke" line corrected.
+   Under c: breaks ADR-0016's 2026-09-21 revision ("no debounce, no
+   write-behind"); its rejection is right, since the commit already
+   costs 77 µs (`storage.md`) and a removes the export without losing
+   an edit.
+2. **Core or shell.** Option a is wholly in the core
+   (`keepclone-sync` and `keepclone-storage`); no shell changes.
+3. **Does a hold its complexity in one scope.** No: it reaches every
+   reader and writer of the row in nine files, into code B136 and B147
+   also change. It adds no dependency, but a second set of deltas
+   stored beside a record, next to `sync_waiting` (ADR-0040's waiting
+   deltas, also "beside its record"); the preparation has to keep the
+   two names and their rules apart. What the RFC leaves out of a's
+   costs: if a sync pass folds every note it reads, a note being typed
+   into is folded once a pass, so one full export of the row (about
+   4.5 ms on the host at 20,000 held) moves onto the core's thread
+   once every five seconds, where a keystroke arriving then waits for
+   it. That stays under the 13 ms end-of-pass wait `storage.md` already
+   accepts, but it is a cost. The fold on open is then bounded by one
+   pass of typing (about 35 keystrokes at 7 a second): 35 imports of
+   35-60 µs each (the log's `kept.import`) and one export, which is
+   small. A crash between an append and a fold, against ADR-0016's
+   power-cut window: a kill loses nothing; a power cut loses the
+   transactions since the log was last emptied, as today, and a
+   write-ahead log keeps an unbroken prefix, so the file never holds a
+   fold without its appends. The fold must delete the journal in the
+   transaction that rewrites the row; a journal replayed over a row
+   that already holds it is harmless, because importing a change the
+   document holds does nothing. The window stays one pass. Not
+   grounded: "It is the shape U017 would need too, so one decision
+   covers both." U017's cost is decoding the snapshot's held changes on
+   open; a journal beside the snapshot leaves that decode as it is and
+   adds the journal on top. U017's own candidate shapes (the state
+   alone beside the row, a cached editing form, a shorter local
+   horizon) are different second forms, so the two decisions are not
+   one.
+4. **Which test catches a wrong a, on the host.** None is named in
+   the RFC; all can run on the host: edits appended, the connection
+   dropped without a close (as
+   `a_row_written_before_a_kill_is_read_back_from_the_log` does),
+   reopened, and the note compared with one that took the same edits
+   without a journal; each reader (pull, seal, fork, rebuild,
+   compaction, delete) run with a journal present; the notes list
+   after a kill showing the journal's edits; and T085's arm re-run,
+   which must show the keystroke flat at 20,000 held. The figures
+   themselves: the host's 1.7, 2.1 and 4.5 ms match the log's medians
+   of 20 runs (1,670, 2,078, 4,477 µs), and the fresh "< 0.4 ms" its
+   322-372 µs medians. Two cells do not: the emulator's range is
+   3.7-4.7 ms in the log (its figure by the arm's own reading is
+   4,741 µs), not 3.7-4.3; and the 0.3 and 0.5 ms at 0 and 1,600 held
+   are the first run's largest cells (281, 463 µs), not the reading the
+   20,000 column uses. 4,477 / 1,400 = 3.2 is right. The claim that no
+   phone is 3.2 times as fast as the host holds by public single-core
+   scores (the S23 roughly 1.5 times an i7-9750H, the fastest Android
+   chips of 2025-26 roughly 2.5-2.8 times), but only because V8 reads
+   the worst pattern: words of 1 is one character typed and deleted,
+   over and over. For words of 8 a phone needs 1.5 times the host and
+   for words of 40 1.2 times, which the S23 may reach. The RFC should
+   say that the stop rests on V8.
+5. **What is documented, and how to go back.** Under a: ADR-0040's
+   sentence; a `storage.md` heading saying why a keystroke appends
+   rather than rewrites, with a trap naming the fold and its readers;
+   the derived-table trap extended to the journal. Going back is a
+   migration step that folds every journal and drops the table, and the
+   fold taken out of each reader; nothing on the wire or the server, so
+   it stays inside the core. Under b: the heading V5 names, with the
+   figures. Also not grounded: "the only fix that removes the cost
+   changes what a device stores". T085's plan put "a Loro upgrade or
+   patch" out of scope; it did not rule it out. The trimmed export
+   re-encodes every change since the root, where the full export
+   reuses blocks already encoded (plan, Analysis), so a fix in the note
+   library would remove the cost with no second stored form. That is
+   a fourth option (report or patch it upstream; costs: an unknown
+   date, or a patched crate to carry), and the RFC should list it or
+   say why not.
+
+Verdict: questions. The RFC lacks a's full costs (the schedule and the
+derived index in the append's transaction, the per-pass fold on the
+core's thread, the delete, fork and rebuild paths), its tie to U017 is
+not grounded, and the fix in the note library is missing.
