@@ -1,13 +1,80 @@
 id: RFC021
 title: "Is a new note that holds only a list marker, such as a bullet, kept as a card or discarded as empty, as Keep does it?"
-why:
-signals: []
+why: >-
+  A person taps + for a new note, types a star and a space, and the
+  app turns it into a bullet "• ". They change their mind and press
+  back. Today the note stays as a card showing a lone bullet. The old
+  client discarded it with "Empty note discarded", because its bullet
+  was an empty block, not text. This app keeps it on purpose: the core
+  decides what a list marker is, and a marker is text on the line
+  (ADR-0039); the shell discards a new note only when title and body
+  are empty after a whitespace trim. U019, placed in v2.1, asks the
+  maintainer to check what Google Keep does and choose. The two
+  outcomes lead to different work: keeping the rule is a doc pass with
+  no code; discarding the note needs the core to say when a note is
+  blank, a field on the note the shell reads, a binding regeneration
+  and about sixteen Dart test files. Nothing in the repository records
+  what Keep does with a typed "* " or "- ", or with a list note of one
+  empty item. Only the maintainer, with Keep on a phone, can look.
+signals:
+  - direction
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - U019
+blocks:
+  - U019
+related:
+  - ADR-0039
+  - B121
+options:
+  - key: a
+    summary: >-
+      The maintainer runs the one-minute check in Keep (in the body)
+      and records what Keep shows for "* ", for "- " and for a list
+      note with one empty item. The app then does what Keep does: if
+      Keep keeps the note, U019 becomes a doc pass saying the rule and
+      why; if Keep discards it, U019 becomes the core work (the core
+      says when a note is blank, the shell asks). If Keep keeps one
+      marker and discards another, the core's blank rule counts only
+      the marker Keep discards.
+    gains: >-
+      The reference decides, as the project's rule says; no code is
+      written against what Keep may not do, and the marker grammar
+      stays in the core either way.
+    costs: >-
+      One phone check by the maintainer before the task can run.
+  - key: b
+    summary: >-
+      Keep the rule without checking: a marker is text, text keeps a
+      note. U019 becomes the doc pass now.
+    gains: >-
+      Nothing to build; done in a day.
+    costs: >-
+      If Keep discards such a note, an abandoned list start leaves a
+      card showing "•" where a Keep user expects nothing, and the doc
+      records a divergence as intended on a guess.
+    why_not: >-
+      A claim about Keep is checked before it is written down.
+  - key: c
+    summary: >-
+      Make the core say when a note is blank without checking Keep,
+      so a lone marker is discarded as the old client did.
+    gains: >-
+      Matches the old client; the grammar stays in one place.
+    costs: >-
+      A message change, a binding regeneration and a core rule for a
+      rare case, possibly against what Keep does.
+    why_not: >-
+      It decides the fact without looking, as b does, and costs more.
+recommendation: a
+reviewers:
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
