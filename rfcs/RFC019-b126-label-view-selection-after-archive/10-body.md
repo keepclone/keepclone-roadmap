@@ -6,7 +6,7 @@ What the person sees: in the notes list, long-press a note to select
 it, select more, tap Archive. In Notes the notes leave the view and
 the bar at the top goes back to normal: selection mode has ended. Open
 a label from the drawer and do the same: the archived notes move down
-to the Others section of that view and stay selected. The bar still
+under that view's Archive heading and stay selected. The bar still
 counts them. The mode ends only when the person taps the close control
 or presses back.
 

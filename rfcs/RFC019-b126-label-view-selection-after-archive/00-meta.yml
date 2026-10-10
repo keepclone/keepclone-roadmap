@@ -16,7 +16,7 @@ why: >-
 signals:
   - users-affected
   - direction
-state: draft
+state: proposed
 tasks:
   - B126
 blocks:
