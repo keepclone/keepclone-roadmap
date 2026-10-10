@@ -90,22 +90,62 @@ options:
       and anyone on the same LAN can read it; both stay open and are
       written down in security.md. The rule needs the resolved address,
       so it is a core change with a shell half.
-recommendation: c
+    why_not: >-
+      A person cannot predict it: the same http:// address joins on one
+      network and is refused on another, by a line ("private") that is
+      hard to draw even for those who build it. It refuses what the
+      person asked for instead of explaining the risk and letting them
+      decide, and the roaming case stays open under a rule that looks
+      like it protects.
+  - key: d
+    summary: >-
+      http:// is allowed for any address once the person confirms the
+      risk. https:// joins with no warning. An http:// address shows a
+      warning that the link is not encrypted, and the join stays
+      disabled until the person ticks a checkbox saying they accept
+      the risk. An (i) button beside it explains what a listener on
+      the network can read and do (delete every note on every device,
+      sign every device out, stop the recovery code from joining a new
+      device), what they cannot (read a note), and when http:// is
+      still safe to use (inside WireGuard or Tailscale, on a network
+      only you control). One rule for every address: nothing is judged
+      by where the address points. A name typed without a scheme
+      completes to https://.
+    gains: >-
+      The person decides, and knows what is at stake when they do; the
+      app explains and never refuses what they asked for. One rule
+      anyone can predict: https:// is safe, http:// asks first. The
+      default stack, a LAN, WireGuard and Tailscale all work. Mostly
+      shell work: no resolver check and no new core failure type
+      (unverified); B046 stays simple.
+    costs: >-
+      A person who ticks the box sends every credential in clear,
+      across the internet if the server is there. The roaming and
+      same-LAN cases stay open, as under c. Past the connect screen
+      nothing reminds them the link is unencrypted. The checkbox is
+      only as good as the words beside it.
+recommendation: d
 reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: accept
-    date: 2026-10-09
-    comment: |
-      c keeps the default stack syncing on a home network and refuses the one case where every credential crosses the internet in clear; a would demand a TLS proxy and a CA on the phone first. The roaming hole stays, so the line must say a token holder can delete every note, and an address the core refuses must show as refused, not as offline.
+    verdict: pending
+    history:
+      - verdict: accept
+        option: c
+        date: 2026-10-09
+        comment: |
+          c keeps the default stack syncing on a home network and refuses the one case where every credential crosses the internet in clear; a would demand a TLS proxy and a CA on the phone first. The roaming hole stays, so the line must say a token holder can delete every note, and an address the core refuses must show as refused, not as offline.
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: accept
-    date: 2026-10-09
-    comment: |
-      c puts the rule in the core where P001 wants it, testable on the host with a fake resolver, at the cost of a new Http failure variant, a verdict command and a check where the connection is made (not a separate lookup). The ADR must also say what the browser adapter does, since fetch never exposes the resolved address.
+    verdict: pending
+    history:
+      - verdict: accept
+        option: c
+        date: 2026-10-09
+        comment: |
+          c puts the rule in the core where P001 wants it, testable on the host with a fake resolver, at the cost of a new Http failure variant, a verdict command and a check where the connection is made (not a separate lookup). The ADR must also say what the browser adapter does, since fetch never exposes the resolved address.
   - perspective: maintainer
     kind: human
     role: required

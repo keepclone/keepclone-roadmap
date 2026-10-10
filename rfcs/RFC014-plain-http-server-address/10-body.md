@@ -93,6 +93,34 @@ the simpler rule.
   address is offered http://, shown and never applied silently; B046
   then also depends on the core follow-up that gives the verdict.
 
+## Option d: explain the risk, let the person decide
+
+The criterion above asks what the app must make work. A second one
+asks what the app may refuse. The app's aim is sovereignty over one's
+own notes: it explains a risk and leaves the decision to the person,
+and does not refuse what they asked for. This is an argument, not yet
+a recorded principle; doc/principles/ has only P001.
+
+Read against it, c fails twice:
+
+- A person cannot predict it. The same http:// address joins on one
+  network and is refused on another, by a line ("private") that is
+  hard to draw even for those who build it. To someone who does not
+  know networking, it works sometimes and not other times, for
+  reasons they cannot see.
+- It refuses instead of explaining. The roaming and same-LAN cases
+  stay open anyway, under a rule that looks like it protects.
+
+d keeps one rule anyone can hold: https:// joins silently, and
+http:// asks first. The warning, the checkbox and the (i) explanation
+must carry what c's refusal would have: what a listener can do,
+including deleting every note for good, and when http:// is still
+safe. The claim that d is the cheapest to build is unverified. A
+review should check it, and also whether the core must know that
+the person confirmed or whether only the shell does.
+
+Under d, B046 completes a bare name to https://.
+
 # Reviews
 
 ### user (agent) 2026-10-09
