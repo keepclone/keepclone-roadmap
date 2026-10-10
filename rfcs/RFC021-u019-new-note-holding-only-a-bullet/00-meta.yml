@@ -1,0 +1,13 @@
+id: RFC021
+title: "Is a new note that holds only a list marker, such as a bullet, kept as a card or discarded as empty, as Keep does it?"
+why:
+signals: []
+state: draft
+tasks: []
+blocks: []
+related: []
+options: []
+recommendation:
+reviewers: []
+answer:
+becomes_artifact: []
