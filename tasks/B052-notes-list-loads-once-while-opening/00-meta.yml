@@ -1,6 +1,6 @@
 id: B052
 title: "Load the notes list once when a change arrives while it opens"
-status: review
+status: in-progress
 epic: E11
 milestone: v2.1
 abstract: >-

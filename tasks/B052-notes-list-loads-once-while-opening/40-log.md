@@ -54,3 +54,86 @@ draw, so `_opening` holds a `Completer`'s future that completes after
 the draw, while the field itself is cleared at the answer. Taken before
 any work starts, so an open whose `OpenView` fails without a pause
 cannot leave it set.
+
+## Review round 1 (reviewer, 2026-10-10)
+
+Read at the branch tip `1bb48220`, base `17dc452d`, in the reviewer's
+own worktree. Exit: **back**, for finding 1 only.
+
+### Gates, run
+
+| Check | Result |
+| --- | --- |
+| `cd mobile && fvm dart format .` | 248 files, 0 changed |
+| `cd mobile && fvm flutter analyze` | No issues found |
+| `cd mobile && fvm flutter test` | +2146, all passed |
+| `cairn arch check` | no findings |
+| `cairn context mobile/lib/notes/list/open_notes_view.dart` | names "The drain is freed in the same step as its last check" |
+
+### The new tests, on the base and under mutation
+
+Each change was made in `open_notes_view.dart`, run against
+`test/notes/list/open_notes_view_test.dart`, and reverted.
+
+| Change | Red tests |
+| --- | --- |
+| the base file (`17dc452d`) | change during the first draw (3 sent, 2 expected); second open (answered with 0 cards); view opened under a pause (3 sent, 1 expected) |
+| `open()` calls `_redraw` itself, as at the base | change during the first draw; view opened under a pause |
+| `_drain` returns at once when busy | showing another view while the old one is drawing (0 cards, 1 expected) |
+| gate freed one `await` after `drained.complete()` | a change raised as a draw lands (2 cards, 3 expected) |
+| `_drain() => _draining ??= _drainLoop()` | a resume with nothing to draw; view opened under a pause; three older pause tests |
+
+### Cases worked through at the tip, with probe tests (discarded)
+
+| Case | Outcome |
+| --- | --- |
+| change during the first draw | unioned into `_pending`, `_drain` answers the running future; drawn after, for its range |
+| second `open()` while `OpenView` is held | answered after the draw (the new test) |
+| second `open()` after `OpenView` answered, count held | answered at once with 0 cards: `_viewId` is set, so veto row 3's no-op path (probe) |
+| pause before the first draw, then resume | `open` completes with only `OpenView` sent; drawn at the last resume |
+| change in the step of the drain's last check | cannot interleave: the check and the clear run in one synchronous step |
+| refused count during the first draw, with a change pending | `open` returns; `isOpen` true, `trouble` refused, one more `ViewCount` for the pending range; `retry` draws all 3 (probe) |
+| dispose during the first draw | `open` returns; `view-1` closed (probe) |
+| refused `OpenView` with a second `open` waiting | both return, `trouble` coreIsGone (probe) |
+| two destinations during the old view's first draw | all three calls return; `view-1`, `view-2` closed, `view-3` drawn (probe) |
+| gate locked for good, caller that hangs | no path: the gate is taken and freed in `try`/`finally` around the loop; a wait lasts only as long as a core answer, as at the base |
+
+### Criteria
+
+| # | Shown | By |
+| --- | --- | --- |
+| 1 | yes | the first new test; red on the base and with `_redraw` called directly |
+| 2 | yes | same test, `note-0` to `note-3` |
+| 3 | yes, for the `OpenView` phase | the second-open test; for the draw phase see note A |
+| 4 | yes | showing another view while the old one draws (red when the drain returns at once); view opened under a pause; refusal and silent-core tests for the trouble case |
+| 5 | yes | a change raised as a draw lands; a resume with nothing to draw (red under the two broken gates) |
+| 6 | yes | gates above |
+
+### Findings
+
+1. **Low — the new trap's opening sentence is false for its second
+   shape.** `notes-list.md`, "The drain is freed in the same step as
+   its last check": "both show as a list that misses a change until
+   the next one arrives". The `??=` bullet below it says the gate
+   "stays busy for good", and it does: under that mutation every later
+   change is dropped, not only one (five tests red, three of them older
+   pause tests, e.g. `two pauses stay quiet until both have resumed`:
+   Expected 5, Actual 3). The plan's Risks named it "a list that stops
+   updating". One sentence to fix.
+
+### Notes, not findings
+
+- A. Veto row 3 holds, and it is wider than the criterion 3 text reads:
+  an `open()` after the first `OpenView` has answered but before the
+  draw lands returns at once, with nothing drawn and its sort and
+  filter dropped. No caller reaches it (`_start` opens once;
+  `showAnother` clears the id first). The `_opening` doc comment says
+  "in flight" ends at the `OpenView` answer, so the code documents the
+  line it draws.
+- Boundaries kept: the diff touches only `open_notes_view.dart`, its
+  test and `notes-list.md`; `_recoverFrom`, `_spliced`, `showAnother`,
+  the pause methods, `notes_list_screen.dart`, `trash_actions.dart`,
+  `test/support/` and `pubspec` are unchanged.
+- No history narration in the added lines; added Dart lines are within
+  80 columns; commit body within 76.
+- 2026-10-10 lead: review round 1 at 1bb48220, exit back, 1 finding (low: the new trap's opening sentence says both shapes miss one change, while the ??= shape drops every later change). No RFC. The reviewer ran the gates, five mutations and five probes of its own in its worktree.
