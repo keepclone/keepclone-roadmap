@@ -158,3 +158,5 @@ shape so the suite stays quick (40-log.md).
   it is not in the final tree.
 - A push that stores 65,536 records takes about 25 minutes (Follow-up);
   the lead filed it as its own task.
+
+Accepted tip after the lead's rebase onto `8a53cd6b`: `0119513b` (the reviewed change, unchanged in content).

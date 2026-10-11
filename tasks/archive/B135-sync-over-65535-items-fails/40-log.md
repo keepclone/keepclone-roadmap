@@ -89,3 +89,5 @@ new tip `d6cd23fd` (was `20d2cf9f`). The first `./gradlew test` afterwards
 answered from Gradle's cache in 1 s, since no backend file changed. So
 `./gradlew test --rerun-tasks` was run: 214 tests, 0 failed, BUILD
 SUCCESSFUL in 1m 2s. `cairn arch check`: no findings.
+- 2026-10-11 review round 1 at d6cd23fd: exit accept, 0 findings, no RFC. The reviewer ran its own probes; the classifier refused the --rerun-tasks form twice.
+- 2026-10-11 lead rebased the branch onto main 8a53cd6b with no conflict; new tip 0119513b. Rerun in agent1: ./gradlew test BUILD SUCCESSFUL, cairn arch check no findings.

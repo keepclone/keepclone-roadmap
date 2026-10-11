@@ -1,6 +1,6 @@
 id: B135
 title: "Stop a sync of more than 65,535 items failing on the server"
-status: review
+status: done
 epic: E01
 milestone: v2.1
 abstract: >-
