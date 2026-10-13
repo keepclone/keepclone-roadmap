@@ -2,8 +2,8 @@
 
 ## Commit
 
-Committed on `fix/B184-start-screen-recentres` at `a536ef99`, on main
-`e30998e2`, with the maintainer's permission passed on by the lead.
+Committed on `fix/B184-start-screen-recentres` at `558094d1`, on main
+`d7065f1f`, with the maintainer's permission passed on by the lead.
 
 ```text
 fix(mobile): keep the start and opening screens' lines still as they change
@@ -47,7 +47,7 @@ All positions on B063's phone view (1080x2400 at 2.625), in dp.
 | Opening: after Try again the line is back; the same refusal draws its sentence, Try again and Sign out where they were | "after Try again the opening line is back at that place, and the same refusal draws its sentence and both buttons where they were": passes | fails: opening line 447.1 vs sentence 343.1. The final positions check fails under the 40 dp mutation: sentence at y 64 |
 | Both screens have the connect screen's shape | `start_screen.dart` `StartScreen.build`, `opening_screen.dart` `_OpeningScreenState.build`: the same five wrappers as `connect_screen.dart:379-386` | `Center` in both |
 | `mobile/doc` says in one place why | `mobile/doc/architecture.md` "A centred column moves everything in it when it changes height", a trap binding both files; `cairn context mobile/lib/start_screen.dart` lists it; `cairn arch check`: no findings. `auth.md`'s connect-screen trap points at it in one sentence | absent |
-| No sentence, button, or what a button sends changes | `git diff e30998e2 a536ef99 -- mobile/lib`: only the wrappers in the two `build` methods and one comment paragraph each; every existing test in both files passes unchanged | — |
+| No sentence, button, or what a button sends changes | `git diff d7065f1f 558094d1 -- mobile/lib`: only the wrappers in the two `build` methods and one comment paragraph each; every existing test in both files passes unchanged | — |
 | analyze and test clean | `fvm flutter analyze`: No issues found. `fvm flutter test`: 2290 passed (base 2282; 8 new) | — |
 
 Mutation runs, with the committed tests:
@@ -80,7 +80,7 @@ both lib files restored with `git checkout HEAD --` after each run
 ```yaml
 fvm dart format .:      0 changed
 fvm flutter analyze:    No issues found (base: the same)
-fvm flutter test:       2290 passed at a536ef99 (base 4a0acbfe: 2282)
+fvm flutter test:       2290 passed at 558094d1 (base 4a0acbfe: 2282)
 cairn arch check:       no findings
 device:                 none (V7)
 ```
@@ -90,25 +90,25 @@ device:                 none (V7)
 Drawn by a throwaway widget test (Roboto and MaterialIcons from the
 pinned Flutter, 1080x2400 at 2.625, a 63 px status bar, light). Before
 is `4a0acbfe`. After was drawn at `02fccde6`, the commit before the
-rebase; `mobile/lib` and `mobile/test` are the same at `a536ef99`
-(the rebase brought only D038's docs). The opening refusal ends in
+rebases; `mobile/lib` and `mobile/test` are the same at `558094d1`
+(the rebases brought only D038's and D039's docs). The opening refusal ends in
 "not yet": that is the scratch fake's message, which the screen's
 keystore sentence appends.
 
-- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-a536ef99/B184-before-start-1-starting.png
-- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-a536ef99/B184-after-start-1-starting.png
-- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-a536ef99/B184-before-start-2-starting-slow.png
-- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-a536ef99/B184-after-start-2-starting-slow.png
-- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-a536ef99/B184-before-start-3-stopped-keystore-silent.png
-- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-a536ef99/B184-after-start-3-stopped-keystore-silent.png
-- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-a536ef99/B184-before-start-4-stopped-device-full.png
-- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-a536ef99/B184-after-start-4-stopped-device-full.png
-- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-a536ef99/B184-before-opening-1-opening.png
-- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-a536ef99/B184-after-opening-1-opening.png
-- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-a536ef99/B184-before-opening-2-opening-slow.png
-- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-a536ef99/B184-after-opening-2-opening-slow.png
-- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-a536ef99/B184-before-opening-3-refused.png
-- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-a536ef99/B184-after-opening-3-refused.png
+- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-558094d1/B184-before-start-1-starting.png
+- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-558094d1/B184-after-start-1-starting.png
+- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-558094d1/B184-before-start-2-starting-slow.png
+- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-558094d1/B184-after-start-2-starting-slow.png
+- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-558094d1/B184-before-start-3-stopped-keystore-silent.png
+- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-558094d1/B184-after-start-3-stopped-keystore-silent.png
+- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-558094d1/B184-before-start-4-stopped-device-full.png
+- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-558094d1/B184-after-start-4-stopped-device-full.png
+- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-558094d1/B184-before-opening-1-opening.png
+- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-558094d1/B184-after-opening-1-opening.png
+- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-558094d1/B184-before-opening-2-opening-slow.png
+- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-558094d1/B184-after-opening-2-opening-slow.png
+- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-558094d1/B184-before-opening-3-refused.png
+- {keepclone}/roadmap/tasks/B184-start-screen-recentres/artifacts-558094d1/B184-after-opening-3-refused.png
 
 The scratch test is beside them: `B184-frames_test.dart`. To draw them
 again, from `mobile/`:
