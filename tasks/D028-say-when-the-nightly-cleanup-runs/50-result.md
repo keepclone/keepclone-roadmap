@@ -2,9 +2,12 @@
 
 ## Commit
 
-Committed on `doc/D028-say-when-the-nightly-cleanup-runs` as `05cc7fe8`,
-cut from main `fee46e69`, with the maintainer's permission passed on by
-the lead. The pre-commit hook ran on it: "no findings" three times.
+Committed on `doc/D028-say-when-the-nightly-cleanup-runs` as `4a0acbfe`,
+cut from main `fee46e69` and rebased onto main `cac8f57f` without
+conflicts, with the maintainer's permission passed on by the lead. The
+pre-commit hook ran on the commit before the rebase: "no findings" three
+times. After the rebase, `cairn arch check`, `cairn adr check` and
+`roady task check` each said "no findings".
 
 ```text
 doc(backend): say how to move the server's nightly clean-up
@@ -47,7 +50,8 @@ this branch.
     README: "### When the nightly clean-up runs" (backend/README.md
       123-152) names keepclone.sync.maintenance-cron, 04:00 /
       `0 0 4 * * *`, six fields seconds first, UTC, the tombstones and
-      the cursors of devices that are gone, and
+      the record of how far each signed-out or revoked device had
+      pulled, and
       KEEPCLONE_SYNC_MAINTENANCECRON. The base has no such section.
     environment form: stack started with
       KEEPCLONE_SYNC_MAINTENANCECRON="*/2 * * * * *"; `docker exec
@@ -89,14 +93,14 @@ this branch.
     `git grep -e maintenance.yml -e "second compose" -e MAINTENANCECRON`
     over the four files: on fee46e69 it finds the second compose file
     in sync.md (1786-1800) and nothing in toolbox.md; on the branch,
-    sync.md 1785-1793 (the shell variable and the up command) and
-    toolbox.md 1332 (the new paragraph), no maintenance.yml. Both link
+    sync.md 1827-1835 (the shell variable and the up command) and
+    toolbox.md 1339 (the new paragraph), at 4a0acbfe, no maintenance.yml. Both link
     backend/README.md#when-the-nightly-clean-up-runs
 
 - criterion: no change to code, application.yml, a message, a binding
     or the core
   evidence:
-    `git diff --stat fee46e69 05cc7fe8`: backend/README.md,
+    `git diff --stat cac8f57f 4a0acbfe`: backend/README.md,
     core/doc/architecture/sync.md, doc/toolbox.md, docker-compose.yml
     and nothing else
 ```
@@ -128,6 +132,9 @@ stacks (all `-p keepclone-d028`, WEB_PORT=9028 BACKEND_PORT=8028,
   "0 4 * * *": backend restarts in a loop, never healthy
   "*/2 * * * * *": variable present; full live row run against it
   without the variable, again: the collected-purge case alone fails
+  after the rebase onto cac8f57f, "*/2 * * * * *": the collected-purge
+    case alone passed (1 passed, 3.50 s), "collected 2 delivered
+    tombstone(s)" in the backend's log
 live row, as doc/toolbox.md now says, KEEPCLONE_SERVER_URL=http://localhost:8028:
   live_account: 6 passed
   live_attachments: 4 passed
