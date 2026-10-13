@@ -1,17 +1,32 @@
 id: B231
 title: "Let a picture added after a server backup be found again after a restore"
 status: backlog
-epic:
+epic: E01
 milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+abstract: >-
+  When the server is restored from an older backup, a picture added to a
+  note after that backup is gone from the server, and every device that
+  lacks it asks for it as "not uploaded yet" for good, while the devices
+  that hold it believe the server has it and never send it again. For
+  example, a photo added to a shopping list on the phone yesterday stays
+  on the phone, and a tablet or a newly signed-in device shows the list
+  without it, for good. A person loses a picture that still exists on one
+  of their own devices.
+components:
+  - core
+depends_on:
+  - B163
+impact: 4
+confidence: 4
+ease: 5
+ICE: 80
+evidence_confidence: 5
+consistency: 6
 created: 2026-10-13
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from B163's preparation (veto row 15) and traced only through
+  the blob states in blobs.rs; it rests on B163's restart, whose
+  mechanism is still RFC023's question, and the bandwidth question
+  (send every picture again, or ask first) is open. B163 settled and the
+  cost question answered make it a 3 or 4.

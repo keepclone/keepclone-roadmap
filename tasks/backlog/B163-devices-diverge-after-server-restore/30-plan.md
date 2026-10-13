@@ -1,6 +1,6 @@
 # B163 plan
 
-**SIGNAL: the mechanism is the maintainer's to choose.** It changes
+**SIGNAL: the mechanism is the maintainer's to choose (RFC023).** It changes
 the wire for every future client, adds a fact the server stores
 (ADR-0012), changes a rule `doc/recovery.md` states, and needs a new
 ADR, which `doc/adr/00-RULES.md` says is argued before it is written.
@@ -131,13 +131,13 @@ to 3 are the fork; the rest hold under option A.
             lost, and nothing waits on the person
 15:
   chosen:   pictures added after the backup are not in this task; the
-            lead files a v2.1 follow-up (a device sends again the
-            pictures it holds after a restart)
+            follow-up is B231 (a device sends again the pictures it
+            holds after a restart)
   rejected: re-upload every confirmed picture here
   why:      the server answers a download it lacks with "not yet" for
             good, so it is real; but it is a transfer change with its
             own bandwidth question, and this task is already backend,
-            core and wire
+            core and wire. Filed as B231
 16:
   chosen:   one task, backend and core on one branch
   rejected: split into a backend task and a core task
@@ -480,5 +480,5 @@ Assumptions about the tree, checked before the first edit:
 ## Noticed
 
 - Pictures added after the backup are lost from the server and asked
-  for as "not yet" for good by other devices (row 15): for the lead to
-  file.
+  for as "not yet" for good by other devices (row 15): filed as B231,
+  placement proposed v2.1 after B163.
