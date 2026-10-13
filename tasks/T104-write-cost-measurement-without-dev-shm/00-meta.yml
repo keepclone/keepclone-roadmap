@@ -1,6 +1,6 @@
 id: T104
 title: "Let the write-cost measurement finish on a host without /dev/shm"
-status: ready
+status: review
 epic: E07
 milestone: v2.1
 abstract: >-
