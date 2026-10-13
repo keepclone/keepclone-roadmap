@@ -1,6 +1,6 @@
 id: T097
 title: "Let the core's tests catch a break in the second-device script"
-status: ready
+status: review
 epic: E07
 milestone: v2.1
 abstract: >-
