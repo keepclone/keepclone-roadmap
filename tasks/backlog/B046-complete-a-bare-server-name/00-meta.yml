@@ -27,4 +27,7 @@ consistency: 8
 created: 2026-09-22
 ai_confidence: 4
 ai_confidence_reason: >-
-  The open question, which scheme may be offered, was answered by the maintainer in RFC014 (option d, 2026-10-10, recorded as ADR-0044), and the follow-ups it goes through are filed: B226 gives the core's verdict on typed text, to which this adds the bare-name case, and B227 the warning and checkbox. Held at 4 because the verdict command's shape is B226's to settle; its preparation would raise it to 5.
+  Grounded in the code at 0119513b, RFC014 and ADR-0044, with B226 and B227
+  landed. Held at 4 because ten defaults were taken under a lead with the
+  maintainer away (30-plan.md, Open to veto); the maintainer reading them
+  would raise it to 5.

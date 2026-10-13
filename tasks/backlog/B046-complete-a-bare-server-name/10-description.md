@@ -13,50 +13,53 @@ the person's confirmation like any `http://` address (`RFC014`).
 # Context
 
 ```yaml
-mobile/lib/auth/server_address.dart:29-43
-  verdictOn: address == null || address.host.isEmpty -> unusable.
-  Uri.tryParse('notes.example.com') has no authority, so host is empty
-  and a bare hostname is always unusable
-mobile/lib/auth/connect_screen.dart:100-101, 397
-  unusable and empty both answer _typeAnAddress ("Enter a full
-  address, including http:// or https://.") and stop
-mobile/lib/auth/widgets/refusal_text.dart:27
-  "Could not reach that server. ..." — what a completed https:// to an
-  http:// server answers today
-frontend/lib/auth/presentation/login_screen.dart:303-312
-  the same refusal: "Enter a full address, including http:// or https://"
+core/crates/keepclone-core/src/server_address.rs:16-32
+  verdict_on: url::Url::parse('notes.example.com') fails (no scheme),
+  and 'nas.lan:8080' parses with the scheme 'nas.lan' and no host, so
+  a bare name is Unusable. verdict_on is also the gate's reading
+  (may_carry_a_credential, ADR-0044)
+core/crates/keepclone-core/tests/plain_http.rs:312-313
+  'notes.test' and 'localhost:8080' are table rows that read Unusable
+mobile/lib/auth/connect_screen.dart:115-137, 478
+  Test connection asks Command.addressVerdict; empty and unusable both
+  answer _typeAnAddress ("Enter a full address, including http:// or
+  https://.") and stop before ServerInfo
+mobile/lib/auth/widgets/refusal_text.dart:27-29
+  Failure_Offline: "Could not reach that server. ..." — what ServerInfo
+  answers for any transport failure, a TLS handshake against a plain
+  http:// server included
 ```
 
-`F111` left this deliberately: "guessing a scheme for a person who is
-about to type an API key into it is a choice worth making deliberately,
-not in a follow-up patch". The choice is `U011`'s — whether the app
-offers a cleartext `http://` server at all — and once that is settled
-the screen can offer the scheme rather than refuse the address.
+`F111` left this deliberately: guessing a scheme for a person about to
+type an API key into it was a choice to make on purpose. `U011` put it
+to the maintainer.
 
-`RFC014` answered it (option d, 2026-10-10): `http://` is allowed for
-any address once the person confirms the risk, `https://` joins
-silently, and a bare name completes to `https://`; when that fails, the
-message suggests `http://`. Its "What option d must include" lists
-this among the answer's conditions.
+Decided (`RFC014`, option d, 2026-10-10, recorded as `ADR-0044`):
+`https://` joins silently, `http://` joins for any address once the
+person ticks the box beside the warning, and a bare name completes to
+`https://`; when that fails, the message suggests `http://`. RFC014's
+"What option d must include" names this task's part.
 
-Self-hosting is the whole audience here, and a hostname without a
-scheme is what a person reads off their own router.
-
-`ADR-0044` records that answer. Under it the verdict on typed text
-moves into the core, because it now decides whether a join is gated:
-`B226` gives the command that answers it (empty, unusable, `https`,
-`http`), and `B227` reads it on the connect screen and deletes
-`server_address.dart`. So this task has a core part and a shell part:
+What is built since: `B226` gave the core `Command::AddressVerdict`
+(empty, unusable, https, http) and the gate on the three commands that
+carry a credential. `B227` made the connect screen ask that verdict
+first, added the warning, the (i) and the box, and deleted
+`server_address.dart`. This task adds the bare-name case to B226's
+verdict and draws it on B227's screen:
 
 ```yaml
-core:  the verdict gains the bare-name case: a name with no scheme,
-       with or without a port, a path or a trailing slash, completes
-       to https:// and the verdict carries the completed address
-shell: the completed address is shown in the field before anything is
-       sent; when it cannot be reached, the refusal adds the sentence
-       suggesting http:// (RFC014's user review: "If your server uses
-       http://, type http:// in front.")
+core:  a name with no scheme, with or without a port, a path or a
+       trailing slash, completes to https://; the verdict's answer
+       carries the completed address. The gate's own reading does
+       not complete: a credential command given a bare name still
+       refuses it without the confirmation
+shell: the completed address is put in the field before ServerInfo
+       is sent; when it cannot be reached, the refusal adds a
+       sentence suggesting http://
 ```
+
+Self-hosting is the whole audience here. Keep has no server setting, so
+it offers no precedent (ADR-0044, "Keep offers no precedent").
 
 # Goal
 
@@ -65,18 +68,21 @@ shown rather than assumed silently.
 
 # Acceptance Criteria
 
-- A bare hostname is completed to `https://`, shown to the person
-  before anything is sent, and not applied behind their back.
+- A bare hostname is completed to `https://`, shown in the address field
+  before anything is sent to the server, and every command after it
+  goes to the address the field shows.
 - When the completed `https://` address cannot be reached, the message
   suggests `http://`. Choosing it goes through the same warning and
   checkbox as an `http://` address typed in full; the suggestion never
   skips them.
-- A hostname with a port, a path or a trailing slash is handled the
-  same way.
-- An address that is genuinely unusable still says so.
-- The completion is the core's verdict, not a rule in Dart. Core tests
+- A hostname with a port, a path or a trailing slash, and an IP address
+  with a port, is handled the same way.
+- An address that is genuinely unusable still says so, in words that no
+  longer demand a scheme.
+- The completion is the core's answer, not a rule in Dart. Core tests
   cover the hostname, the host and port, the path and trailing slash,
-  and the unusable cases.
+  and the unusable cases; the core's gate on the credential commands
+  reads a bare name as it did before.
 - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and
   `cargo test` in `core/`, and `fvm flutter analyze` and
   `fvm flutter test` in `mobile/`, are clean.
@@ -84,8 +90,9 @@ shown rather than assumed silently.
 # Evidence
 
 - `F111`'s `50-result.md`, *What is left for a sibling unit*
-- `mobile/lib/auth/server_address.dart:29-43` — the verdict
-- `mobile/lib/auth/connect_screen.dart:100-101, 397` — the message
+- `core/crates/keepclone-core/src/server_address.rs` — the verdict
+- `mobile/lib/auth/connect_screen.dart` — Test connection and the
+  sentence
 - `RFC014` — the answer: option d, and B046's part in it
 - `ADR-0044` — the answer as a record
 - `B226` — the core's verdict on typed text, which this extends
