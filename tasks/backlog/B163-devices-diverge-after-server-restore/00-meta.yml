@@ -16,13 +16,18 @@ components:
 depends_on: []
 impact: 5
 confidence: 4
-ease: 3
-ICE: 60
+ease: 2
+ICE: 40
 evidence_confidence: 5
 consistency: 6
 derives_from:
   - ADR-0013
 created: 2026-09-26
-ai_confidence: 2
+ai_confidence: 3
 ai_confidence_reason: >-
-  Drafted from B158's review and traced through the pull and ack paths at d4517683, but never reproduced (no test restores a server under a signed-in device); the fix (a server-side refusal of a cursor above its log, a client check, or a documented operator step) and what the device does with the notes only it holds are open design questions not put to the maintainer. A red live test and the maintainer's choice make it a 4.
+  Prepared under a lead at d4d93c9b and traced through the backend's
+  pull, push and delete and the core's pull, ack and echo, but not run;
+  the mechanism (a log identity on the wire, a device check, or an
+  operator step), putting back versus dropping what only a device holds,
+  and the new ADR are the maintainer's, put to them as a SIGNAL. Their
+  choice and a red restore test make it a 4.

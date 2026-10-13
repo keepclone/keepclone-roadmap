@@ -15,76 +15,84 @@ Found in `B158`'s review (2026-09-26). `doc/recovery.md` describes only
 the device that *signs in again* after a restore; the device that never
 left is not described anywhere.
 
-## The path, at d4517683
+## What the person sees
+
+A phone and a tablet, both signed in. The server is restored from last
+night's backup.
+
+```yaml
+today (traced):
+  - the tablet stops receiving the phone's new notes and edits, with no
+    message; once enough is written it receives the later ones, and the
+    ones in between never arrive
+  - notes written yesterday stay on the phone and the tablet and are
+    gone from the server: a device signed in afterwards never sees them
+  - edits made after the restore to notes edited yesterday cannot be
+    applied on the other device (they build on history the server lost)
+    and sit on its sync screen as changes that cannot be read
+  - some edits are refused by the server for good and listed as refused
+  - once the log has grown past the phone's place, a checkpoint from the
+    phone deletes the other device's newer changes of that note from the
+    server
+after:
+  - each device, on its first sync after the restore, reads the server
+    again and puts back every note it holds; every device ends with
+    every note, yesterday's included
+  - a note deleted forever after the backup comes back once, as the
+    backup had it, and has to be deleted again
+  - nothing asks the person anything
+```
+
+## The path, at d4d93c9b
 
 ```yaml
 backend/src/main/kotlin/com/keepclone/backend/sync/SyncService.kt:
-  366-368  pull: the caller's cursor, parsed, no check against the log
-  379-391  highWaterMark = maxSeq; rows after the cursor; a partial page
-           answers nextCursor = max(lastDelivered, highWaterMark), and
-           lastDelivered is the caller's cursor when no row came
-  396-400  deviceCursors.recordPullPosition(nextCursor): the device's
-           row on the server is set to the cursor it sent
-  614-630  positionFault: a checkpoint's pulledThroughSeq above lastSeq
-           is refused; its doc says "the account's last sequence only
-           grows", which a restore breaks
+  378-418  pull: the caller's cursor, parsed, no check against the log;
+           a partial page answers nextCursor = max(lastDelivered,
+           highWaterMark), and lastDelivered is the caller's cursor when
+           no row came; recordPullPosition writes it (greatest, so a
+           cursor written above the log never comes down)
+  646-666  positionFault: a checkpoint's pulled_through_seq above
+           last_seq is refused; its doc says "the account's last
+           sequence only grows", which a restore breaks. Once the log
+           regrows past it, the checkpoint is stored and compacts its
+           record's deltas up to it, other devices' included
 core/crates/keepclone-sync/src/pass.rs:
-  242-266  pull_to_drain: asks from the stored cursor; a page with no
-           rows, or a next cursor not above it, ends the drain
-  322-324  apply_page: cursor = max(cursor, next): it never moves down
+  570-603  page_answered: a page with no rows, or a next cursor not
+           above the one asked from, ends the drain
+  676      apply_page: cursor = max(cursor, next): it never moves down
 core/crates/keepclone-sync/src/push.rs:
-  182-191  record_ack: the cursor steps over this device's own rows only
-           when first_seq == cursor + 1; after a restore it is not, so
-           the acked sequences go into own_sequences and the cursor
-           stays above the log
+  279-320  record_ack: the cursor steps over own rows only when
+           first_seq == cursor + 1; after a restore it is not, so the
+           acked seqs go into own_sequences (in memory)
+core/crates/keepclone-sync/src/apply.rs:
+  141-143  a pulled row whose seq is in own_sequences is skipped as this
+           device's echo: after a restore that seq may be another
+           device's row
 ```
 
-## What follows (traced, not run)
+Neighbours: `U005` (v5) is a dishonest host; this task is the honest
+operator's restore. `B158` and `B162` built the rejoin's re-read, which
+judges a note by absence. `F045` is the backup a person owns.
+`B230` is a push of very many rows.
 
-```yaml
-restored_mark: M (the backup's last sequence); device D's cursor C > M
-another_device_pushes: sequences M+1 .. land in the log
-D_pulls: rows after C: none until the log passes C; nextCursor stays C;
-  rows M+1 .. C are never delivered to D
-D_pushes: its edits land at the new sequences; the others see them
-D_holds: notes the restore lost; D marks nothing dirty for them, so
-  nothing re-sends them, and no other device learns of them
-D_checkpoints: a checkpoint pulled through C > the restored lastSeq is
-  refused PULLED_THROUGH_SEQ_OUT_OF_RANGE (positionFault), on every push,
-  until the log passes C (not traced to what the outbox does with it)
-the_other_devices: whichever pulled before the restore have the same
-  gap by their own cursors
-```
+# Open questions
 
-`doc/recovery.md:125-147` says a server that lost notes "looks exactly
-like an account whose notes were deleted", and that a device signing in
-again "takes the restored log as the truth". For a device that stays
-signed in it neither takes the log as the truth nor keeps it: it keeps
-its own notes and misses the others' rows.
+The mechanism binds the wire for future clients, adds a fact the server
+stores, and changes a rule `doc/recovery.md` states; `30-plan.md` lays
+out the options. Each is put to the maintainer:
 
-## Neighbours
-
-- `U005` (v5): a *dishonest* host that withholds or rolls back, and a
-  client-side chain to detect it. This task is the honest operator's
-  restore, which the server can know about; it may share the detection.
-- `B158` (review): the rejoin's re-read; its result escalates that an
-  empty re-read after a restore forgets every note that owes nothing,
-  which `doc/recovery.md` accepts.
-- `F045`: the backup a person owns, the documented answer to a lost
-  server.
-
-## Open questions
-
-- Where the fix lives: the server refusing a cursor above its
-  high-water mark with a code the core reads as "the log went back"
-  (the core then re-reads from zero, as a rejoin does), the core
-  checking `next_cursor < cursor`, or an operator step in the backend's
-  restore docs (revoke every device, so each rejoins).
-- What the device does with the notes only it holds: push them again as
-  new rows (the restore undone for them), or drop them as the rejoin
-  does (`doc/recovery.md`'s rule). The two devices must end equal.
-- Whether a backup restore is a supported operation at all, and so a
-  v2.1 bug or a documented limit.
+- **How a restore is found.** Recommended: the server gives each
+  account's log an identity and every device names it and the highest
+  position it has seen on each sync call; a position above the log's end
+  makes the server mint a new identity, and a call naming any other
+  identity is refused `log_restarted`.
+- **What a device does with what only it holds.** Recommended: it reads
+  the log again from the start and puts back a checkpoint of every
+  record it holds. Not: drop what the log does not name, as a rejoin
+  does.
+- **Whether a restore from a backup is a supported operation.**
+  Recommended: yes, documented for operators.
 
 # Goal
 
@@ -95,23 +103,30 @@ after the restore.
 
 # Acceptance Criteria
 
-- A test (live, or the fake server with a restore switch) restores the
-  log under a signed-in device and pushes from a second device: red at
-  the task's base (the first device never sees the row), green after.
-- The rule for the notes only the stale device held is the maintainer's
-  and is recorded (an `ADR-0013` revision if it changes what an absence
-  means).
-- `doc/recovery.md` describes the signed-in device as well as the one
-  that signs in again; `backend/README.md` or the operator docs say
-  what a restore does to devices.
+- A device signed in across a restore receives every row another device
+  pushes after it, wherever its old position was.
+- A note or an edit that a device held and the restore lost is back on
+  the server after that device's next sync that drains the log, and
+  reaches a device that signs in afterwards.
+- A second device signed in across the same restore finds it too, even
+  when the log has grown past its old position before it syncs.
+- No write the server takes after a restore is based on a position from
+  before it: no checkpoint compacts by it, no delete forever is carried
+  out by it.
+- A server restarted without a restore makes no device read the log
+  again.
+- The rule is recorded (an ADR, with what it revises named), and
+  `doc/recovery.md` and the operator docs say what a restore does to
+  devices.
 - The core and backend gates are clean.
 
 # Evidence
 
-- `backend/src/main/kotlin/com/keepclone/backend/sync/SyncService.kt:366-400,
-  614-630` (at d4517683)
-- `core/crates/keepclone-sync/src/pass.rs:242-266, 322-324`
-- `core/crates/keepclone-sync/src/push.rs:182-191`
+- `backend/src/main/kotlin/com/keepclone/backend/sync/SyncService.kt:378-418,
+  646-666` (at d4d93c9b)
+- `core/crates/keepclone-sync/src/pass.rs:570-603, 676`
+- `core/crates/keepclone-sync/src/push.rs:279-320`
+- `core/crates/keepclone-sync/src/apply.rs:141-143`
 - `doc/recovery.md:125-147`
 - `B158`'s `50-result.md`, Follow-up (the re-read after a restore)
 - Not reproduced; `evidence_confidence` stays at 5 until a run shows it
