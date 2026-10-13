@@ -47,3 +47,4 @@
   revocation reuses `revoke_answered` (a 404 is `false`, as before).
 - The clippy line was not run on the base before the first edit (only
   fmt, test, analyze and flutter test were); the final run is clean.
+- 2026-10-13 review round 1 at 170031f0: exit back, 1 finding (application-api.md trap and the parks doc in calls.rs describe a silent hold that the code no longer has: a command left out of parks is refused Internal "wrong half" since Application::serve routes by the list too; fix: reword to the real case, a network command written as an awaiting arm inside dispatch_now), 1 nit (a 127-column line about application-api.md:2981), no RFC; the reviewer ran its own probes (every mutation caught; the five new tests red at the base). The changes beyond the plan judged good; A6's in-file Keychain unavoidable (duplicate_mod).
