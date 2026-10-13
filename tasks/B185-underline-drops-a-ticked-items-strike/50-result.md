@@ -3,7 +3,7 @@
 ## Commit
 
 Committed on `fix/B185-underline-drops-a-ticked-items-strike`, tip
-`adaf18e6`, one commit on `d7065f1f`:
+`cec38c62`, one commit on `558094d1`:
 
 ```text
 fix(editor): strike every word of a ticked item, underlined or heading
@@ -83,7 +83,7 @@ AC4 doc comments and editor.md say a run keeps the base's decoration:
      comment (the false sentence about the title field and the markup
      strip is gone, V6); editor.md, trap 'The controller paints the
      region the keyboard is composing', first bullet. Read in the diff
-     `git diff d7065f1f adaf18e6 -- mobile/doc mobile/lib`: the old
+     `git diff 558094d1 cec38c62 -- mobile/doc mobile/lib`: the old
      sentences ("carry none of the base's decoration", "shows the
      underline alone") are removed
 ```
@@ -94,17 +94,18 @@ Base run output: the four red tests above, from
 
 ## Frames
 
-Directory: `<store>/tasks/<this task>/artifacts-adaf18e6/`, ignored by
-the task's `.gitignore`. Drawn at `14795aea`, the same change before
-its rebase onto `d7065f1f` (which touched only `doc/toolbox.md`), and
-not redrawn. Each frame is the editor with an unticked `tea`, and
-ticked `buy milk and eggs` (eggs underlined), `Weekend plans` (heading
-one), `Packing list` (heading two) and `bread`:
+Directory: `<store>/tasks/<this task>/artifacts-cec38c62/`, ignored by
+the task's `.gitignore`. Drawn at `14795aea`, the same code and tests
+before two rebases (onto `d7065f1f` and `558094d1`, neither touching
+the editor) and the round-2 comment wording, and not redrawn. Each
+frame is the editor with an unticked `tea`, and ticked `buy milk and
+eggs` (eggs underlined), `Weekend plans` (heading one), `Packing list`
+(heading two) and `bread`:
 
-- {keepclone}/roadmap/tasks/B185-underline-drops-a-ticked-items-strike/artifacts-adaf18e6/after-adaf18e6-light.png
-- {keepclone}/roadmap/tasks/B185-underline-drops-a-ticked-items-strike/artifacts-adaf18e6/after-adaf18e6-dark.png
-- {keepclone}/roadmap/tasks/B185-underline-drops-a-ticked-items-strike/artifacts-adaf18e6/before-e30998e2-light.png
-- {keepclone}/roadmap/tasks/B185-underline-drops-a-ticked-items-strike/artifacts-adaf18e6/before-e30998e2-dark.png
+- {keepclone}/roadmap/tasks/B185-underline-drops-a-ticked-items-strike/artifacts-cec38c62/after-cec38c62-light.png
+- {keepclone}/roadmap/tasks/B185-underline-drops-a-ticked-items-strike/artifacts-cec38c62/after-cec38c62-dark.png
+- {keepclone}/roadmap/tasks/B185-underline-drops-a-ticked-items-strike/artifacts-cec38c62/before-e30998e2-light.png
+- {keepclone}/roadmap/tasks/B185-underline-drops-a-ticked-items-strike/artifacts-cec38c62/before-e30998e2-dark.png
 
 What they show: after the fix, every ticked row is struck; `eggs`
 carries both the strike and its underline; the two heading lines are
@@ -148,10 +149,10 @@ the bindings, the theme.
 ## Tests
 
 ```yaml
-at adaf18e6, after the rebase onto d7065f1f:
+at cec38c62, on 558094d1:
 fvm dart format .:       0 changed
 fvm flutter analyze:     No issues found
-fvm flutter test:        +2287, All tests passed (5 new)
+fvm flutter test:        +2295, All tests passed (5 new)
 cairn arch check:        no findings
 device:                  none (V5)
 ```

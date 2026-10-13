@@ -78,3 +78,15 @@ suite (+2287) and `cairn arch check` (no findings) ran again. The
 frames' directory was renamed to the new tip, not redrawn: the code
 and the tests are unchanged.
 - 2026-10-13 review round 1 at adaf18e6: exit accept, 0 findings, 3 nits (two comment wordings in note_body_controller.dart: "Null where the base has none" reads as TextDecoration.none; the heading brings more than "only its size, weight and spacing"; the fourth ticked row is cut off in the frames), no RFC; the reviewer ran the base check and three mutations. The lead folds the two comment nits into round 2.
+
+## Review round 2
+
+The two comment nits, at the lead's word: `_decorationOf` now says
+"where the base sets no decoration"; `styleForRun` says the heading's
+merge brings its size, weight, spacing, height, family and colour, but
+not its decoration. The frame nit (fourth row cut off) was not taken
+up; the frames were not redrawn. Rebased onto `558094d1` (B184, no
+overlap, no conflict) and folded into one commit: tip `cec38c62`.
+Format (0 changed), analyze (no issues), the full suite (+2295; B184
+added 8) and `cairn arch check` (no findings) ran on it. Frames'
+directory renamed to `artifacts-cec38c62/`.
