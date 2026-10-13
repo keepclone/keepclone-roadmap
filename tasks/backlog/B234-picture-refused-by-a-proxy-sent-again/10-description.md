@@ -95,3 +95,7 @@ person has to do.
   `picking/device_picture_picker.dart:45-46`
 - `T048`'s description, the maintainer's rule of 2026-09-23
 - `D042`'s `30-plan.md`, V1 and the signal it raised
+
+## From D042's review (2026-10-13, the lead)
+
+Passages that hold only for the server's own 413 and need this task's rewrite: core/doc/architecture/application-api.md:485 (TooLarge "the account refused it with a 413"); doc/architecture/wire-contract.md:235-236 and backend/doc/architecture/api.md:309-310 ("A 413 on the same bytes never turns into a 201"); core/doc/architecture/attachments.md:596 (the row label "413 blob_too_large"). In the dropped-connection case the sync pass also ends as unreachable (transfer.rs:646), B211's subject.
