@@ -3,8 +3,9 @@
 ## Commit
 
 Committed by the executor on `fix/B046-complete-a-bare-server-name`, by
-the lead's permission. Tip **0f8f4e76** (rebased onto B162's ce7a63db;
-first committed as 69fb365b on f35f1335).
+the lead's permission. Tip **c5a6880a**: one commit on B162's ce7a63db,
+review round 2 folded in (round 1 was reviewed at 0f8f4e76; first
+committed as 69fb365b on f35f1335).
 
 ```text
 feat(auth): complete a server name typed without http:// or https://
@@ -50,7 +51,8 @@ store's commit. Nothing in the store is committed by the executor.
 | When the completed address cannot be reached, the message suggests `http://`; choosing it goes through the same warning and box | Widget: "that cannot be reached suggests http://" (exact sentence); "typed again as http:// gets the warning, and waits for it" (warning shown, box unticked, Connect disabled, then `Enrol(http://notes.example.com, plainHttpConfirmed: true)`); "that answers as something else suggests nothing"; "a server that cannot be reached says so…" now also asserts no suggestion for a typed `https://`. Core: `plain_http.rs::https_to_a_plain_http_server_is_offline` (real `NativeHttp`, a listener that receives a TLS hello byte `0x16` and answers a plain-text 400 → `Failure::Offline`). Device step below | Mutations: suggestion on every `Offline` → "a server that cannot be reached…" fails; suggestion on every refusal after a completion → "answers as something else" fails; enrolment mapping `Unreachable` to `NotAKeepcloneServer` → the core test fails; after the rebase, `classify` answering otherwise for `NotConnected` alone → the core test fails (it runs through B162's `NotConnected`). The core test passes on the base too: it pins existing behaviour the sentence relies on |
 | Host with port, path, trailing slash, and IP with port handled the same | `plain_http.rs::a_name_with_no_scheme_completes_to_https`: `notes.example.com`, `:8443`, `/keep`, `/`, `nas.lan:8080`, `localhost`, `localhost:8080`, `192.168.1.10:8080`, `[fd00::1]:8080`, each also wrapped in spaces and a tab, answer `Https` and `https://`+trimmed, sending nothing. `server_info_with_a_trailing_slash_asks_what_it_asks_without`, `creating_an_account_with_a_trailing_slash_asks_what_it_asks_without`. `tool/measure` against the real core: `' nas.lan:8080/ '` → `(https, https://nas.lan:8080/)`. Device: `10.0.2.2:8146` | Mutation: no `<name>:<port>` rule → fails at `notes.example.com:8443`. Removing either trim → its trailing-slash test fails (`NotAKeepcloneServer` / 404 on `/accounts`) |
 | A genuinely unusable address still says so, in words that no longer demand a scheme | Widget: "text that is not an address is refused before it is sent" (`ftp://notes.example.com` → "Enter your server's address, such as notes.example.com.", only `AddressVerdict` sent, field unchanged); "nothing typed…" same words. Core: `text_that_cannot_be_a_server_name_is_not_completed` (`notes example.com`, `http//notes.test`, `notes.test:abc`, `localhost:`, `:8080`, empty) | On the base the old words were shown; mutations: no `//` rule → `http//notes.test` completes; no after-check → `notes example.com` completes. Both fail the table |
-| Completion is the core's; core tests cover hostname, host and port, path and slash, unusable; the gate reads a bare name as before | `completion_of` in `server_address.rs`; Dart reads no scheme under `lib/` (the screen writes `completedAddress`). `text_with_a_scheme_of_its_own_is_read_as_before_and_not_completed` (incl. `http:notes.test`, `http:8080`, `ht\ttp:8080`, `mailto:`, `file:///`). `a_bare_name_given_to_a_credential_command_is_refused_unconfirmed`: every bare name is `verdict_on` `Unusable`, and `CreateAccount`, `Enrol`, `RestoreKeysAndEnrol` refuse it `PlainHttpNotConfirmed` with no request and no device id. The existing `verdict_on` table rows `notes.test`, `localhost:8080` → `Unusable` are untouched | Mutation: gate reading the completion → this test and `text_that_is_not_a_usable_address_is_refused…` fail (404 instead of the refusal). No `http`/`https`-always rule → `http:8080` completes. No tab filter → `ht\ttp:8080` completes |
+| Completion is the core's; core tests cover hostname, host and port, path and slash, unusable; the gate reads a bare name as before | `completion_of` in `server_address.rs`; Dart reads no scheme under `lib/` (the screen writes `completedAddress`). `text_with_a_scheme_of_its_own_is_not_completed` (incl. `http:notes.test`, `http:8080`, `ht\ttp:8080`, `mailto:`, `file:///`). `a_bare_name_given_to_a_credential_command_is_refused_unconfirmed`: every bare name is `verdict_on` `Unusable`, and `CreateAccount`, `Enrol`, `RestoreKeysAndEnrol` refuse it `PlainHttpNotConfirmed` with no request and no device id. The existing `verdict_on` table rows `notes.test`, `localhost:8080` → `Unusable` are untouched | Mutation: gate reading the completion → this test and `text_that_is_not_a_usable_address_is_refused…` fail (404 instead of the refusal). No `http`/`https`-always rule → `http:8080` completes. No tab filter → `ht\ttp:8080` completes |
+| (same criterion) The completed address is the text as `url` reads it, so the field shows no tab | `a_tab_or_line_break_inside_a_name_is_left_out_of_its_completion`: `notes.exa\tmple.com` → `https://notes.example.com`, `nas.lan:80\n80/keep` → `https://nas.lan:8080/keep` | Completing from the trimmed text instead (the round-1 code) → fails with `left: … Some("https://notes.exa\tmple.com")` |
 | fmt, clippy, cargo test, flutter analyze, flutter test clean | Tests section | — |
 
 ## Changes
@@ -84,7 +86,13 @@ docs: core/doc/architecture/account.md, mobile/doc/architecture/auth.md,
 
 ## Tests
 
-All on the rebased tip 0f8f4e76, unless named otherwise.
+On 0f8f4e76 (round 1), unless named otherwise. Round 2 (c5a6880a)
+changed one core function, one test file and one doc line, and no
+message, so there was no regeneration; on it: `cargo fmt --check` and
+`cargo clippy --all-targets -- -D warnings` clean, `cargo test
+--no-fail-fast` 1889 passed, 0 failed, 60 ignored, 106 suites; `fvm
+dart format .` 0 changed, `fvm flutter analyze` no issues, `fvm flutter
+test` +2282 all passed.
 
 | Check | Result |
 |---|---|

@@ -59,3 +59,16 @@ so the test goes through `NotConnected` after the rebase. The whole
 Definition of done ran again on 0f8f4e76, and the device step ran on a
 build from it.
 - 2026-10-13 review round 1 at 0f8f4e76: exit accept, 0 findings, 2 nits (a test name saying "as before"; a tab inside the text kept in the completed address shown in the field), no RFC; the reviewer ran its own probes (8 mutations, all red where expected). The lead folds both nits in as a round 2 and asks the same reviewer for a diff re-check.
+
+## Review round 2
+
+- Nit 1: `text_with_a_scheme_of_its_own_is_read_as_before_and_not_completed`
+  is now `text_with_a_scheme_of_its_own_is_not_completed`.
+- Nit 2: `completion_of` builds the address from the text as `url` reads
+  it (tabs and line breaks dropped), not from the trimmed text. New test
+  `a_tab_or_line_break_inside_a_name_is_left_out_of_its_completion`,
+  red before the fix: `left: … Some("https://notes.exa\tmple.com")`,
+  `right: … Some("https://notes.example.com")`. The doc line in
+  `core/doc/architecture/account.md` that said "the trimmed text" now
+  says so too. No message changed, so no regeneration. Folded into the
+  one commit; tip c5a6880a.
