@@ -1,6 +1,6 @@
 id: D039
 title: "Say what the emulator's keyboard and a cold boot do to device checks"
-status: review
+status: done
 epic: E06
 milestone: v2.1
 abstract: >-
