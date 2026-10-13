@@ -1,6 +1,6 @@
 id: D042
 title: "Tell operators to keep the proxy's upload limit above the server's"
-status: backlog
+status: ready
 epic: E04
 milestone: v2.1
 abstract: >-
