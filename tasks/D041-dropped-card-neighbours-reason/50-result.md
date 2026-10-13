@@ -2,7 +2,7 @@
 
 ## Commit
 
-Committed as ba3edd92 on branch
+Committed as ee640e40 on branch
 `refactor/D041-dropped-card-neighbours-reason`, cut from main a3fd0a86,
 with the maintainer's permission passed on by the lead:
 
@@ -53,13 +53,19 @@ made here, on the task branch.
      against the two notes it is given ...") says between when they
      ascend, right after the previous when not, names
      `core/doc/architecture/application-api.md` and its heading, and says
-     the last pinned card bounds nothing in Others. `list.md` says the
-     same rule, names the same page, and says Pinned and Others
-     interleave. `CardMove`'s doc says between or right after the
-     previous, naming ADR-0015 and the same page. `moveIn`'s doc says the
-     rule and why a neighbour from across the pinned boundary is never
-     named. `moveAcross`'s doc says two kept that are out of order are
-     named as they are.
+     the last pinned card bounds nothing in Others: named as previous, it
+     puts the card after every other card ranked below it, which can be
+     anywhere in Others, and the head only when no card there is ranked
+     below it. `list.md` says the same rule, names the same page, and
+     says Pinned and Others interleave, so a neighbour from across the
+     boundary can land the card where nobody dropped it. `CardMove`'s doc
+     says between or right after the previous, naming ADR-0015 and the
+     same page. `moveIn`'s doc says the rule, names the same page, and
+     says why a neighbour from across the pinned boundary is never named.
+     `moveAcross`'s doc says two kept that are out of order are named as
+     they are. `CoreNotes.moveNote`'s doc (`mobile/lib/core/core_notes.dart`)
+     says between when they ascend, right after the previous when not,
+     and names the same page.
 2. **`_inOrder` is gone: a drop whose two neighbours a redraw put out of
    order mid-drag sends them as the person saw them.**
    - `mobile/test/notes/list/card_drag_test.dart`, "two neighbours no
@@ -99,12 +105,13 @@ made here, on the task branch.
 | `mobile/test/notes/list/notes_list_drag_test.dart` | One widget test: a swap mid-drag, the card held and drawn right after the previous card the person saw, one move |
 | `mobile/doc/architecture/notes-list.md` | The trap's two passages, same heading and `binds` |
 | `mobile/doc/slices/list/list.md` | The section rule's reason |
+| `mobile/lib/core/core_notes.dart` | The `moveNote` doc states the core's rule for the pair (added in review round 2, approved by the lead) |
 
 ## Tests
 
 | Check | Result |
 | --- | --- |
-| `cd mobile && fvm dart format .` | 1 file reformatted (the new widget test), then clean |
+| `cd mobile && fvm dart format .` | Clean at the final tree (0 changed) |
 | `cd mobile && fvm flutter analyze` | No issues found |
 | `cd mobile && fvm flutter test` | All tests passed, 2296 |
 | `cairn arch check` | No findings |
@@ -114,7 +121,8 @@ No device step (lead's brief).
 ## Documentation
 
 - Changed: the trap's two passages in `notes-list.md`, the rule in
-  `list.md`, the three doc comments in `card_drag.dart`.
+  `list.md`, the three doc comments in `card_drag.dart`, the `moveNote`
+  doc in `core_notes.dart`.
 - Left alone: the trap's heading and `binds`, every other section of
   `notes-list.md`, `masonry_section.dart`'s `_dropped` doc (still true),
   the core's `application-api.md` (correct as it is), every ADR.

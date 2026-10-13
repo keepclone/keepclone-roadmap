@@ -18,3 +18,10 @@ Wording tightened beyond the plan's defaults, same claims: the `moveIn` doc and 
 
 Widget test mutation: `moveAcross` returning `moveIn(now)` (reading the drop's index in the redrawn section) sends `(h, e, d)`, and the test fails at the held check (d drawn at the slot h should take).
 - 2026-10-13 review round 1 at ba3edd92: exit back, 2 findings (notes-list.md:629-631 overclaims where a card lands when the pair ascends, softer in list.md:76-77 and card_drag.dart:188-189; the moveIn doc does not name application-api.md), no RFC; the reviewer ran the base check, the executor's mutation and two of its own, and agrees with row 2 (one rare edge: a hidden twin of the previous card is re-ranked and counts as an edit, U023 territory, not a blocker). Noticed: core_notes.dart:104 moveNote doc half-true; the lead folds it into round 2.
+
+## Review round 2
+
+- Finding 1: the trap now says the last pinned card, named as previous, puts the card after every other card ranked below it, "which can be anywhere in Others; the head only when no card there is ranked below it" (the reviewer's wording). `list.md` and the `moveIn` doc say "can land" for "would land".
+- Finding 2: the `moveIn` doc names `core/doc/architecture/application-api.md`.
+- Lead-approved addition: `mobile/lib/core/core_notes.dart`, the `moveNote` doc, now says between the two when they ascend, right after the previous when they do not, and names `application-api.md`. It was half-true once out-of-order pairs are sent as seen.
+- Folded into the one commit (`git reset --soft a3fd0a86`, same message): tip ee640e40.
