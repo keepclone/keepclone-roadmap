@@ -110,3 +110,4 @@ rebase: onto fee46e69 (B170). One conflict,
   waiting on a request (record_lost cancels the engine's plan either
   way). Folded into one commit; Definition of done run again in full.
 ```
+- 2026-10-13 review round 2 at cac8f57f: exit accept, 0 findings, no RFC; the reviewer range-diffed the rebase, read call_lost against RecordStep::Continue, ran the gates (1922 passed, 0 failed, 62 ignored) and the core measurement once (memory 12.1 ms, file 32.9 ms at load 9).
