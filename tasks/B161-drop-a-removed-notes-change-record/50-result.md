@@ -2,8 +2,8 @@
 
 ## Commit
 
-Committed on `fix/B161-drop-a-removed-notes-change-record` (cut from
-0119513b), with the lead's permission:
+Committed on `fix/B161-drop-a-removed-notes-change-record` at f35f1335 (cut
+from 0119513b), with the lead's permission:
 
 ```text
 fix(sync): drop an open note's change record when sync removes the note
