@@ -1,17 +1,29 @@
 id: B232
 title: "Keep a keystroke from stalling while the notes file absorbs a big push"
 status: backlog
-epic:
+epic: E04
 milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+abstract: >-
+  After a person comes back with 500 notes written offline, a keystroke
+  typed while they are sent can still stall 15 to 35 ms, two or three
+  times in the pass, where the rest wait about 2 ms: SQLite copies its
+  write log into the notes file once the log reaches 1,000 pages, and the
+  pass empties the log in its last step. It was 390 ms before T096; it is
+  a stall of about two frames and nothing is lost.
+components:
+  - core
+depends_on:
+  - T096
+impact: 2
+confidence: 5
+ease: 5
+ICE: 50
+evidence_confidence: 8
+consistency: 8
 created: 2026-10-13
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in T096's measurements (a commit probe and an in-memory arm),
+  but the shape is open: checkpoint at a quiet moment, another size, or
+  accept. The maintainer choosing among them, and whether two frames is
+  worth it, would raise it.
