@@ -40,25 +40,30 @@ not in types: the reply changed shape from one variant to another, and
 the example matched on it at run time through `expect("PassFinished",
 ..)`. What the gate lacks is a run.
 
-## Shapes (for preparation)
+Decided (preparation, open to veto in `30-plan.md`):
 
 ```yaml
-test_over_the_steps:
-  move enrol_and_type's steps (with titled and type_into) into a
-  function the example calls with a
-  real Http, and a test in keepclone-flutter calls with the core's fake
-  server; cargo test then runs B's whole script. It needs the fake
-  server reachable from the bindings crate's tests (it lives in the
-  core's test support)
-shared_drive_helper:
-  the example's synced() is a copy of how the actor drives a pass; a
-  helper on Session (or in the core's test support) that runs a pass to
-  its PassFinished, used by the example and by the core's own tests,
-  means a message change breaks a tested function. It covers the pass,
-  not the rest of B's script
-live_sync_row:
-  run the example in the core's live_sync tests. Still by hand and
-  against a stack, so it only moves the problem
+shape: >-
+  test_over_the_steps. The script's steps (enrol, open, find the note,
+  type, sync) move into a file beside the example's main, generic over
+  the HTTP and clock ports; the example runs them over the real client,
+  and a test in the binding crate runs the same file over the engine's
+  fake server. cargo test then runs B's whole script.
+rejected:
+  shared_drive_helper: >-
+    covers the pass only, not the view reads and edits the script also
+    reads, and adds a Session method no shell needs
+  live_sync_row: >-
+    still needs a running backend, so cargo test would still not run it
+what_the_test_claims: >-
+  the script reaches its end with the pass completed, and the text it
+  typed then reaches another device of the account: the landing the
+  measurement waits for
+note_named: by id (the measurement's way) and by title (the by-hand way)
+unchanged: >-
+  the command vocabulary, the Flutter binding's API and its generated
+  Dart, mobile/tool/measure, and the example's name, environment and
+  output
 ```
 
 ## Neighbours
@@ -73,13 +78,17 @@ B's script fails `cd core && cargo test`, not only the measurement.
 
 # Acceptance Criteria
 
-- With `80266138`'s `synced()` reverted to the pre-F151 `send(..,
-  Command::SyncPass)` and `expect("PassFinished", ..)`, `cd core &&
-  cargo test` fails (shown in the result).
-- The example still runs as the toolbox row says, against a live
-  backend, unchanged for its caller.
-- `doc/toolbox.md`'s row for the example says which gate now covers
-  it.
+- A change to a reply device B's script reads fails `cd core && cargo
+  test`. F151's case is the example: with `synced()` back in its
+  pre-`80266138` form (`SyncPass` sent, `PassFinished` wanted for a
+  reply), the suite fails (shown in the result).
+- The script runs in that suite both ways a note is named: by id and by
+  title.
+- The example keeps its name, its environment variables and what it
+  prints, so `mobile/tool/measure` and the toolbox's by-hand steps run it
+  unchanged.
+- `doc/toolbox.md`'s row for the example says which gate now runs its
+  script.
 - The core gate in `core/CLAUDE.md` is clean.
 
 # Evidence
