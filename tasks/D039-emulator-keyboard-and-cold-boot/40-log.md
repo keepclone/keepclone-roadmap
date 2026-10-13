@@ -159,3 +159,26 @@ amended once to rewrap one line past 80 characters. The frames are in
 - 2026-10-13 the executor's soft SIGNAL: criterion 1 (from the filing) expected docking to need show_ime_with_hard_keyboard 1 and `input text` to float the keyboard again; the second pass saw a cold boot dock it with the setting at 0 and `input text` leave it docked. The lead's decision: a device-check doc records what was seen; criterion 1 is read as "the row says how a docked keyboard was obtained and what did not dock it, as seen", not as the filing's guess. No maintainer question. The config.ini run stays a step for the maintainer in 50-result.md.
 - 2026-10-13 rebased onto main `4a0acbfe` (T096 and D028 landed, other rows of `doc/toolbox.md`): no conflict, tip `8c246837`; the section moved down 14 lines. `cairn arch check`, `cairn adr check`, `roady task check`: no findings; `cairn context doc/toolbox.md` unchanged. Frames now in `artifacts-8c246837/`.
 - 2026-10-13 review round 1 at 8c246837: exit back, 4 findings, all text (toolbox.md:1490 "after a long run" is unsupported and tells a story; :1504 the taps rule lost its reason; :1520 "the forward" for what the page calls "the reverse"; 50-result.md:55 still hands criterion 1 to the reviewer after the lead decided it), 0 nits, no RFC; the reviewer probed the emulator itself (docked inset, taps, input text, no composing region) and took the cold boot from the lead's observation.
+
+## Review round 2
+
+Answers to round 1's findings. All in one commit, `d7065f1f`, on main
+`e30998e2` (D038 landed in another section): rebased with no conflict,
+then folded into one commit with `git reset --soft e30998e2`. The hook
+printed "no findings" three times. `cairn arch check`,
+`cairn adr check` and `roady task check` print no findings, and
+`cairn context doc/toolbox.md` reports what it did before.
+
+1. "The emulator was found that way after a long run." Dropped.
+2. The taps rule. It moved into the composing bullet, where it is
+   needed. The reason given there: `input text` does not pass through
+   the keyboard's keys (U009), and taps are what the composing check
+   used.
+3. "lay the forward again" is now "lay the reverse again".
+4. 50-result.md says criterion 1 is met, as the lead read it
+   (40-log.md, 2026-10-13), in the summary and in the table.
+
+Also rewrapped the short line, and added the optional clause: a frame
+taken right after tapping a field can miss a keyboard the dump already
+reports (`D039-K3-b-toolbar.png` first showed no keyboard while
+`mInputShown=true`). Frames are now in `artifacts-d7065f1f/`.

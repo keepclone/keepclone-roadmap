@@ -2,8 +2,8 @@
 
 ## Commit
 
-`8c246837` on `doc/D039-emulator-keyboard-and-cold-boot`, rebased onto
-main `4a0acbfe` with no conflict (first cut from `fee46e69`).
+`d7065f1f` on `doc/D039-emulator-keyboard-and-cold-boot`, one commit on
+main `e30998e2`; rebased with no conflict (first cut from `fee46e69`).
 Committed under the lead's permission; the hook printed "no findings"
 three times.
 
@@ -35,7 +35,8 @@ show what the description took from B063:
 - A cold boot docked it, with the setting at 0.
 - `input text` did not float it again.
 
-The bullet says what was seen. Criterion 1 is judged against that below.
+The bullet says what was seen. Criterion 1 is met, as the lead read it
+(40-log.md, 2026-10-13).
 
 Steps the lead took over: the status changes, committing the store, and
 C1's observation (the lead read the emulator after the executor's cold
@@ -46,20 +47,20 @@ permission system and not done; see "Steps for the maintainer".
 ## Acceptance Criteria
 
 Base for every "could fail" check:
-`git grep -c -E "show_ime_with_hard_keyboard|never composes|empties .adb reverse." 4a0acbfe -- doc/toolbox.md`
-prints nothing (and at `fee46e69`). At `8c246837` the same patterns
-are at lines 1492, 1507 and 1515.
+`git grep -c -E "show_ime_with_hard_keyboard|never composes|empties .adb reverse." e30998e2 -- doc/toolbox.md`
+prints nothing (and at `fee46e69`). At `d7065f1f` the same patterns
+are at lines 1511, 1526 and 1537.
 
 | # | Criterion | Evidence | Shows |
 |---|---|---|---|
-| 1 | Floats with no inset; how to dock; taps; `input text` floats it; back to 0 | K1: `mGivenContentInsets=[0,2264][0,0]` on a window 2264 high, so inset 0 (`D039-K1-windows.txt`, `D039-K1-default.png`). K2, first pass: setting 1, Gboard's switch, its menu item, the drag and Resize all left it floating, inset 0 (`D039-K2-windows-floating.txt`, `D039-K2-c-gboard-toggle.png`, `D039-K2-j-switch-on.png`). K2, second pass after the cold boot: docked with the setting at 0, inset 2264 − 1367 = 897 px (`D039-K2-windows-docked-after-cold-boot.txt`, `D039-K3-b-toolbar.png`). Taps typed "Oat" (`D039-K4-oat-docked.png`). K3: one `input text` and one `input keyevent` left it docked (`D039-K3-input-text.png`, `D039-K3-windows.txt`, `D039-K3-keyevent.png`). Gboard's switch and the setting are separate (log, first pass) | Met as the passes saw it. The bullet says: floating gives no inset; nothing in reach docks it; a cold boot docked it; type by taps; leave the setting at 0. **Differs from the wording:** docking did not come from the setting or the switch, and `input text` did not float it. This is for the reviewer to judge |
+| 1 | Floats with no inset; how to dock; taps; `input text` floats it; back to 0 | K1: `mGivenContentInsets=[0,2264][0,0]` on a window 2264 high, so inset 0 (`D039-K1-windows.txt`, `D039-K1-default.png`). K2, first pass: setting 1, Gboard's switch, its menu item, the drag and Resize all left it floating, inset 0 (`D039-K2-windows-floating.txt`, `D039-K2-c-gboard-toggle.png`, `D039-K2-j-switch-on.png`). K2, second pass after the cold boot: docked with the setting at 0, inset 2264 − 1367 = 897 px (`D039-K2-windows-docked-after-cold-boot.txt`, `D039-K3-b-toolbar.png`). Taps typed "Oat" (`D039-K4-oat-docked.png`). K3: one `input text` and one `input keyevent` left it docked (`D039-K3-input-text.png`, `D039-K3-windows.txt`, `D039-K3-keyevent.png`). Gboard's switch and the setting are separate (log, first pass) | Met as the passes saw it. Met, as the lead read it (40-log.md, 2026-10-13): the row says how a docked keyboard was obtained and what did not dock it, as seen. The bullets say: floating gives no inset; nothing in reach docks it; a cold boot docked it; leave the setting at 0; a keyboard check types by taps (the composing bullet). Docking did not come from the setting or the switch, and `input text` did not float it |
 | 2 | Opens no composing region, docked or not; needs a phone; links `editor.md` | Docked, with suggestions showing: `mSelection=3,3 mComposingTextStart=-1` (`D039-K4-input_method.txt`). Floating and `hw.keyboard=no`: cited from B042 (row 4), not re-run. The link goes to `editor.md#a-write-keeps-the-keyboards-composition-where-its-characters-stand`, the section holding the gate | Met |
 | 3 | A cold boot drops `adb reverse` and can leave the launcher in front; reverse again, app to the front | The lead's observation after the cold boot: `reverse --list` empty, focus on the launcher (40-log.md). Executor: before starting the app, `topResumedActivity` was the launcher. After `am start -W`, `topResumedActivity` was the app (`D039-C1-app-front.png`) | Met. The launcher was in front with no app started during the boot. The bullet says "leaves the launcher in front", not "can take the front" |
-| 4 | Every command inside the row | `git diff -U0 4a0acbfe 8c246837 -- doc/toolbox.md`: one hunk, `@@ -1487,3 +1487,43 @@`, the section's heading at 1429, all inside "Driving the emulator by hand", each command inline in its bullet | Met |
-| 5 | No other row changes; other bullets keep words and order | `git diff --stat 4a0acbfe 8c246837`: `doc/toolbox.md`, 43+ 3−, one hunk. The removed lines are only the old Gboard bullet (1487-1489 at `4a0acbfe`) | Met |
+| 4 | Every command inside the row | `git diff -U0 e30998e2 d7065f1f -- doc/toolbox.md`: one hunk, `@@ -1506,3 +1506,46 @@`, the section's heading at 1448, all inside "Driving the emulator by hand", each command inline in its bullet | Met |
+| 5 | No other row changes; other bullets keep words and order | `git diff --stat e30998e2 d7065f1f`: `doc/toolbox.md`, 46+ 3−, one hunk. The removed lines are only the old Gboard bullet (1506-1508 at `e30998e2`) | Met |
 
 Frames and dumps, all under
-`{keepclone}/roadmap/tasks/D039-emulator-keyboard-and-cold-boot/artifacts-8c246837`.
+`{keepclone}/roadmap/tasks/D039-emulator-keyboard-and-cold-boot/artifacts-d7065f1f`.
 
 First pass, before the cold boot:
 
@@ -97,9 +98,12 @@ Where each step's evidence comes from:
 - `doc/toolbox.md`, "Driving the emulator by hand":
   - The Gboard bullet now says Gboard floats or docks, what failed to
     dock it, that a cold boot docked it, and how to tell the two states
-    apart. It also says to type by taps and to leave the setting at 0.
+    apart. It warns that a frame right after a tap can miss the
+    keyboard, and says to leave the setting at 0.
   - New bullet: the emulator's Gboard never composes, so a composing
-    check needs a phone; it links the gate in `editor.md`.
+    check needs a phone. A keyboard check types by taps, because
+    `input text` does not pass through the keys. It links the gate in
+    `editor.md`.
   - New bullet: a cold boot empties `adb reverse` and leaves the
     launcher in front, with the commands to recover; it links the
     locked-user trap in `android-build.md`.
