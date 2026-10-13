@@ -90,3 +90,4 @@ overlap, no conflict) and folded into one commit: tip `cec38c62`.
 Format (0 changed), analyze (no issues), the full suite (+2295; B184
 added 8) and `cairn arch check` (no findings) ran on it. Frames'
 directory renamed to `artifacts-cec38c62/`.
+- 2026-10-13 review round 2 at cec38c62: exit accept, 0 findings, no RFC; the reviewer range-diffed the rebase and ran the Flutter gates (2295 passed).
