@@ -1,6 +1,6 @@
 id: D028
 title: "Say how to change when the server's nightly clean-up runs"
-status: review
+status: done
 epic: E04
 milestone: v2.1
 abstract: >-
