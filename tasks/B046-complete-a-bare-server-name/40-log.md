@@ -72,3 +72,4 @@ build from it.
   `core/doc/architecture/account.md` that said "the trimmed text" now
   says so too. No message changed, so no regeneration. Folded into the
   one commit; tip c5a6880a.
+- 2026-10-13 review round 2 at c5a6880a: exit accept, 0 findings, no RFC; the reviewer ran the new test's mutation and the gates itself (1889 passed, 0 failed, 60 ignored; flutter 2282).
