@@ -1,6 +1,6 @@
 id: B170
 title: "Stop a sync getting stuck when a network call crashes or never ends"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.1
 abstract: >-
@@ -16,14 +16,18 @@ depends_on:
   - F150
   - F151
 impact: 3
-confidence: 6
-ease: 6
-ICE: 108
+confidence: 7
+ease: 5
+ICE: 105
 evidence_confidence: 6
 consistency: 8
 derives_from:
   - ADR-0038
 created: 2026-09-26
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Read in actor.rs at 84607642 and on F151's branch and in F150's result; no panic in a call has been seen, and the shape (catch the panic in the spawned task and post a failed arrival, or watch the JoinHandle, and whether to bound the call itself) is open. A test with a call that panics, red on F151's tip, raises it.
+  Grounded at 0119513b in actor.rs, calls.rs, record.rs, transfer.rs and
+  the status and log rules; every open question is closed by a default in
+  30-plan.md's veto table (a lost call as a refusal on this device, no
+  outer bound, the panic's message dropped). The lead or the maintainer
+  reading that table raises it to 5.
