@@ -182,3 +182,4 @@ Also rewrapped the short line, and added the optional clause: a frame
 taken right after tapping a field can miss a keyboard the dump already
 reports (`D039-K3-b-toolbar.png` first showed no keyboard while
 `mInputShown=true`). Frames are now in `artifacts-d7065f1f/`.
+- 2026-10-13 review round 2 at d7065f1f: exit accept, 0 findings, no RFC; the reviewer range-diffed the rebase and read the bullets against its round-1 observations. One nit, store text the reviewer named: the result said "Met" twice in criterion 1; the lead dropped the first.
