@@ -2,9 +2,10 @@
 
 ## Commit
 
-Committed on `fix/B186-damaged-settings-stop-sync` as 8eb58847, one
-commit on main's ee640e40 (written on cec38c62 and rebased without a
-conflict), with the maintainer's permission the lead passed on:
+Committed on `fix/B186-damaged-settings-stop-sync` as 82006e5f, one
+commit on main's ee640e40 (written on cec38c62, rebased without a
+conflict, review round 1 folded in), with the maintainer's permission
+the lead passed on:
 
 ```text
 fix(sync): keep notes, edits and sync working when settings cannot be read
@@ -36,7 +37,9 @@ Three parts, all in the sync crate but the log line.
   settings only through those two, so its readers (`settings_record`,
   `labels_in`, `copies.rs` `labels_of`) changed not at all. Only the
   decode is caught (`MapRecord::from_local(..).ok()`); `store::record`'s
-  error propagates.
+  error propagates, and a row stored under the settings id as a note
+  (or a type this build does not know) answers `TypeMismatch`, as
+  `read_map` did before, and is never set aside.
 - **Writes keep decoding.** `merge_edit` is untouched, so a settings
   write, and a label or device write that writes the settings with it,
   is refused, and nothing lands on the bytes.
@@ -53,7 +56,13 @@ Three parts, all in the sync crate but the log line.
   (`take_settings_set_aside`, as `take_reset_records`); the
   application says one error line ahead of the pass's ending, from
   `after_record_step` and from the lifecycle flush
-  (`application/pass_log.rs` `settings_set_aside`).
+  (`application/pass_log.rs` `settings_set_aside`). The opening's pass
+  (`Account::bootstrap`, one call) reports no step, so a set-aside there
+  is said with the next record pass's first step; the line therefore
+  says what happened, not when the repair lands:
+  "Notes sync: this device's copy of the account's settings could not
+  be read; it was set aside to be fetched again from the account, and
+  settings changed here that had not synced are lost".
 
 ADR-0024 is kept as plan row 9 says: the catch is the decode of the
 stored settings document only, nothing is held, and the unapplied
@@ -82,6 +91,7 @@ mutation turned it red, and was reverted (`git diff` empty after).
 | M9 | set-aside in the sync only, not the flush | both `an_exit_flush_*` tests: flush refused |
 | M10 | flag set on every pass while set aside / never said | `the_log_says_once_that_the_settings_are_replaced_and_names_nothing_held`: 3 lines / 0 lines |
 | M11 | `readable_settings` swallows the storage error | `fetch::tests::a_storage_error_reading_the_settings_is_not_read_as_no_record` |
+| M12 | `readable_settings` without its type check | `fetch::tests::a_note_stored_under_the_settings_id_is_still_a_type_mismatch`: no `TypeMismatch` |
 
 Per criterion:
 
@@ -120,7 +130,9 @@ Per criterion:
    the set-aside both answer `SyncError::Storage`. By reading:
    `readable_settings` and `set_aside_unreadable_settings` read the row
    with `store::record(..)?`; only `MapRecord::from_local` is turned
-   into `None`/"unreadable".
+   into `None`/"unreadable". The type mismatch still propagates too:
+   `fetch::tests::a_note_stored_under_the_settings_id_is_still_a_type_mismatch`
+   answers `TypeMismatch` and sets nothing aside (M12).
 5. **The log says it once, with no content.** Claim 10 test: two passes
    offline then two reachable give exactly one error-level line; it
    names the settings and carries neither the label marker, the
@@ -133,8 +145,8 @@ Per criterion:
    again"; `doc/architecture/account-records.md` — a Settings paragraph,
    "A copy this device cannot read costs it the settings, never the
    notes"; `core/doc/architecture/application-api.md` — "The log's
-   lines" names the one line that is no ending, and the test index
-   lists the new file.
+   lines" names the one line that is no ending and the opening's case,
+   and the test index lists the new file.
 
 ## Changes
 
@@ -143,7 +155,8 @@ core/crates/keepclone-sync/src:
   fetch.rs:   readable_settings (the one read), stored_settings over it,
               is_set_aside, set_aside_unreadable_settings and the engine
               step calling it, take_settings_set_aside,
-              replace_set_aside_settings in fetched; two unit tests
+              replace_set_aside_settings in fetched, is_map_row; three
+              unit tests
   pass.rs:    first_step sets the record aside after the stopped check;
               module doc (step 5, the set-aside paragraph)
   apply.rs:   apply_pulled leaves a set-aside settings row to the fetch
@@ -174,8 +187,8 @@ cd core && cargo clippy --all-targets -- -D warnings: clean
 cd core && cargo test --no-fail-fast:
   base cec38c62: 1922 passed, 0 failed, 62 ignored
   branch on cec38c62: 1935 passed, 0 failed, 62 ignored   # +11 application, +2 unit
-  branch rebased on ee640e40 (tip 8eb58847): 1935 passed, 0 failed, 62 ignored;
-    fmt, clippy, the awk checks and the 20 runs below again clean
+  branch on ee640e40, tip 82006e5f: 1936 passed, 0 failed, 62 ignored
+    # +11 application, +3 unit
 the three awk checks of doc/toolbox.md over keepclone-sync/src: empty
 new application tests, 20 runs:  20 of 20 "11 passed"
 ```
@@ -198,6 +211,3 @@ letter holds), `mobile/` docs (no shell change), `doc/architecture/sync-loop.md`
 - `set_keyring` retries the quarantine outside any pass: a held
   settings row met on damaged bytes before the first pass still refuses
   that call. After the first pass the set-aside has dropped such rows.
-- `read_map` for the settings id no longer answers `TypeMismatch` for a
-  row of another type; no path stores one (`merge_edit` refuses a
-  mismatched write, a pull holds it).
