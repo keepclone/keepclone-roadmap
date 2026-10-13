@@ -57,3 +57,4 @@ was stopped before it compiled anything new and its output dropped.
 - The skip line comes after the table in the first test and in place
   of the tmpfs line in the second.
 - 2026-10-13 review round 1 at 975d5e12: exit accept, 0 findings, no RFC; the reviewer ran the measurement row plain, with the probe on the tip (green, skip lines) and with the probe on the base (red), and the gates (1922 passed). Rebase onto 82006e5f follows, with the gates run again.
+- Rebased onto 82006e5f (B186 landed), no conflict; new tip 535608fe. Gates run again: fmt and clippy clean; `cargo test --no-fail-fast` 108 binaries, 1936 passed, 0 failed, 62 ignored; the measurement row plain, 5 passed, the same nine labels, no skip line.

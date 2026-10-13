@@ -3,8 +3,9 @@
 ## Commit
 
 Committed on `test/T104-write-cost-measurement-without-dev-shm` as
-`975d5e12`, parent `ee640e40`, with the maintainer's permission passed
-on by the lead:
+`535608fe`, parent `82006e5f` (rebased without conflict from
+`975d5e12` on `ee640e40`, the reviewed commit), with the maintainer's
+permission passed on by the lead:
 
 ```text
 test(core): let the write-cost measurement finish without /dev/shm
@@ -111,14 +112,21 @@ could fail: neither sentence is on the base; git diff ee640e40 --
 ## Tests
 
 ```yaml
-cd core && cargo fmt --check: clean, on the final tree
-cd core && cargo clippy --all-targets -- -D warnings:
-  clean; rechecked keepclone-sync (T104-clippy.txt)
-cd core && cargo test:
-  107 test binaries, 1922 passed, 0 failed, 62 ignored
-  (T104-cargo-test.txt). No test added; every test in the file stays
-  #[ignore]d
-the measurement row: four runs, under Acceptance Criteria
+at 535608fe, after the rebase onto 82006e5f:
+  cd core && cargo fmt --check: clean
+  cd core && cargo clippy --all-targets -- -D warnings: clean
+    (T104-rebase-clippy.txt)
+  cd core && cargo test --no-fail-fast:
+    108 test binaries, 1936 passed, 0 failed, 62 ignored
+    (T104-rebase-cargo-test.txt). No test added; every test in the
+    file stays #[ignore]d
+  the measurement row, plain: 5 passed, the same nine labels in the
+    same order, no skip line (T104-rebase-plain.txt)
+at 975d5e12, before the rebase:
+  fmt and clippy clean (T104-clippy.txt); cargo test 107 binaries,
+  1922 passed, 0 failed, 62 ignored (T104-cargo-test.txt)
+the measurement row: four runs at 975d5e12's content and its base,
+  under Acceptance Criteria
 on a Mac: not run; none available (the plan's Risks)
 ```
 
