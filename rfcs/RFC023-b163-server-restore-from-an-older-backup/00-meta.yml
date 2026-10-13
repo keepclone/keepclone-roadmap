@@ -1,13 +1,116 @@
 id: RFC023
 title: "After the server is restored from an older backup, which side detects it, and over what wire change?"
-why:
-signals: []
+why: >-
+  A phone and a tablet are signed in to one account, and the server is
+  restored from last night's backup. Today neither device notices. The
+  tablet stops receiving the phone's new notes and edits, with no
+  message; once enough has been written it receives the later ones,
+  and the ones in between never arrive. The notes written yesterday
+  stay on the two devices and are gone from the server, so a device
+  that signs in afterwards never sees them. Edits made after the
+  restore to notes edited yesterday cannot be applied on the other
+  device, and some edits are refused by the server for good. Once the
+  server's log has grown past the phone's old place in it, a
+  checkpoint from the phone (a full copy of one note) deletes the
+  tablet's newer edits of that note from the server. Traced in B163 at
+  d4d93c9b, not run. The server cannot find a restore alone: everything
+  it could remember was in the database the restore replaced. Only the
+  devices hold evidence, a position in the log that the server handed
+  out and that is now above the log's end. The smallest mechanism that
+  tells every device, not only the first, is an identity for each
+  account's log that the server replaces when a device shows such a
+  position. It changes the wire for every future client, makes the
+  server store one more fact, and needs a new decision record, so the
+  lead does not decide it without the maintainer.
+signals:
+  - hard-to-undo
+  - wide-scope
+  - rule-broken
+  - direction
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - B163
+blocks:
+  - B163
+related:
+  - ADR-0012
+  - ADR-0013
+  - B158
+  - B230
+options:
+  - key: a
+    summary: >-
+      The server gives each account's log a random identity, kept in a
+      table of the sync part of the server, one row per account. Every
+      sync call from a device names the identity it holds and the
+      highest position in the log it has seen, in two request headers;
+      a pull's answer carries the identity. A call naming a position
+      above the log's end makes the server replace the identity and
+      refuse the call; a call naming any other identity is refused. The
+      refusal (409 log_restarted) carries the current identity. The
+      device then reads the log again from the start and puts back a
+      checkpoint of every note and account record it holds.
+    gains: >-
+      The first device to sync after the restore finds it, and through
+      the new identity so does every other device, however far the log
+      has grown since. Nothing a device holds is lost, and nothing asks
+      the person anything. A refused call writes nothing, so no old
+      position can delete a newer change. A server restarted without a
+      restore changes nothing for any device.
+    costs: >-
+      Two request headers and one answer field that every future client
+      must send and read; one table with one row per account on the
+      server (ADR-0012 asks what breaks without it: a second device
+      could not learn of a restore the first one found). Backend and
+      core change in one task. Every device sends one checkpoint per
+      record once after a restore; on a very large account that is the
+      large push B230 is about. One gap remains: if devices that joined
+      after the restore write more rows than the restore lost before
+      any older device syncs, an older device has no evidence and
+      misses rows as today.
+  - key: b
+    summary: >-
+      No new server state. The server stops answering a cursor (a
+      device's place in the log) above its log's end as if nothing
+      were wrong, and each device compares the log's end with the
+      highest position it has seen. A device that finds a restore reads
+      the log again and puts back what it holds, as under a.
+    gains: >-
+      A smaller wire change, nothing stored, no table.
+    costs: >-
+      Only a device whose old place is still above the log's end finds
+      the restore. The first device's put-back grows the log by one row
+      per record, which in the usual case passes the second device's
+      old place; the second device then misses rows silently, and its
+      own notes from after the backup are not put back.
+  - key: c
+    summary: >-
+      No code. The operator documentation says: after restoring a
+      backup, revoke every device. Each device is then signed in again
+      and reads the log from the start, as B158 built.
+    gains: >-
+      Nothing to build or test.
+    costs: >-
+      A device signed in again forgets every note the log does not
+      name, so every note written between the backup and the restore is
+      lost on every device. Every device must be signed in again with
+      an API key and the recovery code.
+    why_not: >-
+      It loses the notes the devices still hold, which the milestone
+      rules out, and puts the work on every person.
+recommendation: a
+reviewers:
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
