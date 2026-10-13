@@ -96,3 +96,4 @@ F150 and F151 done:
   bindings.md says so in one clause and names the test.
 - Nit 2: "This closes it anyway." removed from bindings.md.
 - Folded into the one commit (`fee46e69`).
+- 2026-10-13 review round 2 at fee46e69: exit accept, 0 findings, no RFC; the reviewer ran both mutations, the generator and the gates itself (1907 passed, 0 failed, 61 ignored).
