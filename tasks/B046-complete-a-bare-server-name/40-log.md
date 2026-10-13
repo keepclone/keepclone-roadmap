@@ -58,3 +58,4 @@ failed with `left: Refused { failure: ServerUnavailable { status: 599 } }`,
 so the test goes through `NotConnected` after the rebase. The whole
 Definition of done ran again on 0f8f4e76, and the device step ran on a
 build from it.
+- 2026-10-13 review round 1 at 0f8f4e76: exit accept, 0 findings, 2 nits (a test name saying "as before"; a tab inside the text kept in the completed address shown in the field), no RFC; the reviewer ran its own probes (8 mutations, all red where expected). The lead folds both nits in as a round 2 and asks the same reviewer for a diff re-check.
