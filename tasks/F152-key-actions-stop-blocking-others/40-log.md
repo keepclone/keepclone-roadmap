@@ -38,7 +38,8 @@
   `parks` too (it answers `dispatch_now` for whatever `parks` does not
   name), so there is no second list of parked arms to drift. A
   lifecycle command routed past it now meets `not_a_write`'s refusal,
-  not a silent hold; the trap in `application-api.md` says so.
+  not a silent hold, and its reply tests see it; since review round 1
+  the trap in `application-api.md` and the doc on `parks` say so.
 - `lifecycle_call` first returned `Result<(Request, Step), Reply>`;
   clippy's `result_large_err` refuses a `Reply` in an `Err`. It answers
   the same `Next` the answers do instead.
@@ -48,3 +49,22 @@
 - The clippy line was not run on the base before the first edit (only
   fmt, test, analyze and flutter test were); the final run is clean.
 - 2026-10-13 review round 1 at 170031f0: exit back, 1 finding (application-api.md trap and the parks doc in calls.rs describe a silent hold that the code no longer has: a command left out of parks is refused Internal "wrong half" since Application::serve routes by the list too; fix: reword to the real case, a network command written as an awaiting arm inside dispatch_now), 1 nit (a 127-column line about application-api.md:2981), no RFC; the reviewer ran its own probes (every mutation caught; the five new tests red at the base). The changes beyond the plan judged good; A6's in-file Keychain unavoidable (duplicate_mod).
+
+## Review round 1
+
+- Finding: the trap (now "A command whose work is a call goes in
+  `parks`, never in `dispatch_now`"), the paragraph that names `parks`
+  in "What this module does not own", and the doc on `parks` in
+  `calls.rs` now state the real case: a network command written as an
+  awaiting `dispatch_now` arm holds the core unseen; a parked command
+  left out of `parks` is refused `Internal` and its tests see it. The
+  shell half is unchanged. `cairn context` lists the trap for
+  `calls.rs`, `session.rs` and `core_client.dart`. The execution entry's
+  line about the trap is corrected in place, at the lead's word.
+- Nit: the 127-column line rewrapped.
+- Rebased onto c5a6880a (B046), no conflicts; folded into one commit,
+  d4d93c9b. Main changed `session.rs`, so the live rows ran again.
+- Counts after the rebase: cargo test 1894 passed / 0 failed / 61
+  ignored; flutter test 2282 passed; clippy, fmt, analyze, dart format,
+  adr check, arch check clean; measurement row 17 passed (93 / 184 /
+  94 ms); live_account 6, live_session 2.

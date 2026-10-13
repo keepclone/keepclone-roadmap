@@ -2,8 +2,9 @@
 
 ## Commit
 
-On branch `feat/F152-key-actions-stop-blocking-others`, cut from
-`ce7a63db`, committed as `170031f0` under the lead's permission:
+On branch `feat/F152-key-actions-stop-blocking-others`, rebased onto
+`c5a6880a` (B046) with no conflicts and committed as `d4d93c9b`, one
+commit, under the lead's permission:
 
 ```text
 feat(sync): let other actions run while a passphrase or key action waits
@@ -39,7 +40,9 @@ Closes F152
   keyring is never parked.
 - **One list.** `calls::parks` names every parked command;
   `Session::serve` and `Application::serve` both route by it. The
-  lifecycle arm left `dispatch_now`.
+  lifecycle arm left `dispatch_now`, so a parked command left out of
+  the list is refused `Internal` ("dispatched to the wrong half") and
+  its reply tests see it.
 - **Account.** Request and answer halves beside the async methods, which
   keep their signatures and now drive the halves (V6). `Account::send`
   and the private `revoke` went with their last callers.
@@ -114,7 +117,7 @@ Where to look first: `application/lifecycle.rs` (new shape),
    key commands left the list of commands held to their end and joined
    the parked list; `git diff ce7a63db -- doc/adr` is empty.
 6. **Gates clean; no message change.** All lines below pass;
-   `git diff ce7a63db --stat` touches no `messages.rs`, `api.rs`,
+   `git diff c5a6880a --stat` touches no `messages.rs`, `api.rs`,
    `frb_generated` or package file.
 
 ## Changes
@@ -151,19 +154,24 @@ mobile/test/core/withholding_core_test.dart: holds by the predicate
 
 ## Tests
 
+At `d4d93c9b`, after the rebase onto `c5a6880a`:
+
 ```yaml
 cd core && cargo fmt --check:             clean
 cd core && cargo clippy --all-targets -- -D warnings: clean
-cd core && cargo test --no-fail-fast:     1886 passed, 0 failed, 61 ignored
-                                          (base ce7a63db: 1881 / 0 / 60)
+cd core && cargo test --no-fail-fast:     1894 passed, 0 failed, 61 ignored
+                                          (before the rebase: 1886 / 0 / 61;
+                                          base ce7a63db: 1881 / 0 / 60)
 measurement row (release, --ignored):     see "Measurement row" below
 cd mobile && fvm dart format .:           0 changed
 cd mobile && fvm flutter analyze:         No issues found
-cd mobile && fvm flutter test:            2275 passed (base: 2275; the
+cd mobile && fvm flutter test:            2282 passed (2275 before the
+                                          rebase, as at ce7a63db; the
                                           changed tests loop inside)
 cairn adr check:                          no findings
-cairn arch check:                         no findings (with the new trap)
-live (own stack keepclone-f152 on :8152, torn down after):
+cairn arch check:                         no findings (with the trap)
+live (own stack keepclone-f152 on :8152, torn down after; run again
+  after the rebase, which brought B046's session.rs change):
   KEEPCLONE_SERVER_URL=http://localhost:8152 cargo test -p keepclone-core
     --test live_account --test live_session -- --ignored
                                           6 passed + 2 passed
@@ -179,9 +187,10 @@ other baselines were.
 
 `cd core && cargo test --release -p keepclone-core --test
 keystroke_over_a_session -- --ignored --nocapture --test-threads=1`:
-17 passed (the three guards included), 372 s, load average near 7.5.
-The new measurement in that run: 96 / 192 / 95 ms; run alone before,
-94 / 179 / 90 ms (the figures recorded in the doc). The other
+17 passed (the three guards included), 329 s after the rebase. The
+new measurement in that run: 93 / 184 / 94 ms (before the rebase
+96 / 192 / 95 ms; run alone, 94 / 179 / 90 ms, the figures recorded in
+the doc). The other
 measurements' figures were not compared or recorded: this task changes
 nothing they time.
 
@@ -210,9 +219,11 @@ the stretch off the core's thread (V1's alternative) becomes a task.
 
 - `core/doc/architecture/application-api.md`: the parked list and the
   held list in "What this module does not own"; the two calls and the
-  sign-out between them; a trap, "A command left out of `parks` is
-  driven in place, and holds the core" (binds `calls.rs`, `session.rs`,
-  `core_client.dart`); "What a passphrase's stretch holds" with the
+  sign-out between them; a trap, "A command whose work is a call goes
+  in `parks`, never in `dispatch_now`" (binds `calls.rs`, `session.rs`,
+  `core_client.dart`): an awaiting `dispatch_now` arm holds the core
+  unseen, a parked command left out of `parks` is refused `Internal`;
+  "What a passphrase's stretch holds" with the
   host figures; the Devices section; the `lifecycle.rs` code row.
 - `core/doc/architecture/bindings.md`: the loop's parked list, the
   shell's off-lane list, "the three beside the lane" (twice).
