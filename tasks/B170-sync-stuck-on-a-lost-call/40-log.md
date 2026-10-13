@@ -74,3 +74,4 @@ F150 and F151 done:
 - **The binding's lost path is a sync method on `Served`** (no future):
   `call_lost` reaches no secure store and needs no await, unlike
   `arrived`, which may sign the device out.
+- 2026-10-13 review round 1 at bee4b3e7: exit back, 1 finding (session.rs Session::call_lost, the link the shipped app uses, has no test: a no-op there leaves every test green; fix: one test in tests/session.rs over device.session()), 2 nits (the boxed call dropped outside the catch in actor.rs caught; one history sentence in bindings.md), no RFC; the reviewer ran its own probes (5 mutations, the generator run left the tree clean). The lead folds the nits into round 2.
