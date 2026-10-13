@@ -49,3 +49,4 @@
   check` no findings. The frames directory was renamed to
   `artifacts-a536ef99/`; the frames were not redrawn, since
   `mobile/lib` and `mobile/test` did not change.
+- 2026-10-13 review round 1 at a536ef99: exit accept, 0 findings, no RFC; the reviewer ran both mutations (its own per-state version of the second) and looked at all 14 frames. Noticed by the reviewer, not a finding: the opening screen's keystore sentence shows the platform's message (auth.md:471 says so on purpose) while the start screen keeps it in the log; a product wording question outside this task. Rebase onto d7065f1f follows, with the gates run again.
