@@ -1,6 +1,6 @@
 id: F152
 title: "Let other actions run while a passphrase or API key action waits on the server"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.1
 abstract: >-
@@ -12,17 +12,18 @@ abstract: >-
   downloads already let other commands run while they wait.
 components:
   - core
+  - mobile
 depends_on:
   - F151
 impact: 3
 confidence: 7
 ease: 5
 ICE: 105
-evidence_confidence: 8
+evidence_confidence: 9
 consistency: 5
 derives_from:
   - ADR-0038
 created: 2026-09-26
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Read at d4517683 and against F151's plan (which keeps them held by boundary); the shape follows F151's D7 for Devices and RevokeDevice, but whether SetPassphrase's Argon2id derivation should also leave the actor, and whether ADR-0038's list is revised or already covers these, are not put to the maintainer. Their answers make it a 4 or 5.
+  Prepared under a lead at 0119513b: the three open questions are closed by defaults (Argon2id out of scope and measured, order accepted, ADR-0038 list edited without a revision) and a shell criterion was added (the Dart lane holds the eight too); all are in 30-plan.md's veto table, which the maintainer has not read. Their reading makes it a 5.
