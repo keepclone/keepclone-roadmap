@@ -2,7 +2,7 @@
 
 ## Commit
 
-c92cedc0 on the task branch `fix/B162-deleted-note-returns-on-sign-in`:
+ce7a63db on the task branch `fix/B162-deleted-note-returns-on-sign-in`:
 one commit on f35f1335, made by the executor with the lead's permission.
 The lead's brief took over the commit, the status changes and
 `roady task review`; the store is not committed here.
@@ -74,6 +74,10 @@ Closes B162
       a_copy_made_before_the_sign_out_and_never_stored_is_kept_and_sent)
     - rejoin.rs a_note_whose_push_was_refused_is_kept_under_its_id_after_a_rejoin
       (400; mutation M4b: a 4xx keeps the flag fails it)
+    - rejoin.rs a_note_refused_inside_an_ack_is_kept_under_its_id_after_a_rejoin
+      (an envelope_invalid refusal inside an ack; mutation M9: the
+      unflag line in record_ack removed fails it on "the refused note
+      was judged")
     - stored: rejoin.rs a_note_whose_push_went_unanswered_and_the_account_kept_is_kept
       and B158's a_note_named_only_by_its_own_echo_is_kept (mutation M6,
       the flag read by unnamed_by_reread instead of setting the mark,
@@ -126,7 +130,7 @@ core/crates/keepclone-sync/src/push.rs: deliver flags; push_answered,
 core/crates/keepclone-sync/src/pass.rs: Out::Push carries flagged
 core/crates/keepclone-sync/src/rejoin.rs: doc names the second kind of note
 core/crates/keepclone-sync/src/blobs.rs: its step-9 test drops the new column too
-core/crates/keepclone-sync/tests/rejoin.rs: nine cases, helpers
+core/crates/keepclone-sync/tests/rejoin.rs: ten cases, helpers
 core/crates/keepclone-sync/tests/request_bounds.rs: two cases, one moved
 core/crates/keepclone-sync/tests/convergence.rs: outcome moved (row 11)
 core/crates/keepclone-sync/tests/server_states.rs: outcome moved (row 11)
@@ -151,10 +155,10 @@ server never accepts.
 ```yaml
 cd core && cargo fmt --check:                           clean
 cd core && cargo clippy --all-targets -- -D warnings:   clean
-cd core && cargo test --no-fail-fast:  1880 passed, 0 failed, 60 ignored
+cd core && cargo test --no-fail-fast:  1881 passed, 0 failed, 60 ignored
 cairn adr check:                                        no findings
-rejoin.rs (new cases create notes under random ids):    20 runs, 21 of 21 each
-new tests: 9 in rejoin.rs, 2 in request_bounds.rs, 1 in storage.rs
+rejoin.rs (new cases create notes under random ids):    20 runs, 22 of 22 each
+new tests: 10 in rejoin.rs, 2 in request_bounds.rs, 1 in storage.rs
 ```
 
 No device step and no live test (veto row 9).
