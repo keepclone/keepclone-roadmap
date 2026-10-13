@@ -2,3 +2,48 @@
 # Log — F152
 
 - 2026-10-13 prepared from main 0119513b under a lead. The lead took V4 (an edit to ADR-0038's list of parked commands) out: an ADR changes only on the maintainer's word, and the sentence states a rule the key calls fall under, so it stays true unedited. components set to core, mobile (the shell's off-lane list changes).
+
+## Execution (branch feat/F152-key-actions-stop-blocking-others, from ce7a63db)
+
+- Under a lead: the lead took over the status changes (no `roady task
+  start` or `review`), the store commit, and gave the commit permission
+  for the worked repository. The device step is left to the maintainer
+  (no phone this session; the emulator held by another task).
+- Assumptions, checked at ce7a63db before the first edit:
+  - A1 held: `session.rs` `parks()` named the three, every other command
+    went to `dispatch_now`.
+  - A2 held: `account_request` and `answered` at `keys.rs:247-270`.
+  - A3 held, with one more place than listed: besides
+    `_answeredByItsCall` and `_besideTheOrder`, the test
+    `withholding_core_test.dart` ("nothing waits for an answer beside the
+    order") named the three in its own `withholds` predicate. It now
+    reads the shared predicate.
+  - A4 held: every caller awaits the reply first (`passphrase_screen`
+    `_load`/`_save`/`_remove`, `account_screen` `_load` and the repair,
+    `devices_screen` `_load`/`_revokeKey`/`_keyForANewDevice`,
+    `offer_recovery_kit`, `show_recovery_kit`). `CoreAccount.mintApiKey`
+    has no caller in `lib/`.
+  - A5 held: only `session.rs`, `live_session.rs` (and `lifecycle.rs`)
+    send the eight as a `Command`.
+  - A6 did not hold as written: the fixture's fake server holds key
+    material, but `TwoDevices`' devices carry a token (`device-token`)
+    the fake server never enrolled, so every account call answers 401.
+    The measurement enrols an account of its own on a fresh fake server
+    (an in-file in-memory secret store and `Enrolment`) and times the
+    step through the application, as the plan's main line asks. A first
+    try declared `mod support;` for its `FakeSecureStore`; clippy's
+    `duplicate_mod` refuses it, because `two_devices.rs` and
+    `support/mod.rs` both load the same `temporary_database.rs`.
+- D2 taken further than the plan's wording: `Application::serve` reads
+  `parks` too (it answers `dispatch_now` for whatever `parks` does not
+  name), so there is no second list of parked arms to drift. A
+  lifecycle command routed past it now meets `not_a_write`'s refusal,
+  not a silent hold; the trap in `application-api.md` says so.
+- `lifecycle_call` first returned `Result<(Request, Step), Reply>`;
+  clippy's `result_large_err` refuses a `Reply` in an `Err`. It answers
+  the same `Next` the answers do instead.
+- `Account::send` and devices.rs's `revoke` went: every caller now
+  builds the request and reads the answer through the halves. The key
+  revocation reuses `revoke_answered` (a 404 is `false`, as before).
+- The clippy line was not run on the base before the first edit (only
+  fmt, test, analyze and flutter test were); the final run is clean.

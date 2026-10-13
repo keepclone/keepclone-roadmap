@@ -1,6 +1,6 @@
 id: F152
 title: "Let other actions run while a passphrase or API key action waits on the server"
-status: ready
+status: review
 epic: E01
 milestone: v2.1
 abstract: >-
