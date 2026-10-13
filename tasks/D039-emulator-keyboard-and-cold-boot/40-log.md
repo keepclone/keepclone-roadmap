@@ -113,3 +113,47 @@ is read back, and the emulator cold-boots again for the K5 restore.
 - Not run: K2 with `hw.keyboard=no`, K3, K4, C1, the K5 restore.
   Nothing written in `doc/toolbox.md`; no commit.
 - 2026-10-13 C1, observed by the lead from agent1 after the executor's cold boot (emulator -avd S23_API_36 -no-snapshot-load): `adb reverse --list` printed nothing; `dumpsys window` had mCurrentFocus on com.google.android.apps.nexuslauncher (the launcher in front, not the app); sys.boot_completed 1; show_ime_with_hard_keyboard 0; the app package still installed. The lead then ran `adb -s emulator-5554 reverse tcp:8080 tcp:8080` (the lead's own device duty after a cold boot). The config.ini edit was refused to the executor by the permission classifier; the lead does not do it in its place; the maintainer decides whether to allow it.
+
+## Second pass, after the cold boot, 2026-10-13
+
+The lead's call: no `config.ini` edit; finish from what can be seen.
+adb answered again. The plan changed on one point: the pass showed
+facts that disagree with the first pass's reading and with the
+criteria's wording, and the bullets say what was seen.
+
+```yaml
+before starting the app: topResumedActivity was the launcher
+  (com.google.android.apps.nexuslauncher); reverse list as the lead
+  had laid it (tcp:8080); the setting 0; load 1.3
+app started with am start -W: LaunchState COLD, then topResumedActivity
+  dev.keepclone.keepclone/.MainActivity; same account, the same
+  recovery-kit prompt as found
+K2, after the cold boot, hw.keyboard=yes, setting 0, Gboard's switch off:
+  Gboard came up DOCKED in the note body, full width, the editor's
+  bottom bar above it; IME window 2264 high,
+  mGivenContentInsets=[0,1367][0,0] -> inset 2264 - 1367 = 897 px
+  "Oat" typed by three taps on its keys landed
+K4: docked, suggestion strip showing "Oat / Pat / Oatmeal";
+  Gboard's cursor info mSelection=3,3 mComposingTextStart=-1 -> no
+  composing region
+K3: one `input text s` -> "Oats", still docked, same inset;
+  one `input keyevent KEYCODE_DEL` -> "Oat", still docked;
+  `adb emu event send EV_KEY:KEY_S:1 EV_KEY:KEY_S:0` -> nothing typed,
+  still docked (no conclusion)
+K5: test note trashed from the editor menu and deleted forever; notes
+  and trash empty, no sync badge; setting 0; Gboard's switch off
+  (frame); reverse list tcp:8080 tcp:8080; build 1.0.0 installed
+  18:00:59; the app on top with the recovery-kit prompt, as found;
+  config.ini line 27 hw.keyboard=yes
+```
+
+So the first pass's "nothing docks it short of hw.keyboard=no" was
+wrong for this AVD: a cold boot docks it, and neither `input text`
+nor `input keyevent` floats it. What floated it when it was found is
+not known. The selection menu's "Delete" in the notes list was greyed
+and did nothing; the editor's menu deleted the note.
+
+Committed `aaf183a2` (hook: three "no findings"). The first commit was
+amended once to rewrap one line past 80 characters. The frames are in
+`artifacts-aaf183a2/`.
+- 2026-10-13 the executor's soft SIGNAL: criterion 1 (from the filing) expected docking to need show_ime_with_hard_keyboard 1 and `input text` to float the keyboard again; the second pass saw a cold boot dock it with the setting at 0 and `input text` leave it docked. The lead's decision: a device-check doc records what was seen; criterion 1 is read as "the row says how a docked keyboard was obtained and what did not dock it, as seen", not as the filing's guess. No maintainer question. The config.ini run stays a step for the maintainer in 50-result.md.
