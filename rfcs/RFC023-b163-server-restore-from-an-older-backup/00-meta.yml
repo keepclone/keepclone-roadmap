@@ -103,7 +103,11 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    option: a
+    date: 2026-10-13
+    comment: |
+      Only option a lets a second device find the restore, and it stays small if the backend checks once before any sync call and the core reads log_restarted once in http.rs's record_answer_of. One build trap the plan walks into: thrown like record_changed from a @Transactional method, the new identity is rolled back with the refused call and a quietly becomes b (the plan's old-identity backend test catches it); the put-back's size limit (B230, unmeasured, no milestone) applies to a and b alike.
   - perspective: user
     kind: agent
     role: optional

@@ -84,3 +84,75 @@ pictures are left to a follow-up task.
   written (`doc/adr/00-RULES.md`).
 
 # Reviews
+
+### engineering (agent) 2026-10-13
+
+Read against the checkout at d7080225.
+
+1. **What each option changes.** Option a: the backend's `sync/` slice
+   (a new table, its repository, a Flyway migration, the check in
+   `SyncService` and `SyncController`), `config/` (two names on the
+   CORS allow list in `SecurityConfig`), the wire contract (two request
+   headers, `log_id` on the pull answer, 409 `log_restarted` with
+   `log_id` in the body; the 426 `api_version_too_old` body already
+   carries fields beside `error`, so the shape has a precedent), the
+   core's `keepclone-sync` and one storage migration. Records: a new
+   ADR refining ADR-0012 and ADR-0013; `positionFault`'s doc ("the
+   account's last sequence only grows") becomes "outside a restore";
+   ADR-0029 is untouched, because an absent header behaves as today.
+   On ADR-0012: the server stores a value it made, not one a device
+   asserted, and the RFC names what breaks without it. But the mint is
+   triggered by a number a device asserts: any device of an account can
+   make every device of that account read the log again and put back
+   everything. The harm stays inside the one account; the ADR should
+   say so. Option b changes one answer of pull and the core's pass, no
+   record but the same `positionFault` doc. Option c changes
+   `doc/recovery.md` and the operator docs only.
+2. **Core or shell.** Option a puts the rule in the core: the restart,
+   Seen and the headers are in `keepclone-sync`, and the plan changes
+   no shell (row 14). One improvement: the plan reads `log_restarted`
+   at four call sites (pull, push, delete, fetch). `http.rs`'s
+   `record_answer_of` already turns 401 and 426 into an end of the pass
+   in one place; classifying `log_restarted` there means no call site
+   can misread it. A site that misreads it today holds a push as
+   refused for good, or reads a delete's 409 as `record_changed`.
+3. **Where the complexity sits.** Option a reaches every `/sync/` call
+   on both sides; that is what a per-call check costs. It stays small
+   if the backend checks once, before any service method, and the core
+   classifies once (answer 2). The largest new scope is the core's
+   restart transaction (plan row 11), which touches many tables; it
+   belongs in one module beside `rejoin.rs`, as planned. No new crate
+   or Gradle dependency (`gen_random_uuid()` is built into Postgres
+   13+). One name each: `log_id` / `Keepclone-Log-Id` and Seen /
+   `Keepclone-Log-Seen`; `log_restarted` keeps clear of "restore",
+   which the wire contract already uses for a note taken back from the
+   trash.
+4. **Which test fails if it is built wrong.** The plan says the refusal
+   is mapped "as `record_changed` is". `record_changed` is a
+   `RuntimeException` thrown from a `@Transactional` method, which rolls
+   the transaction back. Thrown the same way, the new identity is rolled
+   back with the call, and option a quietly becomes option b. The
+   plan's backend test "a call naming the old identity is refused after
+   the log has grown past every position it names" fails exactly then,
+   and the core's second-device test on the fake server fails if b was
+   built. Both run on the host (Testcontainers, the fake server); the
+   live case needs a stack of one's own, no device.
+5. **Docs and the way back.** The ADR says why the server cannot find a
+   restore alone, why the identity is per account, and the one gap. Two
+   traps belong in it or beside it: the mint must commit while the call
+   is refused (answer 4); and `accounts.last_seq` must never go down
+   outside a restore, while `Account.lastSeq` is a writable JPA field
+   (only `RegistrationService` saves an `Account` today; a later save of
+   a loaded one could write an old value back and restart every
+   device). Going back is cheap before release: absent headers behave
+   as today, so dropping the table and the check strands no client.
+   One cost the RFC understates: B230's threshold is not measured
+   (its own description says the per-record cost grows with the records
+   before it), and B230 and B231 both have no milestone. Every device
+   puts back one checkpoint per live record in one push, with its queued
+   edits folded in; if that push outlasts the 10 s bound it is resent
+   whole on every pass and never lands, on an account of unknown size,
+   not only a very large one. This is the same under b, so it does not
+   change the choice.
+
+Verdict: accept, option a.
