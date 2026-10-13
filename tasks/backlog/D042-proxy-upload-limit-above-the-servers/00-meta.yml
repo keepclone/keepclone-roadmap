@@ -8,11 +8,12 @@ abstract: >-
   reverse proxy's upload limit at the README sample's 11m gets pictures the
   phone accepts and the proxy refuses; the phone takes the proxy's refusal for
   the server's and marks each such picture too large for good. Nothing shows
-  this at setup, and the only guard is one comment in the README's nginx
-  sample, which names a number rather than the rule that the proxy's limit
-  must stay above the server's.
+  this at setup. The README's nginx sample states the rule, but not that its
+  11m follows the default cap and has to move with it, nor what a phone shows
+  when the proxy is below the cap.
 components:
   - backend
+  - core
 depends_on:
   - T048
 impact: 3
@@ -22,6 +23,6 @@ ICE: 168
 evidence_confidence: 8
 consistency: 6
 created: 2026-09-27
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Read at the line (backend/README.md:54-57, keepclone-sync http.rs:178 at eb105d44) from T048's preparation; whether a document is the whole answer, or the core should also tell a bodiless 413 from the server's own, was put to nobody.
+  Grounded at cec38c62 on 2026-10-13: the 413 traced from blob_answer to the phone's words, the five pages that change read at the line, B194 and B195 kept apart. Document-only and eight smaller points are defaults under a lead, listed for veto in 30-plan.md and not put to the maintainer; the core change for a proxy's bodiless 413 is filed apart as B234. The maintainer's nod on that table makes it a 5.
