@@ -74,3 +74,4 @@ new `fvm install` row.
 - Toolbox row: "says so and changes nothing" became "rewrites fvm's
   own files under `mobile/.fvm/`, which are ignored, and no tracked
   file" (`git check-ignore`: `mobile/.gitignore:48 .fvm/`).
+- 2026-10-13 review round 2 at e30998e2: exit accept, 0 findings, no RFC; the reviewer ran each corrected check on the pinned SDK and a newer one. Notes: row 1's grep also prints a doc comment on newer SDKs; row 8 also matches .vscode/settings.json; both harmless.
