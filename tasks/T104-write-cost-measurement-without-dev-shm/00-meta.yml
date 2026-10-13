@@ -1,6 +1,6 @@
 id: T104
 title: "Let the write-cost measurement finish on a host without /dev/shm"
-status: backlog
+status: ready
 epic: E07
 milestone: v2.1
 abstract: >-
@@ -10,11 +10,11 @@ components:
 depends_on: []
 impact: 2
 confidence: 7
-ease: 8
-ICE: 112
+ease: 9
+ICE: 126
 evidence_confidence: 8
 consistency: 8
 created: 2026-09-27
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Read at the line (editor_write_cost.rs:26-30, 125, 330-337 at eb105d44) from T090's review; not run on a Mac, and which answer fits (skip the arm, a RAM disk, or measure the disk only) was put to nobody.
+  Grounded in the code at d7065f1f and the docs; the open question (skip, substitute or RAM disk) and how the absent case is shown were closed by defaults listed open to veto in 30-plan.md, not yet read by the maintainer. Not run on a Mac.
