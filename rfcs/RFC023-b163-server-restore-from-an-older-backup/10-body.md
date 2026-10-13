@@ -156,3 +156,52 @@ Read against the checkout at d7080225.
    change the choice.
 
 Verdict: accept, option a.
+
+### user (agent) 2026-10-13
+
+1. **What the person sees.** Option a: nothing is shown. Each device
+   reads the server again on its next sync, and yesterday's notes are
+   back on the server and on any device signed in later. Option b: the
+   same on the first device; on the second, notes from the first device
+   are missing, with no message, and the two devices differ for good.
+   Option c: every device is signed out and must be signed in again
+   with an API key and the recovery code, and yesterday's notes are gone
+   on every device. Under every option, a device signed in for the first
+   time after the backup is signed out by the restore (its token is not
+   in the restored database) and must be signed in again; the RFC's
+   "nothing asks the person anything" holds only for devices older than
+   the backup.
+2. **What can be lost or come back.** Option a loses no note, edit,
+   order or label a device holds, offline devices included: queued edits
+   are folded into the put-back. A note deleted forever after the backup
+   comes back once, but under every option, not only under put-back:
+   the restored log names it, and no device keeps the ids it deleted
+   (`apply_tombstone` forgets the record). Put-back is better than drop
+   here: a note moved to the trash after the backup stays in the trash,
+   where drop brings it back to the list. Pictures added after the
+   backup are not covered (B231, no milestone): on other devices they
+   never load. Option b loses the second device's view of the first
+   device's notes, and any note the first device never received. Option
+   c loses every note written between the backup and the restore.
+3. **Can the person see the state.** Under option a, no notice says the
+   server was restored (plan row 14), so a deleted note coming back is
+   not explained anywhere in the app; `doc/recovery.md` is the one place
+   that says it. The weak point is a large account: the put-back goes
+   as one push (B230, no milestone), and if it outlasts the 10 s bound
+   the pass ends as "unreachable" on every try. The person then sees a
+   server that cannot be reached, which is not true and tells them
+   nothing they can do, and their new edits wait behind the put-back.
+4. **What the person must learn or decide.** Option a asks nothing and
+   does nothing Keep would show, apart from the deleted note that comes
+   back, which every option shares. Option c asks for the API key and
+   the recovery code on every device, which Keep never asks.
+5. **What Google Keep does.** Keep has no restore a person can see: the
+   server does not lose notes, and a note made on a phone offline
+   reaches the server when the phone is back online. Option a comes
+   closest: nothing the device holds is lost and nothing is asked. It
+   differs where Keep shows nothing at all: a note deleted forever
+   comes back, and a picture or a large account may not finish. The
+   person would not want those, but no option avoids the first, and the
+   second is B230 and B231, not the choice.
+
+Verdict: accept, option a.

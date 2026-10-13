@@ -111,7 +111,11 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    option: a
+    date: 2026-10-13
+    comment: |
+      Option a is the only one where nothing a device holds is lost and nothing is asked, which is closest to Keep; b leaves the second device silently missing notes and c loses yesterday's notes everywhere. Not the choice but worth knowing: a note deleted forever after the backup comes back under every option, a device enrolled after the backup is signed out under every option, and pictures (B231) and a large put-back (B230), both without a milestone, can still fail with no true message.
   - perspective: maintainer
     kind: human
     role: required
