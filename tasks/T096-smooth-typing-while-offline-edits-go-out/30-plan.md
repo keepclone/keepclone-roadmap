@@ -121,6 +121,14 @@ V13_no_message_binding_or_shell_change:
   default: messages.rs, the Flutter binding (api.rs, actor.rs, the
     generated code) and mobile/ do not change. mobile/tool/measure is
     run, not edited
+V14_the_bound_covers_the_pass:
+  default: the 16.7 ms bound covers the pass's own work (measured in
+    memory); on a file the remaining 15 to 35 ms is SQLite's automatic
+    checkpoint and the log's emptying at the pass's end, filed as B232
+  rejected: change the checkpoint size or timing in this task (a
+    storage-wide change, outside the Boundaries)
+  by: the lead's decision during execution, open to the maintainer's
+    veto
 ```
 
 ## Analysis

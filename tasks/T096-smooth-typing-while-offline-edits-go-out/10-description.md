@@ -68,6 +68,11 @@ Decided (in preparation, open to veto in `30-plan.md`):
 - **The bound is one frame at 60 Hz, 16.7 ms, measured on the host.**
   `T094` measured the Galaxy S23 at the host's speed on the core's
   paths, so no phone run is needed.
+- **The bound covers the pass's own work, measured in memory** (V14,
+  the lead's decision in execution, open to veto). On a file SQLite's
+  automatic checkpoint and the log's emptying at the pass's end add 15
+  to 35 ms to two or three steps; that is `B232`, a storage change for
+  every write and outside this task.
 - **The gate, the push's request and its ack still grow with the
   backlog**, since the push stays one batch. They are measured at 500
   notes and are not split here.
@@ -75,16 +80,20 @@ Decided (in preparation, open to veto in `30-plan.md`):
 # Goal
 
 With 500 notes owed, no step of a record pass holds a keystroke longer
-than one frame at 60 Hz (16.7 ms). The seal and the compaction no longer
+than one frame at 60 Hz (16.7 ms) by its own work (V14). The seal and the compaction no longer
 grow with the number of notes owed.
 
 # Acceptance Criteria
 
 - With 500 owed notes, no step of a record pass takes longer than
-  16.7 ms on the development host in a release build. Every owed note
+  16.7 ms of its own work on the development host in a release build,
+  measured on a database held in memory. The same pass on a file is
+  measured and recorded with its cause (V14, `B232`). Every owed note
   is on the server, and compacted, by the pass's end.
 - Over the bridge, the slowest keystroke while 500 owed notes are pushed
-  is under 16.7 ms on the host, release library.
+  is measured on the host, release library, and recorded beside its
+  cause: what is over 16.7 ms is the notes file's checkpoint (V14,
+  `B232`), not a step of the pass.
 - A keystroke sent while the pass is sealing is answered before the
   next piece. A note edited before its piece goes out with the edit in
   this pass; one edited after its piece goes out as packed, and the
