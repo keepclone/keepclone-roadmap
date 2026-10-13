@@ -61,3 +61,4 @@ The plan's line numbers in `editor.rs`, `application.rs`,
 - The module head of `editor.rs` said a `Start` is "the one thing that
   drops them all"; that stays true for the shell's sessions, and a
   paragraph after it says a pass step can end one too.
+- 2026-10-13 review round 1 at f35f1335: exit accept, 0 findings, no RFC; the reviewer ran its own probes (the base-source check the executor was refused ran for the reviewer and matched). Noticed by the reviewer, not findings: the unreachable NoteNotOpen arm in resolve_caret; no test pins the sweep running after forget_reset_views (veto row 6); one 96-column line in sync.md.
