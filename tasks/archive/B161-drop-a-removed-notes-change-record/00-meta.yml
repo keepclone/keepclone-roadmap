@@ -1,6 +1,6 @@
 id: B161
 title: "Drop an open note's change record when sync removes the note"
-status: review
+status: done
 epic: E02
 milestone: v2.1
 abstract: >-
