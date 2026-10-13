@@ -73,6 +73,34 @@ a cold boot of emulator-5554:
     home screen
 ```
 
+## Since then, at fee46e69
+
+```yaml
+D034, D037: both done. D037 wrote its device fact into doc/toolbox.md,
+  "Driving the emulator by hand" (1415-1475), the row of by-hand
+  device facts; that settles where D039 writes
+512afc10 (2026-10-03) added the row's last bullet (1473-1475):
+  "Gboard floats while a hardware keyboard is in use", docked under
+  Gboard -> Physical keyboard -> Show on-screen keyboard, frames taken
+  with taps. It does not name the setting, say that input text floats
+  it again, say to put it back, or say anything about composing or a
+  cold boot
+the two runs disagree on one point:
+  B063 docked Gboard with that toggle and the hardware keyboard on;
+  B042, with the same toggle, got a floating keyboard and no
+  suggestion strip until hw.keyboard=no and a cold boot
+U009's preparation (its 30-plan, avd_trap and input_trap) met the
+  same: soft keyboard hidden under hw.keyboard=yes and the setting at
+  0; input text never reaches Gboard's decoder
+```
+
+Decided (preparation, 2026-10-13, open to veto in `30-plan.md`): the
+facts go into "Driving the emulator by hand", the existing Gboard
+bullet rewritten in place and a cold-boot bullet added; no `trap:`
+block, since no code goes wrong for want of them. "Put it back to 0"
+is said as restoring the state the golden path and the other steps
+were written against: nobody has run the golden path at 1.
+
 # Goal
 
 A person or agent about to run a device check on the emulator finds
@@ -81,20 +109,22 @@ checks the emulator cannot reach, and what to redo after a cold boot.
 
 # Acceptance Criteria
 
-- The page that describes running the shell on the emulator says: the
-  default floats Gboard with no inset; docking needs
-  `show_ime_with_hard_keyboard` 1 (or the Gboard setting that writes
-  it) and taps; `input text` floats it again; the golden path wants it
-  back at 0.
-- The same page says the emulator's Gboard opens no composing region,
-  so a composing check needs a phone, and links or agrees with
+- `doc/toolbox.md`, "Driving the emulator by hand", says: the default
+  floats Gboard with no inset; docking needs
+  `show_ime_with_hard_keyboard` 1 (or the Gboard setting, if it writes
+  the same) and typing by taps; `input text` floats it again; the
+  setting goes back to 0 afterwards, the state the golden path and the
+  other steps run in.
+- The same row says the emulator's Gboard opens no composing region,
+  docked or not, so a composing check needs a phone, and links
   `editor.md`'s by-hand gate rather than restating it.
 - It says a cold boot drops `adb reverse` and can leave the launcher
   in front: the reverse is laid again and the app brought to the
   front before a step reads the screen.
-- If the spelling is an `adb shell settings put` line, it has a
-  toolbox row or sits inside one, as `doc/toolbox.md`'s rule asks.
-- No other row changes.
+- Every command it names sits inside that row, as `doc/toolbox.md`'s
+  rule asks.
+- No other row changes, and the row's other bullets keep their words
+  and order.
 
 # Evidence
 
@@ -105,3 +135,7 @@ checks the emulator cannot reach, and what to redo after a cold boot.
 - `doc/toolbox.md:911-958` at ff4cfbc8
 - `B042`'s `50-result.md`, the device table (E1-E4) and Findings,
   2026-09-27; `mobile/doc/architecture/editor.md:295-298` at 5bd312a6
+- `doc/toolbox.md:1415-1475` at fee46e69, and `512afc10`, which added
+  its Gboard bullet
+- `U009`'s `30-plan.md` (avd_trap, input_trap) and `50-result.md`
+  ("What the keyboard actually does")

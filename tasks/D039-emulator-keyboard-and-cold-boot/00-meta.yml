@@ -1,6 +1,6 @@
 id: D039
 title: "Say what the emulator's keyboard and a cold boot do to device checks"
-status: backlog
+status: ready
 epic: E06
 milestone: v2.1
 abstract: >-
@@ -9,8 +9,9 @@ abstract: >-
   docked keyboard takes a setting and typing by taps, which two tasks each
   worked out alone. Even docked, the emulator's Gboard never starts composing a
   word, so a composing check needs a real phone, and a cold boot drops the port
-  forward and can leave the home screen in front of the app. Nothing in the
-  repository tells the next person running a device check any of this.
+  forward and can leave the home screen in front of the app. The toolbox's one
+  Gboard bullet says only that the keyboard floats; the rest is told to
+  nobody running the next device check.
 components:
   - meta
 depends_on: []
@@ -22,6 +23,6 @@ evidence_confidence: 8
 consistency: 6
 created: 2026-09-27
 updated: 2026-09-27
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Seen by B063's preparation and execution (frames taken both ways) and by B042's execution (no composing region, the cold boot), so the rig is grounded on this AVD; widened on 2026-09-27, which caps it at 3 anyway. Where device-check recipes belong (the toolbox's emulator row, which D034 also rewrites, or a mobile page) is the same unsettled question D037 has, and was put to nobody.
+  Grounded at fee46e69: D037 settled the home ("Driving the emulator by hand"), where 512afc10 already started a Gboard bullet; the facts rest on U009, B063 and B042. Eight defaults are open to veto in 30-plan.md (the place, the spelling, "back to 0" without a golden-path run, no re-run of hw.keyboard=no, the launcher claim if not reproduced); with the lead's read of them it is a 5.
