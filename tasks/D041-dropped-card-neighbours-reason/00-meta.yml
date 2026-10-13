@@ -1,0 +1,29 @@
+id: D041
+title: "Correct the notes list's reasons for how a dropped card picks its neighbours"
+status: ready
+epic: E06
+milestone: v2.1
+abstract: >-
+  The notes list's documentation and comments in its drag code justify their
+  rules by saying the core does not check that the two neighbours of a moved
+  note are in order. Since B077 it does, placing the note right after the first
+  neighbour, so the stated reason is wrong and a developer may keep or change
+  the drag's rules for a reason that no longer holds. One piece of that drag
+  code, _inOrder, now repeats the core's rule in the shell, and goes.
+components:
+  - mobile
+depends_on: []
+impact: 3
+confidence: 7
+ease: 7
+ICE: 147
+evidence_confidence: 10
+consistency: 5
+derives_from:
+  - P001
+created: 2026-09-27
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded at d7065f1f in the core's move_between, B077's doc and test, and the
+  drag code; _inOrder's removal and the wording are defaults listed as open to
+  veto in 30-plan.md, put to nobody. The lead's read of that table raises it.
