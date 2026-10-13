@@ -68,7 +68,12 @@ to 3 are the fork; the rest hold under option A.
   why:      one place in the core's request builder, as the API version
             header (ADR-0029); a response header changes the Http
             port's Response, both adapters and every fake. Both names
-            go on the CORS allow list
+            go on the CORS allow list. The new identity is committed
+            before the refusal goes out - in a transaction of its own,
+            or by a check that runs before the transactional service
+            call - never thrown out of a @Transactional method as
+            record_changed is: that rolls the identity back with the
+            refused call, and a quietly behaves like b
 8:
   chosen:   a call naming a position above last_seq (Seen, a pull's
             cursor, a checkpoint's pulled_through_seq, a delete's
@@ -166,6 +171,16 @@ to 3 are the fork; the rest hold under option A.
             above the log's end is answered log_restarted
   rejected: none
   why:      backend/CLAUDE.md: a new guarantee gets a smoke check
+20:
+  chosen:   the core reads log_restarted once, in http.rs's
+            record_answer_of, beside 401 and 426, and hands the pass
+            one outcome to run the restart on
+  rejected: read the code at each call site (pull, push, delete,
+            fetch)
+  why:      one place no call site can misread; read at a site, a
+            push would hold its rows as refused for good, or a
+            delete's 409 would be read as record_changed (engineering
+            review of RFC023)
 ```
 
 ## The fork
@@ -269,17 +284,20 @@ anything: a different identity is refused; a position above
 `last_seq` mints a new identity under the account lock, checked again
 once held, and is refused with it. Pull reads without the lock, as
 today, and takes it only to mint. The pull answer carries `log_id`.
-The refusal is mapped in `SyncController` with a handler of its own,
-as `record_changed` is (ADR-0025). `positionFault`'s doc stops claiming
+The refusal is mapped in `SyncController` with a handler of its own
+(ADR-0025), but the new identity is committed before it: a mint in a
+transaction of its own, or the check before the transactional service
+call (row 7). Thrown out of a `@Transactional` method as
+`record_changed` is, the mint would roll back with the refused call. `positionFault`'s doc stops claiming
 the log only grows. The identity is never logged.
 
 **Core.** `sync_cursor` gains the identity and Seen (a migration).
 `http.rs`'s request builder adds both headers to record calls only.
 Seen is raised in the transaction that saves a page's cursor and in
-`record_ack`'s. Each answer that can carry `log_restarted` — pull,
-push, a record's delete, a fetch — reads the code before any other
-reading of a 409, and runs the restart (row 11) in one transaction,
-then pulls from 0 (row 13). After the drain, the seal step finds every
+`record_ack`'s. `record_answer_of` in `http.rs` reads `log_restarted`
+once, before any other reading of a 409, as it reads 401 and 426
+(row 20); the pass then runs the restart (row 11) in one transaction
+and pulls from 0 (row 13). After the drain, the seal step finds every
 live record owing a checkpoint, and the push sends them through the
 paths that exist: account full, a behind checkpoint, a deleted record.
 The restart lives beside `rejoin.rs`, documented the same way. A
@@ -459,6 +477,13 @@ Assumptions about the tree, checked before the first edit:
 
 ## Risks
 
+- **The mint rolled back with the refused call.** Thrown from a
+  `@Transactional` method, the new identity never commits, and a
+  behaves like b. The backend test "a call naming the old identity is
+  refused after the log has grown past every position it names" fails
+  then; so does the core's second-device case on the fake server if
+  the fake mints the same way.
+
 - **The hole in A.** If devices that joined after the restore push
   more rows than the restore lost before any old device syncs, an old
   device whose identity still matches has no evidence and misses rows
@@ -482,3 +507,7 @@ Assumptions about the tree, checked before the first edit:
 - Pictures added after the backup are lost from the server and asked
   for as "not yet" for good by other devices (row 15): filed as B231,
   placement proposed v2.1 after B163.
+- `Account.lastSeq` is a writable JPA field, saved only by
+  `RegistrationService` today. A later save of a loaded `Account` could
+  write an old `last_seq` back and look like a restore to every device
+  (the same under a and b). Not filed.
