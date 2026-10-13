@@ -28,3 +28,4 @@
 - (2) The past tense in `account-records.md` and the `readable_settings` doc is now conditional ("would stop", "would refuse").
 - (3) `application-api.md` names the opening's case. The line no longer says "at the next sync"; it reads "it was set aside to be fetched again from the account". `sync.md` says "after the pass that set the record aside". No test asserted the old words.
 - Folded into the one commit on ee640e40: 82006e5f. fmt, clippy, the full suite (1936 passed, 0 failed, 62 ignored), the three awk checks and 20 runs of the 11 application tests clean.
+- 2026-10-13 review round 2 at 82006e5f: exit accept, 0 findings, no RFC; the reviewer ran M12 and a second mutation, re-ran its reopen probe and the gates (1936 passed, 0 failed, 62 ignored). Minor point, no action: the type check in readable_settings now also covers the cadence read and pass step 6.
