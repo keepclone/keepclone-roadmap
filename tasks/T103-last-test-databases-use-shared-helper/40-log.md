@@ -10,3 +10,4 @@
 - The "no `keepclone-actor-*` file left" check is clean on the base too (the copy's `Drop` removed its files). It guards against a regression, not the new behaviour; the new behaviour (a stale file cleared before use) is the guard's own, and storage's `tests/storage.rs` tests it.
 - No plan change, no file outside the plan's two. Committed as 3f84e811 under the lead's permission; the store is left to the lead.
 - 2026-10-13 review round 1 at 3f84e811: exit accept, 0 findings, no RFC; the reviewer ran the generator (tree clean), a stale-file probe (base red, tip green) and the gates (1922 passed). Rebase onto cec38c62 follows, with the gates run again.
+- Rebased onto main cec38c62 (B185, mobile only): no conflict, new tip a3fd0a86. fmt and clippy clean; `cargo test --no-fail-fast` 1922 passed, 0 failed, 62 ignored, as before.

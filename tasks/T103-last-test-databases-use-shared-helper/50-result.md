@@ -2,8 +2,9 @@
 
 ## Commit
 
-Committed on `test/T103-last-test-databases-use-shared-helper` (cut from
-main 558094d1) as 3f84e811, with the lead's permission:
+Committed on `test/T103-last-test-databases-use-shared-helper` with the
+lead's permission. Cut from main 558094d1 as 3f84e811, then rebased onto
+main cec38c62 with no conflict; the tip is a3fd0a86:
 
 ```text
 test(core): clear an earlier run's files before the actor tests use them
@@ -88,15 +89,17 @@ core/bindings/flutter/src/actor.rs: the test Database holds a
 
 ## Tests
 
-All from `core/` in the build slot, at 3f84e811's tree:
+All from `core/` in the build slot, at the tip a3fd0a86 (on cec38c62).
+The same three gave the same answers at 3f84e811 before the rebase:
 
 ```yaml
 cargo fmt --check: clean
 cargo clippy --all-targets -- -D warnings: clean, exit 0
-cargo test --no-fail-fast: exit 0; 1922 passed, 0 failed, 62 ignored
-  (the ignored are the live-sync tests and measurements, ignored by
-  design)
+cargo test --no-fail-fast: exit 0; 107 test binaries, 1922 passed,
+  0 failed, 62 ignored (the ignored are the live-sync tests and
+  measurements, ignored by design)
 binding unit tests (keepclone_flutter lib): 24 passed, same as base
+keepclone-actor-* files under /tmp: 0 before the run, 0 after
 ```
 
 Not run: the binding's generator (`flutter_rust_bridge_codegen
