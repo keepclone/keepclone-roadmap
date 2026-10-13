@@ -1,0 +1,28 @@
+id: D028
+title: "Say how to change when the server's nightly clean-up runs"
+status: ready
+epic: E04
+milestone: v2.1
+abstract: >-
+  The server's nightly clean-up (04:00 by default) can be moved by a setting,
+  but its environment variable, KEEPCLONE_SYNC_MAINTENANCECRON, is not in the
+  backend's README, where an operator looks, and Docker Compose does not pass
+  it to the server. The one place that names it is the core's live-test
+  notes, which work around Compose with a second compose file.
+components:
+  - backend
+  - core
+depends_on: []
+impact: 2
+confidence: 8
+ease: 8
+ICE: 128
+evidence_confidence: 9
+consistency: 6
+created: 2026-09-26
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded at d4d93c9b and both open questions closed, but by defaults the
+  maintainer has not read (30-plan.md, Open to veto: Compose passes the
+  variable, only the clean-up's schedule, the spelling); reading that list
+  raises it.
