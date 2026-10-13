@@ -2,8 +2,8 @@
 
 ## Commit
 
-`d2707d78` on `test/T096-smooth-typing-while-offline-edits-go-out`,
-on top of `d7080225`. Committed by the executor under the lead's
+`cac8f57f` on `test/T096-smooth-typing-while-offline-edits-go-out`,
+on top of `fee46e69`. Committed by the executor under the lead's
 permission; the store is the lead's to commit.
 
 ```text
@@ -58,8 +58,8 @@ the file's remainder as `B232`, no milestone.
 
 | Criterion | Evidence | Shown |
 | --- | --- | --- |
-| 500 owed notes: no step's own work > 16.7 ms, release, host, in memory; the file figure recorded with its cause; every note on the server and compacted by the end | `what_a_command_waits_behind_a_push_of_owed_notes`, below; `record_steps.rs` and `application_record.rs` tests below | **Met under V14**: in memory longest 11 ms (load 2.5), 13 ms after the rebase (load 8). On a file 31 / 35 ms, the excess SQLite's checkpoint, `B232`. Before: 305 ms. Every note on the server once, compaction finished: tests below |
-| Bridge: slowest keystroke while 500 owed notes are pushed, recorded with its cause | `tool/measure`, three runs, below | **Met under V14**: median of three 30 ms (load 4-7), 36.5 ms after the rebase (load 8-9); the excess over a frame is the notes file's checkpoint, `B232`. Before: 390 ms |
+| 500 owed notes: no step's own work > 16.7 ms, release, host, in memory; the file figure recorded with its cause; every note on the server and compacted by the end | `what_a_command_waits_behind_a_push_of_owed_notes`, below; `record_steps.rs` and `application_record.rs` tests below | **Met under V14**: at the tip, in memory longest 11.2 ms (load 6.3); on a file 28 ms, the excess SQLite's checkpoint, `B232`. Base, same arrangement (the reviewer's run): file 546 ms, memory 341 ms. Every note on the server once, compaction finished: tests below |
+| Bridge: slowest keystroke while 500 owed notes are pushed, recorded with its cause | `tool/measure`, three runs, below | **Met under V14**: at the tip, median of three 34 ms (load 3-4); the excess over a frame is the notes file's checkpoint, `B232` (the reviewer's probe with the checkpoint off: 13 ms). Base: 390 ms |
 | A keystroke while sealing is answered before the next piece; edited before its piece goes out with the edit; after its piece goes out as packed, the edit next pass | `application_record.rs`: `a_keystroke_while_a_pieces_turn_is_held_is_answered_and_the_piece_waits`, `a_note_edited_between_two_pieces_before_its_own_goes_out_with_the_edit`, `a_note_edited_after_its_piece_goes_out_as_packed_and_the_edit_next`, `the_open_note_typed_into_between_two_pieces_goes_out_in_this_pass` | pass; each turned red by a mutation (below) |
 | A pass whose seal and compaction fit one piece takes the same steps | `record_steps.rs`: `a_sync_whose_seal_and_compaction_each_fit_a_piece_takes_no_continue` (10 records: steps Start, Answer, Answer; calls pull then push) | pass; red with a piece of 9 |
 | pass.rs step list and sync.md say how 8 and 12 are bounded; application-api.md figures, the slowest-keystroke sentence, what still grows | pass.rs module doc; sync.md "The pass" table and "A step may also end with no call"; application-api.md figures, "What is left over a frame is the write-ahead log, not the pass", "What still grows with the backlog" | done |
@@ -69,21 +69,25 @@ the file's remainder as `B232`, no milestone.
 
 ```yaml
 core, 500 owed notes, one open, release, median of 3, ms:
-  before (c5a6880a, one step):   whole 542, longest 305 (the ack and
-                                 the whole compaction), the seal 229
-  after, on a file (load 2.5):   whole 646, longest 31, steps 101;
-    seal piece 19, step sending the push 7.6, ack's step 31,
-    compaction piece 27
-  after, in memory (load 2.5):   longest 11; seal piece 4.6, sending
-    6.9, ack's step 11, compaction piece 8.2
-  after the rebase (load 8.2):   file longest 35, memory 13
-  1,000 notes (printed only):    file longest 31-48, memory 16-17
+  base, the tip's arrangement (the reviewer's run, load 11-12):
+                                 file longest 546 (the push step 373),
+                                 memory 341
+  base, an earlier arrangement (480 notes copies of one row, load 4):
+                                 whole 542, longest 305, the seal 229
+  tip cac8f57f, load 6.3:        file longest 28.1, memory 11.2
+    (a run just before at load 8.8: file 44.8, memory 28.4 — the
+    host's load; the second run is the one cited)
+  at c5a6880a + this change, load 2.5: file whole 646, longest 31,
+    steps 101; seal piece 19, step sending the push 7.6, ack's step
+    31, compaction piece 27; memory longest 11 (seal 4.6, sending 6.9,
+    ack's step 11, compaction 8.2)
+  1,000 notes (printed only):    file longest 31-49, memory 16-18
 bridge, 500 owed notes, release library, own backend:
-  before (application-api.md):   slowest 390 ms, median 2.1
-  after, load 6.6 / 5.5 / 4.5:   slowest 29.8 / 39.7 / 26.9 ms,
-    median 2.3 / 2.2 / 1.6 ms, PassFinished 1741 / 1343 / 1110 ms
-  after the rebase, load 9.5 / 8.8 / 8.0: slowest 37.1 / 36.5 / 34.8,
-    median 3.3 / 1.8 / 3.4 ms, PassFinished 1680 / 1281 / 2253 ms
+  base (application-api.md at c5a6880a): slowest 390 ms, median 2.1
+  tip cac8f57f, load 4.1 / 4.0 / 3.2: slowest 30.0 / 35.1 / 34.1 ms,
+    median 1.8 / 1.8 / 1.7 ms, PassFinished 1527 / 1370 / 1249 ms
+  earlier builds of this change: 29.8 / 39.7 / 26.9 (load 4.5-6.6),
+    37.1 / 36.5 / 34.8 (load 8-9.5)
 ```
 
 ### Mutations (each run, each red, each reverted)
@@ -146,25 +150,32 @@ same values, V11) and `error.rs` (texts said "waiting on a call").
 ```yaml
 cargo fmt --check:                         clean
 cargo clippy --all-targets -D warnings:    clean
-cargo test (no-fail-fast):                 at c5a6880a 1889 passed;
-  after 1904 passed; after the rebase 1911 passed, 0 failed, 62 ignored
+cargo test (no-fail-fast):                 at the tip 1922 passed,
+  0 failed, 62 ignored (at c5a6880a before the change: 1889 passed)
 measurement row, release:                  above
 cargo build --release keepclone-flutter:   ok
-own stack (-p keepclone-t096, 8096/9096):  up, down -v at the end
-tool/measure (three runs, twice):          5 passed each run
+own stack (-p keepclone-t096, 8096/9096):  up with the maintenance
+  compose file sync.md describes, down -v at the end
+tool/measure (three runs):                 5 passed each run
 live_sync, live_convergence, live_account, live_session,
-live_attachments:                          37 passed, after the rebase
-  too; the collected-purge test needs the maintenance compose file
-  sync.md describes, without it it fails waiting (environment)
+live_attachments:                          37 passed at the tip, with
+  the maintenance compose file. The collected-purge case
+  (live_convergence's a_rejoin_after_a_collected_purge_forgets_it_and_keeps_the_edit)
+  needs it: on a stack started as backend/README.md says it fails on
+  its wait, 36 passed + that one (the reviewer's count; D028 makes it
+  a documented setting)
 ```
 
 ## Documentation
 
 - `core/doc/architecture/sync.md`: steps 8 and 12; "A step may also
-  end with no call" (pieces, V6, V7, what stays one step).
+  end with no call" (pieces, V6, V7, what stays one step and why, the
+  fold's reason V9's).
 - `core/doc/architecture/application-api.md`: the record pass's
-  steps, the new figures, the write-ahead log paragraph, what still
-  grows; the calls paragraph names the continue.
+  steps, the current figures (file and memory, the bridge), the
+  write-ahead log paragraph, what still grows; the calls paragraph
+  names the continue. No before/after framing there; the comparison is
+  here.
 - `core/doc/architecture/bindings.md`: the continue's arrival queues
   behind keystrokes.
 - `doc/toolbox.md`: the measurement row.
