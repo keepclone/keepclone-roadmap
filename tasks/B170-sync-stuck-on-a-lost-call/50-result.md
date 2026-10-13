@@ -2,7 +2,7 @@
 
 ## Commit
 
-`bee4b3e7` on `fix/B170-sync-stuck-on-a-lost-call`, cut from `d7080225`
+`fee46e69` on `fix/B170-sync-stuck-on-a-lost-call`, cut from `d7080225`
 (committed under the lead's permission; the store is the lead's to
 commit).
 
@@ -71,8 +71,22 @@ passed on by the lead.
     a_transfer_whose_upload_is_lost_ends_refused_and_the_next_sends_it
     (refused, next_transfer_at named, the next transfer uploads 1 and
     the server holds the blob).
+  session: tests/session.rs
+    a_lost_call_ends_its_pass_and_answers_its_parked_command_refused,
+    over device.session() (enrolled, opened): the link the app goes
+    through (actor -> Session::call_lost -> Application::call_lost). A
+    SyncPass's page and a parked Devices, both taken and reported lost:
+    the pass ends Refused Internal, the list is answered Refused
+    Internal through take_answers.
   mutations: record routing off in call_lost -> 3 record tests fail;
-    transfer routing off -> the transfer test fails.
+    transfer routing off -> the transfer test fails; Session::call_lost's
+    Held::Open arm returning Vec::new() without the call (the
+    reviewer's) -> the session test fails (no events).
+  a call whose drop panics too: actor.rs
+    a_call_whose_drop_panics_still_hands_back_its_answer_or_its_loss
+    (caught driven directly: Some(answer) for one that answered, None
+    for one that panicked). Mutation: the drop moved out of the catch
+    -> the test fails (the panic escapes and the test process aborts).
 2 a parked command whose call panics is answered refused; a lost
   download frees its slot:
   binding: a_parked_command_whose_call_panics_is_refused_and_the_loop_serves_on
@@ -142,10 +156,11 @@ failure recorded for an unknown ticket -> fails.
 core/bindings/flutter/src/actor.rs:
   Envelope::Lost(u64); Served::call_lost; Session's impl; after_a_call
   shared by Arrived and Lost; follow_the_calls posts Lost when caught
-  answers None; caught(call) = catch_unwind per poll, Box::pin (not
-  pin!, which the frb generator cannot parse); module doc; tests: the
-  stand-in's held call can fall over (Release::FallOver), its call_lost,
-  two new tests
+  answers None; caught(call) = catch_unwind per poll, and the call
+  dropped inside a second catch once it resolved or panicked; Box::pin
+  (not pin!, which the frb generator cannot parse); module doc; tests:
+  the stand-in's held call can fall over (Release::FallOver), its
+  call_lost, three new tests
 core/crates/keepclone-core/src/account.rs: AccountError::CallLost
 core/crates/keepclone-core/src/application/calls.rs:
   Application::call_lost; module table line; lost_call's doc
@@ -155,6 +170,7 @@ core/crates/keepclone-core/src/application/session.rs: Session::call_lost
 core/crates/keepclone-core/src/application/pass_log.rs: "lost call" kind
 core/crates/keepclone-core/tests/application_record.rs: 5 tests
 core/crates/keepclone-core/tests/application_transfer.rs: 2 tests
+core/crates/keepclone-core/tests/session.rs: 1 test
 core/doc/architecture/bindings.md: the new section
 core/doc/architecture/application-api.md: one paragraph under "Nor does
   it send any call", linking it
@@ -165,7 +181,7 @@ core/doc/architecture/application-api.md: one paragraph under "Nor does
 ```yaml
 cd core && cargo fmt --check:                       clean
 cd core && cargo clippy --all-targets -- -D warnings: clean
-cd core && cargo test --no-fail-fast:  1905 passed, 0 failed,
+cd core && cargo test --no-fail-fast:  1907 passed, 0 failed,
                                         61 ignored, 107 test binaries
 cairn context core/bindings/flutter/src/actor.rs:   lists the new trap
 cairn arch check:                                    no findings

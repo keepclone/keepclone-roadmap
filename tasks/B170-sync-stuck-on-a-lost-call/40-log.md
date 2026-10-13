@@ -75,3 +75,24 @@ F150 and F151 done:
   `call_lost` reaches no secure store and needs no await, unlike
   `arrived`, which may sign the device out.
 - 2026-10-13 review round 1 at bee4b3e7: exit back, 1 finding (session.rs Session::call_lost, the link the shipped app uses, has no test: a no-op there leaves every test green; fix: one test in tests/session.rs over device.session()), 2 nits (the boxed call dropped outside the catch in actor.rs caught; one history sentence in bindings.md), no RFC; the reviewer ran its own probes (5 mutations, the generator run left the tree clean). The lead folds the nits into round 2.
+
+## Review round 2
+
+- Finding (Session::call_lost untested): added
+  `a_lost_call_ends_its_pass_and_answers_its_parked_command_refused` in
+  tests/session.rs over `device.session()` (`enrolled`, `opened`): a
+  SyncPass's page and a parked Devices, both taken, both reported lost;
+  the pass ends refused Internal, the list is answered refused Internal
+  through `take_answers`. The reviewer's mutation (the `Held::Open` arm
+  returning `Vec::new()` without the call) turns it red. The optional
+  "same ticket after a sign-out raises nothing" case was left out: the
+  ticket is already spent by then, so it could not fail.
+- Nit 1 (drop outside the catch): `caught` now takes the call out of an
+  `Option` once it resolved or panicked and drops it inside a second
+  `catch_unwind`. New test
+  `a_call_whose_drop_panics_still_hands_back_its_answer_or_its_loss`
+  calls `caught` directly with a future that panics on drop; with the
+  drop moved outside the catch it fails (the test process aborts).
+  bindings.md says so in one clause and names the test.
+- Nit 2: "This closes it anyway." removed from bindings.md.
+- Folded into the one commit (`fee46e69`).
