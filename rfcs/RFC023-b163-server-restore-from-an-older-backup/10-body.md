@@ -33,6 +33,15 @@ hold evidence: a position the server handed out that is now above the
 log's end. The log's last number never goes down otherwise, so such a
 position means a restore.
 
+Under every option:
+
+- A device signed in for the first time after the backup is signed out
+  by the restore, since its token is not in the restored database, and
+  must be signed in again.
+- A note deleted forever after the backup comes back once. The
+  restored log names it, and no device keeps the ids it deleted: the
+  delete forgets the record on the device (`apply_tombstone`).
+
 Google Keep has no restore a person sees. What it promises is that a
 note a device holds is not lost; option a with the put-back keeps that
 promise.
@@ -46,12 +55,24 @@ and refuses the call. That device reads the log again from the start
 and puts back a checkpoint of every record it holds. Every other
 device names the old identity on its next call and is refused too, so
 it finds the restore even if the log has grown past its old place in
-the meantime.
+the meantime. Nothing a device holds is lost, queued edits included,
+and nothing is asked on a device signed in before the backup.
+
+The cost that remains under a (and b): every device puts back one
+checkpoint per live record in one push. B230's limit is not measured,
+and its cost per record grows with the records before it, so this is
+not only a very large account. A push that outlasts the 10-second
+bound is sent again whole on every pass; the device's queued edits
+never land, and the person sees "unreachable", which is not true.
+B230 has no milestone. Pictures added after the backup are not put
+back by any option (B231, no milestone either).
 
 Option b needs no server state, but finds the restore only on a device
 whose old place is still above the log's end. The first device's
 put-back is one row per record, which usually passes the second
-device's old place, so the second device misses rows silently.
+device's old place, so the second device misses rows silently. The
+first device puts back the second device's notes it had already
+received; notes of the second device it never received may be lost.
 
 Option c builds nothing and loses every note written between the
 backup and the restore, on every device.
@@ -69,10 +90,13 @@ pictures are left to a follow-up task.
 # Questions for the maintainer beside the option
 
 - **Put back or drop.** After a restore, does a device put back what
-  it holds (recommended: nothing is lost, and a note deleted forever
-  after the backup comes back once), or drop what the restored log
-  does not name, as a device signing in again does today (every note
-  written between the backup and the restore is lost on every device)?
+  it holds (recommended: nothing is lost), or drop what the restored
+  log does not name, as a device signing in again does today (every
+  note written between the backup and the restore is lost on every
+  device)? A note deleted forever after the backup comes back under
+  both. Putting back is better for a note moved to the trash after the
+  backup: it stays in the trash, where dropping brings it back to the
+  list.
 - **Is a restore supported?** Recommended: yes, and the operator
   documentation says what it does to devices. `doc/security.md`
   already tells operators to back up the database and restore the log
@@ -80,8 +104,11 @@ pictures are left to a follow-up task.
 - **A new decision record.** Recommended: a new ADR for the mechanism
   that refines ADR-0012 (what the server stores, and what breaks
   without it) and ADR-0013 (after a restore, a note missing from the
-  log is not a deletion). It is argued with the maintainer before it is
-  written (`doc/adr/00-RULES.md`).
+  log is not a deletion). It should say that any device of an account
+  can make the server replace the identity, and so make every device
+  of that account read the log again and put everything back; the harm
+  stays inside that one account. It is argued with the maintainer
+  before it is written (`doc/adr/00-RULES.md`).
 
 # Reviews
 
