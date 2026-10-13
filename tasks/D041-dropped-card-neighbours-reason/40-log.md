@@ -25,3 +25,4 @@ Widget test mutation: `moveAcross` returning `moveIn(now)` (reading the drop's i
 - Finding 2: the `moveIn` doc names `core/doc/architecture/application-api.md`.
 - Lead-approved addition: `mobile/lib/core/core_notes.dart`, the `moveNote` doc, now says between the two when they ascend, right after the previous when they do not, and names `application-api.md`. It was half-true once out-of-order pairs are sent as seen.
 - Folded into the one commit (`git reset --soft a3fd0a86`, same message): tip ee640e40.
+- 2026-10-13 review round 2 at ee640e40: exit accept, 0 findings, no RFC; the reviewer read every reworded sentence against move_between and move_after and ran the gates (2296 passed).
