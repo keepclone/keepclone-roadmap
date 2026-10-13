@@ -46,3 +46,4 @@ toolbox line numbers:
 - `cd mobile && fvm install` at the current pin printed "already
   installed" and left `git status` clean (no newline added to
   `.fvmrc`); the toolbox row says so.
+- 2026-10-13 review round 1 at d2f45ce4: exit back, 4 findings, all in the table rows the plan added (row 1: the property grep misses the change from hasProperty to a read value and matches a doc comment on newer SDKs; row 8: the version grep misses a test fake that restates an engine rule and a trap that names no version; row 7: git status over mobile/ can never be clean during a bump, narrow to mobile/android/; row 4: the newline clause cannot fail as a check), no RFC; the reviewer ran every check on the pinned SDK and two others. Noticed: toolbox.md:836 "changes nothing" (it rewrites the ignored .fvm/ files).
