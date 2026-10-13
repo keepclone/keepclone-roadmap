@@ -2,10 +2,10 @@
 
 ## Commit
 
-de0d077d on the task branch `fix/B162-deleted-note-returns-on-sign-in`,
-cut from 0119513b, committed by the executor under the lead's permission (the
-lead's brief took over the commit, the status changes and
-`roady task review`; the store is not committed here).
+c92cedc0 on the task branch `fix/B162-deleted-note-returns-on-sign-in`:
+one commit on f35f1335, made by the executor with the lead's permission.
+The lead's brief took over the commit, the status changes and
+`roady task review`; the store is not committed here.
 
 ```text
 fix(sync): keep a note deleted elsewhere from coming back after a rejoin
@@ -16,10 +16,11 @@ another device deleted it for good and its tombstone was collected,
 the rejoined device pushed it again and the server stored it as new:
 the deleted note came back on every device under its old id.
 
-Each push now flags its records before it goes; an answer that says
-either way clears the flag, and a push that made no connection puts
-it back. A rejoin judges a flagged note as it judges a stored one, so
-an unnamed one comes back only as a copy with the notice.
+Each push now flags its records before it goes. An ack clears the
+flag; any other status, or a push that made no connection, puts back
+only the flags that push set. A rejoin judges a flagged note as it
+judges a stored one, so an unnamed one comes back only as a copy with
+the notice.
 
 Closes B162
 ```
@@ -30,10 +31,14 @@ Closes B162
 - `deliver` (`push.rs`) flags every record of a batch in a transaction
   before the push is parked, and remembers which records it newly
   flagged (`Out::Push.flagged`).
-- `push_answered` reads the raw answer (`Heard`): any status but 502/504
-  clears the flags of every record in the batch (an ack does it inside
-  `record_ack`'s transaction); `NotConnected` clears only the ones this
-  push set; no status, a lost body, 502 or 504 leave them.
+- `push_answered` reads the raw answer (`Heard`):
+  - An ack clears the flag of every record in the batch, inside
+    `record_ack`'s transaction. The batch carries each record's queued
+    rows again, and the server answers a replay with its seq.
+  - Any other status except 502 and 504, or `NotConnected`, clears only
+    the flags this push set. A flag an earlier unanswered push left
+    stands, because the answer says nothing about that push.
+  - No status, a lost body, 502 or 504 leave every flag.
 - `Unreachable::NotConnected` is new. The native adapter returns it for
   a reqwest connect error; `stop_or_response` reads it as
   `BeforeHeaders`, so the pass outcome a person sees is unchanged.
@@ -82,10 +87,17 @@ Closes B162
       send) fails it; run with each case first, both fail.
     - rejoin.rs a_push_never_connected_after_an_unanswered_one_leaves_the_note_doubtful
       (mutation M3: NotConnected clears every record's flag fails it)
+    - rejoin.rs a_push_answered_503_after_an_unanswered_one_leaves_the_note_doubtful
+      and a_sign_out_on_the_push_after_an_unanswered_one_leaves_the_note_doubtful:
+      the exit flush pushes without pulling, after an unanswered push,
+      and is answered 503 or 401. Mutation M8 (a status that is not an
+      ack clears every record's flag) fails both on "a row was stored
+      under the purged id".
 5 the docs say which notes a rejoin judges and why:
   evidence: core/doc/architecture/sync.md (the rejoin trap: SD, "A push
     sent without an answer counts as stored", which answer clears the
-    flag, the cost; the tables; step 10), core/doc/architecture/account.md
+    flag: an ack every record's, any other answer only the flags that
+    push set; the cost; the tables; step 10), core/doc/architecture/account.md
     (the rejoin rows and paragraph), doc/architecture/deletion.md
     (Resurrection), doc/architecture/sync-loop.md ("A device that rejoins
     starts the log over", its false sentence restated).
@@ -114,7 +126,7 @@ core/crates/keepclone-sync/src/push.rs: deliver flags; push_answered,
 core/crates/keepclone-sync/src/pass.rs: Out::Push carries flagged
 core/crates/keepclone-sync/src/rejoin.rs: doc names the second kind of note
 core/crates/keepclone-sync/src/blobs.rs: its step-9 test drops the new column too
-core/crates/keepclone-sync/tests/rejoin.rs: seven cases, helpers
+core/crates/keepclone-sync/tests/rejoin.rs: nine cases, helpers
 core/crates/keepclone-sync/tests/request_bounds.rs: two cases, one moved
 core/crates/keepclone-sync/tests/convergence.rs: outcome moved (row 11)
 core/crates/keepclone-sync/tests/server_states.rs: outcome moved (row 11)
@@ -139,10 +151,10 @@ server never accepts.
 ```yaml
 cd core && cargo fmt --check:                           clean
 cd core && cargo clippy --all-targets -- -D warnings:   clean
-cd core && cargo test --no-fail-fast:  1874 passed, 0 failed, 60 ignored
+cd core && cargo test --no-fail-fast:  1880 passed, 0 failed, 60 ignored
 cairn adr check:                                        no findings
-rejoin.rs (new cases create notes under random ids):    20 runs, 19 of 19 each
-new tests: 7 in rejoin.rs, 2 in request_bounds.rs, 1 in storage.rs
+rejoin.rs (new cases create notes under random ids):    20 runs, 21 of 21 each
+new tests: 9 in rejoin.rs, 2 in request_bounds.rs, 1 in storage.rs
 ```
 
 No device step and no live test (veto row 9).
@@ -156,11 +168,9 @@ an answer, which is RFC022's question).
 
 ## Follow-up
 
-- Noticed, not filed: on a full account, `fold_queued_into_checkpoints`
-  deletes a record's queued deltas and seals one checkpoint. If an
-  earlier delta went out unanswered and the checkpoint is then refused
-  `account_full`, that refusal clears the record's flag although the
-  earlier delta may be stored. Needs a full account, a lost answer, a
-  sign-out, a purge and a collection in that order.
-- The sibling without a sign-out (description, "The same root") stays
-  as reported: it needs a wire change.
+- The case without a sign-out (description, "The same root") stays as
+  reported: it needs a wire change.
+
+## Noticed
+
+- On a full account, the fold into one checkpoint drops an unanswered delta's row, and the ack that then refuses the checkpoint `account_full` clears the flag although that delta may be stored. Not filed: the reviewer and the lead agree it is real in code and practically unreachable.
