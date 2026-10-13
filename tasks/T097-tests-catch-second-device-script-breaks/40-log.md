@@ -60,3 +60,4 @@ rename by content, and most of the old file's lines are the steps, so
 `git diff -M` shows `second_device.rs -> second_device/script.rs` and
 `main.rs` as new. The history now follows the steps, which is the part
 worth following; nothing was done to change it.
+- 2026-10-13 review round 1 at d7080225: exit accept, 0 findings, no RFC; the reviewer ran both mutations and the gates itself (1896 passed, 0 failed, 61 ignored) and judged the Device alias the simplest shape without a core change. Noticed: the #[path] attribute line over 80 columns, which rustfmt cannot wrap; the result cites line 81 where the unwrap is on 80.
