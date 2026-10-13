@@ -1,17 +1,28 @@
 id: B233
 title: "Keep a damaged labels record from hiding every note on the phone"
 status: backlog
-epic:
+epic: E01
 milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+abstract: >-
+  If the account's labels stored on a phone are damaged so they cannot be
+  read, the notes list shows "Your notes could not be read. Try again." and
+  never draws, no note opens, and every sync fails; Try again never cures it.
+  The person loses access to every note on that phone until its data is
+  cleared, which also loses whatever had not synced yet.
+components:
+  - core
+depends_on:
+  - B186
+impact: 6
+confidence: 6
+ease: 5
+ICE: 180
+evidence_confidence: 6
+consistency: 6
 created: 2026-10-13
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drafted from a read of the labels and devices records' readers at cac8f57f
+  during B186's preparation; nothing was run, and whether B186's shape fits a
+  record found through a pointer is assumed. A failing Application test with
+  the labels row spoiled, and B186's plan as executed, raise it.
