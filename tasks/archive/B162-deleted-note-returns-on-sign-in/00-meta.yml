@@ -1,6 +1,6 @@
 id: B162
 title: "Stop a deleted note coming back when a device signs in again"
-status: review
+status: done
 epic: E01
 milestone: v2.1
 abstract: >-
