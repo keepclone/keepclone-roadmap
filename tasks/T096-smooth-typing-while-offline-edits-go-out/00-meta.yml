@@ -1,6 +1,6 @@
 id: T096
 title: "Keep typing smooth while many offline edits are sent"
-status: backlog
+status: ready
 epic: E04
 milestone: v2.1
 abstract: >-
@@ -17,13 +17,13 @@ depends_on:
   - F151
 impact: 4
 confidence: 6
-ease: 5
-ICE: 120
+ease: 4
+ICE: 96
 evidence_confidence: 7
 consistency: 8
 derives_from:
   - ADR-0038
 created: 2026-09-26
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  The step and the host figure are read in F151's branch and result; the phone figure is an estimate, not measured, and how bounded batches meet the pass's one-batch push and the exit flush is open. A phone measurement (T094's run) and a chosen batch shape raise it.
+  Prepared under a lead at main 0119513b: the shape (seal and compaction in pieces, one push batch), the piece size, the bound, which records a pass seals and what an edit between packing and sending does are grounded in the code, and T094 settles the phone figure; each is a default in the plan's veto table (V1-V13) that the lead has not yet read, and the Goal was narrowed to 500 notes (V10). The lead reading the table, and the measurement confirming the ack's step is under the bound, would make it a 5.
