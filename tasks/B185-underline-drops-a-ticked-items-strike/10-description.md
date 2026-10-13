@@ -35,19 +35,28 @@ So in a ticked item "buy **milk** and _eggs_" with *eggs* underlined,
 every word is struck through but *eggs*. Nothing is lost from the note;
 the item reads as partly ticked.
 
-`B042` (ready) adds the composing underline in `buildTextSpan`, after
-`styleForRun`, with `TextDecoration.combine`, and leaves `styleForRun`
-untouched on purpose (the markup toolbar and the title field read its
-result). This task is the same fix one layer down; whichever of the two
-lands second reads the other's shape.
+`B042` (done) added the composing underline in `buildTextSpan`, after
+`styleForRun`, with `TextDecoration.combine`, and left `styleForRun`
+alone. This task is the same fix one layer down, in `styleForRun`.
 
-## Open questions
+Decided, 2026-10-13 (preparation under a lead, open to veto in the
+plan):
 
-- The markup toolbar reads `styleForRun`'s result to show whether
-  underline is on under the caret. With a combined decoration it has to
-  ask "contains underline", not "is underline"; preparation reads the
-  toolbar's check.
-- How Keep draws a formatted word in a ticked item was not checked.
+- **The markup strip does not read `styleForRun`.** It asks the core
+  which marks are on (`Command.marksOn`, `editor.md`, "The markup
+  strip's marks are the core's answer"), and the title field paints
+  `headlineSmall` itself. `styleForRun` has one caller, the
+  controller's `_runSpans`. So a combined decoration changes no
+  control; the criterion about the strip is dropped, and the doc
+  comment on `styleForRun` that names the strip and the title as its
+  readers is corrected with the fix.
+- **The look follows Keep: the whole ticked item is struck, and its
+  formatting is kept.** Keep strikes and greys a ticked item's whole
+  text. Its editor is Android's own text, where a strikethrough and an
+  underline are separate spans and both are drawn on the same
+  characters. Whether Keep lets a list item carry an underline or a
+  heading was not checked on a device; this app does (the strip acts
+  on a checklist row, `F114` V11), so the strike has to cover them.
 
 ## Widened, 2026-09-27
 
@@ -90,18 +99,16 @@ carries, a heading line included.
 - A run in a ticked item carries both the row's `lineThrough` and its
   own underline (`TextDecoration.combine`); an unticked item's
   underlined run carries the underline alone, as now.
-- The markup toolbar still shows underline as on for an underlined
-  word in a ticked item, and off for a plain one.
 - A run with a heading in a ticked item carries the row's
   `lineThrough`; the heading's size and weight are unchanged.
-- Widget tests for a ticked item with an underlined run and with a
-  heading run, asserting the decorations on each span; one of them
-  composes a region that ends before the text's end and asserts the
-  underline stops there.
-- The doc comment on `_underlined` and `editor.md`'s composing trap
-  no longer say a heading or an underline-marked run drops the base's
-  decoration.
-- `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean.
+- A ticked item's characters are all drawn struck through while the
+  keyboard composes a word in it, an underlined word or a heading
+  line included, and the composing underline stops at the region's
+  end when the region ends before the item's text does.
+- The doc comments on `_underlined` and `styleForRun` and
+  `editor.md`'s composing trap say what is true after the change: a
+  run keeps the base's decoration, whatever marks or heading it
+  carries.
 
 # Evidence
 
@@ -115,3 +122,8 @@ carries, a heading line included.
   end) and `40-log.md` (the mutation "region end +1"), 2026-09-27;
   `note_body_controller.dart:146-149` and `:201-215`,
   `mobile/doc/architecture/editor.md:330`, at 5bd312a6
+- `styleForRun`'s only caller is `_runSpans` (`grep -rn styleForRun
+  mobile/lib`); the strip's marks come from `OpenNoteEditor.markIsOn`
+  over `Command.marksOn`; the pinned Flutter's `typography.dart` gives
+  every theme text style `decoration: TextDecoration.none`; at
+  fee46e69, 2026-10-13

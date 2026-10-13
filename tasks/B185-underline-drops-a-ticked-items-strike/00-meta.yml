@@ -1,6 +1,6 @@
 id: B185
 title: "Keep the strikethrough on an underlined word or a heading in a ticked item"
-status: backlog
+status: ready
 epic: E10
 milestone: v2.1
 abstract: >-
@@ -10,12 +10,12 @@ components:
 depends_on: []
 impact: 3
 confidence: 8
-ease: 7
-ICE: 168
-evidence_confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 9
 consistency: 8
 created: 2026-09-27
-updated: 2026-09-27
-ai_confidence: 3
+updated: 2026-10-13
+ai_confidence: 4
 ai_confidence_reason: >-
-  Read at the line in B042's preparation and review (note_body_controller.dart styleForRun, checklist_row.dart at ff4cfbc8 and 5bd312a6); widened on 2026-09-27 to the heading case, which caps it at 3; not seen on a device and not put to the maintainer, and how Keep draws a formatted word or a heading in a ticked item was not checked. A device frame raises it.
+  Grounded at fee46e69: styleForRun has one caller, the markup strip asks the core, and the theme's text styles carry decoration none, so the fix is one function. Prepared under a lead: the look (whole item struck, formatting kept, per Keep) and the frame are defaults open to veto (V1-V6), and whether Keep lets a list item carry an underline or a heading was not checked on a device. The maintainer reading the veto table raises it.
