@@ -77,3 +77,4 @@ became `adaf18e6`. Format (0 changed), analyze (no issues), the full
 suite (+2287) and `cairn arch check` (no findings) ran again. The
 frames' directory was renamed to the new tip, not redrawn: the code
 and the tests are unchanged.
+- 2026-10-13 review round 1 at adaf18e6: exit accept, 0 findings, 3 nits (two comment wordings in note_body_controller.dart: "Null where the base has none" reads as TextDecoration.none; the heading brings more than "only its size, weight and spacing"; the fourth ticked row is cut off in the frames), no RFC; the reviewer ran the base check and three mutations. The lead folds the two comment nits into round 2.
