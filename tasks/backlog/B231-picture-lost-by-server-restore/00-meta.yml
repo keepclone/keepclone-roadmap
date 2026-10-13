@@ -1,0 +1,17 @@
+id: B231
+title: "Let a picture added after a server backup be found again after a restore"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-10-13
+ai_confidence:
+ai_confidence_reason:
