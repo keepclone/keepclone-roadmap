@@ -1,0 +1,13 @@
+id: RFC023
+title: "After the server is restored from an older backup, which side detects it, and over what wire change?"
+why:
+signals: []
+state: draft
+tasks: []
+blocks: []
+related: []
+options: []
+recommendation:
+reviewers: []
+answer:
+becomes_artifact: []
