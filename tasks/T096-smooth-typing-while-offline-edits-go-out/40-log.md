@@ -85,3 +85,4 @@ milestone). Recorded as V14 in the plan, open to the maintainer's
 veto; the Goal and the two measured criteria in the description
 reworded to match. The lead's decision, not the executor's. No code
 changed for it.
+- 2026-10-13 review round 1 at d2707d78: exit back, 1 finding (sync.md:297-300 gives the full account's fold a false reason for sealing in one step; it runs inside an ordinary sync's step and seals every queued record; the true reason is V9's: full account only, at most once a minute, still grows), 4 nits (a missing full stop in calls.rs:14; a missing blank line in seal.rs:120; application-api.md's "before" row narrates history and was measured with another arrangement; the result's live count), no RFC; the reviewer ran its own probes (9 mutations, both measurements, a checkpoint-off probe confirming V14's cause: slowest keystroke 13 ms with the checkpoint off). The lead folds the nits into round 2.
