@@ -3,7 +3,8 @@
 ## Commit
 
 Committed on `doc/D038-list-what-a-flutter-upgrade-rechecks` as
-d2f45ce4, on base cac8f57f, with the permission the lead passed on:
+e30998e2, one commit on base 4a0acbfe, with the permission the lead
+passed on:
 
 ```text
 doc(mobile): say what a bump of the flutter pin has to re-check
@@ -40,13 +41,15 @@ index row in `mobile/doc/architecture.md` names the list.
 
 1. **The place naming the pin names what a bump re-checks, each by a
    link and a check.** Shown.
-   - `git grep -n -e 'disable-abi-filtering"' -e 'val minSdkVersion:'
-     -e 'environment: sdk' <rev> -- mobile/doc/architecture/android-build.md`
-     prints three table rows at HEAD (:78, :79, :80) and nothing at
-     cac8f57f.
+   - `git grep -n -c -e 'PROP_DISABLE_ABI_FILTERING' -e 'val
+     minSdkVersion:' -e 'environment: sdk' HEAD 4a0acbfe --
+     mobile/doc/architecture/android-build.md` counts 3 at HEAD (the
+     table rows :78, :79, :80) and prints nothing for 4a0acbfe.
    - Row :78 links the `abiFilters` trap by anchor; its check is the
-     grep (early warning) and the release row's `unzip -Z1 … 'lib/*'`
-     listing (proof). Row :79 links `doc/prototype.md` and names the
+     grep (early warning: the constant and the line reading it; a reader
+     other than `hasProperty` changes the trap's sentence about `false`)
+     and the release row's `unzip -Z1 … 'lib/*'` listing (proof).
+     Row :79 links `doc/prototype.md` and names the
      `minSdk` trap below it on the same page, unlinked (log, "Choices");
      check `grep -rn 'val minSdkVersion:' …`. Row :80 links the
      bindings page's three-sides trap by anchor and names the
@@ -55,23 +58,34 @@ index row in `mobile/doc/architecture.md` names the list.
    - Each grep the list names, run at the current pin, answers today:
 
      ```text
-     grep -rn '"disable-abi-filtering"' <sdk>/packages/flutter_tools/gradle/src/
-       FlutterPluginUtils.kt:39: internal const val PROP_DISABLE_ABI_FILTERING = "disable-abi-filtering"
-     grep -rn 'val minSdkVersion:' / 'val ndkVersion:' (one call, -e each)
+     grep -rn 'PROP_DISABLE_ABI_FILTERING' <sdk>/packages/flutter_tools/gradle/src/main/
+       FlutterPluginUtils.kt:39:  internal const val PROP_DISABLE_ABI_FILTERING = "disable-abi-filtering"
+       FlutterPluginUtils.kt:209: internal fun shouldProjectDisableAbiFiltering(project: Project): Boolean = project.hasProperty(PROP_DISABLE_ABI_FILTERING)
+     grep -rn -e 'val minSdkVersion:' -e 'val ndkVersion:' <sdk>/…/gradle/src/main/
        FlutterExtension.kt:26: val minSdkVersion: Int = <the floor>
        FlutterExtension.kt:42: val ndkVersion: String = "<the NDK>"
-     grep -rn -e "Warning: Flutter support for your project's"
-             -e "Error: Your project's" <sdk>/…/gradle/src/
-       DependencyVersionChecker.kt:192 and :204 (main), and two lines
-       in src/test/ DependencyVersionCheckerTest.kt
-     grep -rFln '<the current pin>' doc mobile/doc core/doc
-       doc/design-notes/2026-09-20-working-over-the-bridge.md
-       mobile/doc/architecture/android-build.md
-       mobile/doc/architecture/notes-list.md
-       mobile/doc/architecture/editor.md
-       mobile/doc/architecture/auth.md
+     git status --short mobile/android/     (row 7, at rest)
+       prints nothing
+     git grep -lF -e '<the current pin>' -e 'pinned SDK' -e 'pinned Flutter'
+         -- ':!doc/design-notes' ':!frontend'
+       .vscode/settings.json
        core/doc/architecture/bindings.md
+       mobile/.fvmrc
+       mobile/doc/architecture/android-build.md
+       mobile/doc/architecture/auth.md
+       mobile/doc/architecture/editor.md
+       mobile/doc/architecture/notes-list.md
+       mobile/doc/slices/app/app.md
+       mobile/test/auth/largest_font_sideways_test.dart
+       mobile/test/notes/editor/note_editor_screen_test.dart
      ```
+
+     Row 7's two strings, for the record, are Flutter's own:
+     `grep` over `<sdk>/…/gradle/src/main/` finds them at
+     `DependencyVersionChecker.kt:192` and `:204`. The same row-1 grep
+     on a later SDK installed beside the pin prints a `findProperty(…)
+     ?.toString()?.toBoolean() ?: false` reader, which is the change the
+     row now names.
 
      (`<sdk>` is `~/fvm/versions/<the pin>`; the numbers are left
      out here only to keep this file in step with the doc's rule.)
@@ -80,14 +94,14 @@ index row in `mobile/doc/architecture.md` names the list.
    `traps  A bump of the Flutter pin builds clean and can still break
    the app` and `read next  mobile/doc/architecture/android-build.md#a-bump-of-the-flutter-pin-builds-clean-and-can-still-break-the-app`.
 3. **The list writes no Flutter, Dart or NDK version number.** Shown.
-   Over the diff against cac8f57f, added lines matching a dotted number
+   Over the diff against 4a0acbfe, added lines matching a dotted number
    (`^\+.*[0-9]+\.[0-9]+`): one, the pin table's `flutter:` line, whose
    number was already there (veto 5) and gained only the pointer.
    Added lines matching a two-digit number `2x`/`3x` (an API level):
    none.
 4. **Only android-build.md, its index row and a new toolbox row
-   change.** Shown. `git diff --stat cac8f57f HEAD`: `doc/toolbox.md`
-   (+18, the new row alone), `mobile/doc/architecture.md` (one line),
+   change.** Shown. `git diff --stat 4a0acbfe HEAD`: `doc/toolbox.md`
+   (+19, the new row alone), `mobile/doc/architecture.md` (one line),
    `mobile/doc/architecture/android-build.md` (+37 −1).
 
 ## Changes
@@ -100,8 +114,9 @@ mobile/doc/architecture.md:
   the android-build.md index row names the list
 doc/toolbox.md:
   new row `cd mobile && fvm install`, before `fvm flutter pub get`:
-  what it fetches, that it is a no-op when the version is there, and
-  the order of a bump (hand edit, this row, the list)
+  what it fetches, that it touches only fvm's ignored files under
+  mobile/.fvm/ and no tracked file, and the order of a bump (hand
+  edit, this row, the list)
 ```
 
 ## Tests
@@ -115,6 +130,8 @@ cd mobile && fvm install:  "SDK Version : <pin> is already installed",
                            "Project now uses Flutter SDK"; git status
                            clean afterwards
 pre-commit hook:           three "no findings" lines
+rebase onto 4a0acbfe:      no conflict
+all four rerun at e30998e2: same answers; context prints the trap
 not run:                   no APK, no cargo ndk, no fvm flutter gates
                            (veto 9; no code changed)
 ```

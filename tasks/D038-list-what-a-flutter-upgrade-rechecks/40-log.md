@@ -47,3 +47,30 @@ toolbox line numbers:
   installed" and left `git status` clean (no newline added to
   `.fvmrc`); the toolbox row says so.
 - 2026-10-13 review round 1 at d2f45ce4: exit back, 4 findings, all in the table rows the plan added (row 1: the property grep misses the change from hasProperty to a read value and matches a doc comment on newer SDKs; row 8: the version grep misses a test fake that restates an engine rule and a trap that names no version; row 7: git status over mobile/ can never be clean during a bump, narrow to mobile/android/; row 4: the newline clause cannot fail as a check), no RFC; the reviewer ran every check on the pinned SDK and two others. Noticed: toolbox.md:836 "changes nothing" (it rewrites the ignored .fvm/ files).
+
+## Review round 1
+
+All four findings and the Noticed line fixed as the lead's message
+said; the commit is folded onto 4a0acbfe as e30998e2. The rebase had
+no conflict: D028's toolbox edit is in the live-test row, far from the
+new `fvm install` row.
+
+- Row 1: grep `PROP_DISABLE_ABI_FILTERING` over `gradle/src/main/`;
+  prints the constant and its reader (`hasProperty`, :209 on the pin).
+  A later SDK under `~/fvm/versions/` showed the reader as
+  `findProperty(...)?.toString()?.toBoolean() ?: false`, so the row says
+  that when the reader stops asking `hasProperty`, the `abiFilters`
+  trap's sentence about `false` changes in the bump's commit.
+- Rows 2 and 5: their greps moved to `gradle/src/main/` too, so the
+  page's one sentence on where the greps search holds for every row;
+  each prints the same two lines as before.
+- Row 4: the newline clause is now a fact ("committed as the generator
+  leaves it"), not a check.
+- Row 7: `git status --short mobile/android/`; the row says `.fvmrc`
+  and both lockfiles do change and go into the bump's commit.
+- Row 8: the reviewer's `git grep -lF … -- ':!doc/design-notes'
+  ':!frontend'`. It also prints `.vscode/settings.json` and
+  `mobile/.fvmrc`, both of which a bump changes anyway.
+- Toolbox row: "says so and changes nothing" became "rewrites fvm's
+  own files under `mobile/.fvm/`, which are ignored, and no tracked
+  file" (`git check-ignore`: `mobile/.gitignore:48 .fvm/`).
