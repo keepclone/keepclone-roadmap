@@ -1,6 +1,6 @@
 id: B170
 title: "Stop a sync getting stuck when a network call crashes or never ends"
-status: ready
+status: review
 epic: E01
 milestone: v2.1
 abstract: >-
