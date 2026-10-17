@@ -20,7 +20,7 @@ why: >-
 signals:
   - rule-broken
   - users-affected
-state: proposed
+state: accepted
 tasks:
   - B056
 blocks:
@@ -106,4 +106,13 @@ reviewers:
       Checked on Keep: the title is limited to about 999 characters. Pasting more shows a toast ("Titel ist zu lang.") and cuts to the first 999; typing a character past 999 shows the same toast and the character is not added. The 999 characters are fully rendered on the card, as ADR-0031 recorded. Replicate the very same behaviour.
     recorded_by: maintainer
 answer:
+  chosen: d
+  rationale: >-
+    The maintainer checked Keep on a phone. The card does draw the whole
+    title, so ADR-0031 r1 and F054's criterion were right and stay. What
+    keeps a card from growing a column tall is a bound on the title's
+    length in the editor: 999 characters, a toast past it, a paste cut
+    to the first 999. The app replicates that, and B056 is re-scoped to
+    it.
+  date: 2026-10-17
 becomes_artifact: []
