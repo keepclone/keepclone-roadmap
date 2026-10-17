@@ -20,7 +20,7 @@ why: >-
 signals:
   - rule-broken
   - direction
-state: draft
+state: proposed
 tasks:
   - B235
 blocks:
