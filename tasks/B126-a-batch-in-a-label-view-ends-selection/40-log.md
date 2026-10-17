@@ -50,3 +50,4 @@ Notes from the run:
 - `_archiveSelection`'s doc comment lost the sentence about a mixed
   selection's undo taking the whole selection: the undo's ids are
   `applied`, and the selection it would have read has ended.
+- 2026-10-18 lead, review round 1: exit accept (0 findings; one nit: the back test guards nothing on its own, kept as harmless). Gates and five mutations rerun by the reviewer; every check could run. Tip a2fa11cf.
