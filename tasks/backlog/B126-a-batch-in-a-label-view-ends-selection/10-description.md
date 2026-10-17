@@ -6,8 +6,8 @@ After Archive or Unarchive on selected notes in a label's view,
 selection mode stays on with every note still selected: the notes stay
 in that view, moving between its sections, and the app ends selection
 only when the selected notes leave the view. Where the notes leave, the
-same action ends selection mode, as Keep does on its main list; whether
-Keep's label view does too is unchecked.
+same action ends selection mode, as Keep does on its main list and, the
+maintainer checked, in its label view too.
 
 # Context
 
@@ -36,8 +36,11 @@ the core:
 ```
 
 Google Keep ends selection mode after a batch action on the main list
-(the notes leave, as here). Whether its label view, which also holds
-archived notes, ends it after Archive is unverified.
+(the notes leave, as here) and in a label's view as well: checked by
+the maintainer on a phone (RFC019, 2026-10-17). Archive moves the note
+to the view's Archive section and ends the selection; Unarchive does
+the same; a toast with an Undo button follows both, which this app
+already shows (`_archiveSelection`, `_offerUndo`).
 
 Pin and colour already keep the selection in every view, because
 their notes never leave; `_colourSelection` keeps the sheet open over
@@ -52,31 +55,22 @@ clean run must not undo `B057`'s answers. Neither waits on the other.
 
 Decided, each a default open to veto (`30-plan.md`, "Open to veto"):
 
-- Keep's label view after Archive: planned on the likely answer, that
-  the mode ends. Only the maintainer can check it, on a phone (below).
+- Keep's label view after Archive: the mode ends. Checked by the
+  maintainer (RFC019); the plan was written for this answer.
 - Scope: Archive and Unarchive only. Pin and colour keep the selection,
   as now, and a test pins that.
 - A partly refused run keeps holding the refused notes, as now.
 - A selection the person changed while the run was out stands, as
   `B057` decided for every run.
 
-## The Keep check (the maintainer, on a phone, one minute)
+## The Keep check, answered
 
-```yaml
-do:
-  - in Google Keep, give two notes one label; archive one of them
-  - open that label from the drawer
-  - long-press the live note, then menu (three dots) -> Archive
-look at: the top bar right after the tap
-outcomes:
-  ends:  the bar shows the label's name again, nothing selected.
-         The plan is written for this one.
-  stays: the bar still counts a selected note. Then the Goal flips:
-         no code change, one test that pins the selection staying,
-         and the docs keep their sentence.
-also, while there (feeds another task, not this one):
-  - select the archived note and tap the pin: does the mode end?
-```
+Run by the maintainer on a phone, 2026-10-17 (RFC019): in a label view,
+selecting a note and archiving it moves it to the Archive section and
+ends the selection. Same for unarchive. In both cases a toast with an
+Undo button is shown ("Notiz archiviert", "Notiz wieder aktiviert").
+Whether the mode ends after pin was not looked at; that question still
+feeds another task, not this one.
 
 # Goal
 

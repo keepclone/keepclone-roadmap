@@ -12,7 +12,7 @@ and does not take B126. This task changes the batch path in
 
 | # | Default taken | Rejected alternative, and why |
 |---|---|---|
-| V1 | **Plan for Keep ending the mode** after Archive in a label view. Keep ends selection mode after Archive on its main list, and its action bar closes after an action generally. The check is written in `10-description.md` ("The Keep check"); the maintainer runs it before execution. | Plan for "stays": against what Keep does everywhere it has been seen. If the check says "stays", the task becomes one test pinning today's behaviour, and this plan is replaced. |
+| V1 | **Plan for Keep ending the mode** after Archive in a label view. Keep ends selection mode after Archive on its main list, and its action bar closes after an action generally. The maintainer ran the check (RFC019, 2026-10-17): the mode ends, after Archive and after Unarchive. | Plan for "stays": against what Keep does everywhere it has been seen, and now against what it was seen to do here. |
 | V2 | **Archive and Unarchive only.** Pin and colour keep the selection, as now; a test pins each. The colour sheet stays open over the selection on purpose. | End the mode after pin and colour too: Keep's behaviour there is unchecked, and it would change the main list as well, a wider scope than the finding. The Keep check's second look feeds a separate task if Keep ends it after pin. |
 | V3 | **A mixed selection's clean run ends the whole mode**: the notes the press did not change (archived notes under Archive) are deselected too. | Keep them selected: the person pressed Archive for the selection as a whole, and Keep's action bar closes after an action rather than narrowing. |
 | V4 | **One rule in every view, not a label-view branch.** After a clean Archive or Unarchive the selection holds exactly the refused notes, which is none, so the mode ends. In Notes and Archive the notes leave the view and the redraw's prune already empties the selection; the explicit end does the same there first or second. | A branch on `_showing.isLabel`: a view test for a rule that holds everywhere, and the mode's end would still hang on the prune in two views and on a call in the third. |
@@ -20,8 +20,8 @@ and does not take B126. This task changes the batch path in
 | V6 | **`depends_on: T061`.** Both change `_run` and `_archiveSelection`; the tests assert the command T061 introduces. | Write it against main: the batch path it names is deleted by T061. |
 | V7 | **Trash keeps ending the mode through the prune.** Its notes leave every view, a label's included. | Make trash explicit too: no behaviour changes, and it widens the diff. |
 
-One question carries a signal and is reported to the lead, not decided
-here: the Keep check's two outcomes lead to different work (V1).
+The one question with a signal, the Keep check's outcome (V1), went to
+the maintainer as RFC019 and is answered: the mode ends.
 
 ## Analysis
 
@@ -99,8 +99,8 @@ mobile/doc/architecture/notes-list.md:
 
 ## Task Checklist
 
-0. The maintainer's Keep check (`10-description.md`) has an answer. If
-   it is "stays", stop: this plan does not apply.
+0. The Keep check is answered "ends" (`10-description.md`, RFC019);
+   this plan applies.
 1. Check the assumptions below against the tree T061 left.
 2. Write the tests for claims 1-3 and see them fail.
 3. Change `_run` and `_archiveSelection`; claims 1-3 pass.
@@ -183,5 +183,4 @@ assumptions about the tree after T061:
 - T061 reshapes _run more than its plan says (for example the hold
   moves out of it); then the rule goes where the outcome and
   changesByPerson are read, and the log says so
-- the Keep check answers "stays" (V1): the plan is replaced, not bent
 ```
