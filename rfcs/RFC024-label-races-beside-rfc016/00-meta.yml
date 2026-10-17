@@ -83,7 +83,11 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    option: a
+    date: 2026-10-18
+    comment: |
+      Under a every row keeps each action the person did not undo themselves, no deleted label comes back unasked, and the label always ends where a person can see and restore it; only which of two typed names survives a rename race follows the later sync, as in Keep. b leaves row 5, and possibly row 4, able to undo another phone's delete; row 8 assumes a rename of a label in the trash, which Android does not offer, though the reachable case (plan A2) ends the same.
   - perspective: maintainer
     kind: human
     role: required

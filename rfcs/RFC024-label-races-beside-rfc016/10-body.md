@@ -134,3 +134,62 @@ Verdict: accept, option a. The two-value argument holds and the table
 follows from the rule; a is one rule in one function where b is the
 same mechanism with a narrowing condition. The RFC should say the name
 still follows the later sync in rename races.
+
+### user (agent) 2026-10-18
+
+1. Under a, row by row, for a person who did both things on two
+   phones before either synced:
+   - Rows 1 and 2 (rename on one, Delete on the other): "chores"
+     under Deleted labels on both, as RFC016 decided.
+   - Row 3 (two renames): the name typed on the phone that synced
+     second, on both. Unchanged under both options.
+   - Row 4 (rename then Delete on one, rename on the other): the
+     label ends under Deleted labels on both, every order. Its name
+     is the one typed on the phone that synced second ("chores" or
+     "tasks"), as in row 3. Today, when the phone that renamed to
+     "tasks" syncs second, the label comes back active as "tasks": a
+     delete undone. b says "every other race keeps today's outcome",
+     and does not say whether its special case covers this row.
+   - Row 5 (Delete then restore on one, Delete on the other): under
+     Deleted labels on both. The first phone changed its mind and put
+     things back as they were; the other phone's delete is the only
+     change left, so it stands. Under b the outcome is left to
+     today's merge, where the label can end active.
+   - Rows 6 and 7 (one phone's own rename-then-delete, or restore,
+     while the other phone renamed a different label): what the person
+     did stays. This is today's behaviour; a keeps it, where the
+     two-value rule would have undone it silently.
+   - Row 8 (restore on one, rename on the other): active, as "tasks",
+     on both. Both actions survive. The row assumes the other phone
+     renamed a label already in the trash, which the Android labels
+     screen does not offer; the reachable case is A2 in B235's plan
+     (the other phone renamed before it saw the delete), and it ends
+     the same.
+   Under both options the phone whose change lost is told only that
+   the list moved; nothing says what was dropped (out of scope, as in
+   RFC016).
+2. No note, edit, picture or note order changes under either option:
+   these races touch the label entry only, and a trash or restore
+   leaves the label on its notes. Under a no deleted label comes back
+   unasked. Under b, row 5 can end active, bringing back a label the
+   other phone deleted (the RFC says the peer numbers decide it), and
+   row 4 may do the same in one sync order (see 1).
+3. Yes. Under a the label sits either in the drawer or under Deleted
+   labels with a name the person typed, and one tap restores it with
+   its chips. Nothing fails, so no error message is due.
+4. a asks the person to learn nothing new: the same steps end the
+   same way on any pair of phones. The one thing still tied to sync
+   order is which of two typed names survives a rename race, as in
+   Keep. b leaves two races where the outcome differs between pairs of
+   phones for a reason the person cannot see.
+5. Keep has no label trash: deleting a label removes it from every
+   note at once, and two renames end on the later one (from memory,
+   unverified). a matches that in effect: a delete is never undone by
+   a rename on another device, and the later rename wins. It differs
+   in that the deleted label can be restored, under a name the person
+   typed, which a person would want.
+
+Verdict: accept, option a. In every row a keeps each action the person
+took that was not undone by their own later step, and no deleted label
+comes back unasked; b leaves row 5, and possibly row 4, able to undo
+a delete.
