@@ -16,7 +16,7 @@ why: >-
 signals:
   - users-affected
   - direction
-state: proposed
+state: accepted
 tasks:
   - B126
 blocks:
@@ -80,4 +80,11 @@ reviewers:
       Checked on Keep: in a label view, selecting a note and archiving it moves it to the Archive section and ends the selection. Same for unarchive. In both cases a toast is shown ("Notiz archiviert", "Notiz wieder aktiviert") with an Undo button.
     recorded_by: maintainer
 answer:
+  chosen: a
+  rationale: >-
+    The maintainer ran the check on Keep. Archive in a label view moves
+    the note to the Archive section and ends the selection; unarchive
+    does the same. A toast with an Undo button follows both. So B126
+    runs as planned, after T061, and the outcome goes into its Context.
+  date: 2026-10-17
 becomes_artifact: []
