@@ -33,6 +33,7 @@ related:
   - P001
   - B213
   - B211
+  - B204
 options:
   - key: a
     summary: >-
@@ -88,7 +89,66 @@ options:
       ADR revisions, and a fallback for Android below 14.
       The data-sync service type is capped at 6 hours a day on
       Android 15 and may be deprecated by Google.
-recommendation: c
+    why_not: >-
+      The hold is Android's. iOS has no way to keep a process and its
+      network alive for minutes, so c has no iOS shape and the core
+      rule it adds serves one platform.
+  - key: d
+    summary: >-
+      The core orders, the shell transfers (Background, "The shape d and
+      e take"), with the shell's part written by hand per platform: a
+      Kotlin user-initiated data transfer job on Android 14 and later
+      and a data-sync foreground service below, a Swift background
+      URLSession on iOS, fetch while the tab is open on the web with the
+      browser's leave dialog. The shell keeps its own order queue across
+      a kill, and a sign-out empties it, file copies and token included,
+      through the port.
+    gains: >-
+      No dependency. Every byte of platform code is ours, including
+      where the token and the file copies sit and how long they live.
+      The picture reaches the other device without the app held open,
+      on Android and on iOS alike, and iOS later adds nothing to the
+      core.
+    costs: >-
+      Picture upload HTTP moves from the core's Http port to a shell
+      port, foreground included. Three platform halves to write and
+      keep, the "written twice" P001 wants rare; each needs its own
+      device check, and nothing of it runs on the host. Restart after a
+      kill, the queue and its sweep at sign-out are ours to get right.
+      An install-time Android permission and the OS's notification, as
+      under c. Swiping the app away kills the transfer on both phones.
+    why_not: >-
+      Three platform halves by hand where one package covers both
+      phones; the queue, the restart and the retries are solved
+      problems.
+  - key: e
+    summary: >-
+      The core orders, the shell transfers (Background, "The shape d and
+      e take"), with the shell's part on the background_downloader
+      package: a user-initiated data transfer job on Android 14 and
+      later, WorkManager work below with its automatic resume across
+      the 9-minute cycles, a background URLSession on iOS, its own
+      persistent queue reconciled at app start, a binary PUT with our
+      headers, the notification's text from config. The web shell does
+      not use it. A sign-out cancels every order, deletes the file
+      copies and clears the package's own database, token included,
+      through the port.
+    gains: >-
+      The shell's port shrinks to building an order and relaying the
+      answer. Both phones from one package Immich already runs on iOS.
+      The picture reaches the other device without the app held open,
+      on Android and on iOS alike. Downloads later (B213) on the same
+      package.
+    costs: >-
+      Picture upload HTTP moves from the core's Http port to a shell
+      port, foreground included. A large dependency that owns the HTTP
+      for pictures and keeps each order, device token included, in its
+      own on-disk database, which the sign-out has to clear with the
+      rest. Its 4-hour cap per transfer on iOS; its notification and
+      retry behaviour are what it offers. An install-time Android
+      permission and the OS's notification, as under c. Swiping the app
+      away kills the transfer on both phones, as it does for Immich.
+recommendation: e
 reviewers:
   - perspective: engineering
     kind: agent
@@ -113,6 +173,18 @@ reviewers:
     date: 2026-10-09
     comment: |
       c now keeps every answer to an upload in the core (P001) and holds its complexity in the shell's hold and one core rule, with no new package and no second path. Two text errors: B167's kept call sends only the upload already out and then cancels the pass, so c needs a core change that lets a held pass send every owed upload; and the Discussion still lists a second upload path as a cost.
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: cost
+    kind: agent
+    role: optional
+    verdict: pending
   - perspective: maintainer
     kind: human
     role: required

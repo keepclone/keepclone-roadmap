@@ -42,31 +42,129 @@ deletions, not uploads. ADR-0014 section 7 says leaving the foreground
 starts no transfer and waits for none. ADR-0038 rejected handing sync
 to the OS scheduler because ADR-0021 stands.
 
-Option c has one shape here, after the engineering review: the shell
+Option c has one shape, after the first engineering review: the shell
 holds the process and its network while the core's own pass sends, so
-every answer to an upload (507, 413, 410, 400) stays in the core
-(principle P001) and nothing is uploaded twice. The other shape, a job
-that uploads by itself with the sealed bytes and the device token, is
-not offered: it moves those answers out of the core and adds a second
-path to reconcile.
+every answer to an upload (507, 413, 410, 400) stays in the core and
+nothing is uploaded twice.
+
+## What each platform offers once the person has left
+
+The hold c relies on is Android's: a user-initiated data transfer job
+(Android 14 and later) or a data-sync foreground service keeps a
+process running and lifts the background network block, against an
+install-time permission and a notification the OS shows. iOS has no
+hold for minutes: `beginBackgroundTask` gives about 30 seconds, a
+`BGProcessingTask` runs when the OS chooses, and the one way a long
+upload finishes with the app suspended is a background `URLSession`,
+where an OS daemon sends from a file and relaunches the app to hand
+over the status; no permission, no notification. The browser has
+nothing: `fetch` with `keepalive` is capped at 64 KB and the Background
+Fetch API is Chrome-only.
+
+Immich, which has to get photos up reliably from both phones, uses both
+shapes. On Android a WorkManager worker starts a second, headless
+Flutter engine and runs Immich's own Dart upload code; when the person
+has exempted the app from battery optimisation it promotes itself to a
+data-sync foreground service, otherwise it is ordinary work under
+WorkManager's limits. On iOS it hands upload tasks to the
+`background_downloader` package over a background `URLSession`, and its
+own code reads the answer when iOS delivers it
+(`mobile/lib/services/foreground_upload.service.dart`,
+`background_upload.service.dart`,
+`mobile/android/app/src/main/kotlin/app/alextran/immich/background/BackgroundWorker.kt`,
+read 2026-10-17).
+
+## The shape d and e take
+
+The core orders and judges; the shell moves the bytes.
+
+```yaml
+core, the same on every platform:
+  which pictures are owed, in which order, and when to try again
+  the order: the sealed bytes, the PUT address, the device token
+  what 200, 201, 410, 413, 400 and "no answer" mean; the marks shown
+  one new transfer state, handed_out, between owed and answered
+shell, per platform, behind one port (order in, status out):
+  Android 14+   user-initiated data transfer job, its notification
+  Android < 14  WorkManager work or a data-sync service, its notification
+  iOS           background URLSession; no permission, no notification
+  web           fetch while the tab is open; the browser's leave dialog
+                while an upload is out
+```
+
+P001's test (r3) is "would it be the same on every platform?", and what
+it forbids a shell is a rule. Moving bytes is not a rule, and how a
+transfer outlives the person leaving is different on each platform. So
+this shape revises P001 nowhere; it corrects the reading the first
+engineering review and this RFC's earlier text used, that an upload's
+HTTP has to stay in the core. The core's `Http` port
+(`keepclone-sync/src/ports.rs`) stays for records and for everything
+else.
+
+Two facts keep the shape cheap. A blob `PUT` is content-addressed: the
+same bytes a second time answer 200 and write nothing
+(`doc/architecture/wire-contract.md`), so an answer lost between the OS
+and the core costs one repeated upload, not a reconciliation. And
+ADR-0021's header says platform-scheduled background delivery is
+deferred, not rejected; its biometric reason is about the account key,
+which a sealed picture's upload never needs.
+
+One cost both d and e carry that c does not: an OS upload reads a
+file, and the sealed bytes are rows (`core/doc/architecture/attachments.md`,
+"Rows rather than files"). An order writes the bytes to a file beside
+the database, deleted when the answer lands and at sign-out, and the
+shell's queue holds the order, device token included, until then. On
+iOS the daemon may finish an order after the app signed out; if F105's
+best-effort revoke did not reach the server the bytes land on the
+account, which is what the other devices want, and the answer then
+meets a core with no account and is ignored as a stale ticket is today.
 
 # Discussion
 
 What decides it: whether a large picture may demand that the phone is
 held in front for minutes (a, b), or must go up on its own as it does
-in Keep (c). b is the cheaper half of the problem and also answers
-B213; it does not answer the Goal on its own. c is the only option that
-meets the Goal, at the cost of a permission, a notification, the
-shell's hold and one core rule.
+in Keep (c, d, e); and if the latter, whether the core sends while the
+shell holds the process (c, which has no iOS shape) or the shell moves
+the bytes on what each platform offers (d by hand, e on
+`background_downloader`). b is the cheaper half of the problem and also
+answers B213; it does not answer the Goal on its own. c meets the Goal
+on Android only. d and e meet it on both phones and differ in who
+writes and keeps the platform halves, and in a dependency.
 
-If c is chosen, B167's kept call still lands (it is correct, and the
-`away` state it adds to the transfer is where the held process ends
-its wait), B167 is re-scoped to what it built, and the platform job
-is a new task that drafts the ADR-0021 and ADR-0014 revisions, says
-what the notification says and shows on a failure, and names the
-fallback below Android 14. If a or b,
-B167's Goal and acceptance criteria are narrowed by task-update and
-the task lands as built, with the sentence a asks for.
+c's three agent reviews were given on c as it stands and are left as
+given; d and e have rows of their own.
+
+Under every option:
+
+- **The web shell** uploads while the tab is open. While an upload is
+  out it arms a `beforeunload` handler, so the browser asks before the
+  tab closes. The browser's dialog shows its own fixed words, so the
+  picture's mark and the sync screen say beforehand what a close does:
+  the upload is cut, the sealed bytes stay in the browser's storage for
+  this origin, and the next visit sends them again from the start. A
+  browser may evict a site's storage unless the site asks for
+  persistence, and a picture evicted before its upload landed is gone.
+  The words are the web shell's (F099).
+- **A sign-out removes every owed sealed byte on this device**, for
+  privacy: the rows as today, and under d and e the file copies, the
+  orders and the token in the shell's queue, under e the package's own
+  database with them, all through the port before the tables go. Before
+  it does, the dialog says what is lost. Today's "Changes that have not
+  reached the server yet are lost." stands, and B204 makes it name the
+  pictures not uploaded yet, counted from `notes_with_pictures_owed`,
+  which under d and e still counts a picture handed to the OS until its
+  answer arrives. B204's open question, whether a picture is named
+  apart from an edit, is answered yes here.
+
+If c, d or e is chosen, B167's kept call still lands (it is correct,
+and the `away` state it adds to the transfer is where a held pass ends
+its wait), B167 is re-scoped to what it built, and the platform work is
+a new task that drafts the ADR-0021 and ADR-0014 revisions, says what
+the notification says and shows on a failure, names the fallback below
+Android 14, and under d or e names the port, the file copies' lifetime
+and the sign-out's sweep of the queue. If a or b, B167's Goal and
+acceptance criteria are narrowed by task-update and the task lands as
+built, with the sentence a asks for.
 
 # Reviews
 
