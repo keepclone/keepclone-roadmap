@@ -104,15 +104,18 @@ Decided: (a), keep the rule. The core's blank answer (b) is not built.
 # Goal
 
 The editor's doc says that a new note holding only a list marker is
-kept, that Keep keeps it too, and why the old client did not.
+kept, that Keep and the old client keep it too, and why.
 
 # Acceptance Criteria
 
 - `mobile/doc/architecture/editor.md` says, in its discard paragraph,
-  that a new note holding only a list marker is kept, that Keep keeps
-  it too, and that the old client discarded it because its bullet was
-  a block with no text where a marker here is characters on the line.
-  Written as a comparison, not as history.
+  that a new note holding only a list marker is kept, that Keep and
+  the old client keep it too, and why: a marker is characters on the
+  line, and judging the line empty would need the marker rules, which
+  are in the core, not in Dart. Written as a comparison, not as
+  history. (Reworded by the lead on 2026-10-18 after the review found
+  that the old client stored its markers as text and kept such a note;
+  the earlier wording came from an unchecked claim in B121's result.)
 - B121's test "a list marker alone is a character, and keeps a new
   note" and the checklist discard test stay.
 - No code changes; the pre-commit hook's doc checks pass.
