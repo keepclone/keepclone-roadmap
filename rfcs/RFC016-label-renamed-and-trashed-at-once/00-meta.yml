@@ -18,7 +18,7 @@ why: >-
 signals:
   - users-affected
   - direction
-state: proposed
+state: accepted
 tasks:
   - T039
 blocks: []
@@ -121,4 +121,13 @@ reviewers:
       a
     recorded_by: maintainer
 answer:
+  chosen: a
+  rationale: >-
+    Both actions the person took survive: the label is trashed and it
+    carries the typed name, the same whichever phone syncs first. b
+    undoes a delete without a word and c leaves the outcome to sync
+    order. The cost is one entry mixing state from one phone and name
+    from the other, which ADR-0018, ADR-0040 and the account-records
+    and history pages record.
+  date: 2026-10-18
 becomes_artifact: []
