@@ -31,7 +31,7 @@ signals:
   - wide-scope
   - rule-broken
   - direction
-state: proposed
+state: accepted
 tasks:
   - B163
 blocks:
@@ -143,4 +143,13 @@ reviewers:
       a
     recorded_by: maintainer
 answer:
+  chosen: a
+  rationale: >-
+    Only an identity for each account's log that the server replaces on
+    the first sign of a restore lets every device of the account find
+    it, not just the first. Nothing a device holds is lost and nobody is
+    asked. The side questions go with it: a device puts back what it
+    holds, a restore is supported and documented for operators, and the
+    mechanism gets a new ADR argued with the maintainer first.
+  date: 2026-10-17
 becomes_artifact: []
