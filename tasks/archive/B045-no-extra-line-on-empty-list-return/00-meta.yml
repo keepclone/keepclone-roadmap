@@ -1,6 +1,6 @@
 id: B045
 title: "Show no extra line after return on an empty list item"
-status: review
+status: done
 epic: E02
 milestone: v2.1
 abstract: >-
