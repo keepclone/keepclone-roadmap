@@ -18,7 +18,7 @@ why: >-
   list note of one empty item. Only the maintainer, with Keep on a phone, can look.
 signals:
   - direction
-state: proposed
+state: accepted
 tasks:
   - U019
 blocks:
@@ -85,4 +85,13 @@ reviewers:
       Checked on Keep, each in a new note: "* " becomes "•"; "* ", "- " and "1. " are all kept as a card after back. A new note with Show checkboxes tapped and then back is treated as empty and discarded; the same for a list note from the + menu.
     recorded_by: maintainer
 answer:
+  chosen: a
+  rationale: >-
+    The maintainer checked Keep. A typed marker ("* " turned into "•",
+    "- ", "1. ") keeps the note as a card, as this app does today. A
+    new note turned into a checklist with its one empty item, or a list
+    note from the + menu left empty, is discarded as empty. So the
+    marker rule stands, and the blank rule the core gains counts only a
+    checklist whose items are all empty. U019 is re-scoped to that.
+  date: 2026-10-17
 becomes_artifact: []
