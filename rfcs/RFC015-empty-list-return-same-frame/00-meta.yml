@@ -36,7 +36,7 @@ why: >-
 signals:
   - rule-broken
   - users-affected
-state: proposed
+state: accepted
 tasks:
   - B045
 blocks:
@@ -167,4 +167,15 @@ reviewers:
       a
     recorded_by: maintainer
 answer:
+  chosen: a
+  rationale: >-
+    Only a shows what Keep shows on every frame: the bullet goes, no
+    extra line is drawn, and a letter typed next lands on the emptied
+    line. b slows every return to fix one; c keeps a flash and the lost
+    letter. The rule stays in the core, which only answers a pure
+    question; the shell asks the re-read it owes after drawing ahead
+    of the core's answer. The bound on synchronous calls (pure, no
+    account, no storage, answered from the arguments alone) is the
+    lasting rule the work records.
+  date: 2026-10-17
 becomes_artifact: []
