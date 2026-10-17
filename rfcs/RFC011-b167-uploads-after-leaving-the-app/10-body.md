@@ -539,3 +539,95 @@ without the app held open on both phones, and loses nothing. Under e
 the notification's failure text cannot name the reason while the app
 is closed, so the task must have it send the person to the app, where
 the existing marks say what to do.
+
+### cost (agent) 2026-10-17
+
+On all five options, with the weight on d against e. Facts about
+`background_downloader` beyond what the RFC states are marked "as far
+as I know" and are for the task to confirm before adding it.
+
+1. Cost to build.
+   - a: almost nothing; one sentence on the sync screen.
+   - b: a wire change, server storage for partial blobs with expiry,
+     and a core change on both directions. Large, and it does not meet
+     the Goal on its own.
+   - c: one Android hold in the shell, one core rule, two ADR
+     revisions. The smallest build that meets the Goal, on Android
+     only.
+   - d: the core change d and e share (a new port, `handed_out`, a
+     file copy per order, the sign-out sweep, foreground uploads moved
+     to the port), plus a Kotlin job, a Kotlin service below Android
+     14 and, later, a Swift background session, each with its own
+     restart and queue code. Each half needs its own device check, and
+     maintainer time on a device is the scarcest cost here.
+   - e: the shared core change, plus one Dart adapter over the package.
+     The Android device check is still needed (the job runs, the
+     notification shows, the sign-out leaves no token behind); the
+     iOS half later is a configuration and a device check, not new
+     code.
+   - c against e: c is the cheaper build now, and there is no iOS
+     shell yet. But choosing c now and d or e when iOS arrives builds
+     twice and later removes c's core rule. e builds once.
+2. Cost to carry.
+   - c: the next reader holds one Android hold and one core flag.
+   - d: the next reader holds three platform halves in two languages
+     outside the core, and every Android and iOS change to background
+     work (the data-sync cap on Android 15, its possible deprecation,
+     new job rules) lands on us.
+   - e: the next reader holds the package's model: its tasks, its own
+     storage, its notification settings, its retries turned off, and
+     WorkManager below Android 14. Platform changes land on the
+     package first. A version upgrade has to be read and checked on a
+     device.
+   - Both d and e: the next reader holds that a picture is a row and,
+     for a while, also a file, and that an order lives in up to four
+     places (core tables, the file, the shell's queue, and under e
+     WorkManager's database below 14) until its answer or a sign-out.
+3. Cost of a failure.
+   - Leaked data. The order carries the device token. The token reads
+     only ciphertext, but it can also `DELETE` the account's blobs, and
+     a deleted address stays refused: a leaked token can remove
+     pictures for good. Under e the token sits in the package's own
+     storage, and the app's manifest sets no backup rule, so Android's
+     Auto Backup copies the app's files to the person's cloud backup
+     by default, as far as I know including the package's storage (the
+     keychain entry ADR-0008 uses does not restore elsewhere). Likely:
+     low. Mitigation: cheap, a backup exclusion rule for the package's
+     files or no backup at all, plus the sign-out sweep. Revert: a
+     token already in a backup stays there until revoked. Under d the
+     token can stay in the keychain on Android, so this risk is mostly
+     absent; under c it does not arise.
+   - A lost picture. None under any option: the sealed bytes stay on
+     the phone until the account confirms them.
+   - A stuck upload. Under d, a bug in our own restart or queue code;
+     it shows only on a device, so it is the likelier failure. Under
+     e, the package's queue is used by many apps; the likelier failure
+     is a mismatch between its queue and the core's `handed_out`,
+     which a host test with a fake port can cover.
+   - The package itself. Its upkeep rests on few people, as far as I
+     know. If it is abandoned or breaks on a new Android, the port is
+     ours, so replacing the adapter with d's hand-written halves is a
+     contained change in the shell, not in the core.
+4. Cheaper risk or only the cheaper build?
+   - e takes the cheaper build and, with one condition, the cheaper
+     risk. d's main risk is our own code in three halves, tested only
+     on devices; that is likelier than e's main risks, and the port
+     caps how much e's dependency can cost to undo.
+   - The condition: the token must not leave the phone in a backup.
+     Without a backup exclusion for the package's storage (or a shape
+     that keeps the token out of it, which the engineering review asks
+     for under ADR-0008), e carries a leak d does not.
+5. Waiting.
+   - One task waits: B167. Under every option its kept call lands as
+     built; the answer only decides whether B167 is narrowed (a, b) or
+     re-scoped with a new platform task (c, d, e). B204 takes its
+     answer about naming pictures from this RFC, and B213 would reuse
+     e's package.
+   - Nothing has shipped, so a week of waiting costs no user anything.
+     It costs the maintainer B167 staying open in the working set.
+
+Verdict: accept, option e. It builds once for both phones, puts
+platform churn on a package behind a port we own, and its likeliest
+failures are cheaper than d's hand-written halves tested only on
+devices. Its one extra risk, the device token in the package's storage
+reaching a cloud backup, is cheap to close, and the task must close it.

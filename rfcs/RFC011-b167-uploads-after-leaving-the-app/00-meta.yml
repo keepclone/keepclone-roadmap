@@ -191,7 +191,11 @@ reviewers:
   - perspective: cost
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    option: e
+    date: 2026-10-17
+    comment: |
+      e builds once for both phones, puts platform churn on a package behind a port we own, and its likeliest failures are cheaper than d's three hand-written halves tested only on devices; replacing the package later is a shell change, not a core one. Its one extra risk, the device token in the package's storage reaching Android's default cloud backup, is cheap to close (a backup exclusion, or keeping the token out), and the task must close it.
   - perspective: maintainer
     kind: human
     role: required
