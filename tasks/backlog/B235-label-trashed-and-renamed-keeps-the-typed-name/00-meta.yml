@@ -1,17 +1,20 @@
 id: B235
 title: "Keep the typed name when a label is renamed on one phone and trashed on another"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E08
+milestone: v2.1
+abstract: >-
+  Two phones hold the label "errands". Before either syncs, the person renames it to "chores" on one and moves it to the trash on the other. After both sync, the typed name is usually gone and the label sits under "Deleted labels" as "errands"; in one case of four the delete is undone instead, decided by numbers the person never sees. RFC016 decided the label ends in the trash under "chores" on both phones, in every sync order.
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 8
+ease: 5
+ICE: 160
+evidence_confidence: 8
+consistency: 6
 created: 2026-10-18
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 8
+ai_confidence_reason: >-
+  The outcome is the maintainer's decision (RFC016 a) and the measured behaviour is T039's; the mechanism is read from the code and not built, and whether a restore also cuts is open. A plan that closes that and the test list raises it to 4.
