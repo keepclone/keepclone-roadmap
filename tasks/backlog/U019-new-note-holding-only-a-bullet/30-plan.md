@@ -1,10 +1,16 @@
 # Plan: U019
 
+**The Keep check is done (RFC021, 2026-10-17): outcome (a), with the
+list note discarded.** Keep keeps a note holding only "• ", "- " or
+"1. ", and discards a new checklist of empty items, as this app does.
+The plan runs "Under (a)"; the (b) sketch stays below as the sizing it
+was and is not taken.
+
 ## Open to veto
 
-The whole task is one question for the maintainer: look at Keep once,
-then pick (a) or (b). The rows below are the defaults this plan takes
-for each Keep outcome, so the maintainer's look settles the task.
+The whole task was one question for the maintainer: look at Keep once,
+then pick (a) or (b). The rows below were the defaults this plan took
+for each Keep outcome; the look settled it on (a).
 
 ### The Keep check (about one minute, on a phone)
 
@@ -153,11 +159,11 @@ and every way out already depends on `CloseNote` doing one thing.
 
 ## Task Checklist (under (a))
 
-1. Record what Keep did, all three checks, in `50-result.md`.
-2. Record the maintainer's choice in `10-description.md`.
-3. Add the comparison to `editor.md`'s discard paragraph.
-4. If Keep differs from this app anywhere in the three checks, add the
-   difference to `doc/differences-from-keep.md`, or take outcome (b).
+1. Copy what Keep did, from `10-description.md`'s Keep section, into
+   `50-result.md`.
+2. Add the comparison to `editor.md`'s discard paragraph.
+3. Keep differed from this app in none of the checks, so
+   `doc/differences-from-keep.md` gains nothing.
 
 ## Boundaries
 

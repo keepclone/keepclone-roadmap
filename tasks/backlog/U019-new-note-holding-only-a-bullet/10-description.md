@@ -1,13 +1,13 @@
-# Decide whether a new note holding only a bullet is kept
+# Say why a new note holding only a bullet is kept, as Keep keeps it
 
 # Abstract
 
 Typing "* " into a new note turns it into "• ", and backing out then
 keeps the note as a card holding a bullet, where the old app discarded
 it as empty. This app keeps it on purpose: the screen does not decide
-which text is a list marker, the core does. The maintainer is to check
-what Keep does and choose between keeping this rule and having the core
-say when a note is blank.
+which text is a list marker, the core does. The maintainer checked
+Keep: it keeps such a note too, and discards only an empty checklist,
+as this app does. What is left is to say so in the editor's doc.
 
 # Context
 
@@ -64,12 +64,25 @@ checklist item, went to the trash with the discard notice.
 
 ## Keep
 
-Not checked yet. One thing already recorded corrects this task's first
-draft, which said Keep has no automatic markers: Keep continues a
+Checked by the maintainer on a phone (RFC021, 2026-10-17), each in a
+new note:
+
+```yaml
+"* ":   becomes "•"; after back the note is kept as a card
+"- ":   kept as a card
+"1. ":  kept as a card
+new note, Show checkboxes tapped, one empty item, back:
+        treated as empty and discarded
+list note from the + menu, left empty, back:
+        the same, discarded
+```
+
+This is what the app does today in every row: a typed marker keeps the
+note, a new checklist of empty rows is discarded. Keep also continues a
 numbered list on Enter (`core/doc/architecture/document.md`, "Markers";
-`doc/differences-from-keep.md`, "Numbered lists"). Whether Keep turns
-"* " into "•", and whether it keeps a note holding only a marker, is
-not recorded anywhere in the repository.
+`doc/differences-from-keep.md`, "Numbered lists").
+
+Decided: (a), keep the rule. The core's blank answer (b) is not built.
 
 ## Options
 
@@ -88,34 +101,21 @@ not recorded anywhere in the repository.
 - **Not an option:** a copy of the marker grammar in Dart (`editor.md`,
   "not in Dart: what a list marker is").
 
-# Open questions
-
-- What does Keep do? The check is in `30-plan.md`, "The Keep check".
-- (a) or (b)? The plan proposes the choice that follows from each Keep
-  outcome.
-
 # Goal
 
-Keep's behaviour is recorded. The maintainer has chosen (a) or (b),
-and the app and its docs follow that choice.
+The editor's doc says that a new note holding only a list marker is
+kept, that Keep keeps it too, and why the old client did not.
 
 # Acceptance Criteria
 
-- The result records what Keep did on a phone: a new plain note holding
-  only "* " (and only "- "), backed out of, and a new list note with
-  one empty item, backed out of.
-- The maintainer's choice is recorded here, under Context.
-- Under (a): `mobile/doc/architecture/editor.md` says the old client
-  discarded an empty bullet, and why this app does not. B121's test
-  stays.
-- Under (b): a new note holding only a list marker, with or without
-  spaces and empty lines around it, is discarded with "Empty note
-  discarded". A note holding a marker and any other character is kept.
-  The core has a test for its blank answer; the shell has a test for
-  the discard; B121's test is inverted.
-- Under either: a new list note whose rows are all empty is still
-  discarded.
-- The gates of each touched tree are clean.
+- `mobile/doc/architecture/editor.md` says, in its discard paragraph,
+  that a new note holding only a list marker is kept, that Keep keeps
+  it too, and that the old client discarded it because its bullet was
+  a block with no text where a marker here is characters on the line.
+  Written as a comparison, not as history.
+- B121's test "a list marker alone is a character, and keeps a new
+  note" and the checklist discard test stay.
+- No code changes; the pre-commit hook's doc checks pass.
 
 # Evidence
 

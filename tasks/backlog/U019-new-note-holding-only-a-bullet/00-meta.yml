@@ -1,23 +1,22 @@
 id: U019
-title: "Decide whether a new note holding only a bullet is kept"
+title: "Say why a new note holding only a bullet is kept, as Keep keeps it"
 status: backlog
 epic: E02
 milestone: v2.1
 abstract: >-
-  Typing "* " into a new note turns it into "• ", and backing out then keeps the note as a card holding a bullet, where the old app discarded it as empty. This app keeps it on purpose: the screen does not decide which text is a list marker, the core does. The maintainer is to check what Keep does and choose between keeping this rule and having the core say when a note is blank.
+  Typing "* " into a new note turns it into "• ", and backing out then keeps the note as a card holding a bullet, where the old app discarded it as empty. This app keeps it on purpose: the screen does not decide which text is a list marker, the core does. The maintainer checked Keep: it keeps such a note too, and discards only an empty checklist, as this app does. What is left is to say so in the editor's doc.
 components:
   - mobile
-  - core
 depends_on: []
 impact: 2
 confidence: 6
-ease: 7
-ICE: 84
+ease: 9
+ICE: 108
 evidence_confidence: 9
 consistency: 8
 derives_from:
   - ADR-0039
 created: 2026-09-26
-ai_confidence: 3
+ai_confidence: 5
 ai_confidence_reason: >-
-  Today's behaviour is traced in the code of both clients and the core, and each Keep outcome has its work sized with a default; but Keep is not checked and the choice is the maintainer's, an open question in the description. The Keep check done and (a) or (b) chosen makes it a 5.
+  The one open question, what Keep does, was put to the maintainer and answered (RFC021): Keep behaves as this app does, so the task is the doc pass the plan already wrote for (a). Nothing contradicts a record; the criteria are a doc paragraph and two tests that stay.
