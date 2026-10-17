@@ -29,3 +29,15 @@
   the open question removed), was already done by the lead on
   2026-10-17; not touched again.
 - 2026-10-18 lead, review round 1: exit back (1 finding) with a signal. The reviewer found the doc's claim about the old client false: frontend stores markers as text and kept such a note (frontend/lib/notes/domain/note_content.dart:43-47, note_editor_style.dart:417-423). Not an RFC: no user affected, no rule broken; the lead reworded the Goal and criterion 1 to "Keep and the old client keep it too, and why" (the lead's decision). Executor resumed to fix editor.md and its commit message. Reviewer ran every check.
+
+## Review round 1
+
+- Finding: editor.md said the old client discarded a note holding only
+  "• ". Confirmed false before the fix: `_holdsText`
+  (frontend note_content.dart:43-47) trims the plain text, and "• "
+  trims to "•"; frontend/doc/architecture/editor.md says a marker is
+  text on the line. The claim came from B121's result, which I did not
+  check against the frontend in round 0.
+- Fixed: the paragraph now says Keep and the old client keep such a
+  note too, and why the app cannot judge it empty. The commit was
+  amended (body corrected, footer kept): tip `a45bedfd` -> `8d3a6706`.
