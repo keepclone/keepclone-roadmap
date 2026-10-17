@@ -46,8 +46,13 @@ Open questions:
   holds them, as the sync badge does (ADR-0032, 2026-10-07 revision).
 - Whether the count is read when the dialog opens, or the dialog
   follows the status while it is open.
-- Whether a picture not uploaded yet is named apart from an edit, as
-  the sync screen does under *Pictures waiting to go out*.
+- Decided by `RFC011` (2026-10-17): a picture not uploaded yet is named
+  apart from an edit and said to be lost, as the sync screen names them
+  under *Pictures waiting to go out*. The count comes from
+  `notes_with_pictures_owed`, which under `F155` still counts a picture
+  handed to the phone's upload job until its answer arrives. A sign-out
+  removes every owed picture on the device for privacy, so the dialog
+  has to say so before the person confirms.
 - Whether sign-out first tries one sync, which would make the count
   smaller; `B033` stops sync before the device is emptied.
 
