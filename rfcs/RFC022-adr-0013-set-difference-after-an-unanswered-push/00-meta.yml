@@ -20,7 +20,7 @@ why: >-
   ADR-0013 records the corrected rule.
 signals:
   - rule-broken
-state: proposed
+state: accepted
 tasks:
   - B162
 blocks: []
@@ -73,4 +73,12 @@ reviewers:
       ok fine
     recorded_by: maintainer
 answer:
-becomes_artifact: []
+  chosen: a
+  rationale: >-
+    The ADR records the rule the code follows. B162 made a note pushed
+    without an answer one the account may have, so ADR-0013 gains one
+    dated entry saying so, with the engineering review's words; the
+    body sentence stays as written, as the ADR's precedent does.
+  date: 2026-10-17
+becomes_artifact:
+  - ADR-0013
