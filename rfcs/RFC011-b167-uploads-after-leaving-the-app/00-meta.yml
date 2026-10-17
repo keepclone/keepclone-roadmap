@@ -183,7 +183,11 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    option: e
+    date: 2026-10-17
+    comment: |
+      e gets a picture to the other device without the app held open, on Android and later on iOS, and loses nothing: a picture counts as not uploaded until its answer arrives, and a swiped-away upload goes up at the next open. The package's notification has one failure text, so it cannot name the reason while the app is closed; the task must have it send the person to the app, where the existing marks say what to do.
   - perspective: cost
     kind: agent
     role: optional

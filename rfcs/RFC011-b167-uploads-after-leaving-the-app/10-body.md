@@ -454,3 +454,88 @@ whether ADR-0008 is revised for a picture order or how e keeps the
 token out. It also has to add 507 to the core's answers, turn the
 package's retries off, and give the start-up rule for an order still
 handed out.
+
+### user (agent) 2026-10-17
+
+On options d and e; a, b and c as the user review above judges them.
+For the person, d and e look almost the same. Where they differ, it
+is in what the notification can say, and that is named below.
+
+1. What the person sees or does.
+   - a, b, c: as the review above.
+   - d and e on Android: they add a picture and leave the app. A
+     notification shows while the upload runs ("Uploading 1 picture")
+     and goes when it is done; the other device shows the picture
+     without the phone being opened again. On Android 13 or later the
+     app may ask once to show notifications, as under c.
+   - d and e on iOS (a later shell): nothing is shown after leaving;
+     the OS sends the picture and the mark is gone at the next open.
+     No permission, no notification.
+   - d and e on the web: the same under every option; the browser asks
+     before a tab closes while an upload is out.
+   - d versus e: under d every word and state of the notification is
+     ours. Under e it is what the package's notification settings
+     offer: a text per state (running, done, failed, paused), filled
+     from our config. While the app is not running, the package's
+     failure text cannot tell a full account from a too-large picture.
+2. Loss and return.
+   - No option loses a picture the person added: it is sealed and kept
+     on the phone until the account confirms it, and under d and e a
+     picture handed to the OS still counts as not uploaded until its
+     answer arrives.
+   - Swiping the app away stops the upload under d and e. The picture
+     is not lost; it waits as "Not uploaded yet" and goes up at the
+     next open, provided the core hands out again every order that
+     had no answer (the engineering review asks the RFC for that
+     rule). Without the rule the picture would wait for an answer that
+     never comes, and the sync screen would say "Uploading" with
+     nothing being sent.
+   - A picture removed on the second device meanwhile: the upload gets
+     410, the core reads it when the answer reaches it, and the
+     picture is not stored. Nothing comes back.
+   - Sign-out on iOS: the RFC says the daemon may finish an order after
+     the sign-out. The dialog then said the picture is lost, and it
+     reaches the other devices anyway. That is the picture the person
+     added, not one they deleted, so nothing comes back against their
+     wish; it is a surprise in the person's favour. On Android a
+     sign-out cancels the order, so the dialog is exact there.
+   - A note, an edit or the order of notes: not touched by any option;
+     records still sync in the foreground.
+3. State and failure under e.
+   - While the upload runs: the notification on Android, the mark on
+     the picture and the sync screen. They agree, because all three
+     come from the core counting the picture as not uploaded.
+   - A failure while the app is running: the core reads the answer at
+     once and shows the existing marks ("Waiting for space on your
+     account.", "Too large for this server. Delete it from the
+     note.").
+   - A failure while the app is not running: the notification shows
+     the package's one failure text, and the core's mark says the
+     reason at the next open. So the failure text has to send the
+     person to the app, for example "A picture was not uploaded. Open
+     keepclone to see why." The RFC leaves the notification's words to
+     the task, as it should; the task has to write this one.
+4. What Keep never asks.
+   - d and e ask nothing Keep does not: no setting, no choice. The
+     notifications permission is one Keep also asks for, for its
+     reminders.
+   - The Android notification is shown, not hidden, so nothing runs
+     behind the person's back. Keep, as far as I know, does not show
+     one for its own uploads; that difference is the same as under c.
+5. Keep in the same situation.
+   - A photo added on a slow link reaches the other device with Keep
+     closed. d and e match that on Android and, later, on iOS; c
+     matches it on Android only.
+   - Whether Keep's upload survives a swipe from the recent apps is
+     not measured in the RFC. If it does, d and e differ there; the
+     person still loses nothing, because the next open sends the
+     picture.
+   - The difference from Keep that remains, a silent notification for
+     a minute or two, is one the person would take over holding the
+     app open.
+
+Verdict: accept, option e. It gets a picture to the other device
+without the app held open on both phones, and loses nothing. Under e
+the notification's failure text cannot name the reason while the app
+is closed, so the task must have it send the person to the app, where
+the existing marks say what to do.
