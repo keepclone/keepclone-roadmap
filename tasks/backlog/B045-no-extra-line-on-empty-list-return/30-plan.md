@@ -1,6 +1,15 @@
 # Plan — B045
 
-## Signal: how the extra line is kept off the screen
+## Signal, answered: how the extra line is kept off the screen
+
+**Decided: option A, RFC015 accepted by the maintainer on 2026-10-17.**
+The core offers one synchronous, pure function; the shell asks it
+before drawing and asks the re-read itself afterwards. Phase 2 runs as
+written. The record of synchronous calls (pure, no account, no storage,
+answered from the arguments alone) goes in `core/doc/architecture/
+bindings.md` and `application-api.md`'s "every command: asynchronous"
+row gains the exception; the browser shell (F099) must load the
+function into the page, since it cannot come from the worker.
 
 The bug is on main. Nothing in Dart may know what a list marker is
 (P001; `editor.md`, "Where the rules are not"). So the shell cannot see,
@@ -22,8 +31,7 @@ does not decide. The choice to admit a synchronous pure call next to
 `dispatch` is the maintainer's (ADR-0038 names `dispatch` as the path;
 `core/doc/architecture/bindings.md` would record the exception).
 
-Phase 1 runs whatever is chosen. Phase 2 is written for A and waits for
-the answer. Under C, phase 2 becomes the handset measurement alone.
+Phase 1 runs first; phase 2 is written for A, which was chosen.
 
 ## Open to veto
 
@@ -35,7 +43,7 @@ the answer. Under C, phase 2 becomes the handset measurement alone.
 | V4 | Scope is the marker-only return. The continued marker drawn a round trip late ("• a" + return shows "• a" and an empty line, then "• ") and "* " becoming "• " stay as they are. | The task names one case; A's function could serve both later. |
 | V5 | The widget tests use "• "; the core's own test covers every marker kind (Phase 2). | The shell never sees a marker kind. |
 | V6 | The phone check is the maintainer's, with Gboard on a handset; the executor writes its steps in `50-result.md`. | The emulator does not compose. |
-| V7 | `components` stays `mobile` until the signal is answered; A adds `core`. | |
+| V7 | `components` is `core, mobile`: A was chosen. | |
 
 ## Analysis
 

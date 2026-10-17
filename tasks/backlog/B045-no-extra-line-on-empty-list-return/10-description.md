@@ -93,11 +93,10 @@ Rules that bound any fix:
 
 # Open questions
 
-- **How is the extra line kept off the screen?** The fork, the options
-  and the recommendation are in `30-plan.md`, "Signal". Until it is
-  answered only phase 1 can run: the widget tests that the line goes
-  with no further keystroke and that the next letter lands where it
-  was typed. They fail on main today.
+- **How is the extra line kept off the screen?** Decided: option A of
+  `30-plan.md`'s "Signal", RFC015 accepted 2026-10-17. The core answers
+  a synchronous pure question before the frame is drawn, and the shell
+  asks the re-read it owes afterwards. Both phases run.
 
 # Goal
 

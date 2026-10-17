@@ -32,3 +32,8 @@
   typing. Read from `view_log.rs`, not run: where lines follow the
   item, the letter is not refused but lands at the start of the next
   line. Corrected in `10-description.md`, `30-plan.md` and RFC015.
+- 2026-10-18 lead: the maintainer accepted RFC015 option a on
+  2026-10-17: a synchronous pure core question, the shell asking the
+  re-read itself. The plan's phase 2 was written for it and stands;
+  signal closed, components core + mobile, ai_confidence 3 -> 4. Stays
+  at backlog; needs a slot, no re-preparing.
