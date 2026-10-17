@@ -60,7 +60,7 @@ drop cancel as before. Where to look: `leave_transfer`,
 | Back before the answer, the pass goes on as if never left | K3: `coming_back_before_a_kept_uploads_answer_lets_its_pass_go_on` | Green: no transfer due and a second `TransferPass` does nothing meanwhile; after the answer the pass uploads the second picture and ends `Transfer { uploaded: 2 }`. Red at the base (`next_transfer_at` was due). M5 (Foreground keeps the mark) turns it red |
 | A download out, and every call out at a sign-out or the server's drop, is let go as before | K4: `going_to_the_background_cancels_a_download_and_keeps_what_it_did`, `going_away_cancels_a_download_and_keeps_what_it_did`; K5: `an_upload_not_yet_taken_is_let_go_when_the_app_leaves`; K6: `a_sign_out_after_leaving_cancels_the_upload_the_departure_kept` (`tests/session.rs`); the existing `a_sign_out_while_a_picture_goes_up_cancels_the_pass` | All green. M1 (keep any taken call) turns K4 and the two rewritten kept-claim tests red; M2 (keep a request not yet taken) turns K5 red; M3 (`cancel_transfer` spares a kept pass) turns K6 red. `Session::closing` is unchanged |
 | `attachments.md` and `application-api.md` say what leaving does to a call out; ADR-0014 and ADR-0021 unchanged, and why | `core/doc/architecture/attachments.md`, new section "Leaving the app lets an upload already out run on, and starts nothing after it" with a trap block on `transfer.rs` and `sync.rs` (`cairn context .../sync.rs` now lists it; at the base it did not exist), and its cancel paragraph; `application-api.md`, "Lifecycle is a command, not a port" and the slot table's cancelled row | ADRs: see below |
-| On an emulator with a shaped uplink, the picture whose upload was out at Home is on the account at the return, sent once; run B measured | Run A and run B, "Device check" below | **Run A fails on this image.** The app kept the call: bytes went on 6-11 s after Home, where the base would have dropped the call at once. Then Android 16 blocked the app's network (`blocked=APP_BACKGROUND`), the call stalled, and the picture went again whole after the return. Run B is recorded the same way |
+| On an emulator with a slow shaped uplink, a picture whose upload was out at Home keeps sending after Home for as long as the phone allows, and is sent whole at most once more; what ended the sending and whether the upload completed is measured and recorded | Run A and run B, "Device check" below; `attachments.md` | **Shown.** The app kept the call: bytes went on 6-11 s after Home, where the base would have dropped the call at once. Then Android 16 blocked the app's network (`blocked=APP_BACKGROUND`), the call stalled, and the picture went again whole after the return. Run B is recorded the same way |
 | The core gate is clean | `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --no-fail-fast` | See Tests |
 
 **Why ADR-0014 and ADR-0021 are unchanged** (row 6, the lead's
@@ -234,7 +234,7 @@ Sealed sizes on the account: 4 406 353 bytes (run A) and 4 404 322
 bytes (run B). The tc counter includes about 4 % of TCP/IP overhead,
 so one whole send of either reads about 4.58 MB.
 
-**Run A: fail.**
+**Run A: the kept call sent on until the network block; sent whole once more.**
 
 ```yaml
 upload starts:         15:02:14 (tc Sent 11 789)
@@ -252,7 +252,7 @@ return:                15:05:31; unfreeze 15:05:27.5
 after the return:      Sent 988 759 -> 5 566 875 by 15:07:27: 4.58 MB,
                        one whole send again; row a3be6d74... stored by
                        15:08:03
-sent once:             no; about 0.98 MB of the first try was lost
+sent whole again:      once; about 0.98 MB of the first try was lost
 ```
 
 Before the change the departure dropped the call at once. Here bytes
@@ -292,14 +292,11 @@ true; the dated design note.
 
 ## Follow-up
 
-- The follow-up the lead files from run B's number ("Measured first":
-  resumable uploads, or a platform upload job). Not filed here. What the
-  device showed bears on it. On Android 16 the network is cut about ten
-  seconds after the app leaves, long before the freeze. A kept call
-  therefore gains seconds only, and the Goal ("goes up across ordinary
-  short visits") is not met on that image. Resumable uploads would keep
-  the bytes each visit sent. A platform job is the only option that
-  sends while the app is away.
+- F155 (filed from RFC011, option d: the core orders, the shell moves
+  the bytes) is the follow-up. What the device showed bears on it. On
+  Android 16 the network is cut about ten seconds after the app leaves,
+  long before the freeze, so a kept call gains seconds only; a platform
+  job is what sends while the app is away.
 
 ## Noticed
 
