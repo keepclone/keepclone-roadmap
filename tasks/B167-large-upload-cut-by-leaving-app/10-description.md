@@ -70,7 +70,7 @@ core/doc/architecture/attachments.md 555-559: "A person who leaves the
   large picture does not go up across short visits by anything the app
   does in the foreground. `RFC011` answered with option d: the core
   orders, the shell moves the bytes with what each platform offers,
-  written by hand. That is `F170`'s work. This task keeps what it
+  written by hand. That is `F155`'s work. This task keeps what it
   built, which `RFC011` found correct and which the follow-up builds
   on: the kept call and the `away` state of the transfer. Its Goal no
   longer claims the slow-link outcome, and the device criterion asks
@@ -82,7 +82,7 @@ An upload already on its way when the person leaves the app is not cut
 off by the app. It goes on for as long as the phone lets the app run,
 and its answer is kept whenever it comes. Nothing new is started while
 the app is away (`ADR-0014` §7, `ADR-0021`). How long the phone lets
-it run is measured and written down, so the follow-up (`F170`, from
+it run is measured and written down, so the follow-up (`F155`, from
 `RFC011`) starts from a number. A large picture going up across short
 visits is that follow-up's outcome, not this task's.
 
