@@ -279,4 +279,5 @@ answer:
     even once the chance of that rewrite is counted. All three agent
     perspectives, asked to argue d against e on these facts, preferred
     d; their earlier accepts of e predate the package's measurement.
-becomes_artifact: []
+becomes_artifact:
+  - F155
