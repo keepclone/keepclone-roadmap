@@ -28,7 +28,7 @@ why: >-
 signals:
   - users-affected
   - hard-to-undo
-state: proposed
+state: accepted
 tasks:
   - B176
 blocks:
@@ -130,4 +130,14 @@ reviewers:
       b
     recorded_by: maintainer
 answer:
+  chosen: b
+  rationale: >-
+    The keys are intact; only the database is broken. Deleting the keys
+    would turn a broken file into the loss of every note on the server
+    for a person without a kit or a second device, a loss the phone can
+    avoid. Start over keeps both keys and the server address, deletes
+    the database, and binds the account again, so everything that
+    reached the server comes back, as in Keep after Clear storage. The
+    extra days are paid once; nothing has shipped.
+  date: 2026-10-17
 becomes_artifact: []
