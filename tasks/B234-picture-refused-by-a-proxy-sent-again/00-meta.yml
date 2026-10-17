@@ -1,6 +1,6 @@
 id: B234
 title: "Let a picture refused by a proxy, not the server, be sent again once the proxy is fixed"
-status: backlog
+status: ready
 epic: E15
 milestone: v2.1
 abstract: >-
@@ -12,14 +12,15 @@ abstract: >-
   proxy's limit.
 components:
   - core
+  - backend
 depends_on: []
 impact: 5
 confidence: 7
-ease: 6
-ICE: 210
+ease: 7
+ICE: 245
 evidence_confidence: 8
-consistency: 6
+consistency: 7
 created: 2026-10-13
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Traced at the line at cec38c62 (http.rs:207, transfer.rs:906-909), not reproduced behind a proxy. It reopens T048's rule that a 413 is permanent, which was not put to the maintainer; their word on whether a 413 without the server's body counts as the server's refusal, and on what a retried one costs, raises it.
+  Prepared 2026-10-18 at 106ba3cb: the server's only 413 names blob_too_large, so the core can tell a proxy's apart; the plan holds for every answer. Still open, and able to change the last criterion: the maintainer's answer to the plan's Signal (S1 recommended: sent again, later pictures go on). That answer and a read of the eight veto rows raise it to 4-5.

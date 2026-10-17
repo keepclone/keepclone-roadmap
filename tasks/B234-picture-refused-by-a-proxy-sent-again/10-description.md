@@ -53,20 +53,21 @@ server already answers that body.
 
 ## Open questions
 
-- **It reopens `T048`'s rule** ("a picture the server refused as too
-  large is refused for good", the maintainer, 2026-09-23). The rule
-  was made for the server's refusal; whether a proxy's 413 falls under
-  it is the maintainer's word. The preparer decides whether that is
-  an RFC.
-- **What a retried proxy 413 costs.** A failed upload ends the pass's
-  uploads, and pending rows go oldest first (`blobs.rs:246-259`), so
-  while the proxy stays below the cap that picture holds back every
-  picture sealed after it, every pass. Whether that is acceptable, or
-  the failure needs its own words on the sync screen (the proxy, not
-  the server), is open.
-- **Does the server ever answer a blob 413 without its body?** If
-  Tomcat or Spring can, those would be retried too; check before
-  choosing.
+- **Open, the maintainer's (plan, "Signal"):** what a picture a proxy
+  refused does and shows. It reopens `T048`'s rule ("a picture the
+  server refused as too large is refused for good", 2026-09-23) for a
+  413 the server did not send. The options are sent again with later
+  pictures going on (recommended), sent again with later pictures
+  held behind it (the fix shape above), the rule kept, or new words on
+  the phone.
+- **Closed in preparation:** the core can tell the two apart. Every
+  blob 413 the server sends names `blob_too_large`
+  (`ApiExceptionHandler.kt:108-110`). Its only two throws are in
+  `AttachmentService.kt` (96-98, by length; 214-217, by the read).
+  The body is a raw stream, so no Spring or Tomcat size limit answers
+  413 for it. Tomcat's swallow limit gives a reset, not a 413
+  (`B195`). The server sets no header of its own, so the body's code
+  is the signal, not a header or a new wire field.
 
 # Goal
 
@@ -85,12 +86,17 @@ person has to do.
   `doc/architecture/wire-contract.md` say which 413 marks a picture,
   and `backend/README.md`'s "Bounding one blob" says what a phone does
   behind a proxy below the cap.
+- Set by the signal's answer (plan, "Signal"). Under S1: a picture
+  sealed after the refused one and under the proxy's limit goes up in
+  the same pass. Under S2: it waits until the refused one is through.
 
 # Evidence
 
 - `core/crates/keepclone-sync/src/http.rs:42-55, 207`,
   `transfer.rs:886-889, 906-909`, `blobs.rs:194-200, 246-259`,
-  `wire.rs:68-70` at cec38c62
+  `wire.rs:68-70` at cec38c62, and still at those lines at 106ba3cb
+- `backend/.../config/ApiExceptionHandler.kt:108-110`,
+  `attachment/AttachmentService.kt:96-98, 214-217` at 106ba3cb
 - `mobile/lib/notes/pictures/attachment_viewer.dart:12`,
   `picking/device_picture_picker.dart:45-46`
 - `T048`'s description, the maintainer's rule of 2026-09-23
