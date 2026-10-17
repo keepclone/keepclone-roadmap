@@ -1,20 +1,21 @@
 id: B056
-title: "Stop a very long title from making a card endlessly tall"
+title: "Stop a title at 999 characters, as Keep does, and say so"
 status: backlog
 epic: E11
 milestone: v2.1
 abstract: >-
-  A note card shows its whole title with no limit on lines, so a pasted 2,000-character title makes one card as tall as it likes and it can take a whole column of the list. A comment in the code says that is what Keep does, but it was copied from the old client unchecked; what Keep does is checked on a phone first.
+  A title has no length limit, so a pasted 2,000-character title makes one card as tall as it likes and it can take a whole column of the list. Keep stops the title at 999 characters: a longer paste is cut to the first 999 and a toast says the title is too long, and a character typed past 999 is not added. The card then draws the whole title. The app does the same.
 components:
+  - core
   - mobile
 depends_on: []
 impact: 4
 confidence: 8
-ease: 8
-ICE: 256
+ease: 6
+ICE: 192
 evidence_confidence: 8
 consistency: 8
 created: 2026-09-22
 ai_confidence: 3
 ai_confidence_reason: >-
-  Grounded in the code and the docs, with every other question closed by a default listed as open to veto in 30-plan.md. What Keep shows for a very long title is unchecked, and bounding the title reverses ADR-0031's empirical claim r1 and F054's criterion; the maintainer's handset check, recorded in Context, would raise it to 4, and reading the veto table to 5.
+  The behaviour is settled by the maintainer's own check of Keep (RFC018 d), but the task has no plan yet and the description lists open questions for the preparer: what the limit counts, titles already past it, undo of a cut paste, the toast wording, and whether the field asks the core before drawing. Closing them in task-prepare raises it to 4.

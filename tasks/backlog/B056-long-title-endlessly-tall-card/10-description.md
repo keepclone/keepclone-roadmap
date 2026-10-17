@@ -1,74 +1,113 @@
-# Stop a very long title from making a card endlessly tall
+# Stop a title at 999 characters, as Keep does, and say so
 
 # Abstract
 
-A note card shows its whole title with no limit on lines, so a pasted
-2,000-character title makes one card as tall as it likes and it can take
-a whole column of the list. A comment in the code says that is what Keep
-does, but it was copied from the old client unchecked; what Keep does is
-checked on a phone first.
+A title has no length limit, so a pasted 2,000-character title makes
+one card as tall as it likes and it can take a whole column of the
+list. Keep stops the title at 999 characters: a longer paste is cut to
+the first 999 and a toast says the title is too long, and a character
+typed past 999 is not added and shows the same toast. The card then
+draws the whole title, which is a few lines at most. The app does the
+same.
 
 # Context
 
+What Keep shows, checked by the maintainer on a phone (RFC018,
+2026-10-17):
+
 ```yaml
-mobile/lib/notes/list/widgets/note_card.dart
-  _TextRows: a bare Text(card.title ...) with no maxLines and no overflow
-  NoteCardGeometry.previewBounds, its doc: "The title has no such bound.
-    It wraps for as many lines as it takes and never fades out, which is
-    what Keep does" - beside the preview, which is bounded at 10 lines
-mobile/lib/notes/list/layout/note_card_metrics.dart
-  _titleHeight: measures the title with no line limit
-frontend/lib/notes/presentation/notes_list/widgets/note_card.dart
-  the identical comment and the identical unbounded Text
+keep, title field:
+  limit:    about 999 characters
+  paste:    cut to the first 999; toast "Titel ist zu lang." (German UI)
+  typing:   the 1000th character is not added; the same toast
+keep, note card:
+  title:    the 999 characters are drawn whole, wrapping freely
 ```
 
-The preview is bounded and the title is not, deliberately — a title is
-normally a line or two, and fading it out would look wrong. A title is
-also a plain text field a person can paste anything into, and one card
-then owns the whole column of a masonry list.
+So the card is right as it is: `ADR-0031` `r1` ("a title that wraps
+freely"), `F054`'s accepted criterion and the comment on
+`NoteCardGeometry.previewBounds` all describe Keep correctly. What the
+app lacks is the bound at the other end, in the editor. This task used
+to bound the card's title at three lines; RFC018 option d replaced that
+with the editor rule, and the card is not touched.
 
-The claim about Keep was inherited rather than verified. It is written
-down in three places: `F054`'s accepted criterion ("The title is not
-bounded … which is what Keep does"), `ADR-0031`'s empirical claim `r1`
-("a title that wraps freely"), and the core's `application-api.md`
-("laid out unbounded"). `F112`'s review says the opposite ("where Keep
-clamps"), also without a handset. This task reverses the first two on
-purpose; the record and the doc are corrected with it.
+Where the pieces are today:
 
-Decided (open to the maintainer's veto, `30-plan.md`): the title is
-bounded at three lines and ends in an ellipsis, like the preview's last
-line. Not decided: what Keep actually shows. That is the maintainer's
-check on a handset with Keep, recorded here before execution; its
-answer replaces the number and the overflow if they differ.
+```yaml
+core/crates/keepclone-core/src/application/editor.rs
+  TitleInsert, TitleDelete: the title's two operations; an insert folds
+    line breaks into one space and no answer flag says it did
+core/doc/architecture/application-api.md
+  "title: laid out unbounded — a long title makes a tall card": the
+    card row; the reason stays true, the length bound is new
+mobile/lib/notes/editor/input/title_operations.dart
+  titleOperations: one title delta becomes TitleDelete, TitleInsert
+  titleInsertIsRewritten: the shell's way of knowing the core will
+    answer with other text than it was sent (a folded line break)
+mobile/lib/notes/editor/open_note_editor.dart:740, :1148
+  where that knowledge asks a re-read after the answer
+mobile/doc/architecture/editor.md
+  "No keystroke waits for the core": the field draws first, the core
+    answers later; a refusal is repaired by a re-read
+```
+
+The rule belongs in the core: every editing rule does (`ADR-0038`),
+and a second shell must get the same cut without re-implementing it.
+The toast is the shell's. How the field learns that the core cut or
+refused the text is the same question RFC015 just answered for the
+list's return: the field draws the keystroke before the core answers,
+so a character typed past the limit is drawn and then taken back on
+the re-read, unless the shell asks first. RFC015 option a allows a
+synchronous pure question to the core; whether this task uses one, or
+takes the one-frame flash of a character past 999, is for its plan.
+
+Open for the preparer, not decided here:
+
+- what the limit counts: characters as Keep counts them (likely UTF-16
+  units) or scalars, which the core's offsets use; and whether a title
+  already longer than 999 (another device, an import) is cut on read,
+  on the next edit, or left alone
+- a paste that starts inside the limit and crosses it: cut to fit, as
+  Keep does
+- undo of a cut paste
+- the toast wording in English, and where it is shown (the editor
+  already shows refusals; `mobile/lib/auth/widgets/refusal_text.dart`
+  is one pattern)
+- whether the field asks the core before drawing (RFC015 a) or shows
+  the character for a frame and takes it back
 
 # Goal
 
-A very long title does not make an unbounded card, and every place that
-states the title rule says what is true.
+A title cannot grow past 999 characters on this app, by typing or by
+paste, and the person is told why, the way Keep tells them. The card
+keeps drawing the whole title.
 
 # Acceptance Criteria
 
-- Keep's card with a very long title is checked on a handset and what it
-  shows (lines, overflow) is recorded in Context.
-- The card's title is bounded to match (three lines, ending in an
-  ellipsis, unless the check says otherwise), and a one- or two-line
-  title looks exactly as it does now.
-- A screen reader still reads the whole title.
-- The comment in `mobile/`, `ADR-0031`'s `r1` and the core's
-  `application-api.md` say what was found; `frontend/` is not edited,
-  since `F117` freezes it as a reference.
-- A widget test asserts the height of a card with a very long title,
-  and the card's predicted height equals its laid-out height for it.
-- Frames of cards with titles of one, two, three lines and 2,000
-  characters are in the task for the maintainer's veto.
-- `cd mobile && fvm flutter analyze` and `fvm flutter test` are clean.
+- A paste that would take the title past 999 characters leaves the
+  title at exactly 999 and shows a toast saying the title is too long.
+- A character typed when the title holds 999 is not added, and the same
+  toast shows.
+- Editing inside a title of 999 characters (delete, replace a range)
+  works as before; a delete followed by typing takes the typed text.
+- The rule is enforced in the core, so no shell can store a longer
+  title; the shell shows the toast.
+- A screen reader hears the toast.
+- The card and its docs are not changed; `ADR-0031` `r1` stands.
+  `core/doc/architecture/application-api.md` names the length bound
+  beside the `title:` row, and `mobile/doc/architecture/editor.md` says
+  how the field learns the core cut the text.
+- `frontend/` is not edited (`F117` freezes it).
+- Core and mobile tests prove the claims; `cargo clippy --all-targets
+  -- -D warnings`, `cargo test`, `fvm flutter analyze` and
+  `fvm flutter test` are clean.
 
 # Evidence
 
+- RFC018, the maintainer's phone check of Keep, 2026-10-17
 - `F112`'s review — a 2,000-character title makes an unbounded card
-  where Keep clamps
-- `mobile/lib/notes/list/widgets/note_card.dart`: `_TextRows`,
-  `NoteCardGeometry.previewBounds`
-- `frontend/lib/notes/presentation/notes_list/widgets/note_card.dart` —
-  the same gap, and where the claim came from
-- `F054` — the masonry the card's height feeds
+- `mobile/lib/notes/editor/input/title_operations.dart` — the title's
+  operations and the one rewrite the shell already knows about
+- `B017` — made the title wrap in the editor and said no cap was needed
+  there; this task adds the cap Keep has, not a cap on lines
+- RFC015 — a synchronous pure question to the core is allowed
