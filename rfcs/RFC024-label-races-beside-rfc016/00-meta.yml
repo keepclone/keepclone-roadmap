@@ -1,0 +1,13 @@
+id: RFC024
+title: "Settle the label races beside RFC016 the same way, with the trash and the restore cutting the labels record"
+why:
+signals: []
+state: draft
+tasks: []
+blocks: []
+related: []
+options: []
+recommendation:
+reviewers: []
+answer:
+becomes_artifact: []
