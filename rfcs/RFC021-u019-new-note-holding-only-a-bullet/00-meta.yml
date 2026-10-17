@@ -78,6 +78,11 @@ reviewers:
   - perspective: maintainer
     kind: human
     role: required
-    verdict: pending
+    verdict: accept
+    option: a
+    date: 2026-10-17
+    comment: |
+      Checked on Keep, each in a new note: "* " becomes "•"; "* ", "- " and "1. " are all kept as a card after back. A new note with Show checkboxes tapped and then back is treated as empty and discarded; the same for a list note from the + menu.
+    recorded_by: maintainer
 answer:
 becomes_artifact: []
