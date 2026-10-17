@@ -102,7 +102,10 @@ options:
       URLSession on iOS, fetch while the tab is open on the web with the
       browser's leave dialog. The shell keeps its own order queue across
       a kill, and a sign-out empties it, file copies and token included,
-      through the port.
+      through the port. On Android the job reads the device token from
+      the keychain at send time and persists no headers; on iOS the
+      request, token included, is handed to the OS daemon, so ADR-0008
+      is revised as under e for that one copy.
     gains: >-
       No dependency. Every byte of platform code is ours, including
       where the token and the file copies sit and how long they live.
@@ -130,9 +133,18 @@ options:
       the 9-minute cycles, a background URLSession on iOS, its own
       persistent queue reconciled at app start, a binary PUT with our
       headers, the notification's text from config. The web shell does
-      not use it. A sign-out cancels every order, deletes the file
-      copies and clears the package's own database, token included,
-      through the port.
+      not use it. The order carries the device token, so a copy of it
+      rests in the package's database, and below Android 14 in
+      WorkManager's, for as long as an upload is out: ADR-0008 is
+      revised to allow that one copy, the app excludes the package's
+      storage from Android backup, and the sign-out cancels every
+      order, deletes the file copies and clears the package's database,
+      token included, through the port. The package's own retries are
+      off: the core decides every retry. At start the core asks the
+      package for every order still handed out and takes their answers;
+      one it no longer knows is cancelled. The core's answers to an
+      upload are 200, 201, 410, 413, 400, 507 and "no answer", as
+      today. ADR-0038's list of ports gains the transfer port.
     gains: >-
       The shell's port shrinks to building an order and relaying the
       answer. Both phones from one package Immich already runs on iOS.
@@ -148,6 +160,28 @@ options:
       retry behaviour are what it offers. An install-time Android
       permission and the OS's notification, as under c. Swiping the app
       away kills the transfer on both phones, as it does for Immich.
+      A copy of the device token rests outside the keychain while an
+      upload is out.
+  - key: f
+    summary: >-
+      e, with the device token kept in the keychain: before handing an
+      order out, the core asks the server for a single-address upload
+      grant, short-lived and good for one PUT of that address, and the
+      order carries the grant instead of the token. Everything else as
+      e.
+    gains: >-
+      ADR-0008 stands unchanged. A leaked order, from a backup or the
+      package's database, can upload one blob to one address and
+      nothing else.
+    costs: >-
+      A wire and server change: a grant endpoint, its expiry, its check
+      on the PUT (ADR-0003 and ADR-0014 revised), and a core change to
+      fetch a grant per order; an expired grant is one more answer the
+      core has to read. B167 waits longer. All of e's other costs.
+    why_not: >-
+      The copy f removes is short-lived, app-private and excluded from
+      backup under e; f pays a server and wire change to shorten its
+      reach further.
 recommendation: e
 reviewers:
   - perspective: engineering
@@ -196,6 +230,10 @@ reviewers:
     date: 2026-10-17
     comment: |
       e builds once for both phones, puts platform churn on a package behind a port we own, and its likeliest failures are cheaper than d's three hand-written halves tested only on devices; replacing the package later is a shell change, not a core one. Its one extra risk, the device token in the package's storage reaching Android's default cloud backup, is cheap to close (a backup exclusion, or keeping the token out), and the task must close it.
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
   - perspective: maintainer
     kind: human
     role: required

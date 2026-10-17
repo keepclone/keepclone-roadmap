@@ -82,7 +82,7 @@ The core orders and judges; the shell moves the bytes.
 core, the same on every platform:
   which pictures are owed, in which order, and when to try again
   the order: the sealed bytes, the PUT address, the device token
-  what 200, 201, 410, 413, 400 and "no answer" mean; the marks shown
+  what 200, 201, 410, 413, 400, 507 and "no answer" mean; the marks shown
   one new transfer state, handed_out, between owed and answered
 shell, per platform, behind one port (order in, status out):
   Android 14+   user-initiated data transfer job, its notification
@@ -109,7 +109,16 @@ ADR-0021's header says platform-scheduled background delivery is
 deferred, not rejected; its biometric reason is about the account key,
 which a sealed picture's upload never needs.
 
-One cost both d and e carry that c does not: an OS upload reads a
+Two costs both d and e carry that c does not. The device token leaves
+the keychain: an order handed to the OS or to a package carries it, so
+a copy rests in app-private storage for as long as the upload is out,
+which ADR-0008 ("The auth token lives in the platform keychain") does
+not allow today. Immich has no such rule: its token rests in its
+database and in the platform's cookie store, with Android backup
+switched off, and a background upload picks it up from the cookie store
+(`HttpClientManager.kt`, `URLSessionManager.swift`, read 2026-10-17).
+Option f is the one shape that keeps the token in the keychain, at the
+price of a server-minted grant. And an OS upload reads a
 file, and the sealed bytes are rows (`core/doc/architecture/attachments.md`,
 "Rows rather than files"). An order writes the bytes to a file beside
 the database, deleted when the answer lands and at sign-out, and the
