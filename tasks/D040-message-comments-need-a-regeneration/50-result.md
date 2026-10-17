@@ -3,7 +3,7 @@
 ## Commit
 
 Committed by the executor under the lead's permission, on branch
-`doc/D040-message-comments-need-a-regeneration`, tip `8e34bc87`, base
+`doc/D040-message-comments-need-a-regeneration`, tip `83099768`, base
 176a145b.
 
 ```text

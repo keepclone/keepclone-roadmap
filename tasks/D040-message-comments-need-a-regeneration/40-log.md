@@ -22,3 +22,4 @@ Assumptions, checked at 176a145b:
 
 The toolbox clause made line 736 longer than 80 characters; the next
 line was reflowed with no word changed.
+- 2026-10-18 lead, review round 1: exit back (1 finding: doc/toolbox.md:737 was 88 characters). Rewrapped by the lead in agent1 and amended, tip 8e34bc87 -> 83099768 (no word changed); hashes in the log and result updated by the lead; reviewer re-checks. Every check could run.
