@@ -12,31 +12,42 @@ screen with no action.
 
 # Context
 
-At `7a590648`, read against the tree `B049` leaves (its `30-plan.md`):
+At `efe947c0` (B049, B177 and B205 have landed):
 
 ```yaml
 mobile/lib/start_screen.dart:
-  11-67   StartStop: one fixed sentence per refusal. After B049,
-          schemaAhead, deviceFull and journalModeRefused have their own
-          sentences; noCore (CannotOpen, Stopped, NotStarted) keeps
-          "keepclone could not open its notes on this phone." None of
-          them offers Try again
+  11-104  StartStop: one fixed sentence per refusal. schemaAhead,
+          deviceFull and journalModeRefused have their own; noCore
+          (CannotOpen, Stopped, NotStarted) says "keepclone could not
+          open its notes on this phone." None offers Try again
+  180-205 _Stopped draws the sentence and, where offered, Try again
 mobile/lib/main.dart:
   42      _databaseFile = 'keepclone.sqlite', in the support directory
   86-94   main builds one BridgeCoreClient and hands it to KeepcloneApp
-  229-241 _attempt: a refused start becomes a StartStop (B177 edits it)
-mobile/lib/core/bridge_core_client.dart:53-67
+  233-246 _attempt: a refused start becomes a StartStop
+  366-373 NoAccount draws the connect screen, Enrolled the opening
+          screen ("Opening your account…"), which sends Open
+mobile/lib/core/bridge_core_client.dart:59-73, 85-88
   BridgeCoreClient.starting: bindings.start over the store's three
-  callbacks; after B049 it keeps the start's refusal
-core/bindings/flutter/src/actor.rs:226-242
-  start_in: a refused spawn leaves the slot empty, so a later start in
-  the same process spawns a fresh actor over the path it is given
-core/crates/keepclone-core/src/enrolment.rs:176-189
-  sign_out: both keystore entries removed, then every table emptied
-core/crates/keepclone-core/src/storage.rs:40-49
+  callbacks; a refused start is kept and thrown for every command
+core/bindings/flutter/src/actor.rs:189-249
+  the process's one slot; start_in holds its guard for the whole call,
+  and a refused spawn leaves it empty, so a later start spawns a fresh
+  actor over the path it is given
+core/crates/keepclone-core/src/application/session.rs:744-759
+  phase_holding: bound, keyring and token make Enrolled; an empty
+  database settles NoAccount whatever the keystore holds
+core/crates/keepclone-core/src/enrolment.rs:
+  196-210 sign_out: both entries removed, then every table emptied
+  400-427 bind: the account's settings id is derived from the keyring;
+          the server address is written into the database; the token
+          last
+core/crates/keepclone-core/src/device.rs:72-85
+  server_base_url: a meta row, so it goes with the database
+core/crates/keepclone-core/src/storage.rs:42-51
   "a shell that could empty the database while the secret store went
   on holding the keyring would have a way to strand an account"
-core/crates/keepclone-storage/src/lib.rs:215-238
+core/crates/keepclone-storage/src/lib.rs:199-238
   journal_mode WAL: the database is the file and its siblings
 mobile/lib/auth/widgets/confirm_sign_out.dart:14-27
   the sign-out question, the closest the app has to this one
@@ -88,18 +99,16 @@ Decided in preparation (`30-plan.md`, "Open to veto"):
   a cure that loses nothing, or one start over would not give.
 - The core removes the database and its side files only, through a
   binding function that refuses while a started core holds the
-  database. Both keys stay (RFC020 b; replaces the plan's rows 2, 4
-  and 6).
+  database. Both keys stay (RFC020 b).
 - The core keeps the server address in a third secure-store entry,
   written at enrolment and removed at sign out, so starting over types
-  nothing (RFC020 b, the user review's preference; open to the
-  preparer only in its mechanics).
-- After the removal the core binds the account again from the kept
-  keys and address; the start screen shows the download, not the
-  connect screen (replaces the plan's row 7 in its ending).
+  nothing (RFC020 b, the user review's preference).
+- In the same call, the core binds the fresh database to the account
+  from the kept keyring and address. No new phase and no new command:
+  the next start settles Enrolled, and the opening screen downloads
+  the notes.
 - The question names the unsynced changes as the loss and says the
-  notes come back from the server; it no longer mentions keys or the
-  kit (replaces the plan's row 11).
+  person stays signed in; it does not mention keys or the kit.
 
 # Goal
 
@@ -134,12 +143,9 @@ note that reached the server without a recovery kit or a second device.
 - `F112`'s review: the stale database, found on the handset
 - `B048` ("Split: the way off the device"), `B049`'s `30-plan.md`
   (rows 6-9, "Lines with the neighbours")
-- `mobile/lib/start_screen.dart:11-67`, `mobile/lib/main.dart:42,
-  86-94, 229-241`, `mobile/lib/core/bridge_core_client.dart:53-67`,
-  `core/bindings/flutter/src/actor.rs:226-242`,
-  `core/crates/keepclone-core/src/enrolment.rs:176-189`,
-  `core/crates/keepclone-core/src/storage.rs:40-49`,
-  `mobile/lib/auth/widgets/confirm_sign_out.dart` at `7a590648`
+- RFC020 (accepted b, 2026-10-17) and its engineering and user
+  reviews
+- The files in Context, at `efe947c0`
 - `doc/recovery.md` — what a lost only device without the kit costs
 - `doc/principles/P001` r3 — a rule the same on every platform is the
   core's
