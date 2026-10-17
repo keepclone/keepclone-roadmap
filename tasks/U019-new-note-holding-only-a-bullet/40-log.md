@@ -41,3 +41,4 @@
 - Fixed: the paragraph now says Keep and the old client keep such a
   note too, and why the app cannot judge it empty. The commit was
   amended (body corrected, footer kept): tip `a45bedfd` -> `8d3a6706`.
+- 2026-10-18 lead, review round 2: exit accept (0 findings), tip 8d3a6706; reviewer ran every check.
