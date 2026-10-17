@@ -74,6 +74,20 @@ own code reads the answer when iOS delivers it
 `mobile/android/app/src/main/kotlin/app/alextran/immich/background/BackgroundWorker.kt`,
 read 2026-10-17).
 
+Immich's Android path is older than its use of the package: the
+WorkManager worker and its headless engine date from 2022 (pull request
+382), the package came in 2024 for downloads. Immich is now leaving the
+package: foreground backup moved to Dart's own HTTP client because the
+package "isn't designed to handle a large amount of upload items" (pull
+request 24883), its auth integration is called a stopgap "until
+background_downloader is removed" (26911), and an own iOS background
+upload plugin is open (23700). Its reasons are a photo library's:
+thousands of queued items, iCloud downloads before upload, live photos,
+rate limits, cookie and mTLS auth. A note's few sealed blobs, one PUT
+each with a bearer header, are the package's ordinary path. What
+carries over is that the package's largest known user is replacing it,
+which weighs on e's "replaceable later" and is why the port is ours.
+
 ## The shape d and e take
 
 The core orders and judges; the shell moves the bytes.
