@@ -1,0 +1,1 @@
+- 2026-10-18 lead: prepared under a lead. The preparer's signal, in its words: "V1 applies option a to three races RFC016 did not name ... This is a small call about product direction"; the plan also revises ADR-0018 and ADR-0040. Filed as RFC024 (maintainer required), which blocks B235; the task stays in backlog with the plan as written for RFC024's option a.

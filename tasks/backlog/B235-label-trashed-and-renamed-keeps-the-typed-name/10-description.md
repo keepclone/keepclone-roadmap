@@ -49,6 +49,11 @@ core/crates/keepclone-document/src/account/labels.rs
     of one label it writes trashed(<typed name>) instead of choosing
     one phone's whole entry. Its second caller (the adopted-record
     merge) needs the same rule.
+  correction (preparation): the two values are not enough. Without the
+    value this phone started from, replay cannot tell a trash made at
+    the same time from a cut that left the label as it was, and would
+    undo a phone's own rename-then-delete or restore. The rebuild has
+    to hand that value over too (30-plan.md, Analysis).
 core/crates/keepclone-core/tests/application_label_race.rs:330
   a_rename_and_a_trash_of_one_label_at_once_end_on_one_whole_entry:
     T039's test, asserting only that both phones agree; it then pins
@@ -62,20 +67,24 @@ Records this changes, all named in RFC016 and its engineering review:
 - `ADR-0040`: the list of writes that cut an account record gains the
   trash of a label.
 - `doc/architecture/account-records.md`, "Labels": "never a name from
-  one and a state from the other" gains the one exception, a trash and
-  a rename, which combine; and the list of writes that cut.
+  one and a state from the other" gives way to how name and state
+  merge on a rebuild (V1); and the list of writes that cut.
 - `doc/architecture/history.md`, "A removed name leaves the account":
   a trash cuts although it removes no name, and why.
 
-Open questions, for the preparer:
+Settled in preparation, by defaults open to veto (30-plan.md, "Open
+to veto"):
 
-- Whether a restore from the label trash should also cut, so that a
-  restore against a rename follows the same rule (the RFC left it to
-  the build task).
-- Whether the deferred restore case and the adopted-record merge need
-  their own tests (the engineering review says yes).
-- The cost of a cut per trash: one more sync pass for the other phone;
-  a label set is small.
+- A label's name and state merge separately on a rebuild, against the
+  entry the phone started from (V1). This is option a, applied the
+  same way to the races next to it.
+- A restore cuts, and so does a create that brings a trashed label
+  back (V2, V3). Then a restore against a rename no longer depends on
+  the peer numbers either.
+- The deferred restore case and the adopted-record merge each get a
+  test (V4, V5).
+- A cut per trash or restore costs the other phone one more sync pass.
+  A label set is small, so this is accepted.
 
 Not in this task: telling the person what was dropped. No option in
 RFC016 does, and the RFC names it a task of its own.
@@ -93,12 +102,18 @@ it brings the typed name back.
   orders), both phones end with the label under "Deleted labels" named
   as the renaming phone typed it, and a restore brings that name back
   as an active label on both.
+- A label restored on one phone, by its Restore button or by creating
+  its name, while the other phone renamed it, ends active under the
+  typed name on both, whatever the peer numbers.
+- A phone's own rename-then-delete, or its own restore, survives
+  another phone's unrelated change to the labels.
 - A rename against a rename, and a rename against a delete for good,
   behave as before and their tests still pass.
 - The phone whose list moved is still told, as today.
-- `ADR-0018` carries the revision, `ADR-0040` lists the trash among the
-  cutting writes, and `account-records.md` and `history.md` say the
-  rule; `cairn adr check` is clean.
+- `ADR-0018` carries the revision, `ADR-0040` lists the trash and the
+  restore among the cutting writes, and `account-records.md`,
+  `history.md` and the core's sync docs say the rule; `cairn adr check`
+  is clean.
 - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and
   `cargo test` are clean.
 

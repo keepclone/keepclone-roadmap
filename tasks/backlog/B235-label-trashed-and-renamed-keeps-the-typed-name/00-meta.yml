@@ -10,11 +10,11 @@ components:
 depends_on: []
 impact: 4
 confidence: 8
-ease: 5
-ICE: 160
+ease: 4
+ICE: 128
 evidence_confidence: 8
 consistency: 6
 created: 2026-10-18
-ai_confidence: 8
+ai_confidence: 4
 ai_confidence_reason: >-
-  The outcome is the maintainer's decision (RFC016 a) and the measured behaviour is T039's; the mechanism is read from the code and not built, and whether a restore also cuts is open. A plan that closes that and the test list raises it to 4.
+  Grounded in the code and in RFC016 a, and every open question is closed. The defaults V1-V8 in 30-plan.md, among them name and state merging separately and the restore cutting, are open to veto until the maintainer has read them. Whether Loro finds the starting value on a record that was cut before is the first step of execution.
