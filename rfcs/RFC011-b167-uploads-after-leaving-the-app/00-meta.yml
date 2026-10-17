@@ -252,7 +252,12 @@ reviewers:
   - perspective: maintainer
     kind: human
     role: required
-    verdict: pending
+    verdict: accept
+    option: d
+    date: 2026-10-17
+    comment: |
+      d it is.
+    recorded_by: lead
 answer:
   chosen: d
   date: 2026-10-17
