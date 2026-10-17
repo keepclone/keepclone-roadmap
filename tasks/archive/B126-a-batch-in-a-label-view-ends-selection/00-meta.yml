@@ -1,6 +1,6 @@
 id: B126
 title: "End selection mode after a batch in a label's view, where the notes stay"
-status: review
+status: done
 epic: E11
 milestone: v2.1
 abstract: >-
