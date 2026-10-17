@@ -25,6 +25,12 @@ What the plan did not foresee:
 - A widget test cannot tap a 999-character title: its centre is below the screen. The new test focuses it with `showKeyboard` instead.
 - `cargo fmt` is not a toolbox row, only `--check`; its two complaints were fixed by hand.
 - The first full `fvm flutter test` failed one test the plan did not list: `open_note_editor_test.dart` "a title insert holding a line break is reconciled". It wrote the controller directly, past any formatter, and asserted the reconcile V7 removes. Dropped; the widget test for claim 12 covers the line break through the screen.
-- Tip: fc8258b7 on `fix/B056-long-title-endlessly-tall-card`; the slot is left detached there.
+- Tip: c47e20b6 on `fix/B056-long-title-endlessly-tall-card` (after review round 1); the slot is left detached there.
 - Rebased onto 0324aafd (D040), at the lead's word: no conflict. D040's new section in bindings.md ("A doc comment in `messages.rs` is copied into the committed Dart") and its gate sentence sit apart from the renamed "A call is synchronous only because it is pure"; no page cites the old heading. Every gate was run again (B056-r2-*): the regeneration still changes nothing.
 - 2026-10-18 lead, review round 1: exit back (2 findings: no test covers a replace inside a full title in one keystroke report, mutation `removed * 0` in title_insert_formatter.dart stays green; a package test comment still says one synchronous call). Gates and four mutations rerun by the reviewer; every check could run. Tip fc8258b7.
+
+## Review round 1
+
+- Finding 1 (blocks), no test for a replace inside a full title in one report: added "a word selected in a full title and pasted over with a longer one is asked about without the word, and cut to fit" to `note_editor_title_limit_test.dart`. It goes through the replaced-range branch of `_withInsert`. The reviewer's mutation (`removed * 0` in `_lengthLeft`) run here: that test fails, and the other 737 editor tests pass (B056-r3-mutation-length-left).
+- Finding 2, `removed_by_return_test.dart:7` said "the one synchronous call": it now says one of two.
+- Both folded into the one commit (`--amend`, message and footer kept). Tip c47e20b6. Format, analyze, mobile and package tests run again (B056-r3-*); no core or binding change, so no cargo run or regeneration.
