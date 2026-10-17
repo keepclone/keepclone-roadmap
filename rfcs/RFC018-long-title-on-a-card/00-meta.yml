@@ -69,6 +69,24 @@ options:
       does cut, the app stays worse than the reference.
     why_not: >-
       It decides the fact without looking, the same way as b.
+  - key: d
+    summary: >-
+      The card keeps drawing the whole title, as ADR-0031 r1 says and as
+      Keep does. The title's length is bounded in the editor instead:
+      999 characters, as in Keep. A paste that would pass it is cut to
+      the first 999 characters and a toast says the title is too long.
+      A typed character past it is not added and shows the same toast.
+      B056 is re-scoped from "bound the card's title" to this editor
+      rule.
+    gains: >-
+      The same behaviour as Keep on both screens. ADR-0031 and F054's
+      criterion stay true. A title of 999 characters is a few card
+      lines, not a column.
+    costs: >-
+      B056's plan is rewritten: the change moves from the card's layout
+      to the editor's rule, a new toast text, and where the limit lives
+      (the core holds every editing rule; the shell shows the toast).
+      The person pasting a very long title loses its tail, as in Keep.
 recommendation: a
 reviewers:
   - perspective: user
