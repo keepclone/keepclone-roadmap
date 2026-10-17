@@ -1,17 +1,17 @@
 # B163 plan
 
-**SIGNAL: the mechanism is the maintainer's to choose (RFC023).** It changes
-the wire for every future client, adds a fact the server stores
-(ADR-0012), changes a rule `doc/recovery.md` states, and needs a new
-ADR, which `doc/adr/00-RULES.md` says is argued before it is written.
-The plan is written up to the fork ("The fork", below), and from there
-under the recommended option A. Status stays `backlog`.
+**The fork is decided: RFC023 option A, accepted by the maintainer on
+2026-10-17, with put-back (row 2), a supported restore (row 3) and a
+new ADR (row 17).** The plan below was written under option A and
+applies as it stands. The new ADR's text is read by the maintainer at
+review, as every ADR is.
 
 ## Open to veto
 
 Prepared under a lead; the maintainer was not in the session. Each row
 is a default taken; the lead or the maintainer may overturn it. Rows 1
-to 3 are the fork; the rest hold under option A.
+to 3 were the fork and are now the maintainer's decision (RFC023); the
+rest hold under option A.
 
 ```yaml
 1:

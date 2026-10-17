@@ -76,23 +76,26 @@ operator's restore. `B158` and `B162` built the rejoin's re-read, which
 judges a note by absence. `F045` is the backup a person owns.
 `B230` is a push of very many rows.
 
-# Open questions
+# Decided
 
 The mechanism binds the wire for future clients, adds a fact the server
 stores, and changes a rule `doc/recovery.md` states; `30-plan.md` lays
-out the options. Each is put to the maintainer:
+out the options. The maintainer accepted RFC023 option a on 2026-10-17,
+with the three recommendations:
 
-- **How a restore is found.** Recommended: the server gives each
-  account's log an identity and every device names it and the highest
-  position it has seen on each sync call; a position above the log's end
-  makes the server mint a new identity, and a call naming any other
-  identity is refused `log_restarted`.
-- **What a device does with what only it holds.** Recommended: it reads
-  the log again from the start and puts back a checkpoint of every
-  record it holds. Not: drop what the log does not name, as a rejoin
-  does.
-- **Whether a restore from a backup is a supported operation.**
-  Recommended: yes, documented for operators.
+- **How a restore is found.** The server gives each account's log an
+  identity and every device names it and the highest position it has
+  seen on each sync call; a position above the log's end makes the
+  server mint a new identity, and a call naming any other identity is
+  refused `log_restarted`.
+- **What a device does with what only it holds.** It reads the log
+  again from the start and puts back a checkpoint of every record it
+  holds. Not: drop what the log does not name, as a rejoin does.
+- **A restore from a backup is a supported operation**, documented for
+  operators.
+- **A new ADR** records the mechanism, refining ADR-0012 and ADR-0013.
+  The RFC was the argument before it is written; its text is still the
+  maintainer's to read at review.
 
 # Goal
 

@@ -1,3 +1,4 @@
 # Log — B163
 
 - 2026-10-13 prepared from main d4d93c9b under a lead, up to a fork the maintainer decides (SIGNAL): which side detects a restore from an older backup, and over what wire change. The preparer recommends option A (a per-account log identity the server mints, two request headers, a 409 log_restarted refusal); it binds future clients and needs a new ADR, so the lead holds the task in backlog and opens an RFC. Pictures added after the backup are out of this task (veto row 15); the lead files that as its own task.
+- 2026-10-17 lead: the maintainer accepted RFC023 option a with the three recommendations: the per-account log identity on the wire, put back what a device holds, a restore is supported and documented, a new ADR. The plan was written for it and stands; description's open questions closed as decided; ai_confidence 3 -> 4. Stays at backlog; needs a slot, no re-preparing.
