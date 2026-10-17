@@ -73,6 +73,11 @@ reviewers:
   - perspective: maintainer
     kind: human
     role: required
-    verdict: pending
+    verdict: accept
+    option: a
+    date: 2026-10-17
+    comment: |
+      Checked on Keep: in a label view, selecting a note and archiving it moves it to the Archive section and ends the selection. Same for unarchive. In both cases a toast is shown ("Notiz archiviert", "Notiz wieder aktiviert") with an Undo button.
+    recorded_by: maintainer
 answer:
 becomes_artifact: []
