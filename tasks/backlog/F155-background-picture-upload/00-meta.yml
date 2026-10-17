@@ -1,17 +1,40 @@
 id: F155
 title: "Let a picture finish uploading after the person leaves the app"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2.1
+abstract: >-
+  A picture added to a note on a slow link goes up only while the app
+  is open in front: Android cuts the app's network a few seconds after
+  the person switches away, and the next visit starts the upload from
+  the first byte. A 4 MB photo on a 320 kbit/s uplink needs about two
+  minutes in front, so someone who uses the phone in short visits never
+  gets it to their other devices, while Google Keep finishes the upload
+  on its own. The app hands the upload to the phone so it finishes
+  while the person does other things, on Android now and on iOS when
+  that shell exists.
+components:
+  - core
+  - mobile
+  - android
+depends_on:
+  - B167
+impact: 7
+confidence: 7
+ease: 3
+ICE: 147
+evidence_confidence: 9
+consistency: 6
+derives_from:
+  - ADR-0021
+  - ADR-0014
+  - ADR-0038
+  - ADR-0008
+  - P001
 created: 2026-10-17
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Filed from RFC011's answer d with the shape, the port and the
+  conditions settled; four open questions remain (job kind, restart
+  after a kill, the file copy's place, the notification's words), which
+  cap it at 3 until task-prepare closes them.
