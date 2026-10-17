@@ -1,13 +1,88 @@
 id: RFC024
 title: "Settle the label races beside RFC016 the same way, with the trash and the restore cutting the labels record"
-why:
-signals: []
+why: >-
+  RFC016 settled one race: a label renamed on one phone and moved to
+  "Deleted labels" on another before either syncs ends trashed with the
+  typed name, on both phones, in every sync order. Preparing B235 found
+  that this cannot be built from the two values the code merges today
+  (this phone's entry and the entry the other phone's cut carries). The
+  merge also needs the entry this phone started from; otherwise a
+  phone's own rename-then-delete, or its own restore, is undone whenever
+  another phone cuts the labels record for an unrelated reason. Once
+  that third value is there, the same rule settles the races next to
+  RFC016's: a rename against a restore, a rename-then-delete against a
+  rename, a trash-then-restore against a trash. Today those depend on
+  two peer numbers the person never sees, like the race RFC016 fixed.
+  Going that far changes which writes cut the labels record (the trash
+  and the restore would cut, as a rename does) and revises ADR-0018 and
+  ADR-0040, which the maintainer did not decide in RFC016. An ADR
+  changes only on the maintainer's word, so the lead does not take it.
+signals:
+  - rule-broken
+  - direction
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - B235
+blocks:
+  - B235
+related:
+  - RFC016
+  - ADR-0018
+  - ADR-0040
+  - T039
+options:
+  - key: a
+    summary: >-
+      On a rebuild, a label's name and its state (active or trashed)
+      merge one by one against the entry this phone started from: what
+      this phone changed stays, what it did not change takes the other
+      side's value. The trash, the restore and a create that brings a
+      trashed label back cut the labels record, as a rename does, so
+      every race between two of rename, trash and restore passes
+      through this merge in both sync orders. ADR-0018 says how a label
+      entry merges; ADR-0040 names the writes that cut and why.
+    gains: >-
+      RFC016's outcome, and the same outcome for every neighbouring
+      race: both actions the person took survive, nothing depends on
+      sync order or on a hidden number. One rule, one place, one set of
+      tests (the race test runs 20 times).
+    costs: >-
+      Three more races change behaviour without the maintainer having
+      judged each; the trash and the restore become cutting writes
+      (one more rebuild on the other phone per trash or restore); two
+      ADR revisions; a new field on the rebuild carrying the starting
+      entry. It is not yet shown that Loro can hand back the starting
+      entry on a record that was cut before; if it cannot, the plan
+      stops and reports.
+  - key: b
+    summary: >-
+      The same three-value merge, applied only to RFC016's race: when
+      one phone renamed and the other trashed, the result is trashed
+      with the typed name. Every other race keeps today's outcome. The
+      trash cuts the labels record; the restore does not.
+    gains: >-
+      Exactly what RFC016 decided and nothing more; one ADR-0040 edit
+      (the trash cuts), none to ADR-0018's merge rule beyond that race.
+    costs: >-
+      A restore against a rename, and a trash-then-restore against a
+      trash, still depend on the peer numbers, so the person still gets
+      different outcomes on two phones that did the same things in a
+      different order. Two rules side by side in the merge: a special
+      case for one race and the whole-entry rule for the rest. The
+      three-value mechanism is built anyway.
+recommendation: a
+reviewers:
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
