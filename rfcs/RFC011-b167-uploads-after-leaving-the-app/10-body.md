@@ -342,3 +342,115 @@ On the reworked RFC (store ba2ec22), option c in its one shape.
 upload path"; the option now has none.
 
 Verdict: accept, option c.
+
+### engineering (agent) 2026-10-17
+
+On options d and e as the RFC now states them; a, b and c are covered
+by the three reviews above and are named here only for comparison.
+Records read: P001, ADR-0008, ADR-0038, and the blob section of
+`doc/architecture/wire-contract.md`.
+
+1. What each option changes or breaks.
+   - a, b, c: as the reviews above say. c keeps the token in the
+     keychain and the HTTP in the core; it changes no record beyond
+     ADR-0021, ADR-0014 §7 and ADR-0038's rejected alternative.
+   - d and e share these changes:
+     - the core's sync crate: picture uploads leave the `Http` port
+       for a new port (order out, status in), foreground included;
+       one new transfer state, `handed_out`;
+     - the mobile shell's sync slice: the port's Android half, and
+       an iOS half later;
+     - the web shell (F099): the same port over `fetch`;
+     - `core/doc/architecture/attachments.md` ("Rows rather than
+       files"): a file copy of the sealed bytes per order;
+     - records: ADR-0021 and ADR-0014 §7 as under c, and ADR-0038,
+       whose port list ("three ports": SecureStore, Clock, Http)
+       gains a fourth. The RFC names the first two for d and e and
+       not ADR-0038's port list.
+     - **ADR-0008**, which the RFC does not name. It says the bearer
+       token lives in the platform keychain and not in plain storage.
+       Under d and e "the shell's queue holds the order, device token
+       included" on disk.
+   - d only: hand-written Kotlin (a job and a service) and Swift. d
+     can keep the token out of its queue: its Android half runs in
+     the app's process and can read the token from the keychain when
+     it sends. Its iOS half has to put the header on the request; the
+     OS daemon then holds it, which is the OS's store, not ours.
+   - e only: the `background_downloader` package and what it pulls in
+     (`androidx.work` below Android 14). The package stores each task,
+     headers included, in its own storage, and below Android 14
+     WorkManager also stores the task in its own SQLite database. So
+     the token is written in plain form in two stores the app does not
+     own, which ADR-0008 forbids unless it is revised.
+   - Wire and schema contracts: no change under d or e. The blob `PUT`
+     stays as it is; a repeated upload answers 200 and writes nothing.
+2. Rule in the core.
+   - e passes on P001's own test (r3: "would it be the same on every
+     platform?"). Moving bytes past the person leaving is different
+     on each platform, and P001 forbids a shell a rule, not a byte.
+     ADR-0038 already has the shell fill the `Http` port, so a shell
+     doing HTTP is not new. I agree with the RFC's corrected reading.
+   - Two places where e as written lets a rule slip into the package:
+     - "when to try again" is listed as the core's, and "its retry
+       behaviour is what it offers" is listed as e's cost. Both cannot
+       decide. The package's retries have to be off, so the core alone
+       decides when an order is handed out again.
+     - the core's list of answers (200, 201, 410, 413, 400, no answer)
+       leaves out 507 `account_full`, which the wire contract gives an
+       upload on a full account. c's text named it. The core has to
+       read it under d and e too.
+   - Missing rule: what the core does with an order still `handed_out`
+     at app start whose order the shell no longer has (the OS dropped
+     it, a swipe killed it, the 4-hour cap on iOS ended it). The
+     simplest rule fits the content-addressed `PUT`: at each start the
+     core hands out every `handed_out` order again, keyed by the blob's
+     hash, and the shell ignores one it already holds.
+3. Where the complexity sits.
+   - e: the core change sits in the transfer pass and one port. The
+     shell change is one port adapter over the package. That is held
+     in few scopes.
+   - What spreads under e is not code but stored state: an order and
+     the token sit in the core's tables, in a file per order, in the
+     package's storage, and below Android 14 in WorkManager's database.
+     The sign-out sweep has to reach all four. c has one of them.
+   - e adds a large dependency that owns picture HTTP. d adds no
+     dependency and three hand-written halves.
+   - One name: the RFC calls the same thing "order" and "task" (the
+     package's word). The core and the port should use "order" only.
+4. Tests that would catch a wrong build.
+   - On the host, with a fake port: "an owed picture is handed out once
+     and marked `handed_out`"; "a 507 answer shows the full-account
+     mark and hands nothing out again until room is freed"; "an order
+     still `handed_out` at start is handed out again under the same
+     hash"; "sign-out asks the port to drop every order and file before
+     the tables go". These run under `cargo test`.
+   - In Dart, the adapter behind an interface with a fake package:
+     "a status from the package reaches the core unchanged".
+   - Only on a device: that the package's job runs after the app is
+     left, that the notification shows, and that after a sign-out no
+     store on the phone still holds the token (the package's storage,
+     WorkManager's database). The last one is the check that would
+     catch e built wrong on ADR-0008, and no host test can see it.
+   - d moves more of this onto devices: three halves, each with its own
+     device check.
+5. Documentation and the way back.
+   - The ADR-0021 and ADR-0014 §7 revisions, as the RFC says. Also the
+     ADR-0038 port list, and ADR-0008: either revised to say why a
+     sealed picture's order may carry the token outside the keychain
+     (it is revocable and cleared at sign-out), or kept, with the
+     shape that keeps the token out of the package's storage.
+   - `core/doc/architecture/attachments.md` says why a picture now
+     also exists as a file for a while.
+   - Going back from e: remove the package and the adapter, return the
+     upload to the `Http` port, drop `handed_out` from stored state
+     (one migration of the transfer table), and revert the revisions.
+     A phone that signed out under e may still hold package or
+     WorkManager rows; the way back cannot reach them.
+
+Verdict: questions. e passes P001 in the RFC's reading, but the RFC
+does not name ADR-0008, and as written e writes the device token into
+the package's storage and WorkManager's database. The RFC has to say
+whether ADR-0008 is revised for a picture order or how e keeps the
+token out. It also has to add 507 to the core's answers, turn the
+package's retries off, and give the start-up rule for an order still
+handed out.

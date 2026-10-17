@@ -176,7 +176,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: questions
+    date: 2026-10-17
+    comment: |
+      e passes P001 in the RFC's reading, but as written it writes the device token into the package's storage and, below Android 14, WorkManager's database, which ADR-0008 forbids and the RFC does not name; the RFC must say whether ADR-0008 is revised or how e keeps the token out. It must also add 507 to the core's answers, turn the package's own retries off, and state what the core does at start with an order still handed out.
   - perspective: user
     kind: agent
     role: optional
