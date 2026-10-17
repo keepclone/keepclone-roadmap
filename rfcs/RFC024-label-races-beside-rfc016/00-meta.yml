@@ -43,9 +43,11 @@ options:
       entry merges; ADR-0040 names the writes that cut and why.
     gains: >-
       RFC016's outcome, and the same outcome for every neighbouring
-      race: both actions the person took survive, nothing depends on
-      sync order or on a hidden number. One rule, one place, one set of
-      tests (the race test runs 20 times).
+      race: both actions the person took survive, and whether a label
+      ends active or trashed depends neither on sync order nor on a
+      hidden number. Which of two typed names survives a rename race
+      still follows the later sync, as RFC016 said. One rule, one
+      place, one set of tests (the race test runs 20 times).
     costs: >-
       Three more races change behaviour without the maintainer having
       judged each; the trash and the restore become cutting writes
