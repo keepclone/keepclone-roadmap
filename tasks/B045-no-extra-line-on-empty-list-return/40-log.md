@@ -106,3 +106,8 @@ marker is kept; the new section here is about a return that ends a
 list, and both stay true side by side. Every gate ran again on
 276aabce, the regeneration twice: neither run changed a generated file.
 D036 is the lead's to close against 52a4a96a, with no commit here.
+
+Second rebase, after review passed at 276aabce: onto a2fa11cf (B126),
+by hash, no conflict; tip 176a145b. The suites and the regeneration
+(twice, no generated file changed) ran again on it.
+- 2026-10-18 lead, review round 1: exit accept (0 findings) at 276aabce, with the reviewer's signal "the lead should not close B045 until the maintainer's handset verdict is in 50-result.md". Not an RFC: the skill says no task waits in review for a step only the maintainer can run; the handset step (V6) stays in 50-result.md under Device check. Gates and the three mutations rerun by the reviewer; every check but the handset could run. Then rebased clean onto a2fa11cf, every suite rerun, tip 176a145b.

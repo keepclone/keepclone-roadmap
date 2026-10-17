@@ -3,9 +3,10 @@
 ## Commit
 
 Committed by the executor under the lead's permission, on
-`fix/B045-no-extra-line-on-empty-list-return`; tip **276aabce**, base
-106ba3cb (first cut from efe947c0 as 3ff385b1, then rebased onto
-106ba3cb at the lead's request, with no conflict). Not pushed.
+`fix/B045-no-extra-line-on-empty-list-return`; tip **176a145b**, base
+a2fa11cf (first cut from efe947c0 as 3ff385b1, rebased onto 106ba3cb
+as 276aabce, where review passed, then onto a2fa11cf; neither rebase
+conflicted). Not pushed.
 
 ```text
 fix(editor): end a list on return without drawing a line the note lacks
@@ -127,8 +128,12 @@ mobile/test/{phase_route,sync/copy_notice,notes/list/open_notes_view,
 
 ## Tests
 
-Every line ran again on the rebased tip 276aabce; the counts are
-those of that run.
+Every line ran on 276aabce, where review passed. On the tip 176a145b
+the suites and the regeneration ran again: `cargo test` 108 suites,
+1945 passed, 0 failed, 62 ignored; the package's `fvm flutter test`
++22; `cd mobile && fvm flutter test` +2312 (B126 added tests); the
+regeneration twice, no generated file changed. The block below is the
+276aabce run.
 
 ```yaml
 cd core && cargo fmt --check:                          clean
@@ -225,3 +230,9 @@ Verdict: pending.
   (V4).
 - `agent2/frontend/packages/keepclone_core/` holds untracked build
   leftovers from September; not this task's, left as found.
+- Reviewer: a letter typed after moving the caret past the removed
+  marker, before the re-read lands, goes in as many characters early as
+  the marker had. Named in RFC015 and in `editor.md`; not tested.
+- Reviewer: `mobile/CLAUDE.md` line 94 still says the bridge is
+  asynchronous on the Dart side by construction; the maintainer may
+  want to reword it now that one call is synchronous.
