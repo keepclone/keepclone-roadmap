@@ -1,0 +1,1 @@
+- 2026-10-18 lead: prepared under a lead; depends_on B045 added so the branch cuts after B045's bindings.md section lands. Ready.

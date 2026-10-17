@@ -37,6 +37,23 @@ edits a comment in `messages.rs`, runs `cargo test` and the Flutter
 tests green, and commits a Dart half that no longer matches — which the
 next regeneration then shows as an unrelated diff.
 
+```yaml
+read at 106ba3cb (frb 2.13.0):
+  copied into messages.dart:
+    - the /// on a struct, a fieldless enum, a variant, a field
+    - a field's /// also into messages.freezed.dart
+  not copied:
+    - the //! module header and plain // comments
+    - the /// above an enum with data (Command, Reply)
+  doc/toolbox.md:734: "Run after any edit to `api.rs`" - same gap
+```
+
+Decided (preparation, open to veto under the lead): the warning is a
+`trap:` block, not a plain heading, because the reader who needs it is
+the one editing `messages.rs`, and `cairn context` on that file is what
+reaches them. The gate line and the toolbox row name `messages.rs`
+rather than explaining why they need not.
+
 # Goal
 
 A developer about to edit a doc comment in `messages.rs` learns from
@@ -47,10 +64,11 @@ the bindings page that the edit is a regeneration.
 - `core/doc/architecture/bindings.md` carries a heading stating the
   claim, a `trap:` block binding `core/crates/keepclone-core/src/
   application/messages.rs`, and the prose: which comments are copied
-  (every type the generator translates), where they land, and that the
-  regeneration gate applies to a doc-only edit.
-- The gate line under "What is committed, and why" names
-  `messages.rs` beside `api.rs`, or says why it need not.
+  (the `///` on the message types, their variants and fields), where
+  they land, and that the regeneration gate applies to a doc-only edit.
+- The gate line under "What is committed, and why", and the
+  regeneration row in `doc/toolbox.md`, name `messages.rs` beside
+  `api.rs`.
 - `cairn context core/crates/keepclone-core/src/application/messages.rs`
   shows the trap.
 
