@@ -34,6 +34,8 @@ related:
   - B213
   - B211
   - B204
+  - ADR-0008
+  - ADR-0003
 options:
   - key: a
     summary: >-
@@ -142,7 +144,8 @@ options:
       token included, through the port. The package's own retries are
       off: the core decides every retry. At start the core asks the
       package for every order still handed out and takes their answers;
-      one it no longer knows is cancelled. The core's answers to an
+      one it no longer knows is cancelled, and a handed_out row the
+      package no longer holds is handed out again. The core's answers to an
       upload are 200, 201, 410, 413, 400, 507 and "no answer", as
       today. ADR-0038's list of ports gains the transfer port.
     gains: >-
@@ -156,8 +159,13 @@ options:
       port, foreground included. A large dependency that owns the HTTP
       for pictures and keeps each order, device token included, in its
       own on-disk database, which the sign-out has to clear with the
-      rest. Its 4-hour cap per transfer on iOS; its notification and
-      retry behaviour are what it offers. An install-time Android
+      rest. Its 4-hour cap per transfer on iOS; its notification is
+      what it offers. Below Android 14 a blob PUT cannot resume across
+      WorkManager's 9-minute cycles, so there the package runs the
+      upload in its data-sync foreground service (its
+      `runInForeground` setting), with that service's permissions. The
+      package's largest known user, Immich, is replacing it on both
+      platforms (Background). An install-time Android
       permission and the OS's notification, as under c. Swiping the app
       away kills the transfer on both phones, as it does for Immich.
       A copy of the device token rests outside the keychain while an
