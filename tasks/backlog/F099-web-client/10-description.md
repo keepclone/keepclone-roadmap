@@ -171,3 +171,11 @@ page, native selection and a password manager work because it is a page.
 - `F117`'s `30-plan.md` (2026-09-26): the golden path's port, section
   12's removal and `check.mjs`'s header constants
 - `doc/design-notes/2026-09-16-one-core-thin-shells.md`, forks 1 to 3
+
+# Notes from other tasks
+
+- 2026-10-18 (lead): since B045 and B056 the core has two synchronous
+  pure functions in the Flutter binding, `removed_by_return` and
+  `title_insertion` (`core/doc/architecture/bindings.md`, "A call is
+  synchronous only because it is pure"). The browser shell cannot get
+  them from the worker and must load them into the page.
