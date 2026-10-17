@@ -62,3 +62,75 @@ back S on a record that was cut before is not shown. If it cannot, the
 executor stops and reports; the plan says so.
 
 # Reviews
+
+### engineering (agent) 2026-10-18
+
+1. Neither option changes a slice boundary or a wire or schema
+   contract: a trash or restore push becomes one more `cuts_history`
+   checkpoint, which the wire already carries. Both change
+   `keepclone-document` (`MapRecord::rebuild` gains the starting
+   values, `Labels::replay` the rule), `keepclone-sync`
+   (`records::replay` passes them on, `merge_into` passes none, the
+   V6 rename) and `keepclone-core` (the write kinds). Records: under
+   both, ADR-0040's list of the writes that cut, `history.md`,
+   `account-records.md`, `security.md` and a new trap in
+   `core/doc/architecture/document.md` (a rebuild needs the value this
+   device started from). ADR-0018 changes under both, because RFC016's
+   answer already revises it; a writes the per-field rule as the
+   general merge, b as a special case. a adds the restore and the
+   create-that-restores to ADR-0040's list; b does not.
+2. Yes, under a. The rule sits in `Labels::replay` in the core, the
+   starting value in `MapRecord::rebuild`, and the sync crate carries
+   plain map values without naming the label model (ADR-0023). The
+   shell, the binding and the core's messages do not change.
+3. a holds the rule in one function, `Labels::replay`, and the
+   starting value in one, `MapRecord::rebuild`; one new field and one
+   new parameter connect them through `records::replay`. No new
+   dependency and no large file. b needs the same mechanism plus a
+   condition narrowing it to one race, so it is the more complex of
+   the two, as the RFC says. The claim that two values cannot settle
+   RFC016's race holds: "trash here, rename there" (own trashed
+   errands, cut active chores, wants trashed chores) and "rename and
+   trash here, unrelated cut" (own trashed chores, cut active errands,
+   wants trashed chores) have the same shape (own trashed, cut active,
+   names differ) and need opposite names, so no rule over two values
+   gets both right; the starting value is what tells them apart. Every
+   row of the table follows from the rule, and convergence holds: a
+   combined entry changes the version, so `rebuild_on_cut` sets
+   `wrote` and the device owes a cut; the first device then holds no
+   key beyond that cut and takes it. One claim overreaches: "nothing
+   depends on sync order" is true of the state, not of the name. The
+   table shows one order only. Row 4 in the other order (the phone
+   that renamed to "tasks" syncs second) ends trashed "tasks"; row 3
+   ends on the second syncer's name, as today. That matches RFC016's
+   "the later rename wins", but the RFC should say it rather than
+   claim full order independence. The cost of the trash and the
+   restore cutting is small: a label record is about 1 KB, and each
+   costs every other device one rebuild and one more pass; tests that
+   count passes after a pulled trash may move, which the plan already
+   treats as a finding. The `fork_at` risk is real but narrow: `from`
+   is never older than the record's shallow root (`keys_beyond`
+   clamps to it), and Loro keeps the state at that root, so the
+   question is only whether Loro 1.16 forks at a version equal to or
+   just above the root. If `fork_at` refuses, `checkout` on a forked
+   copy or a state-only export at that version are the next APIs to
+   try before stopping.
+4. D1 fails first if the starting value is wrong on a record cut
+   before; D2 to D5 fail if the rule is wrong; D3 is the two-value
+   trap; A1 and A2 in `application_label_race.rs` run both sync orders
+   and both peer orders, 20 times, through the application API. All
+   run on the host with `cargo test`, without a device. A test that
+   pins the name in row 4 in both orders would make the order-dependent
+   name explicit rather than accidental.
+5. ADR-0018 says how a label entry merges on a rebuild and why (two
+   values cannot tell this phone's change from the other's). ADR-0040
+   says the trash, the restore and a create that restores cut in order
+   to route their races through the rebuild, not to remove a name.
+   The trap says why the starting value is needed. These are reasons,
+   not mechanism. Going back undoes code and two ADR revisions only:
+   a cut leaves no different shape in stored data or on the wire.
+
+Verdict: accept, option a. The two-value argument holds and the table
+follows from the rule; a is one rule in one function where b is the
+same mechanism with a narrowing condition. The RFC should say the name
+still follows the later sync in rename races.
