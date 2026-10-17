@@ -64,15 +64,27 @@ core/doc/architecture/attachments.md 555-559: "A person who leaves the
   upload other owed pictures after the app is left, and a platform
   upload job. Which follow-up is filed is decided from the device
   step's measurement (`30-plan.md`, "Measured first").
+- **Re-scoped on 2026-10-17 after `RFC011`.** The device step measured
+  that Android 16 blocks a left app's network 5 to 10 seconds after it
+  leaves the front, so a kept call gains seconds, not minutes, and a
+  large picture does not go up across short visits by anything the app
+  does in the foreground. `RFC011` answered with option d: the core
+  orders, the shell moves the bytes with what each platform offers,
+  written by hand. That is `F170`'s work. This task keeps what it
+  built, which `RFC011` found correct and which the follow-up builds
+  on: the kept call and the `away` state of the transfer. Its Goal no
+  longer claims the slow-link outcome, and the device criterion asks
+  for the measurement, not for the upload to land.
 
 # Goal
 
 An upload already on its way when the person leaves the app is not cut
 off by the app. It goes on for as long as the phone lets the app run,
-and its answer is kept whenever it comes. So a large picture on a slow
-link goes up across ordinary short visits, unless the phone freezes or
-ends the app first. Nothing new is started while the app is away
-(`ADR-0014` §7, `ADR-0021`).
+and its answer is kept whenever it comes. Nothing new is started while
+the app is away (`ADR-0014` §7, `ADR-0021`). How long the phone lets
+it run is measured and written down, so the follow-up (`F170`, from
+`RFC011`) starts from a number. A large picture going up across short
+visits is that follow-up's outcome, not this task's.
 
 # Acceptance Criteria
 
@@ -91,10 +103,12 @@ ends the app first. Nothing new is started while the app is away
   does to a call already out. `ADR-0014` and `ADR-0021` are unchanged,
   and the result says why.
 - On an emulator with a slow shaped uplink, a picture whose upload was
-  out when Home was pressed is on the account when the person comes
-  back, sent once. How long the app ran on with another app in front,
-  and whether the upload completed, is measured and recorded in the
-  result.
+  out when Home was pressed keeps sending after Home for as long as the
+  phone allows, and is sent whole at most once more. How long the app
+  ran on with another app in front, what ended the sending (the network
+  block, the freeze, a kill) and whether the upload completed, is
+  measured and recorded in the result and in
+  `core/doc/architecture/attachments.md`.
 - The core gate in `core/CLAUDE.md` is clean.
 
 # Evidence

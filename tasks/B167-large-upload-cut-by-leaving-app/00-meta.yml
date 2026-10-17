@@ -1,6 +1,6 @@
 id: B167
 title: "Let a large picture upload on a slow link despite leaving the app often"
-status: backlog
+status: review
 epic: E01
 milestone: v2.1
 abstract: >-
@@ -27,6 +27,8 @@ derives_from:
   - ADR-0014
   - ADR-0021
 created: 2026-09-26
-ai_confidence: 4
+ai_confidence: 7
 ai_confidence_reason: >-
-  Prepared under a lead at 58f8009c: the old client traced (it did not cut an upload off on hidden), the shape taken from ADR-0014 §7 (an upload already out runs on; nothing new starts while away), eight defaults listed open to veto (row 6, ADR-0014 left unedited, is the lead's decision, not reviewed), and whether to go further (resumable uploads or a platform job) left to a follow-up filed from the device step's run B. How long Android lets a left app run is not measured; the maintainer reading the veto table at the accept and run B's number raise it.
+  Re-scoped 2026-10-17 to what the branch built, after RFC011 was
+  answered in the same session; the device criterion now asks for the
+  measurement the result already holds. Earlier: prepared under a lead at 58f8009c: the old client traced (it did not cut an upload off on hidden), the shape taken from ADR-0014 §7 (an upload already out runs on; nothing new starts while away), eight defaults listed open to veto (row 6, ADR-0014 left unedited, is the lead's decision, not reviewed), and whether to go further (resumable uploads or a platform job) left to a follow-up filed from the device step's run B. How long Android lets a left app run is not measured; the maintainer reading the veto table at the accept and run B's number raise it.
