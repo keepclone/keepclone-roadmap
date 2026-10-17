@@ -99,6 +99,11 @@ reviewers:
   - perspective: maintainer
     kind: human
     role: required
-    verdict: pending
+    verdict: accept
+    option: d
+    date: 2026-10-17
+    comment: |
+      Checked on Keep: the title is limited to about 999 characters. Pasting more shows a toast ("Titel ist zu lang.") and cuts to the first 999; typing a character past 999 shows the same toast and the character is not added. The 999 characters are fully rendered on the card, as ADR-0031 recorded. Replicate the very same behaviour.
+    recorded_by: maintainer
 answer:
 becomes_artifact: []
