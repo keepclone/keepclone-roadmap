@@ -1,6 +1,6 @@
 id: D040
 title: "Warn that a doc comment on the core's messages needs a regeneration"
-status: review
+status: done
 epic: E06
 milestone: v2.1
 abstract: >-
