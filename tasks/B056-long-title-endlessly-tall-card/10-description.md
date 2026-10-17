@@ -61,20 +61,21 @@ the re-read, unless the shell asks first. RFC015 option a allows a
 synchronous pure question to the core; whether this task uses one, or
 takes the one-frame flash of a character past 999, is for its plan.
 
-Open for the preparer, not decided here:
+Decided in preparation, each a default open to veto (`30-plan.md`,
+"Open to veto"):
 
-- what the limit counts: characters as Keep counts them (likely UTF-16
-  units) or scalars, which the core's offsets use; and whether a title
-  already longer than 999 (another device, an import) is cut on read,
-  on the next edit, or left alone
-- a paste that starts inside the limit and crosses it: cut to fit, as
-  Keep does
-- undo of a cut paste
-- the toast wording in English, and where it is shown (the editor
-  already shows refusals; `mobile/lib/auth/widgets/refusal_text.dart`
-  is one pattern)
-- whether the field asks the core before drawing (RFC015 a) or shows
-  the character for a frame and takes it back
+- Decided: the limit counts Unicode scalars, the core's unit. A title
+  already longer than 999 (two devices' edits merged, a kept copy) is
+  left whole: nothing cuts it on read, merge or copy; it takes no
+  insert until it is below the limit.
+- Decided: a paste that crosses the limit is cut to fit, as Keep does.
+- Decided: undo of a cut paste takes back what went in, as for any
+  paste; the cut tail is kept nowhere.
+- Decided: the toast says "Title is too long", as a snackbar through
+  the editor screen's existing one.
+- Decided: the field asks the core before drawing (RFC015 a), so no
+  frame shows text past the limit. The synchronous call comes from
+  `B045`, which this task waits for.
 
 # Goal
 

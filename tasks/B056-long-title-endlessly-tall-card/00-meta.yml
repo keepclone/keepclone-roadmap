@@ -1,6 +1,6 @@
 id: B056
 title: "Stop a title at 999 characters, as Keep does, and say so"
-status: backlog
+status: ready
 epic: E11
 milestone: v2.1
 abstract: >-
@@ -8,14 +8,15 @@ abstract: >-
 components:
   - core
   - mobile
-depends_on: []
+depends_on:
+  - B045
 impact: 4
 confidence: 8
-ease: 6
-ICE: 192
+ease: 5
+ICE: 160
 evidence_confidence: 8
 consistency: 8
 created: 2026-09-22
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  The behaviour is settled by the maintainer's own check of Keep (RFC018 d), but the task has no plan yet and the description lists open questions for the preparer: what the limit counts, titles already past it, undo of a cut paste, the toast wording, and whether the field asks the core before drawing. Closing them in task-prepare raises it to 4.
+  The behaviour is settled by the maintainer's own check of Keep (RFC018 d) and grounded in the code at efe947c0; every open question is closed by a default listed under "Open to veto" in 30-plan.md (unit, titles already past the limit, undo, toast wording, asking the core before drawing, the fold). The maintainer reading that list makes it a 5.
