@@ -13,3 +13,18 @@
   does today, so the task is the doc pass under (a). Description and
   plan updated, components mobile only, ease 7 -> 9, ai_confidence
   3 -> 5. Stays at backlog, ready to prepare for ready.
+- 2026-10-18 executed under (a) on branch
+  `doc/U019-new-note-holding-only-a-bullet`, cut from `efe947c0` as the
+  lead's brief said. The plan's assumptions, each checked on that tree:
+  - the discard is decided only in `open_note_editor.dart` leave(),
+    `_holdsNoWords` and `_readHoldsNothing`: held (grep of mobile/lib;
+    the only other hit is the snackbar text in note_editor_screen.dart).
+  - "• " is written only by the core: held (no Dart file writes it; the
+    one Dart hit is a doc comment in open_note_editor.dart).
+  - no message carries `Note::is_empty` to a shell: held (messages.rs
+    has no is_empty or blank on Note; model.rs:748 is the only read).
+  - the shell has no new-list entry: held (notes_list_screen.dart has
+    one FAB, "New note").
+- The plan's other file, `10-description.md` ("Decided" under Context,
+  the open question removed), was already done by the lead on
+  2026-10-17; not touched again.
