@@ -17,18 +17,18 @@ depends_on:
   - B049
 impact: 5
 confidence: 6
-ease: 4
-ICE: 120
+ease: 3
+ICE: 90
 evidence_confidence: 7
 consistency: 7
 derives_from:
   - ADR-0038
   - P001
 created: 2026-09-26
-ai_confidence: 4
+ai_confidence: 3
 ai_confidence_reason: >-
-  Prepared under a lead at 7a590648 against the tree B049 leaves, grounded in
-  the start screen, the root, the client, the actor's slot, sign-out and the
-  storage crate; every question closed by a default under "Open to veto" in
-  30-plan.md, every sentence listed. The maintainer reading rows 1, 2 and 11
-  (the data a person loses, and the words that warn them) would raise it.
+  The hard question is answered: RFC020 b, keys kept, the account bound
+  again, the server address kept in the secure store. The plan is still
+  option a's and has to be rewritten for b (the rebind command, the new
+  phase cause, the address entry, the question's words); task-prepare
+  closing those raises it to 4.

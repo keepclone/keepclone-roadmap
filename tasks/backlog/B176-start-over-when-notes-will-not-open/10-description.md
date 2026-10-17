@@ -53,12 +53,21 @@ no_session_no_sign_out: >-
   SignOut included, fails. Start over is not a command: it runs where
   no session exists.
 what_it_costs: >-
-  Every change on this phone that never reached the server. Because
-  the keys go too, a person with no recovery kit and no other signed-in
-  device loses every note (doc/recovery.md).
+  Every change on this phone that never reached the server. The keys
+  stay (RFC020 b), so nothing else is lost: a person with no recovery
+  kit and no other signed-in device keeps every note that reached the
+  server.
 after_it: >-
-  The phone is a new device: Start settles NoAccount and the person
-  connects again, as on a fresh install.
+  The phone keeps its account: the core binds it again from the kept
+  keyring and device token and the server address, and the notes
+  download with nothing typed. Today an empty database settles
+  NoAccount whatever the keystore holds (session.rs phase_holding),
+  and the server address lives only in the database (device.rs
+  server_base_url); both change under b.
+keys_kept_decided: >-
+  RFC020, accepted 2026-10-17 with option b. The maintainer chose the
+  longer build over the warning: the keys are intact, so deleting
+  them would turn a broken file into the loss of the account.
 the_old_client: >-
   frontend/ offered nothing on a device: a file that would not open
   was a broken install (platform_storage_native.dart:44-47).
@@ -77,28 +86,44 @@ Decided in preparation (`30-plan.md`, "Open to veto"):
 - Only the shared "could not open" sentence offers it; a newer
   version's file, a full phone and storage without the log each have
   a cure that loses nothing, or one start over would not give.
-- The core removes the database and both keys, through a binding
-  function that refuses while a started core holds the database.
-- The app starts the core again itself and shows the connect screen;
-  the person does not reopen it.
+- The core removes the database and its side files only, through a
+  binding function that refuses while a started core holds the
+  database. Both keys stay (RFC020 b; replaces the plan's rows 2, 4
+  and 6).
+- The core keeps the server address in a third secure-store entry,
+  written at enrolment and removed at sign out, so starting over types
+  nothing (RFC020 b, the user review's preference; open to the
+  preparer only in its mechanics).
+- After the removal the core binds the account again from the kept
+  keys and address; the start screen shows the download, not the
+  connect screen (replaces the plan's row 7 in its ending).
+- The question names the unsynced changes as the loss and says the
+  notes come back from the server; it no longer mentions keys or the
+  kit (replaces the plan's row 11).
 
 # Goal
 
 A person whose phone cannot open keepclone's notes can start over on
-that phone, and is told what that costs before it happens.
+that phone, is told what that costs before it happens, and keeps every
+note that reached the server without a recovery kit or a second device.
 
 # Acceptance Criteria
 
 - A start refused with the shared "could not open its notes" sentence
   offers Start over; no other refusal does.
-- Start over first asks a question that says every note on this
-  device is removed, that changes not yet on the server are lost, and
-  that without a recovery kit or another signed-in device the notes
-  cannot be recovered. Cancelled, nothing is removed.
-- Confirmed, the database with its SQLite side files and both keystore
-  entries are removed; the theme and log level choices and the log on
-  the phone stay. The app then shows the connect screen of an empty
-  device without being reopened.
+- Start over first asks a question that says the notes on this device
+  are removed and come back from the server, and that changes not yet
+  on the server are lost. Cancelled, nothing is removed.
+- Confirmed, the database with its SQLite side files is removed; the
+  keyring, the device token, the server address, the theme and log
+  level choices and the log on the phone stay. The app then binds the
+  account again from what stayed and downloads the notes, without
+  being reopened and with nothing typed.
+- The server address is kept outside the database from enrolment on
+  and removed at sign out; `doc/encryption.md` and `doc/security.md`
+  say what the device holds.
+- A device token the server no longer honours ends where it ends
+  today: the phone is signed out and the person connects again.
 - A removal that fails is said on the screen and in the log, and Start
   over can be tried again. No thrown value is rendered.
 - Start over sends no command to a session, and removes nothing while

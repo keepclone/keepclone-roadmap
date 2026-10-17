@@ -1,5 +1,14 @@
 # B176 — plan
 
+**Written for RFC020 option a; the maintainer accepted option b on
+2026-10-17 (keys kept, database removed, account bound again).** Rows
+2, 4, 6 and 11 and the ending of row 7 no longer apply, and the
+strategy, files, checklist, boundaries and done gate below were
+written for the removal of the keys. Rows 1, 3, 5, 8, 9, 10, 12, 13
+and 14 stand. `task-prepare` rewrites the plan for b; the RFC's
+engineering review lists b's work and its estimate. The description's
+"Decided in preparation" carries what b settles.
+
 ## Open to veto
 
 Defaults taken in preparation, under a lead. Each row: what was
