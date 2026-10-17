@@ -3,8 +3,9 @@
 ## Commit
 
 On branch `fix/B167-large-upload-cut-by-leaving-app`, cut from main
-`7b99aff9`; two commits, tip `bb3f5756` (committed under the lead's
-permission). `b7ca4469`, the change:
+`7b99aff9` and rebased onto main `8d3a6706`; two commits, tip
+`106ba3cb` (committed under the lead's permission). `b3c4a02f`, the
+change:
 
 ```text
 fix(sync): let a picture upload already out finish when the app is left
@@ -21,7 +22,7 @@ sign-out and the server's drop still cancel as before.
 Closes B167
 ```
 
-`bb3f5756`, the device step's measurement in `attachments.md`:
+`106ba3cb`, the device step's measurement in `attachments.md`:
 
 ```text
 doc(sync): say what Android 16 does to an upload left running
@@ -113,8 +114,9 @@ No message changed.
 ```yaml
 cargo fmt --check:                          clean
 cargo clippy --all-targets -- -D warnings:  clean
-cargo test --no-fail-fast:                  1687 passed, 0 failed,
-                                            57 ignored, 97 suites
+cargo test --no-fail-fast:                  1943 passed, 0 failed,
+                                            62 ignored, 108 suites
+                                            (at 106ba3cb)
 cairn adr check:                            no findings
 cairn arch check:                           no findings
 base run (new tests on 7b99aff9 code):      K1 x3, K2, K3, K6 red;
@@ -280,7 +282,7 @@ Run B: sdk_gphone16k_x86_64, Android 16, BE2A.250530.026.F3; the app ran on 5-10
 ## Documentation
 
 Updated: `core/doc/architecture/attachments.md` and
-`core/doc/architecture/application-api.md`, as above. In `bb3f5756`,
+`core/doc/architecture/application-api.md`, as above. In `106ba3cb`,
 `attachments.md` also gained the measurement the plan asks for: a
 heading "On Android 16 the network goes first, about ten seconds after
 the app leaves", with the image, the numbers and the result. Left alone
