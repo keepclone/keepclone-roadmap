@@ -122,10 +122,6 @@ options:
       kill, the queue and its sweep at sign-out are ours to get right.
       An install-time Android permission and the OS's notification, as
       under c. Swiping the app away kills the transfer on both phones.
-    why_not: >-
-      Three platform halves by hand where one package covers both
-      phones; the queue, the restart and the retries are solved
-      problems.
   - key: e
     summary: >-
       The core orders, the shell transfers (Background, "The shape d and
@@ -170,6 +166,13 @@ options:
       away kills the transfer on both phones, as it does for Immich.
       A copy of the device token rests outside the keychain while an
       upload is out.
+    why_not: >-
+      About 30,500 lines and 13 dependencies carried for a tenth used,
+      one maintainer, its largest user leaving; the iOS half is paid
+      later under either option and below Android 14 both need the
+      foreground service, so e saves one or two units of Android work
+      and nothing more. d keeps the token in the keychain on Android and
+      lets the notification carry the core's own words.
   - key: f
     summary: >-
       e, with the device token kept in the keychain: before handing an
@@ -190,7 +193,7 @@ options:
       The copy f removes is short-lived, app-private and excluded from
       backup under e; f pays a server and wire change to shorten its
       reach further.
-recommendation: e
+recommendation: d
 reviewers:
   - perspective: engineering
     kind: agent
@@ -251,4 +254,24 @@ reviewers:
     role: required
     verdict: pending
 answer:
+  chosen: d
+  date: 2026-10-17
+  rationale: >-
+    d and e share the shape that fits every platform: the core decides
+    what is owed and what each answer means, the shell moves the bytes.
+    They differ only in who writes the shell's platform halves. The
+    package e proposes is about 30,500 lines with 13 dependencies, of
+    which this app would use a tenth; one person writes nine of ten of
+    its commits and its largest user is replacing it on both platforms.
+    Its distinguishing features do not apply here: retries are off,
+    resume is useless for a blob PUT, the notification text is fixed.
+    The iOS half is paid when an iOS shell exists, under either option,
+    and below Android 14 both need a data-sync foreground service, so e
+    saves one or two units of Android work. d keeps the device token in
+    the keychain on Android, lets the notification carry the core's own
+    failure words, and is what a rewrite away from the package would
+    produce anyway, behind the same port. Expected build cost is about
+    even once the chance of that rewrite is counted. All three agent
+    perspectives, asked to argue d against e on these facts, preferred
+    d; their earlier accepts of e predate the package's measurement.
 becomes_artifact: []

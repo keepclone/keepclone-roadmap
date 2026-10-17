@@ -179,6 +179,29 @@ Under every option:
   answer arrives. B204's open question, whether a picture is named
   apart from an edit, is answered yes here.
 
+**d against e.** Both share the shape and the port; the package is the
+only difference. Measured on 2026-10-17, `background_downloader` 9.6.4
+is 14,979 lines of Dart, 9,651 of Kotlin and 5,842 of Swift, with eight
+Dart and five Android dependencies, and this app would use about a tenth
+of it: one upload task kind with headers, the job on Android 14 and
+later, the foreground service below, one notification, the queue. Its
+retries would be off, its resume cannot serve a PUT, and its one failure
+text cannot say why an upload stopped while the app is closed; a
+JobService of our own runs in our process and can put the core's words
+("Waiting for space on your account.") in the notification. On Android
+d reads the token from the keychain at send time and stores no copy, so
+ADR-0008 holds there until an iOS shell exists. d's Android half is
+about 500 to 800 lines of Kotlin, two to three units of work against
+e's one, tested on a device as e's checks (the job, the notification,
+the backup rule, the token sweep) would be too; its iOS half, 300 to 500
+lines of Swift, is paid when that shell is built, under either option.
+A rewrite away from the package, which its largest user is doing, is
+d's halves behind the same port. Two points would have turned it: a
+later need for resumable background downloads (B213), or d's Android
+half costing more than about four units of device rounds. An expedited
+WorkManager job (no permission, no notification, about ten minutes) is
+a variant for the task to measure against the user-initiated job.
+
 If c, d or e is chosen, B167's kept call still lands (it is correct,
 and the `away` state it adds to the transfer is where a held pass ends
 its wait), B167 is re-scoped to what it built, and the platform work is
