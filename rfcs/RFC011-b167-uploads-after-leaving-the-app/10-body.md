@@ -640,3 +640,135 @@ platform churn on a package behind a port we own, and its likeliest
 failures are cheaper than d's hand-written halves tested only on
 devices. Its one extra risk, the device token in the package's storage
 reaching a cloud backup, is cheap to close, and the task must close it.
+
+### engineering (agent) 2026-10-17 (second pass)
+
+On e as rewritten after the first pass today, and f against it. a, b,
+c and d stand as the reviews above judge them. No record was re-read
+for this pass; the first pass's reading of P001, ADR-0008, ADR-0038
+and the wire contract's blob section is relied on. Facts about
+`background_downloader` beyond the RFC are marked "as far as I know"
+and are for the task to confirm.
+
+The first pass's five points, against e's new text:
+
+```yaml
+token outside the keychain:  answered; ADR-0008 revised for one copy,
+                             backup exclusion, sign-out clears the
+                             package's database through the port
+507 among the answers:       answered
+package retries off:         answered; the core decides every retry
+order handed out at start:   half answered (see 2)
+ADR-0038's port list:        answered
+```
+
+1. What each option changes or breaks.
+   - e: the core's sync crate (picture uploads leave the `Http` port
+     for a transfer port, one new transfer state `handed_out`, a file
+     copy per order, the start-up reconciliation, the sign-out sweep);
+     the mobile shell's sync slice (one adapter over the package, the
+     manifest's permission and backup rule). Records: ADR-0021 and
+     ADR-0014 §7 revised, ADR-0038's rejected alternative narrowed and
+     its port list extended, ADR-0008 revised for the one copy,
+     `core/doc/architecture/attachments.md` on the file copy. No wire
+     or schema contract on the server changes.
+   - f: all of e except the ADR-0008 revision, plus the wire contract
+     (a grant endpoint, the PUT accepting a grant), the backend's auth
+     and attachment slices (minting, expiry, the check on the PUT,
+     probably a stored grant), ADR-0003 and ADR-0014 revised, and in
+     the core a grant fetch before each order and one more answer
+     (grant expired). f touches four slices on two sides of the wire;
+     e touches two on one side.
+   - Text gap: the header's `related` list names neither ADR-0008
+     (which e revises) nor ADR-0003 (which f revises).
+2. Rule in the core.
+   - e passes P001 in the RFC's reading: what is owed, its order, every
+     retry and the meaning of every answer, 507 included, are the
+     core's; the package moves bytes and reports a status.
+   - The start-up rule covers one direction only. "One it no longer
+     knows is cancelled" handles an order the package holds and the
+     core does not. The other direction is the likelier one: a row the
+     core marks `handed_out` whose order the package no longer has (a
+     swipe from recent apps, which the RFC says kills the transfer;
+     the OS dropping it; iOS's 4-hour cap). The obvious default
+     follows from e's own text: the core reads it as "no answer" and
+     hands it out again under its retry rule, which the
+     content-addressed PUT makes harmless. The user review's accept
+     rests on that rule ("a swiped-away upload goes up at the next
+     open"). I take it as the default; the task must write it down.
+   - Text error: e's costs still say "its notification and retry
+     behaviour are what it offers"; with the retries off, only the
+     notification is the package's.
+   - f puts no new rule in a shell either; its grant fetch and the
+     expired-grant answer are core rules. Both pass.
+3. Where the complexity sits.
+   - e: in the core, the transfer pass and one port with five calls
+     (hand out, status in, list handed out, cancel, clear all); in the
+     shell, one adapter. Stored state still spreads over four places
+     (core tables, the file, the package's database, WorkManager's
+     below 14), and the sign-out sweep and the start-up reconciliation
+     are what hold them together. One dependency, large, owning
+     picture HTTP. One name: the core and the port say "order"; the
+     package's "task" stays inside the adapter.
+   - f ripples: a second credential on the blob PUT beside the bearer
+     token (two names for "may upload here"), a server lifetime to
+     keep, and a timing coupling between the grant's expiry and the
+     package's queue. An order waiting behind others, or deferred by
+     WorkManager below 14, can expire before it is sent; a new grant
+     needs the app running, so f has to either hand out one order at a
+     time or make grants long, which weakens what f buys.
+   - Below Android 14, e's "automatic resume across the 9-minute
+     cycles" is, as far as I know, the package's resume for downloads,
+     which needs the server's range support. A blob PUT cannot resume
+     (that is option b), so an upload longer than one cycle would
+     restart whole each time. As far as I know the package can instead
+     run such a task as a foreground service (its `runInForeground`
+     setting), which is c's fallback below 14 and needs the data-sync
+     permission. The task has to confirm which and name the
+     permission.
+4. Tests that would fail if e were built wrong.
+   - On the host, under `cargo test` with a fake transfer port: "an
+     owed picture is handed out once and marked `handed_out`"; "a 507
+     answer shows the full-account mark and hands nothing out until
+     room is freed"; "an order the package reports at start and the
+     core does not know is cancelled"; "a `handed_out` row the package
+     does not report at start is handed out again"; "sign-out asks the
+     port to cancel every order and clear its store before the tables
+     go"; "no answer from the package is retried by the core, not by
+     the package" (the fake records the retry count the order asks
+     for, and it must be zero).
+   - In Dart, with a fake package behind the adapter: "a status from
+     the package reaches the core unchanged"; "the adapter builds every
+     task with retries off".
+   - On a device only: the job runs after the app is left, the
+     notification shows, the backup rule excludes the package's files,
+     and after a sign-out no store on the phone holds the token. The
+     last two are the checks that catch a wrong ADR-0008 build; no host
+     test sees them.
+   - f adds backend integration tests (a grant's expiry, a grant used
+     twice, a grant for another address), which run on the host with
+     Docker, and the same device checks minus the token search.
+5. Documentation and the way back.
+   - e: the ADR-0008 revision says why the one copy is allowed (the
+     token reads only ciphertext, the copy is app-private, excluded
+     from backup and cleared at sign-out) and names its one real
+     reach: a leaked token can delete the account's blobs. The other
+     revisions as the first pass listed. The start-up rule in both
+     directions goes in the core's sync architecture page.
+   - Going back from e: remove the package and the adapter, return the
+     upload to the `Http` port, drop `handed_out` in one migration of
+     the transfer table, revert the revisions.
+   - Going from e to f later is additive: the order's credential
+     changes from the token to a grant in the core and the server; the
+     shell's adapter does not change. So f stays open if the copy ever
+     has to go, and choosing e now forecloses nothing.
+
+Verdict: accept, option e. e as rewritten keeps every rule in the core
+and holds its change in the core's transfer pass and one shell adapter;
+f removes a short-lived, backup-excluded copy of the token at the cost
+of a wire, server and auth change across four slices, and stays open as
+an addition later. The task must write down the start-up rule's other
+direction (a `handed_out` row the package no longer holds is handed
+out again), confirm how the package keeps an upload alive below
+Android 14 without a resume, and the RFC's costs line on retries and
+its `related` list (ADR-0008, ADR-0003) are text errors.
