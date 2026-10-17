@@ -1,17 +1,28 @@
 id: B236
 title: "Keep edits going out after a proxy, not the server, refuses a push as too large"
 status: backlog
-epic:
+epic: E15
 milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+abstract: >-
+  A reverse proxy whose body limit is below the server's answers a
+  push of edits with its own 413, and the phone takes that for the
+  server's permanent refusal: every edit in that push is held as
+  refused for good and never sent again, even after the operator
+  raises the proxy's limit. The person keeps typing on one phone and
+  nothing of it reaches the other. Found while preparing B234, which
+  fixes the same misreading for a picture upload.
+components:
+  - core
+depends_on:
+  - B234
+impact: 5
+confidence: 6
+ease: 7
+ICE: 210
+evidence_confidence: 6
+consistency: 7
 created: 2026-10-18
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Filed by a lead on 2026-10-18 from a preparer's reading of push.rs
+  (:236-238, :322-334), not run. Not prepared.
