@@ -151,3 +151,4 @@ Noticed: two added lines over 80 characters,
 `core/doc/architecture/document.md:2247`; `seal.rs` :5-6 wraps short.
 
 - 2026-10-18 lead: the reviewer's signal (a device that sealed its own cut before pulling another's loses its rename, trash or restore) is filed as B239, v2.1; no RFC, the plan's Risk already said to file it.
+- 2026-10-18 lead: round 1 finding 1 (an exit flush that has not pulled sends a cutting write as a delta, so the race falls back to the peer numbers): the lead decides that a record due to cut is held out of the exit flush until a pass that may seal it; the lead's decision, open to veto, logged for round 2.
