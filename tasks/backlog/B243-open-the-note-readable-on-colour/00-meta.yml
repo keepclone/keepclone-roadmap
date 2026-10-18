@@ -1,17 +1,22 @@
 id: B243
 title: "Make \"Open the note\" readable on a coloured note"
 status: backlog
-epic:
+epic: E11
 milestone:
-abstract:
-components: []
+abstract: >-
+  On a kept copy with a colour, the "Open the note" button under the title is drawn in the app's accent colour on the note's colour. It reaches 3.93:1 on Fog in dark, 3.09:1 on Peach in light and 1.88:1 on an imported colour moved to the bound in light, where text owes 4.5:1. The button is the way from the copy to the note it was made from, and on these colours it is hard to read.
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 7
+ease: 7
+ICE: 147
+evidence_confidence: 8
+consistency: 6
+derives_from:
+  - ADR-0033
 created: 2026-10-18
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  A measured finding (T108's executor, on the real editor), but which ink an accent text button takes on a coloured note is a look choice still open, and it moves the shape of the result. The maintainer choosing from rendered frames of the options raises it.

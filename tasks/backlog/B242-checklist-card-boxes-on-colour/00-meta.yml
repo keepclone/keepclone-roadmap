@@ -1,17 +1,22 @@
 id: B242
 title: "Keep a checklist card's boxes visible on a coloured note"
 status: backlog
-epic:
+epic: E11
 milestone:
-abstract:
-components: []
+abstract: >-
+  On a coloured note in the notes list, a checklist card's preview draws its boxes in a faint grey on the card's colour. On an imported colour moved to the bound in light the boxes fall to about 2.7:1, under the 3:1 an icon owes, so they are hard to see. The editor draws the same boxes in the note's text colour since T108; the card should match it, and a Default card should look as it does today.
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 8
+ease: 8
+ICE: 192
+evidence_confidence: 7
+consistency: 7
+derives_from:
+  - ADR-0033
 created: 2026-10-18
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 4
+ai_confidence_reason: >-
+  Grounded in the code at 89a03e26 and in the shape B110 and T108 settled for a mark on a coloured fill; no decision is pending. The 2.7:1 is T108's measure of the same ink on the same fill, not read off a card, and Keep's card was not compared on a device. A measure on the card and a look at Keep's card would raise it.
