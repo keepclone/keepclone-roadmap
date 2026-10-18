@@ -78,6 +78,11 @@ reviewers:
   - perspective: maintainer
     kind: human
     role: required
-    verdict: pending
+    verdict: accept
+    option: h1
+    date: 2026-10-18
+    comment: |
+      h1, with the review's two corrections: plain http is allowed app-wide, and the job refuses every redirect itself. h2 is out: it does not solve this on every platform. Whether to keep supporting plain http at all is a separate question for later.
+    recorded_by: maintainer
 answer:
 becomes_artifact: []
