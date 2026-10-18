@@ -113,3 +113,4 @@ noticed:
     it, so it is not a finding
 exit: accept
 ```
+- 2026-10-18 lead: review round 1 at de703ca5, exit accept, 0 findings, reviewer ran its own probes (the Compose environment-variable path too). Rebased without conflict onto 79e74218: tip b0155835; ./gradlew test rerun by the lead (227 tests, 0 failed).

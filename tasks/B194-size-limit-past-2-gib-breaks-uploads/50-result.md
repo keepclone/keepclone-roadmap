@@ -159,3 +159,5 @@ whichever is second rebases its sentences onto the other's (the plan's
 
 Noticed: the 500MB figure is from Postgres's documentation, not
 measured through pgjdbc (the plan's first Risk).
+
+Tip after the rebase onto 79e74218: b0155835 (the same change; suite rerun green by the lead).
