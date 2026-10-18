@@ -91,3 +91,5 @@ r6 already allows the shorter sentence.
 ## Follow-up
 
 None filed.
+
+Tip after the rebase onto dd3a1423: 23fdf916 (the same change; suites rerun green by the lead).
