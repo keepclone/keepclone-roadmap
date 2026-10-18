@@ -1,0 +1,27 @@
+id: U023
+title: "Moving a note leaves its edited time and its Undo alone"
+status: ready
+epic: E11
+milestone: v2.1
+abstract: >-
+  Dragging a note in the list counts as editing it: sorted by Last edited, the dragged note and every twin the drop re-ranked jump to the top and say "Edited just now", and a note open in the editor during the drop gains an Undo step that moves its card back. In Google Keep a drag leaves a note's edited time alone. After this task a move changes neither a note's edited time nor its Undo, and a move that names no neighbour leaves the note where it is.
+components:
+  - core
+depends_on:
+  - T112
+impact: 4
+confidence: 6
+ease: 4
+ICE: 96
+evidence_confidence: 9
+consistency: 6
+derives_from:
+  - ADR-0015
+  - ADR-0039
+tags:
+  - maintainer-decision
+created: 2026-09-27
+updated: 2026-10-19
+ai_confidence: 4
+ai_confidence_reason: >-
+  Prepared 2026-10-19 under the lead on top of T112's plan, which has not landed. Settled in the plan: the edited time stays derived (the newest change that is not a placement), a move commits the rank alone under a placement label and outside undo, a checkpoint cut leaves out trailing moves, a move naming no neighbour writes nothing; V1-V8 are defaults open to veto. Missing for a 5: the lead's read of the veto table, T112's landing checked against T1-T11, and the maintainer's word on one signal (the brief says Keep keeps the edited time on pin and archive, ADR-0039 r22 says they move it).
