@@ -1,17 +1,23 @@
 id: T123
 title: "Make the live test of a label deleted for good pass: its offline flush now sends nothing and answers Completed"
 status: backlog
-epic:
+epic: E07
 milestone:
-abstract:
-components: []
+abstract: >-
+  The live test a_label_deleted_for_good_leaves_no_copy_of_its_name fails on main: the phone's exit flush at an unreachable address answers Completed where the test expects Unreachable. The likely cause is B235's hold: the flush's only owed edit is a label rename that cuts the record, so it is held back, nothing is sent, no request is made, and the flush completes. A developer who runs the live suites by hand sees one red test out of 37 and cannot tell a stale test from a broken engine.
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+derives_from:
+  - ADR-0040
+  - ADR-0018
+impact: 3
+confidence: 7
+ease: 8
+ICE: 168
+evidence_confidence: 8
+consistency: 8
 created: 2026-10-19
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The failure is seen by two agents on 894df817 and the hold that explains it is read in the code and the docs, not probed. Two open questions could move the scope: whether the assertions after line 497 pass once it is fixed, and what the flush line should assert instead. Running the test with the line changed answers both.
