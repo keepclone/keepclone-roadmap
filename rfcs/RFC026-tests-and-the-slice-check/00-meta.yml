@@ -20,7 +20,7 @@ why: >-
 signals:
   - rule-broken
   - wide-scope
-state: draft
+state: proposed
 tasks:
   - T110
 blocks:

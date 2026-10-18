@@ -38,6 +38,18 @@ Cost that does not decide it but is worth knowing: c needs a change in
 cairn, which lives outside this repository, and about thirty edges
 here; a needs nothing.
 
+Corrections from the engineering review, which the options above do
+not carry: option d would flag T071's crossing after all, through the
+test's imports of sync's fixtures, and about 150 of the 183 crossings
+with it, so it is not much narrower than c. Two kinds of crossing are
+closer to structure than "fixtures": the purged-note test sits in the
+editor slice but composes sync's screens, and backend tests reach
+another slice's repository. T110's plan also held an option b, tests
+held to `may_depend_on` itself; it was dropped because every edge
+added for a test would also let production code import test files.
+Under a, the purged-note test can still move to the app slice's tests
+as an ordinary fix, with no rule change.
+
 # Reviews
 
 ### engineering (agent) 2026-10-18
