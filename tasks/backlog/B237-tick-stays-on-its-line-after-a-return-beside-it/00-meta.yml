@@ -7,14 +7,15 @@ abstract: >-
   When one phone ticks an item while another phone presses return right beside it, unticking that item later can tick the line the other phone made, or the item itself, depending on which phone is which. Example: phone A ticks "milk" while phone B presses return at the end of "milk" and types "new"; after both sync, Untick all on A leaves "milk" ticked. A person sharing a list sees a tick they removed come back, or land on an item nobody ticked.
 components:
   - core
-depends_on: []
+depends_on:
+  - T107
 impact: 4
 confidence: 6
-ease: 4
-ICE: 96
+ease: 5
+ICE: 120
 evidence_confidence: 9
 consistency: 5
 created: 2026-10-18
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  The fault is probed on 488d77c4 and the read rule that causes it is named; the shape of the fix (a read-rule change in loro/body.rs, its cost on every read, its interplay with an undo-restored newline) is open. A preparation that settles it raises the score.
+  Grounded in the code and docs: the fix is the read rule (a lone newline takes a value only if it names that newline or one gone from the body), which keeps the undo case and changes no stored byte. Eight defaults are open to veto in 30-plan.md; the maintainer reading them raises it to 5.
