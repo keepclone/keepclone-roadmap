@@ -27,7 +27,7 @@ can end under the navigation bar*: the new scroll view for the arms
 without cards pads by nothing, as the list's and the trash's do. That
 is B220's (the plan's Boundaries); not touched here.
 
-Done, at tip `ea459b41` on `fix/B190-sync-banners-over-every-list`
+Done, at tip `42590a20` on `fix/B190-sync-banners-over-every-list`
 (one commit over 2c0296f1; the lead's brief gave permission to commit).
 
 - The private widget is `_UnderTheHeading`, not `_UnderTheBanners`: it
@@ -43,9 +43,10 @@ Done, at tip `ea459b41` on `fix/B190-sync-banners-over-every-list`
   to `ensureVisible`.
 - The task directory had no `.gitignore`; added one with
   `artifacts-*/`, as the plan says.
-- Frames: `<store>/tasks/<id>-<slug>/artifacts-ea459b41/`, drawn from
-  `ea459b41` by `B190-frames_test.dart` beside them (run once from
+- Frames: `<store>/tasks/<id>-<slug>/artifacts-42590a20/`, drawn from
+  `42590a20` by `B190-frames_test.dart` beside them (run once from
   `mobile/test/` with `--update-goldens`, then moved out; nothing left
   under `mobile/`).
 - The slot carries an untracked `frontend/packages/` this task did not
   make; left alone.
+- 2026-10-18 lead, review round 1: exit back (1 finding: notes-list.md:234 'as before' is history narration), fixed by the lead in agent1 and amended, tip ea459b41 -> 42590a20 (frames directory renamed to match); hashes updated by the lead. The reviewer ran the gates, the veto rows, the doc and trap checks and the frames (the ring on the plus button is flutter_test's debugDisableShadows drawing the elevation as an outline, not the app); the permission classifier refused the reviewer's mutation edit (M1) as 'Irreversible Local Destruction', and refused the lead's message asking for a retry by patch as an auto-mode bypass, so mutations M1-M4 stand on the executor's runs only. Recorded as friction. The reviewer could not run its own mutation probes.

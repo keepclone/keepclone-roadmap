@@ -4,7 +4,7 @@
 
 Committed under the lead's permission, as the brief said (it took over
 the commit and the status changes; no `roady task` command was run
-here). Tip `ea459b41` on `fix/B190-sync-banners-over-every-list`, one
+here). Tip `42590a20` on `fix/B190-sync-banners-over-every-list`, one
 commit over `2c0296f1`:
 
 ```text
@@ -103,16 +103,16 @@ device:                 none (plan: no device step)
 ## Frames
 
 Light, upright phone (1080×2400 at 2.625, top inset 63), drawn from
-`ea459b41`, in
-`{keepclone}/roadmap/tasks/B190-sync-banners-over-every-list/artifacts-ea459b41`:
+`42590a20`, in
+`{keepclone}/roadmap/tasks/B190-sync-banners-over-every-list/artifacts-42590a20`:
 
-- `.../artifacts-ea459b41/B190-1-empty-notes-update-required.png`
-- `.../artifacts-ea459b41/B190-2-empty-archive-hold.png`
-- `.../artifacts-ea459b41/B190-3-empty-trash-copy-notice.png`
-- `.../artifacts-ea459b41/B190-4-trash-with-notes-hold.png`
-- `.../artifacts-ea459b41/B190-5-settings-panel-hold.png`
-- `.../artifacts-ea459b41/B190-6-notes-with-notes-hold.png`
-- the scratch test: `.../artifacts-ea459b41/B190-frames_test.dart`
+- `.../artifacts-42590a20/B190-1-empty-notes-update-required.png`
+- `.../artifacts-42590a20/B190-2-empty-archive-hold.png`
+- `.../artifacts-42590a20/B190-3-empty-trash-copy-notice.png`
+- `.../artifacts-42590a20/B190-4-trash-with-notes-hold.png`
+- `.../artifacts-42590a20/B190-5-settings-panel-hold.png`
+- `.../artifacts-42590a20/B190-6-notes-with-notes-hold.png`
+- the scratch test: `.../artifacts-42590a20/B190-frames_test.dart`
 
 `artifacts-*/` is kept out of the store by the task's new `.gitignore`.
 
