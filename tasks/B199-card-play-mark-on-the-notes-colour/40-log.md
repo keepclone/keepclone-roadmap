@@ -1,2 +1,11 @@
 - 2026-10-18 lead: prepared under a lead; ready, no signal. Waits for B197 to land.
 - 2026-10-18 lead: B197 landed (a5250431). Executor starts in its own worktree from a5250431.
+- 2026-10-18 executor: branch `fix/B199-play-mark-on-the-notes-colour` cut from a5250431; tip `11fddb4e`.
+- Assumptions, checked at a5250431 before the first edit; all held:
+  - `_PlayIcon` is built only in `_LabelStrip` (line 497), `_LabelStrip` only in `_TextRows` (400), `_TextRows` only in `NoteCard.build` (356). Grep for `_PlayIcon`, `play_arrow` and the semantic label over `lib/` and `test/`.
+  - No test reads the play mark's colours: the same grep finds nothing under `test/`.
+  - `NoteCard.build` calls `controlSurfaceOf` once, inline in the `ReservedAttachmentBoxes` argument (350-352). B197's `surfaceOf(card.colour, theme.colorScheme)` is at 313; the plan's line numbers moved by B197 as it said.
+  - `notes-list.md` says nothing about a colour on the play mark; `slices/colour/colour.md` lines 3-4 name "a control — or a picture not drawn yet" as the rung's takers.
+- The base suite run (+2381) overlapped my first edits to the collage test and the card. Its count equals B197's reported count at its tip and does not hold the 6 new tests, so the collage file ran before the edit; I did not rerun it. The tip's +2387 is that plus the 6 new tests.
+- Frames: a throwaway widget test outside `test/` (deleted after use, never committed), Roboto and Material Icons loaded from the pinned SDK's `material_fonts`, pixel ratio 3. "before" drawn at a5250431's card code, "after" at the change.
+- `fvm dart format` reflowed the collage test's `_card` once its signature took `plays`; the diff there is indentation plus the new attachment.

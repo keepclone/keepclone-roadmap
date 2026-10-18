@@ -1,0 +1,4 @@
+after, light
+Coral: circle #FFEBA59E, glyph #FF1F1B13, 8.47:1
+Fog: circle #FFC7D6DE, glyph #FF1F1B13, 11.52:1
+Default: circle #FFEBE1D4, glyph #FF4D4639, 7.22:1

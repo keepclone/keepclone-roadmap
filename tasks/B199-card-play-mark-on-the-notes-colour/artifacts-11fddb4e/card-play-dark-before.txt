@@ -1,0 +1,4 @@
+before, dark
+Coral: circle #FF39342B, glyph #FFD0C5B4, 7.25:1
+Fog: circle #FF39342B, glyph #FFD0C5B4, 7.25:1
+Default: circle #FF39342B, glyph #FFD0C5B4, 7.25:1
