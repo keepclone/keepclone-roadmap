@@ -1,6 +1,6 @@
 id: B191
 title: "Sort and search names ignoring every accent the old client ignored"
-status: backlog
+status: ready
 epic: E11
 milestone: v2.1
 abstract: >-
