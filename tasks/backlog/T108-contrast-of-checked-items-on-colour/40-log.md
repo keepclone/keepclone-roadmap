@@ -1,0 +1,1 @@
+- 2026-10-18 lead: prepared under a lead. V1 (no dim for a checked item on a coloured note) departs from the grey Keep shows; the lead filed it as RFC027 (maintainer required), which blocks T108; frames of the three options are under artifacts-24386b0e/options/. The task stays in backlog.
