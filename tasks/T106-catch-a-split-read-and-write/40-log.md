@@ -56,3 +56,99 @@ B176 edits keepclone-storage/src/lib.rs:
   AddLabel it rests only on "nothing lands inside a command": the comment
   says a change that lets the command wait has to move both into one
   `checked_write`.
+
+## Review, 2026-10-18
+
+Reviewer, fresh context, in agent3 detached at tip `d43b7063` (base
+`488d77c4`). Exit: **back, and signal**.
+
+### Criteria
+
+```yaml
+- criterion: MoveNote's probe and unplaced run, M11 red, restored green
+  shown: yes
+  by: >-
+    M11 run here: both move tests red (left 2, right 1), the other 14
+    green. My own unplaced-only split (neighbours read in one
+    checked_write, the run read and ranked in a second, ranked moves
+    untouched): only a_move_beside_a_note_nobody_placed red; the ranked
+    test and both beside_the_page move tests green
+- criterion: the other six mutated the same way, each red
+  shown: yes
+  by: >-
+    M-purge (state checked in one, purge in a second): only
+    a_purge_of_a_trashed_label red, both beside_the_page purge tests
+    green. M-sweep (due notes picked in one, tombstones in a second):
+    only a_sweep_that_deletes_a_due_note red (--lib, 46 of 47 green,
+    a_note_past_its_seven_days_is_swept green). Delete, keep-copy,
+    keep-note, empty not re-run; the executor's table covers them
+- criterion: no seam a shell reaches; messages.rs and binding unchanged
+  shown: yes
+  by: >-
+    git diff --stat 488d77c4 d43b7063: 8 files, none is messages.rs,
+    checked.rs or under core/bindings. transactions_begun is named in
+    storage lib.rs, engine.rs, account.rs, account/notes.rs and
+    tests/application_checked.rs only
+- criterion: the core's docs say why beside_the_page cannot see a
+    split, and which test does
+  shown: partly
+  by: finding 1
+- criterion: clippy and cargo test clean
+  shown: yes
+  by: >-
+    at the tip: fmt clean, clippy clean, cargo test --no-fail-fast 112
+    binaries ok, 0 FAILED; cairn arch check no findings
+```
+
+Boundaries and V1-V6 kept: the existing ten tests and `beside_the_page`
+are unchanged (the diff touches the header, the imports and an appended
+section); the counter is a field and getters; no refusal path counted.
+
+### Findings
+
+1. **The trap says each command's test sees a split; for MoveNote it
+   sees two of its three writing paths.**
+   `core/doc/architecture/application-api.md:3282-3290` ("Each of the
+   seven commands has a test that drives its writing path"). Probe:
+   `move_note` (`account/notes.rs:866`) split only where `previous` is
+   ranked and the neighbours do not ascend (the `move_after` /
+   `spread_tie` path: neighbours read in one `checked_write`, the move
+   in a second). `cargo test -p keepclone-core --test
+   application_checked`: 16 passed. `cargo test --no-fail-fast`: 112
+   binaries ok, 0 FAILED. That path reads every note's rank
+   (`manual_order`), the read most exposed to a page landing between.
+   Either a third move test (a drop under a twin, or onto neighbours a
+   pass reordered) or a trap that says the count holds only the paths
+   a test drives, naming this one.
+   Two smaller corrections in the same paragraph (3293-3296):
+   - "or the engine's kept copy" is not a gap: every read of the kept
+     copy goes through a row read in a transaction
+     (`keepclone-sync/src/engine.rs:1434-1436`, `1231`). The open
+     note's session is the one memory read (`Account::note_meta`,
+     `account/notes.rs:385-387`).
+   - Missing: a write that goes only into open notes' sessions begins
+     no transaction either, so a check in a `checked_write` followed by
+     a session-only write counts one.
+
+### Signal
+
+AddLabel's purge check (`account/notes.rs:792-808`) reads in one
+transaction and writes in another, and its new doc comment argues the
+guarantee from "the owner runs a command to its end before it applies a
+page", which ADR-0038 r8 and "Every guarantee stands on one
+transaction" (358-363: "A command that reads before it writes ...
+reads in the transaction that writes") rule out as an argument. The
+break is in the base code, not made by T106, and has no effect today;
+the lead decides whether it becomes a task (one `checked_write` around
+the check and the write) or an ADR revision.
+
+### On the executor's two open points
+
+- AddLabel: a written rule broken, so the signal above. Trash is not:
+  its second argument (a concurrent stamp the register merges) stands
+  without command order.
+- The trap's memory claim: true for an open note's session; see
+  finding 1 for what is wrong or missing beside it.
+
+All probe edits reverted with `git restore`; agent3 left clean at
+`d43b7063`.
