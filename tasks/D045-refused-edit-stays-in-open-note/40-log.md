@@ -146,3 +146,38 @@ one commit), so the branch carries a single `Closes D045` footer.
 3. Fixed. tests/application_account.rs 934 now says "A refused one moved
    no entry", as application-api.md 2940 does. A doc comment, no test
    line changed.
+
+## Review round 2, 2026-10-18 (tip e16321bf, base f435e901)
+
+Exit: **accept**. Each round-1 finding re-checked against the code:
+
+1. Closed. The trap list names move_note (write_rank, notes.rs
+   1322-1326), keep_copy_content and keep_note (write_either, copies.rs
+   321-325) and strip_purged_after_pull (strip_notes, labels.rs
+   465-472). copies.rs is bound: `cairn context` on it lists "A refused
+   write leaves the open note ahead of its row". The undo entry names
+   move_note's rank (on_session -> set_meta, notes.rs 238-241).
+2. Closed. editor.rs close_note and close_every_editor say "that no
+   later write stored".
+3. Closed. tests/application_account.rs 934 says "moved no entry"; the
+   only line changed there is a `///` line.
+
+The two new claims:
+
+- The copy writes and the strip are no undo step: true.
+  Session::write_content (document session.rs 531-536), remove_attachment
+  (505-510), write_trash_stamp (454-457) and strip_labels (432-435) each
+  commit outside undo; strip_notes calls strip_labels on an open session
+  (labels.rs 469).
+- A refused KeepCopyContent rolls its deletes back: true. The deletes are
+  queued by copy_onto_note inside the same transaction as the two note
+  writes (sync checked.rs 108-118), which runs in keep_copy_content's
+  checked_write. Noticed, not a finding: the copy's own pictures get no
+  delete even on success (the note names them), so "the deletes roll
+  back" applies to the note's dropped pictures; the effect stated (the
+  entries go off with no delete queued) holds for both.
+
+Boundaries hold: `git diff --stat f435e901 e16321bf` shows six files,
+none under mobile/, no sync.md, no ADR; every changed `.rs` line is
+`///`; no history narration. `cairn arch check` and `cairn adr check`:
+no findings. Not run here: cargo fmt and clippy (the lead's slot).
