@@ -220,3 +220,35 @@ doc/architecture/history.md` and a reading of `seal.rs` :318-321.
 
 Noticed: ADR-0040 :336 and ADR-0018 :428 are over 80 characters.
 - 2026-10-18 lead: round 2 at e104ed8b, exit back, 1 doc finding (sync-loop.md and history.md still said the flush seals every owed edit), reviewer ran its own probes. The lead made both passages true in d6b164b8 (docs only; cairn arch check and cairn adr check clean); goes to the reviewer for round 3.
+
+## Review round 3 (reviewer, agent2 detached at `d6b164b8`)
+
+Exit: **back**, one finding: one line of `sync-loop.md`.
+
+```yaml
+read:  git diff e104ed8b d6b164b8 (sync-loop.md :88-104, history.md :75-77)
+cairn adr check: no findings
+```
+
+True of the code now:
+
+- `history.md` :75-77. The flush seals every owed edit except a record
+  owing a cut while the flush has not pulled, which waits. This agrees
+  with :116-121 and with `seal.rs` :318-321.
+- `sync-loop.md`: the bold sentence at :88-90, the no-pull arm and the
+  failed-pull arm. In both arms `Checkpoints::Forbidden` holds the record
+  back. Nothing else on either page contradicts them.
+
+**Finding 1 (round 3).** `sync-loop.md` :102-103, the `never:` row: "and
+never a cutting write as a delta". Unscoped, this is false. A flush past
+the 60-day window pulls first, so checkpoints are allowed. There a
+record owing a cut whose row is frozen is sealed as a delta:
+`seal.rs` :473-476, `kind_for` answers `Delta` when `self.frozen(...)`.
+`seal.rs` :329-332 says the same: "the edit was sealed as a delta while a
+row of the record was frozen". The fix is to scope the line as the
+`history.md` heading it points to is scoped: "and never a cutting write
+as a delta while it has not pulled".
+
+Noticed: the bold sentence lists one exception. A record owing its
+put-back is held back too (`seal.rs` :318-319), but the page did not
+list that before this task either.
