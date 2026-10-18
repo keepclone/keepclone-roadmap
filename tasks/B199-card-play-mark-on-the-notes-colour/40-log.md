@@ -45,3 +45,4 @@ findings: []
 noticed:
   - no test pins the mark's place in the strip or its semanticLabel; both are unchanged in the diff
 ```
+- 2026-10-18 lead: review round 1 at 11fddb4e, exit accept, 0 findings, reviewer ran its own probes. Rebased onto 24386b0e with two text conflicts in note_palette_contrast_test.dart (the file doc and the swatch test name, B198's readers beside B199's), resolved by the lead keeping both: tip 08e5928e; fvm dart format (0 changed), fvm flutter analyze (clean), fvm flutter test (2393 passed) and cairn arch check rerun by the lead. The resolution goes to the reviewer for a re-check before the accept.
