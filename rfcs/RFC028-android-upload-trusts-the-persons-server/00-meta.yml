@@ -1,13 +1,80 @@
 id: RFC028
 title: "How the Android upload job reaches a server with a user-installed CA or plain http"
-why:
-signals: []
+why: >-
+  RFC011 chose option d: the core orders a picture upload and the
+  Android shell moves the bytes in a job of its own, so the picture goes
+  up after the person leaves the app. Preparing F155 found a case d did
+  not name. Today every call, pictures included, goes through the core's
+  own HTTP client, which accepts a certificate from a CA the person
+  installed on the phone and a plain http:// server the person confirmed
+  (ADR-0042, ADR-0044). Android's own HTTP stack refuses both by default
+  (measured on API 36). Under d the job sends with that stack, so for a
+  person running their own server that way no picture would upload, in
+  front or not. Fixing it narrows ADR-0042 ("the core keeps its own TLS
+  on phones") for one kind of request, or keeps the core's client for
+  the job; an ADR changes only on the maintainer's word.
+signals:
+  - users-affected
+  - rule-broken
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - F155
+blocks:
+  - F155
+related:
+  - RFC011
+  - ADR-0042
+  - ADR-0044
+options:
+  - key: h1
+    summary: >-
+      Declare both in the app's Android network security config: trust
+      user-installed CAs and allow cleartext for the server the person
+      confirmed. Revise ADR-0042 to say the Android upload job uses the
+      platform's HTTP with that declaration, and rewrite the trap in
+      mobile/doc/architecture/android-build.md that calls such a
+      declaration a false claim.
+    gains: >-
+      The job is plain platform code; the person's server works as it
+      does in the app today; nothing crosses JNI during an upload.
+    costs: >-
+      Two trust rules on the phone (the core's and Android's) that must
+      say the same thing; an ADR revision and a trap rewrite; the
+      cleartext allowance is per address, so the config has to follow
+      the server address the person entered (ADR-0008 keeps it).
+  - key: h2
+    summary: >-
+      The Kotlin job sends through the core's own HTTP client over JNI,
+      so one trust rule holds for every call. ADR-0042 stays as written.
+    gains: >-
+      One trust rule, already decided and tested; no network security
+      config; the server the person confirmed works without a second
+      declaration.
+    costs: >-
+      The job must keep the core's library loaded and call it from a job
+      process context, which is the hardest part of d to write and
+      test; the core's client was not built to be driven from a job that
+      outlives the app's process, and a crash there is the job's.
+  - key: h3
+    summary: >-
+      Keep the core's sender for a person whose server uses a
+      user-installed CA or plain http: their pictures upload only while
+      the app is in front, as today. Everyone else gets the Android job.
+    gains: >-
+      No trust rule changes; the job stays plain platform code.
+    costs: >-
+      Two upload paths chosen by the server's address; the people who run
+      their own server the hard way, the project's own audience, do not
+      get the feature.
+recommendation: h1
+reviewers:
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
