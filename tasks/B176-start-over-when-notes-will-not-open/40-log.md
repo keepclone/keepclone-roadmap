@@ -115,7 +115,8 @@ merged clean and was reconciled by hand in the start over section: what
 is lost is what the server does not hold, which after a restore can
 include notes only this phone could have sent back; a restore that signs
 this phone out sends a start over to the connect screen. Folded into the
-main commit, message kept. New tip d725b9ed (c49c5b51 is the ADR
+main commit, message kept. New tip 69a58407 (c49c5b51 is the ADR
 revision). All gates rerun green, outputs B176-r2-*.
 
-- 2026-10-18 lead: rebased clean onto 28dcc0ac by the lead (T105, test-only); tip d725b9ed (c49c5b51 the ADR-0008 revision); hashes in the log and result updated by the lead; the reviewer runs every gate at this tip.
+- 2026-10-18 lead: rebased clean onto 28dcc0ac by the lead (T105, test-only); tip 69a58407 (c49c5b51 the ADR-0008 revision); hashes in the log and result updated by the lead; the reviewer runs every gate at this tip.
+- 2026-10-18 lead, review round 1: exit back (1 finding: doc/toolbox.md:1458 said the store shows two entries; there are three now. Nits: the tool/measure label, a long line in storage.md, sign-out tests named neither_entry). All four fixed by the lead in agent1 and amended, tip d725b9ed -> 69a58407 (the ADR commit c49c5b51 unchanged); hashes in the log and result updated by the lead; the reviewer re-checks. Gates, nine mutations and the host test rerun by the reviewer; every check could run but the optional device walk.
