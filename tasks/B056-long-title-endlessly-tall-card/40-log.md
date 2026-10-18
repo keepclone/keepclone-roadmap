@@ -34,3 +34,4 @@ What the plan did not foresee:
 - Finding 1 (blocks), no test for a replace inside a full title in one report: added "a word selected in a full title and pasted over with a longer one is asked about without the word, and cut to fit" to `note_editor_title_limit_test.dart`. It goes through the replaced-range branch of `_withInsert`. The reviewer's mutation (`removed * 0` in `_lengthLeft`) run here: that test fails, and the other 737 editor tests pass (B056-r3-mutation-length-left).
 - Finding 2, `removed_by_return_test.dart:7` said "the one synchronous call": it now says one of two.
 - Both folded into the one commit (`--amend`, message and footer kept). Tip c47e20b6. Format, analyze, mobile and package tests run again (B056-r3-*); no core or binding change, so no cargo run or regeneration.
+- 2026-10-18 lead, review round 2: exit accept (0 findings; nit: an early line break in a comment at removed_by_return_test.dart:9). Tip c47e20b6.
