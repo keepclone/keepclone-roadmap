@@ -1,0 +1,1 @@
+- 2026-10-18 lead: prepared under a lead; ready, no signal. Executor in its own worktree from b7895fdc.
