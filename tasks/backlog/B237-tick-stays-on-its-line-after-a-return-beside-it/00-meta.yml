@@ -1,17 +1,20 @@
 id: B237
 title: "Keep a tick on its own line when the other phone pressed return beside it"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E10
+milestone: v2.1
+abstract: >-
+  When one phone ticks an item while another phone presses return right beside it, unticking that item later can tick the line the other phone made, or the item itself, depending on which phone is which. Example: phone A ticks "milk" while phone B presses return at the end of "milk" and types "new"; after both sync, Untick all on A leaves "milk" ticked. A person sharing a list sees a tick they removed come back, or land on an item nobody ticked.
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 6
+ease: 4
+ICE: 96
+evidence_confidence: 9
+consistency: 5
 created: 2026-10-18
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The fault is probed on 488d77c4 and the read rule that causes it is named; the shape of the fix (a read-rule change in loro/body.rs, its cost on every read, its interplay with an undo-restored newline) is open. A preparation that settles it raises the score.
