@@ -28,7 +28,9 @@ cd core && cargo test --release -p keepclone-document \
 ```text
 arm (release, median of 5)   1,000 lines   2,000 lines   2,000/1,000
 hide, reversed                  318 ms      1,190 ms         3.7x
-paste, checklist                102 ms        290 ms         2.8-3.2x
+paste, checklist                102 ms        290 ms         2.8-3.3x
+(the paste's ratio over six runs, 3.3x in T107's review; both arms
+are over the bound of 3 T107's plan set)
 ```
 
 Split with a timing double over the trait (T107, run once, not
