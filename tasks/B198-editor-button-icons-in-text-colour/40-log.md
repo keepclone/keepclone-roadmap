@@ -217,3 +217,5 @@ the fake's ResolveCaret:  matches the core: a new token per HoldCaret,
 analyze at the tip:  No issues found. The full test run was not
   repeated here; the executor's +2387 stands
 ```
+
+- 2026-10-18 lead: review round 1 at 05c09371, exit back, 1 finding (conflict with B197, landed); round 2 at b7895fdc (rebased onto a5250431 by the executor), exit accept, 0 findings; the reviewer ran its own probes both rounds. main is still a5250431, no further rebase.
