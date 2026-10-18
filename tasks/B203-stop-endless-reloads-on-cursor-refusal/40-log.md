@@ -63,3 +63,96 @@ bound for ViewOutOfDate only (NoteNotOpen left unbounded):
 
 Each run's whole output is in the executor's scratchpad, prefixed
 `B203-`; none was rerun to see more.
+
+## Review round 1, 2026-10-18
+
+Reviewer, fresh context, own worktree detached at tip `d7960be7`
+(base `cd8aa6e1`). Exit: **back**, two findings.
+
+### Criteria
+
+```yaml
+- criterion: ViewOutOfDate at the handed-over view, one read, then none;
+    editable, typing sent and kept
+  shown: yes
+  by: base lib under the new tests, reads 20 want 1; tip green
+- criterion: NoteNotOpen with the session kept, one reopen and read
+  shown: yes
+  by: base reads 20; "ViewOutOfDate only" mutation red (20)
+- criterion: a moved view reads once, a later move once again
+  shown: yes
+  by: "once per editor" mutation red (Expected 2, Actual 1)
+- criterion: a fault still asks nothing
+  shown: yes
+  by: existing test green; the bound sits after the fault's return
+- criterion: first stop logged once, by case, nothing of the note
+  shown: yes
+  by: base 0 records; "no once-flag" red (2); my probe putting the
+    field's text in the line red (contains 'milk')
+- criterion: editor.md says the bound
+  shown: partly
+  by: the entry states it, but with a false sentence (finding 2)
+- criterion: analyze and test clean
+  shown: yes
+  by: format 0 changed; analyze no issues; test +2414 all passed;
+    cairn arch check no findings
+- screen: nothing on screen, typing taken
+  shown: yes
+  by: base reads 21 want 2; tip green
+```
+
+Boundaries and veto rows: only `_holdCaret`, `_holdFailed`,
+`_holdRefused`, two fields and `_holdStopped` changed in lib/;
+`_endsWhenGone` still first; `_resentAgainst` separate; no screen,
+widgets, support, core or binding file; editor.md changed in the
+"a refused caret hold" entry only; no added line over 80 characters.
+ADR-0043 r4 says "A view number is never given out twice for a note
+while the app runs": with it, a correct core's read never hands back a
+view it refused, so row 1 holds for the loop it bounds.
+
+### Findings
+
+1. **Veto row 3 has no test that can fail.**
+   `open_note_editor.dart:968` (`final view = _view`) and `:978`
+   ("`_view` may have moved since"). Probe: in `_holdRefused`, compare
+   and remember `_view` instead of `view`. `cd mobile && fvm flutter
+   test` (whole suite): `+2414: All tests passed!`. Either a test that
+   moves `_view` between a hold's send and its refusal, or, if no
+   draw can run there (the bridge and `WithholdingCore` answer in send
+   order), say so where the claim is made.
+
+2. **Two doc sentences say only a faulty core meets the same view
+   again; a correct core does too.** `open_note_editor.dart:280-283`
+   ("A view is never handed over twice (ADR-0043), so a hold refused
+   again at it answers a core that refused the view it had just handed
+   over") and `mobile/doc/architecture/editor.md:1116-1118` (same
+   claim). Probe test, `_Core(body: 'milk')..writes = true`, open,
+   `core.retiresTheViews()`, two caret moves (`_types` caret 2, then
+   3) with no settle between, then settle:
+   `PROBE reads 1`, `PROBE view 1 accepts true`,
+   `PROBE warnings [a caret hold refused again at its view asks no
+   read: CoreRefused(Failure_ViewOutOfDate)]`. The behaviour is right
+   (one read, editable) and the log line's own words are true. The
+   doc sentences are not: two holds at one view, both refused before
+   the read lands, meet the same view on a core with no defect. Also,
+   a read of an unchanged note hands over the same view each time;
+   ADR-0043 r4 says a number is never *given out* twice. The commit
+   body says the same ("meets only a faulty core").
+
+### Probes run (each reverted; `git status` clean after each)
+
+```yaml
+once per editor:            red, per-view test (Expected 2, Actual 1)
+no once-flag:               red, log test (length 2)
+ViewOutOfDate only:         red, NoteNotOpen test (Expected 1, Actual 20)
+row 3, judge by _view:      green, whole suite 2414 passed (finding 1)
+note text in the log line:  red, log test (contains 'milk')
+fault refusal also logged:  green, editor file (not a finding: the
+                            boundary keeps it unlogged and no test pinned
+                            that before this task either)
+race on a correct core:     warning logged once, one read (finding 2)
+base lib, new tests:        editor 3 red (20, 20, 0 records); screen
+                            red (Expected 2, Actual 21)
+```
+
+Outputs are in the reviewer's scratchpad, prefixed `B203-`.
