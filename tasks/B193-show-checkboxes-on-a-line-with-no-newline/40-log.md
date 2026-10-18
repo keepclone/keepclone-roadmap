@@ -47,3 +47,66 @@ helper: `tests/support` stays untouched.
 
 Committed on the branch with the lead's permission; tip `22171f94`.
 Gates green there; the counts and mutations are in `50-result.md`.
+
+## Review round 1, 2026-10-18
+
+Reviewer, at tip `22171f94` (base `08e5928e`), in agent3. Exit: **back**,
+one finding.
+
+```yaml
+gates:  fmt --check, clippy -D warnings, cargo test, cairn arch check:
+        all exit 0 at the tip
+criteria:
+  - show on a one-line note a second device emptied:  shown
+    by: test builds it through Devices (phone delete_line(0) on "milk",
+        laptop types "y" at 4, sync; asserts "y" with no \n first).
+        Mutation "show writes one by one" (loop of newline_key +
+        set_line_attribute in show_checkboxes): 99 passed, 2 failed,
+        the two show tests, NoSuchLine {line 0} and {line 2}
+  - the same below ranked, keyed lines:  shown (same mutation)
+  - outdent and indent on such a line:  shown
+    by: old mint_key restored: 99 passed, 2 failed, the outdent and
+        indent tests, NoSuchLine {line 2, lines 2}. src identical at
+        488d77c4 and 08e5928e (git diff --stat empty)
+  - nothing changes where the line has its \n:  shown
+    by: suite green; the pin, see below
+  - document.md says it:  partly, see finding 1
+  - gates:  shown
+mutations:
+  batch mints key ^ 2:          96 passed, 5 failed: the five new tests
+  batch marks every write twice: checklist and one-pass suites green;
+                                Loro makes no operation for a repeated
+                                mark, so nothing is written to see
+  own: batch of one writes a stray key (key ^ 2) before the real one,
+       same final state:        100 passed, 1 failed: the pin alone
+  own: mint_key writes Set(Key 1) before MintKey (both pin sides see
+       it):                     pin green; add_item_writes_the_new_lines_
+                                key_and_placement and a_return_writes_...
+                                red
+boundaries: show_checkboxes, loro/document.rs, document.rs, tests/support,
+            Session::run untouched (diff --stat: editor.rs, checklist.rs,
+            document.md); B238 not in the accepted anomalies; no wire,
+            binding, shell or ADR change
+```
+
+The pin holds as a test: it compares `LoroDocument`'s batch of one with
+the trait's default, which is the two old calls, on each way a key is
+minted, and an extra operation that leaves the same state turns it red
+alone. A change inside `mint_key` reaches both of its sides; the
+existing `Recording` tests catch that.
+
+Findings:
+
+1. Two sentences still say a body cannot lack its final `\n`, which this
+   task now handles and documents: `core/crates/keepclone-document/src/
+   editor.rs` lines 16-17 ("Every line ends in its own `\n`, so the body
+   is empty or ends in `\n`"), contradicted by `mint_key`'s doc in the
+   same file (lines 352-354); and `core/doc/architecture/document.md`
+   lines 94-95 (bold "Every line ends in its own `\n`, the last one
+   included"), contradicted by the same page at lines 772-775 and 911.
+   Shown by reading the tip. One clause each naming the merge exception
+   and that the next write gives the `\n` back.
+
+Noticed: `50-result.md` reports mutation A as 4 failed (show, outdent,
+indent); at the tip it turns only the two show tests red, so that count
+was taken without the fix.
