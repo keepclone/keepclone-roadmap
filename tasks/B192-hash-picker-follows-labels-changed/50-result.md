@@ -104,3 +104,5 @@ Noticed:
   with the `ask != _asks` check removed: over an in-order core the
   older answer lands first and the newer draws over it, so neither
   checks the rows between the two answers.
+
+Tip after the rebase onto 4975b90d: 90cdd41f (the same change; suites rerun green by the lead).
