@@ -20,7 +20,7 @@ why: >-
 signals:
   - rule-broken
   - wide-scope
-state: proposed
+state: accepted
 tasks:
   - T110
 blocks:
@@ -100,4 +100,12 @@ reviewers:
       a. The rule stands: tests are not held to may_depend_on. I did not write T110; an agent filed it.
     recorded_by: maintainer
 answer:
+  chosen: a
+  rationale: >-
+    The slice registry says what production code may reach, and that is
+    what the check holds; a test builds the collaborators of what it
+    exercises, so test roots stay outside may_depend_on, as schema.yml
+    says. T110 is cancelled; it was filed by an agent from T071's
+    review, not by the maintainer, so the rule was never in question.
+  date: 2026-10-18
 becomes_artifact: []
