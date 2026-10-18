@@ -20,7 +20,7 @@ why: >-
 signals:
   - rule-broken
   - direction
-state: proposed
+state: accepted
 tasks:
   - B235
 blocks:
@@ -100,4 +100,17 @@ reviewers:
       a
     recorded_by: maintainer
 answer:
+  chosen: a
+  rationale: >-
+    One rule for every race between a rename, a trash and a restore of
+    one label: name and state each keep this phone's change and take
+    the other side's value where this phone changed nothing. The trash,
+    the restore and a create that restores cut the labels record, so
+    every pair goes through that merge in both sync orders. Whether the
+    label ends active or trashed no longer depends on sync order; which
+    of two typed names survives a rename race still follows the later
+    sync, as RFC016 said, and a test pins it in both orders (the
+    engineering review's condition). ADR-0018 and ADR-0040 change with
+    B235.
+  date: 2026-10-18
 becomes_artifact: []
