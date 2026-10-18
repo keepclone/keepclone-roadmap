@@ -18,10 +18,10 @@ kept T112's colour a plain string, option e). Nothing here is designed
 yet beyond what follows.
 
 ```yaml
-what the app owns today, at 488d77c4:
+what the app owns today, at 4574eefc:
   mobile/lib/app_theme.dart:
     seed:       Colors.amber through ColorScheme.fromSeed, light and
-                dark (:21, :30-38); onSurface, onSurfaceVariant and the
+                dark (:21, :29-40); onSurface, onSurfaceVariant and the
                 rest come out of Flutter's Material algorithm
     constants:  darkGround #17130B, darkHairline #4D4639,
                 lightHairline #D0C5B4 (:23-27)
@@ -37,7 +37,7 @@ what the app owns today, at 488d77c4:
   mobile/test/notes/colour/note_palette_contrast_test.dart: every
     swatch held to 4.5:1 against onSurface, both brightnesses
   the core today: Card.colour and Note.colour are Option<String>,
-    verbatim (messages.rs:1414, :2011); no promise about the text
+    verbatim (messages.rs:1473, :2186); no promise about the text
 ```
 
 ## Settled with the maintainer, 2026-10-18
@@ -69,30 +69,38 @@ Keep's note palette is the same on Android and on the web; its app
 chrome follows Android's system colours and does not on the web. That
 difference is a platform input, not a different rule.
 
-## Open questions
+## Defaulted in preparation, open to veto
+
+Prepared 2026-10-19 under the v2.1 lead, with no maintainer in the
+session. Each of the four questions the maintainer left open was closed
+with a default; `30-plan.md` "Open to veto" has the reason and the other
+choice for each.
 
 ```yaml
-the shape:   what a card and a note carry: one fill for the brightness
-             the shell names, or both; and whether the control's fill
-             travels too or the step stays a constant the shell applies
-which values: the fixed set: at least the ground, the hairlines,
-             onSurface and onSurfaceVariant in both brightnesses; taken
-             from what fromSeed(amber) yields today, so nothing changes
-             on screen
-the picker:  the colour sheet (note_colour_sheet.dart) shows the
-             swatches and writes a hex; whether it reads the palette
-             from the core
-T108:        makes the muted inks on a coloured note readable in the
-             shell (v2.1). Whatever rule it adds is a colour rule this
-             task moves
+the shape:    Card.colour and Note.colour become Option<NoteColour>:
+              None is Default; a swatch (by its place in the palette),
+              a shade of an imported #RRGGBB, or an unreadable value.
+              A painted one carries both brightnesses, and in each the
+              note's fill and its control's fill (V1)
+which values: every colour role Flutter's scheme sets and has not
+              deprecated, in both brightnesses, at the values AppTheme
+              gives at 4574eefc, so nothing on screen changes (V3)
+the picker:   the colour sheet reads the palette (names, stored values,
+              fills) from the core (V5, V6)
+T108:         done since; its rule is which ink a reader on a fill
+              takes. The core states that onSurface reads on every fill
+              and control; the readers keep taking it (V8)
 ```
 
 ## Affected tasks
 
 - `T112` (v2.1): keeps the colour an optional string; this task
   replaces how it is read and builds on the typed note.
-- `T108` (v2.1): see the open question.
-- `F099` (v2.2): the web shell paints from what this task hands it.
+- `T108` (v2.1, done): its readers keep their ink (V8).
+- `B242` (no milestone): a card's checklist boxes on a fill; it takes
+  T108's ink the same way, unchanged by this task.
+- `F099` (v2.2): the web shell paints from what this task hands it,
+  and reads the theme through the same pure call (V10).
 
 # Goal
 
@@ -117,11 +125,11 @@ ADR-0033 say so.
 
 # Evidence
 
-- `mobile/lib/app_theme.dart:21-38`,
-  `mobile/lib/notes/colour/note_palette.dart:111-118`, `:139`, `:156`,
-  `:236-253` at 488d77c4
-- `core/crates/keepclone-core/src/application/messages.rs:1414`,
-  `:2011`
+- `mobile/lib/app_theme.dart:21-40`,
+  `mobile/lib/notes/colour/note_palette.dart:111-119`, `:137-141`,
+  `:155-158`, `:236-253` at 4574eefc
+- `core/crates/keepclone-core/src/application/messages.rs:1473`,
+  `:2186` at 4574eefc
 - P001 r3 (`doc/principles/P001-one-core-and-a-shell-per-platform.md:34`);
   ADR-0033 r4, r5, r9 and "Cost accepted"; ADR-0031's rejected
   alternative "The core answering heights"

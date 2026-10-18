@@ -1,6 +1,6 @@
 id: T122
 title: "Paint a note's colour the same on every platform, from rules the core holds"
-status: backlog
+status: ready
 epic: E07
 milestone: v2.1
 abstract: >-
@@ -12,11 +12,12 @@ depends_on:
   - T112
 impact: 6
 confidence: 7
-ease: 4
-ICE: 168
+ease: 3
+ICE: 126
 evidence_confidence: 8
 consistency: 6
 created: 2026-10-18
-ai_confidence: 3
+updated: 2026-10-19
+ai_confidence: 4
 ai_confidence_reason: >-
-  The split, the fixed values and the contract were settled with the maintainer on 2026-10-18; open are what a card carries (one fill or both brightnesses, the control's fill), the exact fixed set, whether the colour sheet reads the palette from the core, and how T108's rule lands. Answering those in preparation makes it a 4.
+  Prepared against 4574eefc under the v2.1 lead: the four open questions are closed by defaults, and every other choice is in 30-plan.md's Open to veto (V1-V15); nothing changes what is painted, and the readable-shade cost was measured (0.88 us per imported colour, host). It rests on T112's plan (T1-T6), not yet landed. The lead's read of the veto table, V15 (ADR-0038 left unedited) above all, makes it a 5.
