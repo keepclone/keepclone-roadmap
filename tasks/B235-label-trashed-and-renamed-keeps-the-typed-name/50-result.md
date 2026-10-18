@@ -3,13 +3,15 @@
 ```yaml
 branch: fix/B235-label-trashed-and-renamed-keeps-the-typed-name
 base:   488d77c4
-tip:    6f19ee8b85a86e82bbbbf80b2eaad22f8ebaa302
+tip:    42f6836fff4dd3039397ee334edf3fdb2d4c66f5
 ```
 
 ## Commit
 
-Committed on the task branch as `6f19ee8b` (the lead passed on the
-permission):
+Two commits on the task branch (the lead passed on the permission):
+`6f19ee8b`, the change, and `42f6836f`, the `doc/security.md` fold-in
+(`doc(labels): say where a rename made without the purge reaches the
+server`). The first carries the footer:
 
 ```text
 fix(labels): keep the typed name when a label is renamed on one phone and trashed on another
@@ -205,6 +207,7 @@ the three awk lines over keepclone-sync/src: no output
 grep LabelEntry in keepclone-sync/src:      none
 cairn arch check:                           no findings
 cairn adr check:                            no findings
+both cairn checks again at tip 42f6836f:    no findings
 ```
 
 Not run, as the plan says: binding regeneration, `fvm flutter test`, a
@@ -215,10 +218,11 @@ No existing test's expectation moved.
 
 ## Documentation
 
-Updated: listed under Changes. Left alone: `doc/security.md`'s sentence
-that a rename on a device behind a purge "puts a new name on the server in
-its own delta" (outside this task; a rename cuts, so it reads as a
-checkpoint now — see Noticed).
+Updated: listed under Changes.
+
+Fold-ins:
+
+- doc/security.md: the rename sentence made true of a cutting rename.
 
 ## Follow-up
 
@@ -227,9 +231,3 @@ checkpoint now — see Noticed).
 - The Risk the plan names stays: a device that sealed its own cut before
   pulling another's holds its change below its root, and loses it. The
   race tests did not hit it in 20 runs.
-
-## Noticed
-
-- `doc/security.md` (around "Removal is not instantaneous"): "a rename
-  written on a device that had not seen the purge puts a new name on the
-  server in its own delta" — a rename cuts, so that row is a checkpoint.

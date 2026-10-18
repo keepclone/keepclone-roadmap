@@ -46,3 +46,7 @@ Seven mutations, each run and reverted; their outputs are quoted per criterion i
 ### Moved expectations
 
 None. The two tests in `application_sync.rs` (`a_pass_that_pulls_a_label_trash_says_so_after_the_notes_and_the_views`, `a_flush_that_pulls_a_label_trash_says_so_and_the_next_pass_does_not`) pass unchanged with the trash now cutting, as does every other existing test (counts in 50-result.md).
+
+### Lead: fold in the security.md finding
+
+The lead asked to fold the "Noticed" line in before review. `doc/security.md` now says a rename made without the purge reaches the server in that device's own cut, or in a delta only when an exit flush sends it before any pull (`sync.md`, "A write that cuts its record's history"). Committed as `42f6836f`; `cairn adr check` and `cairn arch check`: no findings. New tip: `42f6836fff4dd3039397ee334edf3fdb2d4c66f5`.
