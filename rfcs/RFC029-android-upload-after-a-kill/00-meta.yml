@@ -1,0 +1,13 @@
+id: RFC029
+title: "Whether a picture upload handed to Android survives the process being killed"
+why:
+signals: []
+state: draft
+tasks: []
+blocks: []
+related: []
+options: []
+recommendation:
+reviewers: []
+answer:
+becomes_artifact: []
