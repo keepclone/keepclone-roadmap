@@ -8,6 +8,7 @@ abstract: >-
 components:
   - mobile
   - android
+  - core
 depends_on:
   - F157
 impact: 4
@@ -21,6 +22,7 @@ derives_from:
   - ADR-0021
   - P001
 created: 2026-10-18
-ai_confidence: 2
+updated: 2026-10-18
+ai_confidence: 3
 ai_confidence_reason: >-
-  The shape is decided (RFC029 c), but whether Android starts a user-initiated job again after a low-memory kill is unverified and decides the mechanism; how the screen's engine takes the core over is not designed. A prepare pass with a device check of the restart raises it to 4.
+  Prepared on 2026-10-18 against main f27ca811 and the prepared plans of F156 and F157: the restart after a kill is read from AOSP source (android14-release and main), the takeover and the screenless start are designed, and twelve defaults sit under "Open to veto". Capped at 3 by one open question with a signal (S1: the restart reads the keyring with nobody present and runs a sync pass, ADR-0021 r4). A 4 once the maintainer answers S1 and the lead has read the veto table; F156 and F157 landing as planned is assumed throughout.

@@ -35,31 +35,35 @@ PUT of stored bytes answers 200 and writes nothing. Immich does the
 same on Android: a WorkManager worker starts a headless Flutter engine
 and runs its Dart upload code (`RFC011`'s Background).
 
-Open for the preparation:
+Decided in preparation (each a row under "Open to veto" in
+`30-plan.md`):
 
-- **Whether Android starts the job again after a low-memory kill.**
-  Android's user-initiated job page asks an app to restore its state
-  when `onStartJob` is called again, but no page says the job is
-  rescheduled after the process dies; RFC029's review left it
-  unverified. If it is not, the mechanism that restarts it is this
-  task's question, against `F155`'s boundary "no WorkManager, no new
-  dependency".
-- **The core handed over.** The core is one per process
-  (`core/bindings/flutter/src/actor.rs`, `ACTOR`); a second `start`
-  re-subscribes and drops the previous sink. When the person opens the
-  app while the screenless engine runs, the screen's engine takes the
-  core over, and the background relay hands over or stops cleanly.
-- **Plugins without a screen.** One that needs an Activity fails in a
-  screenless engine; the secure-storage plugin needs only the app
-  context.
-- **A job Android stops while the process lives** (`F155`'s V7: the
-  network goes, the picture waits for the next open). Its reason, that
-  the core does not run in the background, is weaker once it can;
-  whether the same restart covers it is this task's call.
-- **The cost of a start**: the engine, Dart, the core and its first
-  sweep (about 0.4 s at 10,000 notes on the host,
-  `core/doc/architecture/application-api.md`), right after a kill for
-  memory.
+- **Android starts the job again after a kill.** Read in AOSP's
+  JobScheduler source (android14-release and main, 2026-10-18), as
+  `F157`'s preparer read it: a job whose process dies while it runs is
+  rescheduled, and dropped only after Task Manager's Stop. A low-memory
+  kill and a `kill -9` take the same path, so the emulator can show it;
+  a vendor build cannot be checked here. No WorkManager is needed.
+  Below Android 14 the service does not restart (V1).
+- **The core handed over.** The job starts the screenless engine only
+  in a process that has had no engine (V2). The engine that registered
+  last is the one Kotlin talks to; the other's relay stops, and its
+  engine is destroyed once its Dart is done (V7).
+- **Plugins without a screen.** Only the keystore, the paths and the
+  app's upload channel are used there; none needs an activity.
+- **A job Android stops while the process lives** stays as `F157`
+  leaves it: the picture goes at the next hand-out point (V9).
+- **The cost of a start** is recorded by the device check.
+
+# Open questions
+
+- **The restart opens the account as usual (`Signal` S1 in
+  `30-plan.md`).** `Open` reads the keyring with nobody present and
+  runs a sync pass, so edits waiting on the phone go out too. That is
+  the trade `ADR-0021` r4 says is decided together with a strong
+  biometric lock. Recommended: accept it and say so in ADR-0021's
+  revision; the other answer is a core change that opens without
+  sending edits.
 
 # Goal
 
@@ -92,3 +96,13 @@ new is written to hold the token or the queue.
   headless engine
 - `core/bindings/flutter/src/actor.rs`: one session per process, and a
   second `start` re-subscribes
+- AOSP `frameworks/base`, `apex/jobscheduler/service/.../job/`
+  `JobServiceContext.java` and `JobSchedulerService.java`
+  (android14-release and main, read 2026-10-18): a job whose process
+  dies is rescheduled; a user-visible job without a notification 10 s
+  after it starts is stopped with an ANR
+- `F156`'s and `F157`'s `30-plan.md`: "What F157 and F158 need from
+  this port" and "For F158: does Android start the job again after a
+  kill"
+- `core/crates/keepclone-core/src/enrolment.rs` (`opening_reads`) and
+  `account.rs` (`bootstrap`): `Open` reads the keyring and runs a pass
