@@ -71,3 +71,4 @@ fail: all three old sentences are found at `488d77c4`
 Noticed: `application-api.md:1529-1530` "showing the button busy"
 still names only the tap's button in a passage that now covers the
 front too; true, since the front has no button.
+- 2026-10-18 lead: review round 1 at 4975b90d, exit accept, 0 findings, reviewer ran its own checks. main is still 488d77c4, no rebase needed.
