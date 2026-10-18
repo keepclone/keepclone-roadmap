@@ -18,7 +18,7 @@ why: >-
 signals:
   - users-affected
   - direction
-state: draft
+state: proposed
 tasks:
   - T108
 blocks:

@@ -30,6 +30,18 @@ option; the frames show it dimmed with the words as today. The faint
 icons T108 also covers (3:1, WCAG 1.4.11) are not in question here and
 follow T108's plan whatever the answer.
 
+Corrections from the user review, which the options above do not carry:
+Peach in dark at today's 0.65 reads at 4.43:1, a third pair below 4.5:1
+(b fixes it with an opacity of 0.659, which looks the same). "Most
+fills keep a visible dim" rests on four fill and theme pairs; T108's
+table puts the full text colour at about 5.1 to 5.6:1 on Fog, Sage and
+a moved yellow in dark and on a moved blue in light, so under b the dim
+is nearly gone on several fills and in dark b may look like a on most
+coloured notes. The checkbox dims with the words in the frames, so under
+a it draws at full strength too. Checked items show only in the editor,
+one note at a time, so a dim that differs between notes is noticed only
+when switching notes.
+
 # Reviews
 
 ### user (agent) 2026-10-18
