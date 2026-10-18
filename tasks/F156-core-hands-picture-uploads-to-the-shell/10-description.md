@@ -15,14 +15,29 @@ Part A of `F155`, split on 2026-10-18. `F155` keeps the map and the
 prepared plan; this part carries the core half of RFC011 d, which
 `F157` (Android) and `F158` (the restart) build on.
 
-The design is in `F155`'s `30-plan.md`: rows V1 (two movers, one
+The design started in `F155`'s `30-plan.md`: rows V1 (two movers, one
 protocol), V2 (the port is messages), V5 (an attach makes a transfer
 due now) and V11 (where file copies live and when they go); "The port"
 and "The core, under the shell's mover" in its Implementation Strategy;
-the core's files under "Files to Modify"; items 1-9 of its Task
+the core's files under "Files to Modify"; items 1-10 of its Task
 Checklist; the claims under "core"; and its Boundaries, Definition of
 done and assumptions as they concern the core. Its Analysis lists the
-code paths at `23fdf916`.
+code paths at `23fdf916`; this task's `30-plan.md` re-checks them at
+`89a03e26` and says what moved.
+
+Decided:
+
+```yaml
+RFC028 h1: trust (user CAs, plain http) is the shell's config. For the
+           core it means one thing: a mover follows no redirect, and a
+           redirect's status is read as today's blob answer reads it
+RFC029 c:  a start with no screen orders every owed picture, so the
+           start report hands out whatever the lifecycle; the token
+           rides in the order in memory, typed as a secret
+```
+
+The defaults taken in preparation are the "Open to veto" table at the
+top of `30-plan.md`.
 
 # Goal
 
@@ -35,14 +50,17 @@ bytes.
 # Acceptance Criteria
 
 - With the shell moving the bytes, every answer to an order (201, 200,
-  410, both 413s, 400, 507, 5xx, 401, 426, each kind of no answer)
+  410, both 413s, 400, a redirect, 507, 5xx, 429, 401, 426, each kind
+  of no answer)
   leaves the picture's row, its mark, the account's state and the sync
   status as the same answer leaves them when the core sends the upload
   itself; downloads go on while orders are out.
 - At start, an order the shell still holds is not handed out again, an
   owed picture it does not hold is, an answer it kept is taken, and an
   order for a picture no longer owed is cancelled. No order is handed
-  out before the shell's report.
+  out before the shell's report; the report hands out whether or not
+  the app is in front, and its orders reach the shell before its
+  reply. A start with no open account cancels every order.
 - A picture taken off its note, a sign-out and the server's drop each
   cancel the orders they concern and remove their file copies; a
   sign-out does so before the tables are emptied.
@@ -62,6 +80,8 @@ bytes.
 # Evidence
 
 - `RFC011` (accepted, option d), its Background and "d against e"
+- `RFC028` (accepted, h1, and its engineering review's two
+  corrections) and `RFC029` (accepted, c)
 - `F155`'s `30-plan.md`, Analysis: the code paths at `23fdf916`
 - `doc/architecture/wire-contract.md`: a PUT of stored bytes answers
   200 and writes nothing
