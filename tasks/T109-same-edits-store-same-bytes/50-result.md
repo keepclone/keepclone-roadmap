@@ -1,7 +1,7 @@
 # T109 result: make the same edits store the same bytes
 
 Branch `test/T109-same-edits-store-the-same-bytes` in the keepclone
-repository, cut from 78e67c58, tip `6cae172c`. Executed under the v2.1
+repository, cut from 78e67c58, tip `6f6b728f`. Executed under the v2.1
 lead: the lead set the status and owns `roady task review`; the lead
 gave permission to commit, so the change is committed on the branch
 (not pushed) and this directory is committed in the store.
@@ -15,8 +15,9 @@ A line attribute's value and a picture's value were maps built in a
 std HashMap, whose seed differs per map. Loro keeps a map value in its
 own unseeded hash map and encodes the entries in the order it yields
 them, which follows the order they went in where two keys collide. So
-the same writes on one peer exported a delta, a checkpoint and a
-stored note of equal length and different bytes, on every run.
+the same writes on one peer exported a different delta, checkpoint and
+stored note on every run; the checkpoint and the stored note also
+changed length by a few bytes.
 
 Both values now collect their entries into LoroMapValue in one fixed
 order; keys, value types and nesting are unchanged. A test exports
@@ -37,7 +38,15 @@ missing width or height is still left out. A new test,
 stored note on one peer at one stamp and compares four exports by
 their bytes. The trap in `core/doc/architecture/document.md` is
 rewritten to the claim that holds now and its limits. Nothing a person
-sees changes, and nothing stored changes in keys, types or size.
+sees changes, and nothing stored changes in keys or types. The delta
+keeps its length. The checkpoint and the stored note were a few bytes
+longer or shorter from run to run, and are now fixed at one of those
+lengths (reviewer's probe: base checkpoint 708/710/721, stored
+969/981/990; tip 704 and 971 on both runs). Why the lengths move was
+not measured.
+
+V8 (state_size not re-run) now rests on the sizes moving by a few
+bytes, not on their being equal.
 
 ## Acceptance Criteria
 
@@ -127,9 +136,12 @@ cargo test --no-fail-fast:
     tests in same_bytes.rs)
 cargo test -p keepclone-document --test same_bytes: 20 runs on the
   base (all failed), 20 on the branch (all passed), plus the mutations
+round 2, tip 6f6b728f (a doc sentence changed, no code): fmt and
+  clippy clean, same_bytes.rs 5 runs of 5 passed
 cairn arch check: no findings
-not run: state_size (V8: no entry or size changes); the wasm32 test
-  run (no target-specific code changed)
+not run: state_size (V8: the entries do not change, and the sizes
+  move by a few bytes); the wasm32 test run (no target-specific code
+  changed)
 ```
 
 ## Documentation
@@ -143,7 +155,7 @@ Left alone: `doc/adr/` (Boundaries, V7).
 
 ## Follow-up
 
-None filed.
+`T121`, filed at the lead's request (see Noticed).
 
 ## Noticed
 
@@ -151,13 +163,20 @@ None filed.
   `doc/adr/0039-a-note-is-a-crdt-document-of-our-own/state-size.md`,
   lines 8-10: "Loro's encoding does not depend on the target, so a
   wasm build writes the same bytes and the native number is the
-  number." The sizes stay true; "the same bytes" may not hold for a
+  number." The sizes are one draw of lengths that moved by a few bytes
+  from run to run (see Summary); "the same bytes" may not hold for a
   map value's entry order, which follows a word-sized hash
   (rustc-hash's FxHasher on usize). Read, not run on wasm32. Not
   edited (V7).
-- For the lead to file or drop: pictures added in one change read back
-  out of the order they were added once two of their tags straddle a
-  power of ten. An add-wins set's tag (`tags.rs`) ends in a counter
+- Filed as `T121`, in no milestone: pictures added in one change read
+  back out of the order they were added once two of their tags
+  straddle a power of ten. No person sees it today: a second probe
+  showed pictures committed one by one, and added through
+  `Session::add_attachment`, read back in order, and every production
+  path commits after each add. So T121 is written for a developer.
+  Proposed place: v2.2 or later, beside the first batch-add path (an
+  import); nothing is lost, the order is wrong. An add-wins set's tag
+  (`tags.rs`) ends in a counter
   that is not zero-padded, so `….10` sorts before `….2`, and
   `attachments()` reads pictures in tag order. Run once with a
   temporary assertion in `same_bytes.rs` (removed): 20 pictures added

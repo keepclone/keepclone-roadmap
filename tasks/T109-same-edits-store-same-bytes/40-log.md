@@ -21,11 +21,12 @@ a document opens twice from the same bytes on the same peer: held
   (from_local(peer, bytes))
 loro::LoroMapValue exported by loro 1.16.0, FromIterator<(String,
   LoroValue)>: held (loro lib.rs:79, loro-common value.rs:191)
-fixing the order changes no export's length: held by argument, not
-  measured. The fixed order is one of the orders a random run could
-  draw, and T072's probe showed every such order the same length; the
-  entries and their encoding are otherwise untouched (V8: state_size
-  not re-run)
+fixing the order changes no export's length: did not hold (corrected
+  in review round 1). The delta keeps its length; the checkpoint and
+  the stored note moved by a few bytes from run to run on the base and
+  are fixed at one such length now. My argument rested on T072's probe,
+  which measured a delta only (V8: state_size not re-run, on the sizes
+  moving by a few bytes)
 nothing in production compares a fresh export to stored bytes: held.
   grep for export_local, export_delta and export_checkpoint over
   keepclone-sync/src and keepclone-core/src: each result is stored,
@@ -130,3 +131,25 @@ the change fixes them at another (V8's premise does not hold for the
 checkpoint and the stored export). Why the lengths move was not
 checked; a compressed snapshot is the likely reason.
 - 2026-10-18 lead: review round 1 at 6cae172c, exit back, 1 finding (document.md says the checkpoint and the stored note keep their length under a HashMap; only the delta does), reviewer ran its own probes; the tags.rs finding is confirmed real and the executor files it. Round 2 follows.
+
+## Review round 2, 2026-10-18 (executor, agent3)
+
+Finding 1: fixed. `document.md` now reads: "the same writes then export
+a different delta, checkpoint and stored note on every run, on Loro
+1.16.0. The delta keeps its length; the checkpoint and the stored note
+also change length, by a few bytes, from one run to the next." Why
+they move was not measured, so the doc does not say. The same claim
+is corrected in `50-result.md` (commit body, Summary, V8 line, V7
+note, Tests), in this log's assumption check, and in the commit body
+(amended). Gates: fmt and clippy clean, `cairn arch check` no
+findings, `same_bytes.rs` 5 runs of 5 passed. New tip `6f6b728f`.
+
+The tags.rs finding is filed as `T121`, in no milestone. A second
+probe (temporary test, removed): 12 pictures each committed, then 12
+added through `Session::add_attachment`, read back in the order added.
+Every production path (session, `editor/content.rs`, `copy.rs`)
+commits after each add, so tags differ in their zero-padded lamport
+and the counter never decides. The misorder needs several adds in one
+uncommitted change, which no path makes today. So T121 is written for
+a developer, not for the person using the app, and its title says
+"when several are added in one change".
