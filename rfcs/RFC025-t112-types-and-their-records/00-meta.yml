@@ -127,6 +127,11 @@ reviewers:
   - perspective: maintainer
     kind: human
     role: required
-    verdict: pending
+    verdict: accept
+    option: e
+    date: 2026-10-18
+    comment: |
+      e. KISS for the colour: an optional string with a length limit; the shell reads it or not. T112 is about the other fields and replacing the key-value map. ADR-0033 stays true. The colour rules and fixed theme values move into the core in a task of their own, which also revises P001's theming wording.
+    recorded_by: maintainer
 answer:
 becomes_artifact: []
