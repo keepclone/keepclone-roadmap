@@ -93,3 +93,4 @@ The race file now takes about 38 s, up from 9 s.
   until the next stored cut. The next pull drops it (retire or rebuild);
   only a cutting row dropped from the outbox before that pull leaves it.
 - Noted, not fixed: `superseding_base` (Noticed in the result).
+- 2026-10-18 lead: re-check round 2 at 894df817 (rebased onto 04eee9fc, no conflict, gate rerun by executor and reviewer), exit accept, 0 findings. V3 (a removed name stays in the phone's database until the server stores the cut) is the row for the maintainer to see. Accepted by the lead.
