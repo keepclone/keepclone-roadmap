@@ -181,3 +181,4 @@ Boundaries hold: `git diff --stat f435e901 e16321bf` shows six files,
 none under mobile/, no sync.md, no ADR; every changed `.rs` line is
 `///`; no history narration. `cairn arch check` and `cairn adr check`:
 no findings. Not run here: cargo fmt and clippy (the lead's slot).
+- 2026-10-18 lead: round 2 at e16321bf, exit accept, 0 findings. Rebased without conflict onto 7d7281fb; cargo fmt --check and clippy run by the lead in a slot before the accept.
