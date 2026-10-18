@@ -1,0 +1,13 @@
+id: RFC025
+title: "Which decision records change when a note's fields become types the compiler checks"
+why:
+signals: []
+state: draft
+tasks: []
+blocks: []
+related: []
+options: []
+recommendation:
+reviewers: []
+answer:
+becomes_artifact: []
