@@ -218,3 +218,5 @@ section now says itself that its rule is a maintainer call.
 
 None filed. Noticed: the "A" icon's fainter ink on a coloured note is
 already `B198`/`T108`.
+
+Tip after the rebase onto b0155835: a5250431 (the same change; suites rerun green by the lead). The frames under artifacts-f345b96d/ show this change.

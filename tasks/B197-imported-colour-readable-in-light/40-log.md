@@ -136,3 +136,4 @@ Noticed (no finding):
   toward [reads]": true of whether it reads, not of the ratio; for
   `#000000` in light the ratio falls from about 1.23 to 1 before it
   rises. The search is right either way.
+- 2026-10-18 lead: review round 1 at f345b96d, exit accept, 0 findings, reviewer ran its own probes (the HSL round trip over every colour too). Rebased without conflict onto b0155835: tip a5250431; fvm dart format (0 changed), fvm flutter analyze (clean), fvm flutter test (2381 passed) rerun by the lead. The frames stay under artifacts-f345b96d/ (drawn at the pre-rebase tip, same change).
