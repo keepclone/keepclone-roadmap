@@ -4,17 +4,17 @@ status: backlog
 epic: E02
 milestone: v2.1
 abstract: >-
-  When the editor locks because the note cannot be read or the core stopped answering, it keeps the text on screen so the person can copy it out. A reload of the note already under way when the lock came can still arrive afterwards, unlock the editor and replace the text the person was meant to copy. Whether this can happen today is not established, since the core answers requests in the order they were sent.
+  When the editor locks because the note cannot be read or the core stopped answering, the screen says the note cannot be edited and keeps the text on screen to be copied out. A reload of the note sent just before the lock can still be drawn after it, and the editor then quietly takes typing again under a sentence that says it cannot, and forgets that the last act was lost. No path was found where it replaces typed text; the harm is a lock that undoes itself.
 components:
   - mobile
 depends_on: []
-impact: 3
-confidence: 6
+impact: 2
+confidence: 7
 ease: 8
-ICE: 144
-evidence_confidence: 6
-consistency: 7
+ICE: 112
+evidence_confidence: 7
+consistency: 6
 created: 2026-09-27
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  The unguarded path was read at b79caf1f; whether any real sequence lands a read's answer after the lock (the client answers in order) is not established, and no one was asked on this task, which caps it at 3.
+  Grounded at main f435e901: the path (the reconcile's ResolveCaret answered after an act that locks) is traced and the closest tests named; six defaults in 30-plan.md's "Open to veto" are not yet read by the maintainer, which holds it at 4.
