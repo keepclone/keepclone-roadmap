@@ -119,3 +119,5 @@ writes and their order are unchanged).
 
 - B238 (filed by the lead): when two devices write to such a note at
   the same time, each adds a final `\n`. Not touched here (veto 8).
+
+Tip after the rebase onto cd8aa6e1: f40e0adc (the same change; core suites and cairn arch check rerun green by the lead).
