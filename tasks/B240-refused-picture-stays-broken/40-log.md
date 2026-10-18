@@ -1,0 +1,1 @@
+- 2026-10-18 lead: prepared under a lead; ready, no signal. Row 4 (a refused KeepCopyContent) is filed by the preparer, milestone none. Waits for a core slot; T109 (in review) edits loro/document.rs too.

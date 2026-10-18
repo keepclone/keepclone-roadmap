@@ -218,3 +218,4 @@ criteria and boundaries stand: lib/ changed only in docs since
 
 In round 1 I also ran one test by name (`--plain-name`) for the race
 probe; the toolbox row names a file path only.
+- 2026-10-18 lead: round 2 at 03b5fe22, exit accept, 0 findings; reviewer ran its own probes both rounds. Rebased without conflict onto 23fdf916: tip e9e8f54b; mobile suites and cairn arch check rerun by the lead.
