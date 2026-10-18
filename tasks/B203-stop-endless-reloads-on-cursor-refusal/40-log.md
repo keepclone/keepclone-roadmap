@@ -190,3 +190,31 @@ all passed; `cairn arch check` no findings.
 Tooling: I ran a single test by name once
 (`fvm flutter test <file> --plain-name ...`), to see the probe's
 command sequence. The toolbox row names a file path, not the flag.
+
+## Review round 2 (reviewer), 2026-10-18
+
+Tip `03b5fe22`, own worktree. Exit: **accept**.
+
+1. Finding 1, closed. Row 3 probe (compare and remember `_view` in
+   `_holdRefused`), whole suite: `+2414 -1`, the one red the new test
+   "a caret hold refused after a read moved the editor past its view
+   leaves the next view its own read" (Expected <1>, Actual <0>).
+   Reverted. The reasoning holds: with an anchor, `_resolvedCaret`
+   (and `_answeredNow`) send `ResolveCaret` after the hold, and the
+   draw waits for its answer; answers come in send order, so the
+   hold's refusal lands first and `_view` has not moved. The no-anchor
+   case is the only one where row 3 shows, and it is now tested.
+2. Finding 2, closed. `_holdReadAskedAt`'s doc, editor.md's entry and
+   the commit body quote ADR-0043 r4 ("never given out twice") and
+   name both ways one view is refused twice. My round 1 race probe
+   (two holds at one retired view) is the first way; the faulty core
+   the second. No other way found: a stale draw from a read already
+   out is also a hold sent before the asked read landed.
+
+At the tip: editor test file all passed; `fvm flutter analyze` no
+issues; no added line over 80 characters. Round 1's checks of the
+criteria and boundaries stand: lib/ changed only in docs since
+`d7960be7`, and the test file gained one test.
+
+In round 1 I also ran one test by name (`--plain-name`) for the race
+probe; the toolbox row names a file path only.
