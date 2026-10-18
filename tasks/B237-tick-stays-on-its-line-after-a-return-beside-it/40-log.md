@@ -99,3 +99,27 @@ after).
 `tests/a_line_attribute_stays_on_its_line.rs`: 20 runs in a row, 4
 passed each time. Peer ids are fixed per order.
 - 2026-10-18 lead: review round 1, exit back, 1 finding (document.md's cost table at :257-261 says 2,000 lines got faster; the reviewer's quieter runs show about one newline_keys pass more, slightly over); no RFC; the reviewer ran every probe. The reviewer also notes criterion 2's test is green on the base (a guard, not evidence) and criterion 4 is weakened at the bound. The executor fixes the table and the result's criterion 4, and rebases onto f27ca811 (T108, mobile only).
+
+## Answer to review round 1
+
+- Finding fixed: `document.md`'s cost table now carries the review's
+  runs at load 3-5 (1,000 lines 3.07 -> 4.01 ms, +0.94, one pass 0.89;
+  2,000 lines 6.57 -> 8.55 ms, +1.98, one pass 1.91), and the sentence
+  says "about one `newline_keys` pass (3 to 5 percent over it at the
+  medians)", every run after slower than every run before. My figures
+  above, at load 6-11, could not resolve the difference; "within one
+  pass" was wrong. Not re-measured: `uptime` showed load 8.5.
+  `50-result.md` criterion 4 says the same.
+- Criterion 2 in `50-result.md` says its test is green on the base, a
+  guard and not evidence of this change.
+- Plan row 1: criterion 2's outcome removes one of its reasons (a
+  tick and an untick made before the return arrives leave no
+  remnant), but its conclusion still stands on others: a write-side
+  fix writes marks on lines nobody touched, and cannot see a return
+  still in flight when a third device unticks.
+- Rebased onto `f27ca811` without conflict; the fix folded into the one
+  commit with `git commit --amend`. Tip `04eee9fc`.
+- Gate at `04eee9fc`: `cargo fmt --check` clean, `cargo clippy
+  --all-targets -- -D warnings` clean, `cargo test --no-fail-fast`
+  2,082 passed 0 failed 64 ignored, `cairn arch check` no findings, the
+  new test file 20 of 20 runs green.
