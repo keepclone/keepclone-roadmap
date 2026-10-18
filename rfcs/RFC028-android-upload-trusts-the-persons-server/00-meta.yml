@@ -1,0 +1,13 @@
+id: RFC028
+title: "How the Android upload job reaches a server with a user-installed CA or plain http"
+why:
+signals: []
+state: draft
+tasks: []
+blocks: []
+related: []
+options: []
+recommendation:
+reviewers: []
+answer:
+becomes_artifact: []
