@@ -98,3 +98,4 @@ During the work:
   tip 488d77c4 on 2c0296f1; the slot is detached at it. The live row was
   not rerun (lead: not needed).
 - 2026-10-18 lead, review round 2: exit accept (0 findings) at ac6587fd; the reviewer ran the new mutation red and the core suite (2002 passed). Then rebased clean onto 42590a20 by the lead (B190, mobile only); tip 488d77c4; the reviewer reruns the core suites at the new tip.
+- 2026-10-18 lead: core suites rerun at 488d77c4 by the reviewer: 2002 passed, 0 failed, 63 ignored; fmt and clippy clean. Accepted.
