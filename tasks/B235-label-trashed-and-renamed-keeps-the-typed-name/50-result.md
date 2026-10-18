@@ -267,3 +267,5 @@ Fold-ins:
 - Stays open, filed as `B239`: a device that sealed its own cut before
   pulling another's holds its change below its root, and loses its
   rename, trash or restore. The race tests did not hit it.
+
+Tip after the rebases onto 08e5928e and 0901209e: f435e901 (the same four commits; suites, wasm build and cairn checks rerun green by the lead).
