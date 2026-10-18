@@ -219,3 +219,4 @@ Shown by: `grep -n "exit flush" doc/architecture/sync-loop.md
 doc/architecture/history.md` and a reading of `seal.rs` :318-321.
 
 Noticed: ADR-0040 :336 and ADR-0018 :428 are over 80 characters.
+- 2026-10-18 lead: round 2 at e104ed8b, exit back, 1 doc finding (sync-loop.md and history.md still said the flush seals every owed edit), reviewer ran its own probes. The lead made both passages true in d6b164b8 (docs only; cairn arch check and cairn adr check clean); goes to the reviewer for round 3.
