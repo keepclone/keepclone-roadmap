@@ -150,3 +150,5 @@ measurement suggests a picture only a few MB past 11MB may have got its
 Noticed: no `tool/smoke_test.py` check was added (the 413 body is
 B234's guarantee and the plan names no by-hand check); 40-log.md says
 why.
+
+Tip after the rebase onto 08e5928e: 0901209e (the same change; suite rerun green by the lead, 231 tests).
