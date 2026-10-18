@@ -5,9 +5,10 @@ core only: no behaviour, message or binding change. ADR-0043 r3 ("a
 refusal writes nothing") is about `ViewOutOfDate`, which is refused
 before the session moves, and stays true; no ADR changes.
 
-One finding for the lead, outside this task: a picture whose attach the
-store refused stays on the open session, and the next pass's refresh
-stores the entry without its bytes (Analysis, "The picture case").
+One finding, outside this task, filed as `B240` (v2.1): a picture whose
+attach the store refused stays on the open session, and the next pass's
+refresh stores the entry without its bytes (Analysis, "The picture
+case").
 
 ## Open to veto
 
@@ -17,7 +18,7 @@ stores the entry without its bytes (Analysis, "The picture case").
 | 2 | The block binds `account/notes.rs`, `account/attachments.rs`, `account/labels.rs`, `application/editor.rs` and `mobile/lib/notes/editor/open_note_editor.dart`. | Each holds a write through an open session, or (the mobile file) the lock that rests on this fact. Core pages already bind mobile files (`bindings.md`, two traps in `application-api.md`). | Bind the core files only: `cairn context` on the mobile editor would not show it. |
 | 3 | The five untrue sentences (two in the doc, three in code comments) are corrected in this task. | Same fact, same pass; each is a short clause. The goal says no sentence says a refused write moved nothing without saying of what. | Correct only the two doc sentences; the comments stay wrong. |
 | 4 | No test is added. The executor confirms each claim against the code, with a throwaway probe where reading is not enough, and commits none. | A doc task; the behaviour is unchanged and a rollback task, if filed, will change it and test it. | Add a core test pinning that a refused write leaves the read ahead and the next refresh stores it. |
-| 5 | The trap names the picture case as a defect in plain words, with the task id the lead files for it; it does not present it as intended. | Keep docs true: the behaviour exists today. Saying nothing would leave the trap's general rule silent on its worst consequence. | Leave the picture case out of the trap until it is fixed. |
+| 5 | The trap names the picture case as a defect in plain words, and names `B240`, the task filed for it; it does not present it as intended. | Keep docs true: the behaviour exists today. Saying nothing would leave the trap's general rule silent on its worst consequence. | Leave the picture case out of the trap until it is fixed. |
 | 6 | `mobile/doc/architecture/editor.md` is left alone. Its third-cause paragraph says the session's text "is lost at the close unless it was copied out"; a pass can store it first. | `B200` (in progress) edits that page; the sentence is the shell's, and the core trap bound to the mobile editor carries the fact. | Correct that sentence here, colliding with `B200`. |
 
 ## Analysis
@@ -96,7 +97,7 @@ entry, and the next write the store takes (an edit, or a pass's
 refresh) stores the entry through `write_note`, without bytes. The shell has told the person the picture did not go on
 (`B156`). A refused remove is the milder twin: the next write takes the
 entry off without queuing the blob's delete. Neither is this task's to
-fix; the trap names them (veto 5) and the lead files the task.
+fix; the trap names them (veto 5) and `B240`, the task that fixes them.
 
 ## Implementation Strategy
 
@@ -129,8 +130,7 @@ core/crates/keepclone-core/src/account.rs:
 2. Confirm each claim in Analysis against the code; a claim that does
    not hold is left out of the trap and logged.
 3. Write the heading (a claim, as `traps/schema.yml` asks), the block
-   and the prose, including the picture case with the lead's task id
-   (stated plainly, with no id, if none was filed).
+   and the prose, including the picture case, naming `B240`.
 4. Correct `application-api.md` 780-783 and 1211-1214.
 5. Correct the three code comments.
 6. Run the checks below.
@@ -182,7 +182,7 @@ Assumptions about the tree:
 - The refresh may not store the change in some case (the kept copy's
   state after a rolled-back write). Shown by step 2's confirmation; the
   trap then says what does.
-- The lead's picture task may change the picture case before this
+- `B240` may change the picture case before this
   lands. Shown by the task's status at execution; the trap then
   describes the code as it is.
 - `B200` lands a change to `editor.md` that rewords the third cause.
