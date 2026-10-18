@@ -57,3 +57,62 @@ The plan's `cargo fmt --check` and `cargo clippy` were not run here: the
 lead's brief says this worktree has no cargo target and the core builds
 only in the slots. The change is doc comments only (no `.rs` line outside
 `///` changed); the lead runs both in a slot before the accept.
+
+## Review, 2026-10-18 (tip a505eca3, base f435e901)
+
+Exit: **back**, three findings. Criteria 1, 3 and 4 shown for what they
+name; criterion 2 and the goal ("bound to the code that writes through an
+open session") only partly.
+
+Confirmed by reading the code at the tip:
+
+- edit_note (notes.rs 480-485), apply_to_note (1411-1416), attach_picture
+  (attachments.rs 200-206), remove_attachment (227-232), purge_label
+  (labels.rs 160-172): session first, then the store write.
+- merge_edit (sync engine.rs 1530-1572): tombstoned row refused, pending
+  import refused, kept copy taken at 1543 and kept at 1570; so after a
+  refusal kept_note_is_current (1232-1246) is false and refresh_open_note
+  (notes.rs 631-645) imports and writes the session's document.
+- note (359-364), listed (338-356) read the session; write_and_follow
+  returns no events on Refused (application.rs 282); edit runs
+  account_for only on Ok (editor.rs 344-346).
+- Dropped by close_note (notes.rs 407-408, engine close writes no
+  document), close_every_editor on Start and sign-out (session.rs 644,
+  685), reopen_reset_note (616), the refresh on a deleted row (634-637).
+- B240 named for the picture case; nothing about the view log.
+- Boundaries: `git diff f435e901 a505eca3 --stat` shows five files, none
+  under mobile/, no sync.md, no ADR; every changed `.rs` line is `///`;
+  no history narration. The two extra sentences (application.rs 262,
+  application-api.md 2927 "moved no entry") are in the goal and true.
+- `cairn arch check`: no findings. `cairn adr check`: no findings.
+  `cairn context` on the five bound paths lists the trap.
+
+Findings:
+
+1. The trap's list "the writes that change the session first"
+   (application-api.md 1273-1286) misses three writes that do: move_note
+   (notes.rs 867-891, write_rank 1322-1326), keep_copy_content and
+   keep_note (copies.rs 91-153, write_either 321-325), and
+   strip_purged_after_pull (labels.rs 216-249, a pass step). Their own
+   comments already say "as after any failed write to an open note"
+   (notes.rs 858-861, copies.rs 80-83, 127-131). copies.rs is not bound:
+   `cairn context core/crates/keepclone-core/src/account/copies.rs`
+   lists one trap, not this one. The undo entry (1303-1308) also misses
+   move_note: its rank on an open note is set_meta through on_session
+   (notes.rs 238-241), an undo step. A refused keep_copy_content takes
+   pictures off a session with their deletes rolled back, the same as
+   the refused remove the trap names.
+2. editor.rs 218-221 (close_note) "a change a refused write left on the
+   session goes with it" and 253-255 (close_every_editor) "what goes is
+   ... a change a refused write left on a session" are false when a
+   later write (the next edit, a pass's refresh) has stored it. The two
+   other close passages say "that no later write stored" (notes.rs
+   414-418, application-api.md 1214-1219).
+3. tests/application_account.rs 934, "A refused one moved nothing", is
+   the test-side twin of application-api.md 2927, which this change made
+   "moved no entry": a refused purge_label has already stripped open
+   sessions (labels.rs 149-152). The result's grep did not find it (its
+   phrases do not match "A refused one moved nothing"). A comment, not a
+   test, so inside the Boundaries.
+
+Not run here: cargo fmt and clippy (the lead runs them in a slot).
