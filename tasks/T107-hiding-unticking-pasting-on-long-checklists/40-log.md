@@ -109,3 +109,115 @@ Branch tip 21ec17db: caa51523 (tests, measurement, references, toolbox
 row) and 21ec17db (the change, `document.md`, the toolbox note).
 
 - 2026-10-18 lead: the 2,000/1,000 bound is read on this crate's own code (now linear); the Loro remainder (hide reversed 3.7x) is filed as T120, milestone none; the lead's decision, open to veto.
+
+## Review round 1 (2026-10-18, agent2 at 21ec17db, base f435e901)
+
+Exit: **back**, one finding; one signal for the lead.
+
+```yaml
+criteria:
+  - criterion: one write_line_attributes call each
+    shown: yes
+    by: the diff; the read counts green at the tip, red on the base
+      editor (30/114, 9/33, 38/134), re-run here
+  - criterion: same operations as the starting commit, no race
+    shown: yes
+    by: caa51523 changes no file under src/ (git diff --stat
+      f435e901 caa51523); with src/ restored from f435e901 all 29
+      references pass and only the 3 read counts fail. Mutations, each
+      reverted, each red only in its own tests: Loro batch in reverse
+      (19 references at the operations comparison, plus T072's 6 show
+      tests that guard the same batch); delete_lines from the first
+      line up (the cross, Delete ticked, undo and content tests, 3
+      references); a moved line's heading unwritten (2 references and
+      one drag test); mine, a moved line keeping its tick, key and
+      placement for the closing pass to clear (same lines, 3 hide
+      references and the hide read count red); mine, a paste above an
+      item writing its placements before its keys (same lines, 3
+      references and one checklist test red)
+  - criterion: move_into_order reads bounded, plus one per heading
+    shown: yes
+    by: the code (one Body::read; give_attributes only for a moved
+      line whose attributes are not the default), the hide-reversed
+      read count, the heading mutation above
+  - criterion: after a hide, no tick, key or placement, both orders
+    shown: partly
+    by: the race test passes 20 of 20 runs; red without the closing
+      pass ("new" reads ticked), nothing else red. It does not hold
+      the probed layout where today's hide is wrong (finding 1)
+  - criterion: one undo step; existing tests unchanged
+    shown: yes
+    by: the undo test; the branch adds files only under tests/
+  - criterion: measurement, 5x and 3x
+    shown: partly
+    by: my run at the tip, load 17-19 on 12 cores: 1,000 lines 1.7 to
+      360 ms, every arm far past 5x of the before figures. 2,000/1,000:
+      hide in order 1.9, reversed 3.3, with delete 1.8, untick 2.0,
+      paste checklist 3.3, paste plain 2.0. Two arms over 3 (signal 1)
+  - criterion: core gate
+    shown: yes
+    by: fmt 0, clippy 0, cargo test --no-fail-fast 2,069 passed,
+      0 failed, 64 ignored
+```
+
+The time split, re-measured with my own timing double over the trait
+(release, median of 5, run twice, reverted):
+
+```text
+                      1,000 lines        2,000 lines
+hide reversed:
+  Loro delete_text    122 ms (999)       415 ms (1,999)
+  Loro commit          60 ms              210 ms
+  body reads (3)        8 ms               17 ms
+  editor's own work     4 ms               11 ms
+paste, checklist:
+  Loro commit          39 ms              123 ms
+  the one batch        19 ms               23 ms
+  editor's own work   1.3 ms              2.6 ms
+```
+
+With `writable_body`'s last-character check switched off, `delete_text`
+still grew 4.3x (208 then 894 ms, a slower run), so the growth is in
+Loro's delete and commit, not in this crate's wrapper. The executor's
+split is credible. This crate's own part is not strictly linear:
+`move_into_order` sums the lengths before a position for every moved
+line, and `longest_ascending` is quadratic, both in integer work only
+(4 then 11 ms here, 8 then 30 ms in the executor's run). It is under 3%
+of the time; the reads are bounded. The reading "the bound holds on
+this crate's code" stands; "now linear" is loose.
+
+**Finding 1: the race test does not hold the probed layout where
+today's hide leaves a tick.** `tests/hide_untick_paste_in_one_read.rs`
+1072-1077, `at_the_end_of_the_ticked_line`, types a return through
+`split_line` and then `new`. That reveals the tick on `new` (later in
+the text), as the first layout does. The layout the description probed,
+`\nnew` typed at the end of `milk`, reveals it on `milk` itself (earlier
+in the text). A scratch probe (reverted) over `ticked_beside_a_return`:
+
+```text
+layout                        base hide, phone peer 1    tip hide
+split_line, then "new"        clean                      clean
+editor::insert_text "\nnew"   "milk" reads ticked        clean
+raw insert_text "\nnew"       "milk" reads ticked        clean
+```
+
+So the base editor's hide passes the race test, and the case that made
+option C a regression is not in the suite. The tip handles it. Add that
+layout (for example `editor::insert_text(laptop, end(laptop, 0),
+"\nnew", &[])`) to the test, and see it red on hide without the closing
+pass and on the base hide.
+
+**Signal 1 (for the lead): the paste into a checklist is over the bound
+too.** My run: 56 then 186 ms, 3.3x; the result calls it "on the
+bound" (2.8x, 3.2x in three other runs). Its growth is Loro's commit
+(39 then 123 ms), T120 names it. The lead's decision names only hide
+reversed; it should name both arms.
+
+Boundaries: nothing outside the crate but `document.md` and
+`doc/toolbox.md`; no trait or `LineWrite` change; `loro/body.rs`,
+`longest_ascending`, `tests/support` untouched; the listed per-line
+loops stay; one commit per operation in every reference; no caching.
+Lines T107 touches in the files T109 shares: `loro/document.rs` 283-291
+at the tip (`writable_body`, base 285-287); `loro/body.rs` none.
+`cairn context` on `editor/checklist.rs`: the new trap is listed.
+Agent2 left clean at 21ec17db.
