@@ -1,6 +1,6 @@
 id: B201
 title: "Do not say the note changed when it did not"
-status: backlog
+status: ready
 epic: E02
 milestone: v2.1
 abstract: >-
