@@ -16,7 +16,7 @@ why: >-
 signals:
   - users-affected
   - rule-broken
-state: draft
+state: proposed
 tasks:
   - F155
 blocks:

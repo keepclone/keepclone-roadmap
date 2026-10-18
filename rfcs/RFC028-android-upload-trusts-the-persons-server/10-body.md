@@ -21,6 +21,20 @@ The lead recommends h1: it keeps d's shape (plain platform code in the
 job), and the second rule is a declaration, not code. The cost that
 matters is the ADR-0042 revision, which only the maintainer can authorise.
 
+Corrections from the engineering review, which the options above do not
+carry: the cleartext allowance cannot follow an address typed after
+install; the config is built into the APK, so under h1 it covers the
+whole app, and the "follows the address" test in h1's costs cannot be
+written. That the platform refuses plain http is the documented default,
+not measured here. ADR-0044's redirect rule binds only the core's
+client; under h1 the job must refuse redirects itself. h2's cost
+"outlives the app's process" contradicts F155's row V6 (the job runs in
+the app's process). h3 does not say how the app would tell which servers
+use a user-installed CA. An argument the RFC omits and the review adds:
+on iOS the system itself sends a background upload, so a second trust
+rule on the phone comes either way; h1 keeps the consent and address
+rules in the core and has Android's config mirror what the core trusts.
+
 # Reviews
 
 ### engineering (agent) 2026-10-18
