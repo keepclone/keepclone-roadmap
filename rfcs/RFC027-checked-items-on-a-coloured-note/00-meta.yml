@@ -1,13 +1,81 @@
 id: RFC027
 title: "Whether a checked item on a coloured note keeps its grey or reads at 4.5:1"
-why:
-signals: []
+why: >-
+  A ticked checklist item's words are drawn in the note's text colour at
+  0.65 opacity, the grey Google Keep gives a checked item. On a coloured
+  note that grey misses the project's text rule of 4.5:1
+  (mobile/CLAUDE.md): 3.16:1 on Fog in dark, 3.91:1 on Peach in light,
+  measured from rendered frames. Preparing T108 found there is no one
+  opacity that keeps a visible grey and reaches 4.5:1 on every fill: on
+  Fog in dark the words reach 4.5:1 only at 0.898, where the grey is
+  barely there. The preparer's default drops the dim on every coloured
+  note. That changes a look Keep has and the maintainer picks a fill
+  from a picture, so the lead does not take it. Frames of the three
+  options, with the measured ratio under each panel, are under the
+  task's directory: artifacts-24386b0e/options/fog-dark-compare.png,
+  fog-light-compare.png, peach-dark-compare.png, peach-light-compare.png
+  (`roady task path T108`).
+signals:
+  - users-affected
+  - direction
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - T108
+blocks:
+  - T108
+related:
+  - B197
+  - ADR-0033
+options:
+  - key: a
+    summary: >-
+      No dim on a coloured note: a checked item's words draw the note's
+      text colour at full strength, struck through. A Default note keeps
+      today's grey. (T108's plan as prepared, V1.)
+    gains: >-
+      Reads everywhere (5.19:1 on Fog dark, 8.19:1 and up elsewhere).
+      One rule, no search, nothing to measure per fill. The
+      strikethrough still marks the item as done.
+    costs: >-
+      Loses Keep's grey on every coloured note, so a checked item looks
+      like an unchecked one with a line through it; Default and
+      coloured notes differ in how a checked item looks.
+  - key: b
+    summary: >-
+      A dim per fill: the faintest opacity at which the words still
+      reach 4.5:1 over that fill, found the way B197 finds a readable
+      fill. On Fog dark that is 0.898; on Peach light 0.718; on Fog
+      light 0.631 (fainter than today's 0.65, which already reads
+      there at 4.88:1). A Default note keeps 0.65.
+    gains: >-
+      Reads everywhere and keeps as much of Keep's grey as each fill
+      allows; most fills keep a visible dim.
+    costs: >-
+      The dim differs from fill to fill and is nearly gone on dark
+      Fog, so the grey is no longer one look; a small search per draw
+      (or a table for the eleven plus the search for imported fills)
+      and a test holding every fill to 4.5:1.
+  - key: c
+    summary: >-
+      Keep today's 0.65 on every note. A checked item is deliberately
+      de-emphasised text and may sit below 4.5:1; the exception is
+      written into ADR-0033 as the maintainer's rule.
+    gains: >-
+      Keep's look exactly, one opacity everywhere, nothing to build.
+    costs: >-
+      A checked item on Fog in dark reads at 3.16:1 and on Peach in
+      light at 3.91:1, below the project's own text rule; the rule
+      needs a written exception the maintainer owns; T108 then tests
+      only the icons.
+recommendation: b
+reviewers:
+  - perspective: user
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
