@@ -115,3 +115,4 @@ M6 the view-follows fixture's field order as at the base:
 The storage binary takes about 5.4 s at the tip and 5.3 s with the
 base guard: the open-connection test's wait overlaps a test that was
 already that long, so the suite's time barely moves.
+- 2026-10-18 lead, review round 1: exit accept (0 findings; nit: the guard file is included from nine places, not eight). Gates, six mutations and two probes of the reviewer's own rerun; every check could run but a test run off Linux. Tip 28dcc0ac.
