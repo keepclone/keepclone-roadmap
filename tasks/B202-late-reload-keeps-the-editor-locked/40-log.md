@@ -245,3 +245,4 @@ diff since 38d44e9d: the test, the two-line comment, one editor.md
 Noted: `editor.md` 1208 ("again is the retry; ... and what") is
 still over 80 characters; the rewrap moved the overflow to the next
 line. Markdown; no rule names it.
+- 2026-10-18 lead: round 2 at 190fa95d, exit accept, 0 findings; reviewer ran its own probes both rounds. Rebased without conflict onto 78e67c58; mobile suites and cairn arch check rerun by the lead.
