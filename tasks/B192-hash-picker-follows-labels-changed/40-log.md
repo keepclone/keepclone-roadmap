@@ -59,3 +59,60 @@ Gates at the branch tip 94579037 (one commit on 488d77c4): format 0
 changed, analyze no issues, `fvm flutter test` 2372 passed (2363 at
 the base). The commit touches `fake_core_client.dart`, which B235
 (in progress) also has in its slice; the addition is one getter.
+
+## Review, 2026-10-18
+
+Reviewed at tip 94579037 (base 488d77c4), in a reviewer's own
+worktree. Exit: **accept**. Every mutation below was run over
+`test/notes/editor/note_editor_hashtag_test.dart` and reverted.
+
+```yaml
+criteria:
+  - criterion: 1. body or checklist token redraws on LabelsChanged
+    shown: yes
+    by: the new test file over the base screen fails the five tests
+      (rename, rename out of match, trash, new label, checklist item)
+  - criterion: 2. no late answer to an older ask over the event's rows
+    shown: yes
+    by: "ask != _asks" -> "ask < 0" fails only "an answer to an ask
+      made before the labels changed is never drawn once they have";
+      fails at the base too
+  - criterion: 3. no token -> nothing asked; next token asked afresh
+    shown: yes
+    by: handler asking "_underCaret ?? _askedFor" fails both tests
+      (Expected empty / Actual ['wo']; Expected ['wo'] / Actual []);
+      handler keeping _askedFor fails the second alone
+  - criterion: 4. after close, asks nothing, throws nothing
+    shown: yes
+    by: cancel removed from dispose fails on hasListeners
+      (Expected false / Actual true)
+  - criterion: 5. editor.md says when the picker asks
+    shown: yes
+    by: the re-asked line, read; no other page made false (grep for
+      LabelsChanged over mobile/doc, labels.md and notes-list.md)
+findings: none
+signals: none
+```
+
+Own probes:
+
+- A `LabelsChanged` on a note trashed elsewhere (editor locked) sends
+  no `LabelsMatching`, and stays so with `_underCaret`'s
+  `acceptsEdits` guard removed: the body has lost the focus once the
+  note locks (checked: `focusNode.hasFocus` is false), so either
+  guard keeps the event from asking.
+- Every event re-asking (the `LabelsChanged` filter removed): no B192
+  test fails; one older test fails incidentally. Ignoring other events
+  is not a criterion.
+- B084's two ordering tests pass with the ordering check removed:
+  confirmed. The rule is now guarded by B192's test, so the gap is in
+  B084's tests alone; a line under Noticed is right.
+
+`FakeCoreClient.hasListeners`: a read-only getter on the shared fake,
+no command, so no refusal to match the real core. It is the smallest
+way to let criterion 4's test fail, since the leaked handler finds no
+token and stays silent. Boundaries and V1-V6 kept (diff touches no
+`core/`, `open_note_editor.dart`, picker widget or notes list; the
+create's and sheet's re-asks stay). Nothing a person can do is added.
+Gates at the tip: format 0 changed, analyze no issues, `fvm flutter
+test` 2372 passed; no added line over 80 characters.
