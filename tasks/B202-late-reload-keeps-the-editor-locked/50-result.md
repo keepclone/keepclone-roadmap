@@ -1,0 +1,145 @@
+# B202 result
+
+Branch `fix/B202-late-reload-keeps-the-editor-locked`, tip
+`a390bb92`, cut from main `7d7281fb`.
+
+## Commit
+
+```text
+fix(editor): keep a locked editor locked when a late read answers
+
+A reconcile read sent before a lock could be drawn after it. Its
+ResolveCaret goes out only once its Note has answered, so a pin, a
+caret move or a repaint sent meanwhile is answered first, and its
+answer can lock. The draw then cleared the lock: the note took typing
+under a sentence saying it could not, and forgot the lost act. Only a
+write refusal and a kept burst were guarded.
+
+One check in _reconcileNow now covers every cause of the lock and a
+note found gone; the burst-only branch it replaces is removed.
+
+Closes B202
+```
+
+## Summary
+
+`_reconcileNow` returns without drawing when, after its awaits, the
+editor is closed, gone or `unreadable` (any of the three causes). The
+check stays before the generation check. `_burstSentAgain` lost its
+`if (unreadable || _gone) return true;` branch and the doc paragraph
+about it: its one caller now returns before reaching it. `open()`,
+`_show`, `refresh`, the hold path and the sentences are unchanged.
+
+## Acceptance Criteria
+
+```yaml
+trouble lands while the read is out; read answers, editor stays locked:
+  test: open_note_editor_test "a reconcile's read out when a pin meets
+    it answers on a locked editor, and draws nothing"
+  shows: trouble CoreUnavailable, unreadable, refusedAnAct true, body
+    and shownBody 'milk' (the read said 'milk and eggs'), title empty,
+    pendingReconcile null, no read after
+  base: red (trouble null). Mutation 1 turns it red again
+same for a refused read:
+  test: "a repaint refused as a fault while the reconcile's read is out
+    locks, and that read draws nothing"
+  shows: readRefusal Internal, fields unchanged, refusedAnAct false,
+    nothing owed, no read after
+  base: red (readRefusal null). Mutation 1 turns it red again
+note found gone while the read is out; draws nothing, nothing resent:
+  tests: "a pin that finds it gone while the reconcile's read is out
+    leaves that read undrawn" and "a burst whose note is found gone
+    while the reconcile's read is out is not sent again, and the field
+    keeps it"
+  shows: gone, fields unchanged ('milk', and 'milk!' with the burst),
+    one operation sent, nothing asked after but the read's own caret
+  base: the first red (body 'milk and eggs'); the second green (B152's
+    branch). Mutation 2 turns both red - the second resends the burst
+    into the gone note
+on the screen: the lock's sentence, the person's text, no typing taken:
+  test: note_editor_screen_test "a pin that meets it while another
+    device's edit is being read stays locked once that read answers"
+  shows: the core sentence with "What you typed last could not be
+    kept." on screen, body field read-only and showing 'milk', a typed
+    'milk!' sends no edit
+  base: red (field not read-only). Mutation 1 turns it red again
+what holds today still holds:
+  tests: 2881 (write refusal's late read), 1026 (burst on a locked
+    editor), 992 (burst of a gone note), the groups at 345 and 771,
+    screen "is read again by Try again, and then edits" and "a first
+    read refused as a fault says it could not be opened, and Try again
+    draws it", editor "a read that answers after the lock takes it
+    away" (Try again before the first draw)
+  shows: all green after the change. 1026 now rests on the new check:
+    mutation 1 turns it red
+editor.md says it once, for every cause:
+  mobile/doc/architecture/editor.md, lock section: new paragraph "A
+    reconcile read already out when the lock lands draws nothing",
+    covering the three causes and gone, with why and why open() is not
+    checked. The third cause's sentence and the resend section point
+    to it rather than restating it
+analyze and test clean:
+  fvm flutter analyze: No issues found
+  fvm flutter test: 2401 passed, none failed
+```
+
+Mutations (run, then reverted):
+
+```yaml
+1 `_closed || _gone || _writeRefusal != null`:
+  red: editor trouble, editor refused read, screen trouble, and 1026
+2 `_closed || unreadable`:
+  red: editor gone (no burst), editor gone with a kept burst (2
+    operations sent)
+```
+
+## Changes
+
+```yaml
+mobile/lib/notes/editor/open_note_editor.dart:
+  _reconcileNow: one check, closed, gone or unreadable, with the
+    reason. _burstSentAgain: the lock/gone branch and its doc removed.
+    readRefusal and unreadable docs: a read already out when the lock
+    lands no longer clears it
+mobile/test/notes/editor/open_note_editor_test.dart:
+  four tests in the groups the plan names; helpers _checkResolvedAfter
+  (the staging's order), _checkKeptAsLocked, _purgedUnderAPin,
+  _askedSince. The file's own _Core, no change to it
+mobile/test/notes/editor/note_editor_screen_test.dart:
+  one test in "a core that stops under the drawn note locks it and
+  says why", over WithholdingCore and the file's _Note
+mobile/doc/architecture/editor.md:
+  the lock section's new paragraph; the third cause's sentence and the
+  resend section's paragraph shortened to point to it
+```
+
+## Tests
+
+```yaml
+fvm dart format .: 0 changed
+fvm flutter analyze: No issues found
+fvm flutter test: before 2396 passed; after 2401 passed (5 new)
+cairn arch check: no findings
+by hand or on a device: none; the plan names none
+```
+
+## Documentation
+
+Updated: `mobile/doc/architecture/editor.md` as above. Left alone: the
+`trouble` getter's doc and `_readRefusal`'s ("cleared by `_show` and by
+nothing else") stay true. No ADR: the lock section already said only
+`_show` clears the lock.
+
+## Under a lead
+
+The lead's brief took over: the branch base (`7d7281fb`), the status
+changes (no `roady task start` or `roady task review` run; the task
+was already in-progress), the commit (made on the task branch with the
+lead's permission), and the store commit of this file and the log.
+
+## Follow-up
+
+None new. The reads asked after a lock stay `T113`'s; the hold path
+`B203`'s. `B200` (in review) shares `_burstSentAgain`'s doc and
+`editor.md` near the resend section: whichever lands second rebases;
+the conflict is in text only.
