@@ -1,13 +1,95 @@
 id: RFC026
 title: "Whether the architecture check should hold tests to their slice's edges"
-why:
-signals: []
+why: >-
+  T110 asks that `cairn arch check` flag a test file that imports a
+  slice its own slice may not reach, as the editor's
+  `note_purged_elsewhere_test.dart` imports the sync slice today.
+  Preparing T110 found that the silence is a written rule, not a gap:
+  `doc/architecture/slices/schema.yml` says, since the registries were
+  introduced, that `may_depend_on` governs the source roots and not the
+  test roots, because a test constructs the collaborators of what it
+  exercises and making each construction a port would fill the
+  registry with fixtures. Four other pages repeat it. cairn's import
+  reader opens only source roots, and no field in this repository's
+  data changes that, so doing T110 means a change in cairn and about
+  thirty new edges here. A read-only probe that treated test roots as
+  source roots found 183 crossings in 75 test files (mobile 135,
+  backend 48): shared fixtures and tests that combine another slice's
+  screens. The maintainer wrote the rule and filed the task; which one
+  stands is their call, so the lead does not take it.
+signals:
+  - rule-broken
+  - wide-scope
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - T110
+blocks:
+  - T110
+related:
+  - T071
+options:
+  - key: a
+    summary: >-
+      Keep the rule: tests are not held to `may_depend_on`. T110 is
+      cancelled. The schema's reason stays as written. That
+      `cairn context` on a test file lists the slice's edges without
+      saying they do not apply to tests is a cairn item, outside this
+      RFC.
+    gains: >-
+      No cairn change and no new edges. The registry keeps saying only
+      what production code may reach, which is what the slices are
+      for. The 183 crossings stay what they are: fixtures shared
+      between tests and widget tests that stand up another slice's
+      screen, none of them structure.
+    costs: >-
+      A test can quietly depend on a slice its code may not; nothing
+      says so until a reader notices. The one crossing T071's review
+      found stays, and the task filed for it is dropped.
+  - key: c
+    summary: >-
+      A second field, `test_may_depend_on`, beside `may_depend_on` in
+      every slice's meta. A test may import what either list allows;
+      production code never imports a test file. cairn reads the test
+      roots and holds them to the union. This repository adds the
+      edges the 183 crossings need (about thirty), moves the
+      purged-note test to the app slice's tests, and turns the
+      backend's three documented reach-throughs into test edges. The
+      plan in T110 is written for this option.
+    gains: >-
+      Every crossing a test makes is written down and checked, so a
+      new one has to be declared; the registry says what the tests of
+      a slice reach, which a reader of the slice today has to find out
+      by hand.
+    costs: >-
+      A change in cairn (a tool outside this repository) plus about
+      thirty edges and a moved test here; the registry grows by a list
+      that mostly names fixtures; every new widget test that stands up
+      a neighbouring screen needs an edge first. The schema's reason
+      for leaving tests out has to be rewritten.
+  - key: d
+    summary: >-
+      A narrower check: a test may import any slice's production code,
+      but a test that imports another slice's test files (its fixtures
+      and fakes) is flagged unless an edge allows it. Still a cairn
+      change, with fewer edges here.
+    gains: >-
+      Catches the dependency that spreads, a fixture one slice's tests
+      borrow from another's, without declaring every screen a widget
+      test stands up.
+    costs: >-
+      A cairn change for a rule that holds neither the source rule nor
+      the test rule plainly; T071's crossing (production imports from
+      the sync slice) is exactly what it would not flag; two rules for
+      one tree.
+recommendation: a
+reviewers:
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
