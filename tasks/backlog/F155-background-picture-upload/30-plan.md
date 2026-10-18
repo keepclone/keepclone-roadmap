@@ -31,6 +31,12 @@ the core does not honour".
 | Gains | All of the mover is Kotlin, as d describes; the same shape iOS must take (a background `URLSession` is the platform's stack); no new unsafe code | One TLS, cleartext and bounds implementation; ADR-0042 and the trap stay true; B164's 30 s limit on a dead connection (`TCP_USER_TIMEOUT`) still holds for uploads; the sender is testable on the host |
 | Costs | ADR-0042 revised and the trap rewritten; the trust equality is checked on a device only; B164's dead-connection limit does not reach the job (a network change stops the job instead, see Risks) | More hand-written JNI in the one module allowed unsafe code, a cancel path across it, a tokio runtime outside the actor; Android-only, iOS still needs the platform's trust |
 
+**Decided: H1** (RFC028, 2026-10-18), with two corrections from its
+review. The config allows cleartext for the whole app (`base-config`):
+it is built into the APK and cannot follow an address typed later. The
+sender refuses every redirect itself, because ADR-0044's redirect rule
+binds only the core's client and the job carries the device token.
+
 **Recommendation: H1.** It is what d chose (a Kotlin job of our own),
 it matches the shape iOS cannot avoid, and its one real risk is closed
 by a device check with a private CA. H2 is sound if the maintainer
@@ -276,6 +282,9 @@ mobile/android/app/src/main/res/values/strings.xml: the words (or
 mobile/doc/architecture/sync.md: when the job starts and ends, the
   relay, what the notification says
 mobile/doc/architecture/android-build.md: the trap rewritten [H1]
+doc/security.md [H1]: "Over plain http://" no longer says Android's
+  cleartext policy is bypassed only by the core's own sockets, and
+  "follows no redirect" names the job's sender too
 mobile/doc/slices/sync/sync.md: the relay in the slice's page
 doc/adr/0021-*.md, doc/adr/0042-*.md [H1]: revisions
 core/bindings/flutter/src/android.rs: the send function [H2 only]
@@ -307,10 +316,11 @@ Part B, the Android shell:
 
 11. The Dart relay and its platform interface, with a fake; tests.
 12. The Kotlin channel, queue, sender, job, service and notification;
-    the manifest and the XML.
+    the manifest and the XML. The sender follows no redirect (RFC028).
 13. Switch the Android shell's `Start` to the shell's mover.
 14. The device check (below).
-15. Docs, the trap, the ADR-0021 and ADR-0042 revisions.
+15. Docs, the trap, `doc/security.md`, the ADR-0021 and ADR-0042
+    revisions.
 
 Claims the tests must prove (the executor picks how):
 
@@ -369,6 +379,8 @@ emulator, API 34 or later:
   - [H1] a server whose certificate chains to a CA in the user store,
     and a plain http:// server (the first check already uses one): the
     picture lands
+  - [H1] a server that answers the upload with a redirect: the job does
+    not follow it, and the order is answered as failed
 emulator, API 33, if an image is installed (else the maintainer):
   - the foreground-service path: the same first check
 only a phone shows:
@@ -504,7 +516,8 @@ F155-A (core):  the protocol, the shell's mover in the core, the core's
                 still starts on the core's own mover. Host tests only.
 F155-B (mobile, depends on A): the relay, the Kotlin mover, the manifest
                 and XML, Android on the shell's mover, the device check,
-                the shell's docs, ADR-0021 and [H1] ADR-0042. Carries
+                the shell's docs, doc/security.md, ADR-0021 and [H1]
+                ADR-0042. Carries
                 the first criterion.
 ```
 
