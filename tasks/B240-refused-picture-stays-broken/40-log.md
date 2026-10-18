@@ -1,1 +1,91 @@
 - 2026-10-18 lead: prepared under a lead; ready, no signal. Row 4 (a refused KeepCopyContent) is filed by the preparer, milestone none. Waits for a core slot; T109 (in review) edits loro/document.rs too.
+
+## Execution (executor under the lead, branch fix/B240-refused-picture-stays-broken from 894df817)
+
+The lead's brief took over the status changes, `roady task review` and
+the store commit; the executor commits on the task branch.
+
+Assumptions and references re-checked against 894df817 (main after B237
+and B239), before the first edit:
+
+- Callers of `Session::add_attachment` / `remove_attachment`: held.
+  `account/attachments.rs` 200 and 227, `account/copies.rs` 358
+  (`give_up_pictures`), nothing else outside tests.
+- `Document` implemented by `LoroDocument` and `Recording` only:
+  **broken**. `tests/hide_untick_paste_in_one_read.rs` has two more
+  fakes, `Tracing` (175) and `Counting` (267). Each needs the new
+  method; they delegate.
+- One `Storage::transaction` each: held. `engine.rs` 979-1002 and
+  1012-1046, `keepclone-storage/src/lib.rs` 150-165, unchanged by B239.
+  The kept copy (`engine.rs` 245-254, `merge_edit` 1520-1572): a fault
+  in `store_sealed` happens before `merge_edit` and leaves the slot as
+  it was (it describes the row, at the version before the picture); a
+  fault after `save_record` leaves the slot keyed to rolled-back bytes,
+  which `take` and `describing` never match.
+- A picture change moves no text, and the view log counts only on
+  success: held. `application/editor.rs` 345-348 and 354-376.
+- `tests/session.rs` `refuse_writes_of` at 1654: held, but it refuses
+  every update of the note's row. `two_devices::storage_fault`
+  (`refuse_writes`) refuses one table's inserts instead: a fault on
+  `blobs` refuses the attach alone, one on `blob_deletes` the remove
+  alone, and later writes of the note still land. The tests use that.
+- `D045`'s trap at `application-api.md` 1251-1343: held.
+- Plan line references: `attachments.rs` 177-208 / 216-234,
+  `session.rs` 490-503 / 516-529, `notes.rs` 465-487 / 626-650 /
+  664-670 held. `for_editing` is at 176-202 and `handed_to` at 235-249
+  (plan: 175-201, 234-248). B237 changed `loro/body.rs` only; nothing the
+  plan names moved.
+
+Reproduced first (checklist step 2), on the unfixed tree:
+`tests/refused_picture_write.rs`, all three fail. The attach test fails
+with the picture's entry on the second device ("another device has
+it"), the remove test with the entry gone there ("taken off there").
+
+What the plan did not settle, and how it went:
+
+- **The session's shape.** `Session::add_attachment` and
+  `remove_attachment` stay as they are, because `give_up_pictures` in
+  `copies.rs` calls `remove_attachment` and the boundaries keep
+  `copies.rs` unedited. Two new methods take the store's write as a
+  closure: `add_attachment_storing` and `remove_attachment_storing`,
+  generic over the closure's error (`E: From<DocumentError>`), so the
+  account passes `AccountError` through unchanged.
+- **The put-back runs only when the change wrote something**
+  (`edit.changed`). A refused attach of a reference the note already
+  holds keeps the undo stack.
+- **A put-back that fails** answers its own error, and the session
+  keeps the change, as on any other refused write. It is the rebuild of
+  the session's own changes, so no test reaches it.
+- **The rebuild.** `for_editing`'s body became `rebuilt_until(until)`,
+  shared by both. Up to the latest version it exports as before
+  (`ExportMode::updates(since)`); short of it, it exports a range
+  (`ExportMode::updates_in_range`, the spans from `since` to `until`).
+  Loro 1.16 slices a change at the range's end
+  (`change_store.rs` `export_blocks_in_range`), which matters because
+  Loro merges a peer's changes inside one second into one change, so the
+  picture's change can share a change with the commit before it.
+- **A refused put-back leaves the document usable.** The version check
+  runs before anything moves. A rebuild that fails after the checkout to
+  the shallow root checks the document out to its latest version again
+  and puts the watch back.
+- **The waiting import (plan risk).** Not reachable from a session: a
+  session imports only deltas from the stored row against its own
+  version, which carry what they build on. Written into the new trap.
+- The undo stack empty after a refusal (veto row 2) is in the
+  application-api trap's undo entry and in `document.md`, "A write the
+  session makes on its own has to be kept out of undo".
+
+Mutations run, each restored after (output in the executor's scratch
+files):
+
+- no undo manager installed after the rebuild's imports:
+  `a_compacted_checklist_put_back_takes_edits_undo_and_redo` aborts the
+  process at loro-internal `oplog.rs:806` (SIGABRT). Run filtered to that
+  test, since the existing `for_editing` test aborts first.
+- the watch left on during the rebuild:
+  `a_watched_note_put_back_reports_only_what_follows` fails, reporting
+  `[Delete(4), Retain(5), Delete(10)]`.
+- the version check skipped:
+  `a_put_back_to_a_version_the_note_does_not_hold_is_refused` fails,
+  `["other", "other", "malformed"]`.
+- no put-back in `change_storing`: five session tests fail.
