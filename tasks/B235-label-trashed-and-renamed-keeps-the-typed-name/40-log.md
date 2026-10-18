@@ -149,3 +149,5 @@ Judged and found right:
 Noticed: two added lines over 80 characters,
 `keepclone-document/src/account/labels.rs:343` and
 `core/doc/architecture/document.md:2247`; `seal.rs` :5-6 wraps short.
+
+- 2026-10-18 lead: the reviewer's signal (a device that sealed its own cut before pulling another's loses its rename, trash or restore) is filed as B239, v2.1; no RFC, the plan's Risk already said to file it.
