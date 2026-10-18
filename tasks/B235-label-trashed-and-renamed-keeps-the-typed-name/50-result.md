@@ -3,15 +3,17 @@
 ```yaml
 branch: fix/B235-label-trashed-and-renamed-keeps-the-typed-name
 base:   488d77c4
-tip:    42f6836fff4dd3039397ee334edf3fdb2d4c66f5
+tip:    e104ed8bd5ca9e90b5addb358a1f2a05abcba426
 ```
 
 ## Commit
 
-Two commits on the task branch (the lead passed on the permission):
-`6f19ee8b`, the change, and `42f6836f`, the `doc/security.md` fold-in
+Three commits on the task branch (the lead passed on the permission):
+`6f19ee8b`, the change; `42f6836f`, the `doc/security.md` fold-in
 (`doc(labels): say where a rename made without the purge reaches the
-server`). The first carries the footer:
+server`); `e104ed8b`, review round 1 (`fix(sync): hold a label's cut
+back from an exit flush that has not pulled`). The first carries the
+footer:
 
 ```text
 fix(labels): keep the typed name when a label is renamed on one phone and trashed on another
@@ -66,6 +68,10 @@ sync crate:
   records::replay: passes `started_from` on to the labels view alone
   merge_into (adopted record): passes none, so entries are written whole
   write_records_removing_a_name -> write_records_cutting (V6)
+  Sealer::seal: an exit flush that may not seal a checkpoint seals
+    nothing of a record owing a cut; it stays owing, cut_due, and the
+    next pass that pulls sends it as the cut (the lead's decision in
+    review round 1, open to veto)
 core crate:
   trash_label, restore_label: cut; create_label cuts when it restored
   the Write enum is gone; every edit through `cut_labels` cuts
@@ -100,6 +106,17 @@ rule, then a restore and the list again.
   (both directions, both peer orders, on a record cut before). Fails
   under the rule-off mutation with `left: Some(Active { name: "chores" })`,
   `right: Some(Trashed { name: "chores" })`.
+- When each device leaves the app right after its write:
+  `a_rename_and_a_trash_each_flushed_on_leaving_end_trashed_as_typed`
+  (Background then Foreground after the rename and after the trash, so
+  an exit flush runs without a pull of its own; four cases times both
+  directions; 20 of 20 runs). Mutation: the flush seals a cut-owing
+  record as a delta, as before round 1 (`record.cut_due` taken out of
+  the hold in `Sealer::seal`). Red:
+  `(Case { laptop_syncs_first: true, laptop_peer: 1, phone_peer: 2 },
+  true): the trash, as typed`, `left: [... name: "errands", trashed: true
+  ...]`, `right: [... name: "chores", trashed: true ...]`. The rest of
+  the race file stayed green under it.
 
 **2. A restore, by its button or by creating its name, against a rename
 on the other phone ends active under the typed name on both, whatever
@@ -137,6 +154,12 @@ another label.
 - V4: `a_trash_and_a_restore_here_against_a_trash_in_the_cut_end_trashed`
   fails under the rule-off mutation (`left: Some(Active { name:
   "errands" })`, `right: Some(Trashed { name: "errands" })`).
+- Through the shell, four cases each, 20 of 20 runs:
+  `a_rename_then_a_trash_against_a_rename_ends_trashed_as_typed_last`
+  (plan row 4: trashed, named by the device that synced later — "tasks"
+  when the laptop syncs first, "chores" otherwise) and
+  `a_trash_then_a_restore_against_a_trash_ends_trashed` (V4, the
+  trash-and-restore device on either side of the rebuild).
 - A purge stays final: `a_purged_label_stays_purged_when_a_rename_and_trash_is_replayed`.
   Mutation: the replay writes past `Labels::write`'s guard. Fails with
   `left: Some(Text("trashed:chores"))`, `right: Some(Text("purged"))`.
@@ -160,7 +183,12 @@ unchanged.
 `account-records.md` "Labels", `history.md` (what a checkpoint holds,
 "A removed name leaves the account"), `security.md`, and the core's
 `sync.md`, `document.md` (new trap) and `application-api.md` say the
-rule. `cairn adr check`: `no findings`.
+rule. After review round 1 they also say that an exit flush holds a
+record owing a cut back (ADR-0018 "The labels record" and its revision,
+ADR-0040 r14 and "Every record is a document", `account-records.md`,
+`history.md`, `application-api.md`, `sync.md` "A write that cuts its
+record's history" and its summary lines, `security.md`'s rename
+sentence). `cairn adr check`: `no findings`.
 
 **7. The gates are clean** (Tests, below).
 
@@ -177,7 +205,9 @@ core/crates/keepclone-sync/src/records.rs: replay takes started_from
 core/crates/keepclone-sync/src/account_records.rs: merge passes none
 core/crates/keepclone-sync/src/{engine,checked}.rs: write_records_cutting,
   `cutting`; the engine's doc says both reasons a write cuts
-core/crates/keepclone-sync/src/{seal,rebuild,store}.rs,
+core/crates/keepclone-sync/src/seal.rs: the exit flush holds a record
+  owing a cut back; module and function docs say so
+core/crates/keepclone-sync/src/{rebuild,store}.rs,
 core/crates/keepclone-storage/src/migrations.rs: comments that gave a
   removed name as the only reason for a cut
 core/crates/keepclone-core/src/account/labels.rs: trash, restore and a
@@ -187,7 +217,9 @@ core/crates/keepclone-document/tests/{map_record,account_records}.rs:
 core/crates/keepclone-sync/tests/{keystrokes,account_records,peer}.rs:
   the renamed method
 core/crates/keepclone-core/tests/application_label_race.rs: module doc,
-  the T039 test pinned and renamed, two new tests
+  the T039 test pinned and renamed, five new tests (the restore race,
+  the create cut, the flush race, rename-then-trash against rename,
+  trash-then-restore against trash)
 doc/adr/0018-..., doc/adr/0040-..., doc/adr/README.md (0040's row)
 doc/architecture/account-records.md, history.md, doc/security.md
 core/doc/architecture/sync.md, document.md, application-api.md
@@ -200,14 +232,16 @@ cargo fmt --check:                          clean
 cargo clippy --all-targets -- -D warnings:  clean
 cargo test --no-fail-fast:
   base 488d77c4:  2002 passed, 0 failed, 63 ignored
-  tip 6f19ee8b:   2013 passed, 0 failed, 63 ignored (11 new tests)
-application_label_race, 20 runs:             20 of 20 ok (6 passed each)
+  6f19ee8b:       2013 passed, 0 failed, 63 ignored (11 new tests)
+  tip e104ed8b:   2016 passed, 0 failed, 63 ignored (14 new tests)
+application_label_race, 20 runs at e104ed8b: 20 of 20 ok (9 passed each)
 cargo build --target wasm32-unknown-unknown -p keepclone-wasm: builds
 the three awk lines over keepclone-sync/src: no output
 grep LabelEntry in keepclone-sync/src:      none
 cairn arch check:                           no findings
 cairn adr check:                            no findings
-both cairn checks again at tip 42f6836f:    no findings
+both cairn checks again at 42f6836f and e104ed8b: no findings
+fmt, clippy, wasm build, awk lines again at e104ed8b: clean
 ```
 
 Not run, as the plan says: binding regeneration, `fvm flutter test`, a
@@ -223,11 +257,13 @@ Updated: listed under Changes.
 Fold-ins:
 
 - doc/security.md: the rename sentence made true of a cutting rename.
+- Two lines over 80 characters wrapped (`labels.rs` replay doc,
+  `document.md` trap), and `seal.rs`'s module doc rewrapped.
 
 ## Follow-up
 
 - Not built here, as V8 says: telling the person which name a race
   dropped (RFC016 names it a task of its own).
-- The Risk the plan names stays: a device that sealed its own cut before
-  pulling another's holds its change below its root, and loses it. The
-  race tests did not hit it in 20 runs.
+- Stays open, filed as `B239`: a device that sealed its own cut before
+  pulling another's holds its change below its root, and loses its
+  rename, trash or restore. The race tests did not hit it.

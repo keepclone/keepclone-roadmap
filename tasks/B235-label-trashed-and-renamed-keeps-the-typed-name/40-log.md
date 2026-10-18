@@ -152,3 +152,13 @@ Noticed: two added lines over 80 characters,
 
 - 2026-10-18 lead: the reviewer's signal (a device that sealed its own cut before pulling another's loses its rename, trash or restore) is filed as B239, v2.1; no RFC, the plan's Risk already said to file it.
 - 2026-10-18 lead: round 1 finding 1 (an exit flush that has not pulled sends a cutting write as a delta, so the race falls back to the peer numbers): the lead decides that a record due to cut is held out of the exit flush until a pass that may seal it; the lead's decision, open to veto, logged for round 2.
+
+## Review round 1, answered (executor, tip `e104ed8bd5ca9e90b5addb358a1f2a05abcba426`)
+
+**Finding 1, done as the lead decided.** `Sealer::seal` leaves a record owing a cut unsealed while no checkpoint may be written, the same hold a record owing its put-back already had. Both `Checkpoints::Forbidden` paths are exit flushes (`pass.rs`: the flush after a recent pull, and a flush whose own pull stopped short), so nothing else changes. The record stays `cut_due` and due; the next pass that pulls seals it as the cut. Rows the record had queued before are not touched. No existing test or written rule required the old delta: the whole suite passes unchanged (2016 / 0 / 63). Pinned by `a_rename_and_a_trash_each_flushed_on_leaving_end_trashed_as_typed`; its mutation (the flush seals the delta, as before) turns it red in the first case with "errands" in the trash. Docs made true: ADR-0018 "The labels record" and its revision, ADR-0040 r14, "Every record is a document" and its revision, `account-records.md`, `history.md`, `application-api.md`, `sync.md` (the cut section, the summary line, the exit flush paragraph), `seal.rs`'s docs, and `security.md`'s rename sentence (the flush no longer sends the rename as a delta). ADR-0018 r6 (the maintainer's claim) is left as worded: it is now true.
+
+**Finding 2, done.** `a_rename_then_a_trash_against_a_rename_ends_trashed_as_typed_last` and `a_trash_then_a_restore_against_a_trash_ends_trashed`, four cases each, match the reviewer's probe.
+
+**Signal:** named in 50-result.md as `B239`. **Nits:** both long lines wrapped, `seal.rs` rewrapped.
+
+Gates at `e104ed8b`: fmt and clippy clean, `cargo test --no-fail-fast` 2016 passed / 0 failed / 63 ignored, the race file 20 of 20 (9 tests each), the wasm build, the awk lines empty, `cairn arch check` and `cairn adr check` no findings.
