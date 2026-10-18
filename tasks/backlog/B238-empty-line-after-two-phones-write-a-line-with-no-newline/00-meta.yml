@@ -1,0 +1,17 @@
+id: B238
+title: "Keep an empty line from appearing at the end of a checklist after two phones both wrote to a note whose last line lost its newline"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-10-18
+ai_confidence:
+ai_confidence_reason:
