@@ -146,3 +146,4 @@ mutation:   batch of one writes a stray key before the real one:
             100 passed, 1 failed, the pin alone; reverted, tree clean
 result:     mutation A count corrected to 2 in 50-result.md
 ```
+- 2026-10-18 lead: round 2 at d11d6ae6 (rebased onto 7d7281fb by the executor), exit accept, 0 findings; reviewer ran its own probes both rounds. main is 7d7281fb, in the branch.
