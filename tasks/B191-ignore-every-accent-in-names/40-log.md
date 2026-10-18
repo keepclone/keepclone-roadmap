@@ -1,1 +1,2 @@
 - 2026-10-18 lead: prepared under a lead; ready, no signal. Waits for a core slot (agent2 holds B235, agent3 holds T106).
+- 2026-10-18 lead: executor starts in agent3 from 79e74218.
