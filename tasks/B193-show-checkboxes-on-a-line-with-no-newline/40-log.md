@@ -126,3 +126,23 @@ was taken without the fix.
   task commit with `--amend`. New tip `d11d6ae6`. fmt, clippy and
   `cairn arch check` exit 0; `cargo test --no-fail-fast` gives 2039
   passed, 0 failed, 63 ignored.
+
+## Review round 2, 2026-10-18
+
+Reviewer, at tip `d11d6ae6` (on `7d7281fb`), in agent3. Exit: **accept**.
+
+```yaml
+finding 1:  closed. editor.rs module doc ("Positions") and document.md's
+            body rule each name the merge case and say the next body
+            write gives the line its \n. True of the code: insert_text,
+            delete_text, set_mark, set_line_attribute and
+            write_line_attributes in loro/document.rs all go through
+            writable_body
+merge:      git diff 7d7281fb d11d6ae6 on document.md shows only this
+            task's three passages; B235's text is untouched
+checklist:  cargo test -p keepclone-document --test checklist:
+            101 passed, 0 failed
+mutation:   batch of one writes a stray key before the real one:
+            100 passed, 1 failed, the pin alone; reverted, tree clean
+result:     mutation A count corrected to 2 in 50-result.md
+```
