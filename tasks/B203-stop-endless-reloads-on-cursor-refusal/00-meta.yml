@@ -1,6 +1,6 @@
 id: B203
 title: "Stop the editor reloading without end when the core refuses the cursor"
-status: in-progress
+status: review
 epic: E02
 milestone: v2.1
 abstract: >-
