@@ -2,7 +2,7 @@
 
 ## Commit
 
-Tip `ac6587fd` on `fix/B189-send-at-once-after-freeing-room`, on
+Tip `488d77c4` on `fix/B189-send-at-once-after-freeing-room`, on
 `2c0296f1` (cut from `8e50fdce`, rebased by the lead; review round 1
 folded in with `--amend`), committed under the lead's permission:
 
@@ -100,7 +100,7 @@ cargo clippy --all-targets -D warnings: clean
 cargo test --no-fail-fast:
   base 8e50fdce: 110 binaries, 1974 passed, 0 failed, 63 ignored
   tip  eec321a7: 111 binaries, 1982 passed, 0 failed, 63 ignored  # +7 +1
-review round 1, tip ac6587fd (B189-r2-*):
+review round 1, tip 488d77c4 (B189-r2-*):
   cargo fmt --check, clippy --all-targets -D warnings: clean
   cargo test --no-fail-fast -p keepclone-sync: 411 passed, 0 failed, 6 ignored
     (freeing_room 8)
