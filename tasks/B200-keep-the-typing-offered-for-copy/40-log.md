@@ -64,3 +64,44 @@ failed):
 - `editor.md`'s trap now also binds `widgets/say_why_disabled.dart`, so
   `cairn context` hands the banner's reasoning to the next person who
   changes that file.
+
+## Review round 1 (2026-10-18, tip c8644882, base 08e5928e)
+
+Exit: **accept**. No findings, no signal.
+
+Gate on c8644882, in the reviewer's own worktree:
+
+```yaml
+fvm dart format .:   267 files, 0 changed
+fvm flutter analyze: no issues
+fvm flutter test:    2406 passed
+cairn arch check:    no findings
+lines over 80:       none among the added lines
+```
+
+Mutations, each run on the offer group or the editor test file, then
+reverted (`git diff` empty after):
+
+| # | Mutation | Red |
+|---|---|---|
+| exec 1 | `_copy` calls `then` before the clipboard answers | the refusing clipboard |
+| exec 3 | `close` without `closing` | the late Copy after Dismiss: scaffold.dart's `'_materialBanners.first == controller'` |
+| exec 5 | a `'\n'` always opens a place | the return run |
+| own A | `_typedIn` continues a place on any forward jump | two checklist rows: `'!!'` |
+| own B | `removeCurrentMaterialBanner` before each offer | both second-offer tests and the late Copy test |
+| own C | the editor clears the messenger's banners in `deactivate` | the offer over the screen beneath: sentence not found after `pageBack` (line 554), among framework noise from the probe |
+| own D | the trash sentence removes the current banner | the trash said after it leaves the offer |
+| own E | a delete-only burst gets the banner | a burst that only deleted is said without Copy: "Copy" found |
+
+The two rewritten tests prove their claims: the late Copy test is red
+only under the missing once-guard (exec 3), and the return test is red
+under a return that opens a place (exec 5).
+
+Boundaries, checked at the tip: `removeCurrentSnackBar` 16 sites
+unchanged plus the delete-only one inside `sayTypingCouldNotBePlaced`;
+no other messenger, `clearMaterialBanners` or `hideCurrent*` under
+`mobile/lib/`; the sentence is the same text; `_burstSentAgain` and
+`takeUnplacedTyping`'s body unchanged; the diff touches only
+`mobile/lib/notes/editor/`, its tests and `editor.md`; the log line is
+the base's, the exception only. ADR-0043's "offers it to copy" still
+holds.
