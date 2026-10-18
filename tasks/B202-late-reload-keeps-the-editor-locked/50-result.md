@@ -1,7 +1,7 @@
 # B202 result
 
 Branch `fix/B202-late-reload-keeps-the-editor-locked`, tip
-`38d44e9d`, cut from main `7d7281fb` and rebased onto `cd8aa6e1`
+`190fa95d`, cut from main `7d7281fb` and rebased onto `cd8aa6e1`
 (B200 landed). The rebase merged cleanly; B200's text in
 `_burstSentAgain`'s doc and in the resend section of `editor.md` is
 kept as it landed.
@@ -43,6 +43,13 @@ trouble lands while the read is out; read answers, editor stays locked:
     and shownBody 'milk' (the read said 'milk and eggs'), title empty,
     pendingReconcile null, no read after
   base: red (trouble null). Mutation 1 turns it red again
+no read owed after the lock, the check before the generation check:
+  test: "a character typed while the reconcile's read is out, its edit
+    meeting it, leaves no read owed on the locked editor"
+  shows: the typing moves the generation and its Edit meets trouble;
+    locked, fields 'milk!', pendingReconcile null, no read after
+  mutation 3 turns it red, and nothing else (Actual:
+    ReconcileReason.remote)
 same for a refused read:
   test: "a repaint refused as a fault while the reconcile's read is out
     locks, and that read draws nothing"
@@ -83,7 +90,7 @@ editor.md says it once, for every cause:
     to it rather than restating it
 analyze and test clean:
   fvm flutter analyze: No issues found
-  fvm flutter test: 2414 passed, none failed (after the rebase)
+  fvm flutter test: 2415 passed, none failed
 ```
 
 Mutations (run, then reverted):
@@ -94,6 +101,9 @@ Mutations (run, then reverted):
 2 `_closed || unreadable`:
   red: editor gone (no burst), editor gone with a kept burst (2
     operations sent)
+3 the check moved after the generation check (review round 1):
+  red: only "a character typed while the reconcile's read is out ...
+    leaves no read owed"; the screen file stays green
 ```
 
 ## Changes
@@ -101,11 +111,12 @@ Mutations (run, then reverted):
 ```yaml
 mobile/lib/notes/editor/open_note_editor.dart:
   _reconcileNow: one check, closed, gone or unreadable, with the
-    reason. _burstSentAgain: the lock/gone branch and its doc removed.
+    reason and why it comes before the generation check.
+    _burstSentAgain: the lock/gone branch and its doc removed.
     readRefusal and unreadable docs: a read already out when the lock
     lands no longer clears it
 mobile/test/notes/editor/open_note_editor_test.dart:
-  four tests in the groups the plan names; helpers _checkResolvedAfter
+  five tests in the groups the plan names; helpers _checkResolvedAfter
   (the staging's order), _checkKeptAsLocked, _purgedUnderAPin,
   _askedSince. The file's own _Core, no change to it
 mobile/test/notes/editor/note_editor_screen_test.dart:
@@ -122,7 +133,8 @@ mobile/doc/architecture/editor.md:
 fvm dart format .: 0 changed
 fvm flutter analyze: No issues found
 fvm flutter test: before 2396 passed at 7d7281fb; 2401 at a390bb92;
-  2414 after the rebase onto cd8aa6e1 (B200's tests in, 5 of ours new)
+  2414 after the rebase onto cd8aa6e1 (B200's tests in, 5 of ours
+  new); 2415 at 190fa95d (review round 2's test)
 cairn arch check: no findings
 by hand or on a device: none; the plan names none
 ```

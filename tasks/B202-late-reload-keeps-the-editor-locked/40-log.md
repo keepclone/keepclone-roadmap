@@ -185,3 +185,38 @@ here.
   assertion is `CoreUnavailable`, the fake's case.
 - editor.md 1207 runs past 80 characters (Markdown; no rule names it).
 - 2026-10-18 lead: review round 1 at 38d44e9d, exit back, 1 finding (no test fails when the new check moves after the generation check), reviewer ran its own probes. Executor adds the test for round 2.
+
+## Review round 2, 2026-10-18
+
+Finding 1, answered with a test. In the trouble group of
+`open_note_editor_test.dart`: "a character typed while the
+reconcile's read is out, its edit meeting it, leaves no read owed on
+the locked editor". The read is out, the person types `milk!`, its
+`Edit` meets `stopsAnswering` for `Command_Edit`, then the read
+answers. The typing moves the generation, so this is the one staging
+where the order of the two checks matters. It checks the order it
+rests on (`_checkResolvedAfter<Command_Edit>`), trouble, refusedAnAct,
+the fields ('milk!'), `pendingReconcile` null and no read after.
+
+Mutation (the reviewer's probe C): the new check moved after the
+generation check. `open_note_editor_test.dart`: 181 passed, 1 failed,
+only the new test:
+
+```text
+a core that stops answering after the draw locks the editor a
+character typed while the reconcile's read is out, its edit meeting
+it, leaves no read owed on the locked editor [E]
+  Expected: null
+  Actual: <ReconcileReason.remote>
+```
+
+`note_editor_screen_test.dart` under the same mutation: 133 passed,
+none failed. Reverted. The comment at the check now says why it comes
+before the generation check.
+
+Also fixed: the reviewer's noted `editor.md` line over 80 characters
+(the third cause's paragraph, from this task's rewrap).
+
+Gates on the new tip `190fa95d` (the task commit amended): format 0
+changed, analyze no issues, `fvm flutter test` 2415 passed,
+`cairn arch check` no findings.
