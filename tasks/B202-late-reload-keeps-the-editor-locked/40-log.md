@@ -101,3 +101,86 @@ shortened "A burst whose read lands on a locked or gone editor is not
 sent." sit beside them. Reran on the new tip `38d44e9d`: format 0
 changed, analyze no issues, `fvm flutter test` 2414 passed,
 `cairn arch check` no findings.
+
+## Review round 1, 2026-10-18
+
+Reviewer, in its own worktree detached at tip `38d44e9d` (base
+`cd8aa6e1`). Exit: **back**, one finding.
+
+### The race, from the code
+
+```text
+SD  a lock landing while the reconcile's read is out
+
+ editor                         core (answers in send order)
+ reconcile: Note ─────────────▶ 1
+ pin / caret Edit / refresh ──▶ 2
+ ◀──────────── 1: the note
+ ResolveCaret ────────────────▶ 3   (sent only after 1 answered)
+ ◀──────────── 2: trouble / refused read / NoSuchNote -> lock or gone
+ ◀──────────── 3: the caret
+ base: only _writeRefusal checked -> _show clears the lock, draws 1
+ tip:  _closed || _gone || unreadable -> return, nothing drawn
+```
+
+`_burstSentAgain` has one caller (open_note_editor.dart 1092), two
+statements after the new check with no await between, so the removed
+`if (unreadable || _gone) return true;` could not be reached.
+
+### Checks run
+
+```yaml
+gates at tip: analyze no issues; fvm flutter test 2414 passed
+boundaries: diff touches _reconcileNow's check, _burstSentAgain's
+  branch and doc, the readRefusal and unreadable docs, editor.md, two
+  test files. open(), _show, refresh, _wants, _checklist, restore,
+  _styled, _picture, the hold path, screen code, core/,
+  mobile/packages/, mobile/lib/core/, test/support/: untouched. No
+  added Dart line over 80 characters
+mutation 1 (executor; `_closed || _gone || _writeRefusal != null`):
+  red: 1026, repaint refused, pin trouble, screen pin trouble
+mutation 2 (executor; `_closed || unreadable`):
+  red: gone no burst ('milk and eggs'), gone with burst (2 operations)
+probe A (`_closed || _gone`, unreadable dropped):
+  red: the four of mutation 1 and 3058 (write refusal, B156)
+probe B (open() guarded with `_gone || unreadable`):
+  red: "a read that answers after the lock takes it away", "a first
+  read that met it and a second that answers leave an editor that
+  takes edits", screen "is read again by Try again, and then edits",
+  screen "... Try again draws it". open() must stay unguarded; it does
+probe C (new check moved after the generation check):
+  both editor test files green (exit 0) - see finding 1
+```
+
+### Finding 1: "none is owed" is asserted by checks that cannot fail
+
+The plan puts the check before the generation check "so a locked
+editor is not left owing a read", and its claims say "after any of
+these, no read is sent and none is owed (pendingReconcile is null)".
+No test stages a lock together with a moved generation, so the four
+`pendingReconcile` checks pass whatever the order. Probe C (check moved
+after the generation check): `open_note_editor_test.dart` and
+`note_editor_screen_test.dart` exit 0.
+
+The case is reachable. A probe test in the trouble group - read out,
+the person types `milk!`, its `Edit` meets `stopsAnswering` for
+`Command_Edit`, then release - passes at the tip and fails under
+probe C:
+
+```text
+B202 probe: typed while out, edit meets trouble [E]
+  Expected: null
+  Actual: <ReconcileReason.remote>
+```
+
+Nothing a person sees changes (no read runs while locked), so this is
+a test gap, not a defect. Asked: a test of that shape that is red when
+the check moves after the generation check, and the mutation recorded
+here.
+
+### Noted
+
+- The trouble tests use `stopsAnswering` on one command kind and say
+  it stands for `CoreAnsweredOtherwise`, as the plan allows; the
+  assertion is `CoreUnavailable`, the fake's case.
+- editor.md 1207 runs past 80 characters (Markdown; no rule names it).
