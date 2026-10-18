@@ -220,3 +220,28 @@ Also fixed: the reviewer's noted `editor.md` line over 80 characters
 Gates on the new tip `190fa95d` (the task commit amended): format 0
 changed, analyze no issues, `fvm flutter test` 2415 passed,
 `cairn arch check` no findings.
+
+## Review round 2 verdict, 2026-10-18
+
+Reviewer, worktree detached at tip `190fa95d`. Exit: **accept**.
+
+```yaml
+finding 1: closed
+  rerun: the check moved after the generation check, full
+    `fvm flutter test`: 2414 passed, 1 failed - only "a character typed
+    while the reconcile's read is out, its edit meeting it, leaves no
+    read owed on the locked editor" (Expected: null, Actual:
+    <ReconcileReason.remote>). Reverted
+  new test: stages a moved generation with a lock, checks the order it
+    rests on, trouble, refusedAnAct, fields 'milk!', nothing owed, no
+    read after
+  comment at the check: says why it comes before the generation check;
+    true
+gates at the tip: fvm flutter test 2415 passed; analyze no issues
+diff since 38d44e9d: the test, the two-line comment, one editor.md
+  rewrap; nothing else
+```
+
+Noted: `editor.md` 1208 ("again is the retry; ... and what") is
+still over 80 characters; the rewrap moved the overflow to the next
+line. Markdown; no rule names it.
