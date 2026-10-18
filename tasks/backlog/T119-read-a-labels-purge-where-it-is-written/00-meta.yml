@@ -1,17 +1,23 @@
 id: T119
 title: "Check a label's purge in the same transaction that puts it on a note"
 status: backlog
-epic:
+epic: E07
 milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+abstract: >-
+  Putting a label on a note reads whether the label is purged in one database transaction and writes the label in a second. ADR-0038 r8 requires a command that reads before it writes to read in the transaction that writes, and rules out command order as the argument. Nothing can land between the two today, so no note gets a purged label yet; but a later change that lets a command wait would leave a purged label on a note that no device takes off again.
+components:
+  - core
+depends_on:
+  - T106
+impact: 4
+confidence: 8
+ease: 7
+ICE: 224
+evidence_confidence: 9
+consistency: 6
+derives_from:
+  - ADR-0038
 created: 2026-10-18
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 4
+ai_confidence_reason: >-
+  The rule is recorded (ADR-0038 r8) and the split is read from the code at d43b7063; the fix follows the shape the seven checked commands already use, and T106's count is the test. Open: how the write reaches an open note's session from inside the checked_write, which PurgeLabel's Purging already does and the preparer checks.
