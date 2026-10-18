@@ -1,17 +1,26 @@
 id: F158
 title: "Finish a picture upload after Android kills the app, without opening it"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2.1
+abstract: >-
+  After F157, an upload Android stops by killing the app, mostly when the phone is short of memory, waits until the person opens the app again; until then their other devices do not get the picture. RFC011 d promised it would finish on its own. Android starts the job again, the job starts the core with no screen, and the core orders every owed picture again; the start without a screen is also what iOS needs when it relaunches the app.
+components:
+  - mobile
+  - android
+depends_on:
+  - F157
+impact: 4
+confidence: 6
+ease: 3
+ICE: 72
+evidence_confidence: 6
+consistency: 6
+derives_from:
+  - ADR-0008
+  - ADR-0021
+  - P001
 created: 2026-10-18
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  The shape is decided (RFC029 c), but whether Android starts a user-initiated job again after a low-memory kill is unverified and decides the mechanism; how the screen's engine takes the core over is not designed. A prepare pass with a device check of the restart raises it to 4.
