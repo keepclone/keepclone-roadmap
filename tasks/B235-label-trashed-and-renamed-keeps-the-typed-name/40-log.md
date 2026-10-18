@@ -253,3 +253,17 @@ Noticed: the bold sentence lists one exception. A record owing its
 put-back is held back too (`seal.rs` :318-319), but the page did not
 list that before this task either.
 - 2026-10-18 lead: round 3 at d6b164b8, exit back, 1 finding (one doc line overclaimed: a flush that pulls first still seals a frozen cut-owing record as a delta). The lead amended the doc commit with "while it has not pulled": tip 035c912d; goes to the reviewer for round 4.
+
+## Review round 4 (reviewer, agent2 detached at `035c912d`)
+
+Exit: **accept**.
+
+`git diff e104ed8b 035c912d -- doc/architecture/sync-loop.md`, the
+`never:` arm at :102-104: "never a cutting write as a delta while it has
+not pulled". This is true of `seal.rs` :318-321: under
+`Checkpoints::Forbidden` a record owing a cut seals as nothing. It no
+longer claims anything about a flush that pulled first, where a frozen
+record is still sealed as a delta (:473-476). Nothing else on the page
+contradicts it. The other flush sentence, :61-62, is about a record
+refused as deleted. `history.md` :75-77 is unchanged from round 3 and
+still true.
