@@ -1,6 +1,6 @@
 # B234 result
 
-Tip: `2f8b017d` on `fix/B234-picture-refused-by-a-proxy-sent-again`,
+Tip: `8e50fdce` on `fix/B234-picture-refused-by-a-proxy-sent-again`,
 cut from `28dcc0ac`. Signal: S1, the lead's.
 
 Steps the lead's brief took over: the branch base (28dcc0ac, not
