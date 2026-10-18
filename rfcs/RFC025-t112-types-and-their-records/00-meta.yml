@@ -19,7 +19,7 @@ why: >-
   maintainer's.
 signals:
   - rule-broken
-state: proposed
+state: accepted
 tasks:
   - T112
   - U023
@@ -134,4 +134,18 @@ reviewers:
       e. KISS for the colour: an optional string with a length limit; the shell reads it or not. T112 is about the other fields and replacing the key-value map. ADR-0033 stays true. The colour rules and fixed theme values move into the core in a task of their own, which also revises P001's theming wording.
     recorded_by: maintainer
 answer:
+  chosen: e
+  rationale: >-
+    T112 types the fields that carry a rule (pin, archive, place, dates,
+    copy origin) and replaces the key-value map; the colour stays an
+    optional string, absent for Default, with a 64-byte limit on a write
+    from the shell, and the core does not check #RRGGBB. A typed colour
+    in the core that no core reader uses is ceremony. ADR-0039, ADR-0015
+    and ADR-0040 change with T112, the copy's registers are renamed
+    copy_of and copy_cause, and ADR-0033 stays as written. The colour
+    rules (the palette, the readable shade, the control step) and the
+    theme values they rest on, fixed rather than derived from a seed,
+    move into the core in a task of their own, so every shell paints
+    the same; that task revises P001's theming wording and ADR-0033.
+  date: 2026-10-18
 becomes_artifact: []
