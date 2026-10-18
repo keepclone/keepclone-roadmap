@@ -1,13 +1,82 @@
 id: RFC025
 title: "Which decision records change when a note's fields become types the compiler checks"
-why:
-signals: []
+why: >-
+  T112 gives a note's pin, archive, colour, place, dates and copy origin
+  types the compiler checks, inside the core, with no change to the
+  messages or the shell. Its plan was prepared and three decision
+  records would change with it: ADR-0039 (the note as a CRDT document:
+  its model block would show the typed note and the rule per field),
+  ADR-0015 (its built_note no longer carries "every note has a rank"
+  once the type does), and ADR-0033, whose rejected alternative "A
+  NoteColour value type parsed at the data boundary" is what T112
+  builds, kept cheap by holding the raw string inside the type. A
+  decision record changes only on the maintainer's word, so the lead
+  does not take these edits inside a task. The maintainer also settled
+  in T112's description that the copy's two stored registers are
+  renamed copy_of and copy_cause; the preparer had kept the stored names
+  under a same-bytes rule the lead had added to its brief, which the
+  lead withdraws here: nothing has shipped, and the rename is the
+  maintainer's.
+signals:
+  - rule-broken
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - T112
+  - U023
+blocks:
+  - T112
+  - U023
+related:
+  - ADR-0039
+  - ADR-0015
+  - ADR-0033
+  - T109
+options:
+  - key: a
+    summary: >-
+      Build the types and revise the three records in the same pass:
+      ADR-0039 gets a dated revision and its model block shows the typed
+      note; ADR-0015's built_note loses the rank sentence; ADR-0033 gets
+      a dated revision saying its rejected colour type no longer costs
+      what it was rejected for, because the type keeps the raw string
+      and re-emits it verbatim, and an unreadable value reads as a kind
+      of its own instead of failing a parse.
+    gains: >-
+      The records say what the code does. One pass, one review; the
+      rename the maintainer settled is made.
+    costs: >-
+      Three ADR revisions in a todo task; the maintainer reads them at
+      the accept.
+  - key: b
+    summary: >-
+      Build the types, touch no decision record; file a doc task to
+      bring the three records in line afterwards.
+    gains: >-
+      The task lands without the maintainer's word on any record.
+    costs: >-
+      Until the doc task lands, ADR-0033 rejects what the code has and
+      ADR-0039's model block shows fields the code no longer has; a
+      confidently wrong record is worse than none.
+  - key: c
+    summary: >-
+      Build the types for pin, archive, place, dates and the copy
+      origin, but leave the colour a raw string, so ADR-0033 stays as
+      it is; revise ADR-0039 and ADR-0015 only.
+    gains: >-
+      One record fewer to revise; ADR-0033's rejection stands as
+      written.
+    costs: >-
+      The one field a shell sends as text stays unchecked by the
+      compiler, which is the kind of gap the task exists to close.
+recommendation: a
+reviewers:
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
