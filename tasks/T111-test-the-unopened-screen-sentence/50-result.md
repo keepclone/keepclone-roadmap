@@ -119,3 +119,5 @@ None filed.
 
 Noticed: the `+` path's empty note when its push fails (plan Risks)
 was not exercised; the tests tap a card only.
+
+Tip after the rebase onto f435e901: 7d7281fb (the same change; suites rerun green by the lead).
