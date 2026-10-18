@@ -12,6 +12,21 @@ own. The app hands the upload to the phone so it finishes while the
 person does other things, on Android now and on iOS when that shell
 exists.
 
+# Parts
+
+Split on 2026-10-18. This page is the map and `30-plan.md` the prepared
+design; each part's description names the plan's sections it carries,
+and F155's acceptance criteria are theirs.
+
+```yaml
+F156: the core hands a picture upload out as an order and reads the
+      answer by today's rules; the app stays on the core's own sender
+F157: on Android a job of the app's own sends the picture after the
+      person leaves (depends on F156); a kill means the next open
+F158: after a kill, the job restarts and starts the core with no
+      screen, which orders the owed pictures again (depends on F157)
+```
+
 # Context
 
 Filed from `RFC011` (accepted 2026-10-17, option d). `B167` built the
@@ -67,10 +82,10 @@ B167:   landed as built; its kept call stays for a core that sends its
   foreground included.
 - Android 14 and later: the user-initiated data transfer job, not an
   expedited WorkManager job (no time cap, no new package).
-- After Android kills the process, the job does not restart by itself:
-  the shell's queue lives in memory, and the picture goes whole at the
-  next open. So the device token rides in the order in memory and is
-  never written by the shell; ADR-0008 is unchanged.
+- The shell's queue lives in memory and the device token rides in the
+  order in memory, never written by the shell; ADR-0008 is unchanged.
+  After a kill, the job restarts and starts the core with no screen,
+  which orders the owed pictures again (`RFC029`, c; `F158`).
 - An order that fails while the app is away waits for the next open;
   the core decides every retry.
 - The notification: "Uploading 1 picture" / "Uploading N pictures"
@@ -82,16 +97,15 @@ B167:   landed as built; its kept call stays for a core that sends its
   it.
 - The sign-out dialog keeps today's words; naming the pictures is B204.
 
-## Open questions
+## Answered by the maintainer
 
-- **The maintainer's (plan, "Signal"):** on Android the job sends with
-  the platform's `HttpURLConnection`, which by default refuses a CA the
-  person installed and a plain `http://` server, both of which the
-  core's own client accepts (ADR-0042, ADR-0044). Declaring both in a
-  network security config keeps them equal and revises ADR-0042 and the
-  trap in `mobile/doc/architecture/android-build.md`; the other shape
-  has the Kotlin job send through the core's own HTTP over JNI and
-  revises neither. The plan is written on the first.
+- `RFC028` (h1): the job sends with `HttpURLConnection`; the app's
+  network security config trusts user-installed CAs and allows plain
+  http for the whole app; the job refuses every redirect itself.
+  ADR-0042 and the trap in `mobile/doc/architecture/android-build.md`
+  are revised in `F157`.
+- `RFC029` (c): the restart after a kill, through a Flutter engine
+  with no screen (`F158`).
 
 ## Affected tasks
 
@@ -117,42 +131,11 @@ itself.
 
 # Acceptance Criteria
 
-- On the emulator, with a slow shaped uplink and the launcher in front
-  for longer than the upload takes, a picture attached just before
-  Home lands on the account while the app is away, sent whole at most
-  once more than needed. Red today (`B167`'s run A).
-- With the shell moving the bytes, every answer to an order (201, 200,
-  410, both 413s, 400, 507, 5xx, 401, 426, each kind of no answer)
-  leaves the picture's row, its mark, the account's state and the sync
-  status as the same answer leaves them when the core sends the upload
-  itself; downloads go on while orders are out.
-- At start, an order the shell still holds is not handed out again, an
-  owed picture it does not hold is, an answer it kept is taken, and an
-  order for a picture no longer owed is cancelled. No order is handed
-  out before the shell's report.
-- A picture taken off its note, a sign-out and the server's drop each
-  cancel the orders they concern and remove their file copies; a sign-
-  out does so before the tables are emptied, and the cancel reaches the
-  platform's mover although the open phase ends in the same command.
-- An order reaches the platform's mover as the core built it, and its
-  answer reaches the core as the mover read it; the shell decides
-  nothing about either.
-- Nothing the shell writes holds the device token: after a kill during
-  an upload, no file in the app's data holds it.
-- The order directory is excluded from Android backup.
-- A picture uploads through the platform's mover to a server whose
-  certificate chains to a CA in the phone's user store, and to a plain
-  `http://` server, as the core's own calls do.
-- The notification shows "Uploading N pictures" while orders are held
-  and goes when they are done; a tap opens the app; a full account or a
-  picture too large, answered while the app is not in front, shows the
-  sync screen's words for it.
-- `ADR-0021`, `ADR-0014`, `ADR-0038` and `ADR-0042` carry the revisions
-  with their reasoning; the core's and the shell's sync pages say what
-  leaving the app does to an owed upload and when the job starts and
-  ends.
-- The core gate in `core/CLAUDE.md` and the mobile gate in
-  `mobile/CLAUDE.md` are clean.
+- `F156`, `F157` and `F158` are done. F155's criteria were split among
+  them: the core's answers, the start report and the cancels go to
+  `F156`; the emulator criterion, the token, backup, trust, redirects,
+  the notification and ADR-0021/ADR-0042 to `F157`; the restart after a
+  kill to `F158`.
 
 # Evidence
 

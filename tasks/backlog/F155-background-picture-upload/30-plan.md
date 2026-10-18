@@ -8,6 +8,10 @@ answer are marked **[H2]**. Everything else is closed by a default in
 "Open to veto". The task is too large for one context; "Split" says
 where it cuts.
 
+Split on 2026-10-18: part A is `F156`, part B `F157`, and the restart
+after a kill (RFC029 c) `F158`. Each part's description names the
+sections below it carries.
+
 ## Signal
 
 **The question, from the person's side.** Someone runs their own
@@ -510,16 +514,16 @@ machine beside the pass, plus 400-600 lines of Kotlin, a Dart relay and
 a device round. It cuts cleanly at V1:
 
 ```yaml
-F155-A (core):  the protocol, the shell's mover in the core, the core's
+F156 (core):    the protocol, the shell's mover in the core, the core's
                 own mover unchanged, the bindings regenerated, the core's
                 docs, ADR-0014 and ADR-0038. The app is unchanged: it
                 still starts on the core's own mover. Host tests only.
-F155-B (mobile, depends on A): the relay, the Kotlin mover, the manifest
+F157 (mobile, depends on F156): the relay, the Kotlin mover, the manifest
                 and XML, Android on the shell's mover, the device check,
                 the shell's docs, doc/security.md, ADR-0021 and [H1]
                 ADR-0042. Carries
                 the first criterion. A kill falls back to the next open.
-F155-C (mobile, depends on B): RFC029 c, the restart after a kill: the
+F158 (mobile, depends on F157): RFC029 c, the restart after a kill: the
                 job started again by Android, a Flutter engine with no
                 screen starting the core, the core handed over when the
                 screen opens, the job ending at once with nothing owed;
