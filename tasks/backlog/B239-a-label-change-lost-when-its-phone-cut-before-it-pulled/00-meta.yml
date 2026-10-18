@@ -1,17 +1,21 @@
 id: B239
 title: "Keep a label renamed, trashed or restored on one phone when that phone sealed its own cut before it pulled the other phone's"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E08
+milestone: v2.1
+abstract: >-
+  Two phones sync at nearly the same moment: one renamed "errands" to "chores", the other moved a label to "Deleted labels". If the first phone's push of its change is refused because the other phone's landed first, its rename can be dropped for good when it retries: both phones show "errands" and nothing says the typed name is gone. A change the person made disappears without a trace; it exists today for a rename and, since B235, also for a trash and a restore.
+components:
+  - core
+depends_on:
+  - B235
+impact: 4
+confidence: 6
+ease: 5
+ICE: 120
+evidence_confidence: 5
+consistency: 6
 created: 2026-10-18
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Drawn from B235's Risk and a reading of the code, never probed: the fake server answers passes one at a time, so whether the path is reachable, and where the change is lost, is unshown. A probe that reproduces it, and a choice of fix, would raise it.
