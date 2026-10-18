@@ -1,6 +1,6 @@
 id: T106
 title: "Catch a command that splits its read and its write across two transactions"
-status: backlog
+status: ready
 epic: E07
 milestone: v2.1
 abstract: >-
@@ -10,13 +10,13 @@ components:
 depends_on: []
 impact: 4
 confidence: 6
-ease: 5
-ICE: 120
+ease: 6
+ICE: 144
 evidence_confidence: 9
 consistency: 7
 derives_from:
   - ADR-0038
 created: 2026-09-27
-ai_confidence: 2
+ai_confidence: 4
 ai_confidence_reason: >-
-  The gap is proven for MoveNote by one mutation (B085's M11) and read for the harness at 5bd312a6; the other three commands in application_checked.rs are assumed to share it, and which of the two shapes (a knob in the harness, or a structural check) is feasible was not examined. Preparation that picks one and runs M11 against it makes it a 4.
+  Grounded in the code at 28dcc0ac: the shape (a transaction count at the account), the scope (the seven checked commands) and leaving the split commands as they are are defaults open to veto, not answers. That each checked command begins one transaction today is read from the code; no mutation was run in preparation. The maintainer reading the veto table makes it a 5.

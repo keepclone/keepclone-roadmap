@@ -37,33 +37,45 @@ the mutation (B085, M11):
 So the claim holds today by reading the code, and a change that
 splits the transaction, which is the easy way to write a new read
 before a write, is not caught. The same file tests `DeleteForever`,
-`PurgeLabel` and `KeepCopyContent` the same way; whether each has
-the same exposure was not mutated.
+`PurgeLabel`, `KeepCopyContent` and `KeepNote` the same way; whether
+each has the same exposure was not mutated.
 
-## Open questions
+Why no test of behaviour can see it: the owner runs a command to its
+end before it applies a page, so nothing lands between two
+transactions of one command today. A split is a latent break, shown
+only when a later change makes a command wait between its read and
+its write (ADR-0038 r8).
 
-- The shape: a harness knob that lands the parked page inside a
-  command, between its transactions (a test seam in the store or the
-  owner), or a structural check that a command's read and write share
-  one `checked_write` (a lint or a test over the command's calls).
-  Which of the two the core can offer without a production-only seam
-  is preparation's.
-- Whether the other three commands in `application_checked.rs` get the
-  same treatment here (the mutation for each is the proof).
+Decided in preparation (defaults, open to veto in `30-plan.md`):
+
+- The shape: a count of the transactions the account begins, read by
+  tests as `note_rows_decoded` already is. Each command whose check
+  runs in a `checked_write` is held to one transaction. No seam, no
+  harness knob: landing a page inside a command needs the engine the
+  command holds borrowed.
+- The scope: every command whose check runs in a `checked_write`
+  today — `MoveNote`, `DeleteForever`, `PurgeLabel`,
+  `KeepCopyContent`, `KeepNote`, `EmptyTrash` and the due-trash
+  sweep. Commands that read in one transaction and write in another
+  today stay as they are; the plan lists them.
 
 # Goal
 
-Each command that reads before it writes has a test that goes red
-when its read and its write are split into two transactions.
+Each command whose check runs in a `checked_write` has a test that
+goes red when its read and its write are split into two transactions.
 
 # Acceptance Criteria
 
 - `MoveNote`'s probe (`B078`) and its unplaced run (`B085`): the M11
   mutation (the read in one `checked_write`, the write in a second)
   turns a test red; restored, it is green.
-- `DeleteForever`, `PurgeLabel` and `KeepCopyContent` are mutated the
-  same way, and each goes red, or the result says why one cannot.
-- No seam reachable from a shell's command is added for the test.
+- `DeleteForever`, `PurgeLabel`, `KeepCopyContent`, `KeepNote`,
+  `EmptyTrash` and the due-trash sweep are mutated the same way, and
+  each goes red, or the result says why one cannot.
+- No seam reachable from a shell's command is added for the test;
+  `application/messages.rs` and the Flutter binding are unchanged.
+- The core's docs say why a test that lands a page beside a command
+  cannot see a split, and which test does.
 - `cargo clippy --all-targets -- -D warnings` and `cargo test` in
   `core/` are clean.
 
@@ -72,6 +84,6 @@ when its read and its write are split into two transactions.
 - `B085`'s `40-log.md`, the mutation table (M11) and review round 1,
   Findings to file
 - `core/crates/keepclone-core/tests/application_checked.rs:1-54`, at
-  5bd312a6
+  5bd312a6; at 28dcc0ac, `beside_the_page` is lines 33-53
 - `doc/adr/0038-one-rust-core-and-a-shell-per-platform.md`, r8 and
   "Every guarantee stands on one transaction"
