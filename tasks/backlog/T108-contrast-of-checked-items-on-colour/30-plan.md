@@ -3,13 +3,14 @@
 Prepared under the v2.1 lead on 2026-10-18 against `b7895fdc` (B197
 and B198 landed; B199 in review). Side: **mobile only**, inks in seven
 editor widgets, their tests, the colour test's text claim and one doc
-section. No fill moves; ADR-0033 is not edited.
+section. No fill moves. ADR-0033 already records the ticked row's
+dim (r10, from `RFC027`); this task does not edit it.
 
 ## Open to veto
 
 | # | Default taken | Why | The other choice |
 |---|---|---|---|
-| V1 | A ticked item's words owe 4.5:1, and on a coloured note a ticked row is **not dimmed**: words and box in `onSurface`, struck through, under the heading. Default keeps today's 0.65 dim | `mobile/CLAUDE.md` asks 4.5:1 of all text; `tickedOpacity`'s doc calls a ticked item content that stays readable. There is no room for a visible dim: `onSurface` on Fog in dark is 5.18:1 and on a moved imported colour about 5.0:1, so the strongest dim that holds 4.5:1 there is about 0.9. Cost: on a coloured note a ticked item is no longer greyed as Keep greys it; the strike and the section still say it is done | (a) A dim per fill, the faintest that still clears 4.5:1 on that fill: grey stays on Keep's light colours, nearly none in dark; a new rule in the colour slice. (b) Hold a ticked item to 3:1 as a de-emphasised line: breaks the written 4.5:1 rule, and even 0.65 misses 3:1 on a moved blue (2.98) |
+| V1 | **Decided, not open:** a ticked row keeps `tickedOpacity` (0.65) on every note, words and box, over the ink V2 gives it | The maintainer's call in `RFC027` (c), from rendered frames; ADR-0033 r10 records it as the one text below 4.5:1 | — |
 | V2 | Every other muted reader on a coloured note draws `onSurface` too: the heading, `List item`, a kept copy's line, the box, handle, `X`, `+`, arrow, checklist menu, Clear title, the formatting strip's marks while off and its Close | One ink on a coloured note, as `B198` gave the pills and circles. `onSurfaceVariant` misses 4.5:1 as text in dark (Fog 3.93) and 3:1 as an icon on imported light colours (about 2.7) | `onSurface` only where a pair misses, keeping `onSurfaceVariant` on the icons over the eleven: two inks on one note, chosen per colour |
 | V3 | The bare icons B198 noticed (checklist menu, Clear title, the formatting strip's marks and Close) and the kept copy's line are in T108 | Same pair, same note, same fix; T108's title is the faint icons on a coloured note, and leaving them is a known miss on imported colours | Leave them to a task of their own |
 | V4 | Each widget learns the note is coloured from a `Color? surface` (the note's fill as the screen paints it, null on Default), handed down as `NoteChecklistBody.surface` and `DraggingRow.surface` already are; it picks `onSurface` on a fill, today's ink on null | `B198`'s shape (V4 there), and the field already reaches the checklist body | A scoped `Theme` or `IconTheme` over the body: `editor.md` rejects a scoped `Theme` in the editor, and it would reach every `onSurfaceVariant` in the subtree at once |
@@ -17,13 +18,13 @@ section. No fill moves; ADR-0033 is not edited.
 | V6 | The greyed parent copy (`ContextRowView`, 0.38) is unchanged | An inactive copy of a line drawn live above it, Material's strength for what cannot be acted on; WCAG exempts inactive components | Hold it to 4.5:1, which on a coloured note means drawing it like a live row |
 | V7 | The formatting strip's on-state keeps `secondaryContainer` with `onSurface` | `F143`'s V5 settled it; only the off marks and Close change | Move the on-state's fill too |
 | V8 | The card's checklist preview box (`card_preview_view.dart`, `onSurfaceVariant` on the card's fill; about 2.7:1 on a moved imported light colour) is not in T108: the executor files it with `--milestone none` | Another slice (`list`), whose card `B199` is changing now; the card has no ticked rows | Fold it in after `B199` lands |
-| V9 | Frames from a throwaway widget test over the real `NoteEditorScreen` (as `B197`'s and `B198`'s), into `artifacts-<sha>/`; a frame beside Keep on a device is owed to the next device batch | No device is held; the look change in V1 is what the maintainer judges, and before/after frames show it | Device screencaps against Keep first |
+| V9 | Frames from a throwaway widget test over the real `NoteEditorScreen` (as `B197`'s and `B198`'s), into `artifacts-<sha>/`; a frame beside Keep on a device is owed to the next device batch | No device is held; before/after frames show the ink change | Device screencaps against Keep first |
 | V10 | `depends_on: B197, B198` (both done); no dependency on `B199` | T108 builds on B197's fills and B198's ink; B199 only renames the colour test's swatch test and edits its file doc, so the second to land rebases | Wait for B199 |
 
 No row is a signal: nothing a note stores changes, no fill moves (the
 rung and the derivation stay ADR-0033's), the written 4.5:1 rule is
-followed, and Default looks as it does today. V1 is the row with a
-visible cost; the frames are for it.
+followed with its one recorded exception, and Default looks as it does
+today.
 
 ## Analysis
 
@@ -101,18 +102,20 @@ luminance, fills from note_palette.dart and B197's moved examples):
 3. In each, the muted ink is `onSurface` on a fill and today's ink on
    null. An `IconButton` takes it as an enabled-only foreground, as
    `B198` did, so a greyed one keeps the SDK's faded ink (V5). A ticked
-   row's dim is 1 on a fill and `tickedOpacity` on null (V1).
+   row keeps `tickedOpacity` on every note (V1); its doc comment already
+   names the exception.
 4. The colour test's text claim runs over the eleven as well as the
    imported grid, and its name and file doc name the editor's quiet
    readers as readers of `onSurface` on the fill.
 5. `editor.md`'s "The note's colour": rows for the quiet readers and
-   the ticked row, and a sentence on why a coloured note has no room
-   for a dim. Doc comments at `tickedOpacity` and the `surface` fields
-   say the same in a line.
+   the ticked row, and a sentence on why the ticked row keeps its dim
+   (ADR-0033 r10). The doc comments at the `surface` fields say what
+   they choose in a line.
 
 Rejected on the way: moving the fill (ADR-0033's rule; the fill is
 sized for `onSurface`, and moving it for a muted ink is a second
-derivation); a scoped `Theme` (V4); a per-fill dim (V1's other choice);
+derivation); a scoped `Theme` (V4); an undimmed or per-fill ticked row
+(`RFC027`, a and b);
 a shared ink helper in `NotePalette` (the ticked dim is the editor's
 knowledge, and `B198`/`B199` pick the ink inline).
 
@@ -120,7 +123,7 @@ knowledge, and `B198`/`B199` pick the ink inline).
 
 ```yaml
 mobile/lib/notes/editor/widgets/checklist_row.dart:   surface; _Box,
-  _Clear, AddListItemRow ink; _Item's dim on a fill; docs
+  _Clear, AddListItemRow ink
 mobile/lib/notes/editor/widgets/checked_section.dart: surface; ink
 mobile/lib/notes/editor/drag/dragging_row.dart:       RowHandle surface; ink
 mobile/lib/notes/editor/note_checklist_body.dart:     hands surface on
@@ -157,9 +160,9 @@ mobile/doc/architecture/editor.md: "The note's colour"
 4. Write the tests first; each claim is about the colour a reader is
    painted in, as drawn, not a style property:
    - on a coloured note, light and dark, every reader in the
-     description's Context paints `onSurface`, and a ticked row's words
-     and box are drawn undimmed (red on today's code); a row in the
-     hand paints what the row it lifted paints;
+     description's Context paints `onSurface` (red on today's code),
+     and a ticked row's words and box paint it under `tickedOpacity`;
+     a row in the hand paints what the row it lifted paints;
    - on a Default note, light and dark, they keep today's inks and a
      ticked row keeps `tickedOpacity` (green before and after);
    - on a coloured note that refuses edits, the checklist menu keeps
@@ -184,7 +187,7 @@ mobile/doc/architecture/editor.md: "The note's colour"
   today's ink, and a ticked row keeps `tickedOpacity` (0.65). The
   `note_checklist_body_test.dart` claim that a ticked row is dimmed
   stays, on Default.
-- **Only inks and the ticked dim move.** Sizes, columns
+- **Only inks move; the ticked dim stays** (V1). Sizes, columns
   (`ChecklistColumns`), the strike, semantics labels, tooltips, gestures,
   the drag, the fold and every `onPressed`/`enabled` rule stay.
 - **`ContextRowView` is untouched** (V6), and so is the section's
@@ -244,9 +247,6 @@ Assumptions about the tree, to check before the first edit:
   lifted-row claim in step 4 shows it.
 - **The paper is wrong about a pair.** The measure in step 2 shows it;
   the defaults do not depend on it.
-- **The maintainer prefers Keep's grey on a coloured note** (V1). The
-  before frames show today's grey, the after frames the undimmed row;
-  V1's other choice (a) is the way back to a grey that still reads.
 - **B199 lands first** and edits the colour test's file doc: rebase,
   neither reverts the other's sentence.
 

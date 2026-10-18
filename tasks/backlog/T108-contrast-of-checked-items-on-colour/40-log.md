@@ -1,1 +1,2 @@
 - 2026-10-18 lead: prepared under a lead. V1 (no dim for a checked item on a coloured note) departs from the grey Keep shows; the lead filed it as RFC027 (maintainer required), which blocks T108; frames of the three options are under artifacts-24386b0e/options/. The task stays in backlog.
+- 2026-10-18: RFC027 accepted with c: a ticked row keeps its 0.65 dim on every note. ADR-0033 r10 and tickedOpacity's doc comment record the exception; V1 now says so, and the plan, criteria and abstract drop the undimmed row.

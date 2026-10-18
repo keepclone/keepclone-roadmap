@@ -1,16 +1,16 @@
-# Keep checked items and the editor's faint icons readable on a coloured note
+# Keep the editor's faint icons and quiet text readable on a coloured note
 
 # Abstract
 
-On a coloured note the editor draws a ticked item, the checked
-section's heading, `List item`, a kept copy's line and the bare icons
-(boxes, handles, the `X`, the section's arrow, the checklist menu,
-Clear title, the formatting strip's marks and Close) in a muted ink on
-the note's own colour, and no test checks any of them. On paper a
-ticked item's words reach about 3.2:1 on Fog in dark and 3.9:1 on Peach
-in light, where text owes 4.5:1, and the icons fall to about 2.7:1 on an
-imported colour in light, where an icon owes 3:1. A person reading back
-a ticked list on a coloured note gets the faintest text in the app.
+On a coloured note the editor draws the checked section's heading,
+`List item`, a kept copy's line and the bare icons (boxes, handles, the
+`X`, the section's arrow, the checklist menu, Clear title, the
+formatting strip's marks and Close) in a muted ink on the note's own
+colour, and no test checks any of them. On paper that text reaches
+about 3.9:1 on Fog in dark, where text owes 4.5:1, and the icons fall to
+about 2.7:1 on an imported colour in light, where an icon owes 3:1. A
+ticked row keeps its grey: the maintainer chose that in `RFC027`, and
+ADR-0033 r10 records it.
 
 # Context
 
@@ -62,35 +62,39 @@ imported colour only until `onSurface` on a control clears 4.5:1, so
 visible dim of the text stays above 4.5:1 there. ADR-0033 fixes the
 fill and its one rung; T108 changes inks only.
 
-Decided (2026-10-18, by default under the v2.1 lead, open to veto in
-`30-plan.md`): a ticked item's words are text and owe 4.5:1, as
-`mobile/CLAUDE.md` says for all text and as `tickedOpacity`'s own doc
-says ("still content, read back … so it stays readable"). The icons owe
-3:1. On a coloured note every reader above draws `onSurface`, undimmed,
-the ink `B198` gave the pills and circles; Default keeps today's look.
+Decided by the maintainer in `RFC027` (option c, 2026-10-18), from
+rendered frames: a ticked row keeps its 0.65 dim on every note, Keep's
+grey, although its words fall below 4.5:1 on some colours. ADR-0033 r10
+records the exception, and `tickedOpacity`'s doc names it. Every other
+reader
+owes its bound: text 4.5:1, icons 3:1. On a coloured note each draws
+`onSurface`, the ink `B198` gave the pills and circles, and a ticked
+row draws it under the dim; Default keeps today's look.
 
 # Goal
 
 On a coloured note, in light and dark, over the eleven and over any
 imported colour, every text the editor draws quietly clears 4.5:1 and
-every icon clears 3:1, and tests say so.
+every icon clears 3:1, a ticked row aside, and tests say so.
 
 # Acceptance Criteria
 
 - On a coloured note, in light and dark, each reader in the Context
-  draws `onSurface`, and a ticked row is not dimmed; on Default each
-  keeps today's ink and dim.
+  draws `onSurface`, and a ticked row draws it under `tickedOpacity`
+  (0.65); on Default each keeps today's ink and dim.
 - A greyed checklist menu on a coloured note keeps the SDK's faded ink.
 - The colour test's text claim covers the eleven as well as the
   imported colours, and names the editor's quiet readers.
 - `editor.md`'s "The note's colour" says what these readers draw, and
   why.
 - Frames of a checklist on a coloured note, light and dark, before and
-  after, are in the task's `artifacts-<sha>/` for the veto.
+  after, are in the task's `artifacts-<sha>/`.
 - The mobile gate in `mobile/CLAUDE.md` is clean.
 
 # Evidence
 
+- `RFC027` (accepted, c) and its frames under
+  `artifacts-24386b0e/options/`
 - `T098`'s `30-plan.md`, Findings to file, 2; `50-result.md`,
   Follow-up, 2
 - `B198`'s `50-result.md`, Noticed, 2
