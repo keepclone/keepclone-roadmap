@@ -129,3 +129,15 @@ comment, which is directly on `final class _Core` again, as at the
 base. Amended into the task commit: tip `bf772074`. Gates on it:
 format 0 changed, analyze no issues, `open_note_editor_test.dart` 178
 passed, `fvm flutter test` 2412 passed.
+
+## Review round 2 (2026-10-18, tip bf772074, base cd8aa6e1)
+
+Exit: **accept**. No findings, no signal.
+
+Finding 1 is closed. `git diff 403dc00c bf772074` changes one file,
+`open_note_editor_test.dart`, with 4 lines added and 4 removed. The
+change moves `_Core`'s doc comment from above `_moved` to directly on
+`final class _Core`, as at the base. Nothing else changed. In the
+reviewer's worktree, `open_note_editor_test.dart` gave 178 passed. The
+round-1 gate and probes still hold, since the lib, doc and screen test
+files are byte-equal to 403dc00c.
