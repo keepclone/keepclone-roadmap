@@ -114,3 +114,9 @@ an exception written for it.
 - the probe above: test roots read as source roots, 183 findings
 - `T071`'s review, 2026-09-27 (`T071`'s `50-result.md` lists the file
   among its changes)
+
+## Cancelled 2026-10-18
+
+The maintainer chose RFC026 a: the slice registry says what production
+code may reach, so tests stay outside `may_depend_on`, for the reason
+`doc/architecture/slices/schema.yml` gives.
