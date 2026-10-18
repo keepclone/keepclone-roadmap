@@ -4,17 +4,18 @@ status: backlog
 epic: E07
 milestone: v2.1
 abstract: >-
-  The same edits on the same note export different bytes from one run to the next, because the value stored with each line is built in a map whose order is random, and the document library (Loro) writes its entries in that order. The note reads back the same, so devices still agree, but no test or tool can compare two exports or stored rows by their bytes. Nothing on the board needs that today; the task is worth doing only if byte identity is wanted somewhere.
+  The same edits on the same note export different bytes from one run to the next, because the value stored with each line, and with each picture, is built in a map whose order is random, and the document library (Loro) writes its entries in that order. No person sees it and nothing grows, since the lengths are equal; but a developer cannot compare two exports or stored rows by their bytes, and every test that asks whether two paths wrote the same thing has to decode and spell the operations instead.
 components:
   - core
 depends_on: []
 impact: 2
-confidence: 6
-ease: 7
-ICE: 84
+confidence: 8
+ease: 8
+ICE: 128
 evidence_confidence: 9
 consistency: 8
 created: 2026-09-27
-ai_confidence: 2
+updated: 2026-10-18
+ai_confidence: 4
 ai_confidence_reason: >-
-  The variance is observed (T072's probe: equal length, different bytes, entries swapped), but nothing on the board needs byte identity today, and whether a BTreeMap alone makes Loro's encoding fixed is assumed, not tried. A consumer that wants byte identity, or the maintainer's word that one should, raises it.
+  Prepared under the v2.1 lead on 2026-10-18 against f40e0adc: the cause is read in Loro 1.16.0's source (a map value is encoded in its hash map's order, which follows insertion order on a collision), and the two open questions are closed by defaults, with eight rows open to veto in 30-plan.md (V1 whether to do it at all, V2 what "the same bytes" covers). That a fixed order makes all three exports fixed is read, not yet run; the task's first step runs it. The maintainer reading the veto list makes it a 5.
