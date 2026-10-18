@@ -71,3 +71,4 @@ A6 can fail: with the drop in `retire` switched off, the same-label test
 fails with "the laptop keeps errands".
 
 The race file now takes about 38 s, up from 9 s.
+- 2026-10-18 lead: review round 1, exit back, 2 findings (no test of seal.rs uncut_of's second-cut branch, plan row V5, the reviewer's mutation M2 survives the suite; storage.md:66-67 'the window is one pass' now false when a cut's push failed, contradicting history.md); no RFC; the reviewer ran every probe. The executor fixes both, folds in the sync.md trap's narrowing, notes seal.rs superseding_base under Noticed, and rebases onto 04eee9fc.
