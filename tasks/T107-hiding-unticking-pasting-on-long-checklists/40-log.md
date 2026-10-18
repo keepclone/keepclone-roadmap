@@ -241,3 +241,26 @@ Agent2 left clean at 21ec17db.
 - `document.md` names the three layouts.
 - Gate at b31e0796: fmt 0, clippy 0, `cargo test --no-fail-fast` 2,071
   passed 0 failed 64 ignored, `cairn arch check` no findings.
+
+## Review round 2 (2026-10-18, agent2 at b31e0796)
+
+Exit: **accept**.
+
+- Finding 1 closed. `git diff 21ec17db b31e0796` changes only the
+  test file and `document.md`. The three race tests together
+  (`cargo test -p keepclone-document --test
+  hide_untick_paste_in_one_read a_hide_after_a`) passed 20 of 20 runs.
+  Without the closing pass (mutation, `git diff` checked, reverted),
+  `cargo test -p keepclone-document --no-fail-fast` turns exactly those
+  three red, the new one with `"milk" reads ticked after the hide`, the
+  other two with `"new"`.
+- The signal is answered. `50-result.md` names both arms over the bound
+  (hide reversed 3.7x, paste into a checklist up to 3.3x). It gives the
+  split for each, and the lead's decision covers both, with T120 for
+  the rest. It no longer says "now linear": bounded reads, under 3% of
+  the time, small quadratic integer work. That matches my measurement.
+  The new `document.md` sentence on the three layouts is true to my
+  round-1 probe.
+- Noticed: T120's abstract still says "T107 made the editor's own work
+  linear" (line 10); the result's wording is the accurate one.
+- Agent2 left clean at b31e0796.
