@@ -81,9 +81,10 @@ options:
     costs: >-
       A second start path in the core beside Open, with its own tests,
       and F156's port (orders only while an account is open, its row V5)
-      has to admit it. Edits still wait for the next open. The token's
-      keyring entry is read unattended all the same, so a biometric lock
-      on that entry would stop the restart too.
+      has to admit it. Edits still wait for the next open. The hand-out
+      also reads which notes name each picture and whether the account
+      is full or stopped, both read inside the open engine today; the
+      record does not show they can be read with no account open.
 recommendation: a
 reviewers:
   - perspective: engineering

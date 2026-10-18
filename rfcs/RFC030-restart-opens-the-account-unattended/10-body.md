@@ -13,7 +13,7 @@ what the usual start does on a joined device:
   `opening_reads`, lines 552 and 578-600). No person is present at a restart.
 - `Open` bootstraps (`core/crates/keepclone-core/src/account.rs`, lines
   286-294), and every bootstrap ends in a full sync pass
-  (`keepclone-sync/src/fetch.rs`, lines 46-56): what is due goes out.
+  (`core/crates/keepclone-sync/src/fetch.rs`, lines 46-56): what is due goes out.
   Edits typed on the phone before the kill go out in that pass, in the
   background.
 
