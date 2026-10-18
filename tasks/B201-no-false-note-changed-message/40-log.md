@@ -1,1 +1,2 @@
 - 2026-10-18 lead: prepared under a lead; ready, no signal. Waits for B200 to land.
+- 2026-10-18 lead: B200 landed (cd8aa6e1). Executor starts in its own worktree from cd8aa6e1.

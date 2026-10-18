@@ -147,3 +147,4 @@ mutation:   batch of one writes a stray key before the real one:
 result:     mutation A count corrected to 2 in 50-result.md
 ```
 - 2026-10-18 lead: round 2 at d11d6ae6 (rebased onto 7d7281fb by the executor), exit accept, 0 findings; reviewer ran its own probes both rounds. main is 7d7281fb, in the branch.
+- 2026-10-18 lead: rebased without conflict onto cd8aa6e1 (B200, mobile only): core suites rerun by the lead in agent3.
