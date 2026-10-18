@@ -89,3 +89,4 @@ noticed: the trap binds notes_list_screen.dart only, as row 5 says;
   open_notes_view.dart (pausedDuring, the SEVERE half of its claim)
   would also fit. Not a finding.
 ```
+- 2026-10-18 lead: review round 1 at dc816532, exit accept, 0 findings, reviewer ran its own probes. Rebased without conflict onto f435e901: tip 7d7281fb; mobile suites and cairn arch check rerun by the lead.
