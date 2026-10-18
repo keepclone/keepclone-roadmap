@@ -145,7 +145,9 @@ answer:
     copy_of and copy_cause, and ADR-0033 stays as written. The colour
     rules (the palette, the readable shade, the control step) and the
     theme values they rest on, fixed rather than derived from a seed,
-    move into the core in a task of their own, so every shell paints
-    the same; that task revises P001's theming wording and ADR-0033.
+    move into the core in T122 (v2.2), so every shell paints the same;
+    T122 revises P001's theming wording and ADR-0033.
   date: 2026-10-18
-becomes_artifact: []
+becomes_artifact:
+  - T112
+  - T122
