@@ -12,11 +12,12 @@ impact: 3
 confidence: 8
 ease: 8
 ICE: 192
-evidence_confidence: 8
+evidence_confidence: 9
 consistency: 6
 derives_from:
   - ADR-0033
 created: 2026-09-27
-ai_confidence: 3
+updated: 2026-10-18
+ai_confidence: 4
 ai_confidence_reason: >-
-  Grounded in the two widgets and the SDK's default at 44dc3fab, with the ratios from B110's preparation (computed, not measured on a device); whether Default keeps onSurfaceVariant and whether the change reads right is the maintainer's veto from frames. Frames and a red widget test raise it.
+  Prepared under the v2.1 lead on 2026-10-18 against 90cdd41f: the two widgets, the SDK's default and greyed fallback (icon_button.dart, button_style_button.dart) and B110's frames ground it; the open questions are closed by defaults listed open to veto in 30-plan.md (V1-V7: Default and greyed controls unchanged, the overlay following the ink, scope stopping at the pills and circles, frames from a widget test, no dependency on B197). The maintainer reading the veto list makes it a 5.
