@@ -1,5 +1,5 @@
 id: T112
-title: "Give a note's pin, archive, colour, place and dates types the compiler checks"
+title: "Give a note's pin, archive, place, dates and copy origin types the compiler checks"
 status: backlog
 epic: E07
 milestone: v2.1
@@ -19,6 +19,6 @@ derives_from:
   - ADR-0015
 created: 2026-10-03
 updated: 2026-10-18
-ai_confidence: 4
+ai_confidence: 3
 ai_confidence_reason: >-
-  Prepared under the v2.1 lead on 2026-10-18 against d1cc4349: the two open questions are closed by defaults (the hold in apply and the horizon reset under malformed-payload; a loro dev-dependency for the one raw test), with ten more listed open to veto in 30-plan.md. Two of them need the maintainer's eye: V1 keeps the stored name forked_from against the settled rename, so v2.1's same-bytes rule holds; V2 lets "keep the copy's content" store a flag's false in another form. The maintainer reading the veto list makes it a 5.
+  RFC025 (accepted e, 2026-10-18) changed the definition: the colour stays an optional string with a 64-byte write limit and no Colour type, the copy's registers are renamed, ADR-0040 joins the records and ADR-0033 leaves. 30-plan.md was prepared before that; its "RFC025" block lists the rows and steps that change, and a re-preparation folds them in.

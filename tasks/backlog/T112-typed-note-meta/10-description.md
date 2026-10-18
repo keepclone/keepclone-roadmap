@@ -73,9 +73,11 @@ the fields:
   pinned, archived, show_checkboxes: bool, always present in the model;
     the stored form may encode false by leaving the register out, and
     reads an absent one as false. Any other value: held
-  colour: Colour, as ADR-0033 says - Default (absent), a hex
-    (#RRGGBB, the light value), or Unreadable(String) kept and re-sent
-    verbatim and painted as nothing; never held
+  colour: Option<String> (RFC025) - absent is Default; any text is
+    kept and re-sent verbatim, and the shell paints what it can read
+    (ADR-0033). The core does not check #RRGGBB. A write from the
+    shell longer than 64 bytes is refused; a pulled one is kept as it
+    arrived. Never held
   rank: Rank, required (ADR-0015 r4) - a newtype only rank_between or
     a check of a stored value makes; absent, empty, outside a-z or
     ending in 'a': held
@@ -128,10 +130,11 @@ raw Loro:     the per-field rules are tested inside the Loro adapter's
               own module; the one hold test builds its broken document
               with the `loro` crate, a dev-dependency of keepclone-sync
               at the document crate's pin, in a support file there
-stored names: unchanged, `forked_from` and `copy_cause` included: the
-              milestone admits no change to what is stored (v2.1's
-              goal), so the rename to `copy_of` above is not made; the
-              model calls the field `copy`
+stored names: superseded by RFC025: the same-bytes rule this
+              default rested on was the lead's, not the milestone's,
+              and is withdrawn. The copy's registers are renamed
+              `copy_of` and `copy_cause` as above; the model calls the
+              field `copy`
 "Keep mine":  in this core no keep-one creates a note; the paths that
               create one are `create_note` and the two copies
               `fork.rs` makes
@@ -158,12 +161,18 @@ those types is logged and held, never read as a guess.
   and B085's run are gone.
 - At the edge, per field: a pulled note with that field broken (the
   rules above) is held and an error is logged; an absent `pinned`
-  reads `false`; an unreadable colour is kept verbatim and paints as
-  nothing.
+  reads `false`; any colour text is kept verbatim and never held.
+- A colour write from the shell longer than 64 bytes is refused with a
+  failure the shell already words; `messages.rs` and the binding do
+  not change.
 - ADR-0039 carries a revision: the typed note, "meta" as the storage of
   the registers only, the rule per field and the one rule for a broken
-  note. `core/doc/architecture/document.md` lists the fields; the
+  note. ADR-0015's `built_note` loses the "every note has a rank"
+  part; ADR-0040's body names `copy_of`. ADR-0033 does not change
+  (RFC025). `core/doc/architecture/document.md` lists the fields; the
   paragraph on notes nobody placed in `application-api.md` goes.
+- `forked_from` appears nowhere outside `frontend/` and dated ADR
+  revision entries (a grep shows it).
 - The `cd core` gates in `CLAUDE.md` are clean.
 
 # Evidence

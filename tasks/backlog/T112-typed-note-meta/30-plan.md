@@ -37,6 +37,30 @@ ADR-0039, ADR-0015) are RFC025's, which blocks this task.
   Exact preservation is possible (the other way in V2) but adds a
   type that exists only to keep a stored form nobody reads.
 
+**RFC025, accepted e (2026-10-18).** What changes in this plan; the
+re-preparation folds it into the rows and steps below:
+
+```yaml
+colour:   Option<String>, no Colour type; the core does not check
+          #RRGGBB. V7 goes: any text a shell sends is stored verbatim,
+          except a write longer than 64 bytes, refused with a failure
+          the shell already words. V6 stands (not text reads absent).
+          The claim "a non-hex colour reads Unreadable" becomes "any
+          colour text reads back verbatim"
+V1:       the rename is made: copy_of and copy_cause; the "stored
+          names unchanged" boundary and the same-bytes claims go
+V11:      goes; ADR-0033 does not change
+step 7:   ADR-0039 and ADR-0015 as listed; ADR-0040's body (it names
+          forked_from) joins; ADR-0033 leaves. The rename also
+          reaches doc/architecture/records.md, sync-loop.md,
+          core/doc/architecture/sync.md, application-api.md and the
+          doc comment at keepclone-core/src/application/rows.rs:101
+          (RFC025's first engineering review has the lines); a grep
+          for forked_from before the result
+later:    the colour rules move to the core in a task of their own;
+          nothing here prepares for it
+```
+
 ## Does it reach the binding
 
 No. `core/crates/keepclone-core/src/application/messages.rs` does not

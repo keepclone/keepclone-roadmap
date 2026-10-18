@@ -1,3 +1,4 @@
 # T112 log
 
 - 2026-10-18 lead: prepared under a lead. The preparer's signals: V1 overrode the maintainer's rename under a same-bytes rule the lead had put in the brief; the lead withdraws that rule (nothing has shipped), so the rename stands and V2 is moot. The plan revises ADR-0039, ADR-0015 and ADR-0033; a record changes only on the maintainer's word, so RFC025 (maintainer required) blocks T112 and U023. Stays in backlog.
+- 2026-10-18 task-update: RFC025 accepted e. The colour stays `Option<String>` (64-byte limit on a shell's write, no `#RRGGBB` check in the core), the rename to `copy_of`/`copy_cause` is made, ADR-0040 is revised and ADR-0033 is not. Description, criteria and title follow; the plan carries an RFC025 block for re-preparation. ai_confidence 4 → 3 (definition changed). Status stays backlog. The colour rules move to the core in a task of their own.
