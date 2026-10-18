@@ -89,3 +89,4 @@ files):
   `a_put_back_to_a_version_the_note_does_not_hold_is_refused` fails,
   `["other", "other", "malformed"]`.
 - no put-back in `change_storing`: five session tests fail.
+- 2026-10-19 lead: review round 1, exit back, 5 findings (two untrue sentences in application-api.md's D045 trap at :1356-1357 and :1322-1323; a stale comment at loro/document.rs:252-254; put_back_to's handed_to carry-over untested, the reviewer's mutation M4 survives; an 82-character line at document.md:1638); no RFC; the reviewer ran every probe.
