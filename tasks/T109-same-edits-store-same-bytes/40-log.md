@@ -65,3 +65,67 @@ order once tags straddle a power of ten. Shown once with a temporary
 assertion (removed); the order it printed is in `50-result.md`,
 Noticed. Passed to the lead to file or drop.
 - 2026-10-18 lead: executor handed back at 6cae172c; reviewer in agent3. The executor's finding outside the task (pictures added in one change read back out of order: the tag counter in tags.rs is not zero-padded) is filed by the lead after the review confirms it.
+
+## Review round 1, 2026-10-18 (reviewer, agent3, tip `6cae172c`)
+
+Exit: **back**, one finding. Every criterion is shown but AC3 (a false
+sentence in the rewritten trap).
+
+```yaml
+criteria:
+  AC1 same writes, same bytes; a test holds it:
+    shown: yes. cargo test -p keepclone-document --test same_bytes at
+      the tip: 20 runs of 20 green. Base builders (git restore
+      --source 78e67c58 of body.rs and document.rs): red, 'left:
+      ["delta", "checkpoint", "checkpoint at", "local"]'
+  AC2 fixed order; keys, types, nesting unchanged; tests pass:
+    shown: yes. A probe (temporary test, removed) spelled
+      operations_since for a heading, tick, key, two placements (one
+      with no parent and no rank), a register and three pictures
+      (both sides, none, width only), on base builders and tip
+      builders: every operation line identical (line/value,
+      parent/rank, mime/width/height; an absent dimension absent).
+      cargo test: 2041 passed, 63 ignored, 0 failed. No existing test
+      file in the diff
+  AC3 the trap and the operations docs say what holds:
+    shown: partly; finding 1
+  AC4 an export a fixed order does not fix is named:
+    shown: yes, none is left; all four exports are equal at the tip
+  AC5 fmt, clippy, test clean:
+    shown: yes; all three exit 0. cairn arch check: no findings
+mutations:
+  picture value on a std HashMap: 20 runs of 20 red, all four exports
+  line value {value, line} on a std HashMap: 5 runs of 5 red
+  placement keys reversed, {rank, parent} (own, deterministic): the
+    probe's delta and local bytes identical to the tip's. Confirms the
+    executor: on Loro 1.16.0 those two keys leave Loro's map in one
+    order whichever went in first; no test can see that builder
+    alone, and the trap's sentence about it is true
+  line value keys reversed, {line, value} (own): bytes differ from the
+    tip's, and checkpoint/local lengths too (698/953 against 704/971)
+boundaries:
+  read side of body.rs, registers (meta_value), Loro pin, Cargo.lock,
+  existing tests, doc/adr: untouched. Changed files: keepclone-document
+  and core/doc/architecture/document.md only. Trap rewritten, not
+  deleted. V7 named under Noticed. No byte post-processing
+T107: git merge-tree 78e67c58 6cae172c 21ec17db: document.rs and
+  document.md changed in both, no conflict markers; T107 adds no
+  sentence that relies on bytes differing
+tags.rs: confirmed by reading. fresh() writes "{:010}.{peer}.{counter}";
+  the counter is not padded and attachments() sorts by the tag string,
+  so in one change (one lamport) counter 10 sorts before counter 2
+```
+
+Finding 1. `core/doc/architecture/document.md:1113-1115` says a std
+`HashMap` put back makes the same writes "export a delta, a checkpoint
+and a stored note of equal length and different bytes, every run".
+Only the delta keeps its length. The probe on the base builders, three
+runs: `lengths delta 457 checkpoint 708 local 969`, `457 710 981`,
+`457 721 990`; at the tip `457 704 971` on both runs. The same false
+claim is in `50-result.md:19` and `:40` ("nothing stored changes in
+... size"), in the log's assumption check ("fixing the order changes
+no export's length: held"), and in the commit body. The sizes a device
+stores and that the state-size page measured were one random draw;
+the change fixes them at another (V8's premise does not hold for the
+checkpoint and the stored export). Why the lengths move was not
+checked; a compressed snapshot is the likely reason.
