@@ -1,0 +1,1 @@
+- 2026-10-18 lead: prepared under a lead; ready, no signal. Executor in its own worktree from cd8aa6e1, beside B201 and B202 (text overlap in editor.md only).
