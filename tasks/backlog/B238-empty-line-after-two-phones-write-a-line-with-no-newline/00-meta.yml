@@ -1,17 +1,20 @@
 id: B238
 title: "Keep an empty line from appearing at the end of a checklist after two phones both wrote to a note whose last line lost its newline"
 status: backlog
-epic:
+epic: E10
 milestone:
-abstract:
-components: []
+abstract: >-
+  When two phones each write to a note whose last line has lost its newline before they sync, each phone adds a newline of its own, and after the sync the note ends in an empty line (an empty item, with checkboxes shown) that nobody typed: the phone shows checkboxes on "y" while the laptop types "z" into it, and both then read "yz" and an empty item below. The person sees a line appear from nowhere and has to delete it, on a note they edited on two devices, which is the case sync exists for; Google Keep does not show it.
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 6
+ease: 5
+ICE: 90
+evidence_confidence: 6
+consistency: 6
 created: 2026-10-18
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 2
+ai_confidence_reason: >-
+  Traced in the code at 488d77c4 during B193's preparation, not reproduced by a test; which outcome is wanted (collapse, repair after import, or accept) is open. A two-device test and the maintainer's answer raise it.
