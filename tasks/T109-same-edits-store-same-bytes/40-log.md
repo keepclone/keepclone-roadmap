@@ -176,3 +176,4 @@ T121 reasoning: holds. Read at 6f6b728f: copy.rs rewrite_attachments
   tag order does not reach a reader there
 ```
 - 2026-10-18 lead: round 2 at 6f6b728f, exit accept, 0 findings; reviewer ran its own probes both rounds. Rebased without conflict onto e9e8f54b (mobile changes only); core suites rerun by the lead in agent3.
+- 2026-10-18 lead: tip 56613377; cargo fmt, clippy, cargo test --no-fail-fast (2041 passed, 0 failed, 63 ignored) and cairn arch check rerun in agent3.

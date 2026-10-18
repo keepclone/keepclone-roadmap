@@ -185,3 +185,5 @@ Left alone: `doc/adr/` (Boundaries, V7).
   sort picks a member's newest add (D2a). Not fixed here: `tags.rs`
   and the stored tag are outside this task's Boundaries. The test
   looks pictures up by hash for this reason.
+
+Tip after the rebase onto e9e8f54b: 56613377 (the same change; core suites and cairn arch check rerun green by the lead).
