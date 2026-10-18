@@ -1,6 +1,6 @@
 id: B195
 title: "Tell the phone a picture is too large, whatever limit the operator sets"
-status: backlog
+status: ready
 epic: E04
 milestone: v2.1
 abstract: >-
