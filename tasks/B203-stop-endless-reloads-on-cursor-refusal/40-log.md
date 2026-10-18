@@ -157,3 +157,36 @@ base lib, new tests:        editor 3 red (20, 20, 0 records); screen
 
 Outputs are in the reviewer's scratchpad, prefixed `B203-`.
 - 2026-10-18 lead: review round 1 at d7960be7, exit back, 2 findings (row 3 has no test that can fail; two sentences say only a faulty core meets the same view again), reviewer ran its own probes. Executor fixes them for round 2.
+
+## Review round 2 (executor), 2026-10-18
+
+Tip amended to `03b5fe22` (was `d7960be7`).
+
+1. **Row 3 now has a test that can fail.** A draw can run between a
+   hold's send and its refusal, but only with no caret held. With an
+   anchor, the read is followed by `ResolveCaret`, sent after the hold,
+   so in-order answers hand over the hold's refusal first. That is why
+   my first try (anchor held) stayed green under the reviewer's
+   mutation, whole suite 2415 passed. Without an anchor, the read draws
+   as soon as it is answered. New test, "a caret hold refused after a
+   read moved the editor past its view leaves the next view its own
+   read". The open's hold is refused as a fault, so no anchor is held.
+   The views retire, every answer is withheld, a caret move sends
+   Hold@0, the read is let through first and draws (Hold@1 sent), then
+   the rest. A later real retire refuses Hold@1: one read. Reviewer's
+   mutation (compare and remember `_view`), whole suite: `+2414 -1`,
+   only the new test red (Expected <1>, Actual <0>). Reverted. The
+   `_holdRefused` doc now says when `_view` has moved.
+2. **The two sentences are true now.** `_holdReadAskedAt`'s doc and
+   editor.md's entry quote ADR-0043 r4 ("never given out twice for a
+   note while the app runs"). They say a read that cures the refusal
+   hands over a later view. A second refusal at the same view is a
+   hold sent before that read landed, or a core refusing the view it
+   had just handed over. The commit body is amended to match.
+
+Gates: format 0 changed; analyze no issues; `fvm flutter test` +2415,
+all passed; `cairn arch check` no findings.
+
+Tooling: I ran a single test by name once
+(`fvm flutter test <file> --plain-name ...`), to see the probe's
+command sequence. The toolbox row names a file path, not the flag.
