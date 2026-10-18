@@ -1,17 +1,21 @@
 id: T120
 title: "Hiding the checkboxes of a very long checklist still takes over a second, and grows faster than the list"
 status: backlog
-epic:
+epic: E10
 milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+abstract: >-
+  A person who hides the checkboxes of a long checklist whose order is far from its text waits 318 ms at 1,000 lines and 1,190 ms at 2,000, and pasting many lines into a checklist takes 102 and 290 ms. The cost grows about four times when the list doubles, so the longest lists are the ones that freeze the editor noticeably. T107 made the editor's own work linear; what is left sits inside the CRDT library (Loro), in its text delete and its commit.
+components:
+  - core
+depends_on:
+  - T107
+impact: 2
+confidence: 4
+ease: 2
+ICE: 16
+evidence_confidence: 8
+consistency: 8
 created: 2026-10-18
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Measured and split in T107, but whether any of the cost can be moved out of Loro on our side (fewer, larger deletes; a different commit shape) or only upstream is unexamined; an answer to that would raise it.
