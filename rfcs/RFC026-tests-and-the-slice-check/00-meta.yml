@@ -1,0 +1,13 @@
+id: RFC026
+title: "Whether the architecture check should hold tests to their slice's edges"
+why:
+signals: []
+state: draft
+tasks: []
+blocks: []
+related: []
+options: []
+recommendation:
+reviewers: []
+answer:
+becomes_artifact: []
