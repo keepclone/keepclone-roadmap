@@ -1,13 +1,63 @@
 id: RFC029
 title: "Whether a picture upload handed to Android survives the process being killed"
-why:
-signals: []
+why: >-
+  RFC011 d says the picture reaches the other device without the app
+  held open, and names restart after a kill, the queue and the token
+  among d's costs: the shell's part has to survive Android killing the
+  process. F155's plan takes a smaller shape (its row V6): the shell's
+  queue is in memory only, the token is never written, nothing restarts
+  after a kill, and the picture goes whole at the next open. The
+  preparer's reason: a process running a user-initiated job or a
+  foreground service is rarely killed, and a restart needs a persisted
+  queue and a persisted token (ADR-0008 says where keys and the address
+  live). That departs from the option the maintainer chose, so the lead
+  does not take it.
+signals:
+  - direction
+  - users-affected
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - F155
+blocks:
+  - F155
+related:
+  - RFC011
+  - ADR-0008
+options:
+  - key: a
+    summary: >-
+      As F155's plan has it: the queue lives in memory, the token is
+      never written by the shell, and a kill ends the upload; the core
+      sends the picture whole at the next open, as today.
+    gains: >-
+      Nothing new is written to the phone; the token stays where
+      ADR-0008 puts it; the smallest Kotlin half to write and test.
+    costs: >-
+      A kill while away loses the head start; the picture waits for the
+      next open. Rare under a user-initiated job, but it is what d
+      promised to cover.
+  - key: b
+    summary: >-
+      As RFC011 d names it: the shell persists its queue and what the
+      job needs to resume (the file copy's path and a token the core
+      hands it, stored under the same protection as the keys), and the
+      job restarts after a kill with no app process.
+    gains: >-
+      The picture goes up whatever Android does to the process, which is
+      what the person expects from Keep.
+    costs: >-
+      A second place the token lives, with its own lifetime and wipe on
+      sign-out; a persisted queue to keep in step with the core's; the
+      job's restart path to test, which no host test reaches.
+recommendation: a
+reviewers:
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
