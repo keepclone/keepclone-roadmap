@@ -19,7 +19,7 @@ why: >-
   maintainer's.
 signals:
   - rule-broken
-state: draft
+state: proposed
 tasks:
   - T112
   - U023
