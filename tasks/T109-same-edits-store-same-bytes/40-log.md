@@ -129,3 +129,4 @@ stores and that the state-size page measured were one random draw;
 the change fixes them at another (V8's premise does not hold for the
 checkpoint and the stored export). Why the lengths move was not
 checked; a compressed snapshot is the likely reason.
+- 2026-10-18 lead: review round 1 at 6cae172c, exit back, 1 finding (document.md says the checkpoint and the stored note keep their length under a HashMap; only the delta does), reviewer ran its own probes; the tags.rs finding is confirmed real and the executor files it. Round 2 follows.
