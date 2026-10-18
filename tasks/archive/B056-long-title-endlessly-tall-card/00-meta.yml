@@ -1,6 +1,6 @@
 id: B056
 title: "Stop a title at 999 characters, as Keep does, and say so"
-status: review
+status: done
 epic: E11
 milestone: v2.1
 abstract: >-
