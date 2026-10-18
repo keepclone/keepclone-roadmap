@@ -73,3 +73,27 @@ During the work:
   stack `keepclone-b189` taken down with `-v`.
 - 2026-10-18 lead: rebased clean onto 2c0296f1 by the lead (B176 landed; no shared file); tip eec321a7; hashes updated by the lead; the reviewer runs every gate at this tip.
 - 2026-10-18 lead, review round 1: exit back (1 finding: no test pins that a picture delete answered 404, 410 or refused leaves the read where it is; the fake server cannot answer a blob delete with anything but 204). Nits: application_full.rs:181 checks neither the reply nor the outcome; mobile sync.md:63 says the floor alone. Gates, five mutations and the live suite rerun by the reviewer on its own stack; every check could run. Tip eec321a7.
+
+## Review round 1
+
+- **Finding (picture delete answered other than 204): fixed.** The fake
+  server gains `answer_blob_deletes_with(status)`, in the pattern of
+  `answer_pushes_with`: every blob `DELETE` gets that status and deletes
+  nothing. New test `freeing_room.rs`
+  `a_picture_delete_answered_gone_reads_no_storage_inside_the_minute`
+  (full, read 10 s ago, the picture's delete answered 410: 0 storage
+  reads, still full, the picture still stored). Mutation M6, the
+  reviewer's `_ => true` in `blob_delete_answered`: the test fails,
+  reads 2 ≠ 0 (`B189-r2-m6.txt`); reverted.
+- **Nit, `application_full.rs`: taken.** The setup also answers the
+  trashed note's id; the test asserts the `EmptyTrash` reply
+  (`ActedOnNotes`, that note applied, none refused) and the pass's
+  outcome `Completed`.
+- **Nit, `mobile/doc/architecture/sync.md`: taken.** "Coming back to the
+  front ... the once-a-minute floor" now names the exception: a pass
+  sending a delete the server takes reads at once. The plan's Boundaries
+  list `mobile/` as not edited; this is a doc the change made false,
+  edited at the lead's instruction, no code.
+- Folded into the one commit (`--amend`, message and footer kept). New
+  tip ac6587fd on 2c0296f1; the slot is detached at it. The live row was
+  not rerun (lead: not needed).
