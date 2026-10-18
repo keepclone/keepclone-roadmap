@@ -1,6 +1,6 @@
 id: B202
 title: "Keep a locked editor locked when a late reload arrives"
-status: in-progress
+status: review
 epic: E02
 milestone: v2.1
 abstract: >-
