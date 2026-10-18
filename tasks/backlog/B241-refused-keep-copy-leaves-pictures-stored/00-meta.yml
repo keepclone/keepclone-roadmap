@@ -1,17 +1,27 @@
 id: B241
 title: "Stop a copy's pictures staying stored for good when keeping the copy's content could not be saved"
 status: backlog
-epic:
+epic: E11
 milestone:
-abstract:
-components: []
+abstract: >-
+  When the phone cannot save the copy review's "keep the copy's content"
+  while the note is open in an editor, the next save of the note still drops
+  the pictures only the note had, but nothing asks for their deletion. Their
+  bytes stay on the phone and the server for good, counted against the
+  account's storage, and nothing looks broken, so neither the person nor the
+  operator learns of it; for example, a note with photo A kept as its copy
+  without A is stored without A at the next sync pass after the refused
+  save, and A's bytes are never deleted.
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 7
+ease: 5
+ICE: 105
+evidence_confidence: 6
+consistency: 5
 created: 2026-10-18
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Read in the code at dd3a1423, not reproduced. The shape (put both sessions back as B240 does for one) is open, and whether a copy can be open in an editor during its review is unchecked; a preparation that settles both raises it.
