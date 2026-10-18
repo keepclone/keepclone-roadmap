@@ -105,3 +105,4 @@ no other messenger, `clearMaterialBanners` or `hideCurrent*` under
 `mobile/lib/notes/editor/`, its tests and `editor.md`; the log line is
 the base's, the exception only. ADR-0043's "offers it to copy" still
 holds.
+- 2026-10-18 lead: review round 1 at c8644882, exit accept, 0 findings, reviewer ran its own probes. Rebased without conflict onto 7d7281fb: tip cd8aa6e1; mobile suites and cairn arch check rerun by the lead.
