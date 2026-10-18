@@ -7,8 +7,8 @@ far from its text waits 318 ms at 1,000 lines and 1,190 ms at 2,000,
 and pasting many lines into a checklist takes 102 and 290 ms. The cost
 grows about four times when the list doubles, so the longest lists are
 the ones that freeze the editor noticeably. T107 made the editor's own
-work linear; what is left sits inside the CRDT library (Loro), in its
-text delete and its commit.
+part small and bounded (under 3% of the time); what is left sits inside
+the CRDT library (Loro), in its text delete and its commit.
 
 # Context
 

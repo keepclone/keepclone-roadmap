@@ -264,3 +264,4 @@ Exit: **accept**.
 - Noticed: T120's abstract still says "T107 made the editor's own work
   linear" (line 10); the result's wording is the accurate one.
 - Agent2 left clean at b31e0796.
+- 2026-10-18 lead: round 2 at b31e0796, exit accept, 0 findings; reviewer ran its own probes both rounds. Rebased without conflict onto 56613377 (T109, same two files): tip 4f69110b; core suites and cairn arch check rerun by the lead in agent2; the release measurement not rerun after the rebase (T109 touches no code the arms time). T120's abstract reworded on the reviewer's note.
