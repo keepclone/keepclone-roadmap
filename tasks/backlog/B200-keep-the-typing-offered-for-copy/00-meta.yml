@@ -10,14 +10,14 @@ components:
 depends_on:
   - B152
 impact: 4
-confidence: 6
+confidence: 7
 ease: 6
-ICE: 144
+ICE: 168
 evidence_confidence: 9
 consistency: 7
 derives_from:
   - P001
 created: 2026-09-27
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  The loss and the run-together hand-over were read at b79caf1f and seen in B152's reviews; where the typing stays (queued sentences, an element in the editor, something outliving the screen) and the hand-over's shape are open, and no one was asked. Those answers make it a 4.
+  Grounded at 24386b0e: every call site that takes the offer, the hand-over's code and Flutter's messenger banner were read. The three open questions (where the typing stays, whether it follows the person, the hand-over's shape) are closed by defaults listed as open to veto in 30-plan.md; the maintainer's reading of that list makes it a 5.
