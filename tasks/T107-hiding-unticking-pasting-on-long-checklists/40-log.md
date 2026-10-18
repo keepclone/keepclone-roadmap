@@ -107,3 +107,5 @@ Mutations, each on the new test file, each reverted:
 
 Branch tip 21ec17db: caa51523 (tests, measurement, references, toolbox
 row) and 21ec17db (the change, `document.md`, the toolbox note).
+
+- 2026-10-18 lead: the 2,000/1,000 bound is read on this crate's own code (now linear); the Loro remainder (hide reversed 3.7x) is filed as T120, milestone none; the lead's decision, open to veto.

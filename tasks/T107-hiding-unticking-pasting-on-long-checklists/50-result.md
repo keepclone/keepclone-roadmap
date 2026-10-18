@@ -36,11 +36,12 @@ takes every moved line's content and position from one read;
 character. Hide ends with the closing pass (V11). No trait change, no
 new `LineWrite` variant, `loro/body.rs` untouched, `Recording` untouched.
 
-**Open, against the Definition of done:** two arms' 2,000/1,000 ratio
-is at or over 3: hide reversed 3.7x, paste into a checklist 2.8-3.2x
-across five runs. The rest of the time is Loro's own (`delete_text` per
-call and the commit grow with the note); the editor's share is 8 then
-30 ms. The plan's Risks say to report this, not work around it.
+**Against the Definition of done:** two arms' 2,000/1,000 ratio is at
+or over 3: hide reversed 3.7x, paste into a checklist 2.8-3.2x across
+five runs. The rest of the time is Loro's own (`delete_text` per call
+and the commit grow with the note); the editor's share is 8 then 30 ms.
+The lead read the bound on this crate's own code and let the task
+stand (open to veto); the Loro remainder is T120.
 
 Where to look: `editor/checklist.rs` (`clear_the_mode`,
 `move_into_order`), `editor/text.rs` (`split_attributes`).
@@ -102,6 +103,13 @@ Where to look: `editor/checklist.rs` (`clear_the_mode`,
    820 ms and commit 97 then 396 ms, editor 8 then 30 ms; checklist
    paste, commit 50 then 231 ms, batch 22 then 45 ms. The toolbox row
    is added; `document.md` has the numbers and the split.
+
+   **Over the bound: hide, reversed (3.7x).** This crate's own share is
+   8 ms at 1,000 lines and 30 ms at 2,000; the rest is Loro's
+   `delete_text` (193, then 820 ms) and commit (97, then 396 ms). The
+   lead's decision (2026-10-18, open to veto): the bound is read on
+   this crate's own code, which is now linear, so the task stands; the
+   Loro remainder is filed as T120, milestone none.
 7. **Core gate clean.** `cargo fmt --check` 0, `cargo clippy
    --all-targets -- -D warnings` 0, `cargo test --no-fail-fast` 2,069
    passed 0 failed 64 ignored; `cairn arch check` no findings.
@@ -151,8 +159,7 @@ operations list under "Checkboxes" stays true and was left alone.
 
 - Loro's `delete_text` and commit cost grow with the note when one
   operation makes many text writes (a hide that moves most lines; the
-  commit of a many-line paste). Not filed: the lead decides whether it
-  is filed, and where.
+  commit of a many-line paste): filed as T120, milestone none.
 - B237 stays open for Untick all, a single untick and the paste.
 
 Noticed: the race test does not reproduce the base hide's own
