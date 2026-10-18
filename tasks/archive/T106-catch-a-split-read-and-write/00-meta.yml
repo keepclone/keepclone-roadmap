@@ -1,6 +1,6 @@
 id: T106
 title: "Catch a command that splits its read and its write across two transactions"
-status: review
+status: done
 epic: E07
 milestone: v2.1
 abstract: >-
