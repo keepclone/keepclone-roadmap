@@ -157,3 +157,5 @@ lead's permission), and the store commit of this file and the log.
 
 None new. The reads asked after a lock stay `T113`'s; the hold path
 `B203`'s. `B200` landed first; this branch is rebased onto it.
+
+Tip after the rebase onto 78e67c58: dd3a1423 (the same change; suites rerun green by the lead).
