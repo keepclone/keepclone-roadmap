@@ -50,3 +50,102 @@ None. The two tests in `application_sync.rs` (`a_pass_that_pulls_a_label_trash_s
 ### Lead: fold in the security.md finding
 
 The lead asked to fold the "Noticed" line in before review. `doc/security.md` now says a rename made without the purge reaches the server in that device's own cut, or in a delta only when an exit flush sends it before any pull (`sync.md`, "A write that cuts its record's history"). Committed as `42f6836f`; `cairn adr check` and `cairn arch check`: no findings. New tip: `42f6836fff4dd3039397ee334edf3fdb2d4c66f5`.
+
+## Review round 1 (reviewer, agent2 detached at `42f6836f`)
+
+Exit: **back**, two findings, one signal.
+
+```yaml
+gates at 42f6836f:
+  cargo fmt --check:                         clean
+  cargo clippy --all-targets -- -D warnings: clean
+  cargo test --no-fail-fast:                 2013 passed, 0 failed, 63 ignored
+  application_label_race:                    39 runs, 6 of 6 each
+  cairn adr check / cairn arch check:        no findings
+mutations (whole suite each, reverted, git diff empty after):
+  merge rule off (replay writes own whole):  red only in the 4 merge tests
+    (race file: rename-against-trash; document: rename/trash both ways,
+    trash+restore vs trash, restore vs rename)
+  trash as a delta:                          red only in the rename-trash race
+    and the create-cuts test
+  restore as a delta:                        red only in the restore-vs-rename race
+  start value read at the tip:               red only in rebuild tests (8)
+  own: start value read at the record root:  red only in D1, the restore-survives
+    test and the rename-trash race
+application_sync.rs :2242 and :2329:         pass unchanged; they now pin the
+  pull of a trash that arrives as a cut (a rebuild with nothing to replay),
+  which is what a pass-pushed trash now is
+```
+
+Criteria: 2, 3, 4, 5 and 7 shown. 1 and 6 partly (finding 1).
+
+**Finding 1. An exit flush still lets the peer numbers decide the
+rename-against-trash race.** An exit flush after a recent pull may not
+seal a checkpoint, so it sends the trash (or the rename) as a delta
+(`core/doc/architecture/sync.md` :1604-1606). The other device then
+merges that delta in the map's whole-entry merge, not in a rebuild. On a
+phone this is the ordinary path: trash a label, leave the app before the
+cadence. Probe (in `application_label_race.rs`, reverted): T039's race
+with `lifecycle(Background)` + `lifecycle(Foreground)` on one device
+right after its write, then `settle()`:
+
+```text
+trash flushed:  syncs_first laptop, peer 1/2  -> trashed "errands"
+                syncs_first laptop, peer 2/1  -> active  "chores"
+                phone first, both peer orders -> trashed "chores"
+rename flushed: laptop first, both peer orders -> trashed "chores"
+                phone first,  peer 1/2  -> trashed "errands"
+                phone first,  peer 2/1  -> active  "chores"
+server rows after the flush: [checkpoint, delta]
+```
+
+Half the cases give T039's old outcomes. The criterion's goal ("whichever
+syncs first ... whatever the peer numbers") and these sentences are then
+false of the code: ADR-0018 "The labels record" ("the device that syncs
+later rebuilds on the other's cut", r6 "depends neither on the sync
+order nor on a peer number"), ADR-0040 r14 ("in either sync order"),
+`account-records.md` :165-176 ("never as two deltas"), `history.md`
+:107-110, `application-api.md` :2534-2535. Fix the path (for example: a
+flush that does not pull leaves a cut-owing labels record queued, or
+pulls first when one is owed), test it in this file, and keep
+`doc/security.md`'s rename sentence true of whichever is chosen.
+
+**Finding 2. Two races of the plan's rule table have no test in one
+sync order.** "rename+trash here, rename there" (table row 4) has no test
+at any level; "trash+restore vs trash" is tested only with the
+trash+restore on the rebuilding device (document crate). The lead asked
+for each race pinned in both orders. Probe (same file, reverted), four
+cases each: rename+trash vs rename ends trashed in all four, named by the
+device that synced later ("tasks" when the laptop synced first,
+"chores" otherwise); trash+restore vs trash ends trashed "errands" in
+all four. The code is right; nothing pins it.
+
+**Signal.** The plan's Risk "a device that sealed its own cut before
+pulling another's loses its change" now also loses a trash or a restore,
+not only a rename (`50-result.md`, Follow-up). It is data loss that the
+fake server cannot reach, and no task is filed for it; the lead decides
+whether it is filed. Not probed.
+
+Judged and found right:
+
+- Loro read: `values_at` forks the whole record and checks out at the
+  shared version; D1 covers never cut, cut with the shared version at
+  the root, above the root, and a key written since (None). The root
+  mutation turns it red. Cost: one fork per rebuild that replays a key;
+  none when nothing is replayed.
+- V6 departure: removing `Write` is right; one variant would be dead
+  code. Every doc names one kind, "a write that cuts", with two reasons
+  (`engine.rs`, `sync.md` :1570-1582, ADR-0040, `history.md`); no
+  leftover of the old names (grep over doc/, core/).
+- ADR wording: r6 as `kind: preference, owner: user` is what
+  `schema.yml` and `00-RULES.md` require for a maintainer's call; its
+  claim states the rule, not who prefers it, and r7 gives the reason.
+  "the maintainer's preference" appears only in `50-result.md`. No status
+  sentence, no "used to"; the README row matches `built_note`.
+- `doc/security.md` :218-224 is true of the code: a rename reaches the
+  server in its own cut, or in a delta from an exit flush that did not
+  pull.
+
+Noticed: two added lines over 80 characters,
+`keepclone-document/src/account/labels.rs:343` and
+`core/doc/architecture/document.md:2247`; `seal.rs` :5-6 wraps short.
