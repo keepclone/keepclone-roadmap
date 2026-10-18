@@ -1,6 +1,6 @@
 id: F157
 title: "Upload a picture on Android after the person leaves the app"
-status: backlog
+status: ready
 epic: E01
 milestone: v2.1
 abstract: >-
@@ -23,6 +23,13 @@ derives_from:
   - ADR-0008
   - P001
 created: 2026-10-18
+updated: 2026-10-18
 ai_confidence: 4
 ai_confidence_reason: >-
-  Split from F155 on 2026-10-18; its design is F155's prepared plan (part B of its Split: V3, V4, V6's in-memory queue, V7-V13, the Kotlin classes, the device check), with RFC028 h1 and its two corrections carried in. A prepare pass against the tree after F156 lands makes it a 5.
+  Prepared on 2026-10-18 against main 89a03e26 and F156's prepared
+  plan: every assumption is checked with a file and line, RFC028 and
+  RFC029 are carried in, and the platform facts the plan rests on are
+  read from Android's documentation and AOSP source. Twenty points are
+  closed by defaults under "Open to veto" in 30-plan.md, and the port's
+  names are F156's plan's until it lands. A 5 once the lead or the
+  maintainer has read that list and F156 is done.

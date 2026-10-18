@@ -39,7 +39,14 @@ V4, V6 (the in-memory part), V7-V10, V12 and V13; "The shell
 (Android)" in its Implementation Strategy; the shell's files under
 "Files to Modify"; items 11-15 of its Task Checklist; the claims under
 "dart"; the device check; and its Boundaries, Risks and Definition of
-done as they concern the shell.
+done as they concern the shell. This task's `30-plan.md` builds on
+`F156`'s port as F156's plan states it and says what moved from F155;
+the defaults taken in preparation are its "Open to veto" table.
+
+Decided in preparation: Android starts a job again by itself when its
+process dies while it runs (AOSP source, read 2026-10-18; the plan's
+"For F158"). Here such a start, which finds nothing held, ends at once;
+`F158` replaces it with the start of the core without a screen.
 
 # Goal
 
@@ -60,8 +67,9 @@ silent notification that goes away by itself.
   nothing about either. A sign-out's cancel reaches the platform's
   mover although the open phase ends in the same command.
 - Nothing the shell writes holds the device token: after a kill during
-  an upload, no file in the app's data holds it, and the picture goes
-  whole at the next open.
+  an upload, no file in the app's data holds it, a start of the job
+  Android makes by itself ends at once without a crash, and the picture
+  goes whole at the next open.
 - The order directory is excluded from Android backup.
 - A picture uploads through the job to a server whose certificate
   chains to a CA in the phone's user store, and to a plain `http://`
@@ -71,10 +79,12 @@ silent notification that goes away by itself.
   and goes when they are done; a tap opens the app; a full account or a
   picture too large, answered while the app is not in front, shows the
   sync screen's words for it.
-- `ADR-0021` and `ADR-0042` carry the revisions with their reasoning;
+- `ADR-0021` and `ADR-0042` carry the revisions with their reasoning,
+  and `ADR-0044` says its redirect rule holds for the job;
   the trap in `mobile/doc/architecture/android-build.md` keeps its
   measured fact and drops its conclusion; `doc/security.md`'s plain-
-  http section names the job (Android's cleartext policy, no redirect);
+  http section names the job (Android's cleartext policy, no redirect)
+  and its CA section says the job trusts what the core trusts;
   the shell's sync pages say when the job starts and ends and what the
   notification says.
 - The mobile gate in `mobile/CLAUDE.md` is clean.
@@ -90,3 +100,9 @@ silent notification that goes away by itself.
   user-installed CA that the core accepted, measured on API 36
 - Android documentation: user-initiated data transfer jobs (Android
   14), foreground service types and the Android 15 data-sync cap
+- AOSP `frameworks/base`, `apex/jobscheduler/service/.../job/`
+  `JobServiceContext.java` and `JobSchedulerService.java`
+  (android14-release and main): a job whose process dies is
+  rescheduled; a user-initiated job needs `ACCESS_NETWORK_STATE` for
+  its network constraint and a notification within 10 s
+- `F156`'s `30-plan.md`, "What F157 and F158 need from this port"
