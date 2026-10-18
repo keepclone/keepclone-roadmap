@@ -15,6 +15,6 @@ ICE: 128
 evidence_confidence: 10
 consistency: 8
 created: 2026-09-27
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  The sentence and the missing test were read at b79caf1f and nothing is left to decide but how the test makes a push throw; no one was asked on this task, which caps it at 3.
+  Grounded at b7895fdc in the list, the view's catch, T062's tests and the pinned Flutter's push; how the push fails, which route, which file, what "once" means and the trap are defaults open to veto in 30-plan.md. The lead reading that table raises it to 5.
