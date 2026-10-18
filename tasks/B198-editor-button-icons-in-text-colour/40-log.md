@@ -149,3 +149,38 @@ empty there); no added line over 80 characters.
   the next test writer looks, and the page is outside the Boundaries.
 - The existing test "a trashed note offers no palette and sends
   nothing" prints a `tap()` hit-test warning; it is not new here.
+
+## Review round 1, the executor's answer
+
+New tip `b7895fdc`: the branch rebased onto main `a5250431` (B197),
+and the commit amended with the two fold-ins the lead asked for.
+
+```yaml
+finding_1 (conflict with B197):  resolved. Both hunks in
+  note_palette_contrast_test.dart keep B197's text; its file doc now
+  reads "the icon on a control over it — the editor's pills and
+  circles — is onSurface on controlSurfaceOf the fill", and the swatch
+  test's name is B198's (B197's blank line before it kept). The other
+  three shared files merged clean
+fold_in_1 (fake answers ResolveCaret as the core does):  done. The
+  colour test's fake now hands out a new token per HoldCaret and
+  answers ResolveCaret with CaretAt at the held position for the
+  newest token, NoSuchAnchor for an older one (T083's rule)
+fold_in_2 (the lock as a trap):  done. mobile/doc/slices/core/core.md,
+  "A tap in an editor field locks it under a fake that answers Done",
+  binding fake_core_client.dart, core_editor.dart and
+  open_note_editor.dart. Checked against the code: Done to Edit or
+  ResolveCaret locks; Done to HoldCaret is only logged
+  (open_note_editor.dart _holdInTrouble), and the page says so.
+  `cairn context mobile/test/support/fake_core_client.dart` lists it
+3.44:1 in editor.md:  measured at the tip with a throwaway test
+  (deleted, the contrast test's own formula, AppTheme.dark):
+  onSurfaceVariant over controlSurfaceOf(Fog dark) is 3.45:1,
+  onSurface 4.54:1. editor.md and the commit body now say 3.45
+gate at b7895fdc:  format 267 files 0 changed; analyze No issues
+  found; test +2387, all passed (6 of them this task's; main alone
+  was not run);
+  cairn arch check: no findings
+frames:  stay as drawn at 05c09371; the change to the widgets is the
+  same after the rebase
+```
