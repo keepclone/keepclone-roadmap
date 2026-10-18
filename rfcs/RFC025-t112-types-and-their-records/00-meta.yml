@@ -30,6 +30,7 @@ related:
   - ADR-0039
   - ADR-0015
   - ADR-0033
+  - ADR-0040
   - T109
 options:
   - key: a
@@ -68,7 +69,27 @@ options:
     costs: >-
       The one field a shell sends as text stays unchecked by the
       compiler, which is the kind of gap the task exists to close.
-recommendation: a
+  - key: d
+    summary: >-
+      Build the types and revise the records the change makes false, in
+      the same pass: ADR-0039 (the model block shows the typed note, one
+      rule per field, a broken pulled note is held), ADR-0015 (built_note
+      loses the rank sentence) and ADR-0040 (its body names the copy's
+      register forked_from, renamed copy_of). ADR-0033 stays as written:
+      its rejected alternative fails a parse, which T112's colour type
+      does not, so the entry is still true. The messages do not change,
+      so the shell keeps the #RRGGBB check it has and the core's type
+      reads an unreadable value as a kind of its own.
+    gains: >-
+      Every record says what the code does, and no record is revised
+      for a transition. The rename the maintainer settled is made, with
+      every page that names the old register (the engineering review
+      lists them).
+    costs: >-
+      Three ADR revisions in a todo task; the maintainer reads them at
+      the accept. The colour check lives in the shell and in the core,
+      as today.
+recommendation: d
 reviewers:
   - perspective: engineering
     kind: agent
@@ -77,6 +98,10 @@ reviewers:
     date: 2026-10-18
     comment: |
       Option a is right to revise the records in the task, but the RFC does not say where the #RRGGBB check lives once the core has Colour: if the shell still gets the raw string (messages unchanged, V7 stores any string), no core reader uses Hex vs Unreadable, the check lives twice, and ADR-0033's 'plus ceremony' still holds, so ADR-0033 should not change; if the core hands the shell nothing for an unreadable value, the rule moves to the core (P001) and ADR-0033 gains a real target, worded as the target and not as 'no longer costs'. Either way the rename also reaches ADR-0040's body (line 232 names forked_from), a fourth record.
+  - perspective: engineering
+    kind: agent
+    role: optional
+    verdict: pending
   - perspective: maintainer
     kind: human
     role: required

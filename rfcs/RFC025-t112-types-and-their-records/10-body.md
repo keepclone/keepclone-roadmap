@@ -35,6 +35,14 @@ bytes) is a sibling and is not taken.
 
 # Discussion
 
+After the first engineering review: ADR-0033's rejected alternative
+fails a parse at the data boundary; T112's colour type keeps the raw
+string and reads an unreadable value as a kind of its own, so the
+entry stays true as written and needs no revision. The rename reaches
+ADR-0040 as well (its body names forked_from) and five pages the plan
+did not list. Option d records this: revise ADR-0039, ADR-0015 and
+ADR-0040, leave ADR-0033. The lead recommends d over a.
+
 The criterion that decides it: may a todo task revise three decision
 records in the same pass (a), or must the records wait for a doc task
 (b) or stay by narrowing the work (c). The lead recommends a: the
