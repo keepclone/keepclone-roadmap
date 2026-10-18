@@ -15,7 +15,7 @@ there, as the pills do; Default keeps its inks. A ticked row keeps its
 Closes T108
 ```
 
-Committed as `cf362516` on `fix/T108-contrast-of-checked-items-on-colour`
+Committed as `f27ca811` on `fix/T108-contrast-of-checked-items-on-colour`
 in the executor's worktree, cut from `89a03e26`. Steps the lead's brief took
 over: `roady task start` and `roady task review` (no status command was
 run here), the store's commit, and filing V8's task (the title and

@@ -105,3 +105,4 @@ after:  colour test +41, contrast test +13, all passed
   bound in light. Not a quiet reader; which ink a text button takes on
   a coloured note is a look choice, so not folded in.
 - 2026-10-18 lead: review round 1, exit accept, 0 blocking findings, 4 nits; no RFC; the reviewer ran every probe. The lead fixed two nits in agent1 and amended the tip to cf362516: editor.md no longer names who decided the ticked grey and gives the ticked box's ratio beside the words'; the colour test's file doc had a broken line. The two other nits (the text claim over the eleven cannot fail alone; the ticked box falls under 3:1 under the decided dim) stay noted. The same reviewer re-checks the amended diff before the accept.
+- 2026-10-18 lead: re-check round 2, exit back, 2 findings in the lead's own edit (a 95-character line; 3.16:1 given the wrong place). Fixed and amended to f27ca811; the same reviewer re-checks.
