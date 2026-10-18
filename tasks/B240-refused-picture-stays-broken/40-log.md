@@ -122,3 +122,4 @@ no findings; `refused_picture_write.rs` 20 of 20 runs pass.
    has no test: no read shows it.
 5. `document.md:1638` wrapped, with the rest of that paragraph rewrapped
    to 80 characters.
+- 2026-10-19 lead: re-check round 2 at b7fe18d6, exit accept, 0 findings; one nit (a short rewrapped line at application-api.md:1363). Noticed by the reviewer, not this task's: keepclone-sync's a_refused_connection_is_one_never_made got a 201 once when another process answered on the freed port; it passed on rerun. Accepted by the lead.
