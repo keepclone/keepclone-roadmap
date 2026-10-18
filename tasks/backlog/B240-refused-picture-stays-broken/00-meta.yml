@@ -16,11 +16,11 @@ components:
 depends_on: []
 impact: 5
 confidence: 7
-ease: 6
-ICE: 210
+ease: 5
+ICE: 175
 evidence_confidence: 7
 consistency: 5
 created: 2026-10-18
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  Grounded in the code at 08e5928e, not reproduced. The fix's shape (roll back the session on any refused write, or only the picture writes undo their own change) is open and moves D045's trap and B156's lock premise; the maintainer's choice there raises it.
+  Grounded in the code at dd3a1423, not yet reproduced (the plan's first step). The shape (put the session back for the picture writes only), the empty undo stack after such a refusal and KeepCopyContent left out are defaults under a lead, open to veto in 30-plan.md; the maintainer's reading of that table raises it.
