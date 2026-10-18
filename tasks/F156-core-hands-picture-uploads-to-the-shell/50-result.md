@@ -2,11 +2,11 @@
 
 ## Commit
 
-Branch `feat/F156-core-hands-picture-uploads-to-the-shell`, cut from
-`04eee9fc` (main), two commits, committed under the lead's permission:
+Branch `feat/F156-core-hands-picture-uploads-to-the-shell`, on main
+`b7fe18d6`, two commits, committed under the lead's permission:
 
 ```text
-afbc29a1 feat(sync): let the core hand a picture upload to the shell and read its answer
+52cfde7a feat(sync): let the core hand a picture upload to the shell and read its answer
 
 The core sent every picture upload through its own HTTP client, so a
 shell that can keep an upload going after the app is left had nothing
@@ -18,7 +18,7 @@ stay the core's; the app stays on the core's own mover.
 
 Closes F156
 
-d115de0d doc(sync): say who carries a picture's upload and what the core keeps
+4574eefc doc(sync): say who carries a picture's upload and what the core keeps
 ```
 
 The lead took over: `roady task start` and `roady task review` (none
@@ -69,9 +69,16 @@ shell's mover:
 - `keepclone-core/src/application/orders.rs`: the hand-out points
   (`TransferPass`, the attaching `Edit`, `UploadsHeld`), file copies
   written as `<address>.partial` and renamed, the report's sweep, each
-  answer with the transfer slot written as a one-upload pass would end it
-  (V12), the cancels (removal, 507, 401, 426, let_go, closed-phase Start
-  and SignOut).
+  answer with the transfer slot written as a one-upload pass would end it,
+  the cancels (removal, 507, 401, 426, let_go, closed-phase Start and
+  SignOut).
+- The transfer slot (V12, as corrected in review round 1): a failing
+  answer, and a file copy that cannot be written, is kept against its
+  picture (`SyncState::upload_failures`); any clean ending — a pass's
+  `Completed`, another order's 201 — writes the latest such failure whose
+  picture is still owed instead (`write_transfer_beside_uploads`), and a
+  picture owed no more has its failure forgotten, so the next clean
+  ending clears it, as the core's own next pass would.
 - `messages.rs`: `UploadMover`, `UploadOrder` (token as `SecretString`,
   V8), `OrderHeader`, `OrderBounds`, `HeldUpload`, `UploadAnswer`,
   `CancelledUploads`; `Command::UploadsHeld`, `Command::UploadAnswered`;
@@ -81,8 +88,9 @@ shell's mover:
 - The app stays on the core's own mover (`core_bindings.dart` passes
   `UploadMover.core()`; `CoreBindings` unchanged).
 
-Where to look first: `application/orders.rs` `answer_order` (the parity
-rule), `application/transfer.rs` `ended` (V12), and
+Where to look first: `application/orders.rs` `answer_order` and
+`write_transfer_beside_uploads` (the parity rule and the slot),
+`application/sync.rs`'s upload failures, and
 `tests/application_orders.rs`'s parity table.
 
 ## Acceptance Criteria
@@ -102,6 +110,23 @@ rule), `application/transfer.rs` `ended` (V12), and
    the other device's picture arrives in the pass while an order is out,
    and the server sees no new PUT; red when a pass plans uploads under
    the shell's mover (2 PUTs).
+   `an_answer_while_a_pass_waits_keeps_its_failure_and_is_not_the_pass_s`:
+   a pass parked on a download, an order answered 302 and another 201
+   meanwhile, then the download answered: the pass counts no upload and
+   does not clear the redirect's failure; once the redirected picture is
+   taken off its note, the next pass clears it. Red with the clean-ending
+   rule off ("the pass cleared the redirect"), with the forgetting off
+   ("the failure outlived its picture"), and when `order_answer` writes
+   into the pass's `transfer_moved` ("the order's 201 joined the pass's
+   count": 1).
+   `an_answer_s_body_is_read_to_64_kib_and_no_further` (V14): a 413 whose
+   code ends at 64 KiB marks the picture, one whose code starts there
+   reads as a proxy's; red with the cap times 1024.
+   **V13:** `a_copy_that_cannot_be_written_leaves_the_picture_owed_and_says_so`
+   (the report) and `a_copy_that_cannot_be_written_stays_a_failure_through_the_passes`
+   (attach, then two passes: the failure stays and the passes add no log
+   line); red with the clean-ending rule off ("the pass cleared the
+   failure").
 2. **Start and the report.** `the_report_keeps_what_is_held_takes_its_answers_and_cancels_the_rest`
    (held and owed stays out, a kept 201 is taken and the note reads
    Delivered, a held order for a picture already stored is cancelled
@@ -139,11 +164,12 @@ rule), `application/transfer.rs` `ended` (V12), and
    `authorization` reveals `Bearer device-token`, and the `Debug` of the
    attach's events does not contain it.
 5. **Core's own mover unchanged; live tests.** `cd core && cargo test
-   --no-fail-fast`: 2107 passed, 0 failed, 64 ignored; before the new tests
-   the same tree ran 2082 passed, 0 failed, 64 ignored, so every existing
-   test, `application_transfer.rs`'s B167 kept-upload tests among them,
-   passes unchanged; the 25 new are 20 in `application_orders.rs` and 5 in
-   `session.rs`. `an_attach_makes_a_transfer_due_now_under_the_cores_own_mover`
+   --no-fail-fast` on `894df817` plus this branch: 2117 passed, 0 failed,
+   64 ignored. Before review round 1, on `04eee9fc`, it ran 2107; before the
+   new tests, 2082, all existing ones passing unchanged,
+   `application_transfer.rs`'s B167 kept-upload tests among them. The new
+   are 23 in `application_orders.rs`, 5 in `session.rs` and 1 in
+   `keepclone-flutter`'s `vocabulary_stubs.rs`. `an_attach_makes_a_transfer_due_now_under_the_cores_own_mover`
    (red with the line removed: due at last + 5000). Live tests on stack
    `keepclone-f156` (ports 8156/9156, maintenance every 2 s, removed after
    with its image): live_account 6/6, live_attachments 4/4, live_session
@@ -154,7 +180,9 @@ rule), `application/transfer.rs` `ended` (V12), and
    `04eee9fc`** against the same stack: it predates this branch. Reported
    to the lead to file. (A first run without the maintenance variable also
    failed the collected-purge test; it passes with it, as `doc/toolbox.md`
-   says.)
+   says.) The live run was on `04eee9fc`; the rebase onto `894df817`
+   merged without conflict and B239's files do not overlap this change,
+   so it was not repeated.
 6. **ADRs and pages.** ADR-0014 and ADR-0038 revised (above);
    `core/doc/architecture/attachments.md` (new section "Two movers" with two
    traps), `sync.md` (an order's bounds; a mover follows no redirect),
@@ -162,7 +190,10 @@ rule), `application/transfer.rs` `ended` (V12), and
    paragraph, `Session::moving_uploads`, Start), `bindings.md` (start's
    mover; trap "A struct carrying a SecretString crosses as a handle unless
    an override says not"). `cairn adr check`: no findings.
-7. **Bindings, core gate, mobile gate.** Regenerated with
+7. **Bindings, core gate, mobile gate.**
+   `every_struct_carrying_a_secret_has_a_stub_beside_the_binding` in
+   `vocabulary_stubs.rs` requires the `UploadOrder` struct stub; red with
+   it removed (names `["UploadOrder"]`). Regenerated with
    `flutter_rust_bridge_codegen generate` and committed; a second run left
    the md5 of `frb_generated.rs` and every file under `lib/src/rust`
    identical (0 lines changed; `git status` clean). Collision check (the
@@ -187,11 +218,16 @@ core/crates/keepclone-core/src/application.rs: moving_uploads, dispatch
   of the two commands, the attach's hand-out or due-now, Start forgets
   what is out
 core/crates/keepclone-core/src/application/transfer.rs: hand-out before
-  a pass; V12 in ended; orders in stop_upload_of_removed_picture
+  a pass; ended writes beside the upload failures; orders in
+  stop_upload_of_removed_picture
+core/crates/keepclone-sync/src/orders.rs owed_among: what of a set is
+  still owed, out or not
 core/crates/keepclone-core/src/application/session.rs: the mover,
   closed-phase cancel on Start and SignOut, let_go's cancel, the 401 watch
 core/crates/keepclone-core/src/application/sync.rs, status.rs: Uploading
-  while an order is out
+  while an order is out; the upload failures kept per picture
+core/bindings/flutter/tests/vocabulary_stubs.rs: a struct carrying a
+  secret needs a stub
 core/crates/keepclone-core/src/account.rs: AccountError::FileCopy
 core/crates/keepclone-core/src/account/attachments.rs: forwarding
 core/bindings/flutter/src/api.rs, actor.rs: start's mover, passed to the
@@ -205,7 +241,7 @@ core/crates/keepclone-sync/tests/support/fake_server.rs: UploadFault::
   Answered and ::NotConnected; uploads() records every blob PUT whole
 core/crates/keepclone-core/tests/support/fake_mover.rs (new): the
   hand-written mover and a copies directory guard
-core/crates/keepclone-core/tests/application_orders.rs (new): 20 tests
+core/crates/keepclone-core/tests/application_orders.rs (new): 23 tests
 core/crates/keepclone-core/tests/session.rs: 5 tests
 docs and ADRs: as listed above
 ```
@@ -215,9 +251,15 @@ docs and ADRs: as listed above
 ```text
 cd core && cargo fmt --check                                  clean
 cd core && cargo clippy --all-targets -- -D warnings          clean
-cd core && cargo test --no-fail-fast                          2107 passed, 0 failed, 64 ignored
-  application_orders, 20 runs                                 20 x 20 passed
-  session order tests (5), 20 runs                            20 x 5 passed
+(after the rebase onto b7fe18d6; generator run: 0 lines changed)
+cd core && cargo fmt --check, cargo clippy --all-targets      clean
+cd core && cargo test --no-fail-fast                          2134 passed, 0 failed, 64 ignored
+  application_orders, 5 runs                                  5 x 23 passed
+cairn arch check, cairn adr check                             no findings
+(review round 1, on 894df817)
+cd core && cargo test --no-fail-fast                          2117 passed, 0 failed, 64 ignored
+  application_orders, 20 runs                                 20 x 23 passed
+  session order tests (5), 20 runs (round 0)                  20 x 5 passed
 cd mobile/packages/keepclone_core && flutter_rust_bridge_codegen generate   then md5 before/after a second run: identical
   ... | grep 'randomly pick one' | perl ...                    printed nothing
 cd core && cargo build -p keepclone-flutter                   ok
@@ -231,7 +273,7 @@ cd mobile && fvm dart format .                                0 changed
 cd mobile && fvm flutter analyze                              no issues
 cd mobile && fvm flutter test                                 2439 passed
 cd core && cargo build --release -p keepclone-flutter --lib --examples, then
-cd mobile && fvm flutter test tool/measure                    6 passed
+cd mobile && fvm flutter test tool/measure                    6 passed (round 0; not rerun in round 1)
 grep -rn "^import 'package:keepclone_core" mobile/lib | wc -l               1
 grep -rn "^import 'package:keepclone_core" mobile/test mobile/tool | wc -l  0
 cairn arch check                                              no findings
@@ -259,7 +301,20 @@ batch B (copy written in place; no slot write on an answer; reported from
 batch C (removal cancel off; 507 cancel off; let_go's cancel off;
   closed-phase Start cancel off): the two removal tests, the 507 test,
   and four session tests
+round 1 (clean-ending rule off): the slot test, both copy-failure-through-
+  passes and pass-waits tests; (forgetting off): the pass-waits test's last
+  assertion; (order_answer into transfer_moved): the pass-waits test's
+  count; (cap times 1024): the 64 KiB test; (UploadOrder stub removed):
+  the struct stub guard
 ```
+
+Review round 1, folded in (one line each):
+
+- Fixed: a copy refused while handing out stays the status through the passes that follow (V13).
+- Fixed: an answer landing while a pass waits keeps its failure past that pass (parity).
+- Pinned: `record_upload`'s separate list, by the pass-waits test's upload count.
+- Tested: the 64 KiB cap (V14).
+- Guarded: a struct carrying a `SecretString` needs a stub (`vocabulary_stubs.rs`).
 
 ## Documentation
 
@@ -272,7 +327,8 @@ Left alone: ADR-0021, ADR-0042, ADR-0044, ADR-0008, `doc/security.md`
 ## Follow-up
 
 - `a_label_deleted_for_good_leaves_no_copy_of_its_name`
-  (`live_convergence.rs:497`) fails on main `04eee9fc` against a fresh
+  (`live_convergence.rs:497`) fails on main `04eee9fc` (and, the lead
+  found, `894df817`) against a fresh
   stack: the offline device's exit flush answers `Completed` where the
   test expects `Unreachable`. For the lead to file.
 - F157 builds on: `start(..., UploadMover.shell(directory: ...))`,
