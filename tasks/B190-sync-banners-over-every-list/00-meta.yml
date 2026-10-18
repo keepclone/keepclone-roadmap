@@ -1,6 +1,6 @@
 id: B190
 title: "Show the sync banners when a view is empty, not only over its notes"
-status: ready
+status: in-progress
 epic: E14
 milestone: v2.1
 abstract: >-
