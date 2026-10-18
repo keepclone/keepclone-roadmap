@@ -1,0 +1,17 @@
+id: T119
+title: "Check a label's purge in the same transaction that puts it on a note"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-10-18
+ai_confidence:
+ai_confidence_reason:
