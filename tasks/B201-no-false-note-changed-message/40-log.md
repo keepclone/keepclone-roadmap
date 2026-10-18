@@ -120,3 +120,4 @@ Findings:
    cd8aa6e1:mobile/test/notes/editor/open_note_editor_test.dart`,
    3278-3282) the comment sits directly on `final class _Core`. Move the
    two helpers above `_Core`'s comment.
+- 2026-10-18 lead: review round 1 at 403dc00c, exit back, 1 finding (two helpers placed between a doc comment and its class), reviewer ran its own probes. Executor fixes it for round 2.
