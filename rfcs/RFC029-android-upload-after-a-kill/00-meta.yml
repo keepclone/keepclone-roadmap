@@ -54,7 +54,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-18
+    comment: |
+      a keeps what is owed in the core alone: a kill loses no picture, which goes again at the next open on a host-tested path. b can be added later in the shell without undoing a. b as written stores a second token copy (ADR-0008 revised), which RFC011 d avoids by reading the keychain. Under a, the job must end at once if the platform starts it again after a kill with an empty queue.
   - perspective: maintainer
     kind: human
     role: required
