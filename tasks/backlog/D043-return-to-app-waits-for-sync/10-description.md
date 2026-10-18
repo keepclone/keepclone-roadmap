@@ -10,43 +10,64 @@ return to the front changes with it.
 # Context
 
 Found in `F144`'s execution (its `50-result.md`, findings not folded
-in), 2026-09-27; the wording predates `F144`.
+in), 2026-09-27. `F144` is done; the wording outlived it.
+
+What the code does, at `main` `488d77c4`:
 
 ```yaml
-at 5bd312a6:
-  mobile/doc/architecture/sync.md:44-48  "`pass_in_flight`, which only
-    *Sync now* reads (below)"
-  mobile/doc/architecture/sync.md:175-186  "Sync now resolves on the
-    schedule, not on the event": passNow's wait, described for the
-    button alone
-  mobile/lib/sync/sync_running.dart:127-142  _moved: on foreground,
-    await _clock.passNow()
-  mobile/lib/sync/sync_clock.dart:146-160, 204  passNow and the
-    passInFlight read that completes it
-on feat/F144-sync-now-reads-storage-while-full:
-  mobile/doc/architecture/sync.md:61  the same sentence
-  mobile/lib/sync/sync_clock.dart:147  passNow => _askedFor(syncPass)
+mobile/lib/sync/sync_clock.dart:
+  passNow:   "=> _askedFor(core.syncPass)"   # the return to the front
+  syncNow:   "=> _askedFor(core.syncNow)"    # the Sync now button
+  _askedFor: one wait for both; after the command lands, if the last
+             schedule read said passInFlight, it parks a Completer in
+             _waitingForThePass
+  _armOnce:  stores schedule.passInFlight; on the first read that says
+             false, runs afterWorking and releases every waiter
+mobile/lib/sync/sync_running.dart:
+  _moved:    on LifecycleEvent.foreground, "await _clock.passNow()";
+             nothing follows the await but a catch
 ```
 
-`F144` reshapes `passNow` and edits the same page, so this lands after
-it and describes what `F144` leaves.
+What the docs say:
+
+```yaml
+mobile/doc/architecture/sync.md:
+  "## The core owns the rule and the shell owns the timer", lines 68-71:
+    "`pass_in_flight`, which only *Sync now* reads (below)"   # wrong
+  "## The schedule is instants, not a period", lines 216-230:
+    "**_Sync now_ resolves on the schedule, not on the event.**"
+    names passNow only in an aside; the wait reads as the button's
+core/doc/architecture/application-api.md, Schedule section, 1523-1526:
+    "`pass_in_flight` is there for the one caller that waits: a
+    "Sync now" coalesced into a running record pass"          # wrong
+```
+
+Decided (open to veto in `30-plan.md`): the code is right and the docs
+are wrong. Waiting on the flag for the return to the front costs
+nothing — no caller acts on its end — so the shared wait stays and the
+docs name it.
 
 # Goal
 
-The page names every reader of `pass_in_flight`.
+Every page that names the readers of `pass_in_flight` names both: the
+return to the front and *Sync now*.
 
 # Acceptance Criteria
 
 - `mobile/doc/architecture/sync.md` no longer says only *Sync now*
-  reads `pass_in_flight`; it says the return to the front waits on it
-  through `passNow` too, and the "resolves on the schedule" paragraph
-  does not read as the button's alone.
-- No code changes.
+  reads `pass_in_flight`.
+- Its "resolves on the schedule" paragraph says the return to the
+  front and *Sync now* wait the same way, and what stays *Sync now*'s
+  alone (the storage read, the spinner, the snackbar) still reads as
+  the button's.
+- `core/doc/architecture/application-api.md` no longer says one caller
+  waits on `pass_in_flight`.
+- No code changes, comments included.
 
 # Evidence
 
 - `F144`'s `50-result.md`, findings not folded in, 2026-09-27
-- `mobile/doc/architecture/sync.md:44-48, 175-186`,
-  `mobile/lib/sync/sync_running.dart:127-142`,
-  `mobile/lib/sync/sync_clock.dart:146-160, 204` at `5bd312a6`
-- Depends on `F144`: it edits the same page and `passNow`
+- At `488d77c4`: `mobile/doc/architecture/sync.md:68-71, 216-230`,
+  `core/doc/architecture/application-api.md:1523-1526`,
+  `mobile/lib/sync/sync_clock.dart:147-183, 210-231`,
+  `mobile/lib/sync/sync_running.dart:129-144`
