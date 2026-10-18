@@ -82,6 +82,11 @@ reviewers:
   - perspective: maintainer
     kind: human
     role: required
-    verdict: pending
+    verdict: accept
+    option: c
+    date: 2026-10-18
+    comment: |
+      c it is. Every platform needs the core to start without a screen (iOS relaunches the app to deliver an upload's answer), so the Flutter engine route is the shared shape. A token copy in a private file does not meet ADR-0008. F155 is split, with a's in-memory queue as the first Android part and the restart as its own part.
+    recorded_by: maintainer
 answer:
 becomes_artifact: []
