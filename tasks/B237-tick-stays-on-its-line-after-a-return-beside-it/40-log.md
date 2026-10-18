@@ -98,3 +98,4 @@ after).
 
 `tests/a_line_attribute_stays_on_its_line.rs`: 20 runs in a row, 4
 passed each time. Peer ids are fixed per order.
+- 2026-10-18 lead: review round 1, exit back, 1 finding (document.md's cost table at :257-261 says 2,000 lines got faster; the reviewer's quieter runs show about one newline_keys pass more, slightly over); no RFC; the reviewer ran every probe. The reviewer also notes criterion 2's test is green on the base (a guard, not evidence) and criterion 4 is weakened at the bound. The executor fixes the table and the result's criterion 4, and rebases onto f27ca811 (T108, mobile only).
