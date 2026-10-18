@@ -46,3 +46,17 @@ noticed:
   - no test pins the mark's place in the strip or its semanticLabel; both are unchanged in the diff
 ```
 - 2026-10-18 lead: review round 1 at 11fddb4e, exit accept, 0 findings, reviewer ran its own probes. Rebased onto 24386b0e with two text conflicts in note_palette_contrast_test.dart (the file doc and the swatch test name, B198's readers beside B199's), resolved by the lead keeping both: tip 08e5928e; fvm dart format (0 changed), fvm flutter analyze (clean), fvm flutter test (2393 passed) and cairn arch check rerun by the lead. The resolution goes to the reviewer for a re-check before the accept.
+
+## Review round 2
+
+- 2026-10-18 reviewer: tip `08e5928e`, rebased by the lead onto `24386b0e` (B198 landed). Checked only the conflict resolution in `note_palette_contrast_test.dart`. Exit: **accept**.
+
+```yaml
+checked:
+  diff 24386b0e 08e5928e, contrast test: two hunks only
+    file doc 76-81: B198's "the editor's pills and circles" kept; broken picture's glyph and the card's play mark both named; reads as one text
+    test name 97-99: "the editor's pill and circle icons, a broken picture's glyph and a card's play mark over every swatch clear 4.5:1"; no reader lost
+  diffstat 24386b0e..08e5928e: the same five files as round 1
+  fvm flutter test test/notes/colour/note_palette_contrast_test.dart: +13, all passed
+findings: []
+```
