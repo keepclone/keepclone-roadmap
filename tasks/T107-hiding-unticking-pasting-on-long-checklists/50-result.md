@@ -168,3 +168,5 @@ operations list under "Checkboxes" stays true and was left alone.
   operation makes many text writes (a hide that moves most lines; the
   commit of a many-line paste): filed as T120, milestone none.
 - B237 stays open for Untick all, a single untick and the paste.
+
+Tip after the rebase onto 56613377: 4f69110b (the same three commits; core suites and cairn arch check rerun green by the lead).
