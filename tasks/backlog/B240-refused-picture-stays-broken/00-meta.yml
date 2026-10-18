@@ -1,17 +1,26 @@
 id: B240
-title: "Keep a picture the app said did not go on off the note"
+title: "Stop a picture the app said did not go on from appearing on the note, broken, on every device"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
+epic: E11
+milestone: v2.1
+abstract: >-
+  When the phone cannot store a picture just added to a note (a full disk, for
+  example), the editor says it did not go on, yet seconds later the note carries
+  it anyway as a picture nobody can load, on this phone and every other device.
+  A person told their holiday photo failed finds a broken tile on that note
+  everywhere, with no copy of the bytes in the app to repair it. Removing a
+  picture under the same fault leaves it stored on the device and the server for
+  good.
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 7
+ease: 6
+ICE: 210
+evidence_confidence: 7
+consistency: 5
 created: 2026-10-18
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the code at 08e5928e, not reproduced. The fix's shape (roll back the session on any refused write, or only the picture writes undo their own change) is open and moves D045's trap and B156's lock premise; the maintainer's choice there raises it.
