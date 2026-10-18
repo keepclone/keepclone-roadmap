@@ -2,93 +2,99 @@
 
 # Abstract
 
-Two phones sync at nearly the same moment: one renamed "errands" to
-"chores", the other moved a label to "Deleted labels". If the first
-phone's push of its change is refused because the other phone's landed
-first, its rename can be dropped for good when it retries: both phones
-show "errands" and nothing says the typed name is gone. A change the
-person made disappears without a trace; it exists today for a rename
-and, since B235, also for a trash and a restore.
+Two phones sync at nearly the same moment. One renamed "errands" to
+"chores"; the other changed any label in a way that cuts the labels
+record (a rename, a trash, a restore, a delete for good). If the first
+phone's push is refused because the other phone's landed first, the
+rename is dropped for good when it retries: both phones show "errands",
+and nothing says the typed name is gone. The same happens to a trash, a
+restore, a delete for good (the deleted label comes back) and a device
+rename. In Google Keep a label renamed on one phone is never lost
+because another phone did something to the labels.
 
 # Context
 
 Found in the review of B235 (its `40-log.md`, "Review round 1",
 signal). B235's plan named it as a Risk and said to file it rather than
-widen that task. **Not probed**: everything below is read from the code
-and the docs.
+widen that task. Prepared from the code at `main` `dd3a1423`; **not
+probed**: the first step of the plan is the probe.
 
-The mechanism, as the reviewer understands it:
+The mechanism, checked against the code:
 
 ```yaml
-1. Phone A writes a cutting change (rename, trash, restore, purge) and
-   its record owes a cut (cut_due).
-2. A's pass pulls, then seals: the seal exports a shallow snapshot at
-   the record's own frontier and replaces A's local document by it
-   (core/doc/architecture/sync.md, "A write that cuts its record's
-   history"). A's change now sits at or below the record's root.
-3. Phone B pushed its own cut between A's pull and A's push, so the
-   server refuses A's checkpoint (pulled_through_seq_behind_checkpoint).
-4. A's retry pulls to drain (push.rs retry_behind_checkpoint,
-   reseal_after_pull). B's cut has another root, so the import answers
-   BehindCut and A rebuilds on B's cut (rebuild.rs).
-5. The rebuild replays only the keys changed beyond the shared version,
-   clamped up to A's own root (map_record.rs shared_version,
-   keys_beyond). A's change is below that root, so it is not among the
-   replayed keys, and Labels::replay
-   (keepclone-document/src/account/labels.rs) never writes it back.
-6. A ends on B's cut alone; A's change is gone on both phones.
+1. Phone A writes a cutting change; its record owes a cut (cut_due).
+2. A's pass pulls, then seals. The seal exports a shallow snapshot at
+   the record's own frontier and stores those bytes as A's document in
+   the same transaction (seal.rs Sealer::seal_as, cut_of). From here A
+   holds its change only in the state at the record's root.
+3. Phone B's cut reaches the server first: between A's pull and A's
+   push, or later, when A's push never reached the server.
+4. The server refuses A's checkpoint (pulled_through_seq_behind_checkpoint).
+   A's retry pulls (push.rs answered_by_pulling); or A's next pass pulls.
+5. B's cut has another root, so the import answers BehindCut and A
+   rebuilds on it (apply.rs, rebuild.rs on_cut). The rebuild drops A's
+   queued cut row (forget_rows_of).
+6. The rebuild replays only the keys changed beyond the newest version A
+   shares with the cut, clamped up to A's own root (map_record.rs
+   shared_version, keys_beyond). A's change is at or below that root, so
+   it is not replayed, and Labels::replay never writes it back.
+7. A ends on B's cut alone; A's change is gone on both phones.
 ```
 
 ```yaml
 known:
-  - the path exists today for a rename, a purge and a device rename
-    (every write that cuts)
-  - B235 makes a label's trash, its restore and a create that brings a
-    trashed label back cut too, so they now take the same path
-  - B235's race tests did not hit it in 39 runs: the fake server answers
-    one pass at a time, so no push lands between another's pull and push
-assumed:
-  - step 4: that the retry's pull reaches the rebuild with the document
-    already replaced by A's own cut, not the document from before the
-    seal
-open_questions:
-  - is it reachable as read, and where exactly is the change lost?
-  - the fix: keep the pre-seal document until the cut is acknowledged,
-    or replay from the outbox row's change, or something else
-  - sync.md, "A row an account record cannot reach back to is let go":
-    "a device that pushed an edit concurrent with a cut and never syncs
-    again has nobody to replay it" is the accepted cost; is this path
-    the same cost or a different one?
+  - every write that cuts takes this path: a label's rename, trash,
+    restore, a create that brings it back, a delete for good, a device
+    rename; and every cut the engine owes on its own (a rebuild that
+    wrote, a row let go, an adopted record)
+  - B's change need not touch the same label: any cut of the record
+    rebuilds A, and A's change is replayed from changes, never from
+    comparing states
+  - the outbox row cannot help: it holds the same cut, nothing more
+  - B235's race tests did not hit it in 39 runs: the two-device tests
+    answer one pass at a time, so no push lands between another's pull
+    and push
+unknown:
+  - whether Loro keeps A's own last change above the cut's root (the
+    trap "A cut keeps every change a peer holds at the record's
+    frontier" keeps it in the bytes). If it does, step 6 replays it and
+    nothing is lost; the probe decides
 ```
 
-The probe an executor writes first: in `keepclone-sync`'s tests (or
-`application_label_race.rs`), two devices each make a cutting change of
-one label; device A pulls and seals; device B then syncs to the end;
-only then is A's push sent, so the server refuses it as behind B's
-checkpoint and A retries. Assert that A's change survives on both
-devices, in both peer orders. If the fake server cannot hold A's push
-until B has pushed, that hook is the first thing to add.
+Decided (open to veto, `30-plan.md`): the record keeps its document as
+it stood before a cut the server has not stored, and a rebuild reads
+that history; it goes when a cut of the record is stored. Until then a
+removed name stays in the device's database, as it stays on the server.
+This is not the cost ADR-0040 r13 accepts ("a device that pushed an
+edit concurrent with a cut and never syncs again"): A syncs, and loses
+its edit to its own cut.
 
 # Goal
 
-A label change made on one phone survives when that phone's cut is
-refused because another phone cut the record first, so both phones end
-on the outcome ADR-0018 "The labels record" gives for the two changes.
+A change made on one phone survives when that phone's cut is refused,
+or never arrives, because another phone cut the record first. Both
+phones end on the outcome ADR-0018 "The labels record" gives for the two
+changes, as they do when neither phone had sealed first.
 
 # Acceptance Criteria
 
-- A test drives the interleaving above (A pulls and seals, B cuts and
-  pushes, A's push is refused and retried) for a rename, a trash and a
-  restore on A, against a cutting change of the same label on B, in
-  both peer orders.
+- A test drives the interleaving (A pulls and seals, B cuts and pushes,
+  A's push is refused and retried) for a rename, a trash and a restore
+  on A against a cutting change of the same label on B, in both peer
+  orders, with either device as A.
 - In every case both phones end on the merge ADR-0018 "The labels
   record" gives: A's change is not lost.
-- A purge and a device rename on A survive the same interleaving, or
-  the task says why they cannot be lost this way.
-- If the path turns out unreachable, the result shows the probe and
+- A's change also survives when B's cut changed another label only.
+- A delete for good and a device rename on A survive the same
+  interleaving.
+- A's change survives when A's cut never reached the server and B's cut
+  is pulled by A's next pass.
+- Once the server has stored a cut, the device keeps no history from
+  before it: a name the cut removed is not in the device's database.
+- If the probe shows the path loses nothing, the probe stays as tests,
   the docs say why, and the task ends there.
 - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and
-  `cargo test` are clean.
+  `cargo test` are clean; the race file passes 20 runs.
 
 # Evidence
 
@@ -96,11 +102,14 @@ on the outcome ADR-0018 "The labels record" gives for the two changes.
   pulling another's already holds its change below the record's root"
 - B235 `40-log.md`, "Review round 1", the signal; `50-result.md`,
   Follow-up
-- `core/crates/keepclone-sync/src/push.rs` `retry_behind_checkpoint`
-- `core/crates/keepclone-sync/src/rebuild.rs`
+- `core/crates/keepclone-sync/src/seal.rs` `seal_as`, `cut_of`
+- `core/crates/keepclone-sync/src/push.rs` `answered_by_pulling`,
+  `retry_behind_checkpoint`
+- `core/crates/keepclone-sync/src/rebuild.rs` `on_cut`
 - `core/crates/keepclone-document/src/loro/map_record.rs`
   `shared_version`, `keys_beyond`
-- `core/crates/keepclone-document/src/account/labels.rs` `Labels::replay`
 - `core/doc/architecture/sync.md`, "A write that cuts its record's
   history" and "`pulled_through_seq_behind_checkpoint` is a retry, not a
   refusal"
+- `core/doc/architecture/document.md`, "A cut keeps every change a peer
+  holds at the record's frontier"

@@ -4,7 +4,7 @@ status: backlog
 epic: E08
 milestone: v2.1
 abstract: >-
-  Two phones sync at nearly the same moment: one renamed "errands" to "chores", the other moved a label to "Deleted labels". If the first phone's push of its change is refused because the other phone's landed first, its rename can be dropped for good when it retries: both phones show "errands" and nothing says the typed name is gone. A change the person made disappears without a trace; it exists today for a rename and, since B235, also for a trash and a restore.
+  Two phones sync at nearly the same moment: one renamed "errands" to "chores", the other changed any label in a way that cuts the labels record. If the first phone's push is refused because the other phone's landed first, the rename is dropped for good when it retries: both phones show "errands" and nothing says the typed name is gone. The same happens to a trash, a restore, a delete for good (the label comes back) and a device rename.
 components:
   - core
 depends_on:
@@ -16,6 +16,6 @@ ICE: 120
 evidence_confidence: 5
 consistency: 6
 created: 2026-10-18
-ai_confidence: 2
+ai_confidence: 4
 ai_confidence_reason: >-
-  Drawn from B235's Risk and a reading of the code, never probed: the fake server answers passes one at a time, so whether the path is reachable, and where the change is lost, is unshown. A probe that reproduces it, and a choice of fix, would raise it.
+  Grounded in the code at dd3a1423: where the change is lost and the fix (keep the history a cut dropped until the server stores the cut) are read, not probed. The defaults V1-V8 in 30-plan.md are open to veto. Whether Loro already keeps the device's own last change above its root is the plan's first step; both outcomes have criteria.
