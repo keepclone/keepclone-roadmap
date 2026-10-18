@@ -1,0 +1,1 @@
+- 2026-10-18 lead: prepared under a lead; ready, no signal. Executor in agent3 from 78e67c58, beside T107 (same two files, other places); whichever lands second rebases. V7 (the state-size page's wasm sentence) is for the maintainer to read at the accept.
