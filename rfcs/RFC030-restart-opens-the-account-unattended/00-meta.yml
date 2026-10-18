@@ -1,13 +1,82 @@
 id: RFC030
 title: "Whether the upload restart after a kill may open the account with nobody present"
-why:
-signals: []
+why: >-
+  RFC029 c says that after Android kills the app, the upload job starts
+  again, starts a Flutter engine with no screen, and "Dart starts the
+  core as usual", so the core orders every owed picture again. F158's
+  preparation found what "as usual" contains: the core's Open reads the
+  account's keys from the keyring with no person present, and on a
+  joined device Open also runs a full sync pass, so edits typed before
+  the kill go out in the background too. ADR-0021 r4 says an unattended
+  push needs the keys readable with nobody present, which rules out the
+  platform-enforced form of a biometric lock on the keyring, and that
+  the pair has to be decided together. RFC029 c implies that trade but
+  does not name it. The lead does not decide a written rule's scope.
+signals:
+  - rule-broken
+  - users-affected
 state: draft
-tasks: []
-blocks: []
-related: []
-options: []
-recommendation:
-reviewers: []
+tasks:
+  - F158
+blocks:
+  - F158
+related:
+  - RFC029
+  - ADR-0021
+  - ADR-0008
+  - ADR-0020
+options:
+  - key: a
+    summary: >-
+      The restart opens the account as the app does: the keys are read
+      from the keyring with nobody present, and Open's bootstrap pass
+      sends the edits waiting on the phone along with the pictures.
+      ADR-0021 records that the strong (platform-enforced) biometric lock
+      is given up for the restart; a weak lock (a screen in front of the
+      app) stays possible. F158's plan is written on this option.
+    gains: >-
+      No new core command; one start path for the app and the restart,
+      which is the shape iOS needs too. Edits typed before the kill
+      reach the other device sooner, as the person would expect from
+      Keep.
+    costs: >-
+      The keys are read with no person present, on a schedule Android
+      sets. A later platform-enforced biometric lock would make the
+      restart fail, and the picture would wait for the next open.
+      ADR-0021's "deferred" alternative is adopted for this one case.
+  - key: b
+    summary: >-
+      A new core command opens the account for the restart without
+      sending edits: it reads the keys, orders the owed pictures, and
+      runs no sync pass. A separate core task, before F158.
+    gains: >-
+      Only what RFC029 c named goes out in the background: the pictures.
+      Edits still go out at the next open, as ADR-0021 has it today.
+    costs: >-
+      The keys are read unattended all the same, so the biometric trade
+      is the same as a's. A second open path in the core to keep in
+      step with the first, and a task before F158.
+  - key: c
+    summary: >-
+      The restart does not open the account. After a kill the picture
+      waits for the next open; F158 is cancelled and RFC029 falls back
+      to the part of c that runs while the process lives.
+    gains: >-
+      No key is ever read with nobody present; ADR-0021 r4 stands as
+      written, and the strong biometric lock stays available.
+    costs: >-
+      Reverses RFC029 c, chosen for the picture to reach the server
+      whatever Android does to the process. A kill while away loses the
+      upload until the next open.
+recommendation: a
+reviewers:
+  - perspective: security
+    kind: agent
+    role: optional
+    verdict: pending
+  - perspective: maintainer
+    kind: human
+    role: required
+    verdict: pending
 answer:
 becomes_artifact: []
