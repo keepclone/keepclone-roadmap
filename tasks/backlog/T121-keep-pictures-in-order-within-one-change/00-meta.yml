@@ -1,17 +1,20 @@
 id: T121
 title: "Keep pictures in the order they were added when several are added in one change"
 status: backlog
-epic:
+epic: E02
 milestone:
-abstract:
-components: []
+abstract: >-
+  A note reads its pictures back in the order of their tags, and a tag ends in a counter that is not zero-padded, so inside one change the tenth add sorts before the second. No person sees it today, because every path that adds a picture commits each one on its own; a developer who adds several pictures in one change (an import, a batch attach) would get a note whose pictures come back shuffled, for example 20 pictures read as 8-17, 0, 18, 19, 1-7. Nothing would fail: the pictures are all there, only their order is wrong, on every device.
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 3
+confidence: 7
+ease: 8
+ICE: 168
+evidence_confidence: 9
+consistency: 8
 created: 2026-10-18
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  Grounded in the code and two probes, but one open question can change what is stored: pad the tag's counter, or sort by the tag's parsed parts and keep the stored tag. Settling it with the maintainer raises it to 4 or 5.
