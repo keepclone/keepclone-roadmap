@@ -15,7 +15,7 @@ why: >-
 signals:
   - direction
   - users-affected
-state: proposed
+state: accepted
 tasks:
   - F155
 blocks:
@@ -89,4 +89,23 @@ reviewers:
       c it is. Every platform needs the core to start without a screen (iOS relaunches the app to deliver an upload's answer), so the Flutter engine route is the shared shape. A token copy in a private file does not meet ADR-0008. F155 is split, with a's in-memory queue as the first Android part and the restart as its own part.
     recorded_by: maintainer
 answer:
-becomes_artifact: []
+  chosen: c
+  rationale: >-
+    The core's owed marks are the source of truth, so a kill loses no
+    picture; c restarts the upload without the app being opened, as
+    RFC011 d promised. After a kill Android starts the job again, the
+    job starts a Flutter engine with no screen, and the core started
+    there orders every owed picture again. The token stays where
+    ADR-0008 puts it, read through the plugin; a copy in a private file
+    would be readable from a file copy that also holds the database,
+    and moving it into the database does not help, since the database
+    key would live in secure storage as well. The start without a screen
+    is the shape iOS needs anyway, when the OS relaunches the app to
+    deliver an upload's answer. Under c the job must also end at once if
+    it is started again with nothing owed. F155 lands it in parts: the
+    core, the Android job with an in-memory queue (a's shape, nothing of
+    it thrown away), and the restart after a kill with the core handed
+    over when the screen opens.
+  date: 2026-10-18
+becomes_artifact:
+  - F155
