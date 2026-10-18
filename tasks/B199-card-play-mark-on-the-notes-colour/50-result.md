@@ -159,3 +159,5 @@ mark sits inside its one-rung rule).
 None filed. The contrast test's swatch test name is also renamed by
 B198 (in review); whichever lands second keeps both readers in the
 name.
+
+Tip after the rebase onto 24386b0e: 08e5928e (the same change; the two contrast-test text conflicts with B198 resolved keeping both readers; suites rerun green by the lead). The frames under artifacts-11fddb4e/ show this change.
