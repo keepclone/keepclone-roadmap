@@ -141,3 +141,4 @@ change moves `_Core`'s doc comment from above `_moved` to directly on
 reviewer's worktree, `open_note_editor_test.dart` gave 178 passed. The
 round-1 gate and probes still hold, since the lib, doc and screen test
 files are byte-equal to 403dc00c.
+- 2026-10-18 lead: round 2 at bf772074, exit accept, 0 findings; reviewer ran its own probes both rounds. Rebased without conflict onto dd3a1423; mobile suites and cairn arch check rerun by the lead.
