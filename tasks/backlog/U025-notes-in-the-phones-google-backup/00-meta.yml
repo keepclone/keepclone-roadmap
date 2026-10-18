@@ -1,17 +1,30 @@
 id: U025
 title: "Decide whether the phone's backup to Google may carry the person's readable notes"
 status: backlog
-epic:
+epic: E05
 milestone:
-abstract:
-components: []
+abstract: >-
+  The Android app sets no backup rule, so Android's own backup copies the
+  readable notes database and the app log to the person's Google account,
+  and nobody has decided whether that is wanted or said so in the security
+  doc
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 6
+confidence: 6
+ease: 8
+ICE: 288
+evidence_confidence: 8
+consistency: 6
+derives_from:
+  - ADR-0001
+  - ADR-0005
+  - ADR-0008
 created: 2026-10-18
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The manifest, the file paths and the database's plaintext were read in
+  the code and docs; Android's backup behaviour is from its documentation,
+  not seen on a device. The decision is the maintainer's and is open, which
+  caps this at 3.
