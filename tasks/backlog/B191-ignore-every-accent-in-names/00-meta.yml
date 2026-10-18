@@ -4,7 +4,7 @@ status: backlog
 epic: E11
 milestone: v2.1
 abstract: >-
-  The app ignores accents when it sorts notes by title, sorts labels and searches labels, but only for the common European accented letters; the old client also ignored Vietnamese letters, separately typed accent marks, ligatures and full-width letters. So "Hà Nội" sorts apart from "ha noi", "#ha noi" does not find the label "Hà Nội", and a name typed with a separate accent mark differs from the same name typed with a ready-made accented letter. The task chooses between widening the app's own table and adding a Unicode library, which is the maintainer's to accept.
+  The app ignores accents when it sorts notes by title, sorts labels and searches labels, but only for the common European accented letters; the old client also ignored Vietnamese letters, separately typed accent marks, ligatures and full-width letters. So "Hà Nội" sorts after every "z" instead of among the h's, "#ha noi" does not find the label "Hà Nội", and a name typed with a separate accent mark sorts and searches apart from the same name typed with a ready-made "é".
 components:
   - core
 depends_on:
@@ -13,9 +13,9 @@ impact: 3
 confidence: 7
 ease: 6
 ICE: 126
-evidence_confidence: 8
+evidence_confidence: 9
 consistency: 7
 created: 2026-09-27
-ai_confidence: 2
+ai_confidence: 4
 ai_confidence_reason: >-
-  Drafted from B084's preparation (its V2 and the diacritic comparison), with fold_name and its callers read at 5bd312a6; the old client's table was read in B084's preparation, not here, and neither the table-or-crate choice nor the cost of a crate in the .so and wasm builds was examined. A preparation that settles the choice with the maintainer makes it a 4 or 5.
+  Prepared under a lead at 488d77c4 with the old client's diacritic 0.1.6 table read line by line; the table-or-crate choice and nine smaller questions were closed by defaults listed open to veto in 30-plan.md. The maintainer reading that list makes it a 5.
