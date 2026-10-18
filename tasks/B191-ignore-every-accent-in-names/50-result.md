@@ -167,3 +167,5 @@ core's fold" (still true, and nothing under `mobile/` may change);
 
 None filed. V10 stays as the plan decided: "Café" typed precomposed and
 decomposed are two labels to the document crate.
+
+Tip after the rebase onto b7895fdc: 24386b0e (the same change; suites rerun green by the lead).

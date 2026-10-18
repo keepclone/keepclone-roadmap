@@ -134,3 +134,4 @@ and both tests fail on the base; one label per base with letters
 between bars only matches when every letter folds to exactly the
 base, since no letter folds to or drops a bar, so the claim holds
 per letter and a failure names the group.
+- 2026-10-18 lead: review round 1 at 743cc8b3, exit accept, 0 findings, reviewer ran its own probes. Rebased without conflict onto a5250431 and again onto b7895fdc (mobile and backend changes only): tip 24386b0e; cargo fmt, clippy and cargo test --no-fail-fast (2020 passed, 0 failed, 63 ignored) rerun by the lead in agent3 at both tips.
