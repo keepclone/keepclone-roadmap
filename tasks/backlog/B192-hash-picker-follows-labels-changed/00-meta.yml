@@ -4,18 +4,19 @@ status: backlog
 epic: E08
 milestone: v2.1
 abstract: >-
-  With the # picker open in a note, a label renamed, deleted or added on another device, or on the labels screen, does not change the picker's suggestions until the person types the next letter. For example, after "Work" is renamed "Job" elsewhere the picker still offers "Work"; picking it labels the note correctly, but the row reads wrong.
+  With the # picker open in a note, a label renamed, deleted or added on another device, or on the labels screen, does not change the picker's suggestions until the person types the next letter. For example, after "Work" is renamed "Workout" elsewhere the picker still offers "Work"; picking it labels the note correctly, but the row reads wrong.
 components:
   - mobile
 depends_on:
   - B084
 impact: 2
-confidence: 7
+confidence: 8
 ease: 8
-ICE: 112
-evidence_confidence: 7
+ICE: 128
+evidence_confidence: 8
 consistency: 7
 created: 2026-09-27
-ai_confidence: 2
+updated: 2026-10-18
+ai_confidence: 4
 ai_confidence_reason: >-
-  Read from B084's plan (its Seams and risks) and note_editor_screen.dart at 5bd312a6; not seen on a device, Keep's picker under a rename elsewhere not checked, and the shape depends on how B084 lands the per-keystroke read. Prepared after B084, against its code, it is a 4.
+  Prepared against 488d77c4 after B084 landed: the screen hears LabelsChanged and re-asks through the keystroke path, mobile only, no ADR touched; the old client's editor followed the label index live. Defaults V1-V6 in 30-plan.md's Open to veto; the maintainer's read of them makes it a 5. Keep's picker under a rename elsewhere was not checked on a device.
