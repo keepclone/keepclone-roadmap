@@ -89,7 +89,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-18
+    comment: |
+      a needs no core or port change, keeps the hand-out rule in the core's open account, and its core part is tested on the host today. b and d each add a second start path beside Open that must keep the same rules, and d also changes F156's V5 and rests on a hand-out with no account open that is not shown to work. Whether keeping the strong lock is worth that cost is a security question.
   - perspective: maintainer
     kind: human
     role: required

@@ -63,3 +63,55 @@ not for the restart, so F157 words it for the live process only and
 F158 adds the restart under the answer here.
 
 # Reviews
+
+### engineering (agent) 2026-10-18
+
+1. **Records and contracts.** No option changes the wire or the schema.
+   a changes no core code and no port: F156 stays as planned, and the
+   only record edit is ADR-0021's dated revision (F158 V11). b adds a
+   command to `Command`, a rule in the phase table
+   (`application/session.rs`, lines 241-250), its bindings and tests,
+   and still needs the same ADR-0021 revision, because it reads the
+   keyring too. c cancels F158, reopens RFC029's answer and changes no
+   record. d adds a start path that serves orders with no account open:
+   a new phase or command in the same phase table, a change to F156's
+   V5 ("orders exist only from an open account in this process"), and
+   the bindings. ADR-0021 stays as written under d.
+2. **Rule in the core.** a: yes. Which pictures are owed, and when they
+   are handed out, stays in the core's open account (F156 V3). The shell
+   only starts an engine and sends the commands `main` already sends
+   (F158 V3, V6). The same Dart function serves an iOS relaunch. d also
+   keeps the rule in the core. But the hand-out depends on more than
+   the blob rows: which notes name an address (`note_index`) and whether
+   the account is full or stopped. Today that is read inside the open
+   engine, so d has to call it from a second place or factor it out.
+3. **Where the complexity sits.** a keeps it in one scope: the Android
+   job and one new Dart file (F158's plan). It adds no dependency and
+   no second name. b and d each add a second way into the core that has
+   to keep the same rules as `Open`. That change reaches the session's
+   phases, the port's acceptance rule and the bindings, and d also
+   reaches the hand-out code. c removes code that does not exist yet.
+4. **Tests.** Under a, the core's part is the existing `Open` and
+   `bootstrap`, already tested on the host. F158's Dart start path runs
+   against the shared fake core on the host (V12). If it skipped `Open`,
+   skipped the report or settled too early, a host test fails. The
+   Kotlin restart is checked on the emulator only, under every option
+   but c. d would add core tests on the host for the new path. That is
+   good, but it is new work on a path whose feasibility the record
+   leaves open (its Discussion asks for a design-sparring round first).
+5. **Docs and going back.** a needs one dated revision to ADR-0021. It
+   says why the restart reads the keyring with nobody present, and that
+   a platform-enforced lock would make the restart fail into "the next
+   open". F157's V17 line has to be worded for the live process only.
+   Going back is cheap: no data or wire format depends on it. A later
+   strong lock fails safe, and the revision is superseded by a new one.
+   b and d would leave a second start path to remove. Under d it would
+   also leave a port rule to put back.
+
+Verdict: accept a. It costs no core change and no port change, keeps
+the rule in the core, and is tested on the host where the core is
+involved. b costs a second open path and gains nothing on the key
+question. d is the only option that keeps the strong lock possible,
+but engineering-wise it needs a second start path, a port change and
+an unproven hand-out with no account open. Whether that is worth it is
+a security question, not an engineering one.
