@@ -4,18 +4,18 @@ status: backlog
 epic: E10
 milestone: v2.1
 abstract: >-
-  Hiding checkboxes, Untick all and pasting several lines into a checklist re-read the whole note once or more for every line they change, so their cost grows with the number of lines times the note's length; hiding a 1,000-line list reads the note thousands of times. T072 removed the same cost from Show checkboxes and left these three on purpose. Nothing has been measured yet; the task adds the measurement.
+  Hiding checkboxes, Untick all and pasting several lines (into a checklist or a plain note) re-read the whole note once or more for every line they change, so their cost grows with the number of lines times the note's length; hiding a 1,000-line list reads the note thousands of times. T072 removed the same cost from Show checkboxes and left these three on purpose. Nothing has been timed yet; the task adds the measurement and is judged by it.
 components:
   - core
 depends_on:
   - T072
 impact: 3
 confidence: 5
-ease: 4
-ICE: 60
+ease: 3
+ICE: 45
 evidence_confidence: 8
 consistency: 7
 created: 2026-09-27
-ai_confidence: 2
+ai_confidence: 3
 ai_confidence_reason: >-
-  Read at the line at 5bd312a6 from T072's preparation (its default 4, "the other quadratic loops are findings"); no measurement exists yet, and whether move_into_order's cut-and-reinsert can use T072's write_line_attributes at all, or needs a batched text write of its own, is open. A measurement and an answer to that raise it.
+  Prepared at 488d77c4 against the code and T072's record; one question with a signal stays open in 10-description.md (what a hide does on a document a race left with a mark over several newlines, probed), and ten defaults wait in the plan's Open to veto. The lead's answer and a read of the veto table raise it to 4.
