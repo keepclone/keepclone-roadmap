@@ -113,16 +113,29 @@ With every stored rank one the core can mint against,
 `rank_between(None, lowest)` should not fail; preparation shows it, and
 an `.ok()` that swallows a refusal goes.
 
-## Open questions
+## Decided in preparation, 2026-10-18 (open to veto, `30-plan.md`)
 
-- Where the hold is raised: the conversion fails with an error the
-  pull's apply already treats as "cannot apply" (ADR-0024 r5: the
-  owning domain declares it), or a new one. And what a note held this
-  way shows the person, if anything, beyond ADR-0024's "What the user
-  sees".
-- The one test of a broken stored note needs a document written past
-  the types (raw Loro), in test support only, never in the core's
-  public surface: where it lives.
+```yaml
+the hold:     the document crate declares a broken note with a typed
+              error (ADR-0024 §5); the sync crate's apply, and the
+              reset of a note behind the horizon, hold that row under
+              the existing `malformed-payload` reason. The stored note
+              is left as it was. The person sees what ADR-0024 and
+              ADR-0015 already say: the note's last state on this
+              device, or nothing for a note never held here. No new
+              error type, no new log line
+raw Loro:     the per-field rules are tested inside the Loro adapter's
+              own module; the one hold test builds its broken document
+              with the `loro` crate, a dev-dependency of keepclone-sync
+              at the document crate's pin, in a support file there
+stored names: unchanged, `forked_from` and `copy_cause` included: the
+              milestone admits no change to what is stored (v2.1's
+              goal), so the rename to `copy_of` above is not made; the
+              model calls the field `copy`
+"Keep mine":  in this core no keep-one creates a note; the paths that
+              create one are `create_note` and the two copies
+              `fork.rs` makes
+```
 
 # Goal
 
