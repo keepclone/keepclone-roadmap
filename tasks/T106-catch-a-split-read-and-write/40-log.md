@@ -196,3 +196,39 @@ branch carries one `Closes T106` footer (`d43b7063`).
 One Edit was refused again (the file not read in this context) while
 the test command in the same batch ran; that green run was discarded
 and repeated after a Read and a `git diff --stat`.
+
+## Review, round 2, 2026-10-18
+
+Reviewer, at tip `be80bd89` (base `488d77c4`). Exit: **accept**.
+
+```yaml
+finding 1, re-run:
+  probe: >-
+    my tie-path split at be80bd89 (move_note: probe and both neighbours'
+    ranks in one checked_write; where previous is ranked and the
+    neighbours do not ascend, the move in a second). git diff --stat
+    showed the edit before the run
+  output: >-
+    test a_move_between_twins_begins_one_transaction ... FAILED
+    (left: 2, right: 1); test result: FAILED. 16 passed; 1 failed.
+    Reverted; 17 passed
+  closed: yes
+the trap paragraph (application-api.md:3282-3302):
+  read: >-
+    names MoveNote's three paths, says a path no test drives is not
+    seen, drops the kept copy, adds the session-only write. True;
+    KeepCopyContent and KeepNote have one writing path each
+    (account/copies.rs:91-153), so "each writing path" holds
+set_note_label's comment (account/notes.rs:792-797):
+  read: cites ADR-0038 r8 and T119; no longer argues from command order
+gates at be80bd89:
+  cargo fmt --check: clean
+  cargo clippy --all-targets -- -D warnings: clean
+  cargo test -p keepclone-core --test application_checked: 17 passed
+wasm build: >-
+  not needed again: round 2 changes a doc comment, a test file and a
+  doc page; no code the wasm32 build compiles
+```
+
+Noticed: T119's Context still says T106's comment "names the fix, not
+this task's id"; since be80bd89 it names T119.
