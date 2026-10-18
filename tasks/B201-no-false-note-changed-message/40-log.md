@@ -55,3 +55,68 @@ No dead ends; the plan held as written.
 Committed on the task branch under the lead's permission: tip
 `403dc00c`. Gates on it: format 0 changed, analyze no issues,
 `fvm flutter test` 2412 passed, `cairn arch check` no findings.
+
+## Review round 1 (2026-10-18, tip 403dc00c, base cd8aa6e1)
+
+Exit: **back**, one finding. No signal.
+
+Gate on 403dc00c, in the reviewer's own worktree:
+
+```yaml
+fvm dart format .:   267 files, 0 changed
+fvm flutter analyze: no issues
+fvm flutter test:    2412 passed
+cairn arch check:    no findings
+lines over 80:       none in the six changed files
+```
+
+Criteria:
+
+| Criterion | Shown | By |
+|---|---|---|
+| The bound over an unmoved note says only the short sentence | yes | screen test "only that it could not be placed is said…": short text found, no text containing "changed"; red under exec 1 and exec 3 |
+| Copy hands over what was typed; delete-only has no Copy | yes | clipboard `[' an']`; the delete-only bound test is red under exec 1 |
+| The moved case keeps its sentence, every B152/B200 case | yes | moved group green; own B turns 5 of its tests red, the delete-only one included; exec 2 guards the both-hold case |
+| The resend entry in editor.md says the bound's case | yes | read at the tip, editor.md 375-383: true to the code |
+| The mobile gate is clean | yes | above |
+
+Mutations, each run on the two editor test files, then reverted
+(`git diff` empty after):
+
+| # | Mutation | Red |
+|---|---|---|
+| exec 1 | `noteMoved: true` | the editor bound test and both screen bound tests (3) |
+| exec 2 | `noteMoved: note.view != _resentAgainst` | the both-hold editor test only (1) |
+| exec 3 | `_offer(…, sentence: _noteChanged)` | the screen bound test with Copy only (1) |
+| own A | `takeUnplacedTyping` no longer clears `_unplaced` | 15, the editor bound test's second take among them |
+| own B | the moved sentence gains a trailing space | 5 tests of the moved group, delete-only included |
+
+Boundaries, checked at the tip: `_burstSentAgain`'s decisions are the
+base's (only the record at 1156-1162 changes); `_typedIn` untouched;
+the moved words are built from the short one and equal the base's
+text; banner, Copy, Dismiss, the clipboard failure and the delete-only
+snack bar are the base's, only the sentence passed in; the diff touches
+six files under `mobile/lib/notes/editor/`, its tests and `editor.md`,
+nothing under `core/`, `mobile/packages/`, `mobile/lib/core/` or
+`test/support/`. ADR-0043 r6 ("says so and offers the typed text to
+copy") holds with the short sentence. The fakes that stage the bound
+and the both-hold case each say they stage a core defect.
+
+`open_note_editor.dart`, base lines touched: 89 (typedef inserted
+after), 281 (`_unplaced`), 418-426 (`takeUnplacedTyping` and its doc),
+1119 (`_burstSentAgain`'s doc), 1147-1150 (the assignment). None of
+B202's (1068-1072, 1123-1127, 1137-1139) or B203's (after 279 and 293, 956-1014)
+hunks. `git merge-tree cd8aa6e1 403dc00c <branch>` gives no conflict
+with either branch.
+
+Findings:
+
+1. `mobile/test/notes/editor/open_note_editor_test.dart:3301-3307`:
+   `_moved` and `_unmoved` were put between `_Core`'s doc comment and
+   `final class _Core`. The comment "The core a test writes, over the
+   one shared fake. … holds what a test asks it to." now runs into
+   `_moved`'s doc, so `_moved` is documented as the core a test writes
+   and `_Core` has no doc. At the base (`git show
+   cd8aa6e1:mobile/test/notes/editor/open_note_editor_test.dart`,
+   3278-3282) the comment sits directly on `final class _Core`. Move the
+   two helpers above `_Core`'s comment.
