@@ -4,20 +4,22 @@ status: backlog
 epic: E11
 milestone: v2.1
 abstract: >-
-  A note card holding something to play shows its play mark in a grey circle whatever the card's colour, so on a coloured card it is a grey disc set into the colour. B110 fixed the same look for the picture tiles; this mark follows what B110 landed.
+  A note card holding something to play shows its play mark in a grey circle whatever the card's colour, so on a coloured card it is a grey disc set into the colour. B110 fixed the same look for the picture tiles; this mark takes what B110 landed.
 components:
   - mobile
 depends_on:
   - B110
+  - B197
 impact: 2
 confidence: 8
-ease: 9
-ICE: 144
+ease: 8
+ICE: 128
 evidence_confidence: 9
 consistency: 7
 derives_from:
   - ADR-0033
 created: 2026-09-27
-ai_confidence: 3
+updated: 2026-10-18
+ai_confidence: 4
 ai_confidence_reason: >-
-  Read in the widget at 44dc3fab and drawn in B110's B110-tiles.png; the shape follows B110's (the card's control surface, onSurface glyph), which is still open to the maintainer's veto on B110's frames. B110 landing and a red widget test raise it.
+  Prepared under the v2.1 lead on 2026-10-18 against 90cdd41f: the shape is B110's, landed and accepted; the open questions are closed by defaults listed open to veto in 30-plan.md (V1-V8: the shape, waiting for B197, not for B198, one resolution handed down, where the tests and docs go, frames from a widget test, Keep not compared on a device). The maintainer reading the veto list makes it a 5.
