@@ -147,3 +147,4 @@ Noticed:
 - backend/CLAUDE.md asks a `tool/smoke_test.py` check for a new
   guarantee; the executor reads the 413 as B234's, and the smoke test
   has no too-large check from B234 either. Not a finding here
+- 2026-10-18 lead: review round 1 at d289eda5, exit accept, 0 findings, reviewer ran its own probes. Rebased without conflict onto 08e5928e: tip 0901209e; ./gradlew test rerun by the lead.

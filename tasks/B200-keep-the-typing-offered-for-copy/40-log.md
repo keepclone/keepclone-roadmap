@@ -1,0 +1,1 @@
+- 2026-10-18 lead: prepared under a lead; ready, no signal. The banner (row 1) is the lead's default, open to veto. Executor in its own worktree from 08e5928e. B201 touches the same function and lands after.

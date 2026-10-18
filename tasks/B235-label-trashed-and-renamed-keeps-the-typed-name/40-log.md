@@ -267,3 +267,4 @@ record is still sealed as a delta (:473-476). Nothing else on the page
 contradicts it. The other flush sentence, :61-62, is about a record
 refused as deleted. `history.md` :75-77 is unchanged from round 3 and
 still true.
+- 2026-10-18 lead: round 4 at 035c912d, exit accept, 0 findings. Rebased without conflict onto 08e5928e in agent2: tip a6823cc3; core suites, wasm build and cairn checks rerun by the lead there.
