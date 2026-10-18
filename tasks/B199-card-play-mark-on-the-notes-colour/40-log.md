@@ -9,3 +9,39 @@
 - The base suite run (+2381) overlapped my first edits to the collage test and the card. Its count equals B197's reported count at its tip and does not hold the 6 new tests, so the collage file ran before the edit; I did not rerun it. The tip's +2387 is that plus the 6 new tests.
 - Frames: a throwaway widget test outside `test/` (deleted after use, never committed), Roboto and Material Icons loaded from the pinned SDK's `material_fonts`, pixel ratio 3. "before" drawn at a5250431's card code, "after" at the change.
 - `fvm dart format` reflowed the collage test's `_card` once its signature took `plays`; the diff there is indentation plus the new attachment.
+
+## Review round 1
+
+- 2026-10-18 reviewer: tip `11fddb4e`, base `a5250431`, in a worktree of my own, detached at the tip. Exit: **accept**.
+
+```yaml
+criteria:
+  - criterion: coloured -> controlSurfaceOf circle, onSurface glyph; Default -> grey pair; red before
+    shown: yes
+    by: collage test +17 green; the executor's four mutations rerun, each red as reported
+        (1: 2 coloured, 2: 2 Default, 3: 4, 4: 5 incl. B110's tile tests and the corner clip);
+        my probe, Default circle surfaceContainer instead of Highest -> 2 Default tests red
+  - criterion: contrast test names the play mark
+    shown: yes
+    by: diff a5250431: file doc lines 79-81 and test name lines 97-98 (tip numbering); no loop added
+  - criterion: notes-list.md section, colour.md names the mark
+    shown: yes
+    by: read both; "over any imported colour" is true (contrast test 137-147)
+  - criterion: frames before/after, light/dark, coloured and Default
+    shown: yes
+    by: compare frames: circle a shade of Coral/Fog with dark (light) or light (dark) glyph; Default identical
+  - criterion: mobile gate clean
+    shown: yes
+    by: format 0 changed; analyze no issues; flutter test +2387 all passed; cairn arch check no findings
+boundaries:
+  diffstat: 5 files only; frontend, core, notes/colour, list/layout, editor, pictures, editor.md, doc/adr untouched
+  surfaceOf line: unchanged; NotePalette unchanged; strip entries unchanged; no added line over 80
+size_place_label:
+  size: pinned - playIconSize + 16 turns 33 metrics tests red
+  place: not pinned - mark moved after the labels, full suite green
+  semanticLabel: not pinned - label changed, full suite green
+  glyph: pinned only through find.byIcon(Icons.play_arrow) in _playMark
+findings: []
+noticed:
+  - no test pins the mark's place in the strip or its semanticLabel; both are unchanged in the diff
+```
