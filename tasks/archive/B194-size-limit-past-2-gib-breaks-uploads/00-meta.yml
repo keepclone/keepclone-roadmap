@@ -1,6 +1,6 @@
 id: B194
 title: "Stop an attachment size limit of 2 GiB or more from breaking every upload"
-status: review
+status: done
 epic: E04
 milestone: v2.1
 abstract: >-
