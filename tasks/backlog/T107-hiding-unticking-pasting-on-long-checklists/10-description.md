@@ -74,8 +74,15 @@ laptop types return + "new" at the end of milk:
 Today's hide re-reads before each line, so it cleans the line a write
 revealed only when that line comes later in the text. A batch decided
 from one read cannot see a reveal at all. This is a bug of its own in
-Untick all and the single untick, outside this task; what the batch
-does with it is the open question below.
+Untick all and the single untick, filed as B237; T107 does not fix it
+and does not depend on it.
+
+Decided: hide ends with one more read and a second batch for any line
+still holding a tick, key or placement, until a read finds none, so
+nothing of the mode survives hiding on any document; Untick all and
+the paste decide from one read, as Untick all does today (the lead,
+2026-10-18, open to veto; fixing the read rule first and having no
+closing pass were rejected).
 
 Decided (preparation, defaults open to veto in `30-plan.md`):
 
@@ -85,17 +92,6 @@ Decided (preparation, defaults open to veto in `30-plan.md`):
   whole body. No batched text move, no new trait method.
 - The measurement is one ignored test file with one arm per
   operation, a `doc/toolbox.md` row and numbers on `document.md`.
-
-# Open questions
-
-- **Hide on a document a race left with a mark over several `\n`s**
-  (signal, for the lead). Recommended: hide ends with one more read
-  and a second batch for any line still holding a tick, key or
-  placement, so nothing of the mode survives hiding on any document;
-  Untick all and the paste decide from one read, as Untick all does
-  today. Alternatives: fix the read rule first, as a task this one
-  depends on; or no closing pass, so hide leaves the revealed tick as
-  Untick all does. `30-plan.md` has the options.
 
 # Goal
 
@@ -116,9 +112,8 @@ exactly the operations it makes today, in the same order.
 - `move_into_order` reads the body a bounded number of times, plus
   one per moved line that carries a heading, with the same operation
   sequence.
-- After a hide, no line reads a tick, a key or a placement, on the
-  probed race layouts in both peer orders too (pending the open
-  question).
+- After a hide, no line reads a tick, a key or a placement, after a
+  concurrent return beside a ticked line too, in both peer orders.
 - Each operation stays one undo step; the existing checklist,
   convergence and undo tests pass unchanged.
 - An ignored measurement prints each operation's cost at 250, 1,000

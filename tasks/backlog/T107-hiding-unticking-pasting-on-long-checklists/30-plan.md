@@ -4,24 +4,20 @@ Core only, one crate: `keepclone-document`, plus
 `core/doc/architecture/document.md` and `doc/toolbox.md`. No message,
 no binding, no shell, no wire change. Host cargo only.
 
-## Signal, for the lead (not defaulted)
+## The race: option B, the lead's decision (2026-10-18)
 
 A line-attribute write can hand the line's old value to another line
 (`10-description.md`, Context, probed). A batch decided from one read
 cannot see that, so on such a document no batch makes today's
 operations. Today's hide is itself wrong in one of the two orders.
+The read-rule bug itself is B237, which T107 does not fix and does not
+depend on.
 
 | # | Option | For | Against |
 | --- | --- | --- | --- |
-| A | File the read-rule bug first; T107 depends on it | T107's equivalence then holds on every document; Untick all and the single untick are fixed too | The fix's shape is unknown (`loro/body.rs`, on every read); T107 waits; v2.1's scope admits it only as T107's blocker |
-| **B (recommended)** | Hide ends with one more read, and a second batch for any line still holding a tick, key or placement, until a read finds none. Untick all and the paste decide from one read | Hide's own rule ("nothing about the mode survives hiding") holds on every document, the order today misses included; one extra read; no dependency | On a race-disturbed document hide's operations differ from today's (fewer, or in another order); the bug stays in Untick all and the paste until its own task |
-| C | One read each, no closing pass | Simplest | On the forward layout, hide leaves the revealed tick (today it cleans it): a regression in v2.1 |
-
-Under every option the read-rule bug is filed apart, written for the
-person using the app: "Unticking an item can tick the item another
-device just added next to it". The rest of this plan is written for
-B; under A drop step 6's closing pass; under C drop it and the
-disturbed-layout claims.
+| A, rejected | Fix the read rule first (B237); T107 depends on it | T107's equivalence then holds on every document | The fix's shape is unknown (`loro/body.rs`, on every read); T107 waits on an unprepared task |
+| **B, taken** | Hide ends with one more read, and a second batch for any line still holding a tick, key or placement, until a read finds none. Untick all and the paste decide from one read | Outside the race nothing a person sees or any operation hide makes changes; inside it hide ends clean, as it promises; no dependency | On a race-disturbed document hide's operations differ from today's (fewer, or in another order); the bug stays in Untick all and the paste until B237 |
+| C, rejected | One read each, no closing pass | Simplest | On the forward layout, hide leaves the revealed tick (today it cleans it): a regression in v2.1 |
 
 ## Open to veto
 
@@ -37,6 +33,7 @@ disturbed-layout claims.
 | 8 | One ignored file, six arms, one toolbox row; gate by ratios | T072's form; the host is shared, so absolute figures move | Absolute milliseconds |
 | 9 | Equal "operation for operation", not byte for byte | Bytes differ run to run on one peer (T072, T109) | Byte equality after T109 |
 | 10 | A counting test in `cargo test` holds the bounded-read claim | `doc/toolbox.md`: a timing claim is held in the suite by a test that counts work | Only the ignored measurement guards it |
+| V11 | Hide ends with a re-read and a second batch until no line holds a tick, key or placement | The lead's decision; options A and C rejected (above) | A: wait for B237; C: no closing pass |
 
 ## Analysis
 
@@ -101,8 +98,10 @@ hide:             delete_where (delete_lines from one read);
                   move_into_order (below); one Body::read; per line in
                   text order the attributes of text_mode(line) that
                   differ, in Line::attributes() order; one batch; then
-                  (option B) read again and batch what still differs,
-                  until a read finds nothing; then the register
+                  the closing pass (V11): read again and batch, for
+                  every line still holding a tick, key or placement,
+                  the writes that clear it, until a read finds none;
+                  then the register
 move_into_order:  one Body::read: content = text_mode(lines[moved]);
                   positions from the read's line lengths, kept in step
                   with each cut and insert; per moved line today's
@@ -127,7 +126,7 @@ A helper that turns (current line, wanted line) into its `LineWrite`s
 serves `give_attributes` and the batches alike, so the "only what
 differs" rule is written once.
 
-Why the closing pass terminates (B): every write in it gives one
+Why the closing pass terminates: every write in it gives one
 `(\n, key)` pair a default, and that newest mark covers the `\n` from
 then on, so a pair written once never reads a value again. On a
 document no race disturbed the first re-read finds nothing.
@@ -173,7 +172,7 @@ core/doc/architecture/document.md:
   the batch trap widened to hide, untick and paste, with the numbers;
   "The other checklist loops ... write one line at a time" made true;
   the carrier section's "The one case it misreads is two anomalies at
-  once" corrected by the probed case, naming the filed bug
+  once" corrected by the probed case, naming B237
 doc/toolbox.md:
   the measurement's row
 ```
@@ -202,8 +201,11 @@ doc/toolbox.md:
      operations
    - `writable_body` appends the `\n` exactly when the last character
      is not one, an astral last character included
-   - (B) after a hide on both probed layouts, in both peer orders, no
-     line reads a tick, a key or a placement
+   - after a concurrent return beside a ticked line (both probed
+     layouts: at the start of the next line and at the end of the
+     ticked one), hide ends with no stray tick, and no line reads a
+     key or a placement, in both peer orders (V11); seen red against
+     hide without its closing pass
    - each operation is one undo step, and its undo gives the lines
      back
    - the number of reads each operation makes through the trait does
@@ -211,7 +213,7 @@ doc/toolbox.md:
 3. `Placement`'s list, the shared writes helper, `delete_lines`.
 4. `writable_body`.
 5. `uncheck_all`; `split_attributes` and its helpers.
-6. `move_into_order`; hide's list; (B) the closing pass.
+6. `move_into_order`; hide's list; the closing pass (V11).
 7. The measurement "after"; both figures to `40-log.md` and
    `50-result.md`, the after figures onto `document.md`.
 8. `document.md` and the toolbox row.
@@ -307,6 +309,6 @@ Assumptions about the tree, to check before the first edit:
   "hide, reversed". Then split the after figure (our reads, Loro's
   text writes, the integer work) and report it: a finding, not a
   workaround here.
-- **The closing pass (B) writing on an undisturbed document**: would
+- **The closing pass writing on an undisturbed document**: would
   show in the operations tests, which run hide on undisturbed
   documents only.
