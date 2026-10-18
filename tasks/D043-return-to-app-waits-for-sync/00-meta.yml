@@ -1,6 +1,6 @@
 id: D043
 title: "Say that returning to the app also waits for a running sync"
-status: ready
+status: in-progress
 epic: E06
 milestone: v2.1
 abstract: >-
