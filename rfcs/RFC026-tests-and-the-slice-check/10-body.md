@@ -39,3 +39,75 @@ cairn, which lives outside this repository, and about thirty edges
 here; a needs nothing.
 
 # Reviews
+
+### engineering (agent) 2026-10-18
+
+Checked at 90cdd41f: `schema.yml` says what the RFC says
+(`registries.description`, `may_depend_on`, `imports`); cairn's
+`arch/imports.py` builds its file set and resolves imports from
+`source_roots` only (`_source_files`, `_in_sources`), and its
+`doc/reference/arch.md` says so under "The test roots";
+`cairn arch check` is clean. Spot checks of the probe: the
+purged-note test imports seven `lib/sync` files and three of `sync`'s
+test files, and `editor` has no `sync` edge; `sync/status_fixture.dart`
+is imported from app, editor, list and pictures tests; `core` owns
+`mobile/test/support/**`; 20 backend test files import `support`,
+whose slice has no edges. All match the plan's breakdown.
+
+1. **What each option changes.** a: nothing in either repository; T110
+   is cancelled. c: in cairn, `arch/imports.py`, `arch/loading.py`,
+   its schema copy, `doc/reference/arch.md` and `test_arch.py`; here,
+   `schema.yml`, `doc/architecture/slices/README.md`,
+   `backend/doc/slices/README.md`, `test-support.md`, most slices'
+   `meta.yml`, and one moved test. d: the same cairn files, plus a way
+   to declare a shared test surface, which the RFC does not mention.
+   No option touches an ADR, a principle, a trap or a wire contract.
+2. **Core or shell.** Not relevant to a, c or d: this is a question
+   about the repository's tooling, not a product rule with a platform.
+3. **Where the complexity sits.** a adds nothing anywhere. c spreads
+   over two repositories and nearly every slice's meta. It adds a
+   second name, `test_may_depend_on`, for the idea `may_depend_on`
+   already names. It also makes each new widget test that stands up a
+   neighbouring screen edit a registry first. That cost repeats with
+   every test written, not once. d is narrower in kind but not in
+   count: 96 imports into `test/support/`, 18 mobile fixture imports
+   and 39 into backend `support` are all test-to-test-file crossings,
+   so d flags about 150 of the 183.
+4. **Which test fails if it is built wrong.** a builds nothing. The
+   existing check and cairn's `test_arch.py` keep running on the host.
+   When a test's borrowed fixture or screen changes, the compiler and
+   `flutter test`/`gradlew test` fail on the host, which is where this
+   perspective wants a mistake found. Under c, the three cairn tests the
+   plan names would run on the host too.
+5. **Docs, and going back.** a needs no new doc: the reason is already
+   written on five pages, and it gives the why. The one false thing
+   left is that `cairn context` lists "may reach" for a test file and
+   does not say the edges do not apply (seen on the purged-note test).
+   The RFC sends that to cairn. Going back from a costs nothing now,
+   and c stays possible later. Going back from c means removing a
+   field in cairn and about thirty edges here.
+
+Overclaims and omissions:
+
+- Option d's cost and the Discussion say d would not flag T071's
+  crossing. It would flag the file: the purged-note test imports
+  three of `sync`'s test files (`covering_run`, `fake_timers`,
+  `status_fixture`). d would not flag its seven screen imports.
+- Option a's gains say none of the 183 crossings is structure. Two
+  kinds are closer to it than "fixture": the purged-note test composes
+  seven `sync` screens and is filed under `editor`, which is the `app`
+  slice's job; and backend tests reach `auth.DeviceRepository`, another
+  slice's repository. Both are already written down
+  (`backend/doc/slices/README.md`) or cheap to fix without the check,
+  so this does not change the verdict.
+- The keys skip b. The plan's option B (tests held to the production
+  list) is rejected there, because production edges would then permit
+  what production does not do. The RFC does not say so.
+- Under a, moving the purged-note test to `mobile/test/` stays
+  possible as an ordinary fix. The RFC presents the crossing as
+  staying.
+
+Verdict: accept a. Deciding answer (3): c buys a record of what tests
+reach at an upkeep cost paid on every new widget test, across two
+repositories. Most of what it would record is fixtures. The property
+the slices exist for, production code kept apart, is already checked.
