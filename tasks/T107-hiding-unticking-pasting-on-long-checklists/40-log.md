@@ -221,3 +221,4 @@ Lines T107 touches in the files T109 shares: `loro/document.rs` 283-291
 at the tip (`writable_body`, base 285-287); `loro/body.rs` none.
 `cairn context` on `editor/checklist.rs`: the new trap is listed.
 Agent2 left clean at 21ec17db.
+- 2026-10-18 lead: review round 1 at 21ec17db, exit back, 1 finding (the race test lacks the layout where the revealed tick lands on the typed line itself) and 1 correction (paste into a checklist is over the 3x bound too, 3.3x, also Loro's commit); reviewer ran its own probes and confirmed the time split. The lead's reading now names both arms, covered by T120. Round 2 follows.
