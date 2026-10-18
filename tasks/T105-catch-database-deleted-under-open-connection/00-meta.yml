@@ -1,6 +1,6 @@
 id: T105
 title: "Fail a test that deletes its database while a connection is still open"
-status: in-progress
+status: review
 epic: E07
 milestone: v2.1
 abstract: >-
