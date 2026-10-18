@@ -156,3 +156,4 @@ base lib, new tests:        editor 3 red (20, 20, 0 records); screen
 ```
 
 Outputs are in the reviewer's scratchpad, prefixed `B203-`.
+- 2026-10-18 lead: review round 1 at d7960be7, exit back, 2 findings (row 3 has no test that can fail; two sentences say only a faulty core meets the same view again), reviewer ran its own probes. Executor fixes them for round 2.
