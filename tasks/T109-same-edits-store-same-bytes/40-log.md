@@ -175,3 +175,4 @@ T121 reasoning: holds. Read at 6f6b728f: copy.rs rewrite_attachments
   change, but a label's value is a scalar and labels() is a set, so
   tag order does not reach a reader there
 ```
+- 2026-10-18 lead: round 2 at 6f6b728f, exit accept, 0 findings; reviewer ran its own probes both rounds. Rebased without conflict onto e9e8f54b (mobile changes only); core suites rerun by the lead in agent3.
