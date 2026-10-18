@@ -16,7 +16,7 @@ why: >-
 signals:
   - users-affected
   - rule-broken
-state: proposed
+state: accepted
 tasks:
   - F155
 blocks:
@@ -85,4 +85,19 @@ reviewers:
       h1, with the review's two corrections: plain http is allowed app-wide, and the job refuses every redirect itself. h2 is out: it does not solve this on every platform. Whether to keep supporting plain http at all is a separate question for later.
     recorded_by: maintainer
 answer:
-becomes_artifact: []
+  chosen: h1
+  rationale: >-
+    The app's Android network security config trusts user-installed CAs
+    and allows plain http for the whole app; a config is built into the
+    APK and cannot follow an address typed later. It mirrors what the
+    core trusts and never narrows it: the core stays the gate for which
+    server an order goes to and whether http may carry a credential
+    (ADR-0044). The upload job refuses every redirect itself, since
+    ADR-0044's redirect rule binds only the core's client. ADR-0042 is
+    revised and the android-build trap rewritten, with F155. h2 is out
+    because iOS sends a background upload with its own stack, so a
+    second trust rule on the phone comes either way. Whether to keep
+    plain http at all is left open.
+  date: 2026-10-18
+becomes_artifact:
+  - F155
