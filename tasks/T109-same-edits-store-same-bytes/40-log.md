@@ -64,3 +64,4 @@ is not zero-padded, so pictures added in one change read back out of
 order once tags straddle a power of ten. Shown once with a temporary
 assertion (removed); the order it printed is in `50-result.md`,
 Noticed. Passed to the lead to file or drop.
+- 2026-10-18 lead: executor handed back at 6cae172c; reviewer in agent3. The executor's finding outside the task (pictures added in one change read back out of order: the tag counter in tags.rs is not zero-padded) is filed by the lead after the review confirms it.
