@@ -1,6 +1,6 @@
 id: B189
 title: "Send what is waiting as soon as this device frees room on a full account"
-status: review
+status: done
 epic: E15
 milestone: v2.1
 abstract: >-
