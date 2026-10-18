@@ -1,7 +1,7 @@
 # Result — B163
 
 Branch `fix/B163-devices-diverge-after-server-restore`, cut from
-`a2fa11cf`, rebased onto `0324aafd`. Tip `db68e9bd`.
+`a2fa11cf`, rebased onto `0324aafd`. Tip `d1cc4349`.
 
 ## For the maintainer to read
 
@@ -19,11 +19,11 @@ Committed by this session under the lead's permission (the brief took
 over the commit and the status changes; no `roady task` command was run):
 
 ```text
-22ae32f0 doc(adr): record how a restored server is found and put right
-4a24c809 fix(sync): keep devices in step after the server is restored
+a905fa8c doc(adr): record how a restored server is found and put right
+7663fe13 fix(sync): keep devices in step after the server is restored
 
          Closes B163
-db68e9bd fix(sync): record no successful sync for a flush that met a restart
+d1cc4349 fix(sync): record no successful sync for a flush that met a restart
 ```
 
 Rebase: from `a2fa11cf` onto `0324aafd` (B045, B126, D040), no
