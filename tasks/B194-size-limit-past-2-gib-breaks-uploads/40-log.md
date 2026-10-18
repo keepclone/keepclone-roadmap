@@ -1,0 +1,1 @@
+- 2026-10-18 lead: prepared under a lead; ready, no signal; T048 is done. The 500MB ceiling (row 2) is a default from the docs, open to veto. Executor in its own worktree from 488d77c4.
