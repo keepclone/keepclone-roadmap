@@ -1,0 +1,1 @@
+- 2026-10-18 lead: prepared under a lead; ready, no signal. V3 (a removed name stays in the phone's database until the server stores the cut, usually the same pass) is the row the maintainer should see; open to veto. Waits for a core slot.
