@@ -49,6 +49,27 @@ options:
       A second place the token lives, with its own lifetime and wipe on
       sign-out; a persisted queue to keep in step with the core's; the
       job's restart path to test, which no host test reaches.
+  - key: c
+    summary: >-
+      As a while the process lives, plus a restart after a kill: Android
+      starts the job again, the job starts a Flutter engine with no
+      screen, Dart starts the core as usual, and the core, whose start
+      report is empty, orders every owed picture again. The core's owed
+      marks are the queue; nothing else is saved, and the token is read
+      through the plugin as it is today.
+    gains: >-
+      The picture goes up after a kill without the app being opened, as
+      RFC011 d promised. No token copy, no saved queue, ADR-0008 stands.
+      The start without a screen is what iOS needs anyway, when the OS
+      relaunches the app to deliver an upload's answer. Immich does the
+      same on Android.
+    costs: >-
+      The core is one per process: when the person opens the app while
+      the screenless engine runs, the screen's engine takes the core
+      over, and the background relay has to hand over or stop cleanly.
+      A start (engine, Dart, the core and its first sweep) right after a
+      kill for memory. Plugins that need an Activity fail without a
+      screen. The restart is tested on a device only.
 recommendation: a
 reviewers:
   - perspective: engineering
