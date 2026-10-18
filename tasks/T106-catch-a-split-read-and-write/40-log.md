@@ -152,3 +152,5 @@ the check and the write) or an ADR revision.
 
 All probe edits reverted with `git restore`; agent3 left clean at
 `d43b7063`.
+
+- 2026-10-18 lead: the reviewer's signal (AddLabel's purge check argues from command order, which ADR-0038 r8 forbids) is a rule the ADR answers, filed as T119, milestone none; no RFC.
