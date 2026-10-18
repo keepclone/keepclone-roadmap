@@ -1,7 +1,10 @@
 # B202 result
 
 Branch `fix/B202-late-reload-keeps-the-editor-locked`, tip
-`a390bb92`, cut from main `7d7281fb`.
+`38d44e9d`, cut from main `7d7281fb` and rebased onto `cd8aa6e1`
+(B200 landed). The rebase merged cleanly; B200's text in
+`_burstSentAgain`'s doc and in the resend section of `editor.md` is
+kept as it landed.
 
 ## Commit
 
@@ -80,7 +83,7 @@ editor.md says it once, for every cause:
     to it rather than restating it
 analyze and test clean:
   fvm flutter analyze: No issues found
-  fvm flutter test: 2401 passed, none failed
+  fvm flutter test: 2414 passed, none failed (after the rebase)
 ```
 
 Mutations (run, then reverted):
@@ -118,7 +121,8 @@ mobile/doc/architecture/editor.md:
 ```yaml
 fvm dart format .: 0 changed
 fvm flutter analyze: No issues found
-fvm flutter test: before 2396 passed; after 2401 passed (5 new)
+fvm flutter test: before 2396 passed at 7d7281fb; 2401 at a390bb92;
+  2414 after the rebase onto cd8aa6e1 (B200's tests in, 5 of ours new)
 cairn arch check: no findings
 by hand or on a device: none; the plan names none
 ```
@@ -140,6 +144,4 @@ lead's permission), and the store commit of this file and the log.
 ## Follow-up
 
 None new. The reads asked after a lock stay `T113`'s; the hold path
-`B203`'s. `B200` (in review) shares `_burstSentAgain`'s doc and
-`editor.md` near the resend section: whichever lands second rebases;
-the conflict is in text only.
+`B203`'s. `B200` landed first; this branch is rebased onto it.

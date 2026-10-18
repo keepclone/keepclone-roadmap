@@ -90,3 +90,14 @@ Committed on the task branch as `a390bb92`.
 - `tester.enterText` on the read-only body field throws nothing and
   sends no edit; the screen test uses it as the typed character that
   is not taken.
+
+### Rebase onto B200
+
+B200 landed on main as `cd8aa6e1` (with `68f1bec0`). The lead asked for
+a rebase: `git rebase cd8aa6e1` merged without a conflict, so nothing
+was amended. B200's `_burstSentAgain` doc and its banner paragraph in
+the resend section stand as landed; this task's removed branch and the
+shortened "A burst whose read lands on a locked or gone editor is not
+sent." sit beside them. Reran on the new tip `38d44e9d`: format 0
+changed, analyze no issues, `fvm flutter test` 2414 passed,
+`cairn arch check` no findings.
