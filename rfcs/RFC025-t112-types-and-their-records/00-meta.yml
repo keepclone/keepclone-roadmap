@@ -87,8 +87,9 @@ options:
       lists them).
     costs: >-
       Three ADR revisions in a todo task; the maintainer reads them at
-      the accept. The colour check lives in the shell and in the core,
-      as today.
+      the accept. The core gains a second copy of the #RRGGBB rule
+      beside the shell's, which no core reader uses today; the plan
+      should pin the two together with a test so they cannot drift.
 recommendation: d
 reviewers:
   - perspective: engineering
