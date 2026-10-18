@@ -162,3 +162,60 @@ Noticed: two added lines over 80 characters,
 **Signal:** named in 50-result.md as `B239`. **Nits:** both long lines wrapped, `seal.rs` rewrapped.
 
 Gates at `e104ed8b`: fmt and clippy clean, `cargo test --no-fail-fast` 2016 passed / 0 failed / 63 ignored, the race file 20 of 20 (9 tests each), the wasm build, the awk lines empty, `cairn arch check` and `cairn adr check` no findings.
+
+## Review round 2 (reviewer, agent2 detached at `e104ed8b`)
+
+Exit: **back**, one finding (two doc passages). The code and tests close
+round 1's findings.
+
+```yaml
+cargo test --no-fail-fast:   2016 passed, 0 failed, 63 ignored
+cairn adr check:             no findings
+round-1 probe, rerun (lifecycle Background + Foreground right after the
+  write, then settle; both directions, all four cases):
+    trash flushed:   trashed "chores" in 4 of 4; server rows stay [checkpoint]
+    rename flushed:  trashed "chores" in 4 of 4; server rows stay [checkpoint]
+mutations (whole suite each, reverted, git diff empty after):
+  seal.rs: drop `record.cut_due ||` (the flush sends the delta again):
+    red only in a_rename_and_a_trash_each_flushed_on_leaving_end_trashed_as_typed
+  merged: a trashed entry here takes the cut's name:
+    red only in a_rename_then_a_trash_against_a_rename_ends_trashed_as_typed_last
+    and the document crate's rename-then-trash-survives test
+  merged: an entry left as it started is written whole:
+    red only in a_trash_then_a_restore_against_a_trash_ends_trashed and the
+    document crate's V4 test
+```
+
+Finding 1 sentences, read at `e104ed8b`: ADR-0018 :303-310 and its
+revision, ADR-0040 r14, its "An exit flush sends no cutting write as a
+delta" paragraph and revision, `account-records.md` :165-171,
+`history.md` :115-120, `application-api.md` :2534-2538, `sync.md` :55,
+:349-354 and :1607-1614, `security.md` :220-223, and ADR-0018 r6: each
+true of the code now.
+
+What the hold delays: a trash, restore, rename, purge or device rename
+made just before leaving the app reaches the server at the next pass that
+pulls, not on leaving. My probe of a purge confirms it: after the flush
+the server still holds one checkpoint and the other device still lists
+"errands". The edit is not lost: the write and its `cut_due` mark are
+stored in one transaction. ADR-0021 makes the push on leaving best-effort,
+and says the foreground loop is what delivers. No ADR or written rule
+promises the edit leaves on the flush, apart from the two pages below.
+
+**Finding 1 (round 2). Two pages still say the exit flush seals every
+owed edit.**
+- `doc/architecture/sync-loop.md` :88-100: "The exit flush seals
+  everything owed, due or not", then "seal every owed edit as a delta and
+  push, without pulling" and, for a pull that does not complete, "seal
+  every owed edit as a delta and keep it queued". Both are false for a
+  record owing a cut, which the flush now seals as nothing. The page is
+  the index's entry for the exit flush (`doc/architecture.md` :45) and was
+  not touched.
+- `doc/architecture/history.md` :75: "the exit flush seals every owed
+  edit whatever its schedule and sends it". The exception appears only
+  40 lines later, at :115.
+
+Shown by: `grep -n "exit flush" doc/architecture/sync-loop.md
+doc/architecture/history.md` and a reading of `seal.rs` :318-321.
+
+Noticed: ADR-0040 :336 and ADR-0018 :428 are over 80 characters.
