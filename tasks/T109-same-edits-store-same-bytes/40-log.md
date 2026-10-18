@@ -153,3 +153,25 @@ and the counter never decides. The misorder needs several adds in one
 uncommitted change, which no path makes today. So T121 is written for
 a developer, not for the person using the app, and its title says
 "when several are added in one change".
+
+## Review round 2, 2026-10-18 (reviewer, agent3, tip `6f6b728f`)
+
+Exit: **accept**.
+
+```yaml
+finding 1: closed.
+  git diff 6cae172c 6f6b728f: document.md only, 4 lines; no code.
+  document.md:1114-1117 now says every export differs, the delta
+    keeps its length, the checkpoint and the stored note change it by
+    a few bytes: matches my round-1 probe (base 457/708/969,
+    457/710/981, 457/721/990; tip 457/704/971 twice)
+  the commit body, 50-result.md (Summary, Tests, Noticed) and this
+    log's assumption check say the same; V8 now rests on sizes that
+    move by a few bytes
+  same_bytes.rs at 6f6b728f: green
+T121 reasoning: holds. Read at 6f6b728f: copy.rs rewrite_attachments
+  and editor/content.rs write_pictures commit after each add, and the
+  session adds one picture per edit; labels are added several per
+  change, but a label's value is a scalar and labels() is a set, so
+  tag order does not reach a reader there
+```
