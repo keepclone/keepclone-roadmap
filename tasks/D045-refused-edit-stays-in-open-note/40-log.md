@@ -116,3 +116,4 @@ Findings:
    test, so inside the Boundaries.
 
 Not run here: cargo fmt and clippy (the lead runs them in a slot).
+- 2026-10-18 lead: review round 1 at a505eca3, exit back, 3 findings (three writes missing from the trap list, two close comments overclaim, one test comment). Executor fixes them for round 2.
