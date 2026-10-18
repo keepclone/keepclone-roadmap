@@ -1,0 +1,1 @@
+- 2026-10-18 lead: prepared under a lead; ready, no signal. Executor in its own worktree from 79e74218, beside B197; whichever lands second rebases.
