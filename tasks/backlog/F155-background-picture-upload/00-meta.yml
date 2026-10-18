@@ -21,8 +21,8 @@ depends_on:
   - B167
 impact: 7
 confidence: 7
-ease: 3
-ICE: 147
+ease: 2
+ICE: 98
 evidence_confidence: 9
 consistency: 6
 derives_from:
@@ -30,11 +30,14 @@ derives_from:
   - ADR-0014
   - ADR-0038
   - ADR-0008
+  - ADR-0042
   - P001
 created: 2026-10-17
 ai_confidence: 3
 ai_confidence_reason: >-
-  Filed from RFC011's answer d with the shape, the port and the
-  conditions settled; four open questions remain (job kind, restart
-  after a kill, the file copy's place, the notification's words), which
-  cap it at 3 until task-prepare closes them.
+  Prepared on RFC011 d with the port, the Android mechanism, the
+  restart, the file copies and the words closed by defaults open to
+  veto (30-plan.md); one question stays the maintainer's (the plan's
+  Signal: the platform's HTTP refuses a user-installed CA and plain
+  http:// unless declared, which revises ADR-0042), and caps it at 3
+  until answered. Too large for one context: the plan names the split.
