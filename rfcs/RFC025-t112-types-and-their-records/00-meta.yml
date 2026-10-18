@@ -90,6 +90,23 @@ options:
       the accept. The core gains a second copy of the #RRGGBB rule
       beside the shell's, which no core reader uses today; the plan
       should pin the two together with a test so they cannot drift.
+  - key: e
+    summary: >-
+      As d, but the colour stays a string: absent for Default, any text
+      otherwise, and the core refuses a write from the shell longer than
+      64 bytes. The core does not check #RRGGBB; the shell paints a
+      colour it can read and nothing otherwise, as today. The typing
+      work is the other fields and the removal of the key-value map.
+      Records as in d; ADR-0033 stays true, since a colour is still
+      absent, readable or unreadable, and the reader decides which.
+    gains: >-
+      One #RRGGBB check, in the shell; no type in the core that no core
+      reader uses. The key-value map goes as in d.
+    costs: >-
+      T112's description changes for the colour (a Colour type becomes
+      an optional string with a length limit). A pulled colour over the
+      limit is kept as it arrived (ADR-0033 r5); the limit guards only
+      what this device writes.
 recommendation: d
 reviewers:
   - perspective: engineering
