@@ -73,7 +73,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: questions
+    date: 2026-10-18
+    comment: |
+      Option a is right to revise the records in the task, but the RFC does not say where the #RRGGBB check lives once the core has Colour: if the shell still gets the raw string (messages unchanged, V7 stores any string), no core reader uses Hex vs Unreadable, the check lives twice, and ADR-0033's 'plus ceremony' still holds, so ADR-0033 should not change; if the core hands the shell nothing for an unreadable value, the rule moves to the core (P001) and ADR-0033 gains a real target, worded as the target and not as 'no longer costs'. Either way the rename also reaches ADR-0040's body (line 232 names forked_from), a fourth record.
   - perspective: maintainer
     kind: human
     role: required
