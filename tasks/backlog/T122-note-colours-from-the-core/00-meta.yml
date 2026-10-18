@@ -2,7 +2,7 @@ id: T122
 title: "Paint a note's colour the same on every platform, from rules the core holds"
 status: backlog
 epic: E07
-milestone: v2.2
+milestone: v2.1
 abstract: >-
   How a note's colour is painted (Keep's eleven swatches, the readable shade an imported colour moves to, the control step, and the ink they are measured against, which Flutter derives from an amber seed) is decided in the Android shell, so the web shell and an iOS shell would write it again and paint differently the day one copy changes. After this task the core holds the rules and fixed theme colours, hands a shell the fill to paint, and no shell parses a hex; P001 and ADR-0033 say so.
 components:
