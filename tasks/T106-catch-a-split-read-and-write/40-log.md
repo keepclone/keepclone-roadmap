@@ -154,3 +154,45 @@ All probe edits reverted with `git restore`; agent3 left clean at
 `d43b7063`.
 
 - 2026-10-18 lead: the reviewer's signal (AddLabel's purge check argues from command order, which ADR-0038 r8 forbids) is a rule the ADR answers, filed as T119, milestone none; no RFC.
+
+## Review round 1
+
+Commit `be80bd89` on the branch, over `d43b7063`.
+
+```yaml
+finding 1, the tie path untested:
+  changed: >-
+    a_move_between_twins_begins_one_transaction in
+    application_checked.rs: two notes carrying rank "n", the moved note
+    dropped between them, so the move takes move_after and spread_tie
+  mutation: >-
+    the reviewer's split. move_note's first checked_write runs the probe
+    and rank_of on both neighbours; where previous is ranked and the
+    neighbours do not ascend it returns previous's rank, and a second
+    checked_write runs move_after with it. The other two paths still
+    run whole in the first
+  output: >-
+    test a_move_between_twins_begins_one_transaction ... FAILED
+    (left: 2, right: 1); test result: FAILED. 16 passed; 1 failed.
+    Both other move tests and both beside_the_page move tests green.
+    Reverted with git restore; 17 passed
+finding 1, the trap's last paragraph:
+  changed: >-
+    "the engine's kept copy" dropped as a gap; added that a write going
+    only into open notes' sessions begins no transaction. The paragraph
+    before it now names MoveNote's three paths and says a path no test
+    drives is not seen. The test file's header says "each path that
+    writes"
+lead decision, AddLabel:
+  changed: >-
+    set_note_label's doc no longer argues from command order: it says
+    the check reads apart from the write, that ADR-0038 r8 asks for one
+    transaction, and that T119 does it. Trash's comment unchanged
+```
+
+The second commit names T106 in its body without a keyword, so the
+branch carries one `Closes T106` footer (`d43b7063`).
+
+One Edit was refused again (the file not read in this context) while
+the test command in the same batch ran; that green run was discarded
+and repeated after a Read and a `git diff --stat`.
