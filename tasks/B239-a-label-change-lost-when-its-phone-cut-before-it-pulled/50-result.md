@@ -19,8 +19,9 @@ Closes B239
 ```
 
 Committed on `fix/B239-a-label-change-lost-when-its-phone-cut-before-it-pulled`
-in agent2 as `876816cc`, on `89a03e26`, under the lead's permission. The lead took over the status
-changes (`roady task start`, `roady task review`) and the commit.
+in agent2 as `894df817`, on `04eee9fc`, under the lead's permission.
+The lead took over the status changes (`roady task start`,
+`roady task review`) and the commit.
 
 ## Summary
 
@@ -56,6 +57,7 @@ cut is overtaken) and either device as the lower peer.
 | A delete for good and a device rename on A survive | `a_delete_for_good_overtaken_by_a_rename_stays_deleted_on_both` (label gone from both lists, no note carries it, both entries `Purged`); `a_device_named_while_another_device_names_itself_keeps_both_names` | both fail: purge — the note's label is back as "chores"; device — `device-a` is still "a phone" |
 | A's change survives when A's cut never reached the server and A's next pass pulls B's cut | the same-label test runs every arm also in mode `AfterItsPushFailed` (A's push answered 503, B syncs, A's next pass pulls) | fails |
 | Once the server stored a cut, no removed name is in the device's database | every arm of the same-label test, in both modes, asserts neither device's database file (with its `-wal`) spells "errands" and both spell "chores"; the purge test does the same for "errands" and "chores" | with the copy's drop in `retire` switched off, fails: "the laptop keeps errands" |
+| (plan V5) A change kept through a second cut sealed while the first is unstored | `a_change_kept_through_a_second_unstored_cut_survives_the_overtaking`: A renames "errands", push 503; A renames "home", push 503; B trashes "errands" and syncs; both settle | under the reviewer's mutation (`uncut_of`'s `Some(kept)` arm answering `record.document.clone()`) fails: `trashed(errands)` where `trashed(chores)` is due |
 | If the probe shows nothing is lost, stop | not taken: the probe failed on the base | — |
 | fmt, clippy, test clean; the race file passes 20 runs | see Tests | — |
 
@@ -93,20 +95,23 @@ core/crates/keepclone-core/tests/support/two_devices.rs:
 core/doc/architecture/sync.md: the column list; the SD of a cut; a new
   trap "A device's own unstored cut keeps the history it dropped"
   binding seal.rs, rebuild.rs and apply.rs
-core/doc/architecture/storage.md: step 0014 in the migration list
+core/doc/architecture/storage.md: step 0014 in the migration list; the
+  secure-delete trap says a name a cut removed stays until the cut is
+  stored when its push fails, and points to history.md
 doc/architecture/history.md: when a removed name leaves the device (V3)
 ```
 
 ## Tests
 
-All from `core/`, on the final tree:
+All from `core/`, on the final tree (`894df817`, rebased onto
+`04eee9fc` with no conflict):
 
 | Check | Result |
 | --- | --- |
 | `cargo fmt --check` | clean |
 | `cargo clippy --all-targets -- -D warnings` | clean |
-| `cargo test --no-fail-fast` | 115 test binaries, 2083 passed, 0 failed, 64 ignored |
-| `cargo test -p keepclone-core --test application_label_race`, 20 runs | 20 × 13 passed, 0 failed (28–89 s a run) |
+| `cargo test --no-fail-fast` | 116 test binaries, 2088 passed, 0 failed, 64 ignored |
+| `cargo test -p keepclone-core --test application_label_race`, 20 runs | 20 × 14 passed, 0 failed (20–37 s a run) |
 | `cargo build --target wasm32-unknown-unknown -p keepclone-wasm` | builds |
 | the three `awk` lines over `keepclone-sync/src` (toolbox) | all empty |
 | `cairn arch check` | no findings |
@@ -128,7 +133,7 @@ binding regeneration, Flutter tests, a device.
 ## Documentation
 
 - Updated: `sync.md` (trap, SD, column list), `storage.md` (migration
-  list), `history.md` (when a name leaves the device's files, V3), the
+  list, and the secure-delete trap's one-pass window), `history.md` (when a name leaves the device's files, V3), the
   module docs of the files changed.
 - Left alone: `doc/security.md`. Its "removal is not instantaneous"
   passage is about the server, and says nothing about when a name
@@ -136,7 +141,15 @@ binding regeneration, Flutter tests, a device.
 
 ## Follow-up
 
-None filed. Noticed:
+None filed. Folded in: `sync.md`'s trap now says a lost answer loses
+the copy on the next pull (retire or rebuild), and only a cutting row
+dropped from the outbox before that pull keeps it.
+
+Noticed:
 
 - The race file takes about 38 s now (9 s before); 20 runs take about
   13 minutes.
+- Pre-existing, not fixed: `seal.rs` `superseding_base` drops a record's
+  queued rows, a cutting row among them, when a row is refused for
+  good, without carrying `cut_due` forward. The copy then stays until a
+  later stored cut.

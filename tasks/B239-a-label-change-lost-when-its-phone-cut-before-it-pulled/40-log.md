@@ -72,3 +72,24 @@ fails with "the laptop keeps errands".
 
 The race file now takes about 38 s, up from 9 s.
 - 2026-10-18 lead: review round 1, exit back, 2 findings (no test of seal.rs uncut_of's second-cut branch, plan row V5, the reviewer's mutation M2 survives the suite; storage.md:66-67 'the window is one pass' now false when a cut's push failed, contradicting history.md); no RFC; the reviewer ran every probe. The executor fixes both, folds in the sync.md trap's narrowing, notes seal.rs superseding_base under Noticed, and rebases onto 04eee9fc.
+
+## Answer to review round 1
+
+- Rebased onto `04eee9fc` with no conflict. The fixes are folded into
+  the one commit; the tip is `894df817`.
+- Finding 1 (V5 untested): new test
+  `a_change_kept_through_a_second_unstored_cut_survives_the_overtaking`,
+  the reviewer's shape: A renames "errands" to "chores", push 503; A
+  renames "home" to "house", push 503; B trashes "errands" and syncs;
+  both settle. Under the mutation (the `Some(kept)` arm of `uncut_of`
+  answering `record.document.clone()`) it fails: `trashed(errands)`
+  where `trashed(chores)` is due. On the tip it passes, 20 of 20 race
+  file runs. `a_push_failed_overtaken` is split so the test can fail a
+  push without B syncing.
+- Finding 2: `storage.md`'s trap now says a name removed by a cut stays
+  in the database until the cut is stored when its push fails, and
+  points to `history.md`.
+- Folded in: `sync.md`'s trap no longer says a lost answer keeps the copy
+  until the next stored cut. The next pull drops it (retire or rebuild);
+  only a cutting row dropped from the outbox before that pull leaves it.
+- Noted, not fixed: `superseding_base` (Noticed in the result).
