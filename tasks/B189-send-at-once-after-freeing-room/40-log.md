@@ -72,3 +72,4 @@ During the work:
   under the lead's permission; the slot is left detached at it, the
   stack `keepclone-b189` taken down with `-v`.
 - 2026-10-18 lead: rebased clean onto 2c0296f1 by the lead (B176 landed; no shared file); tip eec321a7; hashes updated by the lead; the reviewer runs every gate at this tip.
+- 2026-10-18 lead, review round 1: exit back (1 finding: no test pins that a picture delete answered 404, 410 or refused leaves the read where it is; the fake server cannot answer a blob delete with anything but 204). Nits: application_full.rs:181 checks neither the reply nor the outcome; mobile sync.md:63 says the floor alone. Gates, five mutations and the live suite rerun by the reviewer on its own stack; every check could run. Tip eec321a7.
