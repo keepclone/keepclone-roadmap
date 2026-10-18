@@ -1,6 +1,6 @@
 id: B234
 title: "Let a picture refused by a proxy, not the server, be sent again once the proxy is fixed"
-status: ready
+status: in-progress
 epic: E15
 milestone: v2.1
 abstract: >-
