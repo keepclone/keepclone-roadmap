@@ -111,3 +111,18 @@ Noticed: `50-result.md` reports mutation A as 4 failed (show, outdent,
 indent); at the tip it turns only the two show tests red, so that count
 was taken without the fix.
 - 2026-10-18 lead: review round 1 at 22171f94, exit back, 1 finding (two sentences still say a body always ends in a newline), reviewer ran its own probes. Executor fixes them and rebases onto 7d7281fb for round 2.
+
+### Executor's answer, round 1
+
+- Finding 1: fixed. The body rule in `editor.rs`'s module doc
+  ("Positions") and in `document.md` ("Every line ends in its own
+  `\n`") each name the merge case, and say that the next body write
+  gives the `\n` back.
+- Mutation A count: the reviewer is right; my run was on the tree
+  without the fix. I ran it again at the new tip: 99 passed, 2
+  failed, the two show tests. The result now says so.
+- Rebased onto main `7d7281fb`; there was no conflict (B235's change
+  to `document.md` merged cleanly). The doc fix is folded into the one
+  task commit with `--amend`. New tip `d11d6ae6`. fmt, clippy and
+  `cairn arch check` exit 0; `cargo test --no-fail-fast` gives 2039
+  passed, 0 failed, 63 ignored.
