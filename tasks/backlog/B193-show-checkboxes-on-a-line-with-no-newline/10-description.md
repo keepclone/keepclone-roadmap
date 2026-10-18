@@ -7,69 +7,94 @@ such as a one-line note whose newline another device deleted, and left
 the change half-made, so the note became a checklist later, on an
 unrelated edit, with that line not set up as an item. Since T072 the
 failure no longer happens, but only by accident: nothing claims or tests
-it. This task pins it with tests and decides whether any failed Show
-checkboxes must leave nothing behind.
+it. Outdent and indent still fail the same way on such a line: the
+person taps and nothing happens.
 
 # Context
 
-Found in `T072`'s preparation, 2026-09-27. Read at `5bd312a6`, in
-`core/crates/keepclone-document/src/`:
+Found in `T072`'s preparation, 2026-09-27; re-read at `488d77c4`, in
+`core/crates/keepclone-document/src/`.
 
-```yaml
-editor/checklist.rs:23-50  show_checkboxes: set_meta(ShowCheckboxes,
-                           true) first; then per unranked line key_of,
-                           place_line; finish only at the end
-editor.rs:349-368          key_of -> mint_key -> newline_key(line),
-                           then set_line_attribute(Key)
-loro/document.rs:
-  264-273  writable_body: appends the last line's \n when characters
-           stand after the final one; only set_line_attribute calls it
-  316-324  newline_position: NoSuchLine when the line has no \n
-  535-539  newline_key: self.body(), not writable_body()
-loro/body.rs:              read_lines counts the characters after the
-                           final \n as a line
+**How such a note arises.** A person cannot delete a body's final `\n`
+(`the_final_newline_is_out_of_reach_and_a_range_past_it_writes_nothing`).
+Only a merge leaves it: one device deletes the last line with its `\n`
+(the X on an item, a selection) while the other types into that line.
+
+```text
+phone:  X on "milk" (the only line)   laptop: types "y" -> "milky"
+after both sync:                      "y", no \n
 ```
 
-When an earlier keyless line comes first, its `set_line_attribute`
-appends the missing `\n` and the last line's `newline_key` then finds
-it; the failure needs the last line to be the first write.
+Every device then holds that body until its next body write, which
+writes the `\n` first (`LoroDocument::writable_body`). Nothing has
+shipped, so no stored note needs a repair.
 
-What `?` leaves behind: `set_meta` has already written the register,
-and `finish` (the one commit) is never reached. The next command that
-commits carries the register with it.
+**What failed, at `5bd312a6`.** The show set the register, then per
+line minted the key from the line's `\n` (`newline_key`) before any
+write had appended the missing one: `NoSuchLine`, returned by `?` with
+the register written and uncommitted, so the next command's commit
+carried it. It needed the last line to be the first line the show
+writes, so: a one-line note, or ranked lines above a last line with
+none.
 
-## Open questions
+**What T072 changed.** The show now hands every write to one
+`Document::write_line_attributes`, and `LoroDocument` writes the
+missing `\n` before the first mark (`loro/document.rs`,
+`write_line_attributes`). The trait's default, which makes the calls
+one by one, still fails, and the trait says so ("One case differs").
 
-- Whether a failed show (for any reason) must also leave the register
-  unset — the check before the first write, or the register written
-  last — or whether T072's batch making this path unable to fail is
-  enough.
+**The same failure outside the show.** `editor.rs` `mint_key` still
+reads the key before any write: `key_of` in `indent` (the item above,
+when that is such a line) and in `outdent_line` (the row itself) is
+the operation's first write, so both refuse with `NoSuchLine`. The
+show's case and these have one cause.
+
+Google Keep: "Show checkboxes" turns every line into an item, the last
+one included.
+
+Decided (open to veto in `30-plan.md`):
+
+- A failed show is not made to leave the register unset. After T072
+  no failure of the show is reachable: every rank the body reads is
+  insertable and the runs are strictly ascending, so `spread` cannot
+  refuse, and after the `\n` is written every line has one. Leaving
+  writes pending after an error is how every editor operation behaves
+  (`Session::run`), not a show matter; and writing the register last
+  would change the order of the show's operations in every delta.
+- The outdent and indent failure is fixed here, at `mint_key`, since
+  it is this task's cause.
 
 # Goal
 
-Showing checkboxes on a note whose last line lost its `\n` gives that
-line its `\n`, a key and a placement, like any other line, and a show
-that fails leaves no register behind for a later commit.
+Showing checkboxes, outdenting and indenting on a note whose last line
+lost its `\n` give that line its `\n` and a key, like any other line,
+and every operation that succeeded before writes what it wrote.
 
 # Acceptance Criteria
 
-- A test: a one-line body with no `\n` (the `\n` deleted by a second
-  device's delta), `show_checkboxes` succeeds, the line holds a key and
-  a placement, and the body ends in `\n`. Red on `5bd312a6`.
-- The same with a multi-line body whose other lines are keyed and
-  ranked and whose last line has no `\n`.
-- The open question answered, and if the register must not outlive a
-  failed show, a test that says so.
-- `core/doc/architecture/document.md`'s Checkboxes section says a
-  last line with no `\n` is given one by the show.
-- The core gate in `core/CLAUDE.md` is clean.
+- Showing checkboxes on a one-line note whose `\n` a second device's
+  delta deleted succeeds; the line holds a key and a placement, and the
+  body ends in `\n`. The same claim fails on `5bd312a6`.
+- The same on a body whose other lines hold keys and ranks and whose
+  last line has no `\n`.
+- Outdenting a nested row whose line has no `\n`, and indenting a row
+  under such a line, succeed, as each does on a line that has its `\n`.
+  Each claim fails on `488d77c4`.
+- Every operation that mints a key writes the same operations as
+  before wherever the line has its `\n`: the existing checklist,
+  convergence, undo and one-pass tests pass unchanged.
+- `core/doc/architecture/document.md` says a last line with no `\n` is
+  given one by the show, and by any operation that mints its key.
+- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and
+  `cargo test` pass from `core/`.
 
 # Evidence
 
-- `T072`'s `30-plan.md`, "Open to veto" 7 ("T072 claims and tests
-  nothing about it: filed apart"), 2026-09-27
-- `core/crates/keepclone-document/src/editor/checklist.rs:23-50`,
-  `editor.rs:349-368`, `loro/document.rs:264-273, 316-324, 535-539`
-  at `5bd312a6`
-- Depends on `T072`: the batch that moves the `\n` write before the
-  mint, which this pins
+- `T072`'s `30-plan.md`, "Open to veto" 7, 2026-09-27; its `50-result.md`
+  Findings, second item
+- At `488d77c4`: `editor/checklist.rs` `show_checkboxes`, `indent`,
+  `outdent_line`; `editor.rs` `mint_key`, `key_of`;
+  `loro/document.rs` `writable_body`, `write_line_attributes`,
+  `newline_key`; `document.rs` `write_line_attributes`'s contract
+- Depends on `T072` (done): the batch that writes the `\n` before the
+  mint
