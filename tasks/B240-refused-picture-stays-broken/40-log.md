@@ -90,3 +90,35 @@ files):
   `["other", "other", "malformed"]`.
 - no put-back in `change_storing`: five session tests fail.
 - 2026-10-19 lead: review round 1, exit back, 5 findings (two untrue sentences in application-api.md's D045 trap at :1356-1357 and :1322-1323; a stale comment at loro/document.rs:252-254; put_back_to's handed_to carry-over untested, the reviewer's mutation M4 survives; an 82-character line at document.md:1638); no RFC; the reviewer ran every probe.
+
+## Review round 1 (answer)
+
+Folded into the one commit with `--amend`; new tip b7fe18d6 (was
+6094a0af). Gate after: fmt and clippy clean, `cargo test
+--no-fail-fast` 2105 passed, 0 failed, 64 ignored; `cairn arch check`
+no findings; `refused_picture_write.rs` 20 of 20 runs pass.
+
+1. Lock reason (`application-api.md`, the lock paragraph): the false
+   claim is gone. It now says the lock loses nothing, because after the
+   put-back no part of the picture's change is on the session
+   unstored; and that a fault refusing only the picture's write may let
+   the next keystroke through, so the lock is stricter than needed,
+   never wrong.
+2. Stacks (`application-api.md`, the undo entry): now conditional. A
+   refused attach or remove that changed the note empties both stacks;
+   one that wrote nothing puts nothing back and keeps them. The same
+   sentence in `document.md` ("A write the session makes on its own has
+   to be kept out of undo") had the same flaw and is fixed the same
+   way.
+3. `state_at_shallow_root`'s comment names both callers: `for_editing`
+   throws the document away; `put_back_to` replaces it, or checks it
+   out to latest when the rebuild fails.
+4. New test `reopened_for_editing.rs`
+   `a_put_back_note_keeps_its_untaken_text_changes_and_its_stamp`.
+   Under the reviewer's mutation (`rebuilt` in place of
+   `self.handed_to(rebuilt)`) it fails, `left: 1, right: 2`; restored,
+   it passes. The stamp assertion uses a stamp newer than every change
+   held, so a lost stamp would read the older time. The token counter
+   has no test: no read shows it.
+5. `document.md:1638` wrapped, with the rest of that paragraph rewrapped
+   to 80 characters.

@@ -3,7 +3,8 @@
 ## Commit
 
 On branch `fix/B240-refused-picture-stays-broken` in the worked
-repository, committed by the executor under the lead's permission:
+repository, one commit on 894df817, tip b7fe18d6, committed (and amended
+after review round 1) by the executor under the lead's permission:
 
 ```text
 fix(editor): keep a picture the phone could not store off every device
@@ -87,9 +88,12 @@ test file and the old code; output kept in the executor's scratch file
    every test in `attachments.rs` and `application_transfer.rs`.
 5. **The docs.** `application-api.md`, "A refused write leaves the open
    note ahead of its row": the attach/remove entry, the undo stack
-   entry and the picture paragraph now say a refused picture write puts
-   the session back; the rest of the trap is unchanged and true of every
-   other write; `KeepCopyContent` stays a named defect (`B241`).
+   entry and the picture paragraph now say a refused picture write that
+   changed the note puts the session back, and one that wrote nothing
+   keeps the stacks; the lock paragraph says why locking on a refused
+   picture loses nothing (no part of it is left on the session
+   unstored). The rest of the trap is unchanged and true of every other
+   write; `KeepCopyContent` stays a named defect (`B241`).
    `mobile/doc/architecture/editor.md`, the lock section, read: it
    describes `edit_note`'s case and locks on any refused act not cured
    by a read; both still true, and its picture line ("the pick says what
@@ -107,6 +111,15 @@ Claims from the plan's checklist not covered above:
   `a_watched_note_put_back_reports_only_what_follows`. With the watch
   left on during the rebuild it reports `[Delete(4), Retain(5),
   Delete(10)]`.
+- **The put-back carries the stamp and the recorded text changes
+  over:** `a_put_back_note_keeps_its_untaken_text_changes_and_its_stamp`
+  leaves a text change untaken before the put-back and takes it after,
+  then checks the next commit's stamp. With `handed_to` skipped
+  (`rebuilt` in place of `self.handed_to(rebuilt)`) it fails, `left: 1,
+  right: 2`: the change recorded before the put-back is lost. The token
+  counter is carried by the same call and has no test of its own: a
+  tag also carries the Lamport time, so a reset counter shows in no
+  read.
 - Also: `a_put_back_note_reads_and_stands_as_it_did_at_that_version`,
   `a_put_back_to_a_version_the_note_does_not_hold_is_refused` (fails
   with the version check skipped).
@@ -127,7 +140,7 @@ core/crates/keepclone-document/tests/support/mod.rs,
 core/crates/keepclone-document/tests/hide_untick_paste_in_one_read.rs:
   the three test doubles forward put_back_to
 core/crates/keepclone-document/tests/session.rs: ten tests
-core/crates/keepclone-document/tests/reopened_for_editing.rs: four tests
+core/crates/keepclone-document/tests/reopened_for_editing.rs: five tests
 core/crates/keepclone-core/tests/refused_picture_write.rs: three tests
 core/doc/architecture/application-api.md: the trap, as in criterion 5
 core/doc/architecture/document.md:
@@ -142,7 +155,7 @@ core/doc/architecture/document.md:
 cd core && cargo fmt --check:                      clean
 cd core && cargo clippy --all-targets -- -D warnings: clean
 cd core && cargo test --no-fail-fast:
-  2104 passed, 0 failed, 64 ignored, over 117 test binaries
+  2105 passed, 0 failed, 64 ignored, over 117 test binaries
 cairn arch check:                                  no findings
 the three new core tests, 20 runs (random peers and addresses):
   20 of 20 "3 passed; 0 failed"
