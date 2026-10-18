@@ -1,0 +1,1 @@
+- 2026-10-18 lead: prepared under a lead; ready, no signal. Waits for B194 to land. The preparer's possible finding (a proxy limit lowered with the cap re-sends an earlier sealed picture forever) is the proxy 413 case B234 settled and B236 (filed, milestone none) carries; nothing new filed.
