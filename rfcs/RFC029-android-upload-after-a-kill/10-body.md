@@ -5,8 +5,9 @@
 RFC011 d chose a hand-written Android job for picture uploads. Its costs
 line names "restart after a kill, the queue and the token" as part of
 the shell's work. F155's plan, prepared 2026-10-18, takes row V6: no
-restart, an in-memory queue, no written token. The plan's reasoning and
-the measurements of how often such a job is killed are in the task.
+restart, an in-memory queue, no written token. The plan's reasoning is in the task;
+it holds no measurement of how often such a job is killed, and no
+platform source gives a rate.
 
 # Discussion
 
@@ -19,6 +20,17 @@ rare case, a.
 The lead recommends a for the first landing: it keeps the token in one
 place and the Kotlin half small; b can follow as its own task if the
 kill proves common on real phones.
+
+Corrections from the engineering review, which the options above do not
+carry: b as RFC011 d names it reads the token from the keychain and
+stores no copy, so "a second place the token lives" is a cost of the
+shape b describes here, not of d itself. a's "nothing new is written"
+leaves out the picture copies the plan writes to disk under both options
+(F155 row V11). Under a the platform may start the job again with an
+empty queue after a kill; the job must then end at once, which neither
+the RFC nor the plan says. Under a, a kill loses no picture: the core
+keeps what is owed and sends it again at the next open, on a path host
+tests cover; b can be added later in the shell alone.
 
 # Reviews
 

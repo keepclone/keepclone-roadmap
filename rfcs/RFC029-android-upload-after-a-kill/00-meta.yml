@@ -15,7 +15,7 @@ why: >-
 signals:
   - direction
   - users-affected
-state: draft
+state: proposed
 tasks:
   - F155
 blocks:
