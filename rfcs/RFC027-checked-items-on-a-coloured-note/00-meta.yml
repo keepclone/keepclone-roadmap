@@ -79,6 +79,11 @@ reviewers:
   - perspective: maintainer
     kind: human
     role: required
-    verdict: pending
+    verdict: accept
+    option: c
+    date: 2026-10-18
+    comment: |
+      c. It is not worth the effort. The opacity in the pictures is fine and we stick to the current behavior.
+    recorded_by: maintainer
 answer:
 becomes_artifact: []
