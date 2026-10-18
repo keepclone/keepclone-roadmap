@@ -42,3 +42,50 @@ _Keep.changedElsewhere() raises a ViewChanged the list redraws on:
   unique to the new tests, since only they touch `_runCovered`.
 - The `+` path's empty note when its push fails (plan Risks) was not
   exercised: the tests tap a card only.
+
+## Review, 2026-10-18
+
+Reviewer in its own worktree, detached at tip `dc816532` (base
+b7895fdc). Exit: **accept**.
+
+```yaml
+criteria:
+  - criterion: the sentence in one snack bar, nothing else said
+    shown: yes
+    by: mutation 1 (_say removed) -> red, 'Found 0 widgets with type
+      "SnackBar"'; own probe, sentence cut to 'That screen could not be
+      opened.' -> red, "Actual: ['That screen could not be opened.']"
+  - criterion: the list still draws a change made elsewhere
+    shown: yes
+    by: mutation 3 (resume moved from the finally into the try) -> red,
+      'Found 1 widget with type "NoteCard"' in the new test and T062's
+  - criterion: one SEVERE record, error and stack trace, no note text
+    shown: yes
+    by: mutation 4 (stack trace dropped) -> red, 'Actual: <null>' in the
+      new test and T062's two log tests
+  - criterion: held by widget tests in mobile/test/notes/list/
+    shown: yes
+    by: the three probes above, each reverted; git diff empty after
+  - criterion: format, analyze, test clean
+    shown: yes
+    by: 'Formatted 267 files (0 changed)'; 'No issues found!';
+      '+2390: All tests passed!'; cairn arch check 'no findings'
+boundaries:
+  lib: git diff b7895fdc --stat names only the test file and
+    notes-list.md; 118 insertions, 0 deletions
+  T062 tests and _pumpOver: untouched (no removed line in the diff)
+  test/support, dependencies: untouched
+  sentence: asserted as the literal const _couldNotOpen
+  docs: the one trap of row 5
+real boundary: the list's own call, Navigator.of(context).push in
+  _pushAndDrainOnReturn, reaches _RefusingNavigatorState.push; the path
+  _runCovered -> _covered -> pausedDuring is the shipped one
+trap claim: own probe, push's builder made to throw StateError('b'),
+  card tapped under _pumpOver: 'thrown=Bad state: b severe=0
+  sentence=0 errorWidget=1'. Build error reported, error widget drawn,
+  no sentence, no SEVERE record: the claim holds. cairn context on
+  notes_list_screen.dart lists it.
+noticed: the trap binds notes_list_screen.dart only, as row 5 says;
+  open_notes_view.dart (pausedDuring, the SEVERE half of its claim)
+  would also fit. Not a finding.
+```
