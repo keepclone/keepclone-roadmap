@@ -1,6 +1,6 @@
 id: B193
 title: "Show the checkboxes of a note whose last line lost its newline"
-status: backlog
+status: ready
 epic: E10
 milestone: v2.1
 abstract: >-
