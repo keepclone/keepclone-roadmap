@@ -183,3 +183,4 @@ none under mobile/, no sync.md, no ADR; every changed `.rs` line is
 no findings. Not run here: cargo fmt and clippy (the lead's slot).
 - 2026-10-18 lead: round 2 at e16321bf, exit accept, 0 findings. Rebased without conflict onto 7d7281fb; cargo fmt --check and clippy run by the lead in a slot before the accept.
 - 2026-10-18 lead: cargo fmt --check and cargo clippy --all-targets -- -D warnings clean at 6c9854ed (rebased onto 7d7281fb), run in agent3.
+- 2026-10-18 lead: rebased without conflict onto f40e0adc: tip 78e67c58; fmt, clippy, cairn adr check and cairn arch check clean in agent3.

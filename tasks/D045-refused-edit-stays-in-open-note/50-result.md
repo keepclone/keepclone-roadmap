@@ -178,3 +178,5 @@ core/crates/keepclone-core/tests/application_account.rs: one test's doc comment
   session held is lost at the close unless it was copied out" leaves out
   that a pass's refresh may store it first. Left for after `B200` (veto
   row 6).
+
+Tip after the rebases onto 7d7281fb and f40e0adc: 78e67c58 (the same change; cargo fmt --check, clippy and the cairn checks rerun green by the lead in agent3).
