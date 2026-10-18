@@ -3,7 +3,7 @@
 - 2026-10-18 lead: prepared under a lead; ready, no signal of its own. The preparer's finding (a refused attach leaves a picture entry a later write stores without bytes) is filed as B240, v2.1.
 - 2026-10-18 lead: executor starts in its own worktree from f435e901.
 
-## Execution, 2026-10-18 (branch `doc/D045-a-refused-edit-stays-in-the-open-note`, cut from f435e901, tip a505eca3)
+## Execution, 2026-10-18 (branch `doc/D045-a-refused-edit-stays-in-the-open-note`, cut from f435e901, tip a505eca3; after review round 1, e16321bf)
 
 Assumptions under "Definition of done", checked at f435e901:
 
@@ -117,3 +117,32 @@ Findings:
 
 Not run here: cargo fmt and clippy (the lead runs them in a slot).
 - 2026-10-18 lead: review round 1 at a505eca3, exit back, 3 findings (three writes missing from the trap list, two close comments overclaim, one test comment). Executor fixes them for round 2.
+
+## Review round 1, answered (tip e16321bf, base f435e901)
+
+The two commits were folded into one (`git reset --soft f435e901`, then
+one commit), so the branch carries a single `Closes D045` footer.
+
+1. Fixed. The trap's list now has `move_note` (notes.rs 867-891 through
+   `write_rank` 1322-1326: `on_session` on an open note, then
+   `write_records` in the same `checked_write`), `keep_copy_content` and
+   `keep_note` (copies.rs 91-153 through `write_either` 321-324: the
+   session written, then `write_copy_onto_note` or `write_records`), and
+   `strip_purged_after_pull` (labels.rs 216-248: `strip_notes` over
+   `open_notes`, then `write_records`). `copies.rs` is bound, and
+   `cairn context` on it lists the trap. The undo entry adds
+   `move_note`'s rank (`NoteWrite::Meta` with a value is `set_meta`,
+   notes.rs 238-241, an undo step; notes.rs 767-769 says every register
+   but the trash stamp is one) and names the kept copy's writes (copies.rs
+   85-88, "Every write is outside undo") and the strip (labels.rs 214-215,
+   "outside undo") as no undo step. The picture paragraph adds a refused
+   `KeepCopyContent`: its picture deletes are in the same transaction
+   (`write_copy_onto_note` with `dropped`, copies.rs 246-256) and roll
+   back, while the sessions keep the entries off. The opening sentence now
+   says "or the pass's step fails", since the strip is no command.
+2. Fixed. editor.rs `close_note` and `close_every_editor` now say "that no
+   later write stored", as notes.rs `close_open_notes` and the
+   application-api.md passage do.
+3. Fixed. tests/application_account.rs 934 now says "A refused one moved
+   no entry", as application-api.md 2940 does. A doc comment, no test
+   line changed.
