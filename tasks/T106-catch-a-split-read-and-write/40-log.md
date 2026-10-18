@@ -232,3 +232,4 @@ wasm build: >-
 
 Noticed: T119's Context still says T106's comment "names the fix, not
 this task's id"; since be80bd89 it names T119.
+- 2026-10-18 lead: review round 1 at d43b7063, exit back, 1 finding and 1 signal (T119, no RFC); round 2 at be80bd89, exit accept, 0 findings; the reviewer ran its own probes both rounds. Rebased without conflict onto 90cdd41f: tip 79e74218; cargo fmt, clippy, cargo test --no-fail-fast (2011 passed, 0 failed, 63 ignored) and cairn arch check rerun by the lead in agent3.

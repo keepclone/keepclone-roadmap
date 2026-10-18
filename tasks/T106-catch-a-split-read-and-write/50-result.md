@@ -143,3 +143,5 @@ by hand or on a device: nothing; the plan names no such check
 - Risk from the plan, kept: a check read from an open note's session
   before the `checked_write` leaves the count at one. No test here
   catches it.
+
+Tip after the rebase onto 90cdd41f: 79e74218 (the same two commits; suites rerun green by the lead).
