@@ -71,3 +71,81 @@ format:  267 files, 0 changed
 analyze: No issues found
 test:    +2378, all passed (base +2372; 6 new)
 ```
+
+## Review round 1, 2026-10-18 (under the v2.1 lead)
+
+Reviewer's own worktree, detached at tip `05c09371`, base `79e74218`.
+Exit: **back**, one finding. Every criterion is shown at the tip; the
+branch does not merge with main as it stands.
+
+### Criteria
+
+```yaml
+coloured note, enabled ink onSurface, red on today's code:  shown.
+  Widgets reverted to the base, new tests kept: +24 -2, red in dark and
+  light at "every enabled one draws onSurface" (expected onSurface, got
+  onSurfaceVariant). Tip: +26
+Default keeps onSurfaceVariant; greyed keeps the SDK's faded ink:  shown.
+  Executor's mutation 2 (_Pill foreground on Default): +24 -2, Default
+  dark and light. Mutation 1 (_Circle Icon(color:)): +24 -2, greyed
+  dark and light. Mutation 3 (_Circle without foreground): +24 -2,
+  coloured dark and light, at Add. Own probe A (_Pill
+  disabledForegroundColor onSurface on a coloured note): +24 -2,
+  greyed dark and light, at Pin
+contrast test names the pills and circles:  shown at the tip (diff);
+  see finding 1 for what main does to it
+editor.md colour table says the ink:  shown (two rows, one paragraph);
+  3.44:1 on Fog dark still holds on main, B197 left the eleven swatch
+  fills and controlSurfaceOf as they were
+frames before/after in artifacts-05c09371/:  shown. Fog, Coral, Peach:
+  pill and circle icons move from a step fainter than the broken glyph
+  to the glyph's ink. Default light and dark: before and after are
+  byte-identical (cmp)
+mobile gate:  format 267 files 0 changed; analyze No issues found;
+  test +2378, all passed (at the tip)
+```
+
+Boundaries: only the two `foregroundColor` lines and doc comments in
+`_Pill`/`_Circle`; no `disabled*` colour; no import added to
+`editor_bottom_bar.dart`; nothing under `lib/notes/colour/`,
+`doc/adr/`, `frontend/`, `core/` (`git diff 79e74218 --name-only`
+empty there); no added line over 80 characters.
+
+### Findings
+
+1. **The branch conflicts with main in the contrast test.** `B197`
+   landed on main as `a5250431` (it is archived, not in review).
+   `git merge-tree 79e74218 main 05c09371` shows conflict markers in
+   `mobile/test/notes/colour/note_palette_contrast_test.dart`, two
+   hunks: the file doc (B197's "Text on a note is `onSurface` on its
+   fill, and the icon on a control …" against B198's "— the editor's
+   pills and circles —") and the swatch test's name (B197 kept the old
+   name after a blank line). `editor.md`, `note_editor_screen.dart`
+   and `note_editor_colour_test.dart` merge clean. Rebase onto main,
+   keep B197's doc and add the pills and circles to it (plan, Risks:
+   neither reverts the other's sentence), re-run the gate, and update
+   the criterion 3 evidence.
+
+### Noticed, not findings
+
+- Own probe B: `_Circle` with the foreground set and `overlayColor`
+  left at `onSurfaceVariant` stays green (+26). V3 (the press overlay
+  follows the ink) holds by the SDK's `styleFrom`, and no test holds
+  it; no criterion asks for one.
+- The fake's three new arms match the screen test's defaults
+  (`caretHeld(1)`, `ResolveCaret` refused `noSuchAnchor`) and five
+  other editor test fakes. The real core answers the newest anchor
+  with `caretAt`, not `NoSuchAnchor` (editor.md, "The anchor has to
+  exist before the news arrives"); the editor keeps its caret on that
+  refusal, so the claims here do not depend on it. Pre-existing
+  pattern, not this task's.
+- The lock the executor met is worth a heading with a trap block in
+  `mobile/doc/slices/core/core.md`, binding
+  `mobile/test/support/fake_core_client.dart`: `plainly` answers
+  `Done` to `Edit`, `HoldCaret` and `ResolveCaret`, which the editor
+  reads as `CoreAnsweredOtherwise` and locks on (editor.md, "The
+  second cause is trouble"). With this task, eight editor test fakes
+  answer `HoldCaret` with `caretHeld(1)` of their own. Not in this task's result: the result is not where
+  the next test writer looks, and the page is outside the Boundaries.
+- The existing test "a trashed note offers no palette and sends
+  nothing" prints a `tap()` hit-test warning; it is not new here.
