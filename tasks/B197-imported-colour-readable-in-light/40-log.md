@@ -1,0 +1,1 @@
+- 2026-10-18 lead: prepared under a lead; ready, no signal. The ADR-0033 revision (V8) writes down the rule the maintainer decided on 2026-10-06 from renderings (10-description.md, "Decided"); drafted in the task, named for the maintainer at the accept. T108 now depends on B197, as the preparer recommended. Executor in its own worktree from 90cdd41f.

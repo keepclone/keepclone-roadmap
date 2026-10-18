@@ -7,7 +7,8 @@ abstract: >-
   On a coloured note the editor draws checked items' text, the checked section's heading and the faint icons (drag handles, the section's arrow) in the theme's muted text colour on the note's own colour, and the colour test checks none of these. On paper they reach about 3.5 to 3.9:1 in dark mode over Keep's dark colours and a derived yellow. Open: whether a checked item's text owes 4.5:1, or less as a greyed, struck-through line, the way Keep draws it.
 components:
   - mobile
-depends_on: []
+depends_on:
+  - B197
 impact: 3
 confidence: 6
 ease: 7
