@@ -9,11 +9,13 @@ picture again. F158 is that restart. Its preparation (2026-10-18) traced
 what the usual start does on a joined device:
 
 - `Open` reads the account's keys from the keyring
-  (`core/crates/keepclone-core/src/account/enrolment.rs`, around
-  lines 578-600). No person is present at a restart.
-- `Open` bootstraps, which on a joined device is a full sync pass
-  (`account/account.rs`, around lines 285-299). Edits typed on the phone
-  before the kill go out in that pass, in the background.
+  (`core/crates/keepclone-core/src/enrolment.rs`: `open_account` calls
+  `opening_reads`, lines 552 and 578-600). No person is present at a restart.
+- `Open` bootstraps (`core/crates/keepclone-core/src/account.rs`, lines
+  286-294), and every bootstrap ends in a full sync pass
+  (`keepclone-sync/src/fetch.rs`, lines 46-56): what is due goes out.
+  Edits typed on the phone before the kill go out in that pass, in the
+  background.
 
 ADR-0021 r4: "Receiving needs no key and sending does, so an unattended
 push needs the account's keys readable with no user present. That makes
@@ -32,7 +34,14 @@ the first place the keys are read with nobody present.
 The criterion that decides it: whether reading the account's keys with
 no person present, on a schedule Android sets, is acceptable for this
 one case. If yes, a (or b, which reads the keys all the same and only
-holds the edits back). If no, c, and RFC029 c loses its restart.
+holds the edits back). If no, c (RFC029 c loses its restart) or d (the
+restart reads only the token and sends only the sealed pictures, at the
+cost of a second start path in the core). d is the only option that
+keeps the picture promise and the strong biometric lock both; the
+record does not say whether the core can hand out orders with no
+account open, since F156's port (its row V5) ties the hand-out to an
+open account today. A design-sparring round would settle that before d
+is taken.
 
 a and b differ only in whether the waiting edits go out with the
 pictures. Keep sends everything it has as soon as it can; a person who

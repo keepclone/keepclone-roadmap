@@ -6,8 +6,8 @@ why: >-
   core as usual", so the core orders every owed picture again. F158's
   preparation found what "as usual" contains: the core's Open reads the
   account's keys from the keyring with no person present, and on a
-  joined device Open also runs a full sync pass, so edits typed before
-  the kill go out in the background too. ADR-0021 r4 says an unattended
+  joined device Open also ends in a full sync pass, so edits typed
+  before the kill go out in the background too. ADR-0021 r4 says an unattended
   push needs the keys readable with nobody present, which rules out the
   platform-enforced form of a biometric lock on the keyring, and that
   the pair has to be decided together. RFC029 c implies that trade but
@@ -68,9 +68,25 @@ options:
       Reverses RFC029 c, chosen for the picture to reach the server
       whatever Android does to the process. A kill while away loses the
       upload until the next open.
+  - key: d
+    summary: >-
+      The restart opens no account: a new core path reads only the device
+      token from the keyring, finds the owed pictures in the database
+      (sealed already, so no key is needed) and hands them out as orders,
+      with no sync pass. A separate core task, before F158.
+    gains: >-
+      No account key is read with nobody present, so ADR-0021 r4 stands
+      and the strong biometric lock stays possible; the picture still
+      goes up after a kill, as RFC029 c promised.
+    costs: >-
+      A second start path in the core beside Open, with its own tests,
+      and F156's port (orders only while an account is open, its row V5)
+      has to admit it. Edits still wait for the next open. The token's
+      keyring entry is read unattended all the same, so a biometric lock
+      on that entry would stop the restart too.
 recommendation: a
 reviewers:
-  - perspective: security
+  - perspective: engineering
     kind: agent
     role: optional
     verdict: pending
