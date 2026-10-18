@@ -71,7 +71,10 @@ reviewers:
   - perspective: engineering
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-18
+    comment: |
+      Accept h1: the background sender is the OS's own on iOS, so a second trust rule is unavoidable on the phones; h1 keeps the consent and address rules in the core and gives Android's config only a mirror. Two fixes before F155 runs: the cleartext allowance can only be app-wide (a network security config is fixed at build time and cannot follow a typed address), and the job must refuse redirects itself (ADR-0044).
   - perspective: maintainer
     kind: human
     role: required
