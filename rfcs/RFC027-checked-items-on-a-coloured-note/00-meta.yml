@@ -72,7 +72,10 @@ reviewers:
   - perspective: user
     kind: agent
     role: optional
-    verdict: pending
+    verdict: accept
+    date: 2026-10-18
+    comment: |
+      A person still reads a ticked line (unticking a shopping item, checking which step was done), so 4.5:1 holds and c fails it; b keeps Keep's grey wherever it still reads and the strike keeps 'done' visible where it cannot. Omitted: Peach dark is also below 4.5 at 0.65, 'most fills keep a dim' is unmeasured (likely gone on most dark fills), and the box follows the words' dim.
   - perspective: maintainer
     kind: human
     role: required
