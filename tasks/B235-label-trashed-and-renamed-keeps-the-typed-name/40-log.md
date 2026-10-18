@@ -252,3 +252,4 @@ as a delta while it has not pulled".
 Noticed: the bold sentence lists one exception. A record owing its
 put-back is held back too (`seal.rs` :318-319), but the page did not
 list that before this task either.
+- 2026-10-18 lead: round 3 at d6b164b8, exit back, 1 finding (one doc line overclaimed: a flush that pulls first still seals a frozen cut-owing record as a delta). The lead amended the doc commit with "while it has not pulled": tip 035c912d; goes to the reviewer for round 4.
