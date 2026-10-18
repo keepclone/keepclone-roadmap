@@ -1,14 +1,14 @@
 # B201 result
 
 Branch `fix/B201-no-false-note-changed-message`, cut from `cd8aa6e1`,
-tip `403dc00c`.
+tip `bf772074`.
 
 ## Commit
 
 Committed on the task branch under the lead's permission (one commit):
 
 ```text
-403dc00c fix(editor): do not say the note changed when it did not
+bf772074 fix(editor): do not say the note changed when it did not
 
 Closes B201
 ```
@@ -38,7 +38,7 @@ assignment in `_burstSentAgain` and at `sayTypingCouldNotBePlaced`.
 | Copy still hands over what was typed; a delete-only burst has no Copy | same screen test: clipboard `[' an']`; screen test "a burst that only deleted is said without Copy" in the same group | Delete-only red at the base, green now; mutation 1 turns it red |
 | A moved note keeps today's sentence, in every B152 and B200 case | the group "typing the note moved under is said, and handed over" (12 tests) and the editor's moved tests, now checking `noteMoved: true`; new editor test "… the text moved meanwhile, hands what was typed over as moved" (the both-hold case) | All green. Mutation 2 (split by the view, not the text) turns the both-hold test red, and only it |
 | The resend trap says what the bound's case says | `mobile/doc/architecture/editor.md`, the entry "the read hands over the view the last resend named" | Read after the change: a core defect (ADR-0043 r4), nothing sent a third time, the read drawn, the short sentence with Copy and Dismiss where the text did not move, a snack bar without Copy for a delete-only burst, said as moved where the text moved |
-| Mobile gate clean | on `403dc00c`: `fvm dart format .` 0 changed; `fvm flutter analyze` no issues; `fvm flutter test` 2412 passed (2409 at the base); `cairn arch check` no findings | All clean |
+| Mobile gate clean | on `bf772074`: `fvm dart format .` 0 changed; `fvm flutter analyze` no issues; `fvm flutter test` 2412 passed (2409 at the base); `cairn arch check` no findings | All clean |
 
 The take-once claim: the extended bound test checks a second
 `takeUnplacedTyping()` is null; B200's moved test does too. The

@@ -121,3 +121,11 @@ Findings:
    3278-3282) the comment sits directly on `final class _Core`. Move the
    two helpers above `_Core`'s comment.
 - 2026-10-18 lead: review round 1 at 403dc00c, exit back, 1 finding (two helpers placed between a doc comment and its class), reviewer ran its own probes. Executor fixes it for round 2.
+
+## Review round 1
+
+Finding 1: fixed. `_moved` and `_unmoved` now sit above `_Core`'s doc
+comment, which is directly on `final class _Core` again, as at the
+base. Amended into the task commit: tip `bf772074`. Gates on it:
+format 0 changed, analyze no issues, `open_note_editor_test.dart` 178
+passed, `fvm flutter test` 2412 passed.
