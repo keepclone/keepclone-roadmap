@@ -1,0 +1,1 @@
+- 2026-10-18 lead: prepared under a lead; ready, no signal. Waits for T107 to land (it edits T107's doc sections and measurement file).
