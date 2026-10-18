@@ -1,17 +1,25 @@
 id: F156
 title: "Let the core hand a picture upload to the shell and read its answer"
 status: backlog
-epic:
-milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+epic: E01
+milestone: v2.1
+abstract: >-
+  The core sends every picture upload itself, through its own HTTP client, so a shell that can keep an upload running after the app is left (Android's job, later iOS's background session) has nothing to take it from. The core needs a port that hands an upload out as an order and reads the answer the shell brings back, by today's rules. The app does not change yet: it stays on the core's own sender.
+components:
+  - core
+depends_on:
+  - B167
+impact: 6
+confidence: 8
+ease: 3
+ICE: 144
+evidence_confidence: 9
+consistency: 6
+derives_from:
+  - ADR-0014
+  - ADR-0038
+  - P001
 created: 2026-10-18
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 4
+ai_confidence_reason: >-
+  Split from F155 on 2026-10-18; its design is F155's prepared plan (part A of its Split: V1, V2, V5, V11, the port, the core's rules and the claims under "core"). A prepare pass that checks the plan's assumptions against today's tree and writes this part's own plan makes it a 5.
