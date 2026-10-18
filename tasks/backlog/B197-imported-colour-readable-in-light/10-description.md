@@ -28,17 +28,20 @@ eleven are not touched: they render from Keep's table and their own
 test holds them at 4.5:1 in both brightnesses.
 
 ```yaml
-code, at 44dc3fab:
+code, at 90cdd41f:
   mobile/lib/notes/colour/note_palette.dart:104-112
-    surfaceOf: table hit first; else parse; `light ? parsed :
-    _derivedDark(parsed)` - the light branch is the hex as sent
+    surfaceOf(colour, brightness): table hit first; else parse;
+    `light ? parsed : _derivedDark(parsed)` - the light branch is the
+    hex as sent
   mobile/lib/notes/colour/note_palette.dart:130-134
     controlSurfaceOf: onSurface at 0.07 over whatever fill it gets
   mobile/lib/notes/colour/note_palette.dart:153-171
     _derivedDark, _darkLightness 0.20
-  mobile/lib/notes/editor/note_editor_screen.dart:537-540
+  mobile/lib/notes/editor/note_editor_screen.dart:722-725
     the editor's controls wear controlSurfaceOf(surfaceOf(colour)) for
     any colour, derived ones included
+  mobile/lib/notes/list/widgets/note_card.dart:313-316, 355
+    the card's fill, and the rung its picture tiles wear (B110)
   mobile/test/notes/colour/note_palette_contrast_test.dart
     _knownControlMisses {55, 60, 65, 70, 75}: dark, the button misses
 the record:
@@ -65,6 +68,15 @@ The button, not the text, is the bound in both brightnesses: its fill
 is the note's colour stepped 0.07 toward `onSurface`, so it always sits
 closer to the text colour than the note does. A rule sized for the
 text alone is how 0.20 came to hold the fill and miss the button.
+
+How Keep and the old client draw it. Keep draws a note's text and its
+icons in one ink on every colour, the theme's text colour, and never
+changes the ink per note; it can do that because its palette is
+closed, pale in light and muted in dark. This rule keeps the one ink
+and moves the fill instead, which is the same bargain for a colour
+Keep would never send. The old client (`frontend/`, frozen) had
+today's rule exactly — verbatim in light, 0.20 in dark — and tested
+only the text on the derived dark.
 
 ## Decided: one rule, moving a colour only as far as it must
 
@@ -109,18 +121,28 @@ translation is the importer's problem); that is v3's importer to
 decide. Either way the renderer needs this rule, because a hex reaches
 a device by more paths than the importer.
 
+Decided in preparation, open to the maintainer's veto: the defaults
+in `30-plan.md`, "Open to veto". Nothing here changes what a note
+stores or the eleven ADR-0033 r6 fixes; the change is what a device
+paints.
+
+Where this stops: the ink the buttons' icons are drawn in is `B198`'s,
+the muted ink of checked items and faint icons is `T108`'s, and the
+card's play mark is `B199`'s. This task holds the one pair those tasks
+read, `onSurface` on the fill and on `controlSurfaceOf` the fill.
+
 # Goal
 
-A note carrying any `#RRGGBB` shows its text and the icons on its
-buttons at 4.5:1 or better in light and in dark, the colour moving no
-further than that needs; the colour test proves it at every hue without
-a known-miss set.
+A note carrying any `#RRGGBB` shows its text at 4.5:1 or better, and
+`onSurface` on its buttons' fill at 4.5:1 or better, in light and in
+dark, the colour moving no further than that needs; the colour test
+proves it at every hue without a known-miss set.
 
 # Acceptance Criteria
 
 - `NotePalette.surfaceOf` paints a hex outside the eleven by the rule
   above, in both brightnesses, through one function; the eleven still
-  render from the table.
+  render from the table, and nothing a note stores changes.
 - `note_palette_contrast_test.dart`, over a grid of hues and source
   lightnesses (including `#0000FF` and `#800080`), checks `onSurface`
   on the fill and on `controlSurfaceOf` the fill at 4.5:1 in light and
@@ -128,7 +150,9 @@ a known-miss set.
   `_knownControlMisses`. Seen red on today's code.
 - A test shows a colour that already reads in light paints exactly as
   sent (such as `#FFFF00` and `#CDE7FF`), and a hue that reads at 0.20
-  in dark paints at 0.20.
+  in dark paints at 0.20; a colour that moves keeps its hue and
+  saturation and stops within 0.01 of the lightness at which it starts
+  to read.
 - ADR-0033 says what the rule makes true, revised under
   `doc/adr/00-RULES.md`: the table row for any other `#RRGGBB`, r2's
   "the stored value is the light one" read with what light now paints,
@@ -136,8 +160,9 @@ a known-miss set.
   the test.
 - `mobile/doc/architecture/editor.md`'s colour section agrees with the
   ADR.
-- Device frames of an imported blue note in light and an imported
-  yellow note in dark, each before and after, are in `screenshots/`.
+- Frames of an imported blue note in light and an imported yellow note
+  in dark, card and editor, each before and after, drawn from the real
+  widgets, are in the task's `artifacts-<sha>/`.
 - The mobile gate in `CLAUDE.md` is clean.
 
 # Evidence
@@ -149,5 +174,8 @@ a known-miss set.
   `50-result.md` (Measured exception set; Follow-up; Documentation)
 - `B196`, deprecated into this task: its options and on-paper knobs
 - `mobile/lib/notes/colour/note_palette.dart:104-112, 130-134, 153-171`
-- `mobile/lib/notes/editor/note_editor_screen.dart:537-540`
+- `mobile/lib/notes/editor/note_editor_screen.dart:722-725`
+- `frontend/lib/core/theme/note_palette.dart:106-113, 175-178` and
+  `frontend/test/core/control_chrome_contrast_test.dart:179`: the old
+  client's rule and its one derived-dark check
 - `doc/adr/0033-note-colour-is-a-hex-rendered-per-brightness.md:33-41, 166`
