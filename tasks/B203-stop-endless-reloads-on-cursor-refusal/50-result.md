@@ -98,3 +98,5 @@ None filed. Noticed:
 - The log line can appear once on a correct core when two holds at one
   view are both refused before the read answers. It does no harm, its
   words say what the editor did, and editor.md names the case.
+
+Tip after the rebase onto 23fdf916: e9e8f54b (the same change; suites rerun green by the lead).
