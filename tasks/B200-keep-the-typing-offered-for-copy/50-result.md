@@ -96,3 +96,5 @@ Noticed:
 - A Copy the clipboard answers after Dismiss still puts the typing on
   the clipboard. Harmless: it is the person's own typing, and they
   pressed Copy.
+
+Tip after the rebase onto 7d7281fb: cd8aa6e1 (the same two commits; suites rerun green by the lead).
