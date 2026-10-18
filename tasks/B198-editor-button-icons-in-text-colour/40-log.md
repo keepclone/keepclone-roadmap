@@ -184,3 +184,36 @@ gate at b7895fdc:  format 267 files 0 changed; analyze No issues
 frames:  stay as drawn at 05c09371; the change to the widgets is the
   same after the rebase
 ```
+
+## Review round 2, 2026-10-18 (under the v2.1 lead)
+
+Reviewer's own worktree, detached at tip `b7895fdc`, whose parent is
+main `a5250431`. Exit: **accept**. No findings.
+
+```yaml
+finding_1 (conflict with B197):  closed. git merge-tree a5250431 main
+  b7895fdc: every file "merged", no conflict markers. The contrast
+  test's file doc keeps B197's paragraph with "— the editor's pills
+  and circles —" in its icon-on-a-control sentence; the swatch test
+  takes B198's name after B197's blank line. It reads as one text
+colour test at the tip:  +26, all passed
+mutation 3 again (_Circle without foregroundColor):  +24 -2, coloured
+  dark and light, at Add; reverted
+the trap block's claim, probed in the colour test's fake:
+  Edit answered Done:      +22 -4. Both enabled groups red, dark and
+    light, at Pin (onPressed null): the editor locked
+  HoldCaret answered Done: +26, all passed: only logged, as the block
+    says (open_note_editor.dart _holdInTrouble)
+  ResolveCaret answered Done: not probed; _resolvedCaret and
+    _answeredNow catch only CoreRefused, so CoreAnsweredOtherwise
+    reaches the lock, as editor.md "The second cause is trouble" lists
+cairn context mobile/test/support/fake_core_client.dart:  lists "A tap
+  in an editor field locks it under a fake that answers `Done`"
+the fake's ResolveCaret:  matches the core: a new token per HoldCaret,
+  CaretAt at the held position for the newest, NoSuchAnchor for an
+  older one (core_editor.dart holdCaret doc; editor.md, "The anchor
+  has to exist before the news arrives"). No edit in these tests
+  moves the text, so the held position is the right answer
+analyze at the tip:  No issues found. The full test run was not
+  repeated here; the executor's +2387 stands
+```
