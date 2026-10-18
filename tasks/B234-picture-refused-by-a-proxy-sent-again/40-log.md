@@ -69,3 +69,4 @@ Mutations, each run and reverted:
 
 Committed on the branch under the lead's permission: tip 8e50fdce.
 - 2026-10-18 lead, review round 1: exit accept (0 findings; two nits: attachments.md:278 at 81 characters, and :874 'the only status whose body a blob call reads' literally false for a download's 2xx). Both fixed by the lead in agent1 and amended, tip 2f8b017d -> 8e50fdce (words: 'status' -> 'refusal'; a reflow); hashes in the log and result updated by the lead; the reviewer re-checks. Gates, four mutations and a body-shape probe rerun by the reviewer; every check could run.
+- 2026-10-18 lead, review round 2: exit accept (0 findings), tip 8e50fdce.
