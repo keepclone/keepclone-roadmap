@@ -1,0 +1,1 @@
+- 2026-10-18 lead: prepared under a lead; the preparer's signal, in its words: "the check is silent on purpose ... the fix would have to be in both cairn and this repository". Filed as RFC026 (maintainer required), which blocks T110; the task stays in backlog with the plan written for RFC026 c.
