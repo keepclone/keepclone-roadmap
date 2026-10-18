@@ -1,6 +1,6 @@
 # Result — B176
 
-Tip: `69a58407` on `fix/B176-start-over-when-notes-will-not-open`,
+Tip: `2c0296f1` on `fix/B176-start-over-when-notes-will-not-open`,
 rebased onto `d1cc4349` (first cut from `c47e20b6`, tip `09c07164`); the
 slot is left detached there. Rebase: no file conflicted.
 `doc/recovery.md` was reconciled with B163's restore text by hand: the
@@ -16,9 +16,9 @@ its steps are below for the maintainer.
 Committed, two commits:
 
 ```text
-c49c5b51 doc(adr): keep the server's address beside the keys, for a
+61f5442d doc(adr): keep the server's address beside the keys, for a
          start over
-69a58407 fix(auth): let a phone whose notes will not open start over,
+2c0296f1 fix(auth): let a phone whose notes will not open start over,
          signed in                                   (Closes B176)
 ```
 
