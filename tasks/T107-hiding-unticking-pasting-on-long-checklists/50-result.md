@@ -1,13 +1,14 @@
 # Result: T107
 
-Branch `test/T107-long-checklist-cost` in agent2, tip `21ec17db`, cut
-from `f435e901`. Two commits, made under the lead's permission (the
+Branch `test/T107-long-checklist-cost` in agent2, tip `b31e0796`, cut
+from `f435e901`. Three commits, made under the lead's permission (the
 lead's brief took over the commit, the status changes and the store
 commit; no roady status command was run):
 
 ```text
 caa51523 test(editor): time hiding, unticking and pasting on long lists, and pin their writes
 21ec17db fix(editor): keep hiding, unticking and pasting from slowing down on long checklists
+b31e0796 test(editor): hold a hide clean where the race reveals the tick on the ticked line
 ```
 
 ## Commit
@@ -36,12 +37,11 @@ takes every moved line's content and position from one read;
 character. Hide ends with the closing pass (V11). No trait change, no
 new `LineWrite` variant, `loro/body.rs` untouched, `Recording` untouched.
 
-**Against the Definition of done:** two arms' 2,000/1,000 ratio is at
-or over 3: hide reversed 3.7x, paste into a checklist 2.8-3.2x across
-five runs. The rest of the time is Loro's own (`delete_text` per call
-and the commit grow with the note); the editor's share is 8 then 30 ms.
-The lead read the bound on this crate's own code and let the task
-stand (open to veto); the Loro remainder is T120.
+**Against the Definition of done:** two arms' 2,000/1,000 ratio is over
+3: hide reversed 3.7x, paste into a checklist 2.8-3.3x over six runs
+(3.3x in the review's run). The growth is Loro's own (`delete_text` per
+call and the commit); this crate's part is bounded and under 3% of the
+time. The lead's decision on both arms is under criterion 6.
 
 Where to look: `editor/checklist.rs` (`clear_the_mode`,
 `move_into_order`), `editor/text.rs` (`split_attributes`).
@@ -72,15 +72,19 @@ Where to look: `editor/checklist.rs` (`clear_the_mode`,
    moved lines) matches its reference; dropping the heading write or
    inheriting bold turns the moving-hide references red.
 4. **After a hide, no tick, key or placement, after a concurrent return
-   beside a ticked line, both peer orders.**
-   `a_hide_after_a_return_beside_a_ticked_line_leaves_no_tick_key_or_place`
-   (both layouts, both peer orders, hide on both devices) is green;
-   without the closing pass it is red (`"new" reads ticked after the
-   hide`).
+   beside a ticked line, both peer orders.** Three tests, one per
+   layout, each in both peer orders with a hide on both devices:
+   a return at the start of the next line; a return typed alone at the
+   end of `milk`; `\nnew` typed at the end of `milk` in one insert. All
+   green, 20 of 20 runs. Without the closing pass all three are red
+   (`"new" reads ticked` twice, `"milk" reads ticked` on the third). On
+   the base editor the third is red (`"milk" reads ticked after the
+   hide`) and the first two green: the third is the probed layout where
+   the per-line hide leaves a tick.
 5. **One undo step each; existing tests unchanged.**
    `each_operation_is_one_undo_step_that_gives_the_lines_back` (hide
    three ways, Untick all, three pastes) green. No existing test file
-   changed; the suite: 2,034 passed before, 2,069 after (35 new), 0
+   changed; the suite: 2,034 passed before, 2,071 after (37 new), 0
    failed.
 6. **Measurement before and after, ratios.** Release, median of five,
    `long_checklist_cost.rs`:
@@ -91,27 +95,28 @@ Where to look: `editor/checklist.rs` (`clear_the_mode`,
    hide, reversed         34,564 ms     318 ms    109x  |  122,976 ms   1,190 ms     3.7x  over 3
    hide, with delete       8,532 ms      71 ms    121x  |   38,699 ms     143 ms     2.0x
    untick all                917 ms      31 ms     30x  |    3,913 ms      64 ms     2.1x
-   paste, checklist        8,209 ms     102 ms     80x  |   29,284 ms     290 ms     2.8x  (3.2x in 3 other runs)
+   paste, checklist        8,209 ms     102 ms     80x  |   29,284 ms     290 ms     2.8x  over 3 in 4 of 6 runs (3.2x, 3.3x)
    paste, plain note         591 ms     3.1 ms    191x  |    2,404 ms     6.1 ms     2.0x
    load: before 4-23, after 15-16, printed per arm
    ```
 
    Every arm is at least 5 times cheaper at 1,000 lines (30x to 191x).
-   The 2,000/1,000 bound of 3 holds for four arms and fails for hide
-   reversed, and sits on the bound for the checklist paste. The split
-   (timing double, run once): reversed hide, Loro `delete_text` 193 then
-   820 ms and commit 97 then 396 ms, editor 8 then 30 ms; checklist
-   paste, commit 50 then 231 ms, batch 22 then 45 ms. The toolbox row
-   is added; `document.md` has the numbers and the split.
+   The 2,000/1,000 bound of 3 holds for four arms.
 
-   **Over the bound: hide, reversed (3.7x).** This crate's own share is
-   8 ms at 1,000 lines and 30 ms at 2,000; the rest is Loro's
-   `delete_text` (193, then 820 ms) and commit (97, then 396 ms). The
-   lead's decision (2026-10-18, open to veto): the bound is read on
-   this crate's own code, which is now linear, so the task stands; the
-   Loro remainder is filed as T120, milestone none.
+   **Over the bound: hide, reversed (3.7x) and paste into a checklist
+   (up to 3.3x).** The split (timing double, run once; the reviewer's
+   own split agrees): reversed hide, Loro `delete_text` 193 then 820 ms
+   and commit 97 then 396 ms, this crate's work 8 then 30 ms; checklist
+   paste, Loro's commit 50 then 231 ms, the batch 22 then 45 ms, this
+   crate's work 3 then 7 ms. This crate's part is bounded in reads and
+   under 3% of the time; its integer work (`longest_ascending`, the
+   position sums) is quadratic but small. The lead's decision
+   (2026-10-18, open to veto): the bound is read on this crate's own
+   code, so the task stands; the Loro remainder of both arms is filed
+   as T120, milestone none. The toolbox row is added; `document.md` has
+   the numbers and the split.
 7. **Core gate clean.** `cargo fmt --check` 0, `cargo clippy
-   --all-targets -- -D warnings` 0, `cargo test --no-fail-fast` 2,069
+   --all-targets -- -D warnings` 0, `cargo test --no-fail-fast` 2,071
    passed 0 failed 64 ignored; `cairn arch check` no findings.
 
 ## Changes
@@ -133,22 +138,24 @@ editor/lines.rs:   the return at an item's end batches its writes
 editor/ranks.rs:   Placement::writes (placed then re-ranked)
 loro/document.rs:  writable_body reads the last character
 tests/hide_untick_paste_in_one_read.rs (+ 29 reference files):
-  Tracing and Counting doubles, the claims above
+  Tracing and Counting doubles, the claims above, three race layouts
 tests/long_checklist_cost.rs:  the ignored measurement, six arms
 core/doc/architecture/document.md:
   the carrier section names the second misread case (B237); new trap
   "Hiding, unticking and the paste write in one batch too" with the
-  numbers and the split; the show trap's last sentence made true
+  numbers, the split and the three race layouts; the show trap's last
+  sentence made true
 doc/toolbox.md:    the measurement's row
 ```
 
 ## Tests
 
 `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,
-`cargo test --no-fail-fast` (2,069 passed, 0 failed, 64 ignored),
+`cargo test --no-fail-fast` (2,071 passed, 0 failed, 64 ignored),
 `cairn arch check`, and the release measurement before and after. The
 new test file on the base editor: references green, read counts red
-(3), race, undo and final-newline green. Nothing by hand or on a device.
+(3), the third race layout red, undo and final-newline green. Nothing
+by hand or on a device.
 
 ## Documentation
 
@@ -161,7 +168,3 @@ operations list under "Checkboxes" stays true and was left alone.
   operation makes many text writes (a hide that moves most lines; the
   commit of a many-line paste): filed as T120, milestone none.
 - B237 stays open for Untick all, a single untick and the paste.
-
-Noticed: the race test does not reproduce the base hide's own
-leftover tick in either layout; it holds the closing pass (red without
-it), not a regression against the base.

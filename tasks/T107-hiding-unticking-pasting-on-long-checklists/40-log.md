@@ -222,3 +222,22 @@ at the tip (`writable_body`, base 285-287); `loro/body.rs` none.
 `cairn context` on `editor/checklist.rs`: the new trap is listed.
 Agent2 left clean at 21ec17db.
 - 2026-10-18 lead: review round 1 at 21ec17db, exit back, 1 finding (the race test lacks the layout where the revealed tick lands on the typed line itself) and 1 correction (paste into a checklist is over the 3x bound too, 3.3x, also Loro's commit); reviewer ran its own probes and confirmed the time split. The lead's reading now names both arms, covered by T120. Round 2 follows.
+
+## Answer to review round 1
+
+- Finding 1, fixed in b31e0796: the race test is three tests, one per
+  layout; the new one types `\nnew` at the end of `milk` in one insert
+  (`editor::insert_text`). Green 20 of 20 runs. Without the closing
+  pass (mutation, `git diff` checked, reverted) all three are red, the
+  new one with `"milk" reads ticked after the hide`. On the base
+  editor's sources (restored from f435e901, `git diff --stat` empty,
+  put back after) the new one is red with the same message and the
+  other two green.
+- Correction: `50-result.md` names both arms over the bound, the split
+  for each, and the lead's reading as the lead's decision; "now
+  linear" is replaced by what the review measured (bounded reads, under
+  3% of the time, small quadratic integer work). T120 named both arms
+  already; its ratio line now says 2.8-3.3x (5a1d3cc2).
+- `document.md` names the three layouts.
+- Gate at b31e0796: fmt 0, clippy 0, `cargo test --no-fail-fast` 2,071
+  passed 0 failed 64 ignored, `cairn arch check` no findings.
