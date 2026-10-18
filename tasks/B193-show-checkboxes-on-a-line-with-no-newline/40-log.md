@@ -110,3 +110,4 @@ Findings:
 Noticed: `50-result.md` reports mutation A as 4 failed (show, outdent,
 indent); at the tip it turns only the two show tests red, so that count
 was taken without the fix.
+- 2026-10-18 lead: review round 1 at 22171f94, exit back, 1 finding (two sentences still say a body always ends in a newline), reviewer ran its own probes. Executor fixes them and rebases onto 7d7281fb for round 2.
