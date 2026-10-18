@@ -73,3 +73,64 @@ undo.
 
 Branch tip: 743cc8b372e38c2d76aa4f747bf62e928bd7b811, one commit on
 79e74218. No signal for the lead.
+
+## Review
+
+2026-10-18, reviewer, on tip 743cc8b3 (base 79e74218), in agent3.
+Exit: **accept**. No findings, no signal.
+
+```yaml
+gates on the tip:
+  cargo fmt --check: clean
+  cargo clippy --all-targets -- -D warnings: clean
+  cargo test: every binary ok, 0 failed
+  cairn arch check: exit 0
+mutations run (each undone with git restore; git status empty after):
+  M1 name_order.rs at 79e74218:
+    account: search, label list order, both per-letter tests red
+    application: title order, label strip red
+  M2 marks U+0300 only: account search, capitals test (İ) red;
+    application label strip red
+  M3 ộ under u: account search and both per-letter tests red;
+    application green
+  M4 no U+00A0 arm, ð removed, ſ under l, ԉ under n: search ("x y"),
+    the_letters_the_core_folded_before_keep_their_base (ſ, ð),
+    a_character_of_another_script_… (|n| finds |ԉ|) red
+  M6 full-width offset one off: search and both per-letter tests red
+  own: ḿ (no test names it) moved from m to n: only the two
+    per-letter tests red, both naming group "m"
+own sample through LabelsMatching (a probe test, removed): 27 items,
+  each expected value taken from diacritic 0.1.6 emulated in Python:
+  ầ ộ ữ ặ Ở, o+U+031B+U+0323, e+U+0302+U+0301, a+U+036F, a+U+1DC0
+  (kept, outside the block), ﬃ ﬂ ǉ ꜳ ⓩ Ⓜ ｚ Ｍ, ０ (kept, V6),
+  x+U+00A0+y, ẞ ɛ ² İ ǅ; slips ſ -> s, ԉ and ߀ kept and not found
+  by l, n, o. Green on the tip; red on 79e74218 (M1 run)
+fixture against the reference (Python, read-only over both files):
+  old_client_fold.rs vs diacritic 0.1.6 through the old client's fold:
+  small 420/420, capitals 407/407; none missing, extra or with
+  another base
+boundaries:
+  git diff --stat 79e74218 HEAD: the five files of 50-result.md only;
+  keepclone-document, callers, Cargo files, messages, bindings and
+  mobile/ untouched; compare_names, name_contains, fold_name keep
+  their signatures and the tie-break; nothing stored
+```
+
+On V9 and the fixture: the fixture is not independent of diacritic,
+and it should not be. AC2 asks for the base the old client gave each
+letter, so the reference has to be the old client's answer; written
+from the Unicode names it would test the table against its own
+source. It takes from diacritic only what V9 allows, the code points
+to cover, and holds bases that the Unicode names also give: a crude
+parse of the names agrees on 414 of 420 small letters, and the six
+others are sharp s, thorn, alpha, barred o, half h and Visigothic z,
+whose names give the same base. No diacritic source text is carried:
+not its escapes, its order, its capital bases or its slips. V9 holds.
+
+The three changed claims still prove the plan's: the "café rio"
+query fails on the base where "cafe" could not; "Hội An" and
+"Hồ Chí Minh" put the Vietnamese letter where it decides the order,
+and both tests fail on the base; one label per base with letters
+between bars only matches when every letter folds to exactly the
+base, since no letter folds to or drops a bar, so the claim holds
+per letter and a failure names the group.
