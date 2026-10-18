@@ -95,4 +95,5 @@ answer:
     may sit below 4.5:1; ADR-0033 records that exception, and T108
     keeps only the faint icons.
   date: 2026-10-18
-becomes_artifact: []
+becomes_artifact:
+  - ADR-0033
