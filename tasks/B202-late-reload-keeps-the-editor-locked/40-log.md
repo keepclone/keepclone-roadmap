@@ -184,3 +184,4 @@ here.
   it stands for `CoreAnsweredOtherwise`, as the plan allows; the
   assertion is `CoreUnavailable`, the fake's case.
 - editor.md 1207 runs past 80 characters (Markdown; no rule names it).
+- 2026-10-18 lead: review round 1 at 38d44e9d, exit back, 1 finding (no test fails when the new check moves after the generation check), reviewer ran its own probes. Executor adds the test for round 2.
