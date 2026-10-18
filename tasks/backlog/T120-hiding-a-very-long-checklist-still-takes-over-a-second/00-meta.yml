@@ -1,0 +1,17 @@
+id: T120
+title: "Hiding the checkboxes of a very long checklist still takes over a second, and grows faster than the list"
+status: backlog
+epic:
+milestone:
+abstract:
+components: []
+depends_on: []
+impact:
+confidence:
+ease:
+ICE:
+evidence_confidence:
+consistency:
+created: 2026-10-18
+ai_confidence:
+ai_confidence_reason:
