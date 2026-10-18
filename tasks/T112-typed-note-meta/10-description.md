@@ -1,4 +1,4 @@
-# Give a note's pin, archive, colour, place and dates types the compiler checks
+# Give a note's pin, archive, place, dates and copy origin types the compiler checks
 
 # Abstract
 
@@ -121,23 +121,26 @@ an `.ok()` that swallows a refusal goes.
 the hold:     the document crate declares a broken note with a typed
               error (ADR-0024 §5); the sync crate's apply, and the
               reset of a note behind the horizon, hold that row under
-              the existing `malformed-payload` reason. The stored note
-              is left as it was. The person sees what ADR-0024 and
-              ADR-0015 already say: the note's last state on this
+              the existing `malformed-payload` reason. The quarantine
+              entry (record, seq, reason, never a byte) is the error
+              record ADR-0015 calls "logged". The stored note is left
+              as it was: the person sees the note's last state on this
               device, or nothing for a note never held here. No new
               error type, no new log line
-raw Loro:     the per-field rules are tested inside the Loro adapter's
-              own module; the one hold test builds its broken document
-              with the `loro` crate, a dev-dependency of keepclone-sync
-              at the document crate's pin, in a support file there
-stored names: superseded by RFC025: the same-bytes rule this
-              default rested on was the lead's, not the milestone's,
-              and is withdrawn. The copy's registers are renamed
-              `copy_of` and `copy_cause` as above; the model calls the
-              field `copy`
-"Keep mine":  in this core no keep-one creates a note; the paths that
-              create one are `create_note` and the two copies
-              `fork.rs` makes
+test notes:   the per-field rules are tested inside the Loro adapter,
+              the only module that may name `loro`; the sync crate's
+              hold tests build their broken note from
+              `LoroDocument::blank`, which has no rank and no creation
+              date. `loro` stays out of keepclone-sync
+skips:        a write the note already reads as writes nothing, compared
+              as typed values; an absent flag and a stored `false` are
+              one reading
+colour limit: checked where a shell's SetColour lands, answered
+              `Internal`; a pulled colour, a copy's and the one "keep
+              the copy's content" carries are never limited
+creating:     no keep-one creates a note in this core; the paths that
+              create one are `create_note` and the two copies `fork.rs`
+              makes
 ```
 
 # Goal
@@ -156,12 +159,13 @@ those types is logged and held, never read as a guess.
   does not compile, and no test writes a broken register through the
   core's API.
 - `rank: Rank` and `created_at: Timestamp` are required; every path
-  that creates a note (a new note, a conflict copy, the "Keep mine"
-  copy) supplies both, and the unranked branches in the views, a move
-  and B085's run are gone.
+  that creates a note (a new note and both copies `fork.rs` makes)
+  supplies both, and the unranked branches in the views, a move and
+  B085's run are gone.
 - At the edge, per field: a pulled note with that field broken (the
-  rules above) is held and an error is logged; an absent `pinned`
-  reads `false`; any colour text is kept verbatim and never held.
+  rules above) is held, its quarantine entry naming the error; an
+  absent `pinned` reads `false`; any colour text is kept verbatim and
+  never held.
 - A colour write from the shell longer than 64 bytes is refused with a
   failure the shell already words; `messages.rs` and the binding do
   not change.
@@ -171,8 +175,8 @@ those types is logged and held, never read as a guess.
   part; ADR-0040's body names `copy_of`. ADR-0033 does not change
   (RFC025). `core/doc/architecture/document.md` lists the fields; the
   paragraph on notes nobody placed in `application-api.md` goes.
-- `forked_from` appears nowhere outside `frontend/` and dated ADR
-  revision entries (a grep shows it).
+- `forked_from` appears nowhere outside `frontend/`, dated ADR
+  revision entries and dated design notes (a grep shows it).
 - The `cd core` gates in `CLAUDE.md` are clean.
 
 # Evidence

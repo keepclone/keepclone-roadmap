@@ -1,6 +1,6 @@
 id: T112
 title: "Give a note's pin, archive, place, dates and copy origin types the compiler checks"
-status: backlog
+status: ready
 epic: E07
 milestone: v2.1
 abstract: >-
@@ -19,6 +19,6 @@ derives_from:
   - ADR-0015
 created: 2026-10-03
 updated: 2026-10-18
-ai_confidence: 3
+ai_confidence: 4
 ai_confidence_reason: >-
-  RFC025 (accepted e, 2026-10-18) changed the definition: the colour stays an optional string with a 64-byte write limit and no Colour type, the copy's registers are renamed, ADR-0040 joins the records and ADR-0033 leaves. 30-plan.md was prepared before that; its "RFC025" block lists the rows and steps that change, and a re-preparation folds them in.
+  Re-prepared against 89a03e26 after RFC025 (accepted e): every RFC point is in the plan, and no design branch is left to the executor. What remains are defaults open to veto (30-plan.md V1-V14), two of them a reading the maintainer may not share: V1 (an unpin of a never-pinned note no longer moves its edited time) and V2 (ADR-0015's "logged as an error" read as the quarantine entry). The lead's read of the veto table makes it a 5.
