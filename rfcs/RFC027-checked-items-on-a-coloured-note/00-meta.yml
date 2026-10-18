@@ -18,7 +18,7 @@ why: >-
 signals:
   - users-affected
   - direction
-state: proposed
+state: accepted
 tasks:
   - T108
 blocks:
@@ -86,4 +86,13 @@ reviewers:
       c. It is not worth the effort. The opacity in the pictures is fine and we stick to the current behavior.
     recorded_by: maintainer
 answer:
+  chosen: c
+  rationale: >-
+    A checked item keeps today's 0.65 dim on every note, as Google Keep
+    greys it. Seen rendered on Fog and Peach in both themes, the grey
+    is readable enough, and a dim per fill is not worth its search and
+    tests. The checked words are deliberately de-emphasised text and
+    may sit below 4.5:1; ADR-0033 records that exception, and T108
+    keeps only the faint icons.
+  date: 2026-10-18
 becomes_artifact: []
