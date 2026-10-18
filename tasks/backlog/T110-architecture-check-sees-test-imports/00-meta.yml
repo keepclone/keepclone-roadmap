@@ -14,14 +14,15 @@ abstract: >-
 components:
   - meta
   - mobile
+  - backend
 depends_on: []
 impact: 3
 confidence: 7
-ease: 5
-ICE: 105
+ease: 3
+ICE: 63
 evidence_confidence: 10
-consistency: 6
+consistency: 10
 created: 2026-09-27
 ai_confidence: 3
 ai_confidence_reason: >-
-  The crossing and the clean check were read at b79caf1f; whether a slice's tests are held to its production edges or get a looser test edge, and where the purged-note test belongs, are open and nobody was asked. Those two answers make it a 4.
+  Prepared at 90cdd41f: the silence is a written rule (doc/architecture/slices/schema.yml exempts the test roots, with a reason), and holding tests to the edges would raise 183 findings and needs a cairn change. Whether to keep the rule (cancel) or add a test edge list is the maintainer's; that answer makes it a 4 under option C, or ends the task under A.
