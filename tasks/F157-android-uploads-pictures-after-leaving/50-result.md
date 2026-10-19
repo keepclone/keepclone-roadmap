@@ -3,21 +3,32 @@
 ## Commit
 
 Branch `feat/F157-android-uploads-pictures-after-leaving`, rebased onto
-main `53de9053` (no conflict), two commits, made under the lead's
+main `3fc379f0` (no conflict), two commits, made under the lead's
 permission:
 
 ```text
-e407b50e feat(sync): keep a picture uploading on Android after the person leaves the app
+363cdf4a feat(sync): keep a picture uploading on Android after the person leaves the app
          (body: what was wrong, the relay, the job, the token in memory,
          noBackupFilesDir, the config and the redirect refusal)
          Closes F157
-30265db2 doc(sync): say how a picture's upload outlives the app, and what it trusts
+3a863672 doc(sync): say how a picture's upload outlives the app, and what it trusts
          (body names F157 without a keyword)
 ```
 
-The gate under "Tests" was rerun on this tip, with the same counts. The
-device checks ran on the same change over `4574eefc` (tip `6f3e309c`
-then) and were not rerun.
+Review round 1 is folded into the two commits (the log's "Review round
+1"). The gate under "Tests" ran on this tip, with `cargo ndk` and the
+debug APK rebuilt over the new core. The device checks under the
+criteria ran over `4574eefc`, before the round; the round's own device
+checks (attach then Home, the kill probe) ran on the same code over
+`53de9053`.
+
+## For the maintainer at the accept: mobile/CLAUDE.md
+
+`mobile/CLAUDE.md`, Testing: "**Network:** nothing in this tree opens a
+socket." The sentence is now false: `PictureUploadSender.kt` opens one
+through `HttpURLConnection` (RFC028, recorded in ADR-0042 and in the
+sender's comment). Narrowing it to Dart would make it true. Not edited:
+it is your file.
 
 The lead took over: `roady task start` and `roady task review` (not run
 here), the store commit. Nothing was pushed.
@@ -77,9 +88,12 @@ queue; a user-initiated data transfer job on Android 14+ and a data-sync
 foreground service below; a sender on `HttpURLConnection` with no
 redirect, no retry, a timer per phase and at most 64 KiB of body; the
 running and failure notices. `res/xml/network_security_config.xml`
-trusts system and user CAs and allows cleartext (RFC028). Where to look
-first: `PictureUploads.kt` (`next`, `stop`, `handOut`), then
-`picture_uploads.dart` (`_report`, `_answered`, `_passOn`).
+trusts system and user CAs and allows cleartext (RFC028). The screens
+send through the relay's watched client, which tells Kotlin `expect`
+before an attach, so the job starts while the app is visible even when
+the seal ends after Home. Where to look first: `PictureUploads.kt`
+(`next`, `expect`, `needsStart`, `stop`, `handOut`), then
+`picture_uploads.dart` (`_report`, `_answered`, `_passOn`, `watching`).
 
 ## Acceptance Criteria
 
@@ -97,8 +111,23 @@ first: `PictureUploads.kt` (`next`, `stop`, `handOut`), then
    first upload (in front), then Home: "Uploading 2 pictures", both
    stored while away, tc delta 9.16 MB = two pictures, so the running job
    was not scheduled over (V3).
+   **Attach, then Home before the seal ends (review round 1).** Own
+   stack, debug APK on the final code, same shaping: Done, Home 0.4 s
+   later. Device log: the app went to the back at 03:21:08.53, the order
+   was handed out 0.7 s after it; no "not in a state to schedule"
+   refusal; "Uploading 1 picture"; 201 at 03:23:03 with the launcher in
+   front; row stored; tc 4.57 MB, one send. The reviewer saw this case
+   fail on the round-0 build (job refused, NotConnected, "Not uploaded
+   yet" until the next open). The job was started at the attach
+   (`PictureUploads.watching` → `expect`), and a loop with nothing queued
+   waited for the order. Tests: 6 in `picture_uploads_test.dart` (below).
 2. **Orders and answers pass unread; a sign-out's cancel reaches the
-   mover.** `test/sync/picture_uploads_test.dart` (22 tests): orders
+   mover.** `test/sync/picture_uploads_test.dart` (28 tests; the 6 of
+   round 1 are an attach telling the platform before the core gets it
+   and reaching the core unchanged, three other commands telling nothing,
+   a closed relay telling nothing and still sending, a platform that
+   cannot be told not stopping the send; red with the call removed and
+   with the closed check removed): orders
    reach the platform as built, in order, token revealed; the channel map
    carries every field; an answer reaches the core unchanged; `taken`
    only after `Done`, none after a refusal; the report once per opening,
@@ -126,7 +155,13 @@ first: `PictureUploads.kt` (`next`, `stop`, `handOut`), then
    search of `/data/data/…` and `/data/user_de/…` for the token's value
    (read off the probe) found it in no file. At the next open the report
    handed the picture out again and it was stored; tc 4.59 MB for the
-   second send, so once more than needed. Task Manager's Stop (Active
+   second send, so once more than needed. Rerun on the round-1 code: the
+   job's process died at the `kill -9`; Android left the restarted job
+   pending this time (not started in six minutes), and a forced run
+   (`cmd jobscheduler run -f dev.keepclone.keepclone 1`) started it in a
+   new process that logged `picture upload job started with nothing
+   held` and posted no notice; the picture went whole at the next open.
+   Task Manager's Stop (Active
    apps → Stop) killed the process and logged `Dropping … because of user
    stop`; the picture went at the next open.
 4. **The order directory is excluded from backup.** Release build, an
@@ -196,24 +231,34 @@ docs and ADRs: as above
 
 ## Tests
 
+On the round-1 tip, rebased onto main 3fc379f0 (same counts as over
+53de9053):
+
 ```text
 cd mobile && fvm dart format .                           0 changed
 cd mobile && fvm flutter analyze                         No issues found
-cd mobile && fvm flutter test                            2464 passed
-cd core && cargo build --release -p keepclone-flutter --lib --examples   ok
-cd mobile && fvm flutter test tool/measure               6 passed
+cd mobile && fvm flutter test                            2470 passed
 grep -rn "^import 'package:keepclone_core" mobile/lib | wc -l   1
 grep -rln revealSecret mobile/lib; grep -rln secretFromText mobile/lib
                                                          core_secrets.dart only
                                                          (the alternation form is refused by the harness)
+grep -rnE "^.{81,}$" mobile/android/app/src/main/kotlin  prints nothing
 cd core && cargo ndk -t arm64-v8a -t x86_64 -o ../mobile/android/app/src/main/jniLibs build --release -p keepclone-flutter   ok
 cd mobile && fvm flutter build apk --debug --target-platform android-arm64,android-x64      ok, no Kotlin warning
+cairn arch check                                         no findings
+cairn adr check                                          no findings
+```
+
+Before the round (over 4574eefc, not rerun; no file they cover changed
+in the round but the Kotlin, which the debug build compiled):
+
+```text
+cd core && cargo build --release -p keepclone-flutter --lib --examples   ok
+cd mobile && fvm flutter test tool/measure               6 passed
 cd mobile && fvm flutter build apk --release --target-platform android-arm64,android-x64    ok
 aapt dump permissions (release): INTERNET, ACCESS_NETWORK_STATE,
   RUN_USER_INITIATED_JOBS, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC,
   POST_NOTIFICATIONS; lib/ holds arm64-v8a and x86_64 only
-cairn arch check                                         no findings
-cairn adr check                                          no findings
 ```
 
 Device check: own stack `keepclone-f157` (8157/9157), removed after;
@@ -241,7 +286,10 @@ vendor's shade.
   … PictureUploadJob`, `Start proc … for service`); `onStartJob` found
   nothing held and returned `false`. That process was gone about a
   minute later. A full backup (`bmgr backupnow`) ends the app's process
-  with the same restart.
+  with the same restart. Not always at once: in review round 1 a second
+  `kill -9` left the job pending and ready, no longer user-initiated
+  ("started as UIJ: false", one system stop), and Android had not started
+  it after six minutes.
 - Task Manager's Stop: `Dropping … PictureUploadJob because of user
   stop`; no restart.
 - API 33: the `START_NOT_STICKY` service was not started again.
@@ -266,3 +314,11 @@ None filed here; the lead decides on the two items under Noticed.
   mover; it costs mobile data against a misconfigured server.
 - The image picker leaves plaintext copies of picked photos in the
   app's `cache/` (`91.jpg`, `scaled_91.jpg`).
+- The too-large notice counts only the pictures of notes newly on the
+  list, while the sync screen's count can be higher.
+- The running notice still says "Uploading 1 picture" while a loop waits
+  up to 30 s for Dart to take an answer, and while it waits for an
+  attach's order.
+- ADR-0042 r4's "narrowing trust … is only possible inside rustls" now
+  has the network security config beside it, which narrows the job
+  alone.
