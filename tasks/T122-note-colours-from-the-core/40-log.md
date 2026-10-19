@@ -179,3 +179,31 @@ What the plan did not say, met on the way:
   only, so a text such as `#ﬀf475` (a ligature) could have matched a
   swatch before and is unreadable now. No writer emits it.
 - 2026-10-19 lead: the executor stopped at the frames: 12 of 24 pairs differ by one level out of 255 on 176 to 502 anti-aliased rim pixels of round controls, because the core hands the control fill over as 8-bit where Flutter blended an unrounded double before; every flat fill, note surface and theme role is identical. Lead's decision, not reviewed: option B, accept the rounded control (option A would put f64 channels in the messages and cost Eq on Card, Note and Reply). No fill the maintainer chose moves and no written rule changes; the frames and editor-fog-dark-compare.png under artifacts-<sha>/ are for the maintainer to see at the accept, and a veto becomes a follow-up. The finding that the rounded control on screen reads under 4.5:1 for 88 imported colours in light and 13 in dark (lowest 4.482:1), already true before this task, is filed apart. F157 landed on main.dart and core_bindings.dart: the executor rebases onto 3a863672 before the review.
+
+## 2026-10-19, continued under the lead's option B
+
+- **A count above was wrong.** The frames split 10 identical and 14
+  differing, not 12 and 12: the editor has five colours, four of them
+  coloured, so 8 editor frames differ, and 6 of the 8 sheet frames.
+  The lead's entry repeats the 12. What differs and why stands as
+  written: only round-control rims, one level, at anti-aliased edges.
+- The frames now live in `artifacts-f8daf89d/`, rendered once at the
+  final tip; `artifacts-076adcdd/` is removed. The "after" frames are
+  byte-identical to the ones rendered at 076adcdd, and the "before"
+  frames are the ones from 3fc379f0: 3a863672 changed no file under
+  `mobile/lib/notes/`, `app_theme.dart` or `core/`.
+- The docs and the records were written as the plan lists them, plus
+  `doc/toolbox.md` (the vector and theme files beside the golden-path
+  walks; what `core_version_test.dart` asks).
+- `tool/measure/core_version_test.dart` gained a test that asks the
+  real library's `theme()` through `GeneratedCoreBindings`, the seam
+  `main` reads, and holds it equal to the fixture the widget tests
+  draw under. Nothing else checked that path without a device.
+- Rebase onto 3a863672: one conflict, `mobile/lib/main.dart`, in two
+  places. Kept both sides: F157's mover and upload relay
+  (`_moverOver`, `uploads.watching(core)`, `onOpened`) and this task's
+  `bindings.theme()` in the same `.wait` and the two themes on
+  `KeepcloneApp`. `core_bindings.dart`, `core_client_test.dart`,
+  `phase_route_test.dart`, `theme_mode_test.dart`, the app slice's
+  `meta.yml` and `core.md` merged by themselves. The branch name is
+  unchanged.
