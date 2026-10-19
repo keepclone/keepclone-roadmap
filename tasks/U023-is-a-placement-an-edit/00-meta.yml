@@ -1,6 +1,6 @@
 id: U023
 title: "Moving a note leaves its edited time and its Undo alone"
-status: in-progress
+status: review
 epic: E11
 milestone: v2.1
 abstract: >-
