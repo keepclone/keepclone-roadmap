@@ -214,18 +214,18 @@ What the plan did not say, met on the way:
 Answer to review round 1. Each fix is folded into its own commit
 (replayed with `cherry-pick -n` on a temporary branch, then
 `git branch -f`). The branch name is unchanged and the new tip is
-`3df81911`: `fd522b1a` core, `9b9baf63` mobile, `632260fc` docs,
-`3df81911` test.
+`a7eca633`: `e7260864` core, `4979e663` mobile, `45c3eb9b` docs,
+`a7eca633` test.
 
 - **`lib.rs`, the picture doc on the colour export:** moved. The colour
   doc now sits on `pub use colour::{note_colour, theme}` and the picture
-  doc on `pub use image::{…}`, in `fd522b1a`. The change is a doc
+  doc on `pub use image::{…}`, in `e7260864`. The change is a doc
   comment only; a generator run moved 0 lines.
 - **`auth.md:235`, "`tertiary`, seeded from amber":** reworded: the
   scheme is a fixed core value. Grepping for "seeded", "amber" and
   "fromSeed" also found the same false claim in two code comments,
   `connect_screen.dart:614` and `sync_status_action.dart:113`. I
-  reworded both in the docs commit `632260fc`. The other hits are true:
+  reworded both in the docs commit `45c3eb9b`. The other hits are true:
   "the amber scheme's own" values in `colour.rs` and `settings.md`, and
   the selection's "tick is seeded".
 - **Nit, the measure test compared whole `SchemeColours`:** it now
@@ -233,13 +233,14 @@ Answer to review round 1. Each fix is folded into its own commit
   `theme_fixture.dart`. A mutation (the light roles compared with the
   dark fixture) failed with "at ['primary'] is <7821835> which does
   not equal <15319404>"; reverted.
-- Frames re-rendered at `3df81911`, in `artifacts-3df81911/`. The
+- Frames re-rendered at `a7eca633`, in `artifacts-a7eca633/`. The
   "after" set is byte-identical to the one at `f8daf89d`, and the split
   is still 10 identical and 14 off by one level on round-control rims.
-- Checks at `3df81911`: `cargo fmt --check` clean, `cargo clippy
+- Checks at `a7eca633`: `cargo fmt --check` clean, `cargo clippy
   --all-targets -- -D warnings` clean, `cargo test --no-fail-fast`
   2208 passed, 0 failed, 64 ignored; `cairn arch check` and `cairn adr
   check` no findings; `fvm flutter analyze` no issues; `fvm dart format
   .` 0 changed; `fvm flutter test` 2470 passed; `tool/measure`
   version and theme 2 passed, start over 1 passed.
-- 2026-10-19 lead: re-check round 2 at 3df81911, exit accept, 0 findings. For the maintainer at the accept: the frames under artifacts-3df81911/ (flat fills identical; round-control rims one level off, the lead's decision B); the P001 r3 and ADR-0033 revisions named in 50-result.md; ADR-0038's 'the theme' phrase (V15) left unedited, theirs to word; the device step was run by the reviewer on the emulator. Accepted by the lead.
+- 2026-10-19 lead: re-check round 2 at a7eca633, exit accept, 0 findings. For the maintainer at the accept: the frames under artifacts-a7eca633/ (flat fills identical; round-control rims one level off, the lead's decision B); the P001 r3 and ADR-0033 revisions named in 50-result.md; ADR-0038's 'the theme' phrase (V15) left unedited, theirs to word; the device step was run by the reviewer on the emulator. Accepted by the lead.
+- 2026-10-19 lead: the accept's cross-check found no commit with the 'Closes T122' footer; the lead moved the body's trailing 'T122' of the core commit into a footer and rebuilt the branch on it. Tree byte-identical to 3df81911 (git diff empty); the hashes are now e7260864, 4979e663, 45c3eb9b, a7eca633 and the artifacts directory is renamed to the tip. A message change only, not a change to the work.

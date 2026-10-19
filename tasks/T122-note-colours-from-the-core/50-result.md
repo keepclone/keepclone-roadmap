@@ -3,13 +3,13 @@
 ## Commit
 
 Committed under the lead, on `refactor/T122-note-colours-from-the-core`
-in agent2, rebased onto `3a863672`; tip `3df81911`.
+in agent2, rebased onto `3a863672`; tip `a7eca633`.
 
 ```text
-fd522b1a refactor(core): work out in the core what a note's colour paints
-9b9baf63 refactor(mobile): paint a note's colour and the theme from the core
-632260fc doc(notes): say the core reads a note's colour and holds the theme
-3df81911 test(mobile): hold the core's colours through the bridge to the fixture
+e7260864 refactor(core): work out in the core what a note's colour paints
+4979e663 refactor(mobile): paint a note's colour and the theme from the core
+45c3eb9b doc(notes): say the core reads a note's colour and holds the theme
+a7eca633 test(mobile): hold the core's colours through the bridge to the fixture
 ```
 
 Each names T122 in its body; there is no `Closes` footer, because the
@@ -58,8 +58,8 @@ are below, for the maintainer at the accept.
 | The palette, the readable-shade rule, the control step and the fixed theme colours live in the core; `note_palette.dart` holds no hex parse and no colour rule, and `app_theme.dart` no seed | `colour.rs` holds `PALETTE`, `LIGHT`, `DARK`, `CONTROL_STEP`, `DARK_START` and the search. `grep -rnE "alphaBlend\|HSLColor\|computeLuminance\|fromSeed\|toUpperCase\|int\.parse\|RegExp\|Colors\.amber" mobile/lib` | No match at the tip. At `3fc379f0` the same patterns match 9 lines of `note_palette.dart` and 3 of `app_theme.dart`, plus the `toUpperCase` compares in `selection.dart` and the sheet |
 | The core's API states what a shell is handed for a note's colour and guarantees it: a fill to paint, or none | The `NoteColour` and `Fill` doc comments in `messages.rs`, copied into the generated Dart. `application-api.md`, "What a shell paints for a note's colour". The test `a_card_and_a_note_say_what_the_stored_colour_paints` (`tests/application.rs`) | A session answers a card and a note with `Swatch { index: 2 }` for `#fff8b8`, `Shade` for `#0000FF`, `Unreadable` for `red`, and `None` for no colour, the note's equal to the card's. The doc states the ink guarantee and its one edge: the rounded control over an imported colour can be 4.48:1 |
 | The swatch contrast test runs in Rust under `cargo test`, every swatch at 4.5:1 against the ink in both brightnesses; the readable shade is tested there too | 13 tests in `colour.rs`. `the_core_paints_what_the_shell_painted_for_every_colour_in_the_vectors` holds both fills of 1023 colours equal to `vectors/note_colours.json`, written from the base Dart rule before any edit | All pass in `cargo test`. The vector test can fail: it compares against values Dart computed, not the core. While porting, the imported-control claim failed on the rounded value at 4.48:1, so it now claims the unrounded control, as the Dart test did |
-| Android paints every swatch, an imported hex and an unreadable value as it did before this task, shown on a device | Under the lead's override of V13, frames from a throwaway widget test over the real screens, before at `3fc379f0` and after at `3df81911`, with the "after" fills taken from a real session's card answers. In `artifacts-3df81911/`, with `frames-compare.txt` | 10 of 24 pairs are byte-identical: both lists (eleven swatches, Default, `#0000FF`, `#FFFF00`, unreadable), the editor on the unreadable note, the sheet over Default, and the start screen stopped and slow. 14 differ only on round-control rims, 26 to 502 pixels a frame, each by one level, by decision B. The device step has not been run, because the emulator is held (see Follow-up) |
-| P001 says the theming rules and values are the core's and the theming tooling the shell's; ADR-0033 says where the reader lives | Draft edits in `632260fc` (see Documentation) | `cairn adr check`: no findings |
+| Android paints every swatch, an imported hex and an unreadable value as it did before this task, shown on a device | Under the lead's override of V13, frames from a throwaway widget test over the real screens, before at `3fc379f0` and after at `a7eca633`, with the "after" fills taken from a real session's card answers. In `artifacts-a7eca633/`, with `frames-compare.txt` | 10 of 24 pairs are byte-identical: both lists (eleven swatches, Default, `#0000FF`, `#FFFF00`, unreadable), the editor on the unreadable note, the sheet over Default, and the start screen stopped and slow. 14 differ only on round-control rims, 26 to 502 pixels a frame, each by one level, by decision B. The device step has not been run, because the emulator is held (see Follow-up) |
+| P001 says the theming rules and values are the core's and the theming tooling the shell's; ADR-0033 says where the reader lives | Draft edits in `45c3eb9b` (see Documentation) | `cairn adr check`: no findings |
 
 ## Changes
 
@@ -161,7 +161,7 @@ fixture on all 46 roles. `background` and `onBackground` fall back to
 
 ### Frames
 
-All of them are in `<store>/tasks/T122-note-colours-from-the-core/artifacts-3df81911/`:
+All of them are in `<store>/tasks/T122-note-colours-from-the-core/artifacts-a7eca633/`:
 - `before/` and `after/`, 24 PNGs each.
 - `frames-compare.txt`: per pair, identical, or the count and the step
   of the differing pixels.
