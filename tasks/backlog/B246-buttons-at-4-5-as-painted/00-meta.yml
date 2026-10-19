@@ -1,17 +1,24 @@
 id: B246
 title: "Hold a coloured note's buttons to 4.5:1 as they are painted, not before rounding"
 status: backlog
-epic:
+epic: E11
 milestone:
-abstract:
-components: []
-depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+abstract: >-
+  On a note with an imported colour, the fill behind the editor's buttons is checked for 4.5:1 against the note's text colour before it is rounded to the 8-bit colour the screen paints. Once rounded, it reads just under 4.5:1 for 88 of the 1012 imported colours tested in light (lowest 4.482:1) and 13 in dark (lowest 4.488:1). Nobody sees the difference, but ADR-0033 promises 4.5:1 on that fill and says what the search returns reads by construction, and a contrast tool on a screenshot would flag the buttons.
+components:
+  - mobile
+  - core
+depends_on:
+  - T122
+impact: 2
+confidence: 7
+ease: 7
+ICE: 98
+evidence_confidence: 10
+consistency: 6
+derives_from:
+  - ADR-0033
 created: 2026-10-19
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The counts were recomputed from T122's vectors and match its log, and the cause is read in the code at 3a863672; but which of the two fixes to take changes what is painted, and the maintainer chooses it from rendered frames. That choice, and a measure of how far the second option moves a note's own colour, would raise it.
