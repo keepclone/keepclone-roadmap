@@ -1,17 +1,30 @@
 id: B245
 title: "Stop a photo the person attached staying readable in the phone's cache"
 status: backlog
-epic:
+epic: E05
 milestone:
-abstract:
-components: []
+abstract: >-
+  The Android image picker leaves a readable copy of every photo the
+  person picks or takes in the app's cache directory, and nothing in the
+  app deletes it. The app's own store keeps the picture sealed, but the
+  copy stays after the picture is removed, the note is deleted or the
+  person signs out, until Android happens to clear the cache
+components:
+  - mobile
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 4
+confidence: 8
+ease: 7
+ICE: 224
+evidence_confidence: 9
+consistency: 6
+derives_from:
+  - ADR-0005
+  - ADR-0014
 created: 2026-10-19
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The files were seen on an emulator in F157 and the plugin's source and
+  the shell's picker were read at 53de9053. Open: whether a sweep at
+  start may run before F079's lost-photo recovery, and what the security
+  doc should promise; the maintainer's answer to both would raise it.

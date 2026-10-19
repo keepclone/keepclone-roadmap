@@ -1,17 +1,33 @@
 id: B244
 title: "Stop a picture the server keeps refusing from using mobile data every five seconds"
 status: backlog
-epic:
+epic: E01
 milestone:
-abstract:
-components: []
+abstract: >-
+  When the server, or a proxy in front of it, answers a picture upload
+  with a refusal the app cannot act on, such as a redirect or a proxy's
+  413, the app sends the whole picture again at every transfer pass, five
+  seconds apart, for as long as it is open. A person on mobile data with
+  a misconfigured server loses data at the picture's size every five
+  seconds, 4.4 MB each time in F157's check
+components:
+  - core
 depends_on: []
-impact:
-confidence:
-ease:
-ICE:
-evidence_confidence:
-consistency:
+impact: 5
+confidence: 7
+ease: 5
+ICE: 175
+evidence_confidence: 9
+consistency: 8
+derives_from:
+  - ADR-0014
+  - ADR-0021
+  - ADR-0032
 created: 2026-10-19
-ai_confidence:
-ai_confidence_reason:
+ai_confidence: 3
+ai_confidence_reason: >-
+  The resend was measured on a device in F157 and read in the code at
+  53de9053, and the docs say it plainly. What the wait should be, which
+  answers get it and what the sync screen says during it are open and
+  could change the shape; a design pass with the maintainer on the
+  open questions would raise it.
