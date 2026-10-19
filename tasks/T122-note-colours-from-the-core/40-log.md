@@ -207,3 +207,4 @@ What the plan did not say, met on the way:
   `phase_route_test.dart`, `theme_mode_test.dart`, the app slice's
   `meta.yml` and `core.md` merged by themselves. The branch name is
   unchanged.
+- 2026-10-19 lead: review round 1, exit back, 2 findings (lib.rs:123-133 the colour doc block sits under the image doc comment, so the image re-export lost its doc and the colour export carries the picture text; mobile/doc/architecture/auth.md:235 'its tertiary, seeded from amber' is no longer true), 1 nit (tool/measure's SchemeColours equals names no role on failure); no RFC; the reviewer ran every probe, the device step included, and re-rendered both frame sets itself. V15 for the maintainer at the accept: ADR-0038:300-303 lists 'the theme' under the shell's platform glue; true as tooling and mode, false as values; a one-phrase revision is theirs to word.
