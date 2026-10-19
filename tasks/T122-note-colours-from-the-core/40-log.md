@@ -208,3 +208,37 @@ What the plan did not say, met on the way:
   `meta.yml` and `core.md` merged by themselves. The branch name is
   unchanged.
 - 2026-10-19 lead: review round 1, exit back, 2 findings (lib.rs:123-133 the colour doc block sits under the image doc comment, so the image re-export lost its doc and the colour export carries the picture text; mobile/doc/architecture/auth.md:235 'its tertiary, seeded from amber' is no longer true), 1 nit (tool/measure's SchemeColours equals names no role on failure); no RFC; the reviewer ran every probe, the device step included, and re-rendered both frame sets itself. V15 for the maintainer at the accept: ADR-0038:300-303 lists 'the theme' under the shell's platform glue; true as tooling and mode, false as values; a one-phrase revision is theirs to word.
+
+## Review round 1
+
+Answer to review round 1. Each fix is folded into its own commit
+(replayed with `cherry-pick -n` on a temporary branch, then
+`git branch -f`). The branch name is unchanged and the new tip is
+`3df81911`: `fd522b1a` core, `9b9baf63` mobile, `632260fc` docs,
+`3df81911` test.
+
+- **`lib.rs`, the picture doc on the colour export:** moved. The colour
+  doc now sits on `pub use colour::{note_colour, theme}` and the picture
+  doc on `pub use image::{…}`, in `fd522b1a`. The change is a doc
+  comment only; a generator run moved 0 lines.
+- **`auth.md:235`, "`tertiary`, seeded from amber":** reworded: the
+  scheme is a fixed core value. Grepping for "seeded", "amber" and
+  "fromSeed" also found the same false claim in two code comments,
+  `connect_screen.dart:614` and `sync_status_action.dart:113`. I
+  reworded both in the docs commit `632260fc`. The other hits are true:
+  "the amber scheme's own" values in `colour.rs` and `settings.md`, and
+  the selection's "tick is seeded".
+- **Nit, the measure test compared whole `SchemeColours`:** it now
+  compares `rolesOf(...)` maps and `describedPalette(...)` lines from
+  `theme_fixture.dart`. A mutation (the light roles compared with the
+  dark fixture) failed with "at ['primary'] is <7821835> which does
+  not equal <15319404>"; reverted.
+- Frames re-rendered at `3df81911`, in `artifacts-3df81911/`. The
+  "after" set is byte-identical to the one at `f8daf89d`, and the split
+  is still 10 identical and 14 off by one level on round-control rims.
+- Checks at `3df81911`: `cargo fmt --check` clean, `cargo clippy
+  --all-targets -- -D warnings` clean, `cargo test --no-fail-fast`
+  2208 passed, 0 failed, 64 ignored; `cairn arch check` and `cairn adr
+  check` no findings; `fvm flutter analyze` no issues; `fvm dart format
+  .` 0 changed; `fvm flutter test` 2470 passed; `tool/measure`
+  version and theme 2 passed, start over 1 passed.
