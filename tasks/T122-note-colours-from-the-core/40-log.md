@@ -242,3 +242,4 @@ Answer to review round 1. Each fix is folded into its own commit
   check` no findings; `fvm flutter analyze` no issues; `fvm dart format
   .` 0 changed; `fvm flutter test` 2470 passed; `tool/measure`
   version and theme 2 passed, start over 1 passed.
+- 2026-10-19 lead: re-check round 2 at 3df81911, exit accept, 0 findings. For the maintainer at the accept: the frames under artifacts-3df81911/ (flat fills identical; round-control rims one level off, the lead's decision B); the P001 r3 and ADR-0033 revisions named in 50-result.md; ADR-0038's 'the theme' phrase (V15) left unedited, theirs to word; the device step was run by the reviewer on the emulator. Accepted by the lead.
