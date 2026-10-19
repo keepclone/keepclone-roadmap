@@ -2,12 +2,12 @@
 
 ## Commit
 
-Committed on `refactor/T112-typed-note-meta` in the agent2 checkout (the lead's brief gave permission), tip `13e9b9c3`, three commits on `4574eefc` (rebased from `b7fe18d6` without conflicts):
+Committed on `refactor/T112-typed-note-meta` in the agent2 checkout (the lead's brief gave permission), tip `53de9053`, three commits on `4574eefc` (rebased from `b7fe18d6` without conflicts):
 
 ```text
 112fb4ca test(notes): pin down what each register write stores
 883912d0 refactor(notes): give a note's pin, place, dates and copy origin types   (Closes T112)
-13e9b9c3 doc(notes): say a note's fields are typed and a broken note is held
+53de9053 doc(notes): say a note's fields are typed and a broken note is held   (with the golden path check's fix)
 ```
 
 Steps the lead's brief took over: no `roady task start` / `roady task review`, no store commit; the lead commits the store.
@@ -61,7 +61,7 @@ docs:                    ADR-0039, ADR-0015, ADR-0040, ADR README row; document.
 ```yaml
 cargo fmt --check:                                   clean
 cargo clippy --all-targets -- -D warnings:           clean
-cargo test --no-fail-fast:                           2164 passed, 0 failed, 64 ignored at 13e9b9c3 on 4574eefc (before the rebase: 2135 on b7fe18d6, whose own count was 2105, 0, 64)
+cargo test --no-fail-fast:                           2164 passed, 0 failed, 64 ignored at 53de9053 on 4574eefc (before the rebase: 2135 on b7fe18d6, whose own count was 2105, 0, 64)
 random-id tests repeated after the rebase:           268 passed, 0 failed
 three awk lines (doc/toolbox.md):                    all print nothing
 cargo build -p keepclone-flutter:                    ok
@@ -80,7 +80,13 @@ The baseline claims: `account/notes.rs` tests and `register_writes.rs` compare `
 
 ## Documentation
 
-Updated: ADR-0039 (r23, the fields section, model block, two alternatives, 2026-10-19 revision), ADR-0015 `built_note`, ADR-0040 (body, `revised:`, one-line entry), `doc/adr/README.md` row 0015, `core/doc/architecture/document.md`, `application-api.md`, `sync.md` (the hold, the fork diagram, the rename), `doc/architecture/records.md`, `sync-loop.md`, `core/doc/slices/{document,sync,application}`, `doc/toolbox.md`. Left alone: ADR-0033, P001, ADR-0027's revision entries and the dated design note (V13), `storage.md`'s trap (V8), and the heading "Title, registers, sets" in `document.md`, which `mobile/doc/architecture/editor.md` cites.
+Updated: ADR-0039 (r23, the fields section, model block, two alternatives, 2026-10-19 revision), ADR-0015 `built_note`, ADR-0040 (body, `revised:`, one-line entry), `doc/adr/README.md` row 0015, `core/doc/architecture/document.md`, `application-api.md`, `sync.md` (the hold, the fork diagram, the rename), `doc/architecture/records.md`, `sync-loop.md`, `core/doc/slices/{document,sync,application}`, `doc/toolbox.md`.
+
+`mobile/tool/golden_path_check.py` (the lead widened `mobile/**` for this one script, since it reads the core's JSON): `check_content` and `check_trashed` read the note index entry's `pinned` (a bool every entry carries), `rank` (a non-empty string) and `trashed_at` (Unix seconds, or null while the note is not in the trash), as `Note`'s serde shape spells them (`model.rs`, no `serde` attributes on `Note`; `Rank` serialises into its string). `meta_value` is gone; a failure message shows those three fields (`note_fields`). The docstrings at the top and in `note_entry` name the keys. **Not run against a device**: the emulator is held by another task, and the maintainer's next device batch runs it. The script has no test harness, so it was checked by `python3 -I -m py_compile` and by a scratch unit (`T112-golden-unit.py`, not committed) that loads the script, stubs `require`, `step`, `ok` and `read_index_entry`, and drives `check_content` and `check_trashed` over entries in the typed JSON shape: pinned/ranked/live, unpinned, trashed, no rank each fail exactly the check they should. The same unit over the unfixed script fails `db_not_pinned` and `db_no_rank` on every entry. Every former `meta_value` call site (pin, rank, trash stamp twice) was read and moved.
+
+**V8 names one more reader of the index's JSON**: besides the core (an old entry lacking `pinned`, `rank` or `created_at` is a miss and decoded again, `an_entry_without_a_required_field_is_decoded_and_written_again`), `mobile/tool/golden_path_check.py` reads that JSON from the device's database and follows its keys; it reads the typed fields.
+
+Left alone: ADR-0033, P001, ADR-0027's revision entries and the dated design note (V13), `storage.md`'s trap (V8), and the heading "Title, registers, sets" in `document.md`, which `mobile/doc/architecture/editor.md` cites.
 
 **For the maintainer to read at the accept** (drafted under RFC025 e): ADR-0039 (new rationale r23 typed `preference`, owner `user`, for the 2026-10-03 call; new section "The note's fields"; the revision entry), ADR-0015 `built_note`, ADR-0040's `copy_of` entry. ADR-0039 cites ADR-0024 in prose for the hold; no `depends_on` edge was added.
 
